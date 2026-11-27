@@ -1,9 +1,9 @@
 {
   "asset": "Nia \"Sway\" Ellis, the first skater (M1-01, #11)",
-  "date": "2026-10-31",
-  "status": "shipped, animated (greybox clips in ATL and X Games style, not reviewed by skaters)",
+  "date": "2026-11-27",
+  "status": "shipped: the realistic Nia (Tripo H3.5 Preview), animated with the same greybox clips, spinning wheels, no face decals yet; not reviewed by skaters",
   "credits": "The author generated this model with Tripo from original concept art. No third-party art is in it.",
-  "source_image": "docs/characters/concept/nia/nia-tpose-front.png (see docs/characters/concept/nia/provenance.json)",
+  "source_image": "docs/characters/concept/nia-realistic/nia-real-tpose-front.png (see docs/characters/concept/nia-realistic/provenance.json). The first Nia came from docs/characters/concept/nia/nia-tpose-front.png.",
   "steps": [
     {
       "tool": "Tripo Studio web UI (studio.tripo3d.ai), Image to 3D",
@@ -106,21 +106,66 @@
         "No new generation and no credits. The mesh, the rig, the joint names, and the 24 clips are the same as skater.glb (src/render/skater-model.test.js checks them)."
       ],
       "result": "assets/skaters/nia/skater-1024.glb, 1,598,396 bytes (skater.glb is 2,735,736 bytes), the same triangles, joints, and clips"
+    },
+    {
+      "tool": "Tripo Studio web UI (studio.tripo3d.ai), driven in Chrome by Claude, Image to 3D",
+      "date": "2026-11-27",
+      "task_id": "6c7bf793-fa71-4569-9576-74b27578888f",
+      "settings": "HD Model, AI model H3.5 Preview, Ultra Mesh Quality on, Texture on, 8K texture, Remove Lighting on, PBR on, polycount 150000, Generate in Parts off",
+      "result": "148,170 triangles, 83,298 vertices, 8K PBR (base color, normal, metallic-roughness)",
+      "credits_spent": 70,
+      "note": "An earlier H3.5 run on a rejected concept image (task 82384243-1b71-4630-9d55-9136c4e65078) cost 70 more credits and is not used. A Nexus v2 test through the Tripo Studio MCP (model 01a21d92-17ed-7845-8f3c-f24cf0cb3a5b, stylized input) is not used either."
+    },
+    {
+      "tool": "Tripo Studio Retopology, then 3D Rigging, then Export",
+      "date": "2026-11-27",
+      "settings": "Retopology: Quad, Smart Mesh off, polygon count 20000. Rigging: Humanoid, skeleton preset Mixamo. Export: GLB, texture 4k, Export Skeleton on",
+      "result": "18,734 quads, 18,902 vertices, 65 mixamorig: joints; assets/skaters/nia/raw/nia-real-tripo.glb, 21,941,036 bytes (not in git)",
+      "credits_spent": 30
+    },
+    {
+      "tool": "Blender 5.2.2 LTS, scripts/blender/skater_build.py with scripts/blender/skates.py",
+      "date": "2026-11-27",
+      "command": "blender -b --factory-startup -P scripts/blender/skater_build.py -- --in assets/skaters/nia/raw/nia-real-tripo.glb --name nia --height 1.70 --out assets/skaters/nia/skater.glb --base-tex 4096 --map-tex 2048 --skates assets/skaters/nia/skates.json",
+      "actions": [
+        "Scaled to 1.70 m (scale 1.7698) with the wheels at z = 0.",
+        "Kept the base color at 4096 px; the normal and metallic-roughness maps are 2048 px.",
+        "Rigid skates: moved the toe joint weights onto the ankle joints (8,831 vertices).",
+        "Cut the fused wheels (3,985 vertices) and added 8 new wheels (784 vertices) with spokes in vertex colors, in a skate_wheel material, each on its own joint skate_wheel_<L|R>_<front|rear>_<a|b> under the ankle joint. The layout is assets/skaters/nia/skates.json.",
+        "Keyed the 24 clips with scripts/blender/nia_clips.py and exported a Draco GLB (JPEG quality 88)."
+      ],
+      "result": "assets/skaters/nia/skater.glb, 5,901,924 bytes, 32,253 body triangles plus the wheels, 73 joints, 24 animations",
+      "local_files_not_in_git": [
+        "assets/skaters/nia/raw/nia-real-animated.blend"
+      ],
+      "credits_spent": 0
+    },
+    {
+      "tool": "@gltf-transform/cli 4.1.1 (npx), the command William approved on 2026-11-03",
+      "date": "2026-11-27",
+      "command": "npx @gltf-transform/cli@4.1.1 resize assets/skaters/nia/skater.glb assets/skaters/nia/skater-1024.glb --width 1024 --height 1024 && npx @gltf-transform/cli@4.1.1 draco assets/skaters/nia/skater-1024.glb assets/skaters/nia/skater-1024.glb --quantize-position 14 --quantize-normal 10 --quantize-texcoord 12 --quantize-generic 12",
+      "result": "assets/skaters/nia/skater-1024.glb, 1,552,416 bytes",
+      "credits_spent": 0
     }
   ],
   "credits_spent_total": 115,
   "tripo_credits_before": 3000,
-  "tripo_credits_after": 2885,
+  "tripo_credits_after": 22739,
   "file": "assets/skaters/nia/skater.glb",
-  "triangles": 17896,
-  "file_size_bytes": 2639720,
-  "five_views": "assets/skaters/nia/views/ (front, back, left, right, three-quarter), made by e2e/skater-model.spec.js",
+  "triangles": "32,253 body triangles plus 8 wheels",
+  "file_size_bytes": 5901924,
+  "five_views": "assets/skaters/nia/views/ show the first Nia. e2e/skater-model.spec.js writes the new views to e2e/__screenshots__/nia-<view>.png.",
   "concept_art_credits": "6 Autosprite credits (see docs/characters/concept/nia/provenance.json)",
   "animations": 24,
   "phone_variant": {
     "file": "assets/skaters/nia/skater-1024.glb",
-    "file_size_bytes": 1598396,
-    "base_color": "1024x1024 JPEG",
+    "file_size_bytes": 1552416,
+    "base_color": "1024x1024 JPEG (all maps 1024 px)",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
+  },
+  "credits_spent_total_2026_11_27": {
+    "tripo": 170,
+    "meshy": 39,
+    "note": "Tripo: 70 (H3.5 used) + 70 (H3.5 not used) + 10 retopology + 20 rig. Meshy: concept images. A Nexus v2 test through the MCP is not counted (its charge was not shown)."
   }
 }

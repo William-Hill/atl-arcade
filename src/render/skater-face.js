@@ -8,8 +8,12 @@ import { EYES, MOUTHS } from "./face-anim.js";
 //
 // rect: [x0, x1, y0, y1] in meters, glTF bind-pose space (+y up, the face
 // looks to +z). Each atlas is one row of cells in the order of `states`.
+//
+// The realistic Nia (2026-11-27, Tripo H3.5) has a new face, and these
+// rectangles fit the first Nia mesh only. The key "nia-v1" keeps them for a
+// new paint pass; no skater loads it, so Nia shows her painted face.
 export const FACE_DECALS = {
-  nia: {
+  "nia-v1": {
     eyes: { url: new URL("../../assets/skaters/nia/face/eyes.png", import.meta.url).href, rect: [-0.075, 0.075, 1.432, 1.486], states: EYES },
     mouth: { url: new URL("../../assets/skaters/nia/face/mouth.png", import.meta.url).href, rect: [-0.05, 0.046, 1.362, 1.405], states: MOUTHS },
   },

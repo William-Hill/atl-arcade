@@ -1131,3 +1131,15 @@ The follow camera gets short effects for the big moments of a run, as RenderATL 
 - The shake is a sum of sines, not `Math.random`, so a replay gives the same frames. While the wall clip holds the camera in front of a wall, the dip and the shake stop, because they move the camera off the clip ray. A photo uses the base FOV.
 - The flash is a DOM layer, not a post pass, so it works on every quality tier and never goes into a photo mode save.
 - `prefers-reduced-motion: reduce` or `?camfx=0` keeps only the speed FOV, at half size. The game has no settings toggle for it yet.
+
+## 2026-11-27: The realistic Nia: PBR skaters, Tripo H3.5, and spinning wheels
+
+William asked for Nia and Marcus as higher-quality PBR models. This entry covers Nia. Marcus is not done.
+
+- Look: the skaters keep their GLB PBR materials by default. `?toon=1` gives the toon look and the ink hull (`skaterToon()` in `src/render/toon.js`). The city look (`?look=`) does not change.
+- Model: a realistic concept image (Meshy image-to-image; the arm span equals the height), then Tripo Studio H3.5 Preview with Ultra mesh and 8K PBR, retopology to 20,000 quads, and the Mixamo auto rig. H3.5 is only in the Studio web UI; the Tripo Studio MCP stops at v3.1 and has no Agentic Canvas tool, so Claude drove Studio in Chrome. Provenance: `assets/skaters/nia/provenance.json` and `docs/characters/concept/nia-realistic/provenance.json`.
+- Budgets: Nia is 5.9 MB (4096 px base color, 2048 px other maps) and 32,253 body triangles. Her limits are 6 MB and 40,000 triangles; Marcus keeps 3 MB and 20,000 (`src/render/skater-model.test.js`, `e2e/skater-model.spec.js`). The phone variant `skater-1024.glb` is 1.55 MB.
+- Rigid skates: `scripts/blender/skates.py` moves the toe joint weights onto the ankle joints, so the boot and the plate move as one part. The ankle joint is `mixamorig:LeftFoot` / `RightFoot`.
+- Wheels: the build cuts the fused Tripo wheels out and adds 8 wheels on joints `skate_wheel_<L|R>_<front|rear>_<a|b>` under the ankle joints (`assets/skaters/nia/skates.json` has the layout). `src/render/skate-wheels.js` turns them at speed / radius on the ground; in the air and on a rail they coast down. No physics: the wheels are a view effect.
+- Face: the old face decals fit the first mesh only, so they are off for Nia (key `nia-v1` in `src/render/skater-face.js`). The three tests in `e2e/skater-face.spec.js` are skipped until a new paint pass.
+- Known limits: the rear wheels sit 3.2 cm over the ground in the rest pose, because the Tripo plate pitches about 11 degrees. The NPC `drawCalls` count is a formula and does not count the wheel draw call. Real skaters have not reviewed the new look.

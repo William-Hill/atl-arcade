@@ -158,6 +158,13 @@ function isTransparent(mesh) {
   return mats.some((m) => m.transparent);
 }
 
+// Pure: true when the skaters get the toon look. The skaters keep their GLB
+// PBR materials by default (docs/decisions.md, 2026-11-27). ?toon=1 turns
+// the toon look on.
+export function skaterToon(param) {
+  return param === "1";
+}
+
 // Gives a loaded skater (loadSkaterModel()) the toon materials and an
 // outline hull for each opaque skinned mesh. Returns the hull meshes.
 export function toonSkater(loaded) {

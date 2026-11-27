@@ -113,7 +113,7 @@ export function outfitMaterial(source, outfit) {
 }
 
 // Gives a cloned skater (cloneSkaterModel()) an outfit and the toon look.
-// `toon: false` keeps the GLB shading (?toon=0).
+// `toon: false` keeps the GLB PBR shading (the default; ?toon=1 sets true).
 export function dressNpc(loaded, outfit, { toon = true } = {}) {
   loaded.root.traverse((o) => {
     if (!o.isMesh) return;
@@ -164,7 +164,8 @@ export function createNpcSkatersView(state, { load, toon = true, draw = NPC_DRAW
     get drawn() {
       return drawn;
     },
-    // Two draw calls for each NPC drawn: the skin and the ink hull.
+    // The skin draw calls for each NPC drawn, and the ink hull with the toon
+    // look. A skater with spinning wheels draws its wheels in one more call.
     get drawCalls() {
       return drawn * (toon ? 2 : 1);
     },

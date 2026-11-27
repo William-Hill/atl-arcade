@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// The realistic Nia (2026-11-27) has no face decals yet: the old decals fit
+// the first Nia mesh only (src/render/skater-face.js, key "nia-v1"). These
+// tests come back when a new paint pass gives her decals.
+test.skip(true, "The realistic Nia has no face decals yet (docs/decisions.md, 2026-11-27).");
+
 // Face decal states in the close-up view. The screenshots are the review evidence.
 const FACES = [
   ["open", "neutral"],
@@ -60,13 +65,13 @@ test("in the game Nia smiles while she stands and blinks", async ({ page }) => {
   expect(eyes.has("closed") || eyes.has("half")).toBe(true);
 });
 
-// The toon material (?toon=1, the default) must keep the face decal (#60).
+// The toon material (?toon=1) must keep the face decal (#60).
 // A fixed camera looks at Nia's face. Each held face state must change the
 // pixels of the head.
 test("in the game the toon skater keeps the face decal", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
-  await page.goto("/?skater=nia&mute=1&view=fixed");
+  await page.goto("/?skater=nia&mute=1&view=fixed&toon=1");
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.skaterModel.loaded, null, { timeout: 30000 });
   const key = await page.evaluate(() => window.__atl.skaterModel.materialKey);
   expect(key).toContain("skater-face");

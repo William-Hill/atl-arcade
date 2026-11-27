@@ -1,0 +1,16 @@
+{
+  "note": "The wheel layout of the realistic Nia skates (2026-11-27), measured on the built mesh (1.70 m tall). Units are meters. Each foot has a skate frame: the origin is the ankle bone head on the ground plane, s points from the ankle bone head to its tail (forward), w = (s.y, -s.x) points to the skater's right, z is up. scripts/blender/skater_build.py --skates reads it. cut_margin is the extra cut along the axle and out from the axle.",
+  "radius": 0.036,
+  "width": 0.038,
+  "cut_margin": [0.004, 0.009],
+  "feet": {
+    "L": {
+      "front": { "s": 0.110, "z": 0.036, "w": [0.041, -0.046] },
+      "rear": { "s": -0.062, "z": 0.069, "w": [0.040, -0.031] }
+    },
+    "R": {
+      "front": { "s": 0.107, "z": 0.035, "w": [0.057, -0.031] },
+      "rear": { "s": -0.062, "z": 0.068, "w": [0.038, -0.036] }
+    }
+  }
+}

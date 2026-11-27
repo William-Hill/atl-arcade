@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { HALFTONE, halftoneRadius } from "./post.js";
 import { attachFace } from "./skater-face.js";
-import { KEPT, TOON, outlineWidth, rampData, toonMaterial, toonSkater } from "./toon.js";
+import { KEPT, TOON, outlineWidth, rampData, skaterToon, toonMaterial, toonSkater } from "./toon.js";
 
 // A small skinned box on a skeleton, with a GLB-like material.
 function skinnedBox(size, material, skeleton) {
@@ -177,7 +177,7 @@ describe("the toon skater with two skinned meshes", () => {
     const load = vi.spyOn(THREE.TextureLoader.prototype, "loadAsync").mockImplementation(async () => new THREE.Texture());
     const s = fakeSkater();
     s.skinnedMesh.material.normalMap = new THREE.Texture();
-    const face = await attachFace(s.skinnedMesh, "nia");
+    const face = await attachFace(s.skinnedMesh, "nia-v1");
     load.mockRestore();
     toonSkater(s);
     const mat = s.skinnedMesh.material;
@@ -243,5 +243,16 @@ describe("the halftone", () => {
     expect(halftoneRadius(1)).toBe(0);
     expect(halftoneRadius(0)).toBeCloseTo(0.5);
     expect(halftoneRadius(HALFTONE.start * 0.25)).toBeGreaterThan(halftoneRadius(HALFTONE.start * 0.75));
+  });
+});
+
+describe("skaterToon", () => {
+  it("keeps the PBR materials by default", () => {
+    expect(skaterToon(null)).toBe(false);
+    expect(skaterToon("")).toBe(false);
+    expect(skaterToon("0")).toBe(false);
+  });
+  it("turns the toon look on with ?toon=1", () => {
+    expect(skaterToon("1")).toBe(true);
   });
 });

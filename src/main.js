@@ -6,7 +6,7 @@ import { createDebugColliders } from "./render/debug-colliders.js";
 import { createSkaterView } from "./render/skater-view.js";
 import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
-import { toonSkater } from "./render/toon.js";
+import { skaterToon, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
 import { createFollowCamera } from "./render/follow-camera.js";
 import { createScreenFlash } from "./ui/screen-flash.js";
@@ -290,7 +290,7 @@ const npcBytes = (model) => {
   }
   return npcByteCache.get(model);
 };
-const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: (model) => cloneSkaterModel(model, npcBytes(model)), toon: params.get("toon") !== "0", draw: NPC_DRAW[quality] ?? NPC_DRAW.low }) : null;
+const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: (model) => cloneSkaterModel(model, npcBytes(model)), toon: skaterToon(params.get("toon")), draw: NPC_DRAW[quality] ?? NPC_DRAW.low }) : null;
 if (npcSkatersView) scene.add(npcSkatersView.group);
 
 // A blob shadow under the skater for a level with no shadow map.
@@ -306,15 +306,15 @@ if (geo && !tier.shadows) {
 
 // The GLB skater replaces the capsule when it loads. ?skater=<id> picks the
 // skater (src/ui/skater-select.js), and ?skater=capsule keeps the capsule.
-// The skater gets the toon look (src/render/toon.js); ?toon=0 keeps the GLB
-// materials.
+// The skater keeps the GLB PBR materials; ?toon=1 gives it the toon look
+// (src/render/toon.js).
 createSkaterSelect(document.body, skaterName);
 const skaterModel = { name: skaterName, loaded: false, error: null };
 if (skaterName !== "capsule") {
   loadSkaterModel(skaterName, skaterBytes)
     .then((loaded) => {
       loader.step("skater");
-      if (params.get("toon") !== "0") toonSkater(loaded);
+      if (skaterToon(params.get("toon"))) toonSkater(loaded);
       skaterView.attachModel(loaded);
       skaterModel.loaded = true;
     })
@@ -1092,6 +1092,28 @@ window.__atl = {
     // The face decal state: { eyes, mouth }.
     get face() {
       return skaterView.face;
+    },
+    // The wheel spin { angle, rate, count } (src/render/skate-wheels.js).
+    get wheels() {
+      return skaterView.wheels;
+    },
+    // For each wheel bone: its axle (local +Y) in world space, dotted with
+    // the up axis and with the skater heading. A true axle is level and
+    // across the heading, so both are near 0.
+    wheelAxles() {
+      const out = [];
+      const m = skaterView.model;
+      if (!m) return out;
+      const yaw = skaterView.group.rotation.y + (skaterView.facing ?? 0);
+      const fwd = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const q = new THREE.Quaternion();
+      m.root.updateWorldMatrix(true, true);
+      m.root.traverse((o) => {
+        if (!o.isBone || !o.name.startsWith("skate_wheel_")) return;
+        const axle = new THREE.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(q));
+        out.push({ name: o.name, up: axle.y, forward: axle.dot(fwd) });
+      });
+      return out;
     },
     // Holds the face in one state: holdFace("closed", "smile"). holdFace()
     // gives the face back to the animation.

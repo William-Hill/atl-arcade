@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { SKATER_BODY } from "../sim/skate/constants.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
+import { applyWheelSpin, createWheelSpin, findWheels, stepWheelSpin } from "./skate-wheels.js";
 import { CLIPS, beatPhase, createAnimState, grooveRate, stepAnim, stepFacing } from "./skater-anim.js";
 
 // The skater bound to the controller output. It starts as a capsule (the
@@ -41,6 +42,9 @@ export function createSkaterView() {
   let current = null;
   let faceState = createFaceState();
   let heldFace = null;
+  // The wheel bones of the model (src/render/skate-wheels.js), if it has them.
+  let wheels = [];
+  let wheelSpin = createWheelSpin();
 
   function play(name, fade) {
     const next = actions.get(name);
@@ -82,6 +86,10 @@ export function createSkaterView() {
     freezePose(frozen) {
       if (mixer) mixer.timeScale = frozen ? 0 : 1;
     },
+    // The wheel spin { angle, rate, count }, for the tests.
+    get wheels() {
+      return { angle: wheelSpin.angle, rate: wheelSpin.rate, count: wheels.length };
+    },
     // A banked combo: Nia cheers.
     cheer() {
       faceState = cheer(faceState);
@@ -99,6 +107,8 @@ export function createSkaterView() {
       nose.visible = false;
       pivot.add(loaded.root);
       mixer = new THREE.AnimationMixer(loaded.root);
+      wheels = findWheels(loaded.root);
+      wheelSpin = createWheelSpin();
       for (const clip of loaded.animations) {
         const action = mixer.clipAction(clip);
         if (CLIPS[clip.name]?.once) {
@@ -139,6 +149,10 @@ export function createSkaterView() {
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
         mixer.update(dt);
+        if (wheels.length) {
+          wheelSpin = stepWheelSpin(wheelSpin, state, dt, { facing });
+          applyWheelSpin(wheels, wheelSpin.angle);
+        }
         if (model.face) {
           faceState = stepFace(faceState, anim.clip, dt);
           const f = heldFace ?? faceState;

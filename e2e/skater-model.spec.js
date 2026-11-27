@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 const VIEWS = ["front", "back", "left", "right", "three-quarter"];
-// The height range (m) of each skater, with the skates.
-const SKATERS = { nia: [1.65, 1.75], marcus: [1.72, 1.84] };
+// The height range (m) of each skater with the skates, its bone count (65
+// Mixamo bones, plus 8 wheel bones on a skater with spinning wheels), and its
+// triangle budget.
+const SKATERS = {
+  nia: { height: [1.65, 1.75], bones: 73, triangles: 40000 },
+  marcus: { height: [1.72, 1.84], bones: 65, triangles: 20000 },
+};
 
-for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {
+for (const [name, { height: [minH, maxH], bones, triangles }] of Object.entries(SKATERS)) {
 
 test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ page }) => {
   const errors = [];
@@ -25,8 +30,8 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   const info = await page.evaluate(() => ({ error: window.__skater.error, ...window.__skater.info }));
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
-  expect(info.bones).toBe(65);
-  expect(info.triangles).toBeLessThan(20000);
+  expect(info.bones).toBe(bones);
+  expect(info.triangles).toBeLessThan(triangles);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);

@@ -69,8 +69,9 @@ test("NPC skaters ride the trail in other outfits and do tricks, with no fall an
   });
   expect(shot.visible, `${shot.id} visible`).toBe(true);
   expect(shot.clip, `${shot.id} plays a clip`).toBeTruthy();
-  // Two draw calls for each NPC skater near the camera (the skin and the ink hull).
-  expect(shot.drawCalls).toBe(shot.drawn * 2);
+  // One draw call for each NPC skater near the camera: the PBR skin is the
+  // default (2026-11-27). The toon look (?toon=1) adds the ink hull.
+  expect(shot.drawCalls).toBe(shot.drawn);
   await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters.png" });
   // The nearest Marcus NPC, in its outfit.
   const marcus = await page.evaluate(async () => {

@@ -11,8 +11,10 @@
 # Run:
 #   blender -b --factory-startup -P scripts/blender/skater_build.py -- \
 #     --in assets/skaters/marcus/raw/marcus-tripo.glb --name marcus --height 1.78 \
-#     --out assets/skaters/marcus/skater.glb
+#     --out assets/skaters/marcus/skater.glb [--base-tex 4096 --map-tex 2048] \
+#     [--skates assets/skaters/<name>/skates.json]
 import argparse
+import json
 import os
 import sys
 
@@ -20,6 +22,7 @@ import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 
 def args():
@@ -29,6 +32,13 @@ def args():
     p.add_argument("--name", required=True)
     p.add_argument("--height", type=float, required=True)
     p.add_argument("--out", required=True)
+    # The largest base color map and the largest other map (normal,
+    # metallic-roughness), in pixels. The PBR skaters use 4096 and 2048.
+    p.add_argument("--base-tex", type=int, default=2048)
+    p.add_argument("--map-tex", type=int, default=1024)
+    # A skates JSON (assets/skaters/<name>/skates.json): rigid skates and
+    # 8 wheels on their own bones (scripts/blender/skates.py).
+    p.add_argument("--skates", default=None)
     return p.parse_args(argv)
 
 
@@ -90,12 +100,27 @@ def fit_height(arm, mesh, height):
     return s
 
 
-def resize_textures():
+def base_color_images():
+    # The images linked to a Base Color input. Tripo names the base color
+    # image "tripo_image_<id>", so the name does not tell.
+    found = set()
+    for mat in bpy.data.materials:
+        if not mat.use_nodes:
+            continue
+        for link in mat.node_tree.links:
+            if link.to_node.type == "BSDF_PRINCIPLED" and link.to_socket.name == "Base Color" and link.from_node.type == "TEX_IMAGE" and link.from_node.image:
+                found.add(link.from_node.image.name)
+    return found
+
+
+def resize_textures(base_tex, map_tex):
+    base = base_color_images()
     for img in bpy.data.images:
         if img.size[0] == 0:
             continue
         name = img.name.lower()
-        target = 2048 if ("base" in name or "color" in name or "diffuse" in name) else 1024
+        is_base = img.name in base or "base" in name or "color" in name or "diffuse" in name
+        target = base_tex if is_base else map_tex
         if img.size[0] > target:
             img.scale(target, target)
         print(f"[build] texture {img.name}: {img.size[0]}x{img.size[1]}")
@@ -125,7 +150,12 @@ def main():
     fit_height(arm, mesh, a.height)
     arm.name = title + "Rig"
     mesh.name = title
-    resize_textures()
+    resize_textures(a.base_tex, a.map_tex)
+    if a.skates:
+        import skates
+
+        with open(a.skates) as f:
+            skates.build_skates(arm, mesh, json.load(f))
 
     # Armature axes in nia_clips.py: +X is the skater's left, -Y is forward.
     feet = rest_feet(arm)

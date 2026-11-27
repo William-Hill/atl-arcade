@@ -1,0 +1,39 @@
+{
+  "purpose": "Realistic concept art for Nia \"Sway\" Ellis, the input for the PBR skater model (Tripo H3.5 Preview). Reference only, not a game asset.",
+  "date": "2026-11-27",
+  "credits": "The author generated these images with Meshy image-to-image from the original Nia concept art (docs/characters/concept/nia/nia-tpose-front.png). No third-party art is in them.",
+  "images": [
+    {
+      "file": "nia-real-try1.png",
+      "tool": "Meshy image-to-image, model nano-banana-pro, aspect 3:4",
+      "meshy_task_id": "01a21d9a-8385-7250-a419-c3bca44613b9",
+      "credits_spent": 9,
+      "use": "Rejected: the face stayed stylized (large eyes) and the pose is an A-pose.",
+      "prompt": "Restyle this character as a realistic, high-fidelity 3D game character render, like a modern AAA sports game. Keep the exact same person, design, and strict T-pose: full body, front view, arms straight out to the sides, palms down, legs slightly apart, facing the camera. A 24-year-old Black woman roller skater with deep brown skin with natural skin texture, realistic adult proportions, box braids in a high bun close to the head, small gold hoop earrings. Cropped peach-orange nylon bomber jacket with real fabric folds and ribbed cuffs, cream cotton tank top, forest-green cotton joggers cuffed at the calf, cream padded knee pads, green wristband. High-top white leather quad roller skates with four gold urethane wheels each and peach rubber toe stops. Neutral even studio lighting with no strong shadows, plain white background, sharp focus, no logos, no text, no cartoon or cel shading."
+    },
+    {
+      "file": "nia-real-try2.png",
+      "tool": "Meshy image-to-image, model nano-banana-pro, aspect 3:4",
+      "meshy_task_id": "01a21d9b-1dde-7324-8e21-f9d10c7f2cf1",
+      "credits_spent": 9,
+      "use": "Rejected after a user review: the arms were too short and the face was plain. An H3.5 Preview Ultra run (Studio task 82384243-1b71-4630-9d55-9136c4e65078, 70 Tripo credits) used it as a comparison.",
+      "prompt": "Convert this cartoon character into a photorealistic 3D scanned human character, like a high-end photogrammetry scan or an Unreal Engine MetaHuman. Not stylized, not Pixar, not anime: realistic human facial proportions with normal-size eyes, a real adult face, real skin pores and subtle skin sheen, realistic hair strands in the braids. Keep her identity and outfit: a 24-year-old Black woman roller skater with deep brown skin, box braids in a high bun close to the head, small gold hoop earrings, cropped peach-orange nylon bomber jacket, cream cotton tank top, forest-green cotton joggers cuffed at the calf, cream knee pads, green wristband, high-top white leather quad roller skates with gold wheels and peach toe stops. Strict T-pose: arms straight out horizontally at shoulder height, palms down, legs slightly apart, full body from head to wheels, front view, facing the camera. Flat, even, shadowless studio light, plain white background, sharp focus, no logos, no text."
+    },
+    {
+      "file": "nia-real-try3.png",
+      "tool": "Meshy image-to-image, model nano-banana-pro, aspect 4:3, reference nia-real-try2.png",
+      "meshy_task_id": "01a21d9c-f451-75c5-8dfd-6913aba3132a",
+      "credits_spent": 9,
+      "use": "Rejected: arm span 675 px against a height of 840 px (ratio 0.80).",
+      "prompt": "Refine this photorealistic character. Make her beautiful and glamorous like a confident sports-game cover athlete ... Fix the anatomy: realistic long adult arms, the full arm span from fingertip to fingertip equals her full height ... (same outfit, strict T-pose, white background)"
+    },
+    {
+      "file": "nia-real-tpose-front.png",
+      "tool": "Meshy image-to-image, model gpt-image-2, aspect 3:2, reference nia-real-try3.png",
+      "meshy_task_id": "01a21d9d-a9aa-75e3-b5a1-75ac22c79c6f",
+      "credits_spent": 12,
+      "use": "The input image for Tripo H3.5 Preview image-to-3D. Arm span 1002 px, height 980 px (ratio 1.02).",
+      "prompt": "Use the reference only for her identity, outfit, and colors. Draw a new photorealistic full-body character turnaround image of this woman as a beautiful, glamorous sports-game cover athlete. Correct human anatomy is the top requirement: long adult arms, the arm span from fingertip to fingertip is equal to her full standing height (the hands reach far out, near the left and right image edges), forearms and upper arms each about one and a half head lengths, slender athletic build, about 7.5 heads tall. Face: pretty, symmetrical, high cheekbones, full lips with a soft warm smile, defined brows, long lashes, glowing deep brown skin, subtle natural makeup. Hair: sleek box braids in a high bun with laid edges, small gold hoop earrings. Outfit: cropped peach-orange nylon bomber jacket, cream tank top, forest-green joggers cuffed at the calf, cream knee pads, green wristband, high-top white leather quad roller skates with gold wheels and peach toe stops. Pose: strict T-pose, arms straight out horizontally at shoulder height, palms down, fingers together, legs slightly apart, front view, facing the camera, the whole body from the top of the bun to the wheels in frame. Flat, even, shadowless studio light, plain white background, sharp focus, no logos, no text."
+    }
+  ]
+}

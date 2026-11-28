@@ -3326,6 +3326,26 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Not done: a lawyer has not read the research note.
 - Alternative: contribute the checked labels to OpenStreetMap as `building:colour` and `building:material` (terms section 13), after a review of the OSM automated edit rules.
 
+## 2026-11-28: The parcel year built for the OSM house types (#406 follow-up)
+
+- Before: an OSM `building=house`, `detached`, `semidetached_house`, or `terrace` got its style from `BY_TYPE` before the Fulton County data, so its year built did nothing.
+- Now: `houseEraStyle(b, area)` in `src/level/geo/parcel-style.js` runs for these types and in the parcel house rule. A house parcel (land use group "house") built before 1910 gets `victorian-house`, or `shotgun-house` when it has one story (or no story count) and a footprint of 120 m² (`SHOTGUN_AREA`) or less. From 1910 on, or with no year, the OSM type keeps its style: the kit has no house style newer than the craftsman house. A footprint under 40 m² is an outbuilding and keeps its style.
+- The historic district mix (#407) does not change a house that the year decides. Owner choice (2026-11-28): the mix still changes the houses built 1910 to 1944. The assessor years near 1910 to 1925 are often estimates for older houses.
+- Effect in the BeltLine Eastside level (with the historic districts, `chooseStyle(b, level)` before and after, 17 buildings change):
+  - Out of the districts: 4 craftsman houses built before 1910 become Victorian houses.
+  - In Inman Park, the pre-1910 houses now follow the year, not the mix: 6 craftsman and 3 shotgun houses become Victorian houses, 2 Victorian houses and 1 shotgun house become craftsman houses (outbuildings of 25 to 27 m² that keep the OSM type), and 1 Victorian house becomes a shotgun house (one story, 55 m²).
+  - Totals: victorian-house 155 to 165, craftsman-house 602 to 595, shotgun-house 32 to 29. The hash count does not change (23).
+- A Victorian house can now be out of a historic district, but only from the year built (the #407 test checks this).
+
+## 2026-11-28: Iso map re-bake after the LiDAR heights
+
+- `assets/map/beltline-eastside/` is baked again (153 tiles, Apple M4 Max GPU, `BAKE_GPU=1`), so the full map shows the LiDAR heights of #423 and the house styles of #406 (parcel year built). The provenance lists "USGS 3DEP LiDAR 2018 (heights)".
+- The bake query now has `skydome=0`, a new switch in `src/main.js` that hides only the sky dome. With the dome, the orthographic camera saw a different part of it from each tile, so each tile had its own sky color and the map showed seams. The sky still sets the light, the env map, and the fog color, as in the game. A first try with `sky=0` made the middle tile about 7% darker than the game (mean RGB 79/98/67 against 86/104/71); with `skydome=0` it is 85/104/71.
+- The bake query now has `districtgrade=0`, a new switch in `src/main.js`. The pbr look tints the grade by the district at the camera, so each tile had the grade of its district. With the switch, the trail grade applies everywhere. The game is not changed when the switch is absent.
+- The sky of the bake is now (205, 228, 246), the same in all 153 tiles. `ISO_BACKGROUND` in `src/ui/fullmap.js` and `BACKGROUND` in `scripts/iso-pyramid.py` are now `#cde4f6`, so the fill past the grid matches the tiles.
+- The ground still shows small steps at some tile edges (the edge-to-inside ratio of the pixel jumps is 1.15 on columns and 1.27 on rows; it was 1.08 and 1.25 before). This was there before the re-bake and is not fixed.
+- The new map is brighter than the 2026-11-06 bake, because the game look changed after that bake.
+
 ## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.

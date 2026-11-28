@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createGeoGroundSampler } from "../src/level/geo/geo-ground.js";
-import { LIDAR_MIN_AREA, LIDAR_MIN_POINTS, LIDAR_SPREAD, buildingHeight, buildingTags, lidarByOsmId, lidarHeight, buildLevel, classifyWay, clipOffCorridor, clipPolyline, furnitureQuery, hasGroundWalls, joinRings, overpassQuery, parseHeight, trailCorridor } from "./build-block.mjs";
+import { LIDAR_MIN_AREA, LIDAR_MIN_POINTS, LIDAR_SPREAD, LIDAR_YEAR, buildingHeight, buildingTags, lidarByOsmId, lidarHeight, buildLevel, classifyWay, clipOffCorridor, clipPolyline, furnitureQuery, hasGroundWalls, joinRings, overpassQuery, parseHeight, trailCorridor } from "./build-block.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const BBOX = { south: 33.756, west: -84.3685, north: 33.7735, east: -84.358 };
@@ -69,6 +69,9 @@ describe("build-block tags", () => {
     expect(buildingHeight({ building: "house" }, { height: 9 }, null, { p50: 30, p90: 31, roofPoints: 500, area: 100 })).toEqual({ height: 12, source: "lidar-capped" });
     // Over the cap, a levels tag wins over the cap.
     expect(buildingHeight({ building: "house", "building:levels": "4" }, null, null, { p50: 14, p90: 14.2, roofPoints: 500, area: 100 })).toEqual({ height: 4 * 3.2 + 1, source: "levels" });
+    // A building from after the flights skips the LiDAR; one from the flight year keeps it.
+    expect(buildingHeight({ building: "apartments" }, { height: 25 }, null, flat, LIDAR_YEAR + 1)).toEqual({ height: 25, source: "overture" });
+    expect(buildingHeight({ building: "apartments" }, { height: 25 }, null, flat, LIDAR_YEAR)).toEqual({ height: 21, source: "lidar" });
     // Thin data falls through to Overture.
     expect(buildingHeight({ building: "yes" }, { height: 9 }, null, { ...flat, roofPoints: LIDAR_MIN_POINTS - 1 })).toEqual({ height: 9, source: "overture" });
   });

@@ -144,11 +144,18 @@ export function parcelFields(structure) {
 // raw/fulton-structures.json, `toLocal(lat, lon)` is the level projection.
 // Returns { byId, counts }: byId maps a building id to its parcel object;
 // counts has the coverage.
-export function joinParcels(buildings, data, toLocal) {
+// The projected structures of raw/fulton-structures.json, each with its
+// point, for structureFor().
+export function parcelIndex(data, toLocal) {
   const structures = projectRows(data.structures ?? [], toLocal);
   // The structure point: inside its first ring and outside every other ring
   // (a courtyard, by the even-odd rule).
   for (const s of structures) s.point = s.rings[0]?.length >= 3 ? interiorPoint(s.rings[0], s.rings.slice(1)) : null;
+  return structures;
+}
+
+export function joinParcels(buildings, data, toLocal) {
+  const structures = parcelIndex(data, toLocal);
   const byId = new Map();
   const counts = { buildings: buildings.length, joined: 0, none: 0, landUse: 0, yearBuilt: 0, stories: 0 };
   for (const b of buildings) {

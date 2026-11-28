@@ -121,6 +121,9 @@ export function createLandmarksView(level, { gradientMap = null, renderer = null
   const pending = [];
   const tasks = [];
   let updated = false;
+  // Set when `ready` is made; the loads that start before it are linked to
+  // it right after.
+  let rejectReady = null;
 
   const loadModel = (p) =>
     Promise.resolve(after).then(() => Promise.all([TEMPLATES[p.id](), renderer ? landmarkEnvironment(renderer) : null])).then(async ([mod, envMap]) => {
@@ -168,6 +171,7 @@ export function createLandmarksView(level, { gradientMap = null, renderer = null
       },
     );
     tasks.push(task);
+    if (rejectReady) task.catch(rejectReady);
     return task;
   };
 
@@ -181,10 +185,15 @@ export function createLandmarksView(level, { gradientMap = null, renderer = null
     else pending.push(p);
   }
   // `ready` resolves when every model is placed (it waits for the models
-  // that are not in range yet), and rejects when a load fails.
+  // that are not in range yet), and rejects at once when a load fails, also
+  // while a model is still out of range.
   let resolveAll;
   const all = pending.length ? new Promise((r) => (resolveAll = r)) : Promise.resolve();
-  const ready = all.then(() => Promise.all(tasks));
+  const ready = new Promise((resolve, reject) => {
+    rejectReady = reject;
+    all.then(() => Promise.all(tasks)).then(resolve, reject);
+  });
+  for (const task of tasks) task.catch(rejectReady);
 
   return {
     root,

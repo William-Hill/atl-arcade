@@ -58,6 +58,18 @@ describe("landmark template loads by distance (#431)", () => {
     expect(view.info.towers).toBe(2);
   });
 
+  it("`ready` rejects when a load in range fails, while another model is out of range", async () => {
+    // A renderer with no WebGL makes the reflection map, and so the load, fail.
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const view = createLandmarksView(LEVEL, { renderer: {}, loadDistance: 620 });
+    const [a] = MODELS;
+    view.update({ x: a.model.x, y: 0, z: a.model.z });
+    const outcome = await Promise.race([view.ready.then(() => "resolved", () => "rejected"), new Promise((r) => setTimeout(() => r("pending"), 2000))]);
+    expect(outcome).toBe("rejected");
+    expect(view.info.failed).toBe(1);
+    errors.mockRestore();
+  });
+
   it("loads every template at once with no loadDistance", async () => {
     const view = createLandmarksView(LEVEL);
     expect(view.info.loading).toBe(2);

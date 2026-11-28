@@ -246,10 +246,11 @@ describe("shop and roof props", () => {
   });
 
   it("takes the roof props from the roof plan, square to the walls", () => {
-    const loft = LEVEL.buildings.find((b) => b.id === "w270469054");
-    // The brick-loft style: it has no solar panels, so every roof part of
-    // the plan except the vents is a roof prop. Since #406 the Fulton County
-    // data gives this building another style.
+    // The brick-loft lab building (pick 0) since #406. The brick-loft style
+    // has no solar panels, so every roof part of the plan except the vents
+    // is a roof prop.
+    const loft = LEVEL.buildings.find((b) => b.id === "w211061298");
+    expect(chooseStyle(loft)).toBe("brick-loft");
     const style = STYLES.find((s) => s.id === "brick-loft");
     const roof = roofProps(loft, style);
     const plan = roofPlan(loft, style).parts.filter((p) => p.kind !== "vent");
@@ -260,7 +261,7 @@ describe("shop and roof props", () => {
     const front = fronts.get(loft.id);
     const ring = orientRing(loft.outer, false);
     const [p0, p1] = [ring[front.edge], ring[(front.edge + 1) % ring.length]];
-    const bays = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / STYLES.find((s) => s.id === chooseStyle(loft)).bay));
+    const bays = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / style.bay));
     expect(doorBay(front, bays)).toBe(front.door);
   });
 });

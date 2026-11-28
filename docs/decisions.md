@@ -3359,6 +3359,21 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
 - Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
 
+## 2026-11-28: No LiDAR height for a building from after the 2018 flights (#406 follow-up)
+
+- `buildingHeight()` (`scripts/build-block.mjs`) gets the Fulton County year built (#406). A building with a year built after `LIDAR_YEAR` (2018) skips the LiDAR and falls to the next source (the OSM levels tag, then Overture).
+- Reason: the points of such a building show the site before it. Iris O4W (2022) read 7.4 m and Fourth Ward Offices Tower Two (2023) read 4.71 m.
+- A building from 2018 keeps the LiDAR: 725 Ponce (2018) reads 56 m, so the flights saw the 2018 buildings.
+- `scripts/building-sources.mjs` now gives its level the Fulton County structures, and takes the year of each building from its joined parcel. The build with no source file joins each footprint before its height (`parcelIndex()` in `scripts/parcel-join.mjs`).
+- Result on `beltline-eastside`: 17 buildings move off LiDAR (`lidar` 697 to 681, `lidar-capped` 27 to 26). Overture gives 15 of them, capped Overture 1, and the type default 1. Iris O4W is now 9.9 m and Tower Two 10.9 m. Overture may also predate these buildings, so these two are probably still too low; a `heights.json` override with a source is the fix.
+- Not done: the isometric full map is not baked again for these 17 heights (all under 7 m of change, on small buildings). A re-bake also rewrites most tiles from frame noise, so it waits for a larger change.
+
+## 2026-11-28: The brick-loft lab reference moves to w211061298
+
+- Since #406, `w270469054` (the brick-loft lab building of art-loop rounds 0 to 3) gets `modern-apartment`: the Fulton County data shows a 2014 condo. `LAB_KIND=brick-loft LAB_PICK=0` now gives `w211061298`, a 1952 brick building (land use 106, 1 story in the county data, 9.2 m tall), with or without the historic districts.
+- The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
+- `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.
+
 ## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bladeGeometry, createStreetSigns } from "./street-signs.js";
+import { BLADE_H, BLADE_Y, bladeCenterX, postRadiusAt, bladeGeometry, createStreetSigns } from "./street-signs.js";
 
 describe("createStreetSigns", () => {
   it("gives an update() even with no signs, so the frame loop never throws", () => {
@@ -32,4 +32,21 @@ describe("bladeGeometry (#405)", () => {
       for (const l of left) for (const r of right) expect(r.u).toBeGreaterThan(l.u);
     });
   }
+});
+
+describe("the blade on the post", () => {
+  it("starts just out from the post, so the post covers no letter", () => {
+    for (const i of [0, 1]) {
+      for (const length of [0.6, 1.2, 2.4]) {
+        const g = bladeGeometry(length, 0, 4, 512);
+        g.translate(bladeCenterX(length, i), 0, 0);
+        g.computeBoundingBox();
+        // The post is widest at the blade bottom (it tapers up).
+        const r = postRadiusAt(BLADE_Y[i] - BLADE_H / 2);
+        expect(g.boundingBox.min.x).toBeGreaterThan(r);
+        expect(g.boundingBox.min.x).toBeLessThan(r + 0.005);
+        expect(g.boundingBox.max.x).toBeCloseTo(g.boundingBox.min.x + length);
+      }
+    }
+  });
 });

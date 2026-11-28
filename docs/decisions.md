@@ -3358,3 +3358,12 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Fix: `withStyleDistricts(level)` (pure, `styles.js`) writes `styleDistrict` on each building at load time (`src/level/levels.js`): the anchor district id, or null. `baseStyle()` reads the tag first, and uses the level only when the tag is not there. The style of the call with the level does not change, so the mesh build does not change.
 - Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
 - Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
+
+## 2026-11-28: No LiDAR height for a building from after the 2018 flights (#406 follow-up)
+
+- `buildingHeight()` (`scripts/build-block.mjs`) gets the Fulton County year built (#406). A building with a year built after `LIDAR_YEAR` (2018) skips the LiDAR and falls to the next source (the OSM levels tag, then Overture).
+- Reason: the points of such a building show the site before it. Iris O4W (2022) read 7.4 m and Fourth Ward Offices Tower Two (2023) read 4.71 m.
+- A building from 2018 keeps the LiDAR: 725 Ponce (2018) reads 56 m, so the flights saw the 2018 buildings.
+- `scripts/building-sources.mjs` now gives its level the Fulton County structures, and takes the year of each building from its joined parcel. The build with no source file joins each footprint before its height (`parcelIndex()` in `scripts/parcel-join.mjs`).
+- Result on `beltline-eastside`: 17 buildings move off LiDAR (`lidar` 697 to 681, `lidar-capped` 27 to 26). Overture gives 15 of them, capped Overture 1, and the type default 1. Iris O4W is now 9.9 m and Tower Two 10.9 m. Overture may also predate these buildings, so these two are probably still too low; a `heights.json` override with a source is the fix.
+- Not done: the isometric full map is not baked again for these 17 heights (all under 7 m of change, on small buildings). A re-bake also rewrites most tiles from frame noise, so it waits for a larger change.

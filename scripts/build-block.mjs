@@ -31,7 +31,7 @@ import { cleanRing, signedArea } from "../src/level/geo/extrude.js";
 import { FOOTPRINT_GRADE, decodeHeights, encodeHeights, gradeBridgeEnds, gradeFootprints, gradeTrail, gradeWays, bridgeNodes, raiseEmbankments, terrainOf } from "../src/level/geo/terrain.js";
 import { shortName } from "../src/level/geo/signs.js";
 import { createStreetNamer } from "./street-names.mjs";
-import { joinParcels } from "./parcel-join.mjs";
+import { joinParcels, parcelFields, parcelIndex, structureFor } from "./parcel-join.mjs";
 
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const USER_AGENT = "atl-arcade-build-block/0.1 (https://github.com/William-Hill/atl-arcade)";
@@ -208,6 +208,12 @@ export const OVERTURE_CAP = { house: 12, detached: 12, semidetached_house: 12, b
 // LIDAR_MIN_AREA m². The flights are from 2018: a newer building has no
 // roof points, or the points of the site before it, so heights.json wins.
 export const LIDAR_SPREAD = 3;
+// The year of the flights. A building with a later Fulton County year built
+// (issue #406) gets no LiDAR height: the points show the site before it
+// (Iris O4W, 2022: 7.4 m; Fourth Ward Offices Tower Two, 2023: 4.7 m). A
+// building from 2018 keeps it: 725 Ponce (2018) reads 56 m, so the flights
+// saw the 2018 buildings.
+export const LIDAR_YEAR = 2018;
 export const LIDAR_MIN_POINTS = 50;
 export const LIDAR_MIN_AREA = 30;
 
@@ -237,17 +243,18 @@ export function lidarByOsmId(heights) {
 // give single returns), the OSM levels tag,
 // the Overture height (raw/overture.json, from scripts/overture-heights.py,
 // capped by OVERTURE_CAP), the Overture floor count, and last a default for
-// the building type. The LiDAR goes before the levels tag: a measured roof
+// the building type. A building with a year built after LIDAR_YEAR skips
+// the LiDAR. The LiDAR goes before the levels tag: a measured roof
 // beats floors x 3.2 m (725 Ponce: 12 office floors, 39.4 m by the rule,
 // 56 m measured).
-export function buildingHeight(tags, overture = null, override = null, lidar = null) {
+export function buildingHeight(tags, overture = null, override = null, lidar = null, yearBuilt = null) {
   if (override?.height > 0) return { height: override.height, source: "override" };
   const h = parseHeight(tags.height);
   if (h && h > 0) return { height: h, source: "height" };
   const cap = OVERTURE_CAP[tags.building] ?? Infinity;
   const levels = Number(tags["building:levels"]);
   const tagged = Number.isFinite(levels) && levels > 0;
-  const measured = lidarHeight(lidar);
+  const measured = yearBuilt > LIDAR_YEAR ? null : lidarHeight(lidar);
   if (measured !== null && measured <= cap) return { height: measured, source: "lidar" };
   // Over the cap: a levels tag says the building is tall, so it wins over
   // the cap (the rule of OVERTURE_CAP).
@@ -444,6 +451,9 @@ export function buildLevel(raw, { bbox, name, title, overture = null, terrain = 
   const origin = bboxCenter(bbox);
   const proj = createProjection(origin);
   const project = (g) => g.map(({ lat, lon }) => proj.toLocal(lat, lon).map(round));
+  // The structures for the year built of each footprint, before its height.
+  const parcelRows = structures ? parcelIndex(structures, (lat, lon) => proj.toLocal(lat, lon)) : null;
+  const yearOf = (outers, inners) => (parcelRows && outers[0]?.length >= 3 ? (parcelFields(structureFor(outers[0], parcelRows, inners))?.yearBuilt ?? null) : null);
   const [minX, maxZ] = proj.toLocal(bbox.south, bbox.west).map(round);
   const [maxX, minZ] = proj.toLocal(bbox.north, bbox.east).map(round);
   const box = { minX, maxX, minZ, maxZ };
@@ -529,7 +539,7 @@ export function buildLevel(raw, { bbox, name, title, overture = null, terrain = 
     }
     if (isBuilding) {
       if (!hasGroundWalls(tags)) continue;
-      const { height, source } = buildingHeight(tags, overture?.[id], heights?.[id], lidar?.[id]);
+      const { height, source } = buildingHeight(tags, overture?.[id], heights?.[id], lidar?.[id], yearOf(outers, inners));
       const extra = { height: round(height), heightSource: source };
       if (tags.name) extra.name = tags.name;
       if (tags.building !== "yes") extra.type = tags.building;
@@ -568,7 +578,7 @@ export function buildLevel(raw, { bbox, name, title, overture = null, terrain = 
   // The Fulton County parcel data on each building (issue #406).
   let parcelCounts = null;
   if (structures) {
-    const { byId, counts } = joinParcels(buildings, structures, (lat, lon) => proj.toLocal(lat, lon));
+    const { byId, counts } = joinParcels(buildings, structures, (lat, lon) => proj.toLocal(lat, lon), parcelRows);
     for (const b of buildings) {
       const p = byId.get(b.id);
       if (p) b.parcel = p;

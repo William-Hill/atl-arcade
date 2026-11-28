@@ -3346,6 +3346,19 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - The ground still shows small steps at some tile edges (the edge-to-inside ratio of the pixel jumps is 1.15 on columns and 1.27 on rows; it was 1.08 and 1.25 before). This was there before the re-bake and is not fixed.
 - The new map is brighter than the 2026-11-06 bake, because the game look changed after that bake.
 
+## 2026-11-28 — No wall AC unit on a house porch wall
+
+- Problem: the GLB facade kit (`facadeKitPlacements()`, `src/level/geo/facade-kit-glb.js`) gave `facadePlacements()` only the shop fronts (`frontEdges()`). A house is not in that map, so its porch wall counted as a side wall, and a wall AC unit could go next to the porch door. On the BeltLine level, 329 of 3692 wall AC units were on a porch wall.
+- Fix: a house (a house style with the level) gets its porch wall from `houseFronts()` as its front, as `facadeKit()` does (`houseFront()`). The side wall of a Victorian wrap porch is a wrap wall. For a house style, the front changes only the AC rule: the random draws, the windows, and every other module stay the same (`src/level/geo/porch-ac.test.js`).
+- Result: 0 AC units on porch walls; 3363 wall AC units. Lab captures: `reports/lab/craftsman-house-98-pbr-porch-ac-before/` and `-after/`.
+
+## 2026-11-28 — chooseStyle() gives the same style with and without the level
+
+- Problem: the anchor district mix in `baseStyle()` (`src/level/geo/styles.js`) acted only when the caller gave the level. The mesh build gives the level. The porch fronts (`houseFronts()`), the lab, the props, the shop signs, and the aprons do not. On the BeltLine level, 16 of 1042 buildings got two different styles (for example, a house roof with no porch, or a porch front on an apartment).
+- Fix: `withStyleDistricts(level)` (pure, `styles.js`) writes `styleDistrict` on each building at load time (`src/level/levels.js`): the anchor district id, or null. `baseStyle()` reads the tag first, and uses the level only when the tag is not there. The style of the call with the level does not change, so the mesh build does not change.
+- Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
+- Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
+
 ## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.

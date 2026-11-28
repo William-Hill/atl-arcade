@@ -3358,3 +3358,9 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Fix: `withStyleDistricts(level)` (pure, `styles.js`) writes `styleDistrict` on each building at load time (`src/level/levels.js`): the anchor district id, or null. `baseStyle()` reads the tag first, and uses the level only when the tag is not there. The style of the call with the level does not change, so the mesh build does not change.
 - Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
 - Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
+
+## 2026-11-28: The brick-loft lab reference moves to w211061298
+
+- Since #406, `w270469054` (the brick-loft lab building of art-loop rounds 0 to 3) gets `modern-apartment`: the Fulton County data shows a 2014 condo. `LAB_KIND=brick-loft LAB_PICK=0` now gives `w211061298`, a 1952 brick building (land use 106, 1 story in the county data, 9.2 m tall), with or without the historic districts.
+- The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
+- `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.

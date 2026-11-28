@@ -22,7 +22,7 @@ const COMPONENT_BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }
 
 // Extensions that can point at an accessor from a place this pass does not
 // renumber. A GLB that uses one of them is refused.
-const UNSAFE_EXTENSIONS = ["EXT_mesh_gpu_instancing", "KHR_animation_pointer", "KHR_gaussian_splatting"];
+const UNSAFE_EXTENSIONS = ["EXT_mesh_gpu_instancing", "KHR_animation_pointer", "KHR_gaussian_splatting", "CESIUM_primitive_outline"];
 
 export function parseGlb(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -118,20 +118,23 @@ export function dedupAnimationAccessors(json, bin) {
   const before = out.accessors?.length ?? 0;
   if (!out.animations?.length) return { json: out, before, after: before };
 
-  // 1. Point each sampler at the first accessor with the same bytes.
-  const firstOf = new Map();
+  // 1. Point each sampler at the first accessor with the same bytes. Inputs
+  // and outputs have separate maps: an input keeps the min and max that
+  // glTF requires on it, and an output may have none.
   const keyOf = new Map();
-  const canonical = (index) => {
+  const canonicalIn = (firstOf) => (index) => {
     if (!keyOf.has(index)) keyOf.set(index, accessorKey(out, bin, index));
     const key = keyOf.get(index);
     if (key == null) return index;
     if (!firstOf.has(key)) firstOf.set(key, index);
     return firstOf.get(key);
   };
+  const input = canonicalIn(new Map());
+  const output = canonicalIn(new Map());
   for (const anim of out.animations) {
     for (const s of anim.samplers) {
-      s.input = canonical(s.input);
-      s.output = canonical(s.output);
+      s.input = input(s.input);
+      s.output = output(s.output);
     }
   }
 

@@ -101,10 +101,26 @@ describe("dedupAnimationAccessors (#413)", () => {
     expect(out.accessors[out.skins[0].inverseBindMatrices]).toEqual(json.accessors[2]);
   });
 
+  it("does not point an input at an output with the same bytes (the input keeps its min and max)", () => {
+    const { json, bin } = sample();
+    // Sampler 2 outputs the key times of sampler 0 as SCALAR values, with no min and max.
+    json.accessors.push({ bufferView: 3, type: "SCALAR", count: 2, componentType: 5126 });
+    json.animations[0].samplers[2].output = 9;
+    json.animations[0].samplers.push({ input: 4, output: 7, interpolation: "LINEAR" });
+    json.animations[0].channels.push({ sampler: 3, target: { node: 1, path: "translation" } });
+    // The output 9 comes first in the sampler order of a second clip.
+    json.animations.unshift({ name: "first", samplers: [{ input: 5, output: 9, interpolation: "STEP" }], channels: [{ sampler: 0, target: { node: 1, path: "scale" } }] });
+    const { json: out } = dedupAnimationAccessors(json, bin);
+    for (const an of out.animations) for (const s of an.samplers) expect(out.accessors[s.input].min).toBeDefined();
+    expect(samplerData(out, bin)).toEqual(samplerData(json, bin));
+  });
+
   it("refuses a GLB with an extension that can point at an accessor", () => {
     const { json, bin } = sample();
-    json.extensionsUsed = ["EXT_mesh_gpu_instancing"];
-    expect(() => dedupAnimationAccessors(json, bin)).toThrow(/EXT_mesh_gpu_instancing/);
+    for (const ext of ["EXT_mesh_gpu_instancing", "CESIUM_primitive_outline"]) {
+      json.extensionsUsed = [ext];
+      expect(() => dedupAnimationAccessors(json, bin)).toThrow(new RegExp(ext));
+    }
   });
 
   it("writes a GLB that reads back with the same binary chunk", () => {

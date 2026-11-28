@@ -62,6 +62,17 @@ const query = `level=${level}&mute=1&quality=high&look=${look}&governor=0&view=i
 await page.goto(`http://localhost:${PORT}/?${query}`);
 await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5 && window.__atl.iso, null, { timeout: 300000 });
 await page.waitForFunction(() => window.__atl.level.props && (window.__atl.level.props.loaded || window.__atl.level.props.error), null, { timeout: 300000 });
+// Every landmark model is placed (or failed) before the first tile, so a
+// slow load cannot leave a landmark out of an early tile. A landmark that
+// did not load would be missing from the map: stop.
+await page.waitForFunction(() => !window.__atl.level.landmarks || window.__atl.level.landmarks.loaded, null, { timeout: 300000 });
+const landmarksFailed = await page.evaluate(() => window.__atl.level.landmarks?.failed ?? 0);
+if (landmarksFailed) {
+  console.error(`${landmarksFailed} landmark load(s) failed; no map tile was written.`);
+  await browser.close();
+  await server.close();
+  process.exit(1);
+}
 const renderer = await page.evaluate(() => {
   const gl = document.createElement("canvas").getContext("webgl2");
   const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");

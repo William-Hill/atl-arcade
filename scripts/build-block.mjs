@@ -578,7 +578,7 @@ export function buildLevel(raw, { bbox, name, title, overture = null, terrain = 
   // The Fulton County parcel data on each building (issue #406).
   let parcelCounts = null;
   if (structures) {
-    const { byId, counts } = joinParcels(buildings, structures, (lat, lon) => proj.toLocal(lat, lon));
+    const { byId, counts } = joinParcels(buildings, structures, (lat, lon) => proj.toLocal(lat, lon), parcelRows);
     for (const b of buildings) {
       const p = byId.get(b.id);
       if (p) b.parcel = p;

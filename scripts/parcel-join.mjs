@@ -154,8 +154,9 @@ export function parcelIndex(data, toLocal) {
   return structures;
 }
 
-export function joinParcels(buildings, data, toLocal) {
-  const structures = parcelIndex(data, toLocal);
+// `index` is parcelIndex(data, toLocal) when the caller has it already.
+export function joinParcels(buildings, data, toLocal, index = null) {
+  const structures = index ?? parcelIndex(data, toLocal);
   const byId = new Map();
   const counts = { buildings: buildings.length, joined: 0, none: 0, landUse: 0, yearBuilt: 0, stories: 0 };
   for (const b of buildings) {

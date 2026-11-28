@@ -75,6 +75,16 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
     return q;
   });
 
+  // One year built for each OSM building: the year of its largest piece,
+  // as for the LiDAR record (lidarByOsmId), so all pieces get one height.
+  const yearByOsm = new Map();
+  for (const b of level.buildings) {
+    const osmId = osmIdOf(b.id);
+    const area = Math.abs(b.outer.reduce((a, p, i) => { const q = b.outer[(i + 1) % b.outer.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    const cur = yearByOsm.get(osmId);
+    if (!cur || area > cur.area) yearByOsm.set(osmId, { area, year: b.parcel?.yearBuilt ?? null });
+  }
+
   const records = [];
   const disagreements = [];
   const usedPoints = new Set();
@@ -85,7 +95,7 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
     const ov = overtureRows?.[osmId] ?? null;
 
     // Height: the same order as before (scripts/build-block.mjs buildingHeight).
-    const h = buildingHeight(tags, ov, override, lidarRows?.[osmId] ?? null, b.parcel?.yearBuilt ?? null);
+    const h = buildingHeight(tags, ov, override, lidarRows?.[osmId] ?? null, yearByOsm.get(osmId)?.year ?? null);
     const height = { value: round(h.height), source: h.source, confidence: HEIGHT_CONFIDENCE[h.source], ref: heightRef(h.source, { override, overtureRelease: overture?.release, lidarSource }) };
     if (h.source === "override" && override.was) height.was = override.was;
 

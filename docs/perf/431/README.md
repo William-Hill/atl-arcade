@@ -12,6 +12,18 @@
 
 Before: `runs/perf-before-low-toon.json` (`node scripts/perf.mjs --tiers low --looks toon --seconds 5`; the #413 `perf:check` run gave 1.01 on all three toon tiers). After: `runs/perf-after.json` (`npm run perf:check` on this branch, 2026-11-28).
 
+## With #432
+
+This branch starts from `main`, so `npm run perf:check` here still fails on the pbr `firstDownloadMB` caps, which #432 fixes. A `perf:check` run on this branch with #432 merged in locally (`runs/perf-with-432.json`, 2026-11-28) passes every cap of this branch's `docs/perf/budget.json`:
+
+| Tier | toon `jsMB` (cap 1.0) | pbr `firstDownloadMB` (cap) | phone/pbr vsToon textureMB (cap 1.85x) |
+|---|---|---|---|
+| low | 0.81 | 4.61 (4.8) | |
+| phone | 0.81 | 4.18 (4.3) | 1.77x |
+| high | 0.81 | 4.82 (5.0) | |
+
+In that run, the landmark view has both changes: `after` (#432) and `loadDistance` (this PR). The merge of the two PRs must keep both.
+
 ## Cause
 
 The two landmark templates are JSON modules, so Vite ships them as JS chunks: `ponce-city-market-tower` (108 kB gzip) and `krog-street-market-front` (82 kB gzip). `createLandmarksView` loaded both in every run. The camera far plane is 320 m (low, phone) and 650 m (high), and the two models stand 941 m (Krog Street Market) and 1075 m (Ponce City Market) from the BeltLine Eastside spawn. The perf ride never shows them.

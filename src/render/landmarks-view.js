@@ -88,54 +88,117 @@ function groupMeshes(t, mats) {
   return out;
 }
 
-// Returns { root, ready } where `ready` resolves when the towers load.
+// The ground distance (m) past the camera far plane at which a landmark
+// template starts to load (#431). At the top skate speed (16 m/s,
+// src/sim/skate/body.js) the margin is about 9 s, and a template (about
+// 100 kB on the wire) loads in well under that, so the model is in before
+// it can come into view.
+export const LANDMARK_LOAD_MARGIN = 150;
+
+// True when the camera at (x, z) is near enough to the model to load it.
+export function inLoadRange(model, x, z, loadDistance) {
+  return Math.hypot(model.x - x, model.z - z) <= loadDistance;
+}
+
+// Returns { root, info, ready, update, settled }.
 // With `renderer`, the near level gets physical materials and reflections.
-export function createLandmarksView(level, { gradientMap = null, renderer = null, look = "toon" } = {}) {
+// `loadDistance` (m): each template loads when update(cameraPosition) finds
+// the camera within this ground distance of the model (#431). The level
+// shows the models only to the camera far plane, so a model out of range is
+// not downloaded. With no `loadDistance` (or Infinity), every template loads
+// at once. `ready` resolves when every model is placed. `settled()` is true
+// when no load is running and, with a `loadDistance`, update() has run once.
+export function createLandmarksView(level, { gradientMap = null, renderer = null, look = "toon", loadDistance = Infinity } = {}) {
   const root = new THREE.Group();
   root.name = "landmarks";
-  // `towers` counts every landmark model (towers and fronts).
-  const info = { towers: 0, signs: 0, triangles: 0, pbr: 0 };
+  // `towers` counts every landmark model (towers and fronts). `loading`
+  // counts the loads in progress and `failed` the loads that failed.
+  const info = { towers: 0, signs: 0, triangles: 0, pbr: 0, loading: 0, failed: 0 };
+  const pending = [];
   const tasks = [];
+  let updated = false;
+
+  const loadModel = (p) =>
+    Promise.all([TEMPLATES[p.id](), renderer ? landmarkEnvironment(renderer) : null]).then(async ([mod, envMap]) => {
+      const t = mod.default ?? mod;
+      const lod = new THREE.LOD();
+      lod.name = `landmark-${p.id}`;
+      const far = new THREE.Group();
+      far.add(new THREE.Mesh(templateGeometry(t), litMaterial(look, { vertexColors: true }, { gradientMap, roughness: 0.88, envLight: 0.8 })));
+      const near = new THREE.Group();
+      // The occlusion heights are in model meters; the base is the model's
+      // world height (a roof for a tower, the ground for a front).
+      const parts = t.groups && renderer ? groupMeshes(t, landmarkMaterials({ envMap, overhangs: t.overhangs ?? null, baseY: p.model.y })) : [];
+      for (const m of parts) near.add(m);
+      for (const card of t.cards ?? []) {
+        (parts.length ? near : far).add(cardMesh(card));
+        if (parts.length) far.add(cardMesh(card));
+      }
+      if (parts.length) {
+        lod.addLevel(near, 0);
+        lod.addLevel(far, LANDMARK_FAR_DISTANCE);
+        info.pbr += 1;
+      } else {
+        lod.addLevel(far, 0);
+      }
+      // Count the model only when its scan textures have loaded, so a
+      // screenshot that waits on `info.towers` shows the final look.
+      if (parts.length) await landmarkTexturesReady();
+      lod.position.set(p.model.x, p.model.y, p.model.z);
+      lod.rotation.y = p.model.yaw;
+      root.add(lod);
+      info.towers += 1;
+      info.triangles += parts.length ? Object.values(t.groups).reduce((n, g) => n + g.positions.length / 9, 0) : t.indices.length / 3;
+    });
+
+  const start = (p) => {
+    info.loading += 1;
+    const task = loadModel(p).then(
+      () => {
+        info.loading -= 1;
+      },
+      (err) => {
+        info.loading -= 1;
+        info.failed += 1;
+        throw err;
+      },
+    );
+    tasks.push(task);
+    return task;
+  };
+
   for (const p of landmarkPlacements(level)) {
     if (p.sign) {
       root.add(signMesh(p.sign, look));
       info.signs += 1;
     }
-    const load = TEMPLATES[p.id];
-    if (!load) continue;
-    tasks.push(
-      Promise.all([load(), renderer ? landmarkEnvironment(renderer) : null]).then(async ([mod, envMap]) => {
-        const t = mod.default ?? mod;
-        const lod = new THREE.LOD();
-        lod.name = `landmark-${p.id}`;
-        const far = new THREE.Group();
-        far.add(new THREE.Mesh(templateGeometry(t), litMaterial(look, { vertexColors: true }, { gradientMap, roughness: 0.88, envLight: 0.8 })));
-        const near = new THREE.Group();
-        // The occlusion heights are in model meters; the base is the model's
-        // world height (a roof for a tower, the ground for a front).
-        const parts = t.groups && renderer ? groupMeshes(t, landmarkMaterials({ envMap, overhangs: t.overhangs ?? null, baseY: p.model.y })) : [];
-        for (const m of parts) near.add(m);
-        for (const card of t.cards ?? []) {
-          (parts.length ? near : far).add(cardMesh(card));
-          if (parts.length) far.add(cardMesh(card));
-        }
-        if (parts.length) {
-          lod.addLevel(near, 0);
-          lod.addLevel(far, LANDMARK_FAR_DISTANCE);
-          info.pbr += 1;
-        } else {
-          lod.addLevel(far, 0);
-        }
-        // Count the model only when its scan textures have loaded, so a
-        // screenshot that waits on `info.towers` shows the final look.
-        if (parts.length) await landmarkTexturesReady();
-        lod.position.set(p.model.x, p.model.y, p.model.z);
-        lod.rotation.y = p.model.yaw;
-        root.add(lod);
-        info.towers += 1;
-        info.triangles += parts.length ? Object.values(t.groups).reduce((n, g) => n + g.positions.length / 9, 0) : t.indices.length / 3;
-      }),
-    );
+    if (!TEMPLATES[p.id]) continue;
+    if (loadDistance === Infinity) start(p);
+    else pending.push(p);
   }
-  return { root, info, ready: Promise.all(tasks) };
+  // `ready` resolves when every model is placed (it waits for the models
+  // that are not in range yet), and rejects when a load fails.
+  let resolveAll;
+  const all = pending.length ? new Promise((r) => (resolveAll = r)) : Promise.resolve();
+  const ready = all.then(() => Promise.all(tasks));
+
+  return {
+    root,
+    info,
+    ready,
+    // Starts the loads of the models in range of the camera. Cheap: it
+    // returns at once when every model has started.
+    update(cameraPosition) {
+      updated = true;
+      if (!pending.length) return;
+      for (let i = pending.length - 1; i >= 0; i -= 1) {
+        const p = pending[i];
+        if (!inLoadRange(p.model, cameraPosition.x, cameraPosition.z, loadDistance)) continue;
+        pending.splice(i, 1);
+        start(p).catch((err) => console.error(err));
+      }
+      if (!pending.length) resolveAll();
+    },
+    settled: () => info.loading === 0 && (updated || loadDistance === Infinity),
+  };
 }

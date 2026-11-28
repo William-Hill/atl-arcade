@@ -33,7 +33,9 @@ const spots = data.spots.filter((s) => !only || only.includes(s.id));
 // The provenance of all the renders has one commit and one query. A run
 // with --only keeps the other renders, so it must run at the same commit,
 // with the same query and no local changes; else make all the renders again.
-const query = `level=${levelName}&mute=1&intro=0&view=fixed&skater=capsule&${CARD_ART.query}`;
+// landmarkload=all: the page moves the camera from spot to spot, so every
+// landmark template loads at once (#431).
+const query = `level=${levelName}&mute=1&intro=0&view=fixed&skater=capsule&landmarkload=all&${CARD_ART.query}`;
 const provPath = resolve(outDir, "provenance.json");
 const old = existsSync(provPath) ? JSON.parse(readFileSync(provPath, "utf8")) : {};
 const commit = execSync("git rev-parse HEAD", { cwd: root }).toString().trim();

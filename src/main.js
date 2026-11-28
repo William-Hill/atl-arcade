@@ -51,7 +51,7 @@ import { meshWorkerCount, startGeoMeshBuild, startLevelProps } from "./level/geo
 import { buildingSpan, terrainOf } from "./level/geo/terrain.js";
 import { FAR_TERRAIN_BUILD, createGeoLights, createGeoView, loadPropTemplates } from "./render/geo-view.js";
 import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
-import { createLandmarksView } from "./render/landmarks-view.js";
+import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
@@ -400,8 +400,11 @@ const edgeFence = geo && env.fence
 if (edgeFence) scene.add(edgeFence.group);
 
 // Landmark models on the real roofs (img2threejs towers, rooftop signs).
-// ?landmarks=0 leaves them out.
-const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look }) : null;
+// ?landmarks=0 leaves them out. Each template loads when the camera comes
+// within the far plane + LANDMARK_LOAD_MARGIN of its model (#431);
+// ?landmarkload=all loads every template at once.
+const landmarkLoadDistance = params.get("landmarkload") === "all" ? Infinity : GEO_FAR + LANDMARK_LOAD_MARGIN;
+const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, loadDistance: landmarkLoadDistance }) : null;
 if (landmarks) {
   scene.add(landmarks.root);
   landmarks.ready.catch((err) => console.error(err));
@@ -460,15 +463,17 @@ if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));
 }
-// True when the roof models and the landmark GLBs are placed (or failed),
-// for scripts/card-art.mjs (#220).
+// True when the landmark GLBs are placed (or failed) and the roof models in
+// load range are placed (or failed), for scripts/card-art.mjs (#220).
 // `landmarksFailed` counts the loads that failed: the card art stops then.
-let landmarksLoaded = false;
-let landmarksFailed = 0;
-Promise.allSettled([landmarks?.ready, landmarkModels?.ready]).then((all) => {
-  landmarksFailed = all.filter((r) => r.status === "rejected").length;
-  landmarksLoaded = true;
+let landmarkGlbsDone = false;
+let landmarkGlbsFailed = 0;
+Promise.allSettled([landmarkModels?.ready]).then((all) => {
+  landmarkGlbsFailed = all.filter((r) => r.status === "rejected").length;
+  landmarkGlbsDone = true;
 });
+const landmarksLoaded = () => landmarkGlbsDone && (!landmarks || landmarks.settled());
+const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0);
 
 // The street kit (trees, lamps, benches, roof units) loads after the level
 // shows. ?props=0 leaves it out. With the GLB trees (pbr), the batch goes in
@@ -1638,6 +1643,8 @@ function frame(now) {
   if (rain) rain.update(camera, now / 1000, weatherView?.state, renderer.domElement.height);
   if (streetSigns) streetSigns.update(isoFocus ?? camera.position);
   if (meshyProps) meshyProps.update(camera.position);
+  // Starts the landmark template loads in range of the camera (#431).
+  if (landmarks) landmarks.update(camera.position);
   perf.end("views");
   // The view test for the people and NPC skater syncs (#189), from the
   // camera of this frame.
@@ -1869,7 +1876,7 @@ window.__atl = {
       return geo && levelView.facadeGlb ? { ...levelView.facadeGlb } : null;
     },
     get landmarks() {
-      return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded, failed: landmarksFailed } : null;
+      return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
     },
     // The skatepark (#222): the pad, the placements and the model stats.
     get skatepark() {

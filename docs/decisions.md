@@ -3301,6 +3301,51 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Triangle budget (kit triangles for each house, the BeltLine level, `src/level/geo/victorian.test.js`): craftsman mean 759 (median 730, max 2976); shotgun mean 1040 (median 816, max 3430); Victorian mean 1046 (median 1007, max 2319). Rule: each Victorian house stays under the largest current house, and the Victorian mean stays within 10 % of the larger current mean.
 - Known, not changed here: the anchor district mix in `baseStyle()` acts only when the level is given, so a few buildings get a different style with and without the level (for example, a roof with no porch). This was so before #407.
 
+## 2026-11-28: Building styles from the Fulton County structure footprints (#406)
+
+- Source: Fulton County GIS, "Structure Footprints" (`https://services1.arcgis.com/AQDHTHDrZzfsFsB5/arcgis/rest/services/Structure_Footprints/FeatureServer/0`). It has the year built, the stories, and the parcel land use code (LUC) for each structure. The layer states no license. Owner choice (2026-11-28): use it and cite "Fulton County GIS" in the level attribution, as for the City of Atlanta layers with no stated license. Research: `docs/research/2026-11-28-fulton-parcel-data.md`. Row in `docs/sources.md`.
+- Not used: the Fulton County "Tax Parcels" layer. It is CC BY-SA (share-alike, no version) and has no year built and no stories. Owner choice (2026-11-28): no CC BY-SA data in the ODbL `level.json`. The layer would add the land use of only 46 buildings.
+- Pipeline: `scripts/fulton-structures.mjs` writes `levels/beltline-eastside/raw/fulton-structures.json` (fetched once, 1,251 structures). `scripts/build-block.mjs` joins it with the pure `scripts/parcel-join.mjs` (point in polygon, both ways) and writes `parcel: { landUse, yearBuilt, stories }` on each joined building, and `stats.parcels`. The parcel id and the structure form stay in the raw file, to keep the first download small (`level.json` +3.7 KB gzip).
+- Coverage: 988 of 1,042 buildings join; 988 get a land use, 960 a year built, 814 a story count.
+- Style: `styleFromParcel(b, area)` in the new pure module `src/level/geo/parcel-style.js`. `chooseStyle()` calls it after the name, the OSM type, and the OSM material, and before the hash, with no other change, so #407 (the Victorian style) can merge next to it. Rules: a house before 1910 gets `shotgun-house` (a Victorian style can replace it after #407), other houses `craftsman-house`, a house parcel with 4 stories or 14 m gets `stucco-apartment`; townhouses `stucco-apartment`; apartments and condos by era (from 1990 `modern-apartment`); lofts, offices, warehouses, and industry before 1960 get the brick styles; retail `storefront`; churches `church`; parking decks `parking-deck`. A footprint under 40 m² keeps the size rule (`garage`). Vacant land and common areas give no style.
+- Hash-decided buildings (`scripts/style-coverage.mjs`, the style changes with the id): 191 before, 23 after.
+- The parcel style comes before the district mix: the mix is a guess, the parcel data is not.
+- The lab reference building changes: `w270469054` (brick-loft pick 0 of the art loop) is a 2014 condo in the county data, so it now gets `modern-apartment`. `LAB_KIND=brick-loft LAB_PICK=0` now shows another building. The tests that used it as a brick loft now use it with the brick-loft style given in the test.
+- Not changed: the OSM `building=house` buildings (764) keep `craftsman-house` from `BY_TYPE`, so their year built does not change their style yet. The story count is not used for the floor count (`floorCount()` uses the OSM levels).
+
+## 2026-11-28: Wall labels from Mapillary street images (#408)
+
+- **Status: decided.** The owner accepted the proposal on 2026-11-28 (PR #420). The owner treats Skate ATL as a commercial use under Mapillary terms section 12, so the section 12 safeguards apply.
+- Research: `docs/research/2026-11-27-mapillary-facade-labels.md` (Mapillary Terms of Use of 2024-02-15, CC BY-SA 4.0 legal code, CC FAQ; fetched 2026-11-28). Not legal advice; a lawyer has not read it.
+- Decision: an agent may read Mapillary images (CC BY-SA 4.0, Mapillary terms section 3) through the published API with a registered app (section 11), and record 4 labels for each street-facing building: wall material, main wall color, floor count, style. The labels are facts, so CC BY-SA most probably does not control them (legal code section 2(a)(2); CC FAQ, data). No pixel goes into the game.
+- Precaution for database rights (legal code section 4): the labels go in a separate file, `levels/beltline-eastside/facades.json`, under CC BY-SA 4.0. They do not go into the ODbL `level.json`. Share-alike does not apply to the game or its code (legal code section 3(b); CC FAQ, collections).
+- Attribution: the Mapillary logo and a link to `https://www.mapillary.com` (terms section 11), "Wall colors and materials: labels from Mapillary street images, CC BY-SA 4.0" in the credits and the level attribution, and for each building the image id, the image link, the creator username, and the capture date in `facades.json`. A new row in `docs/sources.md`.
+- People and cars: no image is stored in the repository; the cache is deleted after use; the label schema has no free-text field; an image with a face or plate that is not blurred is skipped and flagged to Mapillary (terms sections 5 and 6). No re-identification.
+- Commercial use (owner choice): the section 12 safeguards apply. The written process: no image file in the repository, no image in a log, the cache is deleted after the labels are made, and no attempt to unblur or re-identify.
+- Next step: the owner registers a Mapillary app and saves its client token for `graph.mapillary.com`. Then an agent counts the coverage of the BeltLine Eastside bbox before the 50-building pilot. The count was not done: the API returned "Invalid OAuth 2.0 Access Token" (code 190) with no token.
+- Not done: a lawyer has not read the research note.
+- Alternative: contribute the checked labels to OpenStreetMap as `building:colour` and `building:material` (terms section 13), after a review of the OSM automated edit rules.
+
+## 2026-11-28: The parcel year built for the OSM house types (#406 follow-up)
+
+- Before: an OSM `building=house`, `detached`, `semidetached_house`, or `terrace` got its style from `BY_TYPE` before the Fulton County data, so its year built did nothing.
+- Now: `houseEraStyle(b, area)` in `src/level/geo/parcel-style.js` runs for these types and in the parcel house rule. A house parcel (land use group "house") built before 1910 gets `victorian-house`, or `shotgun-house` when it has one story (or no story count) and a footprint of 120 m² (`SHOTGUN_AREA`) or less. From 1910 on, or with no year, the OSM type keeps its style: the kit has no house style newer than the craftsman house. A footprint under 40 m² is an outbuilding and keeps its style.
+- The historic district mix (#407) does not change a house that the year decides. Owner choice (2026-11-28): the mix still changes the houses built 1910 to 1944. The assessor years near 1910 to 1925 are often estimates for older houses.
+- Effect in the BeltLine Eastside level (with the historic districts, `chooseStyle(b, level)` before and after, 17 buildings change):
+  - Out of the districts: 4 craftsman houses built before 1910 become Victorian houses.
+  - In Inman Park, the pre-1910 houses now follow the year, not the mix: 6 craftsman and 3 shotgun houses become Victorian houses, 2 Victorian houses and 1 shotgun house become craftsman houses (outbuildings of 25 to 27 m² that keep the OSM type), and 1 Victorian house becomes a shotgun house (one story, 55 m²).
+  - Totals: victorian-house 155 to 165, craftsman-house 602 to 595, shotgun-house 32 to 29. The hash count does not change (23).
+- A Victorian house can now be out of a historic district, but only from the year built (the #407 test checks this).
+
+## 2026-11-28: Iso map re-bake after the LiDAR heights
+
+- `assets/map/beltline-eastside/` is baked again (153 tiles, Apple M4 Max GPU, `BAKE_GPU=1`), so the full map shows the LiDAR heights of #423 and the house styles of #406 (parcel year built). The provenance lists "USGS 3DEP LiDAR 2018 (heights)".
+- The bake query now has `skydome=0`, a new switch in `src/main.js` that hides only the sky dome. With the dome, the orthographic camera saw a different part of it from each tile, so each tile had its own sky color and the map showed seams. The sky still sets the light, the env map, and the fog color, as in the game. A first try with `sky=0` made the middle tile about 7% darker than the game (mean RGB 79/98/67 against 86/104/71); with `skydome=0` it is 85/104/71.
+- The bake query now has `districtgrade=0`, a new switch in `src/main.js`. The pbr look tints the grade by the district at the camera, so each tile had the grade of its district. With the switch, the trail grade applies everywhere. The game is not changed when the switch is absent.
+- The sky of the bake is now (205, 228, 246), the same in all 153 tiles. `ISO_BACKGROUND` in `src/ui/fullmap.js` and `BACKGROUND` in `scripts/iso-pyramid.py` are now `#cde4f6`, so the fill past the grid matches the tiles.
+- The ground still shows small steps at some tile edges (the edge-to-inside ratio of the pixel jumps is 1.15 on columns and 1.27 on rows; it was 1.08 and 1.25 before). This was there before the re-bake and is not fixed.
+- The new map is brighter than the 2026-11-06 bake, because the game look changed after that bake.
+
 ## 2026-11-28 — chooseStyle() gives the same style with and without the level
 
 - Problem: the anchor district mix in `baseStyle()` (`src/level/geo/styles.js`) acted only when the caller gave the level. The mesh build gives the level. The porch fronts (`houseFronts()`), the lab, the props, the shop signs, and the aprons do not. On the BeltLine level, 16 of 1042 buildings got two different styles (for example, a house roof with no porch, or a porch front on an apartment).

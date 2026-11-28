@@ -613,10 +613,10 @@ describe("the front wall of a building with no street wall", () => {
   });
 
   it("gives the BeltLine lab building a front on open ground", () => {
-    // The first brick-loft lab building before the LiDAR heights (2026-11-27)
-    // changed the lab order; the test keeps the same building.
+    // The old brick-loft lab building. Since #406 the Fulton County data
+    // gives it another style (a 2014 condo), but the front rule does not
+    // depend on the style.
     const lab = LEVEL.buildings.find((b) => b.id === "w270469054");
-    expect(chooseStyle(lab)).toBe("brick-loft");
     const ring = orientRing(lab.outer, false);
     const f = frontEdges(LEVEL).get(lab.id);
     expect(f.street).toBe(false);
@@ -868,6 +868,11 @@ describe("the house porches", () => {
       const g = sample(x, z);
       return Boolean(g && byId.has(g.id) && g.id !== self);
     };
+    // The loop keeps the ids of the bad porches and the test makes one
+    // expect at the end. An expect for each of the approximately 100,000
+    // porch vertices took approximately 0.8 s.
+    const onWay = new Set();
+    const inBuilding = new Set();
     let porches = 0;
     for (const [id, front] of houses) {
       const b = byId.get(id);
@@ -882,10 +887,12 @@ describe("the house porches", () => {
       for (let i = 0; i < m.positions.length; i += 3) {
         const x = m.positions[i];
         const z = m.positions[i + 2];
-        expect(isStreet(x, z), `porch of ${id} on a way`).toBe(false);
-        expect(blocked(x, z), `porch of ${id} in another building`).toBe(false);
+        if (isStreet(x, z)) onWay.add(id);
+        if (blocked(x, z)) inBuilding.add(id);
       }
     }
+    // One comparison, so that a failure shows the two sets.
+    expect({ onWay: [...onWay], inBuilding: [...inBuilding] }).toEqual({ onWay: [], inBuilding: [] });
     expect(porches).toBeGreaterThan(150);
   });
 });

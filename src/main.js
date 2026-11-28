@@ -51,7 +51,7 @@ import { meshWorkerCount, startGeoMeshBuild, startLevelProps } from "./level/geo
 import { buildingSpan, terrainOf } from "./level/geo/terrain.js";
 import { FAR_TERRAIN_BUILD, createGeoLights, createGeoView, loadPropTemplates } from "./render/geo-view.js";
 import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
-import { createLandmarksView } from "./render/landmarks-view.js";
+import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
@@ -189,6 +189,9 @@ renderer.info.autoReset = false;
 // cut is not visible. On the low tier, 320 m keeps the playtest at 60 FPS
 // in headless SwiftShader with video capture on (see docs/decisions.md).
 const GEO_FAR = tier.far;
+// The far plane of the perspective camera: the tier far plane, or 4000 m
+// with ?fog=0 (an overview with no fog).
+const GEO_CAMERA_FAR = params.get("fog") === "0" ? 4000 : GEO_FAR;
 const GEO_FOG_NEAR = tier.fogNear;
 // The city look (src/render/look.js): pbr on the high tier, toon on the
 // others. ?look=toon|pbr sets it.
@@ -400,8 +403,13 @@ const edgeFence = geo && env.fence
 if (edgeFence) scene.add(edgeFence.group);
 
 // Landmark models on the real roofs (img2threejs towers, rooftop signs).
-// ?landmarks=0 leaves them out.
-const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, after: firstFrame }) : null;
+// ?landmarks=0 leaves them out. Each template loads when the camera comes
+// within the camera far plane + LANDMARK_LOAD_MARGIN of its model (#431).
+// ?landmarkload=all, and the iso view (a wide orthographic view), load
+// every template at once, after the first frame (#413).
+const landmarkLoadAll = params.get("landmarkload") === "all" || params.get("view") === "iso";
+const landmarkLoadDistance = landmarkLoadAll ? Infinity : GEO_CAMERA_FAR + LANDMARK_LOAD_MARGIN;
+const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, loadDistance: landmarkLoadDistance, after: firstFrame }) : null;
 if (landmarks) {
   scene.add(landmarks.root);
   landmarks.ready.catch((err) => console.error(err));
@@ -460,15 +468,17 @@ if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));
 }
-// True when the roof models and the landmark GLBs are placed (or failed),
-// for scripts/card-art.mjs (#220).
+// True when the landmark GLBs are placed (or failed) and the roof models in
+// load range are placed (or failed), for scripts/card-art.mjs (#220).
 // `landmarksFailed` counts the loads that failed: the card art stops then.
-let landmarksLoaded = false;
-let landmarksFailed = 0;
-Promise.allSettled([landmarks?.ready, landmarkModels?.ready]).then((all) => {
-  landmarksFailed = all.filter((r) => r.status === "rejected").length;
-  landmarksLoaded = true;
+let landmarkGlbsDone = false;
+let landmarkGlbsFailed = 0;
+Promise.allSettled([landmarkModels?.ready]).then((all) => {
+  landmarkGlbsFailed = all.filter((r) => r.status === "rejected").length;
+  landmarkGlbsDone = true;
 });
+const landmarksLoaded = () => landmarkGlbsDone && (!landmarks || landmarks.settled());
+const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0);
 
 // The street kit (trees, lamps, benches, roof units) loads after the level
 // shows. ?props=0 leaves it out. With the GLB trees (pbr), the batch goes in
@@ -707,7 +717,7 @@ const ISO_BACK = 600;
 const camera =
   params.get("view") === "iso" && geo
     ? Object.assign(new THREE.OrthographicCamera(-1, 1, 1, -1, 1, ISO_BACK * 3), { userData: { mpp: ISO.mpp } })
-    : new THREE.PerspectiveCamera(60, 1, 0.1, geo ? (params.get("fog") === "0" ? 4000 : GEO_FAR) : 500);
+    : new THREE.PerspectiveCamera(60, 1, 0.1, geo ? GEO_CAMERA_FAR : 500);
 // view=follow (default), view=orbit (drag to look), view=fixed (screenshot reference).
 const view = params.get("view") ?? "follow";
 // ?cam=x,y,z,lookX,lookY,lookZ sets the fixed camera (for screenshots).
@@ -1638,6 +1648,8 @@ function frame(now) {
   if (rain) rain.update(camera, now / 1000, weatherView?.state, renderer.domElement.height);
   if (streetSigns) streetSigns.update(isoFocus ?? camera.position);
   if (meshyProps) meshyProps.update(camera.position);
+  // Starts the landmark template loads in range of the camera (#431).
+  if (landmarks) landmarks.update(camera.position);
   perf.end("views");
   // The view test for the people and NPC skater syncs (#189), from the
   // camera of this frame.
@@ -1869,7 +1881,7 @@ window.__atl = {
       return geo && levelView.facadeGlb ? { ...levelView.facadeGlb } : null;
     },
     get landmarks() {
-      return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded, failed: landmarksFailed } : null;
+      return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
     },
     // The skatepark (#222): the pad, the placements and the model stats.
     get skatepark() {

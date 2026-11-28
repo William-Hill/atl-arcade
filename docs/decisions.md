@@ -3385,6 +3385,10 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - `heights.json` entries can now carry `confidence`. `scripts/building-sources.mjs` uses it for an override height; with no value, an override stays `medium`.
 - The isometric full map is baked again (153 tiles), so it shows the three new heights. The sky is still one color in all tiles.
 
+## 2026-11-28: Landmark templates load by distance; the vsToon textureMB cap is 1.85x (#431)
+
+Owner decisions. The toon `jsMB` was 1.01 MB (cap 1.0) because both landmark templates (190 kB of gzip JS) loaded in every run, and both models stand past the camera far plane from the BeltLine Eastside spawn (941 m and 1075 m). A template now loads when the camera comes within the far plane + 150 m of its model; `?landmarkload=all` loads every template (tests and card art). The toon `jsMB` is now 0.81 MB. The change lowers the texture memory of both looks, but the toon run more, so the phone/pbr vsToon textureMB ratio went from 1.58x to 1.77x; the owner raised that cap from 1.65x to 1.85x. Details: `docs/perf/431/README.md`.
+
 ## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.

@@ -1,0 +1,1093 @@
+{
+  "date": "2026-11-28T15:47:20.215Z",
+  "level": "beltline-eastside",
+  "gpu": "swiftshader (software, CPU)",
+  "machine": {
+    "cpus": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "platform": "linux"
+  },
+  "viewport": "1280x720 @1",
+  "rideSeconds": 5,
+  "maxWallSeconds": 150,
+  "extra": "",
+  "runs": [
+    {
+      "quality": "low",
+      "look": "toon",
+      "run": 1,
+      "load": 0.8,
+      "finished": true,
+      "wallSeconds": 8.3,
+      "frame": {
+        "frames": 56,
+        "meanMs": 138.7,
+        "p95Ms": 166.7,
+        "medianFps": 7.5
+      },
+      "calls": 84,
+      "triangles": 261279,
+      "geometries": 95,
+      "textures": 82,
+      "textureMB": 264.9,
+      "textureTop": [
+        {
+          "name": "street-signs--1,-1.map",
+          "width": 1024,
+          "height": 4096,
+          "depth": 1,
+          "bytes": 22369621
+        },
+        {
+          "name": "tripo_part_0_base_color",
+          "width": 2048,
+          "height": 2048,
+          "depth": 1,
+          "bytes": 22369621
+        },
+        {
+          "name": "PMREM.cubeUv",
+          "width": 768,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 6291456
+        },
+        {
+          "name": "PMREM.cubeUv",
+          "width": 768,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 6291456
+        },
+        {
+          "name": "mural--1,-8.map",
+          "width": 1024,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 5592405
+        },
+        {
+          "name": "skate_trim_color",
+          "width": 1024,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 5592405
+        },
+        {
+          "name": "drinking_fountain_color",
+          "width": 1024,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 5592405
+        },
+        {
+          "name": "patio_umbrella_color",
+          "width": 1024,
+          "height": 1024,
+          "depth": 1,
+          "bytes": 5592405
+        }
+      ],
+      "heapMB": 55.7,
+      "firstFrameMs": 4752,
+      "settledMs": 12847,
+      "requests": 143,
+      "downloadMB": {
+        "js": 1.01,
+        "glb": 3.99,
+        "textures": 0.66,
+        "wasm": 1.18,
+        "data": 0,
+        "other": 0.01,
+        "total": 6.85
+      },
+      "stepsPerFrame": 5,
+      "systems": {
+        "skater": {
+          "meanMs": 0.348,
+          "p95Ms": 0.6,
+          "perStepMs": 0.07
+        },
+        "walkers": {
+          "meanMs": 1.351,
+          "p95Ms": 2,
+          "perStepMs": 0.27
+        },
+        "walkersView": {
+          "meanMs": 0.097,
+          "p95Ms": 0.2
+        },
+        "crowd": {
+          "meanMs": 0.377,
+          "p95Ms": 0.8,
+          "perStepMs": 0.075
+        },
+        "crowdView": {
+          "meanMs": 0.089,
+          "p95Ms": 0.1
+        },
+        "traffic": {
+          "meanMs": 0.833,
+          "p95Ms": 1.2,
+          "perStepMs": 0.167
+        },
+        "trafficView": {
+          "meanMs": 0.161,
+          "p95Ms": 0.2
+        },
+        "npcSkaters": {
+          "meanMs": 0.005,
+          "p95Ms": 0,
+          "perStepMs": 0.001
+        },
+        "npcSkatersView": {
+          "meanMs": 0,
+          "p95Ms": 0
+        },
+        "views": {
+          "meanMs": 2.162,
+          "p95Ms": 3.2
+        },
+        "render": {
+          "meanMs": 2.446,
+          "p95Ms": 3.5
+        }
+      },
+      "top": [
+        {
+          "file": "/assets/skater-DeXp1o6I.glb",
+          "kB": 2713
+        },
+        {
+          "file": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+          "kB": 1149
+        },
+        {
+          "file": "/assets/main-CJQqz1xQ.js",
+          "kB": 353
+        },
+        {
+          "file": "/assets/city_bike-D-sClH5p.glb",
+          "kB": 232
+        },
+        {
+          "file": "/assets/street-kit-CEVzTpPi.glb",
+          "kB": 172
+        },
+        {
+          "file": "/assets/skate_trim_color-DbAZlesM.jpg",
+          "kB": 159
+        },
+        {
+          "file": "/assets/level-B1AH7YkK.js",
+          "kB": 153
+        },
+        {
+          "file": "/assets/drinking_fountain-fJffefrf.glb",
+          "kB": 142
+        }
+      ],
+      "files": [
+        {
+          "file": "/assets/skater-DeXp1o6I.glb",
+          "kB": 2713,
+          "startMs": 124
+        },
+        {
+          "file": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+          "kB": 1149,
+          "startMs": 124
+        },
+        {
+          "file": "/assets/main-CJQqz1xQ.js",
+          "kB": 353,
+          "startMs": 18
+        },
+        {
+          "file": "/assets/city_bike-D-sClH5p.glb",
+          "kB": 232,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/street-kit-CEVzTpPi.glb",
+          "kB": 172,
+          "startMs": 3805
+        },
+        {
+          "file": "/assets/skate_trim_color-DbAZlesM.jpg",
+          "kB": 159,
+          "startMs": 8616
+        },
+        {
+          "file": "/assets/level-B1AH7YkK.js",
+          "kB": 153,
+          "startMs": 125
+        },
+        {
+          "file": "/assets/drinking_fountain-fJffefrf.glb",
+          "kB": 142,
+          "startMs": 4754
+        },
+        {
+          "file": "/assets/food_cart-ORA-njsd.glb",
+          "kB": 135,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/e_scooter-DLKGHIs4.glb",
+          "kB": 124,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/sculpture_ribbon-CmaZmN7b.glb",
+          "kB": 120,
+          "startMs": 4756
+        },
+        {
+          "file": "/assets/toon-C7wvSziM.js",
+          "kB": 113,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/ponce-city-market-tower-CV1eKUPq.js",
+          "kB": 108,
+          "startMs": 3049
+        },
+        {
+          "file": "/assets/picnic_table-DB9GnjIv.glb",
+          "kB": 107,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/three.core-CVy_Bt7O.js",
+          "kB": 98,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/ledge_planter-Cz7vd93c.glb",
+          "kB": 97,
+          "startMs": 4753
+        },
+        {
+          "file": "/assets/bike_dock-7gVh7EsC.glb",
+          "kB": 97,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/patio_umbrella-DxRH0H_H.glb",
+          "kB": 92,
+          "startMs": 4755
+        },
+        {
+          "file": "/assets/normal-D4GkI7qp.jpg",
+          "kB": 85,
+          "startMs": 7129
+        },
+        {
+          "file": "/assets/krog-street-market-front-D5o4CyQn.js",
+          "kB": 82,
+          "startMs": 3049
+        },
+        {
+          "file": "/assets/eyes-B3QFcDm-.png",
+          "kB": 78,
+          "startMs": 9367
+        },
+        {
+          "file": "/assets/ground-8EXmpwS-.js",
+          "kB": 62,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+          "kB": 62,
+          "startMs": 3810
+        },
+        {
+          "file": "/assets/color-BtNklngQ.jpg",
+          "kB": 62,
+          "startMs": 7130
+        },
+        {
+          "file": "/assets/color-BV2rtnvG.jpg",
+          "kB": 53,
+          "startMs": 3049
+        },
+        {
+          "file": "/assets/mouth-Cl-cWCsG.png",
+          "kB": 48,
+          "startMs": 9368
+        },
+        {
+          "file": "/assets/normal-CYUCL9bN.jpg",
+          "kB": 45,
+          "startMs": 7130
+        },
+        {
+          "file": "/assets/rough-DRyqwfIO.jpg",
+          "kB": 37,
+          "startMs": 7130
+        },
+        {
+          "file": "/assets/rough-BXNYb3II.jpg",
+          "kB": 36,
+          "startMs": 7130
+        },
+        {
+          "file": "/assets/normal-Ixg8iKIY.jpg",
+          "kB": 31,
+          "startMs": 7129
+        },
+        {
+          "file": "/assets/painted_wooden_bench-CHJUVtri.glb",
+          "kB": 30,
+          "startMs": 3804
+        },
+        {
+          "file": "/assets/canopy-1cYdyB7n.js",
+          "kB": 28,
+          "startMs": 125
+        },
+        {
+          "file": "/assets/color-BuU1_ljC.jpg",
+          "kB": 27,
+          "startMs": 7129
+        },
+        {
+          "file": "/assets/rough-E-6uzbhF.jpg",
+          "kB": 16,
+          "startMs": 7129
+        },
+        {
+          "file": "/assets/bollard-CpV2BZKX.glb",
+          "kB": 13,
+          "startMs": 4754
+        },
+        {
+          "file": "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+          "kB": 12,
+          "startMs": 3810
+        },
+        {
+          "file": "/assets/main-D4FrVumi.css",
+          "kB": 9,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/landmarks-p2vBVw-H.js",
+          "kB": 6,
+          "startMs": 3049
+        },
+        {
+          "file": "/assets/renderer-JWul3_B8.js",
+          "kB": 5,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/ramp_quarter-CCZyZ-gi.glb",
+          "kB": 5,
+          "startMs": 4754
+        },
+        {
+          "file": "/assets/bench_trail-aRtx1exp.glb",
+          "kB": 5,
+          "startMs": 4754
+        },
+        {
+          "file": "/assets/features-DlyzSIhB.js",
+          "kB": 4,
+          "startMs": 125
+        },
+        {
+          "file": "/?level=beltline-eastside&quality=low&look=toon&perf=1&mute=1&npcseed=1&governor=0&run=free",
+          "kB": 2,
+          "startMs": null
+        },
+        {
+          "file": "/brand/loader-art.svg",
+          "kB": 2,
+          "startMs": 19
+        },
+        {
+          "file": "/assets/historic-districts-BZe07URH.js",
+          "kB": 2,
+          "startMs": 125
+        },
+        {
+          "file": "/assets/skatepark-DB7GBMfA.js",
+          "kB": 1,
+          "startMs": 125
+        },
+        {
+          "file": "/assets/facts-bGIMEI3D.js",
+          "kB": 1,
+          "startMs": 370
+        },
+        {
+          "file": "/assets/beltline-eastside-DARaoZtw.js",
+          "kB": 1,
+          "startMs": 381
+        },
+        {
+          "file": "/assets/RoomEnvironment-BC0Mq_S6.js",
+          "kB": 1,
+          "startMs": 3048
+        },
+        {
+          "file": "/assets/RoomEnvironment-DHS0y444.js",
+          "kB": 0,
+          "startMs": 3048
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/a1fbd520-23f5-46a2-bbc2-9324daa863c8",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/42c6541d-f67d-4f6b-ae01-9e635830f9e4",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/af63dc8b-c752-48ae-bc58-b91f6ff90f09",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/f61be110-de63-4f4d-8ab2-143a86b75de7",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/544bf1eb-9d7b-48db-97de-918a0d3516d3",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/931039f9-edb7-41d0-875e-70afa94bf2d6",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5de849c4-4032-4ea4-8ce3-9b0e98f69cd0",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/9e64acac-7f9d-42a4-8c20-9a7ff9fedb99",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/2072dc13-e27f-4ae4-bf58-8b8834bb1923",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/bb2374cd-ed3d-4c9a-be19-069a51932a44",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/7fef4813-c54a-4e9e-9ed6-e838bbd3ba16",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/9f4c8f47-9d83-40a8-b2b5-522be1d190bd",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/0d4d5835-869d-4adf-8851-75a3883d93e7",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/62b568c8-2ac1-4e3e-ae37-92e625c09931",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/780670e2-efc1-4340-a625-2b776e083ac2",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/89564374-69f6-4230-a8c7-0ae846022c7d",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/eafbd99f-1771-46ef-ae43-0f9ad7fc72a3",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/de58502c-be6c-41be-a634-a27c622882d8",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/323eed03-0543-4332-ae56-7c66869b6d47",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/62192667-204f-4c77-b1e8-aeba40586268",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/b8283b13-400b-4e65-88ec-f905075d01b5",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5bf49b7c-b971-493a-aeda-bc083d7daedd",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/a66c875c-af2d-4d82-920c-58cc97809dfe",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/66762c76-2b7b-4ca9-88a5-0ace91d93ebc",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d679f364-8210-4a03-a767-437a32f658af",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/2b969828-9e76-45b8-9aaf-5212b819d075",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/1d2f6987-cb87-43a6-ac32-cfc29ff8a2a6",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/cfaed0d5-e700-414c-8d9b-e3f7a718db93",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/aab82d1f-67ef-4c5c-8922-f5855e966e72",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/ca96bb26-978c-46ab-8e31-8664f8a16be1",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/1ea7dab0-2e30-4c82-8a6c-7df592a92b63",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/e9a0d544-d087-4a3a-889a-c4cc4b7843da",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/4f1a0511-9f63-449a-9dbf-6ce715356a7b",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/2786a6aa-9745-4354-b9e6-62ce174c6757",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/158ac746-6db7-4cbc-aea4-f48bbc32964b",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/ab5786ac-6b26-4c76-bd92-0cb68edcb820",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/9895151d-b7ac-4584-9f74-7487e5bb2f4a",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/c5e860e0-3d43-4fd6-9d56-299c19d035be",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/99f9bb5c-893d-4716-aa58-f5235a0dcba0",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/90f066aa-3be3-46ae-bbb2-26405b1b79b7",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5af0bdd3-5d62-4ab1-9010-6a3c9904bb6a",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/2115cde5-4bdd-4799-957a-159a9401c856",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/233c20d1-ca14-4726-8c39-8604e61d4b5b",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/19cf1899-4c01-419e-9f04-045558237690",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/0dacc427-aaa5-4f06-bc56-c89cee7789ef",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/c76ddec9-f9f3-495d-aeee-48c93166dfd2",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/8684beac-a62f-44d9-9a66-cc82726f742e",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/dece5c45-de6a-42ed-8841-38e8dfb1cbbc",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/0ef4adbd-92d6-42b8-99be-f4a50d8e8b6d",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d4f061a8-5d92-4935-9b35-276fb69105eb",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/f43d7408-4e53-4cfe-abf0-f99d0ecde289",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/c097f7a2-733f-4665-b663-bd03deb4312f",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/50f2c65c-bb43-43eb-b9fb-712c8ffc5f58",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/f55ce9b8-513c-48d4-b30c-61039eda77c9",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/ef965a9c-bdb4-4346-b26a-4d99916b4d76",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/ed33c4ff-bfcd-4e31-828c-700342348b3c",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/620c5930-d43f-4fa4-b268-2335bfad0eec",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/94bd51a5-85f2-464f-a9a7-586addcf5412",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d8334056-a20e-4e6a-a6e4-3146cc94f085",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/db0ec674-3b71-45d1-98f6-4ce1c1fe6666",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/647394cd-c0bb-4596-a151-c5351932c798",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/87700295-ac74-4db1-a61f-d5208e94c48e",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/7ad4ac19-5c0f-406d-8f32-d7374ca38b91",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d0f033bf-d068-48ea-b6e3-974016d78f5d",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/57ed5ae4-e90e-4d07-b837-0d46466f9a26",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/6bee3894-8828-46e0-b466-6f2848ddfc35",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/4e831ffd-116d-4f77-a45e-45d77aad2adc",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/1c9b09f2-2dff-4ca6-9911-243a1cad8867",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/8120e249-b1a4-4831-a137-8789ed700c44",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/78be6138-c270-4856-8b9e-cc632f59574a",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/24bbab80-41cd-4fd5-b104-9f4b5f4e0929",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/b6a78f1e-6474-4c0a-93f3-0577395539bc",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/3a327677-90b9-4adc-94b7-700e56db7ba2",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5262038b-6800-48a6-ae30-ef401416f1f8",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d23f8189-7d95-4d57-b2de-577397ee2dc1",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/ad7f1cf4-01cb-4ea3-bb38-95761127f828",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5f24fa00-b6d1-46f7-96d5-a4eaf00049a5",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/4bc20c3a-8b75-4e81-94b1-e3ba35462f53",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/458afc02-202c-4d02-8eae-1ae261b0af58",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/df5a2a6a-8887-40ba-a4b6-9e083f776e30",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/eb379aa7-639f-4ed3-9203-c2b0c64132ac",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/40c54f94-ad14-4e5a-9c76-9e5a224d67e1",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/edc0d4db-1ec1-42d5-b1c8-8bf452ab719f",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/fee0046a-c6ff-4a90-a516-94b33bce88e4",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/49ed00d7-899f-4ba7-8706-40ed9d9eb3ab",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/5b67ee92-1b9d-4f9b-a9e3-bad03a963812",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/c580e429-723b-468f-a7dd-64541c24df43",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/cb3886b3-a770-4428-9519-9f876bd65f65",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/0bbf3f29-931a-47ef-8e6d-002147aa7129",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/992d3d98-d249-4a68-9d1d-964485bbc536",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/d8dc2dd0-ed9b-4b35-9a47-3c8b62da30c9",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/e6185f31-8a0c-46f3-9db3-6bdde3913bc6",
+          "kB": 0,
+          "startMs": null
+        },
+        {
+          "file": "blob:http://127.0.0.1:5790/a4430bba-7ea7-4f68-ba83-15fb040a1668",
+          "kB": 0,
+          "startMs": null
+        }
+      ],
+      "firstDownloadMB": 5.1,
+      "lateLoads": {
+        "plan": {
+          "props": false,
+          "murals": false,
+          "ground": false
+        },
+        "firstFrameMs": 4752,
+        "started": {
+          "props": 3762
+        },
+        "done": {
+          "props": 8554
+        },
+        "failed": {}
+      },
+      "perfFrames": 61,
+      "drawSplit": {
+        "total": {
+          "calls": 84,
+          "triangles": 261279
+        },
+        "byPass": {
+          "main": {
+            "calls": 84,
+            "triangles": 261279
+          }
+        },
+        "rows": [
+          {
+            "pass": "main",
+            "kind": "mesh:surface-far",
+            "calls": 22,
+            "triangles": 40995
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:tripo_part",
+            "calls": 22,
+            "triangles": 23472
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:building",
+            "calls": 9,
+            "triangles": 5249
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:surface",
+            "calls": 7,
+            "triangles": 44182
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:mural",
+            "calls": 4,
+            "triangles": 12
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:peds",
+            "calls": 1,
+            "triangles": 46800
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:skater-outline",
+            "calls": 1,
+            "triangles": 23472
+          },
+          {
+            "pass": "main",
+            "kind": "batched:props",
+            "calls": 1,
+            "triangles": 23264
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-posts",
+            "calls": 1,
+            "triangles": 19920
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-feet",
+            "calls": 1,
+            "triangles": 19920
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+            "calls": 1,
+            "triangles": 4162
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:edge-fence-scrim",
+            "calls": 1,
+            "triangles": 3320
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-jogger",
+            "calls": 1,
+            "triangles": 1512
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-cyclist",
+            "calls": 1,
+            "triangles": 892
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-picnic_table_lod",
+            "calls": 1,
+            "triangles": 800
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-food_cart_lod",
+            "calls": 1,
+            "triangles": 797
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-dogWalker",
+            "calls": 1,
+            "triangles": 528
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-patio_umbrella_lod",
+            "calls": 1,
+            "triangles": 486
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-walker",
+            "calls": 1,
+            "triangles": 468
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-drinking_fountain_lod",
+            "calls": 1,
+            "triangles": 400
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-family",
+            "calls": 1,
+            "triangles": 302
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-skater",
+            "calls": 1,
+            "triangles": 206
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:car-lamps",
+            "calls": 1,
+            "triangles": 64
+          },
+          {
+            "pass": "main",
+            "kind": "batched:cars",
+            "calls": 1,
+            "triangles": 40
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:skater-blob",
+            "calls": 1,
+            "triangles": 16
+          }
+        ]
+      },
+      "pixelRatio": 1,
+      "post": null,
+      "errors": []
+    }
+  ]
+}

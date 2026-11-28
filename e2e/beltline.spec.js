@@ -37,7 +37,9 @@ function insidePoint(b) {
 }
 
 async function open(page, query) {
-  await page.goto(`/?level=beltline-eastside&mute=1&${query}`);
+  // landmarkload=all: the tests check both landmark models, and they stand
+  // out of load range of the spawn (#431).
+  await page.goto(`/?level=beltline-eastside&mute=1&landmarkload=all&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
   // The landmark towers load after the level; wait for them unless ?landmarks=0.
   if (!query.includes("landmarks=0")) {

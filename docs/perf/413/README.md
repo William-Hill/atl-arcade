@@ -14,7 +14,7 @@ Owner decision 2026-11-27: find the cause and cut the first download. Do not rai
 
 "Before" and "After" come from `node scripts/perf.mjs --looks pbr --seconds 5` (`runs/perf-before.json`, `runs/perf-after.json`). `npm run perf:check` on this branch (15 s rides, both looks) gives the same three "After" values. The per-file lists are in `pbr-downloads.md`.
 
-`npm run perf:check` still fails on 1 other cap: `jsMB` on the toon look is 1.01 MB (cap 1.0) on all three tiers. `main` at 2ade745 gives the same 1.01 MB (low/toon), so this change does not cause it. A separate issue tracks it.
+`npm run perf:check` still fails on 1 other cap: `jsMB` on the toon look is 1.01 MB (cap 1.0) on all three tiers. `main` at 2ade745 gives the same 1.01 MB (low/toon), so this change does not cause it. #431 tracks it.
 
 ## Cause
 

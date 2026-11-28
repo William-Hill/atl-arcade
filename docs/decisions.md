@@ -3346,6 +3346,12 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - The ground still shows small steps at some tile edges (the edge-to-inside ratio of the pixel jumps is 1.15 on columns and 1.27 on rows; it was 1.08 and 1.25 before). This was there before the re-bake and is not fixed.
 - The new map is brighter than the 2026-11-06 bake, because the game look changed after that bake.
 
+## 2026-11-28 — No wall AC unit on a house porch wall
+
+- Problem: the GLB facade kit (`facadeKitPlacements()`, `src/level/geo/facade-kit-glb.js`) gave `facadePlacements()` only the shop fronts (`frontEdges()`). A house is not in that map, so its porch wall counted as a side wall, and a wall AC unit could go next to the porch door. On the BeltLine level, 329 of 3692 wall AC units were on a porch wall.
+- Fix: a house (a house style with the level) gets its porch wall from `houseFronts()` as its front, as `facadeKit()` does (`houseFront()`). The side wall of a Victorian wrap porch is a wrap wall. For a house style, the front changes only the AC rule: the random draws, the windows, and every other module stay the same (`src/level/geo/porch-ac.test.js`).
+- Result: 0 AC units on porch walls; 3363 wall AC units. Lab captures: `reports/lab/craftsman-house-98-pbr-porch-ac-before/` and `-after/`.
+
 ## 2026-11-28 — chooseStyle() gives the same style with and without the level
 
 - Problem: the anchor district mix in `baseStyle()` (`src/level/geo/styles.js`) acted only when the caller gave the level. The mesh build gives the level. The porch fronts (`houseFronts()`), the lab, the props, the shop signs, and the aprons do not. On the BeltLine level, 16 of 1042 buildings got two different styles (for example, a house roof with no porch, or a porch front on an apartment).

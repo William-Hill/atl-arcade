@@ -83,6 +83,7 @@ describe("building source file: beltline-eastside (#88)", () => {
       expect(h.confidence, id).toBe(o.confidence ?? "medium");
     }
     expect(FILE.buildings.r15445924.height).toMatchObject({ value: 20.2, confidence: "low" });
+    expect(FILE.buildings.r15445924.floors).toMatchObject({ value: 6, confidence: "low" });
   });
 
   it("rebuilds the committed source file and report from the cached inputs, byte for byte", () => {

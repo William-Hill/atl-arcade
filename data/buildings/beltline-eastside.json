@@ -163,7 +163,7 @@
    "floors": {
     "value": 6,
     "source": "research",
-    "confidence": "medium",
+    "confidence": "low",
     "ref": "https://www.cbre.com/press-releases/cbre-arranges-126-million-sale-of-iris-o4w-near-atlantas-eastside-beltline"
    },
    "facade": {

@@ -106,7 +106,7 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
     const levels = Number(tags["building:levels"]);
     let floors;
     if (Number.isFinite(levels) && levels > 0) floors = { value: levels, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:levels" };
-    else if (override?.stories > 0) floors = { value: override.stories, source: "research", confidence: "medium", ref: override.source };
+    else if (override?.stories > 0) floors = { value: override.stories, source: "research", confidence: override.confidence ?? "medium", ref: override.source };
     else if (ov?.floors > 0) floors = { value: ov.floors, source: "overture", confidence: "medium", ref: `Overture Maps buildings, release ${overture.release}` };
     else floors = { value: Math.max(1, Math.round((height.value - 1) / LEVEL_HEIGHT)), source: "estimate", confidence: "low", ref: "(height - 1 m) / 3.2 m" };
 

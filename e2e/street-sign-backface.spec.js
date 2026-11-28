@@ -27,12 +27,13 @@ test("a street sign blade reads left to right from the front and from the back",
     signs.update({ x: 0, y: 0, z: 0 });
     scene.updateMatrixWorld(true);
 
-    // The blade is the part of the mesh above the post top less 0.2 m.
+    // The blade is the part of the mesh above the post top less 0.2 m, less
+    // the post top ring (y = 3.1 m).
     const pos = signs.group.children[0].geometry.attributes.position;
     let x0 = Infinity;
     let x1 = -Infinity;
     for (let i = 0; i < pos.count; i += 1) {
-      if (pos.getY(i) < 2.9) continue;
+      if (pos.getY(i) < 2.9 || Math.abs(pos.getY(i) - 3.1) < 1e-4) continue;
       x0 = Math.min(x0, pos.getX(i));
       x1 = Math.max(x1, pos.getX(i));
     }
@@ -54,7 +55,7 @@ test("a street sign blade reads left to right from the front and from the back",
       return { url: renderer.domElement.toDataURL("image/png"), px };
     }
 
-    // The test crops: the middle of the blade, away from the post at x = 0.
+    // The test crops: the middle of the blade, away from the post.
     const W = 600;
     const H = 80;
     const halfW = (x1 - x0) / 2 - 0.2;
@@ -74,7 +75,7 @@ test("a street sign blade reads left to right from the front and from the back",
     }
 
     // The evidence: the whole blade and the post from both sides.
-    const fullW = (x1 - x0) / 2 + 0.15;
+    const fullW = (x1 - x0) / 2 + 0.25;
     const frontUrl = shot(1, fullW, 0.3, 900, 220).url;
     const backUrl = shot(-1, fullW, 0.3, 900, 220).url;
     document.documentElement.innerHTML = `

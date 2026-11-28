@@ -10,11 +10,13 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 const ROW = 64; // px per atlas row.
 const ATLAS_W = 1024;
-const BLADE_H = 0.24; // m
+export const BLADE_H = 0.24; // m
 const BLADE_T = 0.03; // m
 const POST_H = 3.1;
-const POST_R = 0.045;
-const BLADE_Y = [POST_H - 0.05, POST_H - 0.33];
+export const POST_R = 0.045; // m at the top; the post is 1.2 x POST_R at the bottom.
+// The gap from the post to the near end of a blade.
+const BLADE_GAP = 0.002; // m
+export const BLADE_Y = [POST_H - 0.05, POST_H - 0.33];
 const GREEN = "#0d6b3c";
 const POST_COLOR = "#4b5a54";
 export const SIGN_TILE = 256; // m
@@ -83,6 +85,20 @@ export function bladeGeometry(length, row, atlasRows, widthPx) {
   return g;
 }
 
+// The post radius at height y over its foot: 1.2 x POST_R at the foot,
+// POST_R at the top (the CylinderGeometry in createStreetSigns()).
+export function postRadiusAt(y) {
+  return POST_R * (1.2 - (0.2 * Math.min(Math.max(y, 0), POST_H)) / POST_H);
+}
+
+// The x of a blade center on its post (the post at x = 0, before the yaw),
+// for blade i (BLADE_Y). The near end of the blade is BLADE_GAP out from the
+// post at the blade bottom, so the post never goes through the blade and its
+// first or last letter.
+export function bladeCenterX(length, i = 0) {
+  return postRadiusAt(BLADE_Y[i] - BLADE_H / 2) + BLADE_GAP + length / 2;
+}
+
 // `signs` are the placements of kind "street_sign": { x, y, z, names, yaws }.
 export function createStreetSigns(signs, { gradientMap = null, look = "toon" } = {}) {
   const group = new THREE.Group();
@@ -114,7 +130,7 @@ export function createStreetSigns(signs, { gradientMap = null, look = "toon" } =
       const length = (BLADE_H * widths[row]) / ROW;
       const g = bladeGeometry(length, row, rows, widths[row]);
       // The blade hangs off the post on its own street side.
-      g.translate(length / 2 - 0.1, 0, 0);
+      g.translate(bladeCenterX(length, i), 0, 0);
       q.setFromAxisAngle(up, s.yaws[i] ?? 0);
       m.compose(new THREE.Vector3(s.x, s.y + BLADE_Y[i], s.z), q, new THREE.Vector3(1, 1, 1));
       g.applyMatrix4(m);

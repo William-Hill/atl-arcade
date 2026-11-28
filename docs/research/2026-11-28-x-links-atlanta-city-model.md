@@ -9,6 +9,17 @@
   - Claude ran 2 web searches for Atlanta data sources.
 - Not done: Claude did not run Earth Online, MapAnything, or the NYC game. Claude did not open the Fulton County parcel field list.
 
+## Correction (2026-11-28)
+
+Claude compared the first text with `feat/realistic-nia-wheels`, which was 820 commits behind `main`. `main` already had part of the plan. The text below has these corrections:
+
+- LiDAR heights are done on `main` (`docs/research/2026-11-27-lidar-heights-spike.md`). Issue #434 is a duplicate of that work.
+- `docs/research/2026-11-28-fulton-parcel-data.md` and the closed issue #406 cover the Fulton County parcels.
+- MapAnything does not require CUDA. Its README example uses the CPU when CUDA is not available. Nobody tested the speed.
+- The video grids cover approximately the first 24 s of each video. Nobody sampled the unity3dvfx video. One of the 4 videos is in a quoted post.
+- Nobody saw police content in Earth Online.
+- Some Earth Online statements are inferences from the docs and one building: the height source order, and that an agent writes the building files.
+
 ## Summary
 
 | # | Link | What it is | Verdict |
@@ -21,7 +32,7 @@
 | 6 | nokonoko_1203 post | Kyoto aerial video: PLATEAU 3D city → Blender → image AI → video AI → ffmpeg | **Spike for a trailer**, not for the game |
 | 7 | gauravxupta post | Quotes a "digital twin" dashboard preview (a mine site with risk panels) | Skip |
 
-Main result: our pipeline already has the same architecture as Earth Online. We bake OSM, Overture heights, USGS 3DEP, and City of Atlanta GIS into `levels/*/level.json`. Earth Online is ahead in 4 areas: measured heights, per-building specs, measured roof colors, and provenance per data file. Each area has an Atlanta source. See "Plan for Atlanta".
+Main result: our pipeline already has the same architecture as Earth Online. We bake OSM, Overture heights, USGS 3DEP, and City of Atlanta GIS into `levels/*/level.json`. Earth Online is ahead in 3 areas: per-building specs, measured roof colors, and provenance per data file. See "Plan for Atlanta".
 
 ## 1. Earth Online (the San Francisco recreation)
 
@@ -59,7 +70,7 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 ### Not for us
 
 - Rust and wgpu. We stay on Three.js and Vite.
-- Traffic, pedestrian crowds, and police content. Our political rules forbid traffic danger and police.
+- Traffic simulation as a danger. Our political rules forbid traffic danger.
 - The "AAA realism" target. Our style is cel-shaded.
 
 ## 2. MapAnything (Meta and CMU)
@@ -67,7 +78,7 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 - Source: https://github.com/facebookresearch/map-anything. Code license Apache-2.0. About 4.0k stars.
 - It takes 1 to about 2,000 photos and gives metric depth, camera poses, and 3D points. It exports COLMAP and feeds gaussian splats.
 - The README names a separate Apache-2.0 model, `facebook/map-anything-apache`. The license of the default model `facebook/map-anything` was not verified. Use only the Apache model.
-- It needs a CUDA GPU. Run it in Colab or a cloud machine, not on this Mac.
+- A GPU is preferred. The README example can also use the CPU. Nobody tested it on a Mac.
 - Use for Skate ATL: a landmark tool. Take our own photos of a landmark, for example the Krog Street Tunnel. Get metric proportions. Then model a clean, cel-shaded version by hand. The point cloud is a reference, not a game mesh. Photogrammetry surfaces are too rough for a skater.
 
 ## 6. PLATEAU Kyoto video (nokonoko_1203)
@@ -89,10 +100,10 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 
 The order is by value for the game. Each step uses open data and keeps our current architecture.
 
-1. **LiDAR heights.** Use the USGS 3DEP lidar for Georgia (the 2018–2019 statewide program and the 2019–2020 Central Georgia program). Compute the median roof height per footprint: first returns minus the bare-earth DEM. This replaces the 110 default heights and the 98 capped Overture heights in the Eastside level. Check which project covers Fulton County first.
+1. **LiDAR heights.** Done on `main`. The Eastside level on `main` has 681 `lidar` and 26 `lidar-capped` heights, and 87 defaults.
 2. **Per-building spec and style files.** Extend #318 to the Earth Online shape: a rule file for most buildings, plus a per-building `style.json` and a short kit script for the hero streets (Ponce, North Ave, Edgewood, Krog). Agents write them from our own photos or from cleared Wikimedia photos.
 3. **Measured roof colors.** Measure one roof color per footprint from USDA NAIP for Georgia (public domain). Keep the images out of the repo. Ship only the color table.
-4. **Fulton County parcels.** The county Tax_Parcels service has land use and the number of units. Year built and storeys were not confirmed in the county fields. Check the field list first. Never ship owner names.
+4. **Fulton County parcels.** Already covered on `main` (#406, closed). See `docs/research/2026-11-28-fulton-parcel-data.md`.
 5. **NOTICE files and credits.** Add a NOTICE file next to each file in `levels/*/raw/` and `data/`. Generate the credits screen from them.
 6. **Street table.** Make a cited table for Atlanta street values (City of Atlanta and GDOT standards) before #319 (street cross-sections).
 7. **Tiles for the whole city.** Only after M2. Use 128 m tiles when a second neighborhood joins the first.
@@ -101,8 +112,6 @@ The order is by value for the game. Each step uses open data and keeps our curre
 ## Not verified
 
 - The license of the default MapAnything model.
-- Which 3DEP lidar project covers the Eastside bbox, and its point density.
-- The Fulton County parcel fields for year built and storeys.
 - The NAIP year and resolution for Fulton County.
 - Whether the FSL "competing use" clause applies to Skate ATL. We copy no code, so the risk is low.
 
@@ -117,7 +126,7 @@ The order is by value for the game. Each step uses open data and keeps our curre
 
 ## Issues created (2026-11-28, milestone M2)
 
-- #434: LiDAR heights (plan step 1).
+- #434: LiDAR heights (plan step 1). Duplicate: `main` already has this work.
 - #435: Per-building style files and kit scripts (plan step 2, extends #318).
 - #436: Measured roof colors from NAIP (plan step 3).
 - #437: Trailer spike (plan step 8).

@@ -8,6 +8,7 @@ import { buildingSpan } from "./terrain.js";
 import { roofPlan } from "./roof-plan.js";
 import { SIGN_COLORS, STYLES, chooseStyle, floorCount } from "./styles.js";
 import { orientRing } from "./extrude.js";
+import { labBuildings } from "./lab.js";
 import { muralWalls } from "./geo-mesh.js";
 
 const LEVEL = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../levels/beltline-eastside/level.json"), "utf8"));
@@ -300,7 +301,8 @@ describe("the facade kit and the murals", () => {
   });
 });
 
-// The lab building w270469054: a 27.1 m x 8.7 m brick loft, 9.7 m tall.
+// A 27.1 m x 8.7 m brick loft, 9.7 m tall: the shape of w270469054, the
+// brick-loft lab building before #406.
 const LOFT = STYLES.find((st) => st.id === "brick-loft");
 const LAB = orientRing([[0, 0], [27.1, 0], [27.1, 8.7], [0, 8.7]], false);
 
@@ -613,17 +615,17 @@ describe("the front wall of a building with no street wall", () => {
   });
 
   it("gives the BeltLine lab building a front on open ground", () => {
-    // The old brick-loft lab building. Since #406 the Fulton County data
-    // gives it another style (a 2014 condo), but the front rule does not
-    // depend on the style.
-    const lab = LEVEL.buildings.find((b) => b.id === "w270469054");
+    // The brick-loft lab building (pick 0) since #406: w211061298, a 1952
+    // brick building, 9.2 m tall, with two long walls of 46 m and 50 m.
+    const lab = labBuildings(LEVEL, "brick-loft")[0];
+    expect(lab.id).toBe("w211061298");
     const ring = orientRing(lab.outer, false);
     const f = frontEdges(LEVEL).get(lab.id);
     expect(f.street).toBe(false);
-    // The front is a long wall, and its normal points to the open side (+z):
-    // the other long wall faces the back of a neighbor.
-    expect(wall(ring, f.edge).len).toBeGreaterThan(27);
-    expect(wallNormal(ring, f.edge)[1]).toBeGreaterThan(0.99);
+    // The front is a long wall (46 m), and its normal points north (-z),
+    // to the open ground.
+    expect(wall(ring, f.edge).len).toBeGreaterThan(45);
+    expect(wallNormal(ring, f.edge)[1]).toBeLessThan(-0.99);
     expect(f.wraps.length).toBeGreaterThan(0);
   });
 });

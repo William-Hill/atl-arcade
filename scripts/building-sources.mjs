@@ -96,7 +96,10 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
 
     // Height: the same order as before (scripts/build-block.mjs buildingHeight).
     const h = buildingHeight(tags, ov, override, lidarRows?.[osmId] ?? null, yearByOsm.get(osmId)?.year ?? null);
-    const height = { value: round(h.height), source: h.source, confidence: HEIGHT_CONFIDENCE[h.source], ref: heightRef(h.source, { override, overtureRelease: overture?.release, lidarSource }) };
+    // An override can set a lower confidence (heights.json "confidence"),
+    // for a count that is not checked against a page.
+    const confidence = h.source === "override" && override.confidence ? override.confidence : HEIGHT_CONFIDENCE[h.source];
+    const height = { value: round(h.height), source: h.source, confidence, ref: heightRef(h.source, { override, overtureRelease: overture?.release, lidarSource }) };
     if (h.source === "override" && override.was) height.was = override.was;
 
     // Floors.

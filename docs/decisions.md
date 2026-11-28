@@ -3373,3 +3373,14 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Since #406, `w270469054` (the brick-loft lab building of art-loop rounds 0 to 3) gets `modern-apartment`: the Fulton County data shows a 2014 condo. `LAB_KIND=brick-loft LAB_PICK=0` now gives `w211061298`, a 1952 brick building (land use 106, 1 story in the county data, 9.2 m tall), with or without the historic districts.
 - The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
 - `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.
+
+## 2026-11-28: Height overrides for Iris O4W and the Fourth Ward office towers
+
+- The 2018 LiDAR predates these buildings, and Overture had them too low. `levels/beltline-eastside/heights.json` gets 3 overrides (stories x 3.2 m + 1 m, the rule of the file):
+  - Fourth Ward Offices Tower One (`w1139043888`): 11 stories, 36.2 m (was 23.16 m, Overture).
+  - Fourth Ward Offices Tower Two (`w1139043887`): 11 stories, 36.2 m (was 10.9 m, Overture).
+  - Iris O4W (`r15445924`): 6 stories, 20.2 m (was 9.9 m, Overture).
+- Sources for the towers: Metropolis (2024) calls the building "a 1.1 million-square-foot, 11-story commercial high rise"; Urbanize (2021) names "the first two 11-story office towers". Office floors are often taller than 3.2 m, so 36.2 m can be low.
+- Iris O4W: CBRE (2024) says only "mid-rise". The 6 stories come from listing sites in a web search; those pages refused a direct read. Owner choice (2026-11-28): use 6 stories with the confidence `low`.
+- `heights.json` entries can now carry `confidence`. `scripts/building-sources.mjs` uses it for an override height; with no value, an override stays `medium`.
+- The isometric full map is baked again (153 tiles), so it shows the three new heights. The sky is still one color in all tiles.

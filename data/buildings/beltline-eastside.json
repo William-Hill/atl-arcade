@@ -21,14 +21,14 @@
    "height": 5,
    "lidar": 681,
    "lidar-capped": 26,
-   "override": 7,
-   "overture": 184,
+   "override": 10,
+   "overture": 181,
    "overture-capped": 52
   },
   "floors": {
-   "estimate": 1017,
+   "estimate": 1014,
    "osm": 19,
-   "research": 6
+   "research": 9
   },
   "name": {
    "none": 1007,
@@ -154,16 +154,17 @@
     "pointSource": "a point inside the footprint"
    },
    "height": {
-    "value": 9.9,
-    "source": "overture",
-    "confidence": "medium",
-    "ref": "Overture Maps buildings, release 2026-10-21.0"
+    "value": 20.2,
+    "source": "override",
+    "confidence": "low",
+    "ref": "https://www.cbre.com/press-releases/cbre-arranges-126-million-sale-of-iris-o4w-near-atlantas-eastside-beltline",
+    "was": "9.9 m (Overture; the 2018 LiDAR shows the site before the building)"
    },
    "floors": {
-    "value": 3,
-    "source": "estimate",
-    "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "value": 6,
+    "source": "research",
+    "confidence": "medium",
+    "ref": "https://www.cbre.com/press-releases/cbre-arranges-126-million-sale-of-iris-o4w-near-atlantas-eastside-beltline"
    },
    "facade": {
     "value": "modern-apartment",
@@ -454,16 +455,17 @@
     "osm": "505 N ANGIER AVE NE"
    },
    "height": {
-    "value": 10.9,
-    "source": "overture",
+    "value": 36.2,
+    "source": "override",
     "confidence": "medium",
-    "ref": "Overture Maps buildings, release 2026-10-21.0"
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/",
+    "was": "10.9 m (Overture; the 2018 LiDAR shows the site before the tower)"
    },
    "floors": {
-    "value": 3,
-    "source": "estimate",
-    "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "value": 11,
+    "source": "research",
+    "confidence": "medium",
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/"
    },
    "facade": {
     "value": "glass-office",
@@ -494,16 +496,17 @@
     "pointSource": "a point inside the footprint"
    },
    "height": {
-    "value": 23.16,
-    "source": "overture",
+    "value": 36.2,
+    "source": "override",
     "confidence": "medium",
-    "ref": "Overture Maps buildings, release 2026-10-21.0"
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/",
+    "was": "23.16 m (Overture)"
    },
    "floors": {
-    "value": 7,
-    "source": "estimate",
-    "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "value": 11,
+    "source": "research",
+    "confidence": "medium",
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/"
    },
    "facade": {
     "value": "glass-office",

@@ -52,3 +52,12 @@ test("?landmarkload=all loads both templates at the spawn", async ({ page }) => 
   expect(templates).toHaveLength(2);
   expect(errors).toEqual([]);
 });
+
+test("with ?fog=0 (a 4000 m far plane), an overview camera loads both templates", async ({ page }) => {
+  const errors = collectErrors(page);
+  const templates = await open(page, "view=fixed&skater=capsule&fog=0&cam=900,900,1100,0,0,0");
+  const lm = await page.evaluate(() => window.__atl.level.landmarks);
+  expect(lm).toMatchObject({ towers: 2, loading: 0, failed: 0, loaded: true });
+  expect(templates).toHaveLength(2);
+  expect(errors).toEqual([]);
+});

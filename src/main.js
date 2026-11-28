@@ -189,6 +189,9 @@ renderer.info.autoReset = false;
 // cut is not visible. On the low tier, 320 m keeps the playtest at 60 FPS
 // in headless SwiftShader with video capture on (see docs/decisions.md).
 const GEO_FAR = tier.far;
+// The far plane of the perspective camera: the tier far plane, or 4000 m
+// with ?fog=0 (an overview with no fog).
+const GEO_CAMERA_FAR = params.get("fog") === "0" ? 4000 : GEO_FAR;
 const GEO_FOG_NEAR = tier.fogNear;
 // The city look (src/render/look.js): pbr on the high tier, toon on the
 // others. ?look=toon|pbr sets it.
@@ -401,9 +404,11 @@ if (edgeFence) scene.add(edgeFence.group);
 
 // Landmark models on the real roofs (img2threejs towers, rooftop signs).
 // ?landmarks=0 leaves them out. Each template loads when the camera comes
-// within the far plane + LANDMARK_LOAD_MARGIN of its model (#431);
-// ?landmarkload=all loads every template at once.
-const landmarkLoadDistance = params.get("landmarkload") === "all" ? Infinity : GEO_FAR + LANDMARK_LOAD_MARGIN;
+// within the camera far plane + LANDMARK_LOAD_MARGIN of its model (#431).
+// ?landmarkload=all, and the iso view (a wide orthographic view), load
+// every template at once.
+const landmarkLoadAll = params.get("landmarkload") === "all" || params.get("view") === "iso";
+const landmarkLoadDistance = landmarkLoadAll ? Infinity : GEO_CAMERA_FAR + LANDMARK_LOAD_MARGIN;
 const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, loadDistance: landmarkLoadDistance }) : null;
 if (landmarks) {
   scene.add(landmarks.root);
@@ -712,7 +717,7 @@ const ISO_BACK = 600;
 const camera =
   params.get("view") === "iso" && geo
     ? Object.assign(new THREE.OrthographicCamera(-1, 1, 1, -1, 1, ISO_BACK * 3), { userData: { mpp: ISO.mpp } })
-    : new THREE.PerspectiveCamera(60, 1, 0.1, geo ? (params.get("fog") === "0" ? 4000 : GEO_FAR) : 500);
+    : new THREE.PerspectiveCamera(60, 1, 0.1, geo ? GEO_CAMERA_FAR : 500);
 // view=follow (default), view=orbit (drag to look), view=fixed (screenshot reference).
 const view = params.get("view") ?? "follow";
 // ?cam=x,y,z,lookX,lookY,lookZ sets the fixed camera (for screenshots).

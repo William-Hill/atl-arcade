@@ -3374,6 +3374,17 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
 - `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.
 
+## 2026-11-28: Height overrides for Iris O4W and the Fourth Ward office towers
+
+- The 2018 LiDAR predates these buildings, and Overture had them too low. `levels/beltline-eastside/heights.json` gets 3 overrides (stories x 3.2 m + 1 m, the rule of the file):
+  - Fourth Ward Offices Tower One (`w1139043888`): 11 stories, 36.2 m (was 23.16 m, Overture).
+  - Fourth Ward Offices Tower Two (`w1139043887`): 11 stories, 36.2 m (was 10.9 m, Overture).
+  - Iris O4W (`r15445924`): 6 stories, 20.2 m (was 9.9 m, Overture).
+- Sources for the towers: Metropolis (2024) calls the building "a 1.1 million-square-foot, 11-story commercial high rise"; Urbanize (2021) names "the first two 11-story office towers". Office floors are often taller than 3.2 m, so 36.2 m can be low.
+- Iris O4W: CBRE (2024) says only "mid-rise". The 6 stories come from listing sites in a web search; those pages refused a direct read. Owner choice (2026-11-28): use 6 stories with the confidence `low`.
+- `heights.json` entries can now carry `confidence`. `scripts/building-sources.mjs` uses it for an override height; with no value, an override stays `medium`.
+- The isometric full map is baked again (153 tiles), so it shows the three new heights. The sky is still one color in all tiles.
+
 ## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.

@@ -10,17 +10,17 @@ Written by `scripts/building-sources.mjs`. 1042 buildings.
 | height | 5 |
 | lidar | 681 |
 | lidar-capped | 26 |
-| override | 7 |
-| overture | 184 |
+| override | 10 |
+| overture | 181 |
 | overture-capped | 52 |
 
 ## Floors
 
 | Source | Buildings |
 | --- | ---: |
-| estimate | 1017 |
+| estimate | 1014 |
 | osm | 19 |
-| research | 6 |
+| research | 9 |
 
 ## Address
 

@@ -74,6 +74,18 @@ describe("building source file: beltline-eastside (#88)", () => {
     }
   });
 
+  it("takes the confidence of an override from heights.json when it has one", () => {
+    const overrides = read("levels/beltline-eastside/heights.json").heights;
+    for (const [id, o] of Object.entries(overrides)) {
+      const h = FILE.buildings[id]?.height;
+      if (!h) continue;
+      expect(h.source, id).toBe("override");
+      expect(h.confidence, id).toBe(o.confidence ?? "medium");
+    }
+    expect(FILE.buildings.r15445924.height).toMatchObject({ value: 20.2, confidence: "low" });
+    expect(FILE.buildings.r15445924.floors).toMatchObject({ value: 6, confidence: "low" });
+  });
+
   it("rebuilds the committed source file and report from the cached inputs, byte for byte", () => {
     const fetch = read("levels/beltline-eastside/raw/fetch.json");
     const overture = read("levels/beltline-eastside/raw/overture.json");

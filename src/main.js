@@ -406,10 +406,10 @@ if (edgeFence) scene.add(edgeFence.group);
 // ?landmarks=0 leaves them out. Each template loads when the camera comes
 // within the camera far plane + LANDMARK_LOAD_MARGIN of its model (#431).
 // ?landmarkload=all, and the iso view (a wide orthographic view), load
-// every template at once.
+// every template at once, after the first frame (#413).
 const landmarkLoadAll = params.get("landmarkload") === "all" || params.get("view") === "iso";
 const landmarkLoadDistance = landmarkLoadAll ? Infinity : GEO_CAMERA_FAR + LANDMARK_LOAD_MARGIN;
-const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, loadDistance: landmarkLoadDistance }) : null;
+const landmarks = geo && params.get("landmarks") !== "0" ? createLandmarksView(level, { renderer, look, loadDistance: landmarkLoadDistance, after: firstFrame }) : null;
 if (landmarks) {
   scene.add(landmarks.root);
   landmarks.ready.catch((err) => console.error(err));

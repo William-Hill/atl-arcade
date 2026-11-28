@@ -6,21 +6,21 @@ Written by `scripts/building-sources.mjs`. 1042 buildings.
 
 | Source | Buildings |
 | --- | ---: |
-| default | 86 |
+| default | 87 |
 | height | 5 |
-| lidar | 697 |
-| lidar-capped | 27 |
-| override | 7 |
-| overture | 169 |
-| overture-capped | 51 |
+| lidar | 681 |
+| lidar-capped | 26 |
+| override | 10 |
+| overture | 181 |
+| overture-capped | 52 |
 
 ## Floors
 
 | Source | Buildings |
 | --- | ---: |
-| estimate | 1017 |
+| estimate | 1014 |
 | osm | 19 |
-| research | 6 |
+| research | 9 |
 
 ## Address
 

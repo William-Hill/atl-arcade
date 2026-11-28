@@ -3359,6 +3359,32 @@ Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
 - Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
 - Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
 
+## 2026-11-28: No LiDAR height for a building from after the 2018 flights (#406 follow-up)
+
+- `buildingHeight()` (`scripts/build-block.mjs`) gets the Fulton County year built (#406). A building with a year built after `LIDAR_YEAR` (2018) skips the LiDAR and falls to the next source (the OSM levels tag, then Overture).
+- Reason: the points of such a building show the site before it. Iris O4W (2022) read 7.4 m and Fourth Ward Offices Tower Two (2023) read 4.71 m.
+- A building from 2018 keeps the LiDAR: 725 Ponce (2018) reads 56 m, so the flights saw the 2018 buildings.
+- `scripts/building-sources.mjs` now gives its level the Fulton County structures, and takes the year of each building from its joined parcel. The build with no source file joins each footprint before its height (`parcelIndex()` in `scripts/parcel-join.mjs`).
+- Result on `beltline-eastside`: 17 buildings move off LiDAR (`lidar` 697 to 681, `lidar-capped` 27 to 26). Overture gives 15 of them, capped Overture 1, and the type default 1. Iris O4W is now 9.9 m and Tower Two 10.9 m. Overture may also predate these buildings, so these two are probably still too low; a `heights.json` override with a source is the fix.
+- Not done: the isometric full map is not baked again for these 17 heights (all under 7 m of change, on small buildings). A re-bake also rewrites most tiles from frame noise, so it waits for a larger change.
+
+## 2026-11-28: The brick-loft lab reference moves to w211061298
+
+- Since #406, `w270469054` (the brick-loft lab building of art-loop rounds 0 to 3) gets `modern-apartment`: the Fulton County data shows a 2014 condo. `LAB_KIND=brick-loft LAB_PICK=0` now gives `w211061298`, a 1952 brick building (land use 106, 1 story in the county data, 9.2 m tall), with or without the historic districts.
+- The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
+- `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.
+
+## 2026-11-28: Height overrides for Iris O4W and the Fourth Ward office towers
+
+- The 2018 LiDAR predates these buildings, and Overture had them too low. `levels/beltline-eastside/heights.json` gets 3 overrides (stories x 3.2 m + 1 m, the rule of the file):
+  - Fourth Ward Offices Tower One (`w1139043888`): 11 stories, 36.2 m (was 23.16 m, Overture).
+  - Fourth Ward Offices Tower Two (`w1139043887`): 11 stories, 36.2 m (was 10.9 m, Overture).
+  - Iris O4W (`r15445924`): 6 stories, 20.2 m (was 9.9 m, Overture).
+- Sources for the towers: Metropolis (2024) calls the building "a 1.1 million-square-foot, 11-story commercial high rise"; Urbanize (2021) names "the first two 11-story office towers". Office floors are often taller than 3.2 m, so 36.2 m can be low.
+- Iris O4W: CBRE (2024) says only "mid-rise". The 6 stories come from listing sites in a web search; those pages refused a direct read. Owner choice (2026-11-28): use 6 stories with the confidence `low`.
+- `heights.json` entries can now carry `confidence`. `scripts/building-sources.mjs` uses it for an override height; with no value, an override stays `medium`.
+- The isometric full map is baked again (153 tiles), so it shows the three new heights. The sky is still one color in all tiles.
+
 ## 2026-11-28: Landmark templates load by distance; the vsToon textureMB cap is 1.85x (#431)
 
 Owner decisions. The toon `jsMB` was 1.01 MB (cap 1.0) because both landmark templates (190 kB of gzip JS) loaded in every run, and both models stand past the camera far plane from the BeltLine Eastside spawn (941 m and 1075 m). A template now loads when the camera comes within the far plane + 150 m of its model; `?landmarkload=all` loads every template (tests and card art). The toon `jsMB` is now 0.81 MB. The change lowers the texture memory of both looks, but the toon run more, so the phone/pbr vsToon textureMB ratio went from 1.58x to 1.77x; the owner raised that cap from 1.65x to 1.85x. Details: `docs/perf/431/README.md`.

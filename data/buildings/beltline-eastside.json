@@ -17,18 +17,18 @@
  "stats": {
   "buildings": 1042,
   "height": {
-   "default": 86,
+   "default": 87,
    "height": 5,
-   "lidar": 697,
-   "lidar-capped": 27,
-   "override": 7,
-   "overture": 169,
-   "overture-capped": 51
+   "lidar": 681,
+   "lidar-capped": 26,
+   "override": 10,
+   "overture": 181,
+   "overture-capped": 52
   },
   "floors": {
-   "estimate": 1017,
+   "estimate": 1014,
    "osm": 19,
-   "research": 6
+   "research": 9
   },
   "name": {
    "none": 1007,
@@ -154,16 +154,17 @@
     "pointSource": "a point inside the footprint"
    },
    "height": {
-    "value": 7.4,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 20.2,
+    "source": "override",
+    "confidence": "low",
+    "ref": "https://www.cbre.com/press-releases/cbre-arranges-126-million-sale-of-iris-o4w-near-atlantas-eastside-beltline",
+    "was": "9.9 m (Overture; the 2018 LiDAR shows the site before the building)"
    },
    "floors": {
-    "value": 2,
-    "source": "estimate",
+    "value": 6,
+    "source": "research",
     "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "ref": "https://www.cbre.com/press-releases/cbre-arranges-126-million-sale-of-iris-o4w-near-atlantas-eastside-beltline"
    },
    "facade": {
     "value": "modern-apartment",
@@ -454,16 +455,17 @@
     "osm": "505 N ANGIER AVE NE"
    },
    "height": {
-    "value": 4.71,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 36.2,
+    "source": "override",
+    "confidence": "medium",
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/",
+    "was": "10.9 m (Overture; the 2018 LiDAR shows the site before the tower)"
    },
    "floors": {
-    "value": 1,
-    "source": "estimate",
-    "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "value": 11,
+    "source": "research",
+    "confidence": "medium",
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/"
    },
    "facade": {
     "value": "glass-office",
@@ -494,16 +496,17 @@
     "pointSource": "a point inside the footprint"
    },
    "height": {
-    "value": 23.16,
-    "source": "overture",
+    "value": 36.2,
+    "source": "override",
     "confidence": "medium",
-    "ref": "Overture Maps buildings, release 2026-10-21.0"
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/",
+    "was": "23.16 m (Overture)"
    },
    "floors": {
-    "value": 7,
-    "source": "estimate",
-    "confidence": "low",
-    "ref": "(height - 1 m) / 3.2 m"
+    "value": 11,
+    "source": "research",
+    "confidence": "medium",
+    "ref": "https://metropolismag.com/projects/behind-the-latest-megaproject-to-rise-along-atlantas-beltline/"
    },
    "facade": {
     "value": "glass-office",
@@ -536,10 +539,10 @@
     ]
    },
    "height": {
-    "value": 6.65,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 7.3,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 2,
@@ -2129,10 +2132,10 @@
     "cityPoints": 1
    },
    "height": {
-    "value": 6.85,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 8,
+    "source": "default",
+    "confidence": "low",
+    "ref": "the default height for the OSM building type (scripts/build-block.mjs DEFAULT_HEIGHT)"
    },
    "floors": {
     "value": 2,
@@ -12814,13 +12817,13 @@
     "osm": "180 SAMPSON ST NE"
    },
    "height": {
-    "value": 6.02,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 3.3,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 2,
+    "value": 1,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -13374,13 +13377,13 @@
     "osm": "209 CORLEY ST NE"
    },
    "height": {
-    "value": 6.44,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 5.54,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 2,
+    "value": 1,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -15975,10 +15978,10 @@
     "osm": "308 FORTUNE ST NE"
    },
    "height": {
-    "value": 6.12,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 6.7,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 2,
@@ -18902,10 +18905,10 @@
     "osm": "633 MCGRUDER ST NE"
    },
    "height": {
-    "value": 6.87,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 7.5,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 2,
@@ -19022,13 +19025,13 @@
     "osm": "637 MCGRUDER ST NE"
    },
    "height": {
-    "value": 9.49,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 5.26,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 3,
+    "value": 1,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -19142,13 +19145,13 @@
     "osm": "640 E AVE NE"
    },
    "height": {
-    "value": 10.72,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 7.32,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 3,
+    "value": 2,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -19462,13 +19465,13 @@
     "osm": "647 JOHN WESLEY DOBBS AVE NE"
    },
    "height": {
-    "value": 8.18,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 5.68,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 2,
+    "value": 1,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -20382,10 +20385,10 @@
     "osm": "675 E AVE NE"
    },
    "height": {
-    "value": 4.52,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 4.9,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 1,
@@ -22098,13 +22101,13 @@
     "osm": "724 E AVE NE"
    },
    "height": {
-    "value": 5.61,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 6.6,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
-    "value": 1,
+    "value": 2,
     "source": "estimate",
     "confidence": "low",
     "ref": "(height - 1 m) / 3.2 m"
@@ -30153,10 +30156,10 @@
     "cityPoints": 1
    },
    "height": {
-    "value": 4.78,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 5.09,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 1,
@@ -34252,10 +34255,10 @@
     "osm": "69 RANDOLPH ST NE"
    },
    "height": {
-    "value": 6.37,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 6.5,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 2,
@@ -39944,10 +39947,10 @@
     "confidence": "none"
    },
    "height": {
-    "value": 12.94,
-    "source": "lidar",
-    "confidence": "high",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py"
+    "value": 14.3,
+    "source": "overture",
+    "confidence": "medium",
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 4,
@@ -39956,7 +39959,7 @@
     "ref": "(height - 1 m) / 3.2 m"
    },
    "facade": {
-    "value": "brick-loft",
+    "value": "stucco-apartment",
     "source": "style-rule",
     "confidence": "low",
     "ref": "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)"
@@ -40090,9 +40093,9 @@
    },
    "height": {
     "value": 14,
-    "source": "lidar-capped",
+    "source": "overture-capped",
     "confidence": "low",
-    "ref": "USGS 3DEP, Georgia statewide 2018 LiDAR (GA_Statewide_B2_2018, GA_Statewide_B3_2018), public domain; scripts/lidar-heights.py, capped by OVERTURE_CAP for the building type"
+    "ref": "Overture Maps buildings, release 2026-10-21.0"
    },
    "floors": {
     "value": 4,

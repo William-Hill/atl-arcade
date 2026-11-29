@@ -497,7 +497,7 @@ The pitch to OTI happens with the M2 build. Version 1 is the proof.
 
 ## 11. Screenshots from the production URL
 
-Taken on 2026-11-29 from https://skate-atl.vercel.app (the build of `main` at `bf11be47`) with headless Chromium (Playwright). The URL had `weather=clear&time=14` (now the default first load, #353) and `teach=0` (no move prompts). Some trees in the middle distance are gray in `high-03` and `high-04`: the game draws them so under the low November sun. The renderer is SwiftShader (no GPU), so the frame rate is not real; the pictures show the content only.
+Taken on 2026-11-29 from https://skate-atl.vercel.app (the build of `main` at `0b94e8ff`) with headless Chromium (Playwright). The URL had `weather=clear&time=14` (now the default first load, #353) and `teach=0` (no move prompts). The renderer is SwiftShader (no GPU), so the frame rate is not real; the pictures show the content only.
 
 | File | Tier | What it shows |
 |---|---|---|

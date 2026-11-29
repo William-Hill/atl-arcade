@@ -240,7 +240,7 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
         previous = {}
         max_steps = collections.defaultdict(float)
         record = ss.ClipRecord(list(regions), {k: v[2] for k, v in regions.items()})
-        max_twist = 0
+        max_twist, twist_frame = 0, None
         first, last = int(action.frame_range[0]), int(action.frame_range[1])
         for frame in range(first, last + 1):
             bpy.context.scene.frame_set(frame)
@@ -257,7 +257,9 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
             if per_frame:
                 measure(record, frame, points, regions)
                 if marcus_parts:
-                    max_twist = max(max_twist, leg_twist(arm))
+                    twist = leg_twist(arm)
+                    if twist > max_twist:
+                        max_twist, twist_frame = twist, frame
             if frame % 6:
                 continue
             increase = ss.edge_lengths(points, pair_array) - pair_rest
@@ -273,14 +275,18 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
             clip_reports[name] = summary
             if marcus_parts:
                 twists[name] = {"max_axial_twist_degrees": max_twist, "twist_pass": max_twist <= 20}
-        if per_frame and frames_out and not summary["pass"]:
+        twist_failed = marcus_parts and max_twist > 20
+        if per_frame and frames_out and (not summary["pass"] or twist_failed):
+            # A clip that fails on the leg twist only shows the worst twist frame.
             frame = ss.worst_failure_frame(summary["failures"])
+            if frame is None:
+                frame = twist_frame
             bpy.context.scene.frame_set(frame)
             out = Path(frames_out) / f"{Path(path).parent.name}-{name}-f{frame:03d}.jpg"
             out.parent.mkdir(parents=True, exist_ok=True)
             kinds = sorted({(f["region"], f["kind"]) for f in summary["failures"] if f["frame"] == frame})
             render_frame(mesh, regions, posed_points(mesh), out,
-                         f"{name} " + ", ".join(f"{r} {k}" for r, k in kinds))
+                         f"{name} " + (", ".join(f"{r} {k}" for r, k in kinds) or "leg twist"))
             summary["frame_image"] = {"frame": frame, "file": out.name}
     worst.sort(key=lambda x: x["increase_m"], reverse=True)
     deformation = {}

@@ -29,6 +29,13 @@ export const PROGRESS_TEXT = {
   done: "Progress reset.",
   notSaved: "Progress is not saved in this browser.",
 };
+// The version button (#453). The list loads when it opens.
+export const VERSION_TEXT = {
+  legend: "About",
+  button: (v) => `Version ${v}`,
+  label: (v) => `Version ${v}: what is new`,
+  failed: "The list did not load. Try again.",
+};
 const KEY_TEXT = { quality: "the quality tier", look: "the look", peds: "the walkers", shadows: "the shadows" };
 
 // Colors: paper #f3f3f7 on #14141c is 17:1, the pink #ff5fb2 is 6.9:1,
@@ -70,7 +77,7 @@ const STYLE = `
 #settings-menu #settings-reload[hidden] { display: none; }
 #settings-menu #settings-progress-note { color: #ffd166; margin: 0 0 8px; }
 #settings-menu #settings-progress-note[hidden] { display: none; }
-#settings-menu #settings-reset, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
+#settings-menu #settings-reset, #settings-menu #settings-version, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
   min-height: 44px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
   background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
 }
@@ -126,7 +133,10 @@ function option(parent, { type, name, value, id, title, hint }) {
 // the reduced-motion choice at once. `progress` (#220), when given, adds
 // "Reset progress": { saved() is false when the landmark progress does not
 // reach the browser storage, onReset() clears it after the confirm }.
-export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null }) {
+// `version` (#453), when given, adds the version button: the newest released
+// version of src/content/changelog.js. It opens "What is new"; loadWhatsNew()
+// loads that dialog (src/ui/whats-new.js) on the first open.
+export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
   if (!document.getElementById("settings-menu-style")) el("style", document.head, { id: "settings-menu-style", textContent: STYLE });
 
   let state = normalizeSettings(choice);
@@ -246,6 +256,38 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     resetDialog.addEventListener("keyup", (e) => e.stopPropagation());
   }
 
+  // About (#453): the version, and the "What is new" list over this dialog.
+  // The close button, Back and Escape close the list; the settings stay open
+  // and the focus comes back to this button.
+  let versionButton = null;
+  let whatsNew = null;
+  let whatsNewLoading = false;
+  if (version) {
+    const aboutSet = el("fieldset", dialog, { id: "settings-about" });
+    el("legend", aboutSet, { textContent: VERSION_TEXT.legend });
+    versionButton = el("button", aboutSet, { id: "settings-version", type: "button", textContent: VERSION_TEXT.button(version) });
+    versionButton.setAttribute("aria-label", VERSION_TEXT.label(version));
+    versionButton.setAttribute("aria-haspopup", "dialog");
+    versionButton.setAttribute("aria-controls", "whats-new");
+    versionButton.addEventListener("click", async () => {
+      if (whatsNewLoading || whatsNew?.isOpen) return;
+      if (!whatsNew) {
+        whatsNewLoading = true;
+        versionButton.setAttribute("aria-busy", "true");
+        try {
+          const mod = await loadWhatsNew();
+          whatsNew = mod.createWhatsNew({ root, onClose: () => dialog.open && versionButton.focus() });
+        } catch {
+          say(VERSION_TEXT.failed, true);
+        } finally {
+          whatsNewLoading = false;
+          versionButton.removeAttribute("aria-busy");
+        }
+      }
+      if (whatsNew && dialog.open) whatsNew.open();
+    });
+  }
+
   const status = el("p", dialog, { className: "settings-status", id: "settings-status" });
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
@@ -328,6 +370,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
   function close() {
     if (!dialog.open) return;
     if (resetDialog?.open) resetDialog.close("cancel");
+    whatsNew?.close();
     dialog.close();
   }
   function toggle() {
@@ -395,6 +438,11 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     // The progress part (#220): the notice and the confirm dialog.
     get progress() {
       return progress ? { notSaved: !progressNote.hidden, confirmOpen: resetDialog.open } : null;
+    },
+    // The version on screen and "What is new" (#453). loaded is false until
+    // the first open loads the list.
+    get whatsNew() {
+      return version ? { version, loaded: Boolean(whatsNew), open: Boolean(whatsNew?.isOpen) } : null;
     },
     open,
     close,

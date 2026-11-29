@@ -124,7 +124,7 @@ The order is by value for the game. Each step uses open data and keeps our curre
 
 - https://github.com/duolahypercho/earthonline (README, `Docs/CITY_DATA_PIPELINE.md`, `Docs/VISUAL_QUALITY_GATE.md`, `artifacts/buildings/`)
 - https://github.com/facebookresearch/map-anything
-- https://gismaps.fultoncountyga.gov/arcgispub/rest/services/OpenData/Tax_Parcels/MapServer (read for the first text only; not an approved source, see plan step 4)
+- https://gismaps.fultoncountyga.gov/arcgispub/rest/services/OpenData/Tax_Parcels/MapServer (cited in the first text, field list not opened; not an approved source, see plan step 4)
 - https://www.fisheries.noaa.gov/inport/item/75831 (2018–2019 USGS Lidar DEM: GA Statewide)
 - https://www.fisheries.noaa.gov/inport/item/70012 (2019–2020 USGS Lidar: Central Georgia)
 - X posts: isaacbratzel 2126699990898921503, mindblown_ai 2126396189922742754, unity3dvfx 2126206036075806942, nokonoko_1203 2126521367264989557, gauravxupta 2126406639217692770

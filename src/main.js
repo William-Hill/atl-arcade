@@ -1489,6 +1489,8 @@ function projectSkater() {
 // The beat alignment test pauses rendering: the software renderer in
 // headless Chromium takes a frame's worth of time and delays timers.
 let renderPaused = false;
+// The mixer of __atl.skaterModel.filmClip (#451).
+let filmMixer = null;
 
 // The NPC skater programs compile once, after the NPC models load.
 let npcWarm = false;
@@ -2406,6 +2408,26 @@ window.__atl = {
     // The model yaw offset: PI when the skater rides backward.
     get facing() {
       return skaterView.facing;
+    },
+    // The clip film (#451, scripts/skater-clip-frames.mjs --views game):
+    // draws 1 frame now with the skater in clip `name` at time `t` (s),
+    // with the game camera, light and look. Pause the render first
+    // (renderPaused = true): the next view sync gives the pose back to the
+    // view. The foot IK and the secondary motion layer do not run here.
+    filmClip(name, t) {
+      const m = skaterView.model;
+      if (!m) return null;
+      const clip = m.animations.find((c) => c.name === name);
+      if (!clip) throw new Error(`Unknown clip: ${name}`);
+      if (!filmMixer || filmMixer.getRoot() !== m.root) filmMixer = new THREE.AnimationMixer(m.root);
+      filmMixer.stopAllAction();
+      const action = filmMixer.clipAction(clip);
+      action.reset().play();
+      action.time = t;
+      filmMixer.update(0);
+      m.root.updateMatrixWorld(true);
+      draw();
+      return { name, duration: clip.duration };
     },
     // The skater mask from a camera in front of it (for the T-pose check).
     silhouette() {

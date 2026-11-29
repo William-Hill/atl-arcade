@@ -100,10 +100,15 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 
 The order is by value for the game. Each step uses open data and keeps our current architecture.
 
-1. **LiDAR heights.** Done on `main`. The Eastside level on `main` has 681 `lidar` and 26 `lidar-capped` heights, and 87 defaults.
+1. **LiDAR heights.** Done on `main`: `scripts/lidar-fetch.py`, `scripts/lidar-heights.py`, and `buildingHeight()` in `scripts/build-block.mjs`. The Eastside level on `main` has 681 `lidar` and 26 `lidar-capped` heights, and 87 defaults. Do not build this step again. The spike measured 724 of 1,042 buildings, and its points cannot give a height to all of the others. Only these gaps remain:
+   - Ponce City Market: one box cannot show the main mass and the tower. Use the roof points for building parts.
+   - The Kroger override at 725 Ponce: 7 m (23 ft), but the LiDAR measures 11.2 m (37 ft). Review it.
+   - The buildings from after 2018 have no valid LiDAR. Overture can also predate them, so each low height needs a `heights.json` override with a source.
+   - Keep the canopy safeguards: single-return class 6 points only, and the `OVERTURE_CAP` type cap.
+   - Keep the date safeguard: a building with a year built after `LIDAR_YEAR` (2018) skips the LiDAR. The `heights.json` overrides stay first.
 2. **Per-building spec and style files.** Extend #318 to the Earth Online shape: a rule file for most buildings, plus a per-building `style.json` and a short kit script for the hero streets (Ponce, North Ave, Edgewood, Krog). Agents write them from our own photos or from cleared Wikimedia photos.
 3. **Measured roof colors.** Measure one roof color per footprint from USDA NAIP for Georgia (public domain). Keep the images out of the repo. Ship only the color table.
-4. **Fulton County parcels.** Already covered on `main` (#406, closed). See `docs/research/2026-11-28-fulton-parcel-data.md`.
+4. **Fulton County data.** Already covered on `main` (#406, closed). See `docs/research/2026-11-28-fulton-parcel-data.md`. The approved source is Structure Footprints. `scripts/fulton-structures.mjs` fetches it, and it gives the land use, the year built, and the stories. Use this source for more county data. Do not use Tax Parcels: the owner excluded it (`docs/decisions.md`, 2026-11-28, #406), because it is CC BY-SA and `level.json` is ODbL. Consider it again only if the owner changes that decision.
 5. **NOTICE files and credits.** Add a NOTICE file next to each file in `levels/*/raw/` and `data/`. Generate the credits screen from them.
 6. **Street table.** Make a cited table for Atlanta street values (City of Atlanta and GDOT standards) before #319 (street cross-sections).
 7. **Tiles for the whole city.** Only after M2. Use 128 m tiles when a second neighborhood joins the first.
@@ -119,7 +124,7 @@ The order is by value for the game. Each step uses open data and keeps our curre
 
 - https://github.com/duolahypercho/earthonline (README, `Docs/CITY_DATA_PIPELINE.md`, `Docs/VISUAL_QUALITY_GATE.md`, `artifacts/buildings/`)
 - https://github.com/facebookresearch/map-anything
-- https://gismaps.fultoncountyga.gov/arcgispub/rest/services/OpenData/Tax_Parcels/MapServer
+- https://gismaps.fultoncountyga.gov/arcgispub/rest/services/OpenData/Tax_Parcels/MapServer (read for the first text only; not an approved source, see plan step 4)
 - https://www.fisheries.noaa.gov/inport/item/75831 (2018–2019 USGS Lidar DEM: GA Statewide)
 - https://www.fisheries.noaa.gov/inport/item/70012 (2019–2020 USGS Lidar: Central Georgia)
 - X posts: isaacbratzel 2126699990898921503, mindblown_ai 2126396189922742754, unity3dvfx 2126206036075806942, nokonoko_1203 2126521367264989557, gauravxupta 2126406639217692770

@@ -186,9 +186,10 @@ def ratchet(clips, baseline_clips, limits, tolerance=RATCHET_TOLERANCE):
             stretch_max, crush_min = limits[region]
             allowed_stretch, allowed_crush = stretch_max, crush_min
             if region in base:
-                allowed_stretch = max(stretch_max, base[region]["max_p99"] + tolerance)
+                # Round as the measurements: 0.2 - 0.05 must equal 0.15.
+                allowed_stretch = max(stretch_max, round(base[region]["max_p99"] + tolerance, 4))
                 if crush_min is not None:
-                    allowed_crush = min(crush_min, base[region]["min_p01"] - tolerance)
+                    allowed_crush = min(crush_min, round(base[region]["min_p01"] - tolerance, 4))
             if stats["max_p99"] > allowed_stretch:
                 regressions.append({"clip": clip, "region": region, "kind": "stretch",
                                     "value": stats["max_p99"], "frame": stats["max_p99_frame"],

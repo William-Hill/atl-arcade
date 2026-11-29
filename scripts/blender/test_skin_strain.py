@@ -120,6 +120,12 @@ class RatchetTests(unittest.TestCase):
         base = self.clips(2.5, 0.2)
         self.assertEqual(ss.ratchet(self.clips(2.54, 0.16), base, self.LIMITS), [])
 
+    def test_exact_tolerance_passes_for_all_4_decimal_values(self):
+        for k in range(600, 3300):
+            base = self.clips(2 + k / 1000, k / 10000)
+            now = self.clips(round(2.05 + k / 1000, 4), round(k / 10000 - 0.05, 4))
+            self.assertEqual(ss.ratchet(now, base, self.LIMITS), [])
+
     def test_worse_than_baseline_fails(self):
         base = self.clips(2.5, 0.2)
         kinds = [r["kind"] for r in ss.ratchet(self.clips(2.6, 0.1), base, self.LIMITS)]

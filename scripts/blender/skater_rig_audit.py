@@ -208,6 +208,9 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
         if not check_deformation:
             regions = {k: v for k, v in regions.items() if k in ss.MARCUS_PARTS}
             setup_errors = []
+    strain_asked = check_deformation or marcus_parts
+    if strain_asked and not regions and not setup_errors:
+        setup_errors = ["No measurable strain region."]
     per_frame = bool(regions)
     stats = {}
     for idx, slot in enumerate(mesh.material_slots):
@@ -281,7 +284,8 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
             summary["frame_image"] = {"frame": frame, "file": out.name}
     worst.sort(key=lambda x: x["increase_m"], reverse=True)
     deformation = {}
-    if per_frame:
+    # Also with no region: the setup errors must fail the audit (#456 review).
+    if strain_asked:
         deformation = {
             "limits": {"stretch_p99_max": ss.STRETCH_P99_MAX,
                        "crush_p01_min": round(ss.CRUSH_P01_MIN, 4),

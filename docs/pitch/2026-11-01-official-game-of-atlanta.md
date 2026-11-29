@@ -497,7 +497,7 @@ The pitch to OTI happens with the M2 build. Version 1 is the proof.
 
 ## 11. Screenshots from the production URL
 
-Taken on 2026-11-24 from https://skate-atl.vercel.app (the build of `main` at `b432849`) with headless Chromium (Playwright). The URL had `weather=clear&time=14` (now the default first load, #353) and `teach=0` (no move prompts). The pictures are from before #220 (story cards with art) merged. The renderer is SwiftShader (no GPU), so the frame rate is not real; the pictures show the content only.
+Taken on 2026-11-29 from https://skate-atl.vercel.app (the build of `main` at `bf11be47`) with headless Chromium (Playwright). The URL had `weather=clear&time=14` (now the default first load, #353) and `teach=0` (no move prompts). Some trees in the middle distance are gray in `high-03` and `high-04`: the game draws them so under the low November sun. The renderer is SwiftShader (no GPU), so the frame rate is not real; the pictures show the content only.
 
 | File | Tier | What it shows |
 |---|---|---|
@@ -509,9 +509,9 @@ Taken on 2026-11-24 from https://skate-atl.vercel.app (the build of `main` at `b
 | `screenshots/high-06-krog-street-market.jpg` | High | The sidewalk at Krog Street Market |
 | `screenshots/high-07-freedom-park-fact.jpg` | High | Tour mode guide line: "Nearby spots done / Next: Freedom Parkway Bridge, 220 m ahead" |
 | `screenshots/phone-01-title.jpg` | Phone, Pixel 7 landscape | The title screen with "TAP TO START" |
-| `screenshots/phone-02-spawn-skatepark.jpg` | Phone | Tour mode at the start, with the touch stick and the JUMP, GRIND, GROOVE, SPIN and SWITCH buttons |
+| `screenshots/phone-02-spawn-skatepark.jpg` | Phone | Tour mode at the start, with the touch stick and the JUMP, GRIND, TRICK, SPIN and SWITCH buttons |
 | `screenshots/phone-03-skatepark.jpg` | Phone | The skatepark from the trail |
 | `screenshots/phone-05-ponce-city-market.jpg` | Phone | The trail by Ponce City Market |
-| `screenshots/phone-fact-neighborhoods.jpg` | Phone | Fast travel to the neighborhoods fact card (demo stop B) |
+| `screenshots/phone-fact-neighborhoods.jpg` | Phone | Fast travel to the place of the neighborhoods fact card (demo stop B), level position (335.93, 62.15); this spot is not in the script |
 
-The screenshots use fast travel. A Found banner shows for about 3 s and the banners wait in a queue, so a picture can show the banner of the spot before the travel (for example, `high-06` shows the Ponce City Market banner at Krog Street Market). In normal play the banner shows at its spot. The script is `docs/pitch/screenshots/capture.cjs` (`node capture.cjs <out-dir> high|phone`).
+The screenshots use fast travel. A Found banner shows for about 3 s and the banners wait in a queue, so a picture can show the banner of the spot before the travel (for example, `high-07` shows the Krog Street Market banner in Freedom Park). In normal play the banner shows at its spot. The script is `docs/pitch/screenshots/capture.cjs` (`node capture.cjs <out-dir> high|phone`).

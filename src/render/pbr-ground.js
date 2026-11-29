@@ -4,6 +4,7 @@ import { MATERIAL_CLASSES } from "./pbr-palette.js";
 import { DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, GROUND_ALBEDO, ROUGHNESS, litMaterial } from "./look.js";
 import groundSets from "../../assets/ground/pbr/sets.json";
 import { LAMP_POOL, bakeGroundLight } from "./ground-light.js";
+import { WET_MAP_CODE, WHEEL_TRACKS, bakeWetMap } from "./wet-map.js";
 
 // The ground of the pbr look (#158): five PBR sets (asphalt, concrete,
 // trail, grass, brick), each an albedo, an OpenGL normal map, and a packed
@@ -133,7 +134,46 @@ export const GROUND_ANISOTROPY = { high: 8, small: 2 };
 // Tried and not kept (each under 3 %, inside the noise): the mean roughness
 // and AO in place of the ORM sample, and a lawn with no slow value and hue
 // change.
-export const GROUND_CUTS = { oneAlbedo: "GROUND_ONE_ALBEDO" };
+// - "noPuddles": the uniform wetness of the small tier on the high tier
+//   too (a before and after check of #450 in one build).
+export const GROUND_CUTS = { oneAlbedo: "GROUND_ONE_ALBEDO", noPuddles: "GROUND_NO_PUDDLES" };
+
+// The wet ground in rain (#450), on the high tier only. The small tier
+// (phone and low) keeps one wetness for the whole ground: darker by
+// WET.dark and smoother by WET.smooth at uWet 1.
+// On the high tier the water collects:
+// - in the gutters: `gutter` m from the street edge, from min to max along
+//   the street (world noise), from the street depth map (wet-map.js);
+// - in the wheel tracks (wet-map.js WHEEL_TRACKS), `track` m wide, in
+//   stretches, at `trackFill` of a puddle;
+// - in the low spots: world noise over `lowScales` m, over a level that
+//   rises with the wetness (`low`: the noise level at uWet 0 and at 1).
+//   `lowShift` lowers the water level of a layer: a sidewalk drains better
+//   than a street, and grass gets no standing water.
+// The raised aggregate (the scan AO over its mean) stays above the water
+// and stays rougher (`raisedRough`). Standing water has the roughness
+// `water` and the albedo factor `waterDark`, and a flat normal. A puddle
+// forms only over `puddleWet` (the wetness ramp).
+export const WET = {
+  dark: 0.72,
+  smooth: 0.3,
+  raisedRough: 0.6,
+  water: 0.06,
+  waterDark: 0.7,
+  puddleWet: [0.25, 0.7],
+  gutter: [0.35, 1.1],
+  track: 0.14,
+  trackFill: 0.75,
+  low: [0.8, 0.62],
+  lowScales: [5.3, 1.9],
+  // Asphalt, concrete, trail, grass, brick (GROUND_LAYERS order).
+  lowShift: { asphalt: 0, concrete: 0.12, trail: 0.03, grass: 1, brick: 0.08 },
+};
+
+// Pure: true when the ground material of `tier` and `cuts` draws puddles.
+export function groundPuddles(tier, cuts = []) {
+  return tier === "high" && !cuts.includes("noPuddles");
+}
 
 // Returns the uniform and a function that starts the download (#190: the
 // caller decides when).
@@ -175,6 +215,14 @@ function arrayTexture(image, srgb, mips, anisotropy = 8) {
   return t;
 }
 
+// A 1x1 R8 map with the byte 0: the bottom of the depth range, "not a street".
+function notStreetMap() {
+  const t = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat);
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
 function blackMap() {
   const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
   t.needsUpdate = true;
@@ -199,6 +247,8 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
   // Own keys only: the names can come from the address (?groundcuts).
   const defines = cuts.filter((c) => Object.hasOwn(GROUND_CUTS, c)).map((c) => GROUND_CUTS[c]);
   for (const d of defines) mat.defines[d] = 1;
+  const puddles = groundPuddles(tier, cuts);
+  if (puddles) mat.defines.GROUND_PUDDLES = 1;
   const kinds = Object.keys(PBR_GROUND_OF);
   const anisotropy = anisotropyOption ?? GROUND_ANISOTROPY[tier] ?? 8;
   const [albedo, loadAlbedo] = loadArray(URLS[files.albedo], sets.map((s) => [...s.meanLinear.map(srgb8), 255]), { srgb: true, anisotropy });
@@ -224,6 +274,10 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
     // width and 1 / the depth in m. A black 1x1 map until the props load.
     uGroundLight: { value: blackMap() },
     uGroundLightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
+    // The street depth map (wet-map.js) and its box, as uGroundLightBox.
+    // A 1x1 map of "not a street" until the first rain.
+    uWetMap: { value: notStreetMap() },
+    uWetMapBox: { value: new THREE.Vector4(0, 0, 1, 1) },
   };
   if (normal) uniforms.uGroundNormal = normalMap;
   Promise.resolve(defer(() => Promise.all([loadAlbedo(), loadOrm(), loadNormal?.()]))).catch((err) => console.warn(`pbr ground: ${err}`));
@@ -247,6 +301,29 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
     uniforms.uGroundLightBox.value.set(x0, z0, 1 / (width * texel), 1 / (height * texel));
     mat.userData.groundLight = { pools: map.pools, patches: map.patches, width, height, texel, gpuBytes: width * height * 2 };
     return mat.userData.groundLight;
+  };
+  // Bakes the street depth map from the level strips and swaps it in
+  // (geo-view.js calls it at the first rain, so a dry load does not pay
+  // for it). Returns the map info, or null.
+  mat.userData.puddles = puddles;
+  mat.userData.setWetMap = (strips) => {
+    if (!puddles) return null;
+    const t0 = globalThis.performance?.now() ?? 0;
+    const map = bakeWetMap(strips);
+    if (!map) return null;
+    const { x0, z0, texel, width, height } = map.grid;
+    const t = new THREE.DataTexture(map.data, width, height, THREE.RedFormat);
+    t.unpackAlignment = 1;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearFilter;
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    t.needsUpdate = true;
+    uniforms.uWetMap.value.dispose();
+    uniforms.uWetMap.value = t;
+    uniforms.uWetMapBox.value.set(x0, z0, 1 / (width * texel), 1 / (height * texel));
+    mat.userData.wetMap = { width, height, texel, gpuBytes: width * height, bakeMs: Math.round((globalThis.performance?.now() ?? 0) - t0) };
+    return mat.userData.wetMap;
   };
   mat.userData.groundTier = tier;
   mat.userData.groundTextures = () => [uniforms.uGroundAlbedo.value, uniforms.uGroundOrm.value, ...(normal ? [uniforms.uGroundNormal.value] : [])];
@@ -279,6 +356,14 @@ uniform float uWet;
 uniform float uLit;
 uniform sampler2D uGroundLight;
 uniform vec4 uGroundLightBox;
+#ifdef GROUND_PUDDLES
+uniform sampler2D uWetMap;
+uniform vec4 uWetMapBox;
+// The standing water of this pixel (0..1, #450) and its raised aggregate.
+float groundWater = 0.0;
+float groundRaised = 0.0;
+const float groundLowShift[${n}] = float[${n}](${GROUND_LAYERS.map((id) => WET.lowShift[id].toFixed(3)).join(", ")});
+#endif
 // The lamp light of this pixel (ground-light.js R channel).
 float groundLamp = 0.0;
 // Value noise in 0..1 over world x and z, for the lawn and the mulch edge.
@@ -311,6 +396,17 @@ ${DETAIL_GLSL}`,
   // own tile sizes, so the mip level comes from the world position.
   vec2 dx = dFdx(vGroundXZ);
   vec2 dy = dFdy(vGroundXZ);
+#ifdef GROUND_PUDDLES
+  // The depth into the street (m) and its screen gradient, also in uniform
+  // control flow (uWet is a uniform). The gradient fades the thin wheel
+  // tracks out where they get smaller than a pixel, so they do not shimmer.
+  float streetDepth = -1.0;
+  float streetDepthW = 1.0;
+  if (uWet > 0.0) {
+    streetDepth = texture2D(uWetMap, (vGroundXZ - uWetMapBox.xy) * uWetMapBox.zw).r * ${(255 * WET_MAP_CODE.step).toFixed(3)} - ${WET_MAP_CODE.offset.toFixed(3)};
+    streetDepthW = fwidth(streetDepth);
+  }
+#endif
   // The surface kind from its art color (each kind has its own color).
   float strength = 0.0;
   for (int i = 0; i < ${kinds.length}; i++) {
@@ -340,6 +436,33 @@ ${DETAIL_GLSL}`,
     groundK = strength * fade;
     diffuseColor.rgb *= mix(vec3(1.0), det, groundK) * uGroundTint[groundSet];
     groundOrm = textureGrad(uGroundOrm, vec3(groundUv, L), groundDx, groundDy).rgb;
+#ifdef GROUND_PUDDLES
+    if (uWet > 0.0 && groundSet != ${GRASS}) {
+      // The water level of the low spots rises with the wetness. All in
+      // world x and z, so the puddles stay in place when the camera moves.
+      float lowAt = mix(${WET.low[0].toFixed(3)}, ${WET.low[1].toFixed(3)}, uWet) + groundLowShift[groundSet];
+      float n = groundNoise(vGroundXZ / ${WET.lowScales[0].toFixed(2)} + 3.1) * 0.65 + groundNoise(vGroundXZ / ${WET.lowScales[1].toFixed(2)} + 11.7) * 0.35;
+      float fill = smoothstep(lowAt, lowAt + 0.12, n);
+      if (groundSet == ${layer("asphalt")} && streetDepth > -0.5) {
+        // The gutter: a band of water along the street edge, wider in some
+        // stretches.
+        float gw = mix(${WET.gutter[0].toFixed(2)}, ${WET.gutter[1].toFixed(2)}, groundNoise(vGroundXZ / 3.7 + 23.0)) * (0.6 + 0.4 * uWet);
+        fill = max(fill, 1.0 - smoothstep(gw * 0.5, gw, streetDepth));
+        // The wheel tracks, in stretches.
+        float lane = abs(mod(streetDepth, ${(WHEEL_TRACKS.lane / 2).toFixed(3)}) - ${WHEEL_TRACKS.track.toFixed(3)});
+        float track = (1.0 - smoothstep(${WET.track.toFixed(3)}, ${(WET.track * 2.2).toFixed(3)}, lane)) * smoothstep(0.6, 1.0, streetDepth);
+        track *= 1.0 - smoothstep(0.08, 0.25, streetDepthW);
+        track *= smoothstep(0.4, 0.7, groundNoise(vGroundXZ / 2.6 + 41.0));
+        fill = max(fill, track * ${WET.trackFill.toFixed(3)});
+      }
+      // The raised aggregate (the scan AO over its mean) stays out of the
+      // water. Only a face that points up holds water.
+      float relief = (groundOrm.r / uGroundAoMean[groundSet] - 1.0) * groundK;
+      float upFace = smoothstep(0.5, 0.85, dot(normalize(vNormal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)));
+      groundWater = smoothstep(0.4, 0.7, fill - relief * 1.2) * upFace * smoothstep(${WET.puddleWet[0].toFixed(3)}, ${WET.puddleWet[1].toFixed(3)}, uWet);
+      groundRaised = smoothstep(0.0, 0.25, relief) * (1.0 - groundWater);
+    }
+#endif
   }
   vec2 lightUv = (vGroundXZ - uGroundLightBox.xy) * uGroundLightBox.zw;
   vec2 groundLightMap = texture2D(uGroundLight, lightUv).rg;
@@ -362,15 +485,25 @@ ${DETAIL_GLSL}`,
       diffuseColor.rgb = mix(diffuseColor.rgb, bed, m * (1.0 - smoothstep(120.0, 300.0, length(vViewPosition))));
     }
   }
-  // A soaked street is darker.
-  diffuseColor.rgb *= mix(1.0, 0.72, uWet);
+  // A soaked street is darker. Standing water is darker again (#450).
+  diffuseColor.rgb *= mix(1.0, ${WET.dark.toFixed(2)}, uWet);
+#ifdef GROUND_PUDDLES
+  diffuseColor.rgb *= mix(1.0, ${WET.waterDark.toFixed(2)}, groundWater);
+#endif
 }`,
       )
       .replace(
         "#include <roughnessmap_fragment>",
         `#include <roughnessmap_fragment>
 if (groundSet >= 0) roughnessFactor = mix(roughnessFactor, max(groundOrm.g, uGroundRoughFloor[groundSet]), groundK);
-roughnessFactor *= mix(1.0, 0.3, uWet);`,
+#ifdef GROUND_PUDDLES
+// A wet ground: the raised aggregate stays rougher, and standing water is
+// almost a mirror (#450).
+roughnessFactor *= mix(1.0, mix(${WET.smooth.toFixed(2)}, ${WET.raisedRough.toFixed(2)}, groundRaised), uWet);
+roughnessFactor = mix(roughnessFactor, ${WET.water.toFixed(3)}, groundWater);
+#else
+roughnessFactor *= mix(1.0, ${WET.smooth.toFixed(2)}, uWet);
+#endif`,
       )
       .replace(
         "#include <metalnessmap_fragment>",
@@ -385,6 +518,10 @@ if (groundSet >= 0 && groundK > 0.0) {
   vec3 sn = textureGrad(uGroundNormal, vec3(groundUv, float(groundSet)), groundDx, groundDy).rgb;
   vec3 d = (sn - vec3(0.5, 0.5, 1.0)) * groundK;
   d.xy *= uGroundNormalK[groundSet];
+#ifdef GROUND_PUDDLES
+  // Standing water has a flat top.
+  d *= 1.0 - groundWater;
+#endif
   // The map u grows along world x and v along world z (vGroundXZ).
   vec3 tu = (viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz;
   vec3 tv = (viewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz;
@@ -411,6 +548,6 @@ if (groundSet >= 0) {
 }`,
       );
   };
-  mat.customProgramCacheKey = () => `surface-pbr-ground-v2-${tier}-${defines.join("+")}`;
+  mat.customProgramCacheKey = () => `surface-pbr-ground-v2-${tier}-${defines.join("+")}${puddles ? "-puddles" : ""}`;
   return mat;
 }

@@ -1230,6 +1230,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     props.loaded = true;
   }
 
+  let wetMapBaked = false;
   return {
     root,
     byId,
@@ -1258,6 +1259,13 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     // camera, and hides the far props and depth tiles.
     update(cameraPosition, seconds = performance.now() / 1000) {
       propMaterial.time.value = seconds;
+      // The street depth map of the wet ground (#450), baked at the first
+      // rain only, so a dry load does not pay for it.
+      if (!wetMapBaked && materials.surface.userData.uWet?.value > 0) {
+        wetMapBaked = true;
+        const wetMap = materials.surface.userData.setWetMap?.(level.strips);
+        if (wetMap) props.wetMap = wetMap;
+      }
       TREE_UNIFORMS.uLodCamera.value.copy(cameraPosition);
       let farTiles = 0;
       let nearestFar = Infinity;

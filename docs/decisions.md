@@ -3393,6 +3393,13 @@ Owner decisions. The toon `jsMB` was 1.01 MB (cap 1.0) because both landmark tem
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.
 
+## 2026-11-29: Wet streets get puddles from a street depth map (#450)
+
+- In rain, the high tier of the pbr ground no longer has one wetness. Water collects in the gutters, in the wheel tracks, and in low spots. The raised aggregate stays out of the water and stays rougher. Standing water is darker, almost a mirror, and has a flat normal.
+- The gutters and the wheel tracks come from a new R8 map over the level: the depth from each texel into the street, to the nearest street edge (`src/render/wet-map.js`). It is baked from the street strips at the first rain only, so a dry load does not pay for it. On BeltLine Eastside it is about 1.9 MB of GPU memory at 1 m per texel. The low spots come from world noise in the shader.
+- Why a map and not a vertex attribute: the street joint disks overlap the street quads at each bend. A per-vertex value would differ between the two and flicker at a low angle. A world map gives one value at each point.
+- No new draw call, no new pass, no geometry change, and no physics change. With `uWet` at 0 the shader skips all the water work.
+- The phone and low tiers keep the uniform wetness. `?groundcuts=noPuddles` gives the uniform wetness on the high tier too (a before and after check in one build).
 ## 2026-11-29: "What is new" and one version source (#453)
 
 - `src/content/changelog.js` is the one version source: one entry for each player release, newest first, with the version, date, title, player notes, source revision, and a pending mark. The version on screen is the newest released entry. `vite.config.js` reads it at build time into `__GAME_VERSION__`, so the first download holds only the version text.

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SURFACE_COLORS, stripColor } from "../level/geo/geo-mesh.js";
 import { DETAIL_NORMAL, GROUND_ALBEDO } from "./look.js";
 import { ALBEDO, MATERIAL_CLASSES } from "./pbr-palette.js";
-import { GROUND_LAYERS, GROUND_ROUGHNESS_FLOOR, LAWN, PBR_GROUND_OF, createPbrSurfaceMaterial, groundAlbedo, groundBudget, groundFiles, lawnTone, pbrGroundTier } from "./pbr-ground.js";
+import { GROUND_LAYERS, GROUND_ROUGHNESS_FLOOR, LAWN, PBR_GROUND_OF, WET, createPbrSurfaceMaterial, groundAlbedo, groundBudget, groundFiles, groundPuddles, lawnTone, pbrGroundTier } from "./pbr-ground.js";
 import sets from "../../assets/ground/pbr/sets.json";
 
 const ROOT = new URL("../../", import.meta.url);
@@ -170,7 +170,7 @@ describe("the pbr lawn (#197)", () => {
 describe("the ground cuts of pbr lite (#246)", () => {
   const defer = () => {}; // no download
   it("has no cut define without cuts (the high tier's shader)", () => {
-    expect(createPbrSurfaceMaterial({ defer }).defines).toEqual({ GROUND_NORMAL: 1 });
+    expect(createPbrSurfaceMaterial({ defer }).defines).toEqual({ GROUND_NORMAL: 1, GROUND_PUDDLES: 1 });
   });
   it("turns a known cut into its define", () => {
     expect(createPbrSurfaceMaterial({ tier: "small", defer, cuts: ["oneAlbedo"] }).defines).toEqual({ GROUND_ONE_ALBEDO: 1 });
@@ -179,5 +179,76 @@ describe("the ground cuts of pbr lite (#246)", () => {
     const mat = createPbrSurfaceMaterial({ tier: "small", defer, cuts: ["constructor", "toString", "__proto__", "nope"] });
     expect(mat.defines).toEqual({});
     expect(mat.customProgramCacheKey()).toBe(createPbrSurfaceMaterial({ tier: "small", defer }).customProgramCacheKey());
+  });
+});
+
+// A fake three.js shader with the chunks that onBeforeCompile replaces.
+function compiled(mat) {
+  const chunks = ["common", "color_fragment", "roughnessmap_fragment", "metalnessmap_fragment", "normal_fragment_maps", "emissivemap_fragment", "aomap_fragment"];
+  const shader = {
+    uniforms: {},
+    vertexShader: "#include <common>\n#include <begin_vertex>",
+    fragmentShader: chunks.map((c) => `#include <${c}>`).join("\n"),
+  };
+  mat.onBeforeCompile(shader);
+  return shader;
+}
+
+describe("the wet ground (#450)", () => {
+  const defer = () => {}; // no download
+
+  it("draws puddles on the high tier only; the small tier and the noPuddles cut keep one wetness", () => {
+    expect(groundPuddles("high")).toBe(true);
+    expect(groundPuddles("small")).toBe(false);
+    expect(groundPuddles("high", ["noPuddles"])).toBe(false);
+    expect(createPbrSurfaceMaterial({ tier: "small", defer }).defines.GROUND_PUDDLES).toBeUndefined();
+    const cut = createPbrSurfaceMaterial({ defer, cuts: ["noPuddles"] });
+    expect(cut.defines).toEqual({ GROUND_NORMAL: 1, GROUND_NO_PUDDLES: 1 });
+    expect(cut.userData.setWetMap([{ kind: "street", width: 8, points: [[0, 0], [20, 0]] }])).toBeNull();
+    expect(cut.customProgramCacheKey()).not.toBe(createPbrSurfaceMaterial({ defer }).customProgramCacheKey());
+  });
+
+  it("keeps the uniform wetness of before #450 outside the puddle define", () => {
+    const f = compiled(createPbrSurfaceMaterial({ tier: "small", defer })).fragmentShader;
+    expect(f).toContain("diffuseColor.rgb *= mix(1.0, 0.72, uWet);");
+    expect(f).toContain("#else\nroughnessFactor *= mix(1.0, 0.30, uWet);\n#endif");
+    expect(WET.dark).toBe(0.72);
+    expect(WET.smooth).toBe(0.3);
+  });
+
+  it("does all the puddle work behind uWet > 0, so the dry ground is the same", () => {
+    const shader = compiled(createPbrSurfaceMaterial({ defer }));
+    const f = shader.fragmentShader;
+    // The map sample and every water term are in a uWet > 0 branch, and
+    // groundWater and groundRaised start at 0.
+    expect(f.match(/if \(uWet > 0\.0/g)).toHaveLength(2);
+    expect(f).toContain("float groundWater = 0.0;");
+    expect(f).toContain("float groundRaised = 0.0;");
+    expect(f).toContain("uniform sampler2D uWetMap;");
+    // The puddles use the world position only (no screen or view position).
+    const block = f.slice(f.indexOf("if (uWet > 0.0 && groundSet"), f.indexOf("groundRaised = smoothstep"));
+    expect(block).not.toMatch(/gl_FragCoord|vViewPosition/);
+    expect(block).toMatch(/groundNoise\(vGroundXZ/);
+    expect(shader.uniforms.uWetMap.value.image.data).toEqual(new Uint8Array([0]));
+  });
+
+  it("keeps the water values in range: rougher raised aggregate, a near mirror in the water, no water on grass", () => {
+    expect(WET.raisedRough).toBeGreaterThan(WET.smooth);
+    expect(WET.water).toBeLessThan(WET.smooth * GROUND_ROUGHNESS_FLOOR[0]);
+    expect(WET.waterDark).toBeGreaterThan(0.5);
+    expect(WET.lowShift.grass).toBeGreaterThanOrEqual(1);
+    expect(Object.keys(WET.lowShift)).toEqual(GROUND_LAYERS);
+    expect(WET.lowShift.asphalt).toBeLessThan(WET.lowShift.concrete);
+    expect(WET.low[1]).toBeLessThan(WET.low[0]);
+  });
+
+  it("bakes the street depth map once and swaps it in", () => {
+    const mat = createPbrSurfaceMaterial({ defer });
+    const shader = compiled(mat);
+    const info = mat.userData.setWetMap([{ kind: "street", width: 8, points: [[0, 0], [20, 0]] }, { kind: "sidewalk", width: 2, points: [[0, 6], [20, 6]] }]);
+    expect(info.texel).toBe(1);
+    expect(info.gpuBytes).toBe(info.width * info.height);
+    expect(shader.uniforms.uWetMap.value.image.width).toBe(info.width);
+    expect(mat.userData.setWetMap([])).toBeNull();
   });
 });

@@ -65,7 +65,7 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 5. **Provenance per file.** Each data file has a `*.NOTICE.txt` with the source, the retrieval date, the digest, and the license. The in-game credits come from that metadata.
 6. **Stable seeds.** Procedural details use the source ID as the seed, so a rebuild does not move the props.
 7. **Tiles.** 128 m (420 ft) tiles for streets, buildings, and collision. 256 m (840 ft) tiles for terrain. Positions are relative to each tile origin.
-8. **No Google data.** Their policy forbids Google Maps, Earth, and Street View in the pipeline. This matches our decision on Google 3D Tiles (2026-11-22 research).
+8. **No Google data.** Their policy forbids Google Maps, Earth, and Street View in the pipeline. This matches our decision on Google 3D Tiles (`docs/research/2026-11-02-stage-accuracy-and-characters.md`).
 
 ### Not for us
 
@@ -91,8 +91,8 @@ Main result: our pipeline already has the same architecture as Earth Online. We 
 
 ## 3, 4, 5, 7: Skip
 
-- **3 (Gameable).** Photo to splat character in a World Labs splat scene, in the browser. The demo character is a police officer. Splats do not fit our cel-shaded style. The 2026-11-27 research already gave this tool "Skip. Watch".
-- **4 (Teleoperator NYC).** The same engine as the Teleoperator SF game in `docs/research/2026-11-04-teleoperator-city.md`. The frames show extruded boxes with window textures. Nothing new.
+- **3 (Gameable).** Photo to splat character in a World Labs splat scene, in the browser. The demo character is a police officer. Splats do not fit our cel-shaded style. The local research of 2026-11-27 (not committed) already gave this tool "Skip. Watch".
+- **4 (Teleoperator NYC).** The same engine as the Teleoperator SF game (local research of 2026-11-04, not committed). The frames show extruded boxes with window textures. Nothing new.
 - **5 (impact frames).** An Unreal asset. Our camera effects (#253) already have the flash and zoom punch.
 - **7 (digital twin).** A dashboard UI over a 3D terrain of a mine site. No city, no code.
 

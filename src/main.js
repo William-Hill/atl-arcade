@@ -1334,6 +1334,9 @@ const settingsMenu = createSettingsMenu({
   tricks: { open: () => trickList.open() },
   // "Reset progress" and the notice when the storage fails (#220, E-5, E-8).
   progress: landmarkTracker ? { saved: () => landmarkTracker.saved, onReset: () => landmarkTracker.reset() } : null,
+  // The version button and "What is new" (#453). vite.config.js sets the
+  // version from src/content/changelog.js; the list loads on open.
+  version: typeof __GAME_VERSION__ === "string" ? __GAME_VERSION__ : null,
 });
 
 // The trick list (#330, docs/ux/trick-hud.md 9): T, the TRICKS button, the
@@ -1824,6 +1827,9 @@ window.__atl = {
     autoQuality,
     open: () => settingsMenu.open(),
     close: () => settingsMenu.close(),
+    get whatsNew() {
+      return settingsMenu.whatsNew;
+    },
   },
   // Photo mode (#90): open, close, toggle, set({ center, strength }), save().
   photo: {

@@ -42,6 +42,13 @@ const level = arg("level", "greybox");
 const stripCells = Number(arg("strip", 0));
 const closeCells = Number(arg("close", 0));
 const CLOSE = Number(arg("close-size", 1000));
+// A bad number stops the run before the browser starts (#454 review).
+const need = (name, v, ok) => {
+  if (!ok(v)) throw new Error(`--${name}: bad value ${v}`);
+};
+need("fps", FPS, (v) => Number.isFinite(v) && v > 0);
+need("strip", stripCells, (v) => Number.isInteger(v) && v >= 0);
+need("close", closeCells, (v) => Number.isInteger(v) && v >= 0);
 const glbs = Object.fromEntries(
   (arg("glb", "") || "")
     .split(",")
@@ -247,7 +254,8 @@ if (stripCells) {
         cells.push(coast);
         const { frames, times } = v[clip];
         for (let i = 0; i < stripCells; i += 1) {
-          const f = Math.round((i * (frames - 1)) / (stripCells - 1));
+          // One cell shows frame 0; more cells spread from the first frame to the last.
+          const f = stripCells === 1 ? 0 : Math.round((i * (frames - 1)) / (stripCells - 1));
           cells.push({ file: join(out, skater, view, `${clip}-${pad(f)}.png`), label: `${times[f].toFixed(2)} s`, crop: cropFor(skater, view, clip) });
         }
         cells.push({ ...coast });

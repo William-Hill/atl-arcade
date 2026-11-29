@@ -57,6 +57,22 @@ Reply with only a JSON array, one object for each clip, in this form:
 
 ---
 
+## How a judge set is made
+
+The film script writes `<dir>/strips/<skater>-<clip>.png` and `<dir>/close/<skater>-<clip>.png`. It does not rename them. A separate copy step (not in the repository; it ran once in the session scratchpad for the 2026-11-29 baseline) makes each set:
+
+1. Group the clips in sets (the sets of the baseline are in `scores.json`, `lists`) and add the anchor to each set.
+2. Shuffle each set with a fixed seed, and give each clip a random neutral id of 1 letter and 1 digit, unique over all sets.
+3. Copy `strips/<skater>-<clip>.png` to `<set>/<id>-strip.png` and `close/<skater>-<clip>.png` to `<set>/<id>-close.png`. No skater or clip name goes into a judge file.
+4. Write `<set>/list.txt` (`- <id>: <move>, <kind>, <length>`), and copy only the "Score" and "Rules for the judges" sections of `rubric.md`.
+5. Keep the key (id to skater and clip) outside the judge folder. The baseline key is `scores.json`, `key`.
+
+## Change for the next run
+
+The baseline prompt above did not say that the game turns the skater in code for Toe Spin and Sit Spin (`src/render/skater-view.js:381`). The film shows the clip only, so all judges wrote "no spin". The report marks that fault false. For the next run, add this line after the glossary:
+
+> Toe Spin and Sit Spin: the game turns the whole skater in code, and these images do not show that turn. A missing turn is not a fault. Score the pose, the toe stop, the held pose, and the entry.
+
 ## Notes on the design
 
 - Two judges for each set; the scorecard keeps the lower score.

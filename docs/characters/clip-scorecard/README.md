@@ -91,9 +91,42 @@ Bands: score 1 to 2: 4 clips. Score 3 to 4: 22 clips. Score 5 to 7: 19 clips.
 - **Level:** the greybox level, not BeltLine Eastside. The skater shading is the same.
 - **Judges are one model family.** Their agreement (anchor range 1) does not show that they are right. Some faults that they share can be a shared blind spot.
 
+## The bar (owner decision, 2026-11-29)
+
+The owner set the bar at **5 of 10** (the lower judge score). 26 clips are below it:
+
+- Marcus `dance_spin` (1)
+- Marcus `air_rocket` (2)
+- Nia `air_rocket` (2)
+- Nia `dance_spin` (2)
+- Marcus `air_liukang` (3)
+- Marcus `dance_sitspin` (3)
+- Nia `air_liukang` (3)
+- Nia `air_mute` (3)
+- Nia `dance_crisscross` (3)
+- Marcus `air_japan` (4)
+- Marcus `air_mute` (4)
+- Marcus `air_tuckknee` (4)
+- Marcus `dance_jamgroove` (4)
+- Marcus `dance_jamstep` (4)
+- Marcus `grind_frontside` (4)
+- Marcus `grind_unity` (4)
+- Nia `air_japan` (4)
+- Nia `air_tuckknee` (4)
+- Nia `dance_sitspin` (4)
+- Nia `dance_swagsurf` (4)
+- Nia `grind_frontside` (4)
+- Nia `grind_makio` (4)
+- Nia `grind_royale` (4)
+- Nia `grind_soul` (4)
+- Nia `manual` (4)
+- Nia `manual_toe` (4)
+
+Each clip below the bar gets its own follow-up issue. The drafts below group them by fault; the issues are not created in this PR.
+
 ## Draft follow-ups (not created)
 
-The owner sets the bar after this baseline. These are drafts only. Each follow-up changes clips, so it needs the clip pipeline (`scripts/blender/`) and a new film with this script.
+These are drafts only. Each follow-up changes clips, so it needs the clip pipeline (`scripts/blender/`) and a new film with this script.
 
 1. **Toe Spin, both skaters (score 1 and 2).** Put the skater on the toe stop of one skate (the move name says toe), and add a wind-up and a release, so the 1 beat has phases. Check the game turn and the clip together.
 2. **Rocket Grab, both skaters (score 2).** The body folds flat with the face in the knees. The spec: both hands on the toe boxes, legs almost straight, out in front; the chest stays up.
@@ -119,7 +152,7 @@ Not verified:
 - The film has no foot IK, no secondary motion, and no game spin turn (see the notes).
 - No judge heard the music, so "hits its beats" is from the frame times only.
 - The full Playwright suite did not run (AGENTS.md: it runs on `main` before the Autopilot playtest).
-- No follow-up issue was created; the owner sets the bar first.
+- No follow-up issue was created. The owner set the bar at 5 after the baseline; the issues are still to make.
 
 ## Files
 

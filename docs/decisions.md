@@ -3399,5 +3399,5 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Film: `scripts/skater-clip-frames.mjs` on a stepped clock, two views: `skater.html` (fixed) and the game play camera through the new test hook `__atl.skaterModel.filmClip`. The hook draws only while the render is paused; it changes no game behavior.
 - Judges: 2 fresh subagents for each set, neutral ids, the lower score kept, no rounding up. One old clip (Nia `air_mute` from `4082430`) is in every set; its range (1 point over 14 judges) is the judge spread.
 - Every fault is checked on the full-size frame. The "no spin" fault of Toe Spin and Sit Spin is false: the game turns the skater in code, and the film shows the clip only.
-- Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). The owner sets the bar; the follow-ups are drafts in `docs/characters/clip-scorecard/README.md`.
+- Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). Owner decision (2026-11-29): the bar is 5 of 10, the lower judge score. 26 clips are below it; each gets its own follow-up issue. The drafts are in `docs/characters/clip-scorecard/README.md`.
 - AI judges do not replace the review by real skaters, and cannot confirm that a dance is true to Atlanta (#22, #116).

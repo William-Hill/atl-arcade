@@ -15,7 +15,7 @@ Branch `claude/sweet-euler-1syy1m` from `main`. Measure only: no clip or GLB cha
 | Film on a stepped clock, fixed view and play camera, strips and close-ups | `scripts/skater-clip-frames.mjs`, `src/main.js` (`__atl.skaterModel.filmClip`) | Playwright `e2e/clip-film.spec.js`; film run with 0 console errors |
 | Rubric, judge prompt, scorecard of 45 clips, judge spread | `docs/characters/clip-scorecard/` | 14 blind subagent judges; each fault checked on the full-size frame |
 
-NOT verified: no person or real skater looked at the clips or scores; the film has no foot IK, secondary motion or game spin turn; the full Playwright suite did not run; the owner has not set the bar, so no follow-up issue exists.
+NOT verified: no person or real skater looked at the clips or scores; the film has no foot IK, secondary motion or game spin turn; the full Playwright suite did not run; the owner set the bar at 5 of 10 (26 clips below it), but the follow-up issues are not created yet.
 
 ## chooseStyle() level mismatch, 2026-11-28
 

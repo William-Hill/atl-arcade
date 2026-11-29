@@ -3393,6 +3393,14 @@ Owner decisions. The toon `jsMB` was 1.01 MB (cap 1.0) because both landmark tem
 
 The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.
 
+## 2026-11-29: Blind clip scorecard method and baseline (#451)
+
+- The trick, grind, manual and dance clips get a 10-point rubric (5 criteria, 0 to 2) in place of the combat rubric of the MengTo/Skills polish skill (MIT, pin `93b6c196`, used as text only). Effects and target reactions get no score.
+- Film: `scripts/skater-clip-frames.mjs` on a stepped clock, two views: `skater.html` (fixed) and the game play camera through the new test hook `__atl.skaterModel.filmClip`. The hook draws only while the render is paused; it changes no game behavior.
+- Judges: 2 fresh subagents for each set, neutral ids, the lower score kept, no rounding up. One old clip (Nia `air_mute` from `4082430`) is in every set; its range (1 point over 14 judges) is the judge spread.
+- Every fault is checked on the full-size frame. The "no spin" fault of Toe Spin and Sit Spin is false: the game turns the skater in code, and the film shows the clip only.
+- Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). Owner decision (2026-11-29): the bar is 5 of 10, the lower judge score. 26 clips are below it; each gets its own follow-up issue. The drafts are in `docs/characters/clip-scorecard/README.md`.
+- AI judges do not replace the review by real skaters, and cannot confirm that a dance is true to Atlanta (#22, #116).
 ## 2026-11-29: Wet streets get puddles from a street depth map (#450)
 
 - In rain, the high tier of the pbr ground no longer has one wetness. Water collects in the gutters, in the wheel tracks, and in low spots. The raised aggregate stays out of the water and stays rougher. Standing water is darker, almost a mirror, and has a flat normal.

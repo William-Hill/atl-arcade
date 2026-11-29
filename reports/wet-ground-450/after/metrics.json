@@ -1,0 +1,144 @@
+{
+  "dry-day": {
+    "time": 14,
+    "weather": {
+      "kind": "clear",
+      "day": 333,
+      "hour": 14,
+      "elevation": 31.080380785264797,
+      "lit": 0,
+      "wet": 0,
+      "rain": 0
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 340,
+        "triangles": 1065800,
+        "textures": 81,
+        "geometries": 204,
+        "frameMs": 6318
+      },
+      "gutter": {
+        "calls": 338,
+        "triangles": 907950,
+        "textures": 81,
+        "geometries": 205,
+        "frameMs": 4205
+      },
+      "trail": {
+        "calls": 249,
+        "triangles": 741857,
+        "textures": 95,
+        "geometries": 237,
+        "frameMs": 3771
+      }
+    },
+    "wetMap": null
+  },
+  "rain-day": {
+    "time": 14,
+    "weather": {
+      "kind": "rain",
+      "day": 333,
+      "hour": 14,
+      "elevation": 31.080380785264797,
+      "lit": 0,
+      "wet": 1,
+      "rain": 0.6
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 342,
+        "triangles": 1073000,
+        "textures": 84,
+        "geometries": 206,
+        "frameMs": 6163
+      },
+      "gutter": {
+        "calls": 340,
+        "triangles": 915150,
+        "textures": 84,
+        "geometries": 207,
+        "frameMs": 4085
+      },
+      "trail": {
+        "calls": 251,
+        "triangles": 749057,
+        "textures": 98,
+        "geometries": 239,
+        "frameMs": 4241
+      }
+    },
+    "wetMap": {
+      "width": 994,
+      "height": 1969,
+      "texel": 1,
+      "gpuBytes": 1957186,
+      "bakeMs": 41
+    }
+  },
+  "rain-dusk": {
+    "time": 17.6,
+    "weather": {
+      "kind": "rain",
+      "day": 333,
+      "hour": 17.6,
+      "elevation": -0.09644636795497272,
+      "lit": 1,
+      "wet": 1,
+      "rain": 0.6
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 343,
+        "triangles": 1072742,
+        "textures": 84,
+        "geometries": 207,
+        "frameMs": 5150
+      },
+      "gutter": {
+        "calls": 341,
+        "triangles": 1038012,
+        "textures": 84,
+        "geometries": 208,
+        "frameMs": 4114
+      },
+      "trail": {
+        "calls": 251,
+        "triangles": 812460,
+        "textures": 98,
+        "geometries": 240,
+        "frameMs": 3701
+      }
+    },
+    "wetMap": {
+      "width": 994,
+      "height": 1969,
+      "texel": 1,
+      "gpuBytes": 1957186,
+      "bakeMs": 46
+    }
+  },
+  "move": {
+    "step": 0.03,
+    "up": 0.5,
+    "meanDiff": 13.254131352588383,
+    "maxDiff": 13.544583333333334,
+    "diffs": [
+      13.544583333333334,
+      13.449841579861111,
+      13.401223958333333,
+      13.34505859375,
+      13.27597439236111,
+      13.221022135416666,
+      13.19513888888889,
+      13.159325086805556,
+      13.15253689236111,
+      13.040557725694445,
+      13.010182291666666
+    ]
+  }
+}

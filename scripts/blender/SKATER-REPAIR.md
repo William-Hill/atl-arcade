@@ -190,7 +190,7 @@ Check Marcus's exported deformation:
   -P scripts/blender/skater_rig_audit.py -- \
   assets/skaters/marcus/raw/forward-v2/marcus-forward.glb \
   --report assets/skaters/marcus/raw/forward-v2/rig-audit.json \
-  --clips coast push --check-deformation
+  --clips coast push --check-deformation --marcus-parts
 
 "$BLENDER" -b --factory-startup --python-exit-code 1 \
   -P scripts/blender/skater_motion_audit.py -- \
@@ -199,12 +199,34 @@ Check Marcus's exported deformation:
   --clips coast push --check-support
 ```
 
-Use both audits for Nia. Omit `--check-deformation` from her rig audit.
+Use both audits for Nia. Omit `--marcus-parts` from her rig audit.
 Add `--check-arms` to her motion audit.
-The deformation check targets Marcus's shorts, boots, and calves by material.
+`--marcus-parts` targets Marcus's shorts, boots, and calves by material.
 It requires the worst frame's 99th-percentile edge ratio to remain at or below 1.25.
 It also limits axial leg twist to 20 degrees.
 The same check fails on `forward-v1` and passes on `forward-v2`.
+
+`--check-deformation` (#447) selects regions by skin weight, so it works on
+both skaters and on a new mesh: shoulder, upper arm, forearm, hand, thigh,
+and shin on each side. It checks every frame of each clip. It reports the
+stretch (p99 edge ratio) and the crush (p01 edge ratio) for each region,
+clip, and frame. Limits: p99 at most 2.0, p01 at least 0.333. It collects
+all failures and then stops once. `--frames-out DIR` renders the worst frame
+of each failing clip. `--self-test` checks the rest pose, a broken weight,
+and a crushed shoulder. The math is in `skin_strain.py`, with unit tests:
+
+```sh
+python3 -m unittest scripts/blender/test_skin_strain.py
+"$BLENDER" -b --factory-startup --python-exit-code 1 \
+  -P scripts/blender/skater_rig_audit.py -- assets/skaters/nia/skater.glb \
+  --report /tmp/nia-self-test.json --self-test
+```
+
+The baselines of the shipped GLBs are in `docs/characters/skin-strain/`.
+Most shipped clips are over these limits (#447). The owner accepted the
+shipped values as the ceiling. Add `--baseline
+docs/characters/skin-strain/<name>-baseline.json` after a rig or clip change:
+the run fails when a clip gets worse than its baseline by more than 0.05.
 
 Render and package Marcus:
 

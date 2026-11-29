@@ -77,7 +77,7 @@ The puddles add no frame-to-frame change. Most of the number is the real motion 
 
 The dry path adds only one uniform branch, so the dry differences are noise. **The GPU frame time is not verified**: it needs a run on a machine with a real GPU (`npm run perf -- --gpu`).
 
-- `npm run perf:check`: see the PR.
+- `npm run perf:check` on this branch: `budget: PASS`, exit 0. High pbr: 362 draw calls, mean 4411 ms per frame (SwiftShader), first download 4.82 MB. The perf ride is the clear first load, so it runs the dry path.
 
 ## 5. No hazard
 

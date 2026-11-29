@@ -6,6 +6,17 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Blind clip scorecard (#451), 2026-11-29
+
+Branch `claude/sweet-euler-1syy1m` from `main`. Measure only: no clip or GLB changed. Report: `docs/characters/clip-scorecard/README.md`. Design: `docs/decisions.md`, 2026-11-29.
+
+| Part | Where | Verified |
+|---|---|---|
+| Film on a stepped clock, fixed view and play camera, strips and close-ups | `scripts/skater-clip-frames.mjs`, `src/main.js` (`__atl.skaterModel.filmClip`) | Playwright `e2e/clip-film.spec.js`; film run with 0 console errors |
+| Rubric, judge prompt, scorecard of 45 clips, judge spread | `docs/characters/clip-scorecard/` | 14 blind subagent judges; each fault checked on the full-size frame |
+
+NOT verified: no person or real skater looked at the clips or scores; the film has no foot IK, secondary motion or game spin turn; the full Playwright suite did not run; the owner has not set the bar, so no follow-up issue exists.
+
 ## chooseStyle() level mismatch, 2026-11-28
 
 Branch `fix/choosestyle-level-tag` from `feat/407-victorian-house`. Design: `docs/decisions.md`, 2026-11-28. `withStyleDistricts()` tags each building with its anchor district at load time, so `chooseStyle(b)` equals `chooseStyle(b, level)` for every building (16 differed before). Verified: Vitest `style-districts.test.js` and the full suite; lab captures `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/` (with the 1-tower copy of `e2e/lab.spec.js`, as for #407). NOT verified: no person looked at it; the full Playwright suite did not run.

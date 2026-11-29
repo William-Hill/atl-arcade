@@ -1,0 +1,95 @@
+{
+  "source": "assets/skaters/nia/skater.glb",
+  "cases": [
+    {
+      "case": "rest pose",
+      "expected": "pass",
+      "failures": [],
+      "p99": 1.0,
+      "p01": 1.0,
+      "ok": true
+    },
+    {
+      "case": "broken weight",
+      "expected": "stretch in forearm_L",
+      "failures": [
+        {
+          "frame": 0,
+          "region": "upper_arm_L",
+          "kind": "stretch",
+          "p99": 32.8355,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "forearm_L",
+          "kind": "stretch",
+          "p99": 184.1636,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "hand_L",
+          "kind": "stretch",
+          "p99": 23.3067,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "shoulder_R",
+          "kind": "crush",
+          "p99": 1.3682,
+          "p01": 0.2698
+        },
+        {
+          "frame": 0,
+          "region": "upper_arm_R",
+          "kind": "stretch",
+          "p99": 2.054,
+          "p01": 0.5256
+        }
+      ],
+      "p99": 184.1636,
+      "p01": 1.0,
+      "ok": true
+    },
+    {
+      "case": "crushed shoulder",
+      "expected": "crush in shoulder_L",
+      "failures": [
+        {
+          "frame": 0,
+          "region": "shoulder_L",
+          "kind": "crush",
+          "p99": 1.4929,
+          "p01": 0.1488
+        },
+        {
+          "frame": 0,
+          "region": "upper_arm_L",
+          "kind": "crush",
+          "p99": 1.2327,
+          "p01": 0.1617
+        },
+        {
+          "frame": 0,
+          "region": "forearm_L",
+          "kind": "crush",
+          "p99": 0.2536,
+          "p01": 0.236
+        },
+        {
+          "frame": 0,
+          "region": "hand_L",
+          "kind": "crush",
+          "p99": 0.25,
+          "p01": 0.25
+        }
+      ],
+      "p99": 1.4929,
+      "p01": 0.1488,
+      "ok": true
+    }
+  ],
+  "pass": true
+}

@@ -3426,7 +3426,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 
 Skate ATL appears as a short flash in vertical (9:16) social video for the Concept to Playable workshop. Main had the pieces (`?intro=`, `?date=`/`?time=`/`?weather=`, seeds, photo mode, `runScript`) but no clean, repeatable take: the HUD, touch hints, minimap and cards filled a 9:16 frame, and the frame clock ran on wall time, so a software GPU filmed a different, choppy ride.
 
-- `?capture=1` (`src/ui/capture.js`): hides the DOM game UI (the ODbL credit stays on screen), and sets `intro=0`, `teach=0`, `mute=1`, `date=10-15`, `governor=0` when the URL leaves them out.
+- `?capture=1` (`src/ui/capture.js`): hides the DOM game UI (the ODbL credit stays on screen), and sets `intro=0`, `teach=0`, `mute=1`, `date=10-15`, `governor=0`, `quality=high` when the URL leaves them out. `quality=high` keeps the PBR look on a software GPU, which would otherwise film the low toon tier.
 - `__atl.capture.hold(fps)` / `step(n)` / `release()`: a held clock. Each frame waits for a step and advances exactly 1/fps s, so takes repeat frame for frame on any GPU.
 - `npm run capture -- --shot intro|hero|ride` (`scripts/capture-clip.mjs`): films a shot frame by frame to PNG and MP4 (1080x1920 by default).
 - Portrait framing (`framingFor` in `src/sim/camera.js`, `CAMERA.portrait`): under an aspect of 0.8 the follow camera comes closer and lower and aims higher (distance 6.5 to 5.2 m, height 2.8 to 2.3 m, look-at 1.0 to 1.5 m), so the skater is bigger and sits in the lower half and the city ahead fills the top, not the trail under the camera. The field of view stays 60 degrees. This also applies to phone play in portrait.

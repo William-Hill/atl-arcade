@@ -14,8 +14,9 @@
 //   ride   the follow camera on a scripted ride north on the trail from the
 //          spawn (the planned script of npm run playtest:beltline).
 //
-// --size is the viewport in CSS px times --scale (the device pixel ratio);
-// the default 540x960 at scale 2 films 1080x1920. Output: --out (default
+// --size is the output in px; the viewport is --size / --scale CSS px
+// (--scale is the device pixel ratio), so the default 1080x1920 at scale 2
+// is a 540x960 phone viewport. Output: --out (default
 // reports/capture/<shot>-<stamp>/), frame-00000.png ..., clip.mp4, run.json.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

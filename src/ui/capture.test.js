@@ -17,7 +17,8 @@ describe("capture mode", () => {
     expect(params.get("date")).toBe("06-21");
     expect(params.get("teach")).toBe(CAPTURE_DEFAULTS.teach);
     expect(params.get("governor")).toBe("0");
-    expect(set).toEqual(["teach", "mute", "governor"]);
+    expect(set).toEqual(["teach", "mute", "governor", "quality"]);
+    expect(params.get("quality")).toBe("high");
   });
 });
 

@@ -1,0 +1,108 @@
+// Capture clip: films one repeatable shot of Skate ATL in capture mode
+// (?capture=1, src/ui/capture.js) on the held clock, one PNG per frame, and
+// joins the frames into an MP4 with ffmpeg when it is on the PATH. A slow
+// software GPU films the same frames as a fast one.
+//
+//   node scripts/capture-clip.mjs --shot ride                (9:16, 1080x1920)
+//   node scripts/capture-clip.mjs --shot intro --seconds 4
+//   node scripts/capture-clip.mjs --shot hero --size 1920x1080 --scale 1
+//   node scripts/capture-clip.mjs --shot ride --query "look=pbr&quality=high&time=17.5"
+//
+// Shots:
+//   intro  the intro flight with the logo (?intro=1); the first 3 s of a cut.
+//   hero   the title orbit around the skater (?intro=title), no title UI.
+//   ride   the follow camera on a scripted ride north on the trail from the
+//          spawn (the planned script of npm run playtest:beltline).
+//
+// --size is the viewport in CSS px times --scale (the device pixel ratio);
+// the default 540x960 at scale 2 films 1080x1920. Output: --out (default
+// reports/capture/<shot>-<stamp>/), frame-00000.png ..., clip.mp4, run.json.
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { chromium } from "@playwright/test";
+import { createServer } from "vite";
+import { chainStrips, followLineScript } from "../src/playtest/trail-script.js";
+import { createLevelEnv } from "../src/level/ground.js";
+import { DEFAULT_LEVEL } from "../src/level/levels.js";
+
+const args = process.argv.slice(2);
+const argValue = (name, fallback) => {
+  const i = args.indexOf(name);
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+};
+const SHOTS = { intro: "intro=1", hero: "intro=title", ride: "intro=0" };
+const SHOT = String(argValue("--shot", "ride"));
+if (!SHOTS[SHOT]) throw new Error(`--shot must be one of ${Object.keys(SHOTS).join(", ")}`);
+const FPS = Number(argValue("--fps", 30));
+const SECONDS = Number(argValue("--seconds", SHOT === "intro" ? 4 : 6));
+const SCALE = Number(argValue("--scale", 2));
+const [W, H] = String(argValue("--size", "1080x1920")).split("x").map(Number);
+const LEVEL = String(argValue("--level", DEFAULT_LEVEL));
+const QUERY = String(argValue("--query", ""));
+// Seconds of the ride to skip before the first frame, so the skater is at speed.
+const LEAD = Number(argValue("--lead", SHOT === "ride" ? 2 : 0));
+const PORT = Number(argValue("--port", 5183));
+// A running dev server (for example http://localhost:5173/) instead of a new one.
+const BASE = argValue("--url", null);
+const ROOT = resolve(import.meta.dirname, "..");
+const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+const OUT = resolve(argValue("--out", resolve(ROOT, "reports", "capture", `${SHOT}-${stamp}`)));
+mkdirSync(OUT, { recursive: true });
+
+function rideScript() {
+  const level = JSON.parse(readFileSync(resolve(ROOT, "levels", LEVEL, "level.json"), "utf8"));
+  const [trail] = chainStrips(level.strips, "trail");
+  const frames = Math.ceil((LEAD + SECONDS) * 60) + 60;
+  const planned = followLineScript(trail, level.spawn, createLevelEnv(level), { frames });
+  return { script: planned.script, start: { position: level.spawn.position, yaw: level.spawn.yaw } };
+}
+
+const server = BASE ? null : await createServer({ root: ROOT, server: { port: PORT, strictPort: true }, logLevel: "silent" });
+if (server) await server.listen();
+const base = BASE ?? `http://localhost:${PORT}/`;
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--use-angle=swiftshader"] });
+const errors = [];
+let run = null;
+try {
+  const page = await browser.newPage({ viewport: { width: Math.round(W / SCALE), height: Math.round(H / SCALE) }, deviceScaleFactor: SCALE });
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
+  const url = `${base}?capture=1&level=${LEVEL}&${SHOTS[SHOT]}${QUERY ? `&${QUERY}` : ""}`;
+  await page.goto(url);
+  await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 10, null, { timeout: 120000 });
+  // Hold first: the intro runs on game time, so it waits at its first frame.
+  await page.evaluate((fps) => window.__atl.capture.hold(fps), FPS);
+  // Let the late loads (the skater, the NPC skaters, the landmarks) finish,
+  // so a model does not pop in during the take.
+  const settled = await page
+    .waitForFunction(() => {
+      const a = window.__atl;
+      return a.skaterModel.loaded && (a.skaters?.settled ?? true) && (a.level?.landmarks?.loaded ?? true);
+    }, null, { timeout: 120000 })
+    .then(() => true, () => false);
+  if (SHOT === "ride") {
+    const { script, start } = rideScript();
+    await page.evaluate(({ script, start }) => {
+      window.__atl.runScript(script, start);
+    }, { script, start });
+  }
+  if (LEAD > 0) await page.evaluate((n) => window.__atl.capture.step(n), Math.round(LEAD * FPS));
+  const frames = Math.round(SECONDS * FPS);
+  const t0 = Date.now();
+  for (let i = 0; i < frames; i += 1) {
+    await page.evaluate(() => window.__atl.capture.step(1));
+    await page.screenshot({ path: resolve(OUT, `frame-${String(i).padStart(5, "0")}.png`), timeout: 300000 });
+  }
+  const state = await page.evaluate(() => ({ phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater() }));
+  run = { shot: SHOT, url, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, wallMs: Date.now() - t0, state, errors };
+} finally {
+  await browser.close();
+  if (server) await server.close();
+}
+const ffmpeg = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", resolve(OUT, "frame-%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", resolve(OUT, "clip.mp4")]);
+run.mp4 = ffmpeg.status === 0 ? resolve(OUT, "clip.mp4") : null;
+writeFileSync(resolve(OUT, "run.json"), `${JSON.stringify(run, null, 2)}\n`);
+console.log(JSON.stringify({ out: OUT, frames: run.frames, settled: run.settled, mp4: run.mp4, errors: errors.length }, null, 2));
+if (errors.length) process.exitCode = 1;

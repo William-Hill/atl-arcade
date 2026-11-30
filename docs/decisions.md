@@ -3421,3 +3421,12 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Limits: p99 edge ratio (stretch) at most 2.0; p01 edge ratio (crush) at least 0.333. Source: MengTo/Skills game-dev-combat-animation rule 19 (MIT, pin `93b6c196a1c0511128a82be7d23ed25f0e7a1d6b`), used as text only. Marcus's shorts, boot cuffs, and ankles keep p99 at most 1.25, and leg twist at most 20 degrees (now `--marcus-parts`). The 105 degree arm raise limit is not used: the grabs and dances raise the arms.
 - Result on the shipped GLBs (Blender 5.2.4): Nia 29 of 32 clips and Marcus 35 of 35 clips are over a limit. The over-limit edges are at cloth creases; the renders show no clear tear. Report, frame images, and baselines: `docs/characters/skin-strain/`.
 - Exception (owner choice, 2026-11-29): the shipped values are the ceiling. With `--baseline`, a clip may reach its baseline worst p99 + 0.05 and p01 − 0.05, never less strict than the limits. A new clip or region gets the limits. Leg twist may reach the baseline + 1 degree. The limits stay the target for new or rebuilt clips. Two follow-up drafts (Nia, Marcus) are in the report; the owner chooses whether to file them.
+
+## 2026-11-30 — Capture mode and portrait framing for social video
+
+Skate ATL appears as a short flash in vertical (9:16) social video for the Concept to Playable workshop. Main had the pieces (`?intro=`, `?date=`/`?time=`/`?weather=`, seeds, photo mode, `runScript`) but no clean, repeatable take: the HUD, touch hints, minimap and cards filled a 9:16 frame, and the frame clock ran on wall time, so a software GPU filmed a different, choppy ride.
+
+- `?capture=1` (`src/ui/capture.js`): hides the DOM game UI (the ODbL credit stays on screen), and sets `intro=0`, `teach=0`, `mute=1`, `date=10-15`, `governor=0` when the URL leaves them out.
+- `__atl.capture.hold(fps)` / `step(n)` / `release()`: a held clock. Each frame waits for a step and advances exactly 1/fps s, so takes repeat frame for frame on any GPU.
+- `npm run capture -- --shot intro|hero|ride` (`scripts/capture-clip.mjs`): films a shot frame by frame to PNG and MP4 (1080x1920 by default).
+- Portrait framing (`framingFor` in `src/sim/camera.js`, `CAMERA.portrait`): under an aspect of 0.8 the follow camera comes closer and lower and aims higher (distance 6.5 to 5.2 m, height 2.8 to 2.3 m, look-at 1.0 to 1.5 m), so the skater is bigger and sits in the lower half and the city ahead fills the top, not the trail under the camera. The field of view stays 60 degrees. This also applies to phone play in portrait.

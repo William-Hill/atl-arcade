@@ -97,6 +97,20 @@ export function cameraPivot(skater, k = CAMERA) {
 // `look` turns the camera about the skater: yaw about the vertical, pitch up
 // or down from the rest angle at the same range. The look-ahead stays on the
 // orbit heading.
+// The camera tuning for a screen of aspect width / height: on a tall screen
+// k.portrait overrides the distance, the height and the look-at height.
+// Returns `k` itself on a wide screen. Pure.
+const portraitTunings = new WeakMap();
+export function framingFor(aspect, k = CAMERA) {
+  if (!(aspect < k.portraitAspect) || !k.portrait) return k;
+  let tall = portraitTunings.get(k);
+  if (!tall) {
+    tall = { ...k, ...k.portrait };
+    portraitTunings.set(k, tall);
+  }
+  return tall;
+}
+
 export function cameraGoal(skater, yaw, k = CAMERA, look = NO_LOOK) {
   const h = heading(yaw);
   const pullback = Math.min(Math.abs(skater.speed) * k.speedPullback, k.maxPullback);

@@ -1,0 +1,56 @@
+// Capture mode (?capture=1): clean, repeatable frames for trailer and
+// social video capture. Pure. src/main.js applies the defaults and runs the
+// held clock; scripts/capture-clip.mjs drives it.
+//
+// - The DOM game UI hides (body.capture): only the canvas, the ODbL credit
+//   and the intro logo stay. Photo mode, the map and the menus stay usable.
+// - Defaults that a URL flag does not set: no intro (?intro=1 or
+//   ?intro=title plays it), no teach prompts, no sound, a fixed date (the
+//   sun and the shadows do not change with the calendar), and no frame-time
+//   governor (it would change the look in the middle of a take).
+// - The held clock (__atl.capture.hold(fps)): each frame waits for
+//   __atl.capture.step(n) and advances the game by exactly 1/fps s, so a
+//   slow software GPU films the same frames as a fast one.
+
+export const CAPTURE_DEFAULTS = Object.freeze({ intro: "0", teach: "0", mute: "1", date: "10-15", governor: "0" });
+
+// Pure: is capture mode on for a ?capture= value.
+export function captureOn(param) {
+  const p = String(param ?? "").trim().toLowerCase();
+  return p === "1" || p === "on" || p === "true";
+}
+
+// Sets each capture default that the URL does not set. Returns the keys it set.
+export function applyCaptureDefaults(params, defaults = CAPTURE_DEFAULTS) {
+  const set = [];
+  for (const [key, value] of Object.entries(defaults)) {
+    if (!params.has(key)) {
+      params.set(key, value);
+      set.push(key);
+    }
+  }
+  return set;
+}
+
+// Pure: a held clock at `fps` frames per second, starting at `startMs`.
+export function createCaptureClock(fps = 30, startMs = 0) {
+  const f = Number(fps);
+  if (!Number.isFinite(f) || f <= 0 || f > 240) throw new Error(`capture fps must be in (0, 240], got ${fps}`);
+  return { fps: f, ms: startMs, pending: 0, frames: 0 };
+}
+
+// Pure: n more frames to run.
+export function requestFrames(clock, n = 1) {
+  return { ...clock, pending: clock.pending + Math.max(0, Math.floor(n)) };
+}
+
+// Pure: one frame of the held clock. Null when no frame is pending (the
+// frame loop draws nothing); else the next clock and the frame time `now`
+// and the previous frame time `last`, exactly 1000 / fps ms apart.
+export function tickCapture(clock) {
+  if (clock.pending <= 0) return null;
+  const stepMs = 1000 / clock.fps;
+  const last = clock.ms;
+  const now = last + stepMs;
+  return { clock: { ...clock, ms: now, pending: clock.pending - 1, frames: clock.frames + 1 }, now, last };
+}

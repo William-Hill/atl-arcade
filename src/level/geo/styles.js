@@ -389,7 +389,11 @@ const RESTYLEABLE = new Set(["modern-apartment", "stucco-apartment", "craftsman-
 // building id.
 // The historic district mix (historic-districts.js, #407) goes after every
 // other rule: it changes only a house in a City historic district.
+// The facade rule file (facade-rules.js, #318) goes before every rule
+// here: a building with a `facadeRule` tag (withFacadeRules()) takes its
+// style as it is, with no district mix.
 export function chooseStyle(b, level = null) {
+  if (b.facadeRule?.style) return b.facadeRule.style;
   return districtStyleMix(b, baseStyle(b, level));
 }
 
@@ -457,13 +461,23 @@ export const HOUSE_STYLES = new Set(["craftsman-house", "shotgun-house", "victor
 // The OSM roof shapes that the kit builds as a gable roof.
 const GABLE_SHAPES = new Set(["gabled", "hipped", "pyramidal", "half-hipped", "gambrel"]);
 
-// The roof form of a building: "gable" or "flat". The OSM `roof:shape`
-// (`b.roofShape`) comes first: "flat" keeps a house flat, and a gable
+// The roof form of a building: "gable" or "flat". The roof of the facade
+// rule file (`b.facadeRule.roof`, #318) comes first. Then the OSM
+// `roof:shape` (`b.roofShape`): "flat" keeps a house flat, and a gable
 // shape gives a gable to a building with a low parapet. Else a house gets
 // a gable and every other style a flat roof.
 export function roofForm(b, style) {
+  const ruled = b?.facadeRule?.roof;
+  if (ruled) return ruled;
   const shape = b?.roofShape;
   if (shape === "flat") return "flat";
   if (GABLE_SHAPES.has(shape) && (style.parapet ?? 0) <= 0.4) return "gable";
   return HOUSE_STYLES.has(style.id) ? "gable" : "flat";
+}
+
+// The gable pitch of a building in radians from the facade rule file
+// (`b.facadeRule.pitch` in degrees, #318), or `fallback`.
+export function roofPitch(b, fallback) {
+  const deg = b?.facadeRule?.pitch;
+  return Number.isFinite(deg) ? (deg * Math.PI) / 180 : fallback;
 }

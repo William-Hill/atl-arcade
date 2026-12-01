@@ -92,12 +92,26 @@ try {
   if (LEAD > 0) await page.evaluate((n) => window.__atl.capture.step(n), Math.round(LEAD * FPS));
   const frames = Math.round(SECONDS * FPS);
   const t0 = Date.now();
+  // Sim steps per frame: 60 Hz / fps each (2 at 30 fps); others stutter.
+  const stepsPerFrame = {};
+  let ticks = await page.evaluate(() => {
+    window.__atl.recorder.start(1);
+    return window.__atl.ticks;
+  });
   for (let i = 0; i < frames; i += 1) {
-    await page.evaluate(() => window.__atl.capture.step(1));
+    const now = await page.evaluate(async () => {
+      await window.__atl.capture.step(1);
+      return window.__atl.ticks;
+    });
+    stepsPerFrame[now - ticks] = (stepsPerFrame[now - ticks] ?? 0) + 1;
+    ticks = now;
     await page.screenshot({ path: resolve(OUT, `frame-${String(i).padStart(5, "0")}.png`), timeout: 300000 });
   }
+  // Per frame: the skater on screen (NDC), the camera and the skater (m).
+  const motion = await page.evaluate(() => window.__atl.recorder.stop());
+  writeFileSync(resolve(OUT, "motion.json"), `${JSON.stringify(motion)}\n`);
   const state = await page.evaluate(() => ({ phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater() }));
-  run = { shot: SHOT, url, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, wallMs: Date.now() - t0, state, errors };
+  run = { shot: SHOT, url, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
 } finally {
   await browser.close();
   if (server) await server.close();
@@ -105,5 +119,5 @@ try {
 const ffmpeg = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", resolve(OUT, "frame-%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", resolve(OUT, "clip.mp4")]);
 run.mp4 = ffmpeg.status === 0 ? resolve(OUT, "clip.mp4") : null;
 writeFileSync(resolve(OUT, "run.json"), `${JSON.stringify(run, null, 2)}\n`);
-console.log(JSON.stringify({ out: OUT, frames: run.frames, settled: run.settled, mp4: run.mp4, errors: errors.length }, null, 2));
+console.log(JSON.stringify({ out: OUT, frames: run.frames, settled: run.settled, stepsPerFrame: run.stepsPerFrame, mp4: run.mp4, errors: errors.length }, null, 2));
 if (errors.length) process.exitCode = 1;

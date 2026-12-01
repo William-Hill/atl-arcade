@@ -9,12 +9,14 @@
 //   sun and the shadows do not change with the calendar), no frame-time
 //   governor (it would change the look in the middle of a take), and the
 //   high tier (the PBR look, shadows, full post), even on a software GPU
-//   that would get the low tier.
+//   that would get the low tier, and 24 rigged walkers (?pedrigs; 8 on the
+//   high tier). The other walkers step through 8 baked poses per stride,
+//   about 7 a second, which films as stop motion.
 // - The held clock (__atl.capture.hold(fps)): each frame waits for
 //   __atl.capture.step(n) and advances the game by exactly 1/fps s, so a
 //   slow software GPU films the same frames as a fast one.
 
-export const CAPTURE_DEFAULTS = Object.freeze({ intro: "0", teach: "0", mute: "1", date: "10-15", governor: "0", quality: "high" });
+export const CAPTURE_DEFAULTS = Object.freeze({ intro: "0", teach: "0", mute: "1", date: "10-15", governor: "0", quality: "high", pedrigs: "24" });
 
 // Pure: is capture mode on for a ?capture= value.
 export function captureOn(param) {
@@ -47,12 +49,15 @@ export function requestFrames(clock, n = 1) {
 }
 
 // Pure: one frame of the held clock. Null when no frame is pending (the
-// frame loop draws nothing); else the next clock and the frame time `now`
-// and the previous frame time `last`, exactly 1000 / fps ms apart.
+// frame loop draws nothing); else the next clock, the frame time `now`, the
+// previous frame time `last`, and the frame step `seconds`, exactly 1 / fps.
+// The game steps by `seconds`, not by now - last: that difference rounds
+// (12345.6 + 33.3 - 12345.6 is not 33.3), and at 30 fps the 60 Hz sim then
+// runs 1 or 3 steps in a frame instead of 2, and the skater stutters.
 export function tickCapture(clock) {
   if (clock.pending <= 0) return null;
   const stepMs = 1000 / clock.fps;
   const last = clock.ms;
   const now = last + stepMs;
-  return { clock: { ...clock, ms: now, pending: clock.pending - 1, frames: clock.frames + 1 }, now, last };
+  return { clock: { ...clock, ms: now, pending: clock.pending - 1, frames: clock.frames + 1 }, now, last, seconds: 1 / clock.fps };
 }

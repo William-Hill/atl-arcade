@@ -3,8 +3,10 @@ import { expect, test } from "@playwright/test";
 // Capture mode (?capture=1, src/ui/capture.js): no DOM game UI, the held
 // clock, and the portrait framing (sim/camera.js framingFor).
 
+// quality=low: these check the UI and the clock, not the look, and the
+// capture default (high) is slow on a software GPU.
 async function ready(page, query) {
-  await page.goto(`/?level=beltline-eastside${query}`);
+  await page.goto(`/?level=beltline-eastside&quality=low${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
 }
 

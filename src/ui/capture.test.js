@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { advance, createStepper } from "../sim/fixed-step.js";
 import { CAPTURE_DEFAULTS, applyCaptureDefaults, captureOn, createCaptureClock, requestFrames, tickCapture } from "./capture.js";
 
 describe("capture mode", () => {
@@ -17,8 +18,9 @@ describe("capture mode", () => {
     expect(params.get("date")).toBe("06-21");
     expect(params.get("teach")).toBe(CAPTURE_DEFAULTS.teach);
     expect(params.get("governor")).toBe("0");
-    expect(set).toEqual(["teach", "mute", "governor", "quality"]);
+    expect(set).toEqual(["teach", "mute", "governor", "quality", "pedrigs"]);
     expect(params.get("quality")).toBe("high");
+    expect(params.get("pedrigs")).toBe("24");
   });
 });
 
@@ -47,5 +49,21 @@ describe("held capture clock", () => {
     expect(() => createCaptureClock(0)).toThrow();
     expect(() => createCaptureClock("x")).toThrow();
     expect(requestFrames(createCaptureClock(), -4).pending).toBe(0);
+  });
+});
+
+describe("held clock and the 60 Hz sim", () => {
+  it("runs exactly 2 sim steps in every 30 fps frame, from any start time", () => {
+    let clock = requestFrames(createCaptureClock(30, 12345.678), 300);
+    let stepper = createStepper();
+    const steps = new Set();
+    for (let i = 0; i < 300; i += 1) {
+      const tick = tickCapture(clock);
+      clock = tick.clock;
+      const r = advance(stepper, tick.seconds);
+      stepper = r.stepper;
+      steps.add(r.steps);
+    }
+    expect([...steps]).toEqual([2]);
   });
 });

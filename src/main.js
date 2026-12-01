@@ -1060,6 +1060,13 @@ let camFxEvent = 0;
 // until a gesture resumes it.
 // The intro and the title screen (#301), made below, or null in the game.
 let front = null;
+// The held capture clock (__atl.capture.hold), or null: real time.
+let captureClock = null;
+// The beat time for the groove clips, or null. A held capture clock gives
+// null: the audio clock runs on wall time, so the clips would jump.
+function beatTime() {
+  return beat.running && !captureClock ? { time: beat.now(), bpm: beat.bpm } : null;
+}
 function startBeat() {
   if (!beat.running) beat.start().catch(() => {});
   // On the title screen the music starts, the count-in waits for the game.
@@ -1140,7 +1147,7 @@ function simulate(dt) {
   pedCheer = 0;
   perf.end("walkers");
   perf.begin("npcSkaters");
-  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beat.running ? { time: beat.now(), bpm: beat.bpm } : null });
+  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beatTime() });
   perf.end("npcSkaters");
   for (const m of run.moves) events.push({ tick: run.tick, type: "move", ...m });
   if (run.banked) {
@@ -1506,11 +1513,10 @@ let filmMixer = null;
 // The NPC skater programs compile once, after the NPC models load.
 let npcWarm = false;
 
-// The held capture clock (__atl.capture.hold), or null: real time.
-let captureClock = null;
 let captureWaiters = [];
 
 function frame(now) {
+  let heldSeconds = null;
   if (captureClock) {
     const tick = tickCapture(captureClock);
     if (!tick) {
@@ -1520,12 +1526,13 @@ function frame(now) {
     captureClock = tick.clock;
     now = tick.now;
     last = tick.last;
+    heldSeconds = tick.seconds;
   }
   // The frame time of requestAnimationFrame can be before `last` (set with
   // performance.now() at the start or by the pause hook). A negative step
   // sends the follow camera smoothing far away and plays the clips backward
   // (#231), so the step is never below 0.
-  const elapsed = Math.max(0, (now - last) / 1000);
+  const elapsed = heldSeconds ?? Math.max(0, (now - last) / 1000);
   last = now;
   if (fps.active) fps.frameMs.push(elapsed * 1000);
   if (frameReadout) {
@@ -1574,7 +1581,7 @@ function frame(now) {
   }
 
   perf.begin("views");
-  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beat.running ? { time: beat.now(), bpm: beat.bpm } : null);
+  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
   if (photo.isOpen) {
     photo.update(Math.min(elapsed, 0.1));
   } else if (controls) {
@@ -1696,7 +1703,7 @@ function frame(now) {
     npcSkatersView.warm(renderer, camera, scene).catch(() => {});
   }
   perf.begin("npcSkatersView");
-  if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beat.running ? { time: beat.now(), bpm: beat.bpm } : null, camera.position, viewCull);
+  if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beatTime(), camera.position, viewCull);
   perf.end("npcSkatersView");
   effects.update(Math.min(elapsed, 0.1), { skater, active: !paused });
   perf.begin("render");

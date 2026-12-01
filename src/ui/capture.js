@@ -9,14 +9,15 @@
 //   sun and the shadows do not change with the calendar), no frame-time
 //   governor (it would change the look in the middle of a take), and the
 //   high tier (the PBR look, shadows, full post), even on a software GPU
-//   that would get the low tier, and 24 rigged walkers (?pedrigs; 8 on the
-//   high tier). The other walkers step through 8 baked poses per stride,
-//   about 7 a second, which films as stop motion.
+//   that would get the low tier, 24 rigged walkers (?pedrigs; 8 on the
+//   high tier), and 16 baked walk poses for the other walkers
+//   (?crowdframes; 8 in the game, about 7 a second, which films as stop
+//   motion).
 // - The held clock (__atl.capture.hold(fps)): each frame waits for
 //   __atl.capture.step(n) and advances the game by exactly 1/fps s, so a
 //   slow software GPU films the same frames as a fast one.
 
-export const CAPTURE_DEFAULTS = Object.freeze({ intro: "0", teach: "0", mute: "1", date: "10-15", governor: "0", quality: "high", pedrigs: "24" });
+export const CAPTURE_DEFAULTS = Object.freeze({ intro: "0", teach: "0", mute: "1", date: "10-15", governor: "0", quality: "high", pedrigs: "24", crowdframes: "16" });
 
 // Pure: is capture mode on for a ?capture= value.
 export function captureOn(param) {

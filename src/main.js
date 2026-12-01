@@ -124,7 +124,7 @@ import { createLandmarkBanner, districtAccent } from "./ui/landmark-banner.js";
 import { createChimes } from "./audio/chimes.js";
 import { createTeachPrompts } from "./ui/teach-prompt.js";
 import { createCallouts } from "./ui/callouts.js";
-import { flightLine, flightPose, introPlan, introSeen, markIntroSeen, titlePose } from "./ui/intro.js";
+import { flightLine, introPlan, introPose, introSeen, markIntroSeen, nearestDistance, titlePose } from "./ui/intro.js";
 import { createFrontScreen } from "./ui/front-screen.js";
 import { applyCaptureDefaults, captureOn, createCaptureClock, requestFrames, tickCapture } from "./ui/capture.js";
 
@@ -547,9 +547,10 @@ if (pedsView) scene.add(pedsView.group);
 // no walker turns from a blocky figure into a person as the camera comes
 // near. The figures stay hidden while the GLBs load. ?pedglb=0 leaves the
 // people out, ?pedcrowd=0 keeps the figures for the far walkers, and
-// ?pedrigs=<n> sets how many walkers get a rigged person
+// ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
+// how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
@@ -1437,6 +1438,8 @@ fullmap =
 // to the game unless the flag says otherwise. Reduced motion: no flight.
 const introStorage = safeStorage();
 const introLine = geo ? flightLine(level.strips) : null;
+// The skater's point on the flight line: the intro starts close on her.
+const introAnchor = introLine ? nearestDistance(introLine, level.spawn.position) : NaN;
 const frontPlan = introPlan({ param: params.get("intro"), webdriver: Boolean(navigator.webdriver), seen: introSeen(introStorage), reducedMotion: effects.reducedMotion, geo: Boolean(introLine), view, autopilot: params.get("autopilot") === "1" });
 front = createFrontScreen({
   plan: frontPlan,
@@ -1465,7 +1468,7 @@ if (front && frontPlan.start === "title") markIntroSeen(introStorage);
 let frontFocus = null;
 function frontCamera(state) {
   const height = (x, z) => terrainOf(level).height(x, z);
-  const pose = state.phase === "intro" ? flightPose(introLine, state.flight, height) : titlePose(skater.position, skater.yaw, state.orbit);
+  const pose = state.phase === "intro" ? introPose(state, introLine, introAnchor, skater.position, height) : titlePose(skater.position, skater.yaw, state.orbit);
   camera.position.set(...pose.position);
   camera.lookAt(...pose.target);
   frontFocus = state.phase === "intro" ? pose.target : null;
@@ -1763,7 +1766,8 @@ window.__atl = {
     },
   },
   // The intro and the title screen (#301): the phase ("intro", "title" or
-  // "play"), the plan, and press() (the same as a key).
+  // "play"), the plan, press() (the same as a key), and restart() (the
+  // first frame of the intro or the title screen again).
   front: {
     get phase() {
       return front ? front.phase : "play";
@@ -1773,6 +1777,7 @@ window.__atl = {
     },
     plan: frontPlan,
     press: () => (front ? front.press() : "play"),
+    restart: () => (front ? front.restart() : "play"),
   },
   // The text callouts (#305), or null with ?callouts=0. state: what shows now.
   callouts: callouts

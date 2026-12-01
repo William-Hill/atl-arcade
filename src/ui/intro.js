@@ -21,8 +21,12 @@ export const INTRO = {
   // distance (m), the camera height and the look height over the feet (m).
   titleTurn: 0.12,
   titleRadius: 5.2,
-  titleHeight: 1.8,
-  titleLook: 1.05,
+  titleHeight: 1.4,
+  titleLook: 1.1,
+  // The first title camera angle from the skater's heading (rad): almost in
+  // front, so the trail behind her (the bridge, the city) fills the frame,
+  // not the bank at the side of the trail.
+  titleStart: 0.15,
   // The camera height over the trail (m), its side offset (m, + is right of
   // the direction of travel), and the look point: this far ahead (m), this
   // high over the ground (m).
@@ -30,8 +34,13 @@ export const INTRO = {
   side: 6,
   lookAhead: 45,
   lookHeight: 2,
-  // The flight starts this far (m) into the trail line.
+  // The flight starts this far (m) into the trail line, when the skater is
+  // not known.
   startAt: 40,
+  // The opening crane (s): the intro starts close on the skater and rises to
+  // the flight height in this time, so the first frames show her. Then it
+  // pulls back along the trail at config.speed and keeps her in the frame.
+  reveal: 2.5,
   // The longest step of the flight clock (s). A slow frame does not jump.
   maxStep: 0.25,
 };
@@ -199,10 +208,56 @@ export function flightPose(line, d, height = () => 0, config = INTRO) {
 // skater heading: the forward vector is [cos yaw, 0, -sin yaw], as in
 // heading() of src/sim/skate/controller.js.
 export function titlePose(feet, yaw, orbit, config = INTRO) {
-  // Start in front of the skater, 35 degrees to the side.
-  const a = yaw + 0.6 + orbit;
+  const a = yaw + config.titleStart + orbit;
   return {
     position: [feet[0] + Math.cos(a) * config.titleRadius, feet[1] + config.titleHeight, feet[2] - Math.sin(a) * config.titleRadius],
     target: [feet[0], feet[1] + config.titleLook, feet[2]],
+  };
+}
+
+// Pure: the distance along the line of the point nearest to `feet` [x, y, z].
+export function nearestDistance(line, feet) {
+  const pts = line.points;
+  let best = Infinity;
+  let at = 0;
+  let walked = 0;
+  for (let i = 1; i < pts.length; i += 1) {
+    const dx = pts[i][0] - pts[i - 1][0];
+    const dz = pts[i][1] - pts[i - 1][1];
+    const len = Math.hypot(dx, dz);
+    if (len === 0) continue;
+    const k = Math.min(1, Math.max(0, ((feet[0] - pts[i - 1][0]) * dx + (feet[2] - pts[i - 1][1]) * dz) / (len * len)));
+    const d = Math.hypot(pts[i - 1][0] + dx * k - feet[0], pts[i - 1][1] + dz * k - feet[2]);
+    if (d < best) {
+      best = d;
+      at = walked + len * k;
+    }
+    walked += len;
+  }
+  return at;
+}
+
+const smooth = (k) => k * k * (3 - 2 * k);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// Pure: the intro camera with the skater. `anchor` is her distance along the
+// line (nearestDistance), `feet` her position [x, y, z]. The camera starts
+// config.titleRadius behind her point on the line (against the line
+// direction), at the title height, and looks at her. In config.reveal s it
+// rises to the flight height and moves to the side, and the look point moves
+// config.lookAhead past her. It pulls back at config.speed all the time.
+// Without the skater (feet null) it is the plain flight.
+export function introPose(state, line, anchor, feet, height = () => 0, config = INTRO) {
+  if (!feet || !Number.isFinite(anchor)) return flightPose(line, state.flight, height, config);
+  const k = smooth(Math.min(1, Math.max(0, state.t / config.reveal)));
+  const here = pointAt(line, Math.max(0, anchor - config.titleRadius - config.speed * state.t));
+  const right = [-here.dir[1], here.dir[0]];
+  const px = here.x + right[0] * config.side * k;
+  const pz = here.z + right[1] * config.side * k;
+  const ground = Math.max(height(px, pz), height(here.x, here.z));
+  const ahead = pointAt(line, anchor + config.lookAhead * k);
+  return {
+    position: [px, ground + lerp(config.titleHeight, config.height, k), pz],
+    target: [lerp(feet[0], ahead.x, k), lerp(feet[1] + config.titleLook, height(ahead.x, ahead.z) + config.lookHeight, k), lerp(feet[2], ahead.z, k)],
   };
 }

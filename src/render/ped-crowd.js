@@ -186,6 +186,7 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
   for (const p of people) if (companions[p]) kinds.add(companions[p].kind);
   const batches = new Map();
   let bakeMs = 0;
+  let bakedVerts = 0;
   for (const kind of kinds) {
     if (!gltfs[kind]) continue;
     if (bakeMs > 0) await new Promise((done) => setTimeout(done, 0));
@@ -195,6 +196,7 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
     if (!baked) continue;
     const unique = [...new Set(baked.levels.flat())];
     const verts = unique.reduce((n, g) => n + g.attributes.position.count, 0);
+    bakedVerts += verts;
     const idx = unique.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0);
     const mesh = new THREE.BatchedMesh(size, verts, idx, materials[kind] ? materials[kind](baked.material) : baked.material);
     mesh.name = `ped-crowd-${kind}`;
@@ -216,8 +218,9 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
   const s = new THREE.Vector3();
   const p = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
-  // bakeMs: the main-thread time of the bake, at load.
-  const stats = { drawn: 0, kinds: batches.size, bakeMs: Math.round(bakeMs) };
+  // bakeMs: the main-thread time of the bake, at load; verts: the baked
+  // vertices of all poses (the batch memory grows with them).
+  const stats = { drawn: 0, kinds: batches.size, frames, bakeMs: Math.round(bakeMs), verts: bakedVerts };
 
   // The instance of walker `id` in a batch, made on first use.
   function instance(b, id) {

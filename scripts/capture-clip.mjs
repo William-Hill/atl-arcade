@@ -7,12 +7,16 @@
 //   node scripts/capture-clip.mjs --shot intro --seconds 4
 //   node scripts/capture-clip.mjs --shot hero --size 1920x1080 --scale 1
 //   node scripts/capture-clip.mjs --shot ride --query "look=pbr&quality=high&time=17.5"
+//   node scripts/capture-clip.mjs --shot ride --gpu --fps 60     (on a machine with a GPU)
 //
 // Shots:
 //   intro  the intro flight with the logo (?intro=1); the first 3 s of a cut.
 //   hero   the title orbit around the skater (?intro=title), no title UI.
 //   ride   the follow camera on a scripted ride north on the trail from the
 //          spawn (the planned script of npm run playtest:beltline).
+//
+// --gpu uses the machine's GPU; without it Chromium renders on SwiftShader
+// (the VMs have no GPU). --fps 60 runs 1 sim step per frame, 30 runs 2.
 //
 // --size is the output in px; the viewport is --size / --scale CSS px
 // (--scale is the device pixel ratio), so the default 1080x1920 at scale 2
@@ -45,6 +49,7 @@ const QUERY = String(argValue("--query", ""));
 // Seconds of the ride to skip before the first frame, so the skater is at speed.
 const LEAD = Number(argValue("--lead", SHOT === "ride" ? 2 : 0));
 const PORT = Number(argValue("--port", 5183));
+const GPU = process.argv.includes("--gpu");
 // A running dev server (for example http://localhost:5173/) instead of a new one.
 const BASE = argValue("--url", null);
 const ROOT = resolve(import.meta.dirname, "..");
@@ -63,7 +68,7 @@ function rideScript() {
 const server = BASE ? null : await createServer({ root: ROOT, server: { port: PORT, strictPort: true }, logLevel: "silent" });
 if (server) await server.listen();
 const base = BASE ?? `http://localhost:${PORT}/`;
-const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--use-angle=swiftshader"] });
+const browser = await chromium.launch({ headless: true, args: GPU ? ["--ignore-gpu-blocklist", "--enable-gpu"] : ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--use-angle=swiftshader"] });
 const errors = [];
 let run = null;
 try {
@@ -110,8 +115,8 @@ try {
   // Per frame: the skater on screen (NDC), the camera and the skater (m).
   const motion = await page.evaluate(() => window.__atl.recorder.stop());
   writeFileSync(resolve(OUT, "motion.json"), `${JSON.stringify(motion)}\n`);
-  const state = await page.evaluate(() => ({ phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater() }));
-  run = { shot: SHOT, url, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
+  const state = await page.evaluate(() => ({ renderer: window.__atl.gpu, quality: window.__atl.quality ?? null, phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater() }));
+  run = { shot: SHOT, url, gpu: GPU, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
 } finally {
   await browser.close();
   if (server) await server.close();

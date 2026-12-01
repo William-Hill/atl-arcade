@@ -121,6 +121,25 @@ export function geoShapes(level) {
   return shapes;
 }
 
+// A skin `r` m wide over the outer walls of each building (#286): a segment
+// shape at the building top on each wall. The skater ground (ground.js)
+// adds it, so the skater stops short of the facade relief.
+export function wallSkin(level, r) {
+  const out = [];
+  if (!(r > 0)) return out;
+  for (const b of level.buildings ?? []) {
+    const top = buildingSpan(level, b).top;
+    const ring = b.outer;
+    for (let i = 0; i < ring.length; i += 1) {
+      const a = ring[i];
+      const c = ring[(i + 1) % ring.length];
+      if (a[0] === c[0] && a[1] === c[1]) continue;
+      out.push({ id: b.id, kind: "building", top, abs: true, a, b: c, r });
+    }
+  }
+  return out;
+}
+
 function shapeBox(s) {
   if (s.ramp) {
     const { a, b, r } = s.ramp;

@@ -51,6 +51,8 @@ describe("held capture clock", () => {
     expect(() => createCaptureClock("x")).toThrow();
     expect(() => createCaptureClock(MIN_CAPTURE_FPS - 1)).toThrow();
     expect(requestFrames(createCaptureClock(), -4).pending).toBe(0);
+    expect(() => requestFrames(createCaptureClock(), NaN)).toThrow();
+    expect(() => requestFrames(createCaptureClock(), Infinity)).toThrow();
   });
 });
 

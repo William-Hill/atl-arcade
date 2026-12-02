@@ -23,7 +23,7 @@
 // is a 540x960 phone viewport. Output: --out (default
 // reports/capture/<shot>-<stamp>/), frame-00000.png ..., clip.mp4, run.json.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
@@ -35,19 +35,29 @@ import { DEFAULT_LEVEL } from "../src/level/levels.js";
 const args = process.argv.slice(2);
 const argValue = (name, fallback) => {
   const i = args.indexOf(name);
-  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+  if (i < 0) return fallback;
+  const v = args[i + 1];
+  if (v === undefined || v.startsWith("--")) throw new Error(`${name} needs a value`);
+  return v;
+};
+// A number flag: finite and at least `min` (above it when `open`).
+const numArg = (name, fallback, min, open = false) => {
+  const v = Number(argValue(name, fallback));
+  if (!Number.isFinite(v) || v < min || (open && v === min)) throw new Error(`${name} must be a number ${open ? ">" : ">="} ${min}`);
+  return v;
 };
 const SHOTS = { intro: "intro=1", hero: "intro=title", ride: "intro=0" };
 const SHOT = String(argValue("--shot", "ride"));
 if (!SHOTS[SHOT]) throw new Error(`--shot must be one of ${Object.keys(SHOTS).join(", ")}`);
-const FPS = Number(argValue("--fps", 30));
-const SECONDS = Number(argValue("--seconds", SHOT === "intro" ? 4 : 6));
-const SCALE = Number(argValue("--scale", 2));
+const FPS = numArg("--fps", 30, 12);
+const SECONDS = numArg("--seconds", SHOT === "intro" ? 4 : 6, 0, true);
+const SCALE = numArg("--scale", 2, 0, true);
 const [W, H] = String(argValue("--size", "1080x1920")).split("x").map(Number);
+if (!(W > 0 && H > 0)) throw new Error("--size must be <width>x<height>");
 const LEVEL = String(argValue("--level", DEFAULT_LEVEL));
 const QUERY = String(argValue("--query", ""));
 // Seconds of the ride to skip before the first frame, so the skater is at speed.
-const LEAD = Number(argValue("--lead", SHOT === "ride" ? 2 : 0));
+const LEAD = numArg("--lead", SHOT === "ride" ? 2 : 0, 0);
 const PORT = Number(argValue("--port", 5183));
 const GPU = process.argv.includes("--gpu");
 // A running dev server (for example http://localhost:5173/) instead of a new one.
@@ -56,6 +66,8 @@ const ROOT = resolve(import.meta.dirname, "..");
 const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
 const OUT = resolve(argValue("--out", resolve(ROOT, "reports", "capture", `${SHOT}-${stamp}`)));
 mkdirSync(OUT, { recursive: true });
+// A reused --out keeps no frames of an older take.
+for (const f of readdirSync(OUT)) if (/^frame-\d{5}\.png$/.test(f)) rmSync(resolve(OUT, f));
 
 function rideScript() {
   const level = JSON.parse(readFileSync(resolve(ROOT, "levels", LEVEL, "level.json"), "utf8"));
@@ -126,7 +138,7 @@ try {
   await browser.close();
   if (server) await server.close();
 }
-const ffmpeg = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", resolve(OUT, "frame-%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", resolve(OUT, "clip.mp4")]);
+const ffmpeg = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", resolve(OUT, "frame-%05d.png"), "-frames:v", String(run.frames), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", resolve(OUT, "clip.mp4")]);
 run.mp4 = ffmpeg.status === 0 ? resolve(OUT, "clip.mp4") : null;
 writeFileSync(resolve(OUT, "run.json"), `${JSON.stringify(run, null, 2)}\n`);
 console.log(JSON.stringify({ out: OUT, frames: run.frames, settled: run.settled, stepsPerFrame: run.stepsPerFrame, mp4: run.mp4, errors: errors.length }, null, 2));

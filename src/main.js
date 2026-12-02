@@ -1522,6 +1522,11 @@ let captureWaiters = [];
 
 function frame(now) {
   let heldSeconds = null;
+  // A paused render keeps the held frame pending: it draws after the pause.
+  if (renderPaused && captureClock) {
+    requestAnimationFrame(frame);
+    return;
+  }
   if (captureClock) {
     const tick = tickCapture(captureClock);
     if (!tick) {
@@ -1884,12 +1889,19 @@ window.__atl = {
       return captureClock ? { fps: captureClock.fps, frames: captureClock.frames, pending: captureClock.pending } : null;
     },
     hold(fps = 30) {
-      captureClock = createCaptureClock(fps, performance.now());
+      const next = createCaptureClock(fps, performance.now());
+      // A new hold drops the frames of the old one: their waiters get null.
+      for (const resolve of captureWaiters.splice(0)) resolve(null);
+      captureClock = next;
       return { fps: captureClock.fps };
     },
     step(n = 1) {
       if (!captureClock) return Promise.reject(new Error("capture.step needs capture.hold() first"));
-      captureClock = requestFrames(captureClock, n);
+      try {
+        captureClock = requestFrames(captureClock, n);
+      } catch (err) {
+        return Promise.reject(err);
+      }
       if (captureClock.pending === 0) return Promise.resolve(captureClock.frames);
       return new Promise((resolve) => captureWaiters.push(resolve));
     },

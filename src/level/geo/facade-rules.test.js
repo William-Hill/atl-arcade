@@ -209,4 +209,18 @@ describe("facade rules: the roof form and the pitch", () => {
     const top = (ps) => Math.max(...ps.filter((_, i) => i % 3 === 1));
     expect(top(low.positions)).toBeLessThan(top(base.positions));
   });
+
+  it("keeps the porch and the window heads of a flat rule roof when only the pitch changes", () => {
+    const kit = (pitch) => {
+      const b = bld({ id: "w9", height: 3.6, outer: [[0, 0], [12, 0], [12, 9], [0, 9]], facadeRule: { style: "craftsman-house", roof: "flat", pitch } });
+      const m = { positions: [], indices: [], colors: [], facade: [] };
+      return { counts: buildingKit(m, b, { base: 0, top: 3.6 }, m, null, { edge: 0, door: 1, clear: 5, ground: 0 }), positions: m.positions };
+    };
+    const low = kit(15);
+    expect(low.counts.porch).toBe(1);
+    expect(low.counts.roof).toBe(0);
+    const steep = kit(50);
+    expect(steep.counts).toEqual(low.counts);
+    expect(steep.positions).toEqual(low.positions);
+  });
 });

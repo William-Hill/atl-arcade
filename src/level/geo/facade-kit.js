@@ -1414,8 +1414,10 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   // the line of the facade floors.
   const floors = floorCount(b, style, top - base);
   const floorH = (top - base) / floors;
-  // The gable pitch of the facade rule file (#318), else the kit pitch.
-  const pitch = roofPitch(b, KIT.roof.pitch);
+  // The eave clearance of the walls and the porch: the gable pitch of the
+  // facade rule file (#318) under a gable, else the kit pitch, so the pitch
+  // of a flat roof changes nothing.
+  const pitch = roofForm(b, style) === "gable" ? roofPitch(b, KIT.roof.pitch) : KIT.roof.pitch;
   const d = wallDepth(depth, ring, top, style, si, base, mural, floors, covers, pitch);
   counts.sill = d.sill;
   counts.pier = d.pier;

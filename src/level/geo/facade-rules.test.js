@@ -185,4 +185,28 @@ describe("facade rules: the roof form and the pitch", () => {
     expect(top(45)).toBeCloseTo(6 + 4, 1);
     expect(top(null)).toBeCloseTo(6 + 4 * Math.tan(KIT.roof.pitch), 1);
   });
+
+  // A Victorian house has its own roof (victorianKit()); the rule roof and
+  // pitch apply there too.
+  const victorian = (rule) => {
+    const b = bld({ id: "w7", height: 7, outer: [[0, 0], [12, 0], [12, 9], [0, 9]], facadeRule: { style: "victorian-house", ...rule } });
+    const m = { positions: [], indices: [], colors: [], facade: [] };
+    return { counts: buildingKit(m, b), positions: m.positions };
+  };
+
+  it("gives a Victorian house no hip roof or turret with a flat rule roof", () => {
+    expect(victorian({}).counts.roof).toBe(1);
+    const flat = victorian({ roof: "flat" });
+    expect(flat.counts.roof).toBe(0);
+    expect(flat.counts.turret).toBe(0);
+  });
+
+  it("builds the Victorian roof with the rule pitch", () => {
+    const base = victorian({});
+    const low = victorian({ pitch: 20 });
+    expect(low.counts.roof).toBe(1);
+    expect(low.positions).not.toEqual(base.positions);
+    const top = (ps) => Math.max(...ps.filter((_, i) => i % 3 === 1));
+    expect(top(low.positions)).toBeLessThan(top(base.positions));
+  });
 });

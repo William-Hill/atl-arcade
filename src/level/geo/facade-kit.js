@@ -1094,12 +1094,12 @@ function balustrade(m, o, t, n, a0, a1, d0, d1, dt, color, si) {
 // into mesh `m`. `side` (1 or -1) moves the gable toward the +t or -t end
 // of the front wall `frontEdge`. Returns false when the footprint is not
 // near a rectangle or is too wide, as gableRoof().
-export function victorianRoof(m, ring, top, wall, shingle, accent, style, frontEdge, side = 1) {
+export function victorianRoof(m, ring, top, wall, shingle, accent, style, frontEdge, side = 1, pitch = VICTORIAN.pitch) {
   const V = VICTORIAN;
   const r = minRect(ring);
   if (!r || r.short > KIT.roof.maxSpan || ringArea(ring) / r.area < KIT.roof.minFill) return false;
   const oh = KIT.roof.overhang;
-  const tp = Math.tan(V.pitch);
+  const tp = Math.tan(pitch);
   const hl = r.long / 2 + oh;
   const hs = r.short / 2 + oh;
   const eave = top - oh * tp;
@@ -1255,7 +1255,7 @@ export function victorianTurret(m, ring, edge, plan, foot, base, top, floorH, wa
 // run around the corner onto the side wall (`front.wrap`, houseFronts()).
 // The two shed roofs meet on a hip line at the corner. Returns 1 when it
 // builds the porch, else 0.
-export function victorianPorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0], accent = style.trim, plan = null) {
+export function victorianPorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0], accent = style.trim, plan = null, pitch = VICTORIAN.pitch) {
   const P = KIT.porch;
   const V = VICTORIAN.porch;
   if (!front || front.edge < 0 || front.edge >= ring.length) return 0;
@@ -1275,7 +1275,7 @@ export function victorianPorch(m, ring, style, si, base, floorH, top, front, foo
   // The wrap run, when the side wall has room.
   const wrap = front.wrap && Number.isFinite(front.wrap.clear) && front.wrap.clear - P.margin >= P.minDepth ? front.wrap : null;
   if (wrap) depth = Math.min(depth, wrap.clear - P.margin);
-  const eave = top - KIT.roof.overhang * Math.tan(VICTORIAN.pitch);
+  const eave = top - KIT.roof.overhang * Math.tan(pitch);
   const sill2 = floorH < top - base - 0.01 ? base + (1 + WINDOW_CENTER - (style.window[1] + FRAME) / 2) * floorH - KIT.sill.height : Infinity;
   const yb = Math.min(base + floorH - 0.1, eave - 0.1, sill2 - 0.15);
   const yf = yb - P.rise;
@@ -1476,15 +1476,18 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
 
 // The kit of a Victorian house (#407): the wrap porch, the hip roof with
 // the front gable, and the corner turret. Returns the part counts.
+// A flat rule roof (#318) keeps the porch, with no hip roof and no turret.
 function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts) {
+  const flat = b.facadeRule?.roof === "flat";
+  const pitch = flat ? 0 : roofPitch(b, VICTORIAN.pitch);
   const edge = front?.edge ?? longestWall(ring);
   const plan = victorianPlan(b.id, ring, edge);
   const wall = wallColor(style, b.id);
   const accent = style.accents[hash32(`${b.id}:accent`) % style.accents.length];
   const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
-  if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan);
+  if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan, pitch);
   // The gable goes toward the porch end: away from the turret.
-  if (!victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1)) return counts;
+  if (flat || !victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1, pitch)) return counts;
   counts.roof = 1;
   counts.turret = victorianTurret(m, ring, edge, plan, foot, base, top, floorH, wall, accent, shingle, style.trim, style.glass, si);
   return counts;

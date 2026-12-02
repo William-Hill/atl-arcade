@@ -37,10 +37,14 @@ export function applyCaptureDefaults(params, defaults = CAPTURE_DEFAULTS) {
   return set;
 }
 
+// The lowest held rate: below it a frame needs more than the stepper's
+// 5-step catch-up cap (src/sim/fixed-step.js), and sim time would drop.
+export const MIN_CAPTURE_FPS = 12;
+
 // Pure: a held clock at `fps` frames per second, starting at `startMs`.
 export function createCaptureClock(fps = 30, startMs = 0) {
   const f = Number(fps);
-  if (!Number.isFinite(f) || f <= 0 || f > 240) throw new Error(`capture fps must be in (0, 240], got ${fps}`);
+  if (!Number.isFinite(f) || f < MIN_CAPTURE_FPS || f > 240) throw new Error(`capture fps must be in [${MIN_CAPTURE_FPS}, 240], got ${fps}`);
   return { fps: f, ms: startMs, pending: 0, frames: 0 };
 }
 

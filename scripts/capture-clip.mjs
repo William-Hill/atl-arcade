@@ -90,8 +90,9 @@ try {
       return a.skaterModel.loaded && peds && (a.skaters?.settled ?? true) && (a.level?.landmarks?.loaded ?? true);
     }, null, { timeout: 120000 })
     .then(() => true, () => false);
-  // The intro ran while the page loaded: start it again at its first frame.
-  if (SHOT === "intro") await page.evaluate(() => window.__atl.front.restart());
+  // The intro and the title orbit ran on wall time while the page loaded:
+  // start them again at their first frame.
+  if (SHOT !== "ride") await page.evaluate(() => window.__atl.front.restart());
   if (SHOT === "ride") {
     const { script, start } = rideScript();
     await page.evaluate(({ script, start }) => {

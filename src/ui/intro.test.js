@@ -220,6 +220,14 @@ describe("intro crane", () => {
       expect(p.position[2]).toBeLessThan(feet[2]);
     }
   });
+  it("holds still when motion stops (reduced motion turned on mid-intro)", () => {
+    let state = createFront({ start: "intro" });
+    state = frontStep(state, 1);
+    const before = introPose(state, line, 180, feet);
+    for (let i = 0; i < 20; i += 1) state = frontStep(state, 0.2, { moving: false });
+    expect(state.t).toBeGreaterThan(4);
+    expect(introPose(state, line, 180, feet)).toEqual(before);
+  });
   it("without the skater, the intro is the plain flight", () => {
     expect(introPose(at(1), line, NaN, null)).toEqual(flightPose(line, at(1).flight));
   });

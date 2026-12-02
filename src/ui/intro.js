@@ -246,11 +246,13 @@ const lerp = (a, b, k) => a + (b - a) * k;
 // direction), at the title height, and looks at her. In config.reveal s it
 // rises to the flight height and moves to the side, and the look point moves
 // config.lookAhead past her. It pulls back at config.speed all the time.
-// Without the skater (feet null) it is the plain flight.
+// Without the skater (feet null) it is the plain flight. The crane runs on
+// the flight clock, so it freezes with the flight under reduced motion.
 export function introPose(state, line, anchor, feet, height = () => 0, config = INTRO) {
   if (!feet || !Number.isFinite(anchor)) return flightPose(line, state.flight, height, config);
-  const k = smooth(Math.min(1, Math.max(0, state.t / config.reveal)));
-  const here = pointAt(line, Math.max(0, anchor - config.titleRadius - config.speed * state.t));
+  const moved = Math.max(0, (state.flight - config.startAt) / config.speed);
+  const k = smooth(Math.min(1, moved / config.reveal));
+  const here = pointAt(line, Math.max(0, anchor - config.titleRadius - config.speed * moved));
   const right = [-here.dir[1], here.dir[0]];
   const px = here.x + right[0] * config.side * k;
   const pz = here.z + right[1] * config.side * k;

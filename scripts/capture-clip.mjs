@@ -80,12 +80,14 @@ try {
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 10, null, { timeout: 120000 });
   // Hold first: the intro runs on game time, so it waits at its first frame.
   await page.evaluate((fps) => window.__atl.capture.hold(fps), FPS);
-  // Let the late loads (the skater, the NPC skaters, the landmarks) finish,
+  // Let the late loads (the skater, the walkers, the NPC skaters, the
+  // landmarks) finish,
   // so a model does not pop in during the take.
   const settled = await page
     .waitForFunction(() => {
       const a = window.__atl;
-      return a.skaterModel.loaded && (a.skaters?.settled ?? true) && (a.level?.landmarks?.loaded ?? true);
+      const peds = a.pedModels ? a.pedModels.loaded || a.pedModels.error !== null : true;
+      return a.skaterModel.loaded && peds && (a.skaters?.settled ?? true) && (a.level?.landmarks?.loaded ?? true);
     }, null, { timeout: 120000 })
     .then(() => true, () => false);
   if (SHOT === "ride") {

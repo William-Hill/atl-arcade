@@ -133,7 +133,9 @@ const params = new URLSearchParams(window.location.search);
 // defaults for the flags the URL leaves out, for repeatable video takes.
 const captureMode = captureOn(params.get("capture"));
 if (captureMode) {
-  applyCaptureDefaults(params);
+  // The defaults go into the URL too: later readers of location.search (the
+  // weather resample) keep the fixed capture date.
+  if (applyCaptureDefaults(params).length) history.replaceState(history.state, "", `${location.pathname}?${params}${location.hash}`);
   document.body.classList.add("capture");
 }
 // ?perf=1 times each system per frame with performance.now() (scripts/perf.mjs
@@ -1674,7 +1676,8 @@ function frame(now) {
     const g = env.sampleGround(skater.position[0], skater.position[2], skater.position[1]);
     blob.position.set(skater.position[0], (g ? g.height : 0) + 0.02, skater.position[2]);
   }
-  if (levelView.update) levelView.update(isoFocus ?? camera.position);
+  // A held take passes its own clock, so the tree wind sways 1/fps a frame.
+  if (levelView.update) levelView.update(isoFocus ?? camera.position, heldSeconds === null ? undefined : now / 1000);
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
   // The pbr light pass (#160): grade, fog tint, env map, rim. After the weather.

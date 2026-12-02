@@ -47,8 +47,9 @@ export function createCaptureClock(fps = 30, startMs = 0) {
   return { fps: f, ms: startMs, pending: 0, frames: 0 };
 }
 
-// Pure: n more frames to run.
+// Pure: n more frames to run. A negative n asks for none.
 export function requestFrames(clock, n = 1) {
+  if (!Number.isFinite(Number(n))) throw new Error(`capture frames must be a finite number, got ${n}`);
   return { ...clock, pending: clock.pending + Math.max(0, Math.floor(n)) };
 }
 

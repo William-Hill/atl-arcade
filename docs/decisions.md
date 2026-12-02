@@ -3421,3 +3421,29 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Limits: p99 edge ratio (stretch) at most 2.0; p01 edge ratio (crush) at least 0.333. Source: MengTo/Skills game-dev-combat-animation rule 19 (MIT, pin `93b6c196a1c0511128a82be7d23ed25f0e7a1d6b`), used as text only. Marcus's shorts, boot cuffs, and ankles keep p99 at most 1.25, and leg twist at most 20 degrees (now `--marcus-parts`). The 105 degree arm raise limit is not used: the grabs and dances raise the arms.
 - Result on the shipped GLBs (Blender 5.2.4): Nia 29 of 32 clips and Marcus 35 of 35 clips are over a limit. The over-limit edges are at cloth creases; the renders show no clear tear. Report, frame images, and baselines: `docs/characters/skin-strain/`.
 - Exception (owner choice, 2026-11-29): the shipped values are the ceiling. With `--baseline`, a clip may reach its baseline worst p99 + 0.05 and p01 − 0.05, never less strict than the limits. A new clip or region gets the limits. Leg twist may reach the baseline + 1 degree. The limits stay the target for new or rebuilt clips. Two follow-up drafts (Nia, Marcus) are in the report; the owner chooses whether to file them.
+
+## 2026-12-01 — The skater mesh stays out of trees, lamps, parked cars and walls (#286)
+
+On the city level the skater stopped with her body capsule (0.3 m) on the solid, but the skinned mesh reaches further, and most colliders were smaller than the rendered shapes. Measured with `scripts/collider-fit.mjs` (GLBs and the procedural low tier, 0.1 to 1.9 m over the base) and in the browser (`__atl.skaterModel.bodyPoints()`, a recorded ride):
+
+| Shape | Rendered radius / half width (m) | Old collider (m) |
+|---|---|---|
+| oak (variants 0/1/2) | 0.71 / 0.70 / 0.73 (GLB) | 0.35 |
+| pine | 0.65 / 0.65 / 0.65 (GLB) | 0.30 |
+| magnolia | 0.49 / 0.49 / 0.50 (GLB), 0.76 (procedural v2, low branch) | 0.30 |
+| myrtle (leaning trunks) | 0.58 / 0.59 / 0.59 (GLB), 1.01 / 1.01 / 0.93 (procedural) | 0.35 |
+| dogwood | 0.49 / 0.54 / 0.74 (GLB) | 0.35 |
+| street | 0.39 / 0.39 / 0.39 (GLB) | 0.35 |
+| lamp pole | 0.158 | 0.20 |
+| sedan / hatchback / pickup / van / taxi / box truck / bus, half width with mirrors | 0.98 / 0.98 / 1.17 / 1.26 / 1.11 / 1.33 / 1.54 | 0.90 / 0.875 / 1.0 / 1.2 / 0.975 / 1.25 / 1.275 |
+| skater mesh, side reach from the position (median / 95th pct / max) | Nia 0.44 / 0.71 / 0.74, Marcus 0.49 / 0.77 / 0.80 | capsule 0.3 |
+
+Decisions:
+- The body radius stays 0.3 m. A 0.45 m capsule broke the skatepark quarters and kickers, the bridge joints, the greybox stairs and the moving-car rules (the cars pinned her), so the capsule keeps its job in the grinds and ramps.
+- Instead the solids the skater meets head on are wider in her ground by `BODY_REACH_PAD` = 0.15 m (`src/sim/skate/constants.js`): body radius + pad = 0.45 m, the median side reach. The arm swing past that (to 0.8 m) is a moment of the push, not the rest pose against a solid.
+- A tree collider is its species variant trunk (`TREE_TRUNK_RADIUS`, the larger of the two tiers, so the low and high tier play the same) times the placement scale, plus the pad. A test keeps the procedural numbers in step with `trees.js`.
+- A lamp is 0.2 m + the pad (the pole is 0.158 m).
+- Each building wall gets a skin of the pad + the facade relief (piers, sills: 0.16 m) as segment solids (`wallSkin()` in `geo-ground.js`).
+- A parked car is its model half width (`CAR_MODEL_HALF_WIDTH`, with the mirrors) + the pad, solid as a wall. A moving car uses the model half width with no pad and stays a soft wall: it never knocks her down, stops or pins her (#261).
+- Evidence: `e2e/city-clipping.spec.js` skates Nia and Marcus head on into a tree, a lamp, a parked car (side) and a wall near the spawn on the high tier and checks that no vertex of the skinned mesh is inside the rendered shape (0.1 to 1.9 m band).
+- The same runs on `main` before the fix: the mesh was 0.52 m (Nia) and 0.59 m (Marcus) inside the myrtle trunks and 0.17 m and 0.23 m inside the wall relief; the lamp and the car side were already clear head on (0 m). Shots: `reports/city-clipping-286/`.

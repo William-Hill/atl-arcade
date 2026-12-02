@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGeoGroundSampler, distanceToSegment, pointInRings } from "./geo-ground.js";
+import { createGeoGroundSampler, distanceToSegment, pointInRings, wallSkin } from "./geo-ground.js";
+import { KIT } from "./facade-kit.js";
+import { PROP_SOLID } from "./props.js";
+import { treeTrunkRadius } from "./trees.js";
+import { BODY_REACH_PAD } from "../../sim/skate/constants.js";
 import { createLevelEnv } from "../ground.js";
 import { createSkateState, runScript } from "../../sim/skate/controller.js";
 
@@ -75,6 +79,33 @@ describe("geo ground sampler", () => {
     const env = createLevelEnv(LEVEL);
     expect(env.sampleGround(0, -20).id).toBe("b1");
     expect(env.bounds).toBe(LEVEL.bounds);
+  });
+
+  it("gives the building walls a skin of the reach pad and the facade relief in the skater ground (#286)", () => {
+    const env = createLevelEnv(LEVEL);
+    const skin = BODY_REACH_PAD + Math.max(KIT.pier.out, KIT.sill.out);
+    // The south wall of b1 is at z = -15.
+    expect(env.sampleGround(0, -15 + skin - 0.01).id).toBe("b1");
+    expect(env.sampleGround(0, -15 + skin + 0.01).id).not.toBe("b1");
+    expect(createGeoGroundSampler(LEVEL)(0, -15 + 0.01).id).not.toBe("b1");
+    expect(wallSkin(LEVEL, 0)).toEqual([]);
+    expect(wallSkin(LEVEL, 0.3)).toHaveLength(4);
+  });
+
+  it("widens the tree and lamp colliders by the reach pad, and no other prop (#286)", () => {
+    const placed = [
+      { kind: "lamp", x: -40, z: -6, y: 0.15, yaw: 0 },
+      { kind: "tree_round", species: "oak", x: -20, z: -6, y: 0.15, yaw: 0, scale: 1 },
+      { kind: "bin", x: 0, z: -6, y: 0.15, yaw: 0 },
+    ];
+    const env = createLevelEnv(LEVEL, { placed });
+    const lamp = PROP_SOLID.lamp.r + BODY_REACH_PAD;
+    expect(env.sampleGround(-40 + lamp - 0.01, -6).id).toBe("prop:lamp");
+    expect(env.sampleGround(-40 + lamp + 0.01, -6).id).not.toBe("prop:lamp");
+    const tree = treeTrunkRadius(placed[1]) + BODY_REACH_PAD;
+    expect(env.sampleGround(-20 + tree - 0.01, -6).id).toBe("prop:tree_round");
+    expect(env.sampleGround(-20 + tree + 0.01, -6).id).not.toBe("prop:tree_round");
+    expect(env.sampleGround(PROP_SOLID.bin.r + 0.01, -6).id).not.toBe("prop:bin");
   });
 
   it("lets the skater roll up the curb and stops her at the building wall", () => {

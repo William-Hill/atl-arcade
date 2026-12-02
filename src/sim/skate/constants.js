@@ -2,6 +2,15 @@
 // Comments give min / typical / max so a tuner knows the safe range.
 // Units: meters, seconds, radians. Yaw 0 faces +x; positive yaw turns left.
 
+// The skinned mesh of the skater reaches past the body radius: the arms and
+// the stroke of a push go out to the side. The median side reach in a ride
+// is 0.44 m (Nia) and 0.49 m (Marcus) from the skater position (#286,
+// docs/decisions.md 2026-12-01). The solids that the skater meets head on
+// (the trees, the lamps, the parked cars, the building walls) are this much
+// wider in the skater's ground (src/level/ground.js), so the mesh stays out
+// of them. The body radius stays the capsule of the grinds and the ramps.
+export const BODY_REACH_PAD = 0.15;
+
 export const SKATE = {
   // Speed
   maxSpeed: 12, // m/s. min 8 / typical 12 / max 16. Cap after pushes.

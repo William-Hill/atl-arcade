@@ -54,6 +54,7 @@ import {
   runLaneOffsets,
   turnSignal,
 } from "../cars.js";
+import { BODY_REACH_PAD } from "../skate/constants.js";
 
 export const TRAFFIC = {
   // A car body never comes nearer to the skater than this (m), when the
@@ -434,15 +435,30 @@ export function lanePose(lane, s) {
   return { x, z, yaw: Math.atan2(-tz, tx) };
 }
 
+// The half width (m) of each car model, 0.1 to 1.9 m over the road, with
+// the mirrors (#286, scripts/collider-fit.mjs). The model is scaled to the
+// CAR_SIZE length, so it is wider than CAR_SIZE.width. The skater collides
+// with this box.
+export const CAR_MODEL_HALF_WIDTH = {
+  sedan: 0.99,
+  hatchback: 0.98,
+  pickup: 1.17,
+  van: 1.26,
+  taxi: 1.12,
+  box_truck: 1.33,
+  bus: 1.55,
+};
+
 // The horizontal distance from (px, pz) to the car body box (0 inside).
-export function carBodyDistance(car, px, pz) {
+// `halfWidth` is half the box width (default: CAR_SIZE).
+export function carBodyDistance(car, px, pz, halfWidth = CAR_SIZE[car.kind].width / 2) {
   const size = CAR_SIZE[car.kind];
   const fx = Math.cos(car.yaw);
   const fz = -Math.sin(car.yaw);
   const dx = px - car.x;
   const dz = pz - car.z;
   const along = Math.abs(dx * fx + dz * fz) - size.length / 2;
-  const across = Math.abs(-dx * fz + dz * fx) - size.width / 2;
+  const across = Math.abs(-dx * fz + dz * fx) - halfWidth;
   return Math.hypot(Math.max(0, along), Math.max(0, across));
 }
 
@@ -1038,13 +1054,13 @@ export function carGroundSampler(
   sampleGround,
   parked = [],
   moving = () => [],
-  { cell = 16, headroom = 2.5 } = {},
+  { cell = 16, headroom = 2.5, pad = BODY_REACH_PAD } = {},
 ) {
   const UP = [0, 1, 0];
   const grid = new Map();
   for (const c of parked) {
     const size = CAR_SIZE[c.kind];
-    const r = Math.hypot(size.length, size.width) / 2;
+    const r = Math.hypot(size.length / 2, CAR_MODEL_HALF_WIDTH[c.kind]) + pad;
     for (
       let ix = Math.floor((c.x - r) / cell);
       ix <= Math.floor((c.x + r) / cell);
@@ -1061,10 +1077,12 @@ export function carGroundSampler(
       }
     }
   }
-  function top(c, x, z, y) {
+  // A parked car is solid with the skater reach pad (#286); a moving car
+  // is a soft wall at its model box.
+  function top(c, x, z, y, margin) {
     if (c.y > y + headroom) return -Infinity;
     if (Math.abs(x - c.x) > 7 || Math.abs(z - c.z) > 7) return -Infinity;
-    if (carBodyDistance(c, x, z) > 0) return -Infinity;
+    if (carBodyDistance(c, x, z, CAR_MODEL_HALF_WIDTH[c.kind]) > margin) return -Infinity;
     return c.y + CAR_SIZE[c.kind].height;
   }
   const sample = (x, z, y = Infinity) => {
@@ -1075,7 +1093,7 @@ export function carGroundSampler(
     for (const c of grid.get(
       Math.floor(x / cell) * 65536 + Math.floor(z / cell),
     ) ?? []) {
-      const h = top(c, x, z, y);
+      const h = top(c, x, z, y, pad);
       if (h > best) {
         best = h;
         hit = c;
@@ -1083,7 +1101,7 @@ export function carGroundSampler(
     }
     let soft = false;
     for (const c of moving()) {
-      const h = top(c, x, z, y);
+      const h = top(c, x, z, y, 0);
       if (h > best) {
         best = h;
         hit = c;

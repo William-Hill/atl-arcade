@@ -5,7 +5,9 @@
 // never count, because the skater rides them through the grind system.
 
 import { rampSurface } from "./ramp.js";
-import { createGeoGroundSampler, GEO_CELL } from "./geo/geo-ground.js";
+import { createGeoGroundSampler, GEO_CELL, wallSkin } from "./geo/geo-ground.js";
+import { BODY_REACH_PAD } from "../sim/skate/constants.js";
+import { KIT } from "./geo/facade-kit.js";
 import { levelProps, propObstacles } from "./geo/props.js";
 import { benchLedges, curbLedges } from "./geo/grindables.js";
 import { clipGrindables, edgeFence, withEdgeFence } from "./edge-fence.js";
@@ -32,6 +34,9 @@ export function createGroundSampler(level) {
   };
 }
 
+// The props that the skater meets head on: their colliders take the reach pad.
+const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:lamp"]);
+
 // Everything the skate controller needs from a level: the ground sampler,
 // the bounds, the spawn point for an out-of-bounds respawn, and on a
 // geodata level the grindables of the sidewalks (benches and curbs, for
@@ -52,8 +57,12 @@ export function createLevelEnv(level, { props = true, placed: made = null } = {}
   const geo = typeof level.format === "string" && level.format.startsWith("geo-level/");
   if (!geo) return { sampleGround: createGroundSampler(level), bounds: level.bounds, spawn: level.spawn, props: [], grindables: [], fence: null };
   const placed = offPad(props ? (made ?? levelProps(level)) : [], level.skatepark);
-  const obstacles = propObstacles(placed.filter((p) => !p.roof));
-  const ground = withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles }), level.skatepark);
+  // The skater mesh reaches past the body radius (#286): the trees and the
+  // lamps are wider by the reach pad, and each building wall has a skin of
+  // the pad and the facade relief (the piers and the sills).
+  const obstacles = propObstacles(placed.filter((p) => !p.roof)).map((o) => (REACH_PROPS.has(o.id) ? { ...o, r: o.r + BODY_REACH_PAD } : o));
+  const skin = wallSkin(level, BODY_REACH_PAD + Math.max(KIT.pier.out, KIT.sill.out));
+  const ground = withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles: [...obstacles, ...skin] }), level.skatepark);
   const fence = edgeFence(level.bounds);
   const sampleGround = withEdgeFence(ground, fence);
   // The skate features (#136): the OSM benches and the curbs are ledges.

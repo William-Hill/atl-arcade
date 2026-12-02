@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildPropMeshes } from "./geo-mesh.js";
 import { levelProps } from "./props.js";
-import { LEAF_CARDS, PUFF_CORE_CODE, cardsPerPuff, leafCore, SEASONS, TREE_SPECIES, TREE_VARIANTS, isTreeKind, seasonColors, treeKindFor, treeTemplate, treeTemplates, withProceduralTrees } from "./trees.js";
+import { LEAF_CARDS, PUFF_CORE_CODE, cardsPerPuff, leafCore, SEASONS, TREE_SPECIES, TREE_TRUNK_RADIUS, TREE_VARIANTS, isTreeKind, treeTrunkRadius, seasonColors, treeKindFor, treeTemplate, treeTemplates, withProceduralTrees } from "./trees.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
 const SPECIES = Object.keys(TREE_SPECIES);
@@ -248,5 +248,53 @@ describe("a thin shell of leaf cards (pbr lite, #246)", () => {
   it("gives no cards and no leaf data with 0", () => {
     const none = treeTemplate("oak", 0, 0, "summer", { cards: 0 });
     expect(Array.from(none.positions)).toEqual(Array.from(treeTemplate("oak", 0, 0).positions));
+  });
+});
+
+// The procedural trunk of a template: the points along the edges of its bark
+// triangles (the bark color times a shade, linear), 0.1 to 1.9 m over the base.
+const BARK_SRGB = { oak: [0.36, 0.28, 0.22], pine: [0.42, 0.3, 0.22], magnolia: [0.38, 0.34, 0.3], myrtle: [0.66, 0.56, 0.48], dogwood: [0.4, 0.33, 0.28], street: [0.44, 0.4, 0.36] };
+function proceduralTrunkRadius(species, variant) {
+  const t = treeTemplate(species, variant, 0);
+  const bark = BARK_SRGB[species].map((v) => v ** 2.2);
+  const isBark = (i) => {
+    const k = t.colors[i * 3] / bark[0];
+    return k > 0.6 && k < 1.01 && Math.abs(t.colors[i * 3 + 1] / bark[1] - k) < 2e-3 && Math.abs(t.colors[i * 3 + 2] / bark[2] - k) < 2e-3;
+  };
+  let r = 0;
+  for (let n = 0; n < t.indices.length; n += 3) {
+    const tri = [t.indices[n], t.indices[n + 1], t.indices[n + 2]];
+    if (!tri.every(isBark)) continue;
+    for (let e = 0; e < 3; e += 1) {
+      const a = tri[e];
+      const b = tri[(e + 1) % 3];
+      for (let k = 0; k <= 24; k += 1) {
+        const u = k / 24;
+        const at = (j) => t.positions[a * 3 + j] + (t.positions[b * 3 + j] - t.positions[a * 3 + j]) * u;
+        if (at(1) >= 0.1 && at(1) <= 1.9) r = Math.max(r, Math.hypot(at(0), at(2)));
+      }
+    }
+  }
+  return r;
+}
+
+describe("the tree trunk colliders (#286)", () => {
+  it("has a radius for each species variant, at least the procedural trunk", () => {
+    for (const species of Object.keys(TREE_SPECIES)) {
+      expect(TREE_TRUNK_RADIUS[species]).toHaveLength(TREE_VARIANTS);
+      for (let v = 0; v < TREE_VARIANTS; v += 1) {
+        const proc = proceduralTrunkRadius(species, v);
+        expect(proc, `${species} ${v}`).toBeGreaterThan(0.1);
+        expect(TREE_TRUNK_RADIUS[species][v], `${species} ${v}`).toBeGreaterThanOrEqual(proc);
+      }
+    }
+  });
+
+  it("scales the radius with the placement and follows the species of treeKindFor", () => {
+    const p = { kind: "tree_round", species: "oak", x: 12.3, z: -4.5, scale: 1.2 };
+    const [, species, variant] = treeKindFor(p).split(":");
+    expect(species).toBe("oak");
+    expect(treeTrunkRadius(p)).toBeCloseTo(TREE_TRUNK_RADIUS.oak[Number(variant)] * 1.2, 9);
+    expect(treeTrunkRadius({ ...p, scale: undefined })).toBe(TREE_TRUNK_RADIUS.oak[Number(variant)]);
   });
 });

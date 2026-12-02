@@ -4,14 +4,19 @@
 // - the kit lamp pole radius;
 // - the car model half width and half length (the GLB is scaled to the
 //   CAR_SIZE length, src/render/car-models.js).
+// Each shape also gets its colliders: `baseline*` is the collider before
+// #286 (PROP_SOLID, CAR_SIZE), `current*` is the one in the skater ground
+// now (with the reach pad, src/level/ground.js and carGroundSampler).
 // The band starts over the root flare: the skates roll over the roots.
 //   node scripts/collider-fit.mjs
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
 import { Matrix4, Vector3 } from "three";
-import { TREE_SPECIES, TREE_VARIANTS, treeTemplate } from "../src/level/geo/trees.js";
-import { CAR_SIZE } from "../src/sim/traffic/traffic.js";
+import { TREE_SPECIES, TREE_TRUNK_RADIUS, TREE_VARIANTS, treeTemplate } from "../src/level/geo/trees.js";
+import { TREE_KIND } from "../src/level/geo/tree-placement.js";
+import { CAR_MODEL_HALF_WIDTH, CAR_SIZE } from "../src/sim/traffic/traffic.js";
+import { BODY_REACH_PAD } from "../src/sim/skate/constants.js";
 import { PROP_SOLID } from "../src/level/geo/props.js";
 
 const BAND = [0.1, 1.9]; // m over the base: over the roots, to the head.
@@ -94,7 +99,7 @@ for (const species of Object.keys(TREE_SPECIES)) {
     // The GLB bark has a _LEAF code < 0 (scripts/blender/tree_species.py).
     const node = glbNodes[`tree_${species}_${v}`];
     const glb = node ? maxRadius(edgePoints(node, (i) => node.attrs[i] && node.attrs[i][2] < 0)) : null;
-    trees[species].push({ procedural: r2(proc), glb: glb === null ? null : r2(glb) });
+    trees[species].push({ procedural: r2(proc), glb: glb === null ? null : r2(glb), baselineCollider: PROP_SOLID[TREE_KIND[species]].r, currentCollider: r2(TREE_TRUNK_RADIUS[species][v] + BODY_REACH_PAD) });
   }
 }
 
@@ -124,10 +129,18 @@ for (const kind of Object.keys(CAR_SIZE)) {
     halfWidth = Math.max(halfWidth, Math.abs(p.x) * s);
     halfLength = Math.max(halfLength, Math.abs(p.z - cz) * s);
   }
-  cars[kind] = { colliderHalfWidth: CAR_SIZE[kind].width / 2, modelHalfWidth: r2(halfWidth), colliderHalfLength: CAR_SIZE[kind].length / 2, modelHalfLength: r2(halfLength) };
+  cars[kind] = {
+    modelHalfWidth: r2(halfWidth),
+    modelHalfLength: r2(halfLength),
+    baselineHalfWidth: CAR_SIZE[kind].width / 2,
+    baselineHalfLength: CAR_SIZE[kind].length / 2,
+    currentParkedHalfWidth: r2(CAR_MODEL_HALF_WIDTH[kind] + BODY_REACH_PAD),
+    currentParkedHalfLength: r2(CAR_SIZE[kind].length / 2 + BODY_REACH_PAD),
+    currentMovingHalfWidth: CAR_MODEL_HALF_WIDTH[kind],
+  };
 }
 
-const colliders = Object.fromEntries(["tree_round", "tree_tall", "lamp"].map((k) => [k, PROP_SOLID[k].r]));
+const lampColliders = { baseline: PROP_SOLID.lamp.r, current: r2(PROP_SOLID.lamp.r + BODY_REACH_PAD) };
 if (process.argv[2] === "--profile") {
   const B = [[0.1, 0.3], [0.3, 0.6], [0.6, 1.0], [1.0, 1.5], [1.5, 1.9]];
   for (const species of Object.keys(TREE_SPECIES)) {
@@ -141,4 +154,4 @@ if (process.argv[2] === "--profile") {
     }
   }
 }
-console.log(JSON.stringify({ band: BAND, colliders, trees, lamp, cars }, null, 1));
+console.log(JSON.stringify({ band: BAND, reachPad: BODY_REACH_PAD, trees, lamp: { model: lamp, ...lampColliders }, cars }, null, 1));

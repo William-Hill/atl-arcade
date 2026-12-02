@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 import level from "../levels/beltline-eastside/level.json" with { type: "json" };
 import { distanceToSegment, pointInRings } from "../src/level/geo/geo-ground.js";
 import { KIT } from "../src/level/geo/facade-kit.js";
-import { TREE_TRUNK_RADIUS, treeKindFor } from "../src/level/geo/trees.js";
+import { PROP_SOLID } from "../src/level/geo/props.js";
+import { TREE_TRUNK_RADIUS, treeKindFor, treeTrunkRadius } from "../src/level/geo/trees.js";
+import { BODY_REACH_PAD, SKATE } from "../src/sim/skate/constants.js";
 import { CAR_MODEL_HALF_WIDTH, carBodyDistance } from "../src/sim/traffic/traffic.js";
 
 // Issue #286: the skater mesh went into the tree trunks, the lamps, the
@@ -15,12 +17,15 @@ import { CAR_MODEL_HALF_WIDTH, carBodyDistance } from "../src/sim/traffic/traffi
 // - a lamp: the kit pole, 0.158 m (scripts/collider-fit.mjs);
 // - a parked car: the model box with the mirrors (CAR_MODEL_HALF_WIDTH);
 // - a wall: the footprint and the facade relief (the piers, 0.16 m).
+// She also stops on the selected target, not short of it on another solid:
+// her end is the body radius off its collider (GAP_TOLERANCE).
 // The screenshots are in reports/city-clipping-286 (the high tier).
 const SHOTS = process.env.CLIP_SHOTS ?? "reports/city-clipping-286";
 const LAMP_POLE = 0.158;
 const RELIEF = Math.max(KIT.pier.out, KIT.sill.out);
 const BAND = [0.1, 1.9]; // m over the base of the shape: the body, over the roots.
 const RUN = 7; // m from the start to the target face.
+const GAP_TOLERANCE = 0.08; // m, the stop of the ring probes around the body radius.
 const SCRIPT = [
   { frames: 50, input: { push: true } },
   { frames: 130, input: {} },
@@ -51,6 +56,17 @@ function wallsNear(x, z, r) {
     }
   }
   return out;
+}
+
+// The distance (m) from the skater position to the collider of the target
+// in her ground (src/level/ground.js, carGroundSampler).
+function gapToCollider(target, [x, , z]) {
+  if (target.kind === "tree") return Math.hypot(x - target.x, z - target.z) - treeTrunkRadius(target.prop) - BODY_REACH_PAD;
+  if (target.kind === "lamp") return Math.hypot(x - target.x, z - target.z) - PROP_SOLID.lamp.r - BODY_REACH_PAD;
+  if (target.kind === "car") return carBodyDistance(target.car, x, z, CAR_MODEL_HALF_WIDTH[target.car.kind]) - BODY_REACH_PAD;
+  let edge = Infinity;
+  for (const ring of target.rings) for (let i = 0; i < ring.length; i += 1) edge = Math.min(edge, distanceToSegment(x, z, ring[i][0], ring[i][1], ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]));
+  return edge - BODY_REACH_PAD - RELIEF;
 }
 
 // The depth (m) of the deepest mesh vertex inside the rendered shape, 0 when
@@ -151,7 +167,7 @@ for (const skater of ["nia", "marcus"]) {
       const f = found[kind];
       const target =
         kind === "tree"
-          ? { kind, x: f.prop.x, z: f.prop.z, base: f.prop.y, r: TREE_TRUNK_RADIUS[treeKindFor(f.prop).split(":")[1]][Number(treeKindFor(f.prop).split(":")[2])] * f.prop.scale }
+          ? { kind, prop: f.prop, x: f.prop.x, z: f.prop.z, base: f.prop.y, r: TREE_TRUNK_RADIUS[treeKindFor(f.prop).split(":")[1]][Number(treeKindFor(f.prop).split(":")[2])] * f.prop.scale }
           : kind === "lamp"
             ? { kind, x: f.prop.x, z: f.prop.z, base: f.prop.y, r: LAMP_POLE }
             : kind === "car"
@@ -172,12 +188,16 @@ for (const skater of ["nia", "marcus"]) {
       );
       await page.screenshot({ path: `${SHOTS}/${skater}-${kind}.png`, timeout: 300000 });
       const depth = depthInside(target, out.points);
-      results[kind] = { depth: Math.round(depth * 1000) / 1000, end: out.end, start: f.position, yaw: f.yaw, target: kind === "car" ? f.car : kind === "wall" ? f.wall.id : f.prop };
+      const gap = gapToCollider(target, out.end.position);
+      results[kind] = { depth: Math.round(depth * 1000) / 1000, gap: Math.round(gap * 1000) / 1000, end: out.end, start: f.position, yaw: f.yaw, target: kind === "car" ? f.car : kind === "wall" ? f.wall.id : f.prop };
     }
     writeFileSync(`${SHOTS}/${skater}.json`, JSON.stringify(results, null, 2));
     for (const kind of Object.keys(results)) {
-      // She reached the target: the end is near its face.
+      // She came to rest on the selected target: the body radius off its
+      // collider, not short of it on another solid.
       expect(results[kind].end.speed, kind).toBeLessThan(1);
+      expect(Math.abs(results[kind].gap - SKATE.bodyRadius), `${kind} gap: ${JSON.stringify(results[kind])}`).toBeLessThanOrEqual(GAP_TOLERANCE);
+      // No mesh vertex inside the rendered shape.
       expect(results[kind].depth, `${kind}: ${JSON.stringify(results[kind])}`).toBeLessThanOrEqual(0.01);
     }
     expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);

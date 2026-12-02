@@ -1,0 +1,226 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { facadeRuleFor, parseFacadeRules, ruleMatches, withFacadeRules } from "./facade-rules.js";
+import { STYLES, chooseStyle, roofForm, roofPitch, withStyleDistricts } from "./styles.js";
+import { withHistoricDistricts } from "./historic-districts.js";
+import { buildingKit, KIT } from "./facade-kit.js";
+
+const DIR = resolve(import.meta.dirname, "../../../levels/beltline-eastside");
+const read = (f) => JSON.parse(readFileSync(resolve(DIR, f), "utf8"));
+const LOADED = withStyleDistricts(withHistoricDistricts(read("level.json"), read("historic-districts.json")));
+const SQUARE = (s) => [[0, 0], [s, 0], [s, s], [0, s]];
+const bld = (o) => ({ id: "w1", height: 10, outer: SQUARE(12), ...o });
+const style = (id) => STYLES.find((s) => s.id === id);
+
+describe("facade rules: the match", () => {
+  const rule = (match) => parseFacadeRules({ rules: [{ match, style: "garage" }] }).rules[0].match;
+
+  it("matches the type, with no type as yes and * as any", () => {
+    expect(ruleMatches(rule({ type: "house" }), bld({ type: "house" }))).toBe(true);
+    expect(ruleMatches(rule({ type: ["office", "retail"] }), bld({ type: "retail" }))).toBe(true);
+    expect(ruleMatches(rule({ type: "house" }), bld({ type: "detached" }))).toBe(false);
+    expect(ruleMatches(rule({ type: "yes" }), bld({}))).toBe(true);
+    expect(ruleMatches(rule({ type: "*" }), bld({ type: "anything" }))).toBe(true);
+    expect(ruleMatches(rule({}), bld({ type: "anything" }))).toBe(true);
+  });
+
+  it("takes min <= height < max, with null as open", () => {
+    const r = rule({ height: [10, 20] });
+    expect(ruleMatches(r, bld({ height: 9.99 }))).toBe(false);
+    expect(ruleMatches(r, bld({ height: 10 }))).toBe(true);
+    expect(ruleMatches(r, bld({ height: 19.99 }))).toBe(true);
+    expect(ruleMatches(r, bld({ height: 20 }))).toBe(false);
+    expect(ruleMatches(rule({ height: [null, 6] }), bld({ height: 0.5 }))).toBe(true);
+    expect(ruleMatches(rule({ height: [40, null] }), bld({ height: 400 }))).toBe(true);
+    expect(ruleMatches(rule({ height: [40, null] }), bld({ height: undefined }))).toBe(false);
+  });
+
+  it("matches the use by key, by key=value, and none", () => {
+    const shop = bld({ use: { key: "shop", value: "bakery", name: "B" } });
+    const cafe = bld({ use: { key: "amenity", value: "cafe" } });
+    expect(ruleMatches(rule({ use: "shop" }), shop)).toBe(true);
+    expect(ruleMatches(rule({ use: "shop=bakery" }), shop)).toBe(true);
+    expect(ruleMatches(rule({ use: "shop=gift" }), shop)).toBe(false);
+    expect(ruleMatches(rule({ use: ["shop", "amenity=cafe"] }), cafe)).toBe(true);
+    expect(ruleMatches(rule({ use: "none" }), bld({}))).toBe(true);
+    expect(ruleMatches(rule({ use: "none" }), cafe)).toBe(false);
+  });
+
+  it("needs every key of the match to fit", () => {
+    const r = rule({ type: "apartments", height: [40, null], use: "none" });
+    expect(ruleMatches(r, bld({ type: "apartments", height: 58 }))).toBe(true);
+    expect(ruleMatches(r, bld({ type: "apartments", height: 30 }))).toBe(false);
+    expect(ruleMatches(r, bld({ type: "office", height: 58 }))).toBe(false);
+    expect(ruleMatches(r, bld({ type: "apartments", height: 58, use: { key: "shop", value: "x" } }))).toBe(false);
+  });
+});
+
+describe("facade rules: the order", () => {
+  const file = {
+    rules: [
+      { id: "first", match: { type: "apartments" }, style: "glass-office" },
+      { id: "second", match: { height: [0, null] }, style: "brick-loft", roof: "gable", pitch: 40 },
+    ],
+    overrides: { w9: { style: "church", note: "a test" } },
+  };
+  const parsed = parseFacadeRules(file);
+
+  it("takes the first rule that matches", () => {
+    expect(facadeRuleFor(bld({ type: "apartments" }), parsed)).toEqual({ style: "glass-office", source: "rule", ref: "first" });
+    expect(facadeRuleFor(bld({ type: "house" }), parsed)).toEqual({ style: "brick-loft", roof: "gable", pitch: 40, source: "rule", ref: "second" });
+  });
+
+  it("puts the override by id before every rule", () => {
+    expect(facadeRuleFor(bld({ id: "w9", type: "apartments" }), parsed)).toEqual({ style: "church", source: "override", ref: "w9" });
+  });
+
+  it("gives null (the default) with no match and no override", () => {
+    expect(facadeRuleFor(bld({ height: -1 }), parsed)).toBeNull();
+    expect(facadeRuleFor(bld({}), parseFacadeRules({ rules: [], overrides: {} }))).toBeNull();
+    expect(facadeRuleFor(bld({}), null)).toBeNull();
+  });
+
+  it("names a rule with no id by its place", () => {
+    expect(parseFacadeRules({ rules: [{ style: "garage" }] }).rules[0].id).toBe("rule-0");
+  });
+});
+
+describe("facade rules: the file check", () => {
+  const bad = (file) => () => parseFacadeRules(file);
+  it("rejects an unknown style, roof, pitch, key, height, or use", () => {
+    expect(bad({ rules: [{ style: "castle" }] })).toThrow(/no known style/);
+    expect(bad({ rules: [{ style: "garage", roof: "dome" }] })).toThrow(/roof/);
+    expect(bad({ rules: [{ style: "garage", pitch: 80 }] })).toThrow(/pitch/);
+    expect(bad({ rules: [{ style: "garage", shopfront: true }] })).toThrow(/unknown key "shopfront"/);
+    expect(bad({ rules: [{ style: "garage", match: { colour: "red" } }] })).toThrow(/unknown key "colour"/);
+    expect(bad({ rules: [{ style: "garage", match: { height: [20, 10] } }] })).toThrow(/height/);
+    expect(bad({ rules: [{ style: "garage", match: { height: 10 } }] })).toThrow(/height/);
+    expect(bad({ rules: [{ style: "garage", match: { use: "craft" } }] })).toThrow(/use/);
+    expect(bad({ rules: [{ style: "garage", match: { type: [] } }] })).toThrow(/type/);
+    expect(bad({ rules: {} })).toThrow(/list/);
+    expect(bad({ overrides: [] })).toThrow(/overrides/);
+    expect(bad({ overrides: { w1: { style: "garage", match: {} } } })).toThrow(/unknown key "match"/);
+    expect(bad({ rule: [] })).toThrow(/unknown key "rule"/);
+  });
+
+  it("reads a missing file as the empty rule file", () => {
+    const p = parseFacadeRules(null);
+    expect(p.rules).toEqual([]);
+    expect(p.overrides.size).toBe(0);
+  });
+
+  it("checks the level rule file and the sample", () => {
+    expect(() => parseFacadeRules(read("facade-rules.json"))).not.toThrow();
+    expect(() => parseFacadeRules(read("facade-rules.sample.json"))).not.toThrow();
+  });
+});
+
+describe("facade rules: the level", () => {
+  it("leaves the level as it is with the empty rule file (the default)", () => {
+    const empty = read("facade-rules.json");
+    expect(empty.rules).toEqual([]);
+    expect(empty.overrides).toEqual({});
+    expect(withFacadeRules(LOADED, empty)).toBe(LOADED);
+    expect(withFacadeRules(LOADED, null)).toBe(LOADED);
+  });
+
+  it("changes only the buildings that the sample picks, and keeps the input level", () => {
+    const sample = read("facade-rules.sample.json");
+    const ruled = withFacadeRules(LOADED, sample);
+    const parsed = parseFacadeRules(sample);
+    let picked = 0;
+    for (let i = 0; i < LOADED.buildings.length; i += 1) {
+      const before = LOADED.buildings[i];
+      const after = ruled.buildings[i];
+      const hit = facadeRuleFor(before, parsed);
+      expect(before.facadeRule).toBeUndefined();
+      if (!hit) {
+        expect(after).toBe(before);
+        continue;
+      }
+      picked += 1;
+      expect(chooseStyle(after)).toBe(hit.style);
+      expect(chooseStyle(after, ruled)).toBe(hit.style);
+    }
+    expect(picked).toBeGreaterThan(100);
+    const by = (id) => ruled.buildings.find((b) => b.id === id);
+    // Overline Residences: the override wins over the tall-apartments rule.
+    expect(by("w1139043886").facadeRule).toMatchObject({ style: "stucco-apartment", source: "override" });
+    expect(by("w269992060").facadeRule).toMatchObject({ style: "glass-office", source: "rule", ref: "tall-apartments-glass" });
+    expect(by("w496236697").facadeRule).toMatchObject({ style: "brick-loft", ref: "restaurants-brick" });
+  });
+
+  it("gives the rule style before the name, type, parcel, and district rules", () => {
+    const pcm = LOADED.buildings.find((b) => b.name === "Ponce City Market");
+    expect(chooseStyle(pcm)).toBe("brick-warehouse");
+    const ruled = withFacadeRules(LOADED, { overrides: { [pcm.id]: { style: "glass-office" } } });
+    expect(chooseStyle(ruled.buildings.find((b) => b.id === pcm.id))).toBe("glass-office");
+  });
+});
+
+describe("facade rules: the roof form and the pitch", () => {
+  it("puts the rule roof before the OSM roof shape and the style", () => {
+    expect(roofForm({ facadeRule: { style: "garage", roof: "gable" } }, style("garage"))).toBe("gable");
+    expect(roofForm({ roofShape: "gabled", facadeRule: { style: "craftsman-house", roof: "flat" } }, style("craftsman-house"))).toBe("flat");
+    expect(roofForm({ facadeRule: { style: "craftsman-house" } }, style("craftsman-house"))).toBe("gable");
+  });
+
+  it("gives the rule pitch in radians, else the fallback", () => {
+    expect(roofPitch({ facadeRule: { style: "garage", pitch: 45 } }, 1)).toBeCloseTo(Math.PI / 4);
+    expect(roofPitch({}, KIT.roof.pitch)).toBe(KIT.roof.pitch);
+  });
+
+  it("builds a steeper gable with a steeper rule pitch", () => {
+    const top = (pitch) => {
+      const b = bld({ id: "w5", height: 6, outer: SQUARE(8), ...(pitch ? { facadeRule: { style: "craftsman-house", pitch } } : { type: "detached" }) });
+      const m = { positions: [], indices: [], colors: [], facade: [] };
+      const counts = buildingKit(m, b);
+      expect(counts.roof).toBe(1);
+      let y = -Infinity;
+      for (let i = 1; i < m.positions.length; i += 3) y = Math.max(y, m.positions[i]);
+      return y;
+    };
+    // The ridge rise is half the span times tan(pitch): 4 m * tan(45) = 4 m.
+    expect(top(45)).toBeCloseTo(6 + 4, 1);
+    expect(top(null)).toBeCloseTo(6 + 4 * Math.tan(KIT.roof.pitch), 1);
+  });
+
+  // A Victorian house has its own roof (victorianKit()); the rule roof and
+  // pitch apply there too.
+  const victorian = (rule) => {
+    const b = bld({ id: "w7", height: 7, outer: [[0, 0], [12, 0], [12, 9], [0, 9]], facadeRule: { style: "victorian-house", ...rule } });
+    const m = { positions: [], indices: [], colors: [], facade: [] };
+    return { counts: buildingKit(m, b), positions: m.positions };
+  };
+
+  it("gives a Victorian house no hip roof or turret with a flat rule roof", () => {
+    expect(victorian({}).counts.roof).toBe(1);
+    const flat = victorian({ roof: "flat" });
+    expect(flat.counts.roof).toBe(0);
+    expect(flat.counts.turret).toBe(0);
+  });
+
+  it("builds the Victorian roof with the rule pitch", () => {
+    const base = victorian({});
+    const low = victorian({ pitch: 20 });
+    expect(low.counts.roof).toBe(1);
+    expect(low.positions).not.toEqual(base.positions);
+    const top = (ps) => Math.max(...ps.filter((_, i) => i % 3 === 1));
+    expect(top(low.positions)).toBeLessThan(top(base.positions));
+  });
+
+  it("keeps the porch and the window heads of a flat rule roof when only the pitch changes", () => {
+    const kit = (pitch) => {
+      const b = bld({ id: "w9", height: 3.6, outer: [[0, 0], [12, 0], [12, 9], [0, 9]], facadeRule: { style: "craftsman-house", roof: "flat", pitch } });
+      const m = { positions: [], indices: [], colors: [], facade: [] };
+      return { counts: buildingKit(m, b, { base: 0, top: 3.6 }, m, null, { edge: 0, door: 1, clear: 5, ground: 0 }), positions: m.positions };
+    };
+    const low = kit(15);
+    expect(low.counts.porch).toBe(1);
+    expect(low.counts.roof).toBe(0);
+    const steep = kit(50);
+    expect(steep.counts).toEqual(low.counts);
+    expect(steep.positions).toEqual(low.positions);
+  });
+});

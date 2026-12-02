@@ -7,22 +7,32 @@ import { GREYBOX } from "./greybox.js";
 import { withSkatepark } from "./skatepark.js";
 import { withHistoricDistricts } from "./geo/historic-districts.js";
 import { withStyleDistricts } from "./geo/styles.js";
+import { withFacadeRules } from "./geo/facade-rules.js";
+
+// `?facaderules=sample` loads the sample rule file of the level instead of
+// its rule file (levels/<level>/facade-rules.sample.json, issue #318), for
+// the screenshot check and for agents that try a rule.
+function facadeRulesVariant() {
+  return new URLSearchParams(globalThis.location?.search ?? "").get("facaderules") === "sample" ? "sample" : null;
+}
 
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, districts] = await Promise.all([
+    const [level, canopy, skatepark, features, districts, rules] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
+      facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
     ]);
     // The skatepark (#222) grades the terrain under its pad, so it goes in
     // before anything reads the ground. The City historic districts (#407)
     // and the style districts tag the buildings, so chooseStyle() gives the
-    // same style with and without the level.
-    return withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), skatepark.default, features.default);
+    // same style with and without the level. The facade rule file (#318)
+    // tags the buildings it picks; chooseStyle() reads that tag first.
+    return withSkatepark(withFacadeRules(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), rules.default), skatepark.default, features.default);
   },
 };
 

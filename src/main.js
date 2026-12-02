@@ -126,8 +126,18 @@ import { createTeachPrompts } from "./ui/teach-prompt.js";
 import { createCallouts } from "./ui/callouts.js";
 import { flightLine, flightPose, introPlan, introSeen, markIntroSeen, titlePose } from "./ui/intro.js";
 import { createFrontScreen } from "./ui/front-screen.js";
+import { applyCaptureDefaults, captureOn, createCaptureClock, requestFrames, tickCapture } from "./ui/capture.js";
 
 const params = new URLSearchParams(window.location.search);
+// Capture mode (?capture=1, src/ui/capture.js): no DOM game UI, and fixed
+// defaults for the flags the URL leaves out, for repeatable video takes.
+const captureMode = captureOn(params.get("capture"));
+if (captureMode) {
+  // The defaults go into the URL too: later readers of location.search (the
+  // weather resample) keep the fixed capture date.
+  if (applyCaptureDefaults(params).length) history.replaceState(history.state, "", `${location.pathname}?${params}${location.hash}`);
+  document.body.classList.add("capture");
+}
 // ?perf=1 times each system per frame with performance.now() (scripts/perf.mjs
 // reads __atl.perf). Off by default: NO_PERF does nothing.
 const perf = params.get("perf") === "1" ? createFrameCost(() => performance.now()) : NO_PERF;
@@ -1052,6 +1062,13 @@ let camFxEvent = 0;
 // until a gesture resumes it.
 // The intro and the title screen (#301), made below, or null in the game.
 let front = null;
+// The held capture clock (__atl.capture.hold), or null: real time.
+let captureClock = null;
+// The beat time for the groove clips, or null. A held capture clock gives
+// null: the audio clock runs on wall time, so the clips would jump.
+function beatTime() {
+  return beat.running && !captureClock ? { time: beat.now(), bpm: beat.bpm } : null;
+}
 function startBeat() {
   if (!beat.running) beat.start().catch(() => {});
   // On the title screen the music starts, the count-in waits for the game.
@@ -1132,7 +1149,7 @@ function simulate(dt) {
   pedCheer = 0;
   perf.end("walkers");
   perf.begin("npcSkaters");
-  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beat.running ? { time: beat.now(), bpm: beat.bpm } : null });
+  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beatTime() });
   perf.end("npcSkaters");
   for (const m of run.moves) events.push({ tick: run.tick, type: "move", ...m });
   if (run.banked) {
@@ -1498,12 +1515,31 @@ let filmMixer = null;
 // The NPC skater programs compile once, after the NPC models load.
 let npcWarm = false;
 
+let captureWaiters = [];
+
 function frame(now) {
+  let heldSeconds = null;
+  // A paused render keeps the held frame pending: it draws after the pause.
+  if (renderPaused && captureClock) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (captureClock) {
+    const tick = tickCapture(captureClock);
+    if (!tick) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    captureClock = tick.clock;
+    now = tick.now;
+    last = tick.last;
+    heldSeconds = tick.seconds;
+  }
   // The frame time of requestAnimationFrame can be before `last` (set with
   // performance.now() at the start or by the pause hook). A negative step
   // sends the follow camera smoothing far away and plays the clips backward
   // (#231), so the step is never below 0.
-  const elapsed = Math.max(0, (now - last) / 1000);
+  const elapsed = heldSeconds ?? Math.max(0, (now - last) / 1000);
   last = now;
   if (fps.active) fps.frameMs.push(elapsed * 1000);
   if (frameReadout) {
@@ -1552,7 +1588,7 @@ function frame(now) {
   }
 
   perf.begin("views");
-  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beat.running ? { time: beat.now(), bpm: beat.bpm } : null);
+  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
   if (photo.isOpen) {
     photo.update(Math.min(elapsed, 0.1));
   } else if (controls) {
@@ -1645,7 +1681,8 @@ function frame(now) {
     const g = env.sampleGround(skater.position[0], skater.position[2], skater.position[1]);
     blob.position.set(skater.position[0], (g ? g.height : 0) + 0.02, skater.position[2]);
   }
-  if (levelView.update) levelView.update(isoFocus ?? camera.position);
+  // A held take passes its own clock, so the tree wind sways 1/fps a frame.
+  if (levelView.update) levelView.update(isoFocus ?? camera.position, heldSeconds === null ? undefined : now / 1000);
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
   // The pbr light pass (#160): grade, fog tint, env map, rim. After the weather.
@@ -1674,7 +1711,7 @@ function frame(now) {
     npcSkatersView.warm(renderer, camera, scene).catch(() => {});
   }
   perf.begin("npcSkatersView");
-  if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beat.running ? { time: beat.now(), bpm: beat.bpm } : null, camera.position, viewCull);
+  if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beatTime(), camera.position, viewCull);
   perf.end("npcSkatersView");
   effects.update(Math.min(elapsed, 0.1), { skater, active: !paused });
   perf.begin("render");
@@ -1686,6 +1723,11 @@ function frame(now) {
     loader.hide();
     performance.mark("atl:first-frame");
     firstFrameDone();
+  }
+  if (captureClock && captureClock.pending === 0 && captureWaiters.length) {
+    const done = captureWaiters;
+    captureWaiters = [];
+    for (const resolve of done) resolve(captureClock.frames);
   }
   if (recorder.active && frames % recorder.every === 0) {
     recorder.samples.push({ frame: frames, tick: ticks, ...projectSkater(), wallHit: follow ? follow.lastHit : null, canopyHit: follow ? follow.lastCanopyHit : null, camera: [camera.position.x, camera.position.y, camera.position.z], skater: [...skater.position] });
@@ -1831,6 +1873,37 @@ window.__atl = {
     close: () => settingsMenu.close(),
     get whatsNew() {
       return settingsMenu.whatsNew;
+    },
+  },
+  // Capture mode (src/ui/capture.js). hold(fps): each frame waits for
+  // step(n) and advances the game by 1/fps s; step(n) resolves after n
+  // frames are drawn; release() goes back to real time.
+  capture: {
+    on: captureMode,
+    get held() {
+      return captureClock ? { fps: captureClock.fps, frames: captureClock.frames, pending: captureClock.pending } : null;
+    },
+    hold(fps = 30) {
+      const next = createCaptureClock(fps, performance.now());
+      // A new hold drops the frames of the old one: their waiters get null.
+      for (const resolve of captureWaiters.splice(0)) resolve(null);
+      captureClock = next;
+      return { fps: captureClock.fps };
+    },
+    step(n = 1) {
+      if (!captureClock) return Promise.reject(new Error("capture.step needs capture.hold() first"));
+      try {
+        captureClock = requestFrames(captureClock, n);
+      } catch (err) {
+        return Promise.reject(err);
+      }
+      if (captureClock.pending === 0) return Promise.resolve(captureClock.frames);
+      return new Promise((resolve) => captureWaiters.push(resolve));
+    },
+    release() {
+      captureClock = null;
+      last = performance.now();
+      for (const resolve of captureWaiters.splice(0)) resolve(null);
     },
   },
   // Photo mode (#90): open, close, toggle, set({ center, strength }), save().

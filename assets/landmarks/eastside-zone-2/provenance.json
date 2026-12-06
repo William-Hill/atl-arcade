@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-05",
+  "tool": "Blender 5.3.0 (02f0899d78e3), run headlessly with Blender's glTF 2.0 exporter and Draco mesh compression",
+  "prompt": "Model the mapped Historic Fourth Ward Park basin and loops, preserve its boardwalk connections, stage the Angier public approaches with plantings and scored sidewalks, and carry the existing New Realm and Telephone Factory trail studies around to the street-facing returns. Use public references for observable materials and proportions. Preserve the neighboring Ponce and Ralph McGill assets.",
+  "credits": "Procedural geometry and materials, no paid generation credits. Photo references are credited below. No pixels from the photographs or HDR plans are packed in the GLBs.",
+  "baseline": "a97d72a181c55266912d1cde8b145375bc6c5934 (PR #497)",
+  "reproduction": [
+    "blender -b --factory-startup --python-exit-code 1 -P scripts/zones/eastside-zone-2/bake.py",
+    "blender -b --factory-startup --python-exit-code 1 -P scripts/zones/eastside-zone-2/compact-legacy.py"
+  ],
+  "assets": {
+    "west.glb": "Mapped walks on the west neighborhood blocks, using the shared concrete and street kit.",
+    "park.glb": "Clear Creek basin, wet banks, fountain spray and shoreline, mapped public loop paving, bridge trim, stairs and native grasses.",
+    "gateway.glb": "North Angier Gateway paths, marked crossing, tactile pads, plaza stairs, public wayfinding, office and brewery street elevations, and Somerset approaches.",
+    "east.glb": "Paved neighborhood approaches, Ralph McGill and Bonaventure sidewalks, and the street side of Telephone Factory.",
+    "legacy-angier.glb": "Repacked ponce-trial/angier/angier-approach.glb. Prior Angier trail pavement and frontage.",
+    "legacy-junction.glb": "Repacked ponce-trial/junction/angier-junction.glb. Prior entry pavers, elevator/stair art and trail-facing frontage.",
+    "legacy-common-ground.glb": "Repacked ponce-trial/common-ground/common-ground.glb. Prior Common Ground and brewery trail-facing art.",
+    "legacy-factory.glb": "Repacked ponce-trial/telephone-factory/telephone-factory.glb. Prior Telephone Factory trail-facing art."
+  },
+  "map": {
+    "source": "Baked levels/beltline-eastside/level.json at the stated baseline and the matching cached OpenStreetMap Overpass geometry",
+    "credit": "OpenStreetMap contributors (ODbL), USGS 3DEP, Overture Maps Foundation, Fulton County and City of Atlanta Department of City Planning as applicable",
+    "link": "https://www.openstreetmap.org/copyright",
+    "frame": "Game coordinates in meters. X east, Y elevation, Z south. Nominal ownership z in [-670, -275]."
+  },
+  "textures": [
+    { "source": "../../ground/concrete/provenance.json", "use": "Existing tiling concrete albedo and normal, also tinted for stone and wet gravel." },
+    { "source": "../textures/provenance.json", "use": "Shared CC0 brick scans for the lake pavers and factory walls." },
+    { "source": "../ponce-trial", "use": "Existing baked textures carried forward with maximum texture edge 512 pixels. Shared runtime street props take the place of legacy baked trees, lamps and furniture." },
+    { "source": "../../../scripts/zones/eastside-zone-2/bake.py", "use": "Seeded normal for basin water, spray and ripple meshes, procedural seeded native grass tufts." }
+  ],
+  "references": [
+    {
+      "title": "Historic Fourth Ward Park aerial and visitor photography",
+      "credit": "Atlanta Beltline, including the 2023 Historic Fourth Ward Park drone photograph on the park page",
+      "url": "https://beltline.org/parks-trails/historic-fourth-ward-park/",
+      "use": "Basin, planting bands, elevated walkway and neighborhood context."
+    },
+    {
+      "title": "Historic Fourth Ward Park amphitheater",
+      "credit": "Chris Martin / Atlanta Beltline, November 9, 2012",
+      "url": "https://beltline.org/blog/10-must-visit-photo-spots-on-the-beltline/",
+      "use": "Fountain, curved seating, stone cap and landscape palettes."
+    },
+    {
+      "title": "Historic Fourth Ward Park photography and typical pond level site plan",
+      "credit": "HDR and University of Georgia research team presentation, 2018, page 20",
+      "url": "https://www.gcrc.uga.edu/wp-content/uploads/2019/09/Vick-2018_Vick_GCRC.pdf#page=20",
+      "use": "Relationship of pond to the lower loop, limits of the wet terrace, and the typical water level. The game waterline is estimated."
+    },
+    {
+      "title": "Historic Fourth Ward Park / Eastside Trail Gateway",
+      "credit": "TSW Design, project completed 2014, photographer uncredited on project page",
+      "url": "https://www.tsw-design.com/portfolio-items/atlanta-beltline-historic-fourth-ward-park-eastside-trail-gateway/",
+      "use": "Bending concrete walks, planted slopes, ledge detailing and low-profile path lights."
+    },
+    {
+      "title": "New City reopens the park connection",
+      "credit": "Atlanta Beltline, April 28, 2021",
+      "url": "https://beltline.org/blog/new-city-reopens-connection-between-eastside-trail-and-historic-fourth-ward-park/",
+      "use": "Glazed elevator, stair runs and bike runnels in legacy art retained for the upper access."
+    },
+    {
+      "title": "Fourth Ward project plaza photographs",
+      "credit": "Urbanize Atlanta and credited gallery contributors",
+      "url": "https://atlanta.urbanize.city/post/new-city-fourth-ward-project-main-plaza-photos-officially-opens",
+      "use": "North Angier sidewalks, bicycle connection, dark shop framing and grand stairs between offices."
+    },
+    {
+      "title": "Common Ground and New Realm Brewing property photography",
+      "credit": "Common Ground listing photography on LoopNet, photographer uncredited",
+      "url": "https://www.loopnet.com/Listing/550-Somerset-Ter-NE-Atlanta-GA/38350116/",
+      "use": "Warehouse and street-return massing, pale industrial cladding, dark openings, patio and timber treatments."
+    },
+    {
+      "title": "New Realm Atlanta",
+      "credit": "New Realm Brewing",
+      "url": "https://newrealmbrewing.com/atlanta/",
+      "use": "Public arrival address and configuration of the exterior amenities."
+    },
+    {
+      "title": "Telephone Factory Lofts",
+      "credit": "Easements Atlanta preservation file and photographs",
+      "url": "https://easementsatlanta.org/portfolio-item/telephone-factory-lofts/",
+      "use": "Tall masonry piers, sash grid and preservation of the modeled roof and Art Deco tower."
+    },
+    {
+      "title": "The Telephone Factory Lofts street elevation",
+      "credit": "Property listing images on Apartments.com, photographer uncredited",
+      "url": "https://www.apartments.com/telephone-factory-lofts-atlanta-ga/6rbhwmr/",
+      "use": "Ralph McGill entrance, buff brick and limestone colors, long black factory sash, and planted setback."
+    }
+  ]
+}

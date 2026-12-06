@@ -3585,3 +3585,11 @@ The tuned PBR level loads the two portable zone assets near Ponce and retains th
 ### December 5, 2026 · Integrate Eastside zones 1, 3 and 7
 
 Load the three geographic packages in the normal PBR level by proximity. Preserve the current skatepark challenge pad and clip the added photo-referenced skate surfaces around it. Rebake the authored meshes against the current terrain and keep the original-source ground scans available for Blender. The application continues to use the packed PBR textures. The same fixed-step Ponce-to-Krog ride matched camera and skater on 6,953 video frames. [Integrated browser and replay evidence](../reports/eastside-three-zones/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 2, 4 and 5
+
+Build on the PBR level deployed by PR #497. The Angier package connects the mapped BeltLine Gateway approaches and North Angier crossing to the Historic Fourth Ward Park lower loop. It preserves the elevations of the pond bridges and the prior Ponce and Ralph McGill packages. The Freedom Park and Highland package fits the bridge structure to the playable deck, carries the marked crossings to the curb cuts, and keeps the Alaska stairs distinct from the at-grade approaches. The Dobbs and McGruder west package follows the mapped sidewalks, fits the east Sampson landing, and ties into the existing Bicycle Barn and Krog connection.
+
+Stream the photo-referenced models by proximity. Keep the procedural bridge structures and Cotton Docks buildings visible until their replacement assets have loaded. Use mapped structure IDs so the Highland and Ralph McGill replacements can load independently. In development, `eastside-wave2=before` leaves the deployed PBR art in view and omits the new zone overlays while keeping the integrated playable surfaces. The full Ponce-to-Krog capture compares the two compiled builds with the same fixed-step input and camera settings.
+
+[Angier references and source](../assets/landmarks/eastside-zone-2/provenance.json) · [Highland references and source](../assets/landmarks/eastside-zone4/provenance.json) · [Dobbs and McGruder references and source](../assets/landmarks/eastside-zone-5/provenance.json)

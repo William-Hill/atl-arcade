@@ -10,8 +10,8 @@ export const HIGHLAND_BRIDGE_START = {
 export const HIGHLAND_BRIDGE_METERS = 75;
 export const HIGHLAND_BRIDGE_IDS = ["w44062174", "w638316217", "w638312736"];
 
-export function highlandBridgePropFilter(level) {
-  const spans = HIGHLAND_BRIDGE_IDS.map((id) => {
+export function bridgePropClearance(level, ids) {
+  const spans = ids.map((id) => {
     const strip = level.strips.find((way) => way.id === id);
     const { points, span } = bridgeLayout(level, strip);
     return { points: slicePolyline(points, ...span), halfWidth: strip.width / 2 };
@@ -21,4 +21,8 @@ export function highlandBridgePropFilter(level) {
     if (!overhang) return false;
     return spans.some(({ points, halfWidth }) => projectOnLine(points, x, z).d < halfWidth + overhang);
   };
+}
+
+export function highlandBridgePropFilter(level) {
+  return bridgePropClearance(level, HIGHLAND_BRIDGE_IDS);
 }

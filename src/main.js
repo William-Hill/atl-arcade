@@ -54,7 +54,11 @@ import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
 import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
 import { createEastsideZone1Art } from "./render/eastside-zone-1.js";
+import { createEastsideZone2Art } from "./render/eastside-zone-2.js";
 import { createEastsideZone3Art, ZONE3_BRIDGE_IDS } from "./render/eastside-zone3.js";
+import { createEastsideZone4Art } from "./render/eastside-zone4.js";
+import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zone-5.js";
+import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
@@ -250,6 +254,8 @@ const GEO_FOG_NEAR = tier.fogNear;
 const look = geo ? lookFor(paramFor("look", params, savedSettings)) : "toon";
 const eastsidePhoto = level.name === "beltline-eastside" && look === "pbr" && !artTrial;
 const previousEastsideArt = import.meta.env.DEV && params.get("eastside-art") === "before";
+const wave2ArtEnabled = eastsidePhoto
+  && (!import.meta.env.DEV || params.get("eastside-wave2") !== "before");
 const eastsideZone1 = eastsidePhoto
   ? createEastsideZone1Art(scene, level, {
     showTrees: params.get("props") !== "0",
@@ -274,6 +280,13 @@ const zone7Art = zone7Module?.createZone7View(scene, {
   showProps: params.get("props") !== "0",
   approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone7") !== "before"),
 });
+const zone2Art = wave2ArtEnabled
+  ? createEastsideZone2Art(scene, { approaches: !previousEastsideArt, showProps: params.get("props") !== "0" })
+  : null;
+const zone4Art = wave2ArtEnabled ? createEastsideZone4Art(scene, { approaches: !previousEastsideArt }) : null;
+const zone5Art = wave2ArtEnabled && !previousEastsideArt
+  ? createEastsideZone5Art(scene, { showProps: params.get("props") !== "0" })
+  : null;
 const pbrLite = isPbrLite({ look, quality, param: params.get("pbrlite") });
 const lite = pbrLite ? PBR_LITE : null;
 // A pbr lite value, or its URL override (to tune one cut at a time).
@@ -310,8 +323,13 @@ const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && p
 const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
 const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
-const replaceableBuildingIds = [...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? [])];
-const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds: selectedTrial?.bridgeIds ?? (eastsideZone3 ? ZONE3_BRIDGE_IDS : undefined), replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
+const replaceableBuildingIds = [
+  ...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? []), ...(zone5Art ? ZONE5_REPLACEMENTS : []),
+];
+const replaceableBridgeIds = selectedTrial?.bridgeIds ?? [
+  ...(eastsideZone3 ? ZONE3_BRIDGE_IDS : []), ...(zone4Art ? HIGHLAND_BRIDGE_IDS : []),
+];
+const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds, replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const farBuild = farTerrain ? startGeoMeshBuild(level, FAR_TERRAIN_BUILD, { claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const propsBuild = geo && levelPropsOn ? startLevelProps(level, { createWorker: meshWorkers, onFallback: meshFallback }) : null;
 // A worker boots only while this thread is free, so the next long step
@@ -1733,7 +1751,16 @@ function frame(now) {
     eastsideZone1?.update(viewPosition);
     zone7Art?.update(viewPosition);
     eastsideZone3?.update(skater.position[0], skater.position[2]);
-    levelView.update(viewPosition, undefined, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, artTrial?.bridgeVisible ?? eastsideZone3?.bridgeVisible, artTrial ? replacedBuildings : zone7Art?.replacedBuildings);
+    zone2Art?.update(viewPosition);
+    zone4Art?.update(viewPosition);
+    zone5Art?.update(viewPosition);
+    const overlaidBridges = artTrial?.bridgeVisible ?? [
+      ...(eastsideZone3?.bridgeVisible ? ZONE3_BRIDGE_IDS : []), ...(zone4Art?.replacedBridges ?? []),
+    ];
+    const overlaidBuildings = artTrial ? replacedBuildings : [
+      ...(zone7Art?.replacedBuildings ?? []), ...(zone5Art?.replacedBuildings ?? []),
+    ];
+    levelView.update(viewPosition, undefined, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, overlaidBridges, overlaidBuildings);
   }
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
@@ -1980,8 +2007,17 @@ window.__atl = {
     get landmarks() {
       return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
     },
+    get zone2() {
+      return zone2Art?.status ?? null;
+    },
     get zone3() {
       return eastsideZone3?.status ?? null;
+    },
+    get zone4() {
+      return zone4Art?.status ?? null;
+    },
+    get zone5() {
+      return zone5Art?.status ?? null;
     },
     get zone7() {
       return zone7Art?.status ?? null;

@@ -297,6 +297,8 @@ export function streetProps(level, sample, fronts = null, report = null) {
     // A name that the city layer does not confirm gets no sign (issue #78).
     if (!ix.confirmed) continue;
     const extra = { names: ix.names.map(shortName), yaws: ix.dirs.map(([dx, dz]) => Math.round(yawToward(dx, dz) * 1000) / 1000) };
+    const anchor = level.streetSignAnchors?.[`${ix.x},${ix.z}`];
+    if (anchor && put("street_sign", ...anchor, 0, 1, extra)) continue;
     for (const [x, z] of cornerSpots(ix)) if (put("street_sign", x, z, 0, 1, extra)) break;
   }
 

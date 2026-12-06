@@ -3581,3 +3581,7 @@ Use the photo-referenced Bicycle Barn roofs and gravel yard, the south Cotton Do
 Use the mapped east connection from North Avenue through Ford Place to the secondary BeltLine bridge. Continue the sidewalk to both ends of the driveway crossing so the same curb ramps serve the visible paving and skate controller. Use the existing bridge sampler for the graded access walk and preserve the west span's original profile while smoothing the road beneath the bridges. Both comparison views use the corrected playable surfaces.
 
 The tuned PBR level loads the two portable zone assets near Ponce and retains the legacy landmark overlay. The new geometry follows the mapped widths and clips at `z = −670 m`. The original Ponce GLB continues into the next zone and its overlap stays on the integration handoff. [Source, playable route, and seam ownership](../reports/eastside-zone-1/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 1, 3 and 7
+
+Load the three geographic packages in the normal PBR level by proximity. Preserve the current skatepark challenge pad and clip the added photo-referenced skate surfaces around it. Rebake the authored meshes against the current terrain and keep the original-source ground scans available for Blender. The application continues to use the packed PBR textures. The same fixed-step Ponce-to-Krog ride matched camera and skater on 6,953 video frames. [Integrated browser and replay evidence](../reports/eastside-three-zones/README.md)

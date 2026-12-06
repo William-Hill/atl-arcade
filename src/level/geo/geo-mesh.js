@@ -688,6 +688,11 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
     add("surface", s, drape(m));
   }
 
+  // Photo-referenced park grades use one authored surface for physics and rendering.
+  for (const surface of level.skateSurfaces ?? []) {
+    if (mine(surface)) add("surface", surface, surface.mesh);
+  }
+
   if (surfacesOnly) {
     // Only the surfaces (a far level of detail): no buildings, murals, or bridges.
   } else if (detail) {

@@ -54,6 +54,7 @@ import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
 import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
 import { createEastsideZone1Art } from "./render/eastside-zone-1.js";
+import { createEastsideZone3Art, ZONE3_BRIDGE_IDS } from "./render/eastside-zone3.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
@@ -258,6 +259,14 @@ const eastsideZone1 = eastsidePhoto
 // Pbr lite (#246, src/render/pbr-lite.js): the pbr look on the phone tier,
 // with the costly parts cut. ?pbrlite=0 keeps the phone pbr look as it was
 // (for a before/after check in one build).
+const eastsideZone3 = eastsidePhoto
+  ? createEastsideZone3Art(level, {
+    enabled: !import.meta.env.DEV || params.get("zone3") !== "base",
+    approaches: !previousEastsideArt,
+    showTrees: params.get("props") !== "0",
+  })
+  : null;
+if (eastsideZone3) scene.add(eastsideZone3.root);
 const zone7Module = eastsidePhoto
   ? await import("./render/zone7-view.js")
   : null;
@@ -302,7 +311,7 @@ const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
 const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
 const replaceableBuildingIds = [...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? [])];
-const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds: selectedTrial?.bridgeIds, replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
+const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds: selectedTrial?.bridgeIds ?? (eastsideZone3 ? ZONE3_BRIDGE_IDS : undefined), replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const farBuild = farTerrain ? startGeoMeshBuild(level, FAR_TERRAIN_BUILD, { claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const propsBuild = geo && levelPropsOn ? startLevelProps(level, { createWorker: meshWorkers, onFallback: meshFallback }) : null;
 // A worker boots only while this thread is free, so the next long step
@@ -1723,7 +1732,8 @@ function frame(now) {
     const viewPosition = isoFocus ?? camera.position;
     eastsideZone1?.update(viewPosition);
     zone7Art?.update(viewPosition);
-    levelView.update(viewPosition, undefined, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, artTrial?.bridgeVisible, artTrial ? replacedBuildings : zone7Art?.replacedBuildings);
+    eastsideZone3?.update(skater.position[0], skater.position[2]);
+    levelView.update(viewPosition, undefined, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, artTrial?.bridgeVisible ?? eastsideZone3?.bridgeVisible, artTrial ? replacedBuildings : zone7Art?.replacedBuildings);
   }
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
@@ -1969,6 +1979,9 @@ window.__atl = {
     },
     get landmarks() {
       return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
+    },
+    get zone3() {
+      return eastsideZone3?.status ?? null;
     },
     get zone7() {
       return zone7Art?.status ?? null;

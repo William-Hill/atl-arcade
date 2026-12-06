@@ -1,0 +1,31 @@
+{
+  "before": {
+    "position": [
+      337.0701768202601,
+      24.259268853829614,
+      -1.3016419263903913
+    ],
+    "art": {
+      "ralph-mcgill": "idle",
+      "corridor": "ready",
+      "skatepark": "ready",
+      "freedom": "ready",
+      "arboretum": "ready",
+      "south-join": "ready"
+    },
+    "look": "pbr",
+    "skater": "nia",
+    "quality": "high",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+  },
+  "after": {
+    "position": [
+      337.40113209504614,
+      24.203569472930077,
+      -4.375555331191088
+    ],
+    "clip": "push",
+    "falls": 0
+  },
+  "errors": []
+}

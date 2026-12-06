@@ -106,9 +106,9 @@ describe("sources", () => {
 });
 
 describe("effectiveSettings", () => {
-  it("resolves auto from the device tier", () => {
+  it("resolves quality from the device and defaults to PBR on both tiers", () => {
     expect(effectiveSettings(DEFAULT_SETTINGS, "high")).toEqual({ quality: "high", look: "pbr", peds: PED_COUNT.high, shadows: true, ink: true, bloom: true });
-    expect(effectiveSettings(DEFAULT_SETTINGS, "phone")).toEqual({ quality: "phone", look: "toon", peds: PED_COUNT.phone, shadows: false, ink: true, bloom: true });
+    expect(effectiveSettings(DEFAULT_SETTINGS, "phone")).toEqual({ quality: "phone", look: "pbr", peds: PED_COUNT.phone, shadows: false, ink: true, bloom: true });
   });
 
   it("uses the choice over the device tier", () => {
@@ -121,7 +121,8 @@ describe("reloads", () => {
     const running = effectiveSettings(DEFAULT_SETTINGS, "high");
     expect(reloadKeys(running, effectiveSettings({ quality: "high" }, "high"))).toEqual([]);
     expect(reloadKeys(running, effectiveSettings({ ink: false, bloom: false }, "high"))).toEqual([]);
-    expect(reloadKeys(running, effectiveSettings({ quality: "low" }, "high"))).toEqual(["quality", "look", "peds", "shadows"]);
+    expect(reloadKeys(running, effectiveSettings({ quality: "low" }, "high"))).toEqual(["quality", "peds", "shadows"]);
+    expect(reloadKeys(running, effectiveSettings({ look: "toon" }, "high"))).toEqual(["look"]);
     expect(reloadKeys(running, effectiveSettings({ peds: 25 }, "high"))).toEqual(["peds"]);
   });
 

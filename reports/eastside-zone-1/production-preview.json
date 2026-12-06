@@ -1,0 +1,32 @@
+{
+  "ride": {
+    "position": [
+      -42.43402387122297,
+      14.177892963893392,
+      -673.6089525028403
+    ],
+    "tick": 1249,
+    "state": "rolling",
+    "ground": "w83294499",
+    "look": "pbr",
+    "events": [],
+    "traffic": true,
+    "npcs": 40,
+    "skaters": 5
+  },
+  "glbs": [
+    {
+      "asset": "/assets/ponce-approaches-CoVjse6X.glb",
+      "status": 200
+    },
+    {
+      "asset": "/assets/north-approaches-BkSLmDFp.glb",
+      "status": 200
+    },
+    {
+      "asset": "/assets/ponce-trail-SdqdmoaP.glb",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

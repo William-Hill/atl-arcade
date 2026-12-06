@@ -1,0 +1,33 @@
+{
+  "asset": "mcgruder-pbr.glb",
+  "date": "2026-12-05",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Extend Skate ATL 75 meters south of John Wesley Dobbs. Match the McGruder footway, Bicycle Barn and gravel yard, the planted parking court, and the trail-facing edge of 130 Krog to real photographs. Carry the sidewalks to the correct access points and keep the main trail clear of road paint.",
+  "method": "Overhead imagery guides the parking envelope, planted island, gravel apron, and separate pedestrian approach. The operator's ground-level photographs guide the Bicycle Barn's olive corrugated barrel roofs, windows, entry and parked bikes. The 130 Krog owners' images guide its painted metal, glazing and planted edge. The Blender pavement follows the game's corrected road and sidewalk plan. The north sidewalk alignment, terminal details, colors and individual prop dimensions are visual estimates. Reference photographs were used to model the scene and are not embedded in the asset.",
+  "credits": [
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Actual trail, parking, ground cover and former warehouse footprints in plan."
+    },
+    {
+      "name": "Atlanta Bicycle Barn, exterior and rental-yard photographs",
+      "url": "https://bikebarnatlanta.com/",
+      "use": "Olive steel front, roof profile, gravel apron and bicycle rows."
+    },
+    {
+      "name": "Urban Oasis, 130 Krog Street Before and After",
+      "url": "https://urbanoasisbandb.com/130-krog-street-before-and-after/",
+      "use": "Trail-facing warehouse windows, painted panels and planted edge."
+    },
+    {
+      "name": "Atlanta Beltline, Subarea 5 Master Plan, printed page 92",
+      "url": "https://a-us.storyblok.com/f/1020195/x/ef1a427e1f/atlanta-beltline-subarea-5-master-plan-updated-2021.pdf#page=96",
+      "use": "Cotton Docks material and loading canopy reference continued from the Dobbs pass."
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Mapped trail, footway and road centerlines and playable terrain."
+    }
+  ]
+}

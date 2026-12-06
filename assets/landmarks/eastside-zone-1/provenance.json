@@ -1,0 +1,61 @@
+{
+  "assets": [
+    "north-approaches.glb",
+    "north-approaches.blend",
+    "ponce-approaches.glb",
+    "ponce-approaches.blend"
+  ],
+  "date": "2026-12-05",
+  "tool": "Blender 5.3.0, Blender glTF exporter with Draco, local Node.js geodata pipeline",
+  "prompt": "Extend the existing Ponce City Market and North Avenue public approaches with photo-referenced concrete, steel, granite, storefront details, crossings and a continuous skate route. Keep the completed BeltLine landmark models.",
+  "method": "Procedural geometry baked from the level's mapped footprints and sidewalk ways. Sidewalk surfacing follows the game ramp layout and USGS terrain triangles. The Eastside raised walk and bridge details follow the in-game deck sampler. Storefront panels, bridge cap profiles, slope correction and curb dimensions are game estimates. The 619 Ponce retail portal and zinc, pine and glass rhythm use building photographs. North Avenue uses the existing deck and collision and takes color and detail references from the plaza, bridge and Excelsior photographs. No reference photo pixels were used.",
+  "credits": [
+    {
+      "name": "OpenStreetMap contributors",
+      "use": "Footprints, North Avenue routes, trail and bridge plan geometry, sidewalks and named streets",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "name": "USGS 3DEP",
+      "use": "Existing level terrain and tie-in elevations",
+      "url": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "name": "Atlanta Beltline",
+      "use": "Ponce Streetscape project photographs and location of the 2025 public switchback north of the level edge",
+      "url": "https://beltline.org/learn/current-projects/ponce-streetscape/"
+    },
+    {
+      "name": "Atlanta Beltline / The Sintoses",
+      "use": "North Avenue Bridge photo on page 3, concrete cap proportions, steel supports and guardrail treatment",
+      "url": "https://a-us.storyblok.com/f/1020195/x/da0c194486/2021-abi-annual-report.pdf#page=3"
+    },
+    {
+      "name": "J.M. Wilkerson Construction",
+      "use": "Completed North Avenue Plaza photographs and specification of granite, concrete, stainless steel and mesh. The photographed long stair and low wall informed the palette, with the mapped east route used for the continuous ride.",
+      "url": "https://www.jmwilkerson.com/wp-content/uploads/2015/12/ATL-Beltline-North-Ave-Plaza-3.pdf#page=1"
+    },
+    {
+      "name": "Handel Architects and WoodWorks",
+      "use": "619 Ponce exterior photographs, zinc, exposed timber, the Pine and glass bay rhythm and the pale retail portal",
+      "url": "https://www.woodworks.org/wp-content/uploads/case_study_619_Ponce_01.2025.pdf#page=1"
+    },
+    {
+      "name": "Cooper Carry and S9 Architecture",
+      "use": "725 Ponce design gallery for the public-facing concrete base, long dark-framed storefront bays and grocery massing",
+      "url": "https://www.coopercarry.com/projects/725-ponce/"
+    },
+    {
+      "name": "Smith Dalia Architects / Dorian Shy",
+      "use": "Excelsior Mill warm rubble masonry, re-opened window rhythm and industrial dark sash",
+      "url": "https://smithdalia.com/excelsior-mill/"
+    },
+    {
+      "name": "Amal Kumar / Poly Haven",
+      "use": "Existing CC0 brushed concrete scan in the shared PBR ground palette",
+      "url": "https://polyhaven.com/a/brushed_concrete_03"
+    }
+  ],
+  "placement": "scripts/zones/eastside-zone-1/geometry.mjs",
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/zones/eastside-zone-1/bake.py"
+}

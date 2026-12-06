@@ -53,6 +53,7 @@ import { FAR_TERRAIN_BUILD, createGeoLights, createGeoView, loadPropTemplates } 
 import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
 import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
+import { createEastsideZone1Art } from "./render/eastside-zone-1.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
@@ -246,9 +247,24 @@ const GEO_CAMERA_FAR = params.get("fog") === "0" ? 4000 : GEO_FAR;
 const GEO_FOG_NEAR = tier.fogNear;
 // The Eastside defaults to the tuned PBR look. Settings and ?look= can override it.
 const look = geo ? lookFor(paramFor("look", params, savedSettings)) : "toon";
+const eastsidePhoto = level.name === "beltline-eastside" && look === "pbr" && !artTrial;
+const previousEastsideArt = import.meta.env.DEV && params.get("eastside-art") === "before";
+const eastsideZone1 = eastsidePhoto
+  ? createEastsideZone1Art(scene, level, {
+    showTrees: params.get("props") !== "0",
+    approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone1") !== "before"),
+  })
+  : null;
 // Pbr lite (#246, src/render/pbr-lite.js): the pbr look on the phone tier,
 // with the costly parts cut. ?pbrlite=0 keeps the phone pbr look as it was
 // (for a before/after check in one build).
+const zone7Module = eastsidePhoto
+  ? await import("./render/zone7-view.js")
+  : null;
+const zone7Art = zone7Module?.createZone7View(scene, {
+  showProps: params.get("props") !== "0",
+  approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone7") !== "before"),
+});
 const pbrLite = isPbrLite({ look, quality, param: params.get("pbrlite") });
 const lite = pbrLite ? PBR_LITE : null;
 // A pbr lite value, or its URL override (to tune one cut at a time).
@@ -284,7 +300,8 @@ const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) >
 const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
 const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
-const replaceableBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
+const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
+const replaceableBuildingIds = [...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? [])];
 const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds: selectedTrial?.bridgeIds, replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const farBuild = farTerrain ? startGeoMeshBuild(level, FAR_TERRAIN_BUILD, { claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const propsBuild = geo && levelPropsOn ? startLevelProps(level, { createWorker: meshWorkers, onFallback: meshFallback }) : null;
@@ -540,7 +557,7 @@ if (geo && params.get("props") !== "0") {
   // Pbr lite draws the procedural trees: no Blender tree GLBs to download.
   const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
-    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp, impostors: params.get("impostors") !== "0" }))
+    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
       console.error(err);
@@ -1701,9 +1718,12 @@ function frame(now) {
   }
   if (levelView.update) {
     const replacedBuildings = artTrial?.baseBuildingVisible
-      ? (artTrial.detailVisible ? replaceableBuildingIds : selectedTrial.baseBuildingIds)
+      ? (artTrial.detailVisible ? trialBuildingIds : selectedTrial.baseBuildingIds)
       : (artTrial?.detailVisible ? selectedTrial.buildingIds : undefined);
-    levelView.update(isoFocus ?? camera.position, undefined, artTrial?.landscapeVisible, artTrial?.bridgeVisible, replacedBuildings);
+    const viewPosition = isoFocus ?? camera.position;
+    eastsideZone1?.update(viewPosition);
+    zone7Art?.update(viewPosition);
+    levelView.update(viewPosition, undefined, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, artTrial?.bridgeVisible, artTrial ? replacedBuildings : zone7Art?.replacedBuildings);
   }
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
@@ -1949,6 +1969,9 @@ window.__atl = {
     },
     get landmarks() {
       return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
+    },
+    get zone7() {
+      return zone7Art?.status ?? null;
     },
     // The skatepark (#222): the pad, the placements and the model stats.
     get skatepark() {

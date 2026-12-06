@@ -78,8 +78,9 @@ function wrap(a) {
 // Returns { script, state, offTrack }:
 // offTrack is the largest distance from the line, in meters.
 // k: the skate constants (SKATE, or a skater body's constants from body.js).
-export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, lookAhead = 8, cruise = 8, gain = 2.5, finishPushStrokes = false, k = SKATE } = {}) {
+export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, lookAhead = 8, cruise = 8, gain = 2.5, finishPushStrokes = false, startSpeed = 0, meters = Infinity, k = SKATE } = {}) {
   let s = createSkateState({ position: spawn.position, yaw: spawn.yaw });
+  s.speed = startSpeed;
   const start = projectOnLine(line, s.position[0], s.position[2]).s;
   const probe = pointAt(line, start + 1);
   const fwd = [Math.cos(spawn.yaw), -Math.sin(spawn.yaw)];
@@ -99,6 +100,7 @@ export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, 
     if (last && last.input.steer === input.steer && last.input.push === input.push) last.frames += 1;
     else script.push({ frames: 1, input });
     s = stepSkate(s, input, dt, env, k);
+    if (Number.isFinite(meters) && sign * (projectOnLine(line, s.position[0], s.position[2]).s - start) >= meters) break;
   }
   return { script, state: s, offTrack };
 }

@@ -155,6 +155,7 @@ export function crosswalksOf(level, streets = (level.strips ?? []).filter((s) =>
   const oneway = isOneway ?? ((s) => Boolean(s.oneway) || medianSide(s, streets) !== 0);
   const out = [];
   for (const ix of streetIntersections(level)) {
+    if (level.omitInferredCrosswalks?.includes(`${ix.x},${ix.z}`)) continue;
     // The intersection names are the sign names (the city name when the
     // build has one, #78). Walk the actual arms so a T-intersection has
     // three crosswalks and each one fits the pavement on that approach.

@@ -156,23 +156,26 @@ export function crosswalksOf(level, streets = (level.strips ?? []).filter((s) =>
   const out = [];
   for (const ix of streetIntersections(level)) {
     // The intersection names are the sign names (the city name when the
-    // build has one, #78), so match on the same name. Use only the strips
-    // through this node, so a wider part of the same street far away does
-    // not move the crosswalk. If no strip has the node, use all strips with
-    // the name.
-    const named = (name) => streets.filter((s) => (s.signName ?? s.name) === name);
-    const stripsOf = (name) => {
-      const all = named(name);
-      const here = all.filter((s) => s.points.some(([x, z]) => x === ix.x && z === ix.z));
-      return here.length ? here : all;
-    };
-    const widthOf = (name) => Math.max(...stripsOf(name).map((s) => s.width));
-    for (let k = 0; k < 2; k += 1) {
-      const [dx, dz] = ix.dirs[k];
-      const w = widthOf(ix.names[k]);
-      const crossHalf = widthOf(ix.names[1 - k]) / 2;
-      const ow = stripsOf(ix.names[k]).some(oneway);
-      for (const dir of [1, -1]) out.push({ x: ix.x, z: ix.z, name: ix.names[k], dx: dx * dir, dz: dz * dir, w, crossHalf, oneway: ow, at: crossHalf + S.crossOut });
+    // build has one, #78). Walk the actual arms so a T-intersection has
+    // three crosswalks and each one fits the pavement on that approach.
+    const arms = ix.names.map((name) => streets.flatMap((strip) => {
+      if ((strip.signName ?? strip.name) !== name) return [];
+      const index = strip.points.findIndex(([x, z]) => x === ix.x && z === ix.z);
+      if (index === -1) return [];
+      return [strip.points[index - 1], strip.points[index + 1]].flatMap((point) => {
+        if (!point) return [];
+        const dx = point[0] - ix.x;
+        const dz = point[1] - ix.z;
+        const length = Math.hypot(dx, dz);
+        return length > 0.05 ? [{ dx: dx / length, dz: dz / length, strip }] : [];
+      });
+    }));
+    for (let k = 0; k < arms.length; k += 1) {
+      if (!arms[1 - k].length) continue;
+      const crossHalf = Math.max(...arms[1 - k].map(({ strip }) => strip.width / 2));
+      for (const { dx, dz, strip } of arms[k]) {
+        out.push({ x: ix.x, z: ix.z, name: ix.names[k], dx, dz, w: strip.width, crossHalf, oneway: oneway(strip), at: crossHalf + S.crossOut });
+      }
     }
   }
   return out;

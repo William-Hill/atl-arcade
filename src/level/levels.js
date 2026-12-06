@@ -11,18 +11,24 @@ import { withStyleDistricts } from "./geo/styles.js";
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, districts] = await Promise.all([
+    const [level, canopy, skatepark, features, districts, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
+      import("./geo/inman-junction.js"),
+      import("./geo/inman-south-paving.js"),
+      import("./geo/dobbs-access.js"),
+      import("./geo/mcgruder-access.js"),
     ]);
     // The skatepark (#222) grades the terrain under its pad, so it goes in
     // before anything reads the ground. The City historic districts (#407)
     // and the style districts tag the buildings, so chooseStyle() gives the
     // same style with and without the level.
-    return withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), skatepark.default, features.default);
+    const withCityMetadata = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), skatepark.default, features.default);
+    const southInman = withInmanSouthPaving(withInmanJunction(withCityMetadata));
+    return withMcGruderAccess(withDobbsAccess(southInman));
   },
 };
 

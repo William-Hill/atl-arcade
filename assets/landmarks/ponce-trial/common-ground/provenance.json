@@ -1,0 +1,18 @@
+{
+  "asset": "common-ground.glb",
+  "date": "2026-12-03",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue 75 meters south from the Angier Springs junction past Common Ground and New Realm. Use real site photos for the new Blender geometry and record the skate-camera comparison against the junction pass.",
+  "method": "Build on the existing elevation, trail centerline, building footprints, footways, and prop anchors. Project photos guide the divided warehouse windows, timber-and-steel New Realm canopy, raised lettering, retaining walls, steps, patio furniture, and rooftop rail and light details. Dimensions and planting are visual estimates. The photographs are reference only and supply no texture pixels.",
+  "credits": [
+    { "name": "OpenStreetMap contributors", "use": "Mapped trail and side paths, with warehouse and New Realm building footprints.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "The game's existing terrain elevations.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "City of Atlanta Department of City Planning", "use": "The existing tree anchors use Urban Tree Canopy 2018.", "url": "https://dpcd-coaplangis.opendata.arcgis.com/maps/coaplangis::urban-tree-canopy-2018-raster-image" },
+    { "name": "ai3 / DV Photo Video", "use": "Actual trail-level, aerial, and close-up project photos guide the pale warehouse structure, dark glazing, long raised veranda, steel guardrails, steps, and timber fascia.", "url": "https://ai3online.com/project/common-ground/" },
+    { "name": "ai3 / DV Photo Video", "use": "New Realm's building photos guide the timber canopy and raised cream lettering.", "url": "https://ai3online.com/project/new-realm-brewing/" },
+    { "name": "New Realm Brewing Company", "use": "Operator aerial shows the lower garden and rooftop terrace above the trail.", "url": "https://newrealmbrewing.com/atlanta/" },
+    { "name": "John Becker / Atlanta Beltline", "use": "The finished shoulder photo guides the scored concrete and dark porous edge.", "url": "https://beltline.org/blog/atlanta-beltline-design-and-construction-updates-january-2022/" },
+    { "name": "Poly Haven", "use": "Bundled CC0 scans for brushed concrete, concrete aggregate, and leafy grass.", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/ponce-trail.py -- common-ground"
+}

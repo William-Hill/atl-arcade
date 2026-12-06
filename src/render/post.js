@@ -258,11 +258,13 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
   };
   gtao.normalMaterial.customProgramCacheKey = () => `${leafKey()}-peds`;
   keepShadowMap(gtao);
-  // World units are meters: a 2.5 m radius darkens the ground at a wall
-  // foot, the inside corners, and under the trees. A 1 m thickness: only
-  // geometry within 1 m in depth occludes, so a pole in front of open
-  // ground leaves no dark halo on it.
-  gtao.updateGtaoMaterial({ radius: 2.5, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 12 });
+  // The wide toon occlusion also darkens walls and trees. In the PBR look,
+  // keep occlusion close to contact so a moving skater does not stipple
+  // the pavement behind their silhouette.
+  const occlusion = look === "pbr"
+    ? { radius: 0.85, distanceExponent: 1.7, thickness: 0.4 }
+    : { radius: 2.5, distanceExponent: 1.5, thickness: 1 };
+  gtao.updateGtaoMaterial({ ...occlusion, scale: 1.2, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   const pbr = look === "pbr";
   // Characters (skinned: Nia, the NPC skaters, the people, the dog; and the

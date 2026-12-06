@@ -1,0 +1,33 @@
+{
+  "asset": "inman-curve-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Extend the Eastside Trail 75 meters south of the Inman Way pass. Use real photos and PBR for the Inman Lane junction, curved brick townhomes, courtyard and trail edge. Keep mapped streets and existing furniture at consistent scale.",
+  "method": "The curved townhome shell follows the mapped footprint and existing building height. Exterior photos guide the pale brick, white cornices, divided windows, iron stoops and curved courtyard walk. Aerial photos guide the corrected street centerline, setback, roof and canopy. The PBR street and sidewalk mesh uses the same geometry and curb ramps as the playable map. The aerial-based street and sidewalk dimensions, opening rhythm, stoop dimensions and courtyard walk width are modeling estimates. The trail bench and bin retain their existing positions and approximate dimensions.",
+  "credits": [
+    {
+      "name": "AtlantaTownhomes.com, Inman Village exterior photos",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "use": "Courtyard photo, curved brick bays, white bracketed cornice and raised iron stoops."
+    },
+    {
+      "name": "Inman Park Neighborhood Association, July 2017 edition of The Advocator",
+      "url": "https://ipna.memberclicks.net/assets/Advocator/2017/inmanpark_ipn_07-17_web.pdf#page=10",
+      "use": "Local account of the Curve, its landscaping and its relation to the Eastside Trail."
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Public aerial photography of the actual curved building, landscaped interior, road and trail alignment."
+    },
+    {
+      "name": "jjnix / Rails-to-Trails Conservancy",
+      "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
+      "use": "Trail-side paving and fence proportions in the corridor south of Highland."
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Street and sidewalk linework, trail alignment, footprint and terrain."
+    }
+  ]
+}

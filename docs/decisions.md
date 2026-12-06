@@ -3593,3 +3593,7 @@ Build on the PBR level deployed by PR #497. The Angier package connects the mapp
 Stream the photo-referenced models by proximity. Keep the procedural bridge structures and Cotton Docks buildings visible until their replacement assets have loaded. Use mapped structure IDs so the Highland and Ralph McGill replacements can load independently. In development, `eastside-wave2=before` leaves the deployed PBR art in view and omits the new zone overlays while keeping the integrated playable surfaces. The full Ponce-to-Krog capture compares the two compiled builds with the same fixed-step input and camera settings.
 
 [Angier references and source](../assets/landmarks/eastside-zone-2/provenance.json) · [Highland references and source](../assets/landmarks/eastside-zone4/provenance.json) · [Dobbs and McGruder references and source](../assets/landmarks/eastside-zone-5/provenance.json)
+
+### December 6, 2026 · High PBR frame pacing in populated scenes
+
+High PBR keeps its full post chain while frame pacing holds. A measurement window with at least 15% of frames taking 40 ms or longer now also steps down the existing resolution ladder. The final rung uses the one-pass PBR grade already used on phones. It drops the additional ambient occlusion geometry pass and bloom while retaining the PBR materials and lighting. The scene still runs buildings, crowds, pedestrians, cars and optional animated NPC skaters. Use frame-time tails as well as the median when checking populated rides.

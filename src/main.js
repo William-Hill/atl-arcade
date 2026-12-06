@@ -65,7 +65,7 @@ import { leafCutFor } from "./render/leaf-cut.js";
 import { setPostToggles } from "./render/post-toggles.js";
 import { choiceFrom, paramFor, readSettings, reloadHref, safeStorage, sourcesOf, writeSettings } from "./ui/settings.js";
 import { createSettingsMenu } from "./ui/settings-menu.js";
-import { GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor } from "./render/governor.js";
+import { GOVERNOR, HIGH_PBR_GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor } from "./render/governor.js";
 import { LOOK_DOWN_NOTICE_MS, isLookDown, lookDownNotice, lookDownPlan } from "./render/look-down.js";
 import { PBR_LITE, isPbrLite } from "./render/pbr-lite.js";
 import { createFrameReadout, readoutDue, readoutPush, readoutStats, readoutText } from "./perf/frame-readout.js";
@@ -931,9 +931,10 @@ const govBudget = Number(params.get("govbudget"));
 // Pbr lite (#246) has one more step at the end: the toon look
 // (src/render/look-down.js). ?lookdown=0 leaves that step out.
 const lookDownOn = pbrLite && params.get("lookdown") !== "0";
-const govBase = lookDownOn ? LITE_GOVERNOR : GOVERNOR;
+const gradedFallback = quality === "high" && look === "pbr";
+const govBase = lookDownOn ? LITE_GOVERNOR : gradedFallback ? HIGH_PBR_GOVERNOR : GOVERNOR;
 const govConfig = Number.isFinite(govBudget) && govBudget > 0 ? { ...govBase, budgetMs: govBudget } : govBase;
-let governor = geo && quality !== "low" && params.get("governor") !== "0" ? createGovernor(ladderFor(tier, { lookDown: lookDownOn }), govConfig) : null;
+let governor = geo && quality !== "low" && params.get("governor") !== "0" ? createGovernor(ladderFor(tier, { lookDown: lookDownOn, gradedFallback }), govConfig) : null;
 // The step from pbr lite to toon. The look builds the scene, so it is a
 // reload: the saved look and the ?look flag go to toon, and the next page
 // shows one HUD line.
@@ -954,10 +955,11 @@ function stepLookDown(to) {
 function applyRung(rung) {
   if (isLookDown(rung, look)) return stepLookDown(rung.look);
   renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, rung.pixelRatio));
-  if (!rung.post && post) {
+  if (post && rung.post !== post.kind) {
     post.dispose();
-    post = null;
+    post = rung.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
     tiltShift = null;
+    labelPostPasses();
   }
   resize();
 }

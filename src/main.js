@@ -165,6 +165,8 @@ skaterBytes?.catch(() => {});
 // on a software GPU).
 let firstFrameDone;
 const firstFrame = new Promise((resolve) => (firstFrameDone = resolve));
+let eastsideArtCanLoad = false;
+firstFrame.then(() => { eastsideArtCanLoad = true; });
 // ?level=beltline-eastside (default, alias: beltline) or ?level=greybox (the debug level).
 const level = await loadLevel(params.get("level"));
 performance.mark("atl:level");
@@ -317,7 +319,8 @@ const meshFallback = (why) => why && console.warn("level worker failed; building
 // The coarse far ground: past 60 m on low, past 350 m on high (#188).
 // ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
 const farTerrainParam = params.get("farterrain");
-const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : tier.farTerrain;
+const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
+const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
 // The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
 const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
 const levelPropsOn = params.get("props") !== "0";
@@ -712,12 +715,12 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. It is the 1024 px
-// file on every tier (#190): an NPC is never as near as the player.
+// it does not slow the player's skater and the level. Use the smaller NPC
+// textures for a skater the player has not selected.
 const npcBytes = (model) => {
   if (model === skaterName) return skaterBytes;
   if (!npcByteCache.has(model)) {
-    const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { small: true }));
+    const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.
     bytes.catch(() => {});
     npcByteCache.set(model, bytes);
@@ -1750,12 +1753,14 @@ function frame(now) {
       ? (artTrial.detailVisible ? trialBuildingIds : selectedTrial.baseBuildingIds)
       : (artTrial?.detailVisible ? selectedTrial.buildingIds : undefined);
     const viewPosition = isoFocus ?? camera.position;
-    eastsideZone1?.update(viewPosition);
-    zone7Art?.update(viewPosition);
-    eastsideZone3?.update(skater.position[0], skater.position[2]);
-    zone2Art?.update(viewPosition);
-    zone4Art?.update(viewPosition);
-    zone5Art?.update(viewPosition);
+    if (eastsideArtCanLoad) {
+      eastsideZone1?.update(viewPosition);
+      zone7Art?.update(viewPosition);
+      eastsideZone3?.update(skater.position[0], skater.position[2]);
+      zone2Art?.update(viewPosition);
+      zone4Art?.update(viewPosition);
+      zone5Art?.update(viewPosition);
+    }
     const overlaidBridges = artTrial?.bridgeVisible ?? [
       ...(eastsideZone3?.bridgeVisible ? ZONE3_BRIDGE_IDS : []), ...(zone4Art?.replacedBridges ?? []),
     ];

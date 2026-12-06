@@ -1,4 +1,14 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "corridor.glb",
+      "skatepark.glb",
+      "south-join.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "assets": ["corridor.glb", "skatepark.glb", "south-join.glb", "eastside-zone3.blend"],
   "date": "2026-12-05",
   "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",

@@ -1,4 +1,12 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "ralph-mcgill-bridge.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "asset": "ralph-mcgill-bridge.glb",
   "date": "2026-12-03",
   "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",

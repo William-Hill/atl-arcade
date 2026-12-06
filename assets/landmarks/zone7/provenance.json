@@ -1,4 +1,12 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "irwin-krog.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "date": "2026-12-05",
   "tool": "Blender 5.3.0 Python API, Draco glTF exporter, and the Skate ATL Eastside geometry helpers",
   "prompt": "Finish the Eastside Trail from the recorded McGruder handoff to Irwin, Krog Street Market, Stove Works, and Studioplex. Carry sidewalks through the west and east approaches and south of the Krog replay on mapped public alignments.",

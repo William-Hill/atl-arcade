@@ -1,0 +1,57 @@
+{
+  "asset": "Eastside Zone 4 approaches",
+  "files": ["bernina-south.glb", "freedom-west.glb", "highland-current.glb", "highland-landings.glb", "south-trail.glb"],
+  "date": "2026-12-05",
+  "tool": "Blender 5.3.0 (02f0899d78e3), Python API and Draco glTF exporter",
+  "prompt": "Carry the Freedom Park trail and Bernina sidewalks into the neighborhood. Continue the brushed concrete slabs through Montag to the south seam. Extend both public approaches of the Highland Avenue bridge with graded pavement, curb landings, and the Alaska stairs and wheel runnels. Preserve the mapped alignments, baked grades, and shared canopy and building kits.",
+  "method": "Rebuild the photo-referenced Bernina source and clip to z >= 195 m. Re-export the photo-referenced Highland source on the current bridge deck geometry. Fit paving, markings and landings to the same USGS-derived terrain and OSM ways used by the playable level. Estimate staircase details from the photographs and fit its treads to the height difference between endpoints. Reference photos guided the models and supplied no in-game pixels. The Alaska access artwork is outside this bake.",
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/zone4/bake.py",
+  "reusedBakes": [
+    "../bernina-access/provenance.json",
+    "../highland-steel/provenance.json",
+    "../painted-park/provenance.json",
+    "../highland-bridge/provenance.json"
+  ],
+  "credits": [
+    {
+      "name": "Perennial Properties and Rough Draft Atlanta",
+      "use": "Completed west connector street-side and trail-side setting, cast walls and rail arrangement.",
+      "url": "https://roughdraftatlanta.com/2017/02/09/news-briefs-city-bribery-records-beltline-access-aglanta-conference/"
+    },
+    {
+      "name": "Atlanta Journal-Constitution / Becca J G Godwin",
+      "use": "West Alaska Avenue connector photo and documented staircase and bicycle runnels.",
+      "url": "https://www.ajc.com/news/local/cool-new-old-fourth-ward-path-the-beltline-will-soon-unveiled/IlpJWzqhJxTF3foEEDBKIL/"
+    },
+    {
+      "name": "City of Atlanta / Krog-Lake-Elizabeth-North Highland Transportation Strategy",
+      "use": "Existing-conditions photographs at Highland Avenue, the bridge, Inman Village Parkway, and Elizabeth Street on report pages 2 and 13. Pictures informed the separation of footway, curb and asphalt on the east public approach. Plan renderings did not set the runtime road geometry.",
+      "url": "https://www.atlantaga.gov/home/showpublisheddocument/24212/637589416209430000#page=4"
+    },
+    {
+      "name": "Atlanta Beltline",
+      "use": "North Highland public trail access behind 240 North Highland Avenue. The official route video shows sidewalk, service lane and trail as separate surfaces.",
+      "url": "https://www.youtube.com/watch?v=2N8hBhLm9JA"
+    },
+    {
+      "name": "Trees Atlanta",
+      "use": "Arboretum and Beech Circle reference photos for woodland and trail edge. Zone 3 owns the circle.",
+      "url": "https://www.treesatlanta.org/programs/atlanta-beltline-arboretum/"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "use": "Highland crossing ways, footways, Eastside and Stone Mountain centerlines, and the two paved ways ending at the mapped Alaska stairway w554592638.",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "name": "USGS 3DEP",
+      "use": "Cached game terrain and sampled deck landings.",
+      "url": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "name": "Poly Haven",
+      "use": "Shared CC0 asphalt, brushed concrete and aggregate maps bundled in the project.",
+      "url": "https://polyhaven.com/textures"
+    }
+  ]
+}

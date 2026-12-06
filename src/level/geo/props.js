@@ -48,6 +48,7 @@ import { STYLES, chooseStyle, hash32, seededRandom } from "./styles.js";
 import { cornerSpots, shortName, streetIntersections } from "./signs.js";
 import { buildingSpan, terrainOf } from "./terrain.js";
 import { medianSpots, medianStrips } from "./medians.js";
+import { bridgePropClearance } from "./highland-bridge-route.js";
 import { TREE_KIND as TREE_KIND_OF, canopyCandidates, clearanceIds, decodeCanopy, fitTree, pickSpecies } from "./tree-placement.js";
 
 // Solid size of each prop for the ground sampler: radius and height in m.
@@ -510,6 +511,9 @@ export function propObstacles(props) {
 // A street prop stands on the terrain (y is the terrain height under it).
 export function levelProps(level) {
   const t = terrainOf(level);
-  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level)).map((p) => (t.flat ? p : { ...p, y: Math.round(t.height(p.x, p.z) * 100) / 100 }));
+  const inSpan = level.clearBridgePropIds?.length ? bridgePropClearance(level, level.clearBridgePropIds) : null;
+  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level))
+    .filter((p) => !inSpan?.(p))
+    .map((p) => (t.flat ? p : { ...p, y: Math.round(t.height(p.x, p.z) * 100) / 100 }));
   return [...street, ...allRoofProps(level)];
 }

@@ -1129,7 +1129,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (extra && material === "surface") markingTiles.delete(tile);
     if (extra && material === "building") kitTiles.delete(tile);
     const object = addMesh(root, byId, `${material}-${tile}`, geoGeometry(extra ? mergeMeshes([mesh, extra]) : mesh), materials[material], { castShadow: material === "building" });
-    if (replacedByOverlay === "bridge") bridgeStructures.push(object);
+    if (replacedByOverlay === "bridge") bridgeStructures.push({ id: tile, object });
     if (replacedByOverlay === "building") {
       buildingStructures.push({ id: tile, object });
       const building = level.buildings.find(({ id }) => id === tile);
@@ -1287,7 +1287,9 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
         if (wetMap) props.wetMap = wetMap;
       }
       TREE_UNIFORMS.uLodCamera.value.copy(cameraPosition);
-      for (const structure of bridgeStructures) structure.visible = !bridgeOverlayVisible;
+      for (const { id, object } of bridgeStructures) {
+        object.visible = !(bridgeOverlayVisible === true || bridgeOverlayVisible?.includes?.(id));
+      }
       for (const { id, object } of buildingStructures) object.visible = !replacedBuildings?.includes(id);
       let farTiles = 0;
       let nearestFar = Infinity;

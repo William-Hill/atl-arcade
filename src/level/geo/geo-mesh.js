@@ -5,6 +5,7 @@
 // A tile is a square of GEO_TILE meters. One merged mesh per tile keeps the
 // draw calls low and still lets Three.js cull the tiles out of view.
 
+import polygonClipping from "polygon-clipping";
 import { FACE, extrudeFootprint, flatPolygon, mergeMeshes, orientRing, placeTemplate, stripMesh } from "./extrude.js";
 import { createGeoGroundSampler, surfaceTop } from "./geo-ground.js";
 import { BELT, STYLES, STYLE_INDEX, awningHeight, chooseStyle, floorCount, hash32, seededRandom, wallColor } from "./styles.js";
@@ -602,6 +603,13 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
   // triangles, so the surface offsets (a few cm) hold everywhere.
   const drapeOn = coarseTerrainOf(level, terrainStep);
   const drape = (m) => drapeMesh(m, drapeOn);
+  const openings = (level.terrainOpenings ?? []).map((ring) => ({
+    closed: [...ring, ring[0]],
+    west: Math.min(...ring.map(([x]) => x)),
+    east: Math.max(...ring.map(([x]) => x)),
+    north: Math.min(...ring.map(([, z]) => z)),
+    south: Math.max(...ring.map(([, z]) => z)),
+  }));
   for (let x0 = Math.floor(minX / GEO_TILE) * GEO_TILE; x0 < maxX; x0 += GEO_TILE) {
     for (let z0 = Math.floor(minZ / GEO_TILE) * GEO_TILE; z0 < maxZ; z0 += GEO_TILE) {
       const ax = Math.max(x0, minX);
@@ -614,7 +622,18 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
         [bx, bz],
         [ax, bz],
       ];
-      if (mine({ outer })) add("surface", { outer }, drape(flatPolygon(outer, [], groundTop, { color: SURFACE_COLORS.ground })));
+      if (!mine({ outer })) continue;
+      const cuts = openings.filter(({ west, east, north, south }) => west < bx && east > ax && north < bz && south > az);
+      if (!cuts.length) {
+        add("surface", { outer }, drape(flatPolygon(outer, [], groundTop, { color: SURFACE_COLORS.ground })));
+        continue;
+      }
+      // The terrain tile keeps its original key even when an opening cuts
+      // it into multiple polygons. The coarse terrain uses the same cuts.
+      for (const [body, ...holes] of polygonClipping.difference([[...outer, outer[0]]], ...cuts.map(({ closed }) => [closed]))) {
+        add("surface", { outer }, drape(flatPolygon(body.slice(0, -1), holes.map((ring) => ring.slice(0, -1)),
+          groundTop, { color: SURFACE_COLORS.ground })));
+      }
     }
   }
 

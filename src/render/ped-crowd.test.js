@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { CROWD_FRAMES, CROWD_POSE, bakePose, createPedCrowd, crowdFrame, crowdGrow, crowdLod, staticMeshes } from "./ped-crowd.js";
+import { CROWD_FRAMES, CROWD_FRAMES_MAX, CROWD_POSE, bakePose, createPedCrowd, crowdFrame, crowdFramesFor, crowdGrow, crowdLod, staticMeshes } from "./ped-crowd.js";
 import { POSE } from "../sim/ped-activity.js";
 
 // A two-bone strip: the lower vertices follow bone 0, the upper ones bone 1.
@@ -33,6 +33,14 @@ describe("the baked walker crowd", () => {
     expect(crowdFrame(Math.PI * 2 - 1e-6, 1.2)).toBe(CROWD_FRAMES - 1);
     expect(crowdFrame(1, 0.05)).toBe(CROWD_FRAMES);
     expect(crowdFrame(1, NaN)).toBe(CROWD_FRAMES);
+  });
+
+  it("accepts only a whole pose count from 1 to the maximum (?crowdframes)", () => {
+    expect(crowdFramesFor(16)).toBe(16);
+    expect(crowdFramesFor(1)).toBe(1);
+    expect(crowdFramesFor(CROWD_FRAMES_MAX)).toBe(CROWD_FRAMES_MAX);
+    for (const bad of [0, -4, 7.5, CROWD_FRAMES_MAX + 1, Number.NaN, Infinity, undefined, null, "16"]) expect(crowdFramesFor(bad)).toBe(CROWD_FRAMES);
+    expect(crowdFramesFor(0, 12)).toBe(12);
   });
 
   it("picks the seat, the cheer and the idle pose for a pose (#133); a jog walks", () => {

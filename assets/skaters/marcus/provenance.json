@@ -1,4 +1,9 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "method": "The additional skater-npc.glb is a 512-pixel WebP repack of skater-1024.glb. It retains the original meshes, rig, clips, and PBR material slots."
+  },
   "asset": "Marcus \"Tempo\" Reid, the second skater (M1-10, #42)",
   "date": "2026-11-07",
   "status": "shipped review candidate: corrected PBR body and forward motion, pending PR review",

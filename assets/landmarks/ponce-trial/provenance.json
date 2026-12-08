@@ -1,4 +1,10 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "method": "Repack the current 440,527-triangle PBR trail overlay as WebP and Draco with edge-locked simplification.",
+    "asset": "ponce-trail.glb"
+  },
   "asset": "ponce-trail.glb",
   "date": "2026-12-03",
   "tool": "Blender 5.2.4 LTS Python API and glTF exporter",

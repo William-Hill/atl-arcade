@@ -3597,3 +3597,11 @@ Stream the photo-referenced models by proximity. Keep the procedural bridge stru
 ### December 6, 2026 · High PBR frame pacing in populated scenes
 
 High PBR keeps its full post chain while frame pacing holds. A measurement window with at least 15% of frames taking 40 ms or longer now also steps down the existing resolution ladder. The final rung uses the one-pass PBR grade already used on phones. It drops the additional ambient occlusion geometry pass and bloom while retaining the PBR materials and lighting. The scene still runs buildings, crowds, pedestrians, cars and optional animated NPC skaters. Use frame-time tails as well as the median when checking populated rides.
+
+### December 6, 2026 · Triangle and transfer budgets for populated Eastside PBR
+
+High PBR reconstructs ambient-occlusion normals from the main scene depth. The full PBR grade, sun shadows, bloom and material maps stay in the render chain. The toon outline pass still uses its separate geometric normals. Use frustum-sized sections for the edge fence so unseen posts and their shadows leave the draw list. Use the coarse surface meshes past 190 m in the normal high Eastside PBR view. The detailed terrain, painted crossings and playable collision surfaces remain in the near view.
+
+Hold the photo-referenced Eastside model requests until the first rendered frame. Stream the Freedom South landscaping pack within 70 m. Repack the larger Blender models as Draco and WebP, locking the edges of static meshes during simplification. Use compact PBR textures for ground layers, traffic, walkers and the NPC skater model that differs from the selected player model. Keep the player's existing skater asset and keep the playable streets, prop placements, rigs and animations.
+
+The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB transferred and 4.97 MB before the first frame, all within the existing triangle and transfer limits. The benchmark still exceeds the geometry-count and JS heap limits. Compare continuous route peaks and network bytes separately from the spawn caps.

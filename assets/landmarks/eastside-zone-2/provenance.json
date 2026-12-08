@@ -1,4 +1,17 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "gateway.glb",
+      "legacy-angier.glb",
+      "legacy-common-ground.glb",
+      "legacy-factory.glb",
+      "legacy-junction.glb",
+      "park.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "date": "2026-12-05",
   "tool": "Blender 5.3.0 (02f0899d78e3), run headlessly with Blender's glTF 2.0 exporter and Draco mesh compression",
   "prompt": "Model the mapped Historic Fourth Ward Park basin and loops, preserve its boardwalk connections, stage the Angier public approaches with plantings and scored sidewalks, and carry the existing New Realm and Telephone Factory trail studies around to the street-facing returns. Use public references for observable materials and proportions. Preserve the neighboring Ponce and Ralph McGill assets.",

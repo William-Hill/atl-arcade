@@ -11,7 +11,7 @@ const assets = [
   { name: "corridor", bounds: [235, 345, -283, -29], url: new URL("../../assets/landmarks/eastside-zone3/corridor.glb", import.meta.url) },
   { name: "skatepark", bounds: [213, 327, -134, 29], url: new URL("../../assets/landmarks/eastside-zone3/skatepark.glb", import.meta.url) },
   { name: "freedom", bounds: [235, 410, -30, 89], url: new URL("../../assets/landmarks/freedom-spawn/freedom-spawn.glb", import.meta.url) },
-  { name: "arboretum", bounds: [300, 355, 74, 151], url: new URL("../../assets/landmarks/freedom-south/freedom-south-pbr.glb", import.meta.url) },
+  { name: "arboretum", preload: 70, bounds: [300, 355, 74, 151], url: new URL("../../assets/landmarks/freedom-south/freedom-south-pbr.glb", import.meta.url) },
   { name: "south-join", bounds: [277, 486, 50, 195], url: new URL("../../assets/landmarks/eastside-zone3/south-join.glb", import.meta.url) },
 ];
 
@@ -68,7 +68,7 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
     update(x, z) {
       for (const asset of states) {
         const distance = distanceToBounds(x, z, asset.bounds);
-        if (asset.state === "idle" && distance <= preloadMeters) load(asset);
+        if (asset.state === "idle" && distance <= (asset.preload ?? preloadMeters)) load(asset);
         if (asset.group) asset.group.visible = distance <= visibleMeters;
       }
       const oldPaving = bridge.group?.getObjectByName("Trail_Ralph_McGill_Deck");

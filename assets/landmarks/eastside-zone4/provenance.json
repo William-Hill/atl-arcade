@@ -1,4 +1,13 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "bernina-south.glb",
+      "highland-current.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "asset": "Eastside Zone 4 approaches",
   "files": ["bernina-south.glb", "freedom-west.glb", "highland-current.glb", "highland-landings.glb", "south-trail.glb"],
   "date": "2026-12-05",

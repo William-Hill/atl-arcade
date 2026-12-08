@@ -75,6 +75,7 @@ import { LOOKS, createSkyEnvironment, lookFor, toneMappingOf } from "./render/lo
 import { labBuildings, labCamera } from "./level/geo/lab.js";
 import { loadFacadeKit } from "./render/facade-kit-view.js";
 import { createLitePost, createPost } from "./render/post.js";
+import { createTrailArtPreparation } from "./render/prepare-trail-art.js";
 import { createWeatherView, weatherClock } from "./render/weather-view.js";
 import { createRain } from "./render/rain.js";
 import { ATLANTA } from "./sim/weather.js";
@@ -96,11 +97,11 @@ import { mapLook } from "./sim/camera.js";
 import { createScriptPlayer } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
-import { PED_RADIUS, createPeds, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
+import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
 import { createPedsView } from "./render/peds-view.js";
 import { createPedModels, PED_MODEL_COUNT } from "./render/ped-models.js";
 import { createMeshyPropsView } from "./render/people-props-view.js";
-import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, streetHeightSampler, streetsOnly } from "./sim/traffic/traffic.js";
+import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, streetHeightSampler, streetsOnly, trafficLanes } from "./sim/traffic/traffic.js";
 import { createGeoGroundSampler } from "./level/geo/geo-ground.js";
 import { parkedCars } from "./sim/traffic/parking.js";
 import { createCarView } from "./render/car-view.js";
@@ -619,7 +620,8 @@ const carHeight = carsOn ? streetHeightSampler(createGeoGroundSampler(streetsOnl
 const parked = carsOn
   ? parkedCars(level, levelSample, { heightAt: (x, z) => carHeight(x, z, -Infinity) }).map((c) => ({ ...c, pitch: carPitch(c, (x, z) => carHeight(x, z, c.y)) }))
   : [];
-const makeTraffic = () => createTraffic(level, { seed: carSeed, heightAt: carHeight });
+const trafficNetwork = carsOn && params.get("traffic") !== "0" ? trafficLanes(level) : null;
+const makeTraffic = () => createTraffic(level, { seed: carSeed, heightAt: carHeight, network: trafficNetwork });
 // Walkers on the trail, the sidewalks and the street edges, more of them
 // near the shops and the landmarks (src/sim/peds.js). ?peds=0 leaves them
 // out, and ?peds=<n> sets the count.
@@ -628,8 +630,8 @@ const pedsOn = geo && pedTotal > 0;
 // The walker heights come from the level less the buildings, so a walker
 // at a footprint edge stays on the sidewalk, not on the roof.
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
-const makePeds = () => createPeds(level, { seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props });
-let peds = pedsOn ? makePeds() : null;
+const makePeds = pedsOn ? createPedSpawner(level, { seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props }) : null;
+let peds = makePeds?.() ?? null;
 // Combo points for the walker cheer on the next step, from __atl.peds.cheer().
 let pedCheer = 0;
 const pedsView = peds ? createPedsView(peds, { look }) : null;
@@ -653,7 +655,7 @@ if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
 }
-let traffic = carsOn && params.get("traffic") !== "0" ? makeTraffic() : null;
+let traffic = trafficNetwork ? makeTraffic() : null;
 const carView = carsOn ? createCarView(parked, traffic ? traffic.cars : [], { pitchAt: cachedPitch((c) => (x, z) => carHeight(x, z, c.y)), look }) : null;
 if (carView) {
   carView.update({ x: level.spawn.position[0], z: level.spawn.position[2] }, traffic?.cars);
@@ -890,6 +892,7 @@ if (view === "orbit") {
 // (docs/art-loop/reports/brick-loft-r0-judge.md).
 const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
+const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;
 // Photo mode's tilt-shift blur (src/render/tilt-shift.js): on the full
 // chain only, and off in play.
 let tiltShift = post && post.kind === "full" ? addTiltShift(post, camera, renderer) : null;
@@ -1754,9 +1757,9 @@ function frame(now) {
       : (artTrial?.detailVisible ? selectedTrial.buildingIds : undefined);
     const viewPosition = isoFocus ?? camera.position;
     if (eastsideArtCanLoad) {
-      eastsideZone1?.update(viewPosition);
+      eastsideZone1?.update(viewPosition, prepareTrailArt);
       zone7Art?.update(viewPosition);
-      eastsideZone3?.update(skater.position[0], skater.position[2]);
+      eastsideZone3?.update(skater.position[0], skater.position[2], prepareTrailArt);
       zone2Art?.update(viewPosition);
       zone4Art?.update(viewPosition);
       zone5Art?.update(viewPosition);

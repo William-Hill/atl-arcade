@@ -42,18 +42,19 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
   const replacesProp = ponceTrialRalphMcGillPropFilter(level);
   let loader;
 
-  function load(asset) {
+  function load(asset, prepare) {
     asset.state = "loading";
     loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
-    loader.loadAsync(asset.url.href).then(({ scene }) => {
+    loader.loadAsync(asset.url.href).then(async ({ scene }) => {
       scene.name = asset.name;
-      scene.visible = false;
       scene.traverse((object) => {
         if (!object.isMesh) return;
         if (/^Landscape_(Tree|Lamp|Furniture)_/.test(object.name)) object.visible = showTrees;
         object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Park_Deck");
         object.receiveShadow = true;
       });
+      await prepare?.(scene);
+      scene.visible = false;
       root.add(scene);
       asset.group = scene;
       asset.state = "ready";
@@ -65,10 +66,10 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
 
   return {
     root,
-    update(x, z) {
+    update(x, z, prepare) {
       for (const asset of states) {
         const distance = distanceToBounds(x, z, asset.bounds);
-        if (asset.state === "idle" && distance <= (asset.preload ?? preloadMeters)) load(asset);
+        if (asset.state === "idle" && distance <= (asset.preload ?? preloadMeters)) load(asset, prepare);
         if (asset.group) asset.group.visible = distance <= visibleMeters;
       }
       const oldPaving = bridge.group?.getObjectByName("Trail_Ralph_McGill_Deck");

@@ -27,9 +27,11 @@ export function pointInRings(x, z, rings) {
   let inside = false;
   for (const ring of rings) {
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
-      const [xi, zi] = ring[i];
-      const [xj, zj] = ring[j];
-      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+      const a = ring[i];
+      const b = ring[j];
+      const zi = a[1];
+      const zj = b[1];
+      if (zi > z !== zj > z && x < ((b[0] - a[0]) * (z - zi)) / (zj - zi) + a[0]) inside = !inside;
     }
   }
   return inside;

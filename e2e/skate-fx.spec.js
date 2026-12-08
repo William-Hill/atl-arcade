@@ -43,7 +43,8 @@ function report(name, data) {
 }
 
 // Starts a script in the page. The page freezes on the first frame where
-// `stop` is true: "grind" (0.5 s into a grind on the long rail) or "carve"
+// `stop` is true: "grind" (0.2 s into a grind on the long rail; a slow frame
+// runs some ticks, so the limit is early in the grind) or "carve"
 // (16 ticks of carve sparks). It keeps the most effect instances of a frame.
 async function ride(page, script, from, stop) {
   await page.evaluate(
@@ -55,7 +56,7 @@ async function ride(page, script, from, stop) {
         const info = atl.effects.info;
         r.maxInstances = Math.max(r.maxInstances, info.bursts);
         r.maxDraws = Math.max(r.maxDraws, info.draws);
-        const hit = stop === "grind" ? s.grind?.id === rail && s.grind.time >= 0.5 : info.triggers.carveSparks >= 16;
+        const hit = stop === "grind" ? s.grind?.id === rail && s.grind.time >= 0.2 : info.triggers.carveSparks >= 16;
         if (!r.stopped && hit) {
           r.stopped = true;
           r.at = { state: s.state, speed: s.speed, tick: s.tick, grind: s.grind?.id ?? null };
@@ -73,7 +74,8 @@ async function ride(page, script, from, stop) {
     },
     { script, from, stop, rail: RAIL },
   );
-  await page.waitForFunction(() => window.__skfx.stopped, null, { timeout: 1500000 });
+  await page.waitForFunction(() => window.__skfx.stopped || !window.__skfx.running, null, { timeout: 1500000 });
+  expect(await page.evaluate(() => window.__skfx.stopped), `the ride ended with no ${stop} frame`).toBe(true);
   return page.evaluate(() => ({ at: window.__skfx.at, info: window.__skfx.info }));
 }
 
@@ -108,9 +110,9 @@ for (const look of ["toon", "pbr"]) {
     expect(simulate(line.script, line.start).snaps[0]).toBe(RAIL);
     const grind = await ride(page, line.script, line.start, "grind");
     expect(grind.at.state).toBe("grind");
-    expect(grind.info.triggers.grindSparks).toBeGreaterThanOrEqual(25);
-    expect(grind.info.pool.sparks).toBeGreaterThan(8);
-    expect(grind.info.skate).toBeGreaterThan(8);
+    expect(grind.info.triggers.grindSparks).toBeGreaterThanOrEqual(10);
+    expect(grind.info.pool.sparks).toBeGreaterThan(6);
+    expect(grind.info.skate).toBeGreaterThan(6);
     expect(grind.info.visible.bursts).toBe(true);
     await shot("grind");
     const afterGrind = await finish(page);

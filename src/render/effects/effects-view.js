@@ -189,6 +189,8 @@ const burstFragment = /* glsl */ `
     if (shape > 2.5 && shape < 3.5) col = mix(col, vec3(0.9, 0.82, 0.62), 1.0 - smoothstep(0.0, 0.45, length(vUv * vec2(1.0, 5.0))));
     // The pale center of a streak, in the head half. Flat, with a hard edge.
     if (shape > 4.5 && shape < 5.5) col = mix(col, uSparkCenter, step(abs(vUv.y), 0.38) * step(0.1, vUv.x));
+    // The pale center line of a ribbon, so it reads on a ground of its color.
+    if (shape > 5.5) col = mix(col, uSparkCenter, step(abs(vUv.y), 0.3));
     gl_FragColor = vec4(col, a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

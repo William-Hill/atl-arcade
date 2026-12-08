@@ -4,7 +4,8 @@
 //    checkout (main) at the same cameras. Make the baseline with this spec in
 //    the other checkout and FACADE_DEFAULT_ONLY=1 FACADE_OUT=<dir>, then run
 //    it here with FACADE_BASELINE=<dir>. Without FACADE_BASELINE the default
-//    shots are only saved.
+//    shots are only saved. These shots have no sky dome (skydome=0): its
+//    clouds drift with the clock, so two runs would differ in the sky.
 // 2. The sample rule file (?facaderules=sample): each camera looks at a
 //    building that a sample rule or override restyles, and the shot changes.
 //
@@ -32,10 +33,6 @@ const OUT = process.env.FACADE_OUT ?? "e2e/__screenshots__/facade-rules";
 const PIXEL_DELTA = 24;
 
 test.setTimeout(1800000);
-
-// The default shots of this run, by camera, so the sample test does not
-// take them again.
-const defaults = new Map();
 
 async function shot(browser, cam, extra, path) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -84,8 +81,7 @@ test("the empty rule file renders the level as before", async ({ browser }) => {
   const base = process.env.FACADE_BASELINE;
   const report = {};
   for (const [name, cam] of CAMS) {
-    const png = await shot(browser, cam, "", `${OUT}/${name}-default.png`);
-    defaults.set(name, png);
+    const png = await shot(browser, cam, "&skydome=0", `${OUT}/${name}-default.png`);
     if (base) report[name] = await diff(readFileSync(`${base}/${name}-default.png`), png, `${OUT}/${name}-empty-vs-baseline.png`);
   }
   if (!base) return;
@@ -98,7 +94,7 @@ test("the sample rule file restyles the picked buildings", async ({ browser }) =
   mkdirSync(OUT, { recursive: true });
   const report = {};
   for (const [name, cam, what] of CAMS) {
-    const a = defaults.get(name) ?? (await shot(browser, cam, "", `${OUT}/${name}-default.png`));
+    const a = await shot(browser, cam, "", `${OUT}/${name}-sample-default.png`);
     const b = await shot(browser, cam, "&facaderules=sample", `${OUT}/${name}-sample.png`);
     report[name] = { what, changed: await diff(a, b, `${OUT}/${name}-sample-diff.png`) };
   }

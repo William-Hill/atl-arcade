@@ -1241,7 +1241,7 @@ function simulate(dt) {
   }
   skater = run.skater;
   if (!attract) teach.observe(before, skater, applied, run.combo, dt);
-  effects.observe(before, skater, run.moves);
+  effects.observe(before, skater, run.moves, dt);
   sfx.observe(before, skater);
   follow?.observe(before, skater);
   if (goals && goals.ended) roundEndedFor += dt;
@@ -2852,7 +2852,8 @@ window.__atl = {
     get info() {
       return effects.info;
     },
-    trigger: (kind, position) => effects.trigger(kind, position ?? [...skater.position]),
+    trigger: (kind, position, opts) => effects.trigger(kind, position ?? [...skater.position], { skater, ...opts }),
+    overdraw: () => effects.measureOverdraw(),
     hold: (on) => effects.hold(on),
     clear: () => effects.clear(),
   },

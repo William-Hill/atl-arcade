@@ -37,7 +37,9 @@ The checks of one clip
                 relative to the shin;
   wheel flip    the skate (the foot or the toe bone, armature space) turns
                 more than the limit between 2 frames;
-  ground        the lowest skate vertex is more than the limit below z = 0.
+  ground        the lowest skate vertex is more than the limit below z = 0;
+  data          a foot, shin, or toe bone is not in the rig, a skate has no
+                vertices, or a value is not a number.
 A clip is FAIL when one check or more fails. The worst frame is the frame
 with the largest ratio of a value to its limit.
 """
@@ -237,6 +239,22 @@ def _finding(check, name, value, limit, frame, unit):
             "limit": limit, "unit": unit, "frame": int(frame), "ratio": round(float(ratio), 3)}
 
 
+# The ratio of a finding that has no number (a missing bone, a value that is
+# not a number). It is a FAIL.
+NO_NUMBER = 999.0
+
+
+def _data_finding(name, frame=0):
+    return {"check": "data", "name": name, "value": None, "limit": None, "unit": "", "frame": int(frame), "ratio": NO_NUMBER}
+
+
+def _first_max(x, decimals):
+    """The first frame of the largest value, after rounding. Two frames with
+    the same pose can differ in the last bits from one Blender version to the
+    next; the rounding keeps the worst frame the same."""
+    return int(np.argmax(np.round(x, decimals)))
+
+
 def evaluate_clip(data, sample):
     """The gate result of one clip.
 
@@ -244,59 +262,93 @@ def evaluate_clip(data, sample):
              "parent": {joint: parent joint or None},
              "skate_z": {"Left": [F], "Right": [F]}}
     with joint names without the "mixamorig:" prefix. F includes the last key
-    of the clip, so the last pair of frames is the loop seam.
+    of the clip. In a clip that loops, the last key is the pose of frame 0,
+    so the last pair of frames is the loop seam. The gate does not know which
+    clips loop: "loop_seam_max_deg" in the result is the largest turn of a
+    bone between the last key and frame 0, as information.
+
+    A missing foot, shin, or toe bone, a skate with no vertices, and a value
+    that is not a number are failures of the check "data": the gate cannot
+    pass what it cannot measure.
     """
     findings = []
     eye = np.eye(3)
     frames = len(next(iter(sample["rot"].values())))
+    seam = 0.0
     for joint, R in sample["rot"].items():
+        R = np.asarray(R, float)
+        if not np.isfinite(R).all():
+            bad = np.flatnonzero(~np.isfinite(R).reshape(len(R), -1).all(axis=1))
+            findings.append(_data_finding(f"{joint} rotation is not a number", bad[0]))
+            continue
+        seam = max(seam, float(step_angles(R[[-1, 0]])[0]))
         profile = data["profiles"][data["joints"][joint]]
         parent = sample["parent"].get(joint)
         Rp = sample["rot"][parent] if parent else np.broadcast_to(eye, (frames, 3, 3))
         Rp0 = sample["rest"][parent] if parent else eye
+        if not np.isfinite(np.asarray(Rp, float)).all():
+            continue  # the parent has its own finding
         angles = measure_joint(joint, profile, R, Rp, sample["rest"][joint], Rp0)
         for name, v in angles.items():
+            if not np.isfinite(v).all():
+                findings.append(_data_finding(f"{joint} {name} is not a number", np.flatnonzero(~np.isfinite(v))[0]))
+                continue
             dof = profile["dof"][name]
             for bound in ("min", "max"):
                 limit = dof[bound]
                 excess = (limit - v) if bound == "min" else (v - limit)
                 # The ratio is the place in the range: 1 is the limit.
-                f = int(np.argmax(excess))
+                f = _first_max(excess, 1)
                 span = abs(limit) if limit else 1.0
                 ratio = (abs(limit) + excess[f]) / span
                 findings.append({"check": "joint limit", "name": f"{joint} {name} {bound}",
                                  "value": round(float(v[f]), 1), "limit": limit, "unit": "deg",
                                  "frame": f, "ratio": round(float(ratio), 3)})
     checks = data["checks"]
+    finite = {j for j, R in sample["rot"].items() if np.isfinite(np.asarray(R, float)).all()}
     for side in ("Left", "Right"):
         foot, shin, toe = side + "Foot", side + "Leg", side + "ToeBase"
-        if foot in sample["rot"] and shin in sample["rot"]:
+        for bone in (foot, shin, toe):
+            if bone not in sample["rot"]:
+                findings.append(_data_finding(f"{bone} is not in the rig"))
+        if foot in finite and shin in finite:
             local = np.transpose(np.asarray(sample["rot"][shin], float), (0, 2, 1)) @ np.asarray(sample["rot"][foot], float)
             findings.append(_step_finding("ankle flip", foot, local, checks["ankle_flip_max_deg_per_frame"]["value"]))
         for bone in (foot, toe):
-            if bone in sample["rot"]:
+            if bone in finite:
                 findings.append(_step_finding("wheel flip", bone, sample["rot"][bone], checks["wheel_flip_max_deg_per_frame"]["value"]))
         z = sample.get("skate_z", {}).get(side)
-        if z is not None and len(z):
-            z = np.asarray(z, float)
-            f = int(np.argmin(z))
-            findings.append(_finding("ground", side + " skate below the ground", max(0.0, -z[f]), checks["skate_below_ground_max_m"]["value"], f, "m"))
+        if z is None or not len(z):
+            findings.append(_data_finding(f"{side} skate has no vertices"))
+            continue
+        z = np.asarray(z, float)
+        if not np.isfinite(z).all():
+            findings.append(_data_finding(f"{side} skate height is not a number", np.flatnonzero(~np.isfinite(z))[0]))
+            continue
+        f = _first_max(-z, 4)
+        findings.append(_finding("ground", side + " skate below the ground", max(0.0, -z[f]), checks["skate_below_ground_max_m"]["value"], f, "m"))
     findings = [x for x in findings if x]
-    fails = sorted((x for x in findings if x["ratio"] > 1.0), key=lambda x: -x["ratio"])
-    worst = max(findings, key=lambda x: x["ratio"]) if findings else None
-    return {"status": "FAIL" if fails else "PASS", "frames": frames, "worst": worst, "fail": fails}
+    # The order does not depend on the bone order of the rig.
+    findings.sort(key=lambda x: (-x["ratio"], x["check"], x["name"]))
+    fails = [x for x in findings if not x["ratio"] <= 1.0]
+    worst = findings[0] if findings else None
+    return {"status": "FAIL" if fails else "PASS", "frames": frames, "loop_seam_max_deg": round(seam, 1),
+            "worst": worst, "fail": fails}
 
 
 def _step_finding(check, bone, R, limit):
     steps = step_angles(R)
     if not len(steps):
         return None
-    f = int(np.argmax(steps))
+    f = _first_max(steps, 1)
     # The frame of a flip is the second frame of the pair.
     return _finding(check, f"{bone} turn between 2 frames", steps[f], limit, f + 1, "deg")
 
 
 def line(skater, clip, result):
     w = result["worst"]
-    text = f"{w['check']}: {w['name']} {w['value']} {w['unit']} (limit {w['limit']}) at frame {w['frame']}" if w else ""
+    text = ""
+    if w:
+        number = "" if w["value"] is None else f" {w['value']} {w['unit']} (limit {w['limit']})"
+        text = f"{w['check']}: {w['name']}{number} at frame {w['frame']}"
     return f"[joint-gate] {skater:7s} {clip:18s} {result['status']:4s} {text}"

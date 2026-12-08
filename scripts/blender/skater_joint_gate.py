@@ -101,7 +101,8 @@ def sample(arm, mesh, action, skate, frames=None):
         ev.data.vertices.foreach_get("co", co)
         z = (np.array(mesh.matrix_world) @ np.c_[co.reshape(-1, 3), np.ones(len(co) // 3)].T)[2]
         for s, idx in skate.items():
-            skate_z[s].append(float(z[idx].min()) if len(idx) else 0.0)
+            if len(idx):  # no vertices: no heights, and the gate fails the clip
+                skate_z[s].append(float(z[idx].min()))
     rest, parent = rest_sample(arm)
     return {"rot": {k: np.array(v) for k, v in rot.items()}, "rest": rest, "parent": parent, "skate_z": skate_z}
 
@@ -115,7 +116,7 @@ def gate_action(data, arm, mesh, action, skate, frames=None):
     if crossroads["status"] == "FAIL":
         result["status"] = "FAIL"
         result["fail"].append({"check": "anatomy", "name": "; ".join(crossroads["fail"]), "value": None, "limit": None,
-                               "unit": "deg", "frame": None, "ratio": None})
+                               "unit": "deg", "frame": 0, "ratio": joint_gate.NO_NUMBER})
     return result, s
 
 
@@ -220,6 +221,8 @@ def fail_names(result, most=3):
         seen.add(key)
         if x["check"] == "anatomy":
             out.append(f"anatomy: {x['name']}")
+        elif x["value"] is None:
+            out.append(f"{x['name']} at frame {x['frame']}")
         else:
             out.append(f"{x['name']} {x['value']} (limit {x['limit']}) at frame {x['frame']}")
     more = len(out) - most
@@ -234,8 +237,8 @@ def markdown(reports, data):
            f"when an ankle turns more than {c['ankle_flip_max_deg_per_frame']['value']} degrees between 2 frames, "
            f"when a wheel (the foot or the toe bone) turns more than {c['wheel_flip_max_deg_per_frame']['value']} degrees between 2 frames, "
            f"or when a skate is more than {c['skate_below_ground_max_m']['value'] * 1000:g} mm below the ground. "
-           "The worst frame is the frame with the largest ratio of a value to its limit (1.00 = at the limit). "
-           "Frames are at 30 frames per second; the last frame is the loop seam. "
+           "The worst frame is the first frame with the largest ratio of a value to its limit (1.00 = at the limit). "
+           "Frames are at 30 frames per second. The last frame is the last key: in a clip that loops, it is the pose of frame 0 again. "
            "Angles are in degrees and distances are in meters. The JSON file of each skater has all failures of each clip.", ""]
     for r in reports:
         out += [f"## {r['skater'].capitalize()}: {r['pass']} PASS, {r['fail']} FAIL of {len(r['clips'])} clips", "",
@@ -252,8 +255,9 @@ def markdown(reports, data):
                 "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for name, res in r["clips"].items():
             w = res["worst"]
-            out.append(f"| `{name}` | {res['status']} | {w['frame']} | {w['check']}: {w['name']} | {w['value']} | "
-                       f"{w['limit']} | {w['ratio']:.2f} | {fail_names(res) or '-'} |")
+            value, limit = ("-", "-") if w["value"] is None else (w["value"], w["limit"])
+            out.append(f"| `{name}` | {res['status']} | {w['frame']} | {w['check']}: {w['name']} | {value} | "
+                       f"{limit} | {w['ratio']:.2f} | {fail_names(res) or '-'} |")
         out.append("")
     return "\n".join(out)
 

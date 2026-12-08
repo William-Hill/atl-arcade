@@ -7,6 +7,7 @@
   "air_japan": {
    "status": "FAIL",
    "frames": 25,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -54,6 +55,7 @@
   "air_liukang": {
    "status": "PASS",
    "frames": 25,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot twist min",
@@ -73,13 +75,14 @@
   "air_mute": {
    "status": "FAIL",
    "frames": 25,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "RightArm flexion min",
     "value": -81.1,
     "limit": -75,
     "unit": "deg",
-    "frame": 19,
+    "frame": 0,
     "ratio": 1.082
    },
    "fail": [
@@ -89,7 +92,7 @@
      "value": -81.1,
      "limit": -75,
      "unit": "deg",
-     "frame": 19,
+     "frame": 0,
      "ratio": 1.082
     }
    ],
@@ -102,6 +105,7 @@
   "air_rocket": {
    "status": "PASS",
    "frames": 25,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightArm abduction max",
@@ -121,6 +125,7 @@
   "air_tuckknee": {
    "status": "PASS",
    "frames": 25,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot plantarflexion min",
@@ -140,6 +145,7 @@
   "bail": {
    "status": "FAIL",
    "frames": 31,
+   "loop_seam_max_deg": 151.6,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -169,6 +175,7 @@
   "brake": {
    "status": "FAIL",
    "frames": 25,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightUpLeg twist min",
@@ -198,6 +205,7 @@
   "carve_left": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot plantarflexion min",
@@ -217,6 +225,7 @@
   "carve_right": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -236,6 +245,7 @@
   "coast": {
    "status": "PASS",
    "frames": 97,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -255,13 +265,14 @@
   "dance_bankhead": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 1.2,
    "worst": {
     "check": "joint limit",
     "name": "LeftForeArm flexion max",
     "value": 127.5,
     "limit": 160,
     "unit": "deg",
-    "frame": 5,
+    "frame": 0,
     "ratio": 0.797
    },
    "fail": [],
@@ -274,13 +285,14 @@
   "dance_crisscross": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 1.5,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
     "value": -41.1,
     "limit": -50,
     "unit": "deg",
-    "frame": 24,
+    "frame": 0,
     "ratio": 0.822
    },
    "fail": [],
@@ -293,6 +305,7 @@
   "dance_prep": {
    "status": "FAIL",
    "frames": 49,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot plantarflexion min",
@@ -322,6 +335,7 @@
   "dance_sitspin": {
    "status": "FAIL",
    "frames": 25,
+   "loop_seam_max_deg": 1.6,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -351,6 +365,7 @@
   "dance_smoothquad": {
    "status": "FAIL",
    "frames": 150,
+   "loop_seam_max_deg": 12.3,
    "worst": {
     "check": "joint limit",
     "name": "LeftHand radial_deviation max",
@@ -389,6 +404,7 @@
   "dance_snaplean": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 1.4,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot plantarflexion min",
@@ -408,6 +424,7 @@
   "dance_spin": {
    "status": "FAIL",
    "frames": 25,
+   "loop_seam_max_deg": 1.5,
    "worst": {
     "check": "joint limit",
     "name": "LeftArm flexion min",
@@ -437,6 +454,7 @@
   "dance_swagsurf": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 1.4,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -456,6 +474,7 @@
   "dance_walkitout": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -475,6 +494,7 @@
   "grind_frontside": {
    "status": "PASS",
    "frames": 49,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot toe_out min",
@@ -494,13 +514,14 @@
   "grind_makio": {
    "status": "FAIL",
    "frames": 49,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot toe_out min",
     "value": -61.4,
     "limit": -50,
     "unit": "deg",
-    "frame": 9,
+    "frame": 0,
     "ratio": 1.227
    },
    "fail": [
@@ -510,7 +531,7 @@
      "value": -61.4,
      "limit": -50,
      "unit": "deg",
-     "frame": 9,
+     "frame": 0,
      "ratio": 1.227
     },
     {
@@ -519,7 +540,7 @@
      "value": -49.7,
      "limit": -45,
      "unit": "deg",
-     "frame": 39,
+     "frame": 38,
      "ratio": 1.103
     },
     {
@@ -541,13 +562,14 @@
   "grind_royale": {
    "status": "FAIL",
    "frames": 49,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot twist min",
     "value": -79.0,
     "limit": -45,
     "unit": "deg",
-    "frame": 1,
+    "frame": 0,
     "ratio": 1.755
    },
    "fail": [
@@ -557,7 +579,7 @@
      "value": -79.0,
      "limit": -45,
      "unit": "deg",
-     "frame": 1,
+     "frame": 0,
      "ratio": 1.755
     }
    ],
@@ -570,6 +592,7 @@
   "grind_soul": {
    "status": "FAIL",
    "frames": 49,
+   "loop_seam_max_deg": 0.8,
    "worst": {
     "check": "ground",
     "name": "Right skate below the ground",
@@ -608,6 +631,7 @@
   "grind_unity": {
    "status": "FAIL",
    "frames": 49,
+   "loop_seam_max_deg": 0.8,
    "worst": {
     "check": "ground",
     "name": "Right skate below the ground",
@@ -637,13 +661,14 @@
   "idle": {
    "status": "PASS",
    "frames": 97,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "LeftUpLeg twist min",
     "value": -56.6,
     "limit": -60,
     "unit": "deg",
-    "frame": 84,
+    "frame": 83,
     "ratio": 0.943
    },
    "fail": [],
@@ -656,6 +681,7 @@
   "jump": {
    "status": "FAIL",
    "frames": 21,
+   "loop_seam_max_deg": 128.0,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -685,6 +711,7 @@
   "land": {
    "status": "FAIL",
    "frames": 10,
+   "loop_seam_max_deg": 62.3,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -714,6 +741,7 @@
   "land_stumble": {
    "status": "FAIL",
    "frames": 21,
+   "loop_seam_max_deg": 62.0,
    "worst": {
     "check": "joint limit",
     "name": "RightFoot plantarflexion min",
@@ -743,13 +771,14 @@
   "manual": {
    "status": "PASS",
    "frames": 31,
+   "loop_seam_max_deg": 0.9,
    "worst": {
     "check": "joint limit",
     "name": "LeftLeg off_hinge max",
     "value": 22.7,
     "limit": 35,
     "unit": "deg",
-    "frame": 1,
+    "frame": 0,
     "ratio": 0.649
    },
    "fail": [],
@@ -762,6 +791,7 @@
   "manual_toe": {
    "status": "PASS",
    "frames": 31,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "LeftLeg off_hinge max",
@@ -781,6 +811,7 @@
   "push": {
    "status": "PASS",
    "frames": 53,
+   "loop_seam_max_deg": 0.1,
    "worst": {
     "check": "joint limit",
     "name": "LeftFoot toe_out min",
@@ -800,6 +831,7 @@
   "ride_back": {
    "status": "PASS",
    "frames": 97,
+   "loop_seam_max_deg": 0.0,
    "worst": {
     "check": "joint limit",
     "name": "RightArm abduction max",

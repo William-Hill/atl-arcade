@@ -129,10 +129,15 @@ class MeasureTests(unittest.TestCase):
 
 def clip(turns=None, skate_z=None, n=4):
     """A sample of a leg and an arm; `turns` = {joint: [turn at each frame]}."""
-    rest = {"Hips": UP, "LeftUpLeg": DOWN, "LeftLeg": DOWN, "LeftFoot": FRONT, "LeftToeBase": FRONT, "LeftArm": LEFT}
-    parent = {"Hips": None, "LeftUpLeg": "Hips", "LeftLeg": "LeftUpLeg", "LeftFoot": "LeftLeg", "LeftToeBase": "LeftFoot", "LeftArm": "Hips"}
+    rest = {"Hips": UP, "LeftArm": LEFT}
+    parent = {"Hips": None, "LeftArm": "Hips"}
+    order = ["Hips", "LeftArm"]
+    for side in ("Left", "Right"):
+        chain = [side + b for b in ("UpLeg", "Leg", "Foot", "ToeBase")]
+        rest.update({chain[0]: DOWN, chain[1]: DOWN, chain[2]: FRONT, chain[3]: FRONT})
+        parent.update(dict(zip(chain, ["Hips"] + chain[:3])))
+        order += chain
     turns = turns or {}
-    order = ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "LeftArm"]
     rot_out = {j: [] for j in order}
     for f in range(n):
         world = {}
@@ -197,6 +202,39 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(bad["worst"]["check"], "ground")
         self.assertEqual(bad["worst"]["frame"], 2)
         self.assertAlmostEqual(bad["worst"]["value"], 0.012)
+
+    def test_a_value_that_is_not_a_number_fails(self):
+        s = clip()
+        s["rot"]["LeftLeg"][2, 0, 0] = np.nan
+        r = jg.evaluate_clip(DATA, s)
+        self.assertEqual(r["status"], "FAIL")
+        self.assertEqual(r["worst"]["check"], "data")
+        self.assertEqual(r["worst"]["name"], "LeftLeg rotation is not a number")
+        self.assertEqual(r["worst"]["frame"], 2)
+        r = jg.evaluate_clip(DATA, clip(skate_z={"Left": [0.0, np.nan, 0.0, 0.0], "Right": [0.0] * 4}))
+        self.assertEqual(r["status"], "FAIL")
+        self.assertEqual(r["worst"]["name"], "Left skate height is not a number")
+
+    def test_a_missing_foot_bone_or_a_skate_with_no_vertices_fails(self):
+        s = clip()
+        for d in (s["rot"], s["rest"], s["parent"]):
+            del d["RightToeBase"], d["RightFoot"]
+        r = jg.evaluate_clip(DATA, s)
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("RightFoot is not in the rig", [x["name"] for x in r["fail"]])
+        r = jg.evaluate_clip(DATA, clip(skate_z={"Left": [0.0] * 4, "Right": []}))
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("Right skate has no vertices", [x["name"] for x in r["fail"]])
+
+    def test_the_worst_frame_is_the_first_of_equal_frames(self):
+        tiny = jg._rodrigues(np.array([[1e-9, 0.0, 0.0]]))[0]
+        turns = {"LeftFoot": [EYE, rot("x", -80), tiny @ rot("x", -80), rot("x", -80)]}
+        self.assertEqual(jg.evaluate_clip(DATA, clip(turns))["worst"]["frame"], 1)
+
+    def test_the_loop_seam_is_in_the_result(self):
+        turns = {"LeftArm": [rot("y", a) for a in (0, 10, 20, 30)]}
+        self.assertAlmostEqual(jg.evaluate_clip(DATA, clip(turns))["loop_seam_max_deg"], 30.0)
+        self.assertEqual(jg.evaluate_clip(DATA, clip())["loop_seam_max_deg"], 0.0)
 
     def test_an_end_marker_must_stay_at_rest(self):
         s = clip()

@@ -102,6 +102,9 @@ try {
       return a.skaterModel.loaded && peds && (a.skaters?.settled ?? true) && (a.level?.landmarks?.loaded ?? true);
     }, null, { timeout: 120000 })
     .then(() => true, () => false);
+  // The intro and the title orbit ran on wall time while the page loaded:
+  // start them again at their first frame.
+  if (SHOT !== "ride") await page.evaluate(() => window.__atl.front.restart());
   if (SHOT === "ride") {
     const { script, start } = rideScript();
     await page.evaluate(({ script, start }) => {
@@ -129,7 +132,7 @@ try {
   // Per frame: the skater on screen (NDC), the camera and the skater (m).
   const motion = await page.evaluate(() => window.__atl.recorder.stop());
   writeFileSync(resolve(OUT, "motion.json"), `${JSON.stringify(motion)}\n`);
-  const state = await page.evaluate(() => ({ renderer: window.__atl.gpu, quality: window.__atl.quality ?? null, phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater() }));
+  const state = await page.evaluate(() => ({ renderer: window.__atl.gpu, quality: window.__atl.quality ?? null, phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater(), pedModels: window.__atl.pedModels }));
   run = { shot: SHOT, url, gpu: GPU, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
 } finally {
   await browser.close();

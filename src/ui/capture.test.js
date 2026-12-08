@@ -18,9 +18,10 @@ describe("capture mode", () => {
     expect(params.get("date")).toBe("06-21");
     expect(params.get("teach")).toBe(CAPTURE_DEFAULTS.teach);
     expect(params.get("governor")).toBe("0");
-    expect(set).toEqual(["teach", "mute", "governor", "quality", "pedrigs"]);
+    expect(set).toEqual(["teach", "mute", "governor", "quality", "pedrigs", "crowdframes"]);
     expect(params.get("quality")).toBe("high");
     expect(params.get("pedrigs")).toBe("24");
+    expect(params.get("crowdframes")).toBe("16");
   });
 });
 

@@ -5,6 +5,7 @@
 // A tile is a square of GEO_TILE meters. One merged mesh per tile keeps the
 // draw calls low and still lets Three.js cull the tiles out of view.
 
+import polygonClipping from "polygon-clipping";
 import { FACE, extrudeFootprint, flatPolygon, mergeMeshes, orientRing, placeTemplate, stripMesh } from "./extrude.js";
 import { createGeoGroundSampler, surfaceTop } from "./geo-ground.js";
 import { BELT, STYLES, STYLE_INDEX, awningHeight, chooseStyle, floorCount, hash32, seededRandom, wallColor } from "./styles.js";
@@ -580,8 +581,9 @@ function jointEnds(level) {
 // surfaces. `shard: { index, count }` builds only the tiles of one shard
 // (shardOf()), so `count` workers can share a build (#98); mergeGeoShards()
 // joins their results into the same list as one full build.
-export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfacesOnly = false, shard = null } = {}) {
+export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfacesOnly = false, shard = null, replaceableBridgeIds = [], replaceableBuildingIds = [] } = {}) {
   const parts = new Map();
+  const replaceableStructures = [];
   // An item is built only in the shard of its tile. Every mesh of a
   // (material, tile) key comes from items of that tile, so each merged mesh
   // is built whole, in one shard, in the same order as a full build.
@@ -601,6 +603,13 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
   // triangles, so the surface offsets (a few cm) hold everywhere.
   const drapeOn = coarseTerrainOf(level, terrainStep);
   const drape = (m) => drapeMesh(m, drapeOn);
+  const openings = (level.terrainOpenings ?? []).map((ring) => ({
+    closed: [...ring, ring[0]],
+    west: Math.min(...ring.map(([x]) => x)),
+    east: Math.max(...ring.map(([x]) => x)),
+    north: Math.min(...ring.map(([, z]) => z)),
+    south: Math.max(...ring.map(([, z]) => z)),
+  }));
   for (let x0 = Math.floor(minX / GEO_TILE) * GEO_TILE; x0 < maxX; x0 += GEO_TILE) {
     for (let z0 = Math.floor(minZ / GEO_TILE) * GEO_TILE; z0 < maxZ; z0 += GEO_TILE) {
       const ax = Math.max(x0, minX);
@@ -613,7 +622,18 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
         [bx, bz],
         [ax, bz],
       ];
-      if (mine({ outer })) add("surface", { outer }, drape(flatPolygon(outer, [], groundTop, { color: SURFACE_COLORS.ground })));
+      if (!mine({ outer })) continue;
+      const cuts = openings.filter(({ west, east, north, south }) => west < bx && east > ax && north < bz && south > az);
+      if (!cuts.length) {
+        add("surface", { outer }, drape(flatPolygon(outer, [], groundTop, { color: SURFACE_COLORS.ground })));
+        continue;
+      }
+      // The terrain tile keeps its original key even when an opening cuts
+      // it into multiple polygons. The coarse terrain uses the same cuts.
+      for (const [body, ...holes] of polygonClipping.difference([[...outer, outer[0]]], ...cuts.map(({ closed }) => [closed]))) {
+        add("surface", { outer }, drape(flatPolygon(body.slice(0, -1), holes.map((ring) => ring.slice(0, -1)),
+          groundTop, { color: SURFACE_COLORS.ground })));
+      }
     }
   }
 
@@ -648,7 +668,13 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
     if (s.bridge && !terrain.flat) {
       const { deck, structure } = bridgeMeshes(level, s);
       add("surface", s, deck);
-      if (!surfacesOnly) add("building", s, structure);
+      if (!surfacesOnly) {
+        if (replaceableBridgeIds.includes(s.id)) {
+          replaceableStructures.push({ material: "building", tile: s.id, mesh: mergeMeshes([structure]), replacedByOverlay: "bridge" });
+        } else {
+          add("building", s, structure);
+        }
+      }
       continue;
     }
     const trim = trims.get(s.id);
@@ -681,6 +707,11 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
     add("surface", s, drape(m));
   }
 
+  // Photo-referenced park grades use one authored surface for physics and rendering.
+  for (const surface of level.skateSurfaces ?? []) {
+    if (mine(surface)) add("surface", surface, surface.mesh);
+  }
+
   if (surfacesOnly) {
     // Only the surfaces (a far level of detail): no buildings, murals, or bridges.
   } else if (detail) {
@@ -703,12 +734,24 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       const facade = { style: STYLE_INDEX[style.id], bay: style.bay, floorHeight: style.floorHeight, floors: floorCount(b, style, span.top - span.base), parapet: style.parapet, corniceColor: style.trim, blank };
       // The plinth is cast stone: the style trim, a little darker.
       const plinth = { bottom: span.foot, color: style.trim.map((c) => c * PLINTH_SHADE) };
-      const bucket = claimed.has(b.id) ? "claimed" : "building";
-      add(bucket, b, extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.base, top: span.top }, { color, roofColor: roofColorOf(style, color), facade, plinth }));
+      const body = extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.base, top: span.top }, { color, roofColor: roofColorOf(style, color), facade, plinth });
       const aw = awningsFor(b, style, isStreet);
-      if (aw.indices.length) add(bucket, b, span.base ? liftMesh(aw, () => span.base) : aw);
+      const geometry = aw.indices.length ? [body, span.base ? liftMesh(aw, () => span.base) : aw] : [body];
+      if (replaceableBuildingIds.includes(b.id)) {
+        replaceableStructures.push({ material: "building", tile: b.id, mesh: mergeMeshes(geometry), replacedByOverlay: "building" });
+      } else {
+        const bucket = claimed.has(b.id) ? "claimed" : "building";
+        for (const mesh of geometry) add(bucket, b, mesh);
+      }
     }
-    for (const m of murals) if (mine({ points: [m.a] })) add("mural", { points: [m.a] }, muralMesh(m));
+    for (const m of murals) {
+      if (!mine({ points: [m.a] })) continue;
+      if (replaceableBuildingIds.includes(m.id)) {
+        replaceableStructures.push({ material: "mural", tile: m.id, mesh: mergeMeshes([muralMesh(m)]), replacedByOverlay: "building" });
+      } else {
+        add("mural", { points: [m.a] }, muralMesh(m));
+      }
+    }
   } else {
     const claimed = claimedIds(level);
     for (const b of level.buildings ?? []) {
@@ -724,7 +767,7 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
     const [material, tile] = key.split("|");
     out.push({ material, tile, mesh: mergeMeshes(list) });
   }
-  return sortGeoMeshes(out);
+  return sortGeoMeshes([...out, ...replaceableStructures]);
 }
 
 // The order of the merged meshes: by material, then by tile. In place.

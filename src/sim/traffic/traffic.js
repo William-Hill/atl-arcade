@@ -475,9 +475,10 @@ export function createTraffic(
     heightAt = flatHeight,
     streets = MAIN_STREETS,
     perKm = TRAFFIC.perKm,
+    network = trafficLanes(level, { streets }),
   } = {},
 ) {
-  const { lanes, boxes } = trafficLanes(level, { streets });
+  const { lanes, boxes } = network;
   const cars = [];
   for (const lane of lanes) {
     const rand = seededRandom(hash32(`${lane.name}:${lane.id}:${seed}`));

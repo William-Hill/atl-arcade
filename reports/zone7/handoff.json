@@ -1,0 +1,637 @@
+{
+  "bounds": {
+    "minX": -485.31,
+    "maxX": 485.31,
+    "minZ": 760,
+    "maxZ": 972.96
+  },
+  "trailHandoff": {
+    "replayPosition": [
+      -135.3803960271904,
+      32.62157876124076,
+      729.4214089231244
+    ],
+    "priorArtEnd": [
+      -136.06473156740856,
+      731.7312114433184
+    ],
+    "width": 4.3,
+    "material": "McGruder scored concrete",
+    "id": "w83291377"
+  },
+  "northThroughWays": [
+    {
+      "id": "w1384569888",
+      "kind": "sidewalk",
+      "point": [
+        -438.8851633790092,
+        760
+      ],
+      "width": 2,
+      "height": 40.56852608263269,
+      "material": "concrete"
+    },
+    {
+      "id": "w1384901292",
+      "kind": "sidewalk",
+      "point": [
+        480.82001574803155,
+        760
+      ],
+      "width": 2,
+      "height": 35.606324387077265,
+      "material": "concrete"
+    },
+    {
+      "id": "w1386510618",
+      "kind": "sidewalk",
+      "point": [
+        -213.65990483162517,
+        760
+      ],
+      "width": 2,
+      "height": 33.59187603601425,
+      "material": "concrete"
+    },
+    {
+      "id": "w1386510620",
+      "kind": "sidewalk",
+      "point": [
+        -224.11363005780348,
+        760
+      ],
+      "width": 2,
+      "height": 33.744780989817805,
+      "material": "concrete"
+    },
+    {
+      "id": "w44331706",
+      "kind": "street",
+      "name": "Lake Avenue Northeast",
+      "point": [
+        56.8483451957296,
+        760
+      ],
+      "width": 8,
+      "height": 27.06133084784199,
+      "material": "asphalt"
+    },
+    {
+      "id": "w604178969",
+      "kind": "street",
+      "name": "Ashland Avenue Northeast",
+      "point": [
+        101.00055045871686,
+        760
+      ],
+      "width": 8,
+      "height": 28.750456484610954,
+      "material": "asphalt"
+    },
+    {
+      "id": "w629238266",
+      "kind": "street",
+      "name": "Randolph Street Northeast",
+      "point": [
+        -431.3464630660448,
+        760
+      ],
+      "width": 10,
+      "height": 39.68571501733523,
+      "material": "asphalt"
+    },
+    {
+      "id": "w638307925",
+      "kind": "sidewalk",
+      "point": [
+        44.12381538461544,
+        760
+      ],
+      "width": 2,
+      "height": 27.254768076038363,
+      "material": "concrete"
+    },
+    {
+      "id": "w638312728",
+      "kind": "sidewalk",
+      "point": [
+        -425.63017275887495,
+        760
+      ],
+      "width": 2,
+      "height": 39.28422189333586,
+      "material": "concrete"
+    },
+    {
+      "id": "w742982443",
+      "kind": "sidewalk",
+      "point": [
+        65.42364093959729,
+        760
+      ],
+      "width": 2,
+      "height": 27.01650226513812,
+      "material": "concrete"
+    },
+    {
+      "id": "w742982447",
+      "kind": "sidewalk",
+      "point": [
+        -78.5025516146109,
+        760
+      ],
+      "width": 2,
+      "height": 28.038888612945854,
+      "material": "concrete"
+    },
+    {
+      "id": "w798505056",
+      "kind": "street",
+      "point": [
+        -458.00692278432865,
+        760
+      ],
+      "width": 4,
+      "height": 42.20706283934446,
+      "material": "asphalt"
+    },
+    {
+      "id": "w83291377",
+      "kind": "trail",
+      "name": "Atlanta Beltline Eastside Trail",
+      "point": [
+        -143.4313065326633,
+        760
+      ],
+      "width": 4.3,
+      "height": 33.116548468719174,
+      "material": "concrete"
+    },
+    {
+      "id": "w9245490",
+      "kind": "street",
+      "name": "Krog Street Northeast",
+      "point": [
+        -70.62161318489413,
+        760
+      ],
+      "width": 8,
+      "height": 27.630422267668166,
+      "material": "asphalt"
+    },
+    {
+      "id": "w9247770",
+      "kind": "street",
+      "name": "Virgil Street Northeast",
+      "point": [
+        182.74999999999991,
+        760
+      ],
+      "width": 8,
+      "height": 33.90262570381165,
+      "material": "asphalt"
+    },
+    {
+      "id": "w9254635",
+      "kind": "street",
+      "name": "Hale Street Northeast",
+      "point": [
+        360.0946215139442,
+        760
+      ],
+      "width": 8,
+      "height": 35.29054298081721,
+      "material": "asphalt"
+    },
+    {
+      "id": "w9277810",
+      "kind": "street",
+      "name": "Sampson Street Northeast",
+      "point": [
+        -218.91041607258586,
+        760
+      ],
+      "width": 10,
+      "height": 33.37839141305329,
+      "material": "asphalt"
+    }
+  ],
+  "northStraddlingBuildings": [
+    {
+      "id": "w211061296",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270354963",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270354970",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270468435",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270468858",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270469102",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270469175",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270469212",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w270469243",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    },
+    {
+      "id": "w973976325",
+      "owner": "baseline",
+      "note": "Unmodified. For later custom art, assign the entire feature to one owner."
+    }
+  ],
+  "southPathEndpoints": [
+    {
+      "id": "w1043756762",
+      "kind": "trail",
+      "point": [
+        -181.05,
+        972.96
+      ],
+      "width": 4.3,
+      "height": 35.30562547683716
+    },
+    {
+      "id": "w1384906430",
+      "kind": "sidewalk",
+      "point": [
+        352.2,
+        972.96
+      ],
+      "width": 2,
+      "height": 43.798924484252936
+    },
+    {
+      "id": "w1384906432",
+      "kind": "sidewalk",
+      "point": [
+        326.14,
+        972.96
+      ],
+      "width": 2,
+      "height": 43.18613685607911
+    },
+    {
+      "id": "w1384917232",
+      "kind": "sidewalk",
+      "point": [
+        300.99,
+        972.96
+      ],
+      "width": 2,
+      "height": 43.175924625396725
+    },
+    {
+      "id": "w1384917233",
+      "kind": "sidewalk",
+      "point": [
+        292.39,
+        972.96
+      ],
+      "width": 2,
+      "height": 43.72427542686463
+    },
+    {
+      "id": "w1384919172",
+      "kind": "sidewalk",
+      "point": [
+        175.4,
+        972.96
+      ],
+      "width": 2,
+      "height": 41.56723701477051
+    },
+    {
+      "id": "w1386913139",
+      "kind": "sidewalk",
+      "point": [
+        378.39,
+        972.96
+      ],
+      "width": 2,
+      "height": 44.27437527656556
+    },
+    {
+      "id": "w1386913140",
+      "kind": "sidewalk",
+      "point": [
+        390.96,
+        972.96
+      ],
+      "width": 2,
+      "height": 44.804187207221986
+    },
+    {
+      "id": "w1390892439",
+      "kind": "sidewalk",
+      "point": [
+        -414.08,
+        972.96
+      ],
+      "width": 2,
+      "height": 47.27771142482757
+    },
+    {
+      "id": "w1390903627",
+      "kind": "sidewalk",
+      "point": [
+        -431.17,
+        972.96
+      ],
+      "width": 2,
+      "height": 47.48159907341004
+    },
+    {
+      "id": "w1396654861",
+      "kind": "path",
+      "point": [
+        -196.59,
+        972.96
+      ],
+      "width": 2,
+      "height": 35.67439979553223
+    },
+    {
+      "id": "w638312726",
+      "kind": "sidewalk",
+      "point": [
+        -443.83,
+        972.96
+      ],
+      "width": 2,
+      "height": 47.94584945678711
+    },
+    {
+      "id": "w742982425",
+      "kind": "sidewalk",
+      "point": [
+        -4.08,
+        972.96
+      ],
+      "width": 2,
+      "height": 37.939363312721255
+    },
+    {
+      "id": "w742982426",
+      "kind": "sidewalk",
+      "point": [
+        8.49,
+        972.96
+      ],
+      "width": 2,
+      "height": 37.9962495803833
+    },
+    {
+      "id": "w742982433",
+      "kind": "sidewalk",
+      "point": [
+        162.34,
+        972.96
+      ],
+      "width": 2,
+      "height": 40.277887687683105
+    },
+    {
+      "id": "w742982435",
+      "kind": "sidewalk",
+      "point": [
+        -95.16,
+        972.96
+      ],
+      "width": 2,
+      "height": 31.65808730363846
+    },
+    {
+      "id": "w742982448",
+      "kind": "sidewalk",
+      "point": [
+        -104.53,
+        972.96
+      ],
+      "width": 2,
+      "height": 31.912400150299074
+    },
+    {
+      "id": "w742982491",
+      "kind": "sidewalk",
+      "point": [
+        444.44,
+        972.96
+      ],
+      "width": 2,
+      "height": 45.265525422096246
+    },
+    {
+      "id": "w881635245",
+      "kind": "sidewalk",
+      "point": [
+        -400.06,
+        972.96
+      ],
+      "width": 2,
+      "height": 47.15597527503967
+    }
+  ],
+  "southThroughRoads": [
+    {
+      "id": "w116894779",
+      "kind": "street",
+      "name": "Auburn Avenue Northeast",
+      "point": [
+        -406.16,
+        972.96
+      ],
+      "width": 10,
+      "height": 47.097349176406865
+    },
+    {
+      "id": "w1298209335",
+      "kind": "street",
+      "name": "Euclid Avenue Northeast",
+      "point": [
+        340.37,
+        972.96
+      ],
+      "width": 10,
+      "height": 43.63120029449463
+    },
+    {
+      "id": "w133114922",
+      "kind": "street",
+      "name": "Edgewood Avenue Northeast",
+      "point": [
+        477.3,
+        972.96
+      ],
+      "width": 12,
+      "height": 44.32515090465546
+    },
+    {
+      "id": "w187952600",
+      "kind": "street",
+      "name": "Airline Street Northeast",
+      "point": [
+        -347.65,
+        972.96
+      ],
+      "width": 8,
+      "height": 45.060199594497654
+    },
+    {
+      "id": "w217822701",
+      "kind": "street",
+      "point": [
+        -232.98,
+        972.96
+      ],
+      "width": 4,
+      "height": 40.49546307086945
+    },
+    {
+      "id": "w429537637",
+      "kind": "street",
+      "point": [
+        -121.22,
+        972.96
+      ],
+      "width": 3,
+      "height": 33.309998779296876
+    },
+    {
+      "id": "w429538475",
+      "kind": "street",
+      "point": [
+        224.65,
+        972.96
+      ],
+      "width": 3,
+      "height": 43.78839857101441
+    },
+    {
+      "id": "w44062160",
+      "kind": "street",
+      "name": "Krog Street Northeast",
+      "point": [
+        -99.4,
+        972.96
+      ],
+      "width": 8,
+      "height": 31.506725080013283
+    },
+    {
+      "id": "w9245618",
+      "kind": "street",
+      "name": "Delta Place Northeast",
+      "point": [
+        384.82,
+        972.96
+      ],
+      "width": 8,
+      "height": 44.28021167755128
+    },
+    {
+      "id": "w9253367",
+      "kind": "street",
+      "name": "Druid Circle Northeast",
+      "point": [
+        296.96,
+        972.96
+      ],
+      "width": 8,
+      "height": 43.48008680820465
+    },
+    {
+      "id": "w9261354",
+      "kind": "street",
+      "name": "Waddell Street Northeast",
+      "point": [
+        3.35,
+        972.96
+      ],
+      "width": 8,
+      "height": 37.74132516860962
+    },
+    {
+      "id": "w9275084",
+      "kind": "street",
+      "name": "Spruce Street Northeast",
+      "point": [
+        169.32,
+        972.96
+      ],
+      "width": 8,
+      "height": 40.34221353054047
+    },
+    {
+      "id": "w9277442",
+      "kind": "street",
+      "name": "Randolph Street Northeast",
+      "point": [
+        -436.74,
+        972.96
+      ],
+      "width": 10,
+      "height": 47.459223651885985
+    }
+  ],
+  "zone7Owned": {
+    "trail": [
+      "w83291377",
+      "w742982445",
+      "w1043756762"
+    ],
+    "buildings": {
+      "gravel": "w1139043893",
+      "junction": "w1396654871",
+      "stove": "w211061297",
+      "market": "r5413435",
+      "studioplex": "r11742136",
+      "southRetail": "w738377170"
+    },
+    "westApproach": [
+      "w116894779",
+      "w1390892437",
+      "w1390892439"
+    ],
+    "eastApproach": [
+      "w1298209335",
+      "w1384906428",
+      "w1384906432"
+    ],
+    "beltlineAccess": [
+      "w1390483461",
+      "w1390483462",
+      "w1390483463",
+      "w1396654868",
+      "w1396654861"
+    ]
+  }
+}

@@ -24,20 +24,21 @@ describe("the pbr ground sets (#158)", () => {
     expect(sets.sets.map((s) => s.id)).toEqual(GROUND_LAYERS);
   });
 
-  it("keeps the high tier near 2 MB and the small tier far under it", () => {
+  it("keeps the compact ground maps within the transfer and GPU budgets", () => {
     const high = groundBudget("high");
     const small = groundBudget("small");
-    expect(high.bytes).toBeLessThan(2.1e6);
+    expect(high.bytes).toBeLessThan(0.65e6);
     expect(small.bytes).toBeLessThan(0.5e6);
-    expect(small.gpuBytes).toBeLessThan(high.gpuBytes / 3);
+    expect(high.gpuBytes).toBeLessThan(22e6);
+    expect(small.gpuBytes).toBeLessThan(14e6);
   });
 
-  it("gives the high tier 1024 px albedo and normal layers, and the small tier 512 px and no normal map", () => {
+  it("gives the high tier compact albedo and normal layers, and the small tier shared albedo with no normal map", () => {
     const n = GROUND_LAYERS.length;
     const high = groundFiles("high");
     const small = groundFiles("small");
-    expect(webpSize(`assets/ground/pbr/${high.albedo}`)).toEqual([1024, 1024 * n]);
-    expect(webpSize(`assets/ground/pbr/${high.normal}`)).toEqual([1024, 1024 * n]);
+    expect(webpSize(`assets/ground/pbr/${high.albedo}`)).toEqual([512, 512 * n]);
+    expect(webpSize(`assets/ground/pbr/${high.normal}`)).toEqual([512, 512 * n]);
     expect(webpSize(`assets/ground/pbr/${high.orm}`)).toEqual([512, 512 * n]);
     expect(webpSize(`assets/ground/pbr/${small.albedo}`)).toEqual([512, 512 * n]);
     expect(webpSize(`assets/ground/pbr/${small.orm}`)).toEqual([512, 512 * n]);

@@ -53,13 +53,19 @@ import { FAR_TERRAIN_BUILD, createGeoLights, createGeoView, loadPropTemplates } 
 import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
 import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
+import { createEastsideZone1Art } from "./render/eastside-zone-1.js";
+import { createEastsideZone2Art } from "./render/eastside-zone-2.js";
+import { createEastsideZone3Art, ZONE3_BRIDGE_IDS } from "./render/eastside-zone3.js";
+import { createEastsideZone4Art } from "./render/eastside-zone4.js";
+import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zone-5.js";
+import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
 import { setPostToggles } from "./render/post-toggles.js";
 import { choiceFrom, paramFor, readSettings, reloadHref, safeStorage, sourcesOf, writeSettings } from "./ui/settings.js";
 import { createSettingsMenu } from "./ui/settings-menu.js";
-import { GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor } from "./render/governor.js";
+import { GOVERNOR, HIGH_PBR_GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor } from "./render/governor.js";
 import { LOOK_DOWN_NOTICE_MS, isLookDown, lookDownNotice, lookDownPlan } from "./render/look-down.js";
 import { PBR_LITE, isPbrLite } from "./render/pbr-lite.js";
 import { createFrameReadout, readoutDue, readoutPush, readoutStats, readoutText } from "./perf/frame-readout.js";
@@ -69,6 +75,7 @@ import { LOOKS, createSkyEnvironment, lookFor, toneMappingOf } from "./render/lo
 import { labBuildings, labCamera } from "./level/geo/lab.js";
 import { loadFacadeKit } from "./render/facade-kit-view.js";
 import { createLitePost, createPost } from "./render/post.js";
+import { createTrailArtPreparation } from "./render/prepare-trail-art.js";
 import { createWeatherView, weatherClock } from "./render/weather-view.js";
 import { createRain } from "./render/rain.js";
 import { ATLANTA } from "./sim/weather.js";
@@ -90,11 +97,11 @@ import { mapLook } from "./sim/camera.js";
 import { createScriptPlayer } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
-import { PED_RADIUS, createPeds, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
+import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
 import { createPedsView } from "./render/peds-view.js";
 import { createPedModels, PED_MODEL_COUNT } from "./render/ped-models.js";
 import { createMeshyPropsView } from "./render/people-props-view.js";
-import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, streetHeightSampler, streetsOnly } from "./sim/traffic/traffic.js";
+import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, streetHeightSampler, streetsOnly, trafficLanes } from "./sim/traffic/traffic.js";
 import { createGeoGroundSampler } from "./level/geo/geo-ground.js";
 import { parkedCars } from "./sim/traffic/parking.js";
 import { createCarView } from "./render/car-view.js";
@@ -169,6 +176,8 @@ skaterBytes?.catch(() => {});
 // on a software GPU).
 let firstFrameDone;
 const firstFrame = new Promise((resolve) => (firstFrameDone = resolve));
+let eastsideArtCanLoad = false;
+firstFrame.then(() => { eastsideArtCanLoad = true; });
 // ?level=beltline-eastside (default, alias: beltline) or ?level=greybox (the debug level).
 const level = await loadLevel(params.get("level"));
 performance.mark("atl:level");
@@ -179,10 +188,61 @@ const factDataLoad = factsModeNow !== "off" && Object.hasOwn(LEVEL_FACTS, level.
 factDataLoad?.catch(() => {});
 loader.step("level");
 const geo = isGeoLevel(level);
+const trialKey = ["mcgruder", "dobbs", "inman-south", "inman-curve", "inman-way", "montag", "highland-bridge", "painted-park", "highland-steel", "bernina", "freedom-south", "freedom", "ponce"].find((key) => ["before", "after"].includes(params.get(key)));
+const trialModule = import.meta.env.DEV && level.name === "beltline-eastside" && trialKey
+  ? await import("./ui/ponce-trial.js")
+  : null;
+const artTrials = trialModule && {
+  ponce: { create: trialModule.createPonceTrial, spawn: () => trialModule.ponceTrialSpawn(level, env), bridgeIds: [trialModule.RALPH_MCGILL_BRIDGE_ID] },
+  freedom: { create: trialModule.createFreedomTrial },
+  "freedom-south": { create: trialModule.createFreedomSouthTrial, spawn: () => trialModule.FREEDOM_SOUTH_START },
+  bernina: { create: trialModule.createBerninaTrial, spawn: () => trialModule.BERNINA_START },
+  "highland-steel": { create: trialModule.createHighlandSteelTrial, spawn: () => trialModule.HIGHLAND_STEEL_START },
+  "painted-park": { create: trialModule.createPaintedParkTrial, spawn: () => trialModule.PAINTED_PARK_START },
+  "highland-bridge": { create: trialModule.createHighlandBridgeTrial, spawn: () => trialModule.HIGHLAND_BRIDGE_START, bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS },
+  montag: { create: trialModule.createMontagTrial, spawn: () => trialModule.MONTAG_START, bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS, buildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE] },
+  "inman-way": {
+    create: trialModule.createInmanWayTrial,
+    spawn: () => trialModule.INMAN_WAY_START,
+    bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS,
+    baseBuildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE],
+    buildingIds: [trialModule.INMAN_WAY_TOWNHOMES],
+  },
+  "inman-curve": {
+    create: trialModule.createInmanCurveTrial,
+    spawn: () => trialModule.INMAN_CURVE_START,
+    bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS,
+    baseBuildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE, trialModule.INMAN_WAY_TOWNHOMES],
+    buildingIds: [trialModule.INMAN_CURVE_TOWNHOMES],
+  },
+  "inman-south": {
+    create: trialModule.createInmanSouthTrial,
+    spawn: () => trialModule.INMAN_SOUTH_START,
+    bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS,
+    baseBuildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE, trialModule.INMAN_WAY_TOWNHOMES, trialModule.INMAN_CURVE_TOWNHOMES],
+    buildingIds: [trialModule.LADYBIRD_BUILDING],
+  },
+  dobbs: {
+    create: trialModule.createDobbsTrial,
+    spawn: () => trialModule.DOBBS_START,
+    bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS,
+    baseBuildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE, trialModule.INMAN_WAY_TOWNHOMES, trialModule.INMAN_CURVE_TOWNHOMES, trialModule.LADYBIRD_BUILDING],
+    buildingIds: [trialModule.RATHBUN_BUILDING, ...trialModule.COTTON_DOCKS_BUILDINGS],
+  },
+  mcgruder: {
+    create: trialModule.createMcGruderTrial,
+    spawn: () => trialModule.MCGRUDER_START,
+    bridgeIds: trialModule.HIGHLAND_BRIDGE_IDS,
+    baseBuildingIds: [trialModule.MARIPOSA_POOL_STRUCTURE, trialModule.INMAN_WAY_TOWNHOMES, trialModule.INMAN_CURVE_TOWNHOMES, trialModule.LADYBIRD_BUILDING, trialModule.RATHBUN_BUILDING, ...trialModule.COTTON_DOCKS_BUILDINGS],
+    buildingIds: trialModule.MCGRUDER_BUILDINGS,
+  },
+};
+const selectedTrial = artTrials?.[trialKey];
 
 const canvas = document.getElementById("stage");
 const renderer = createRenderer(canvas);
 const scene = new THREE.Scene();
+const artTrial = selectedTrial?.create(scene, { level, initial: params.get(trialKey), restart: () => resetSkater(), showTrees: params.get("props") !== "0" });
 // The render tier (src/render/quality.js): low for a software GPU, phone
 // for a phone or a 2-core CPU, high for every other GPU.
 // ?quality=low|phone|high or the settings menu sets it.
@@ -203,12 +263,43 @@ const GEO_FAR = tier.far;
 // with ?fog=0 (an overview with no fog).
 const GEO_CAMERA_FAR = params.get("fog") === "0" ? 4000 : GEO_FAR;
 const GEO_FOG_NEAR = tier.fogNear;
-// The city look (src/render/look.js): pbr on the high tier, toon on the
-// others. ?look=toon|pbr sets it.
-const look = geo ? lookFor(paramFor("look", params, savedSettings), quality) : "toon";
+// The Eastside defaults to the tuned PBR look. Settings and ?look= can override it.
+const look = geo ? lookFor(paramFor("look", params, savedSettings)) : "toon";
+const eastsidePhoto = level.name === "beltline-eastside" && look === "pbr" && !artTrial;
+const previousEastsideArt = import.meta.env.DEV && params.get("eastside-art") === "before";
+const wave2ArtEnabled = eastsidePhoto
+  && (!import.meta.env.DEV || params.get("eastside-wave2") !== "before");
+const eastsideZone1 = eastsidePhoto
+  ? createEastsideZone1Art(scene, level, {
+    showTrees: params.get("props") !== "0",
+    approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone1") !== "before"),
+  })
+  : null;
 // Pbr lite (#246, src/render/pbr-lite.js): the pbr look on the phone tier,
 // with the costly parts cut. ?pbrlite=0 keeps the phone pbr look as it was
 // (for a before/after check in one build).
+const eastsideZone3 = eastsidePhoto
+  ? createEastsideZone3Art(level, {
+    enabled: !import.meta.env.DEV || params.get("zone3") !== "base",
+    approaches: !previousEastsideArt,
+    showTrees: params.get("props") !== "0",
+  })
+  : null;
+if (eastsideZone3) scene.add(eastsideZone3.root);
+const zone7Module = eastsidePhoto
+  ? await import("./render/zone7-view.js")
+  : null;
+const zone7Art = zone7Module?.createZone7View(scene, {
+  showProps: params.get("props") !== "0",
+  approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone7") !== "before"),
+});
+const zone2Art = wave2ArtEnabled
+  ? createEastsideZone2Art(scene, { approaches: !previousEastsideArt, showProps: params.get("props") !== "0" })
+  : null;
+const zone4Art = wave2ArtEnabled ? createEastsideZone4Art(scene, { approaches: !previousEastsideArt }) : null;
+const zone5Art = wave2ArtEnabled && !previousEastsideArt
+  ? createEastsideZone5Art(scene, { showProps: params.get("props") !== "0" })
+  : null;
 const pbrLite = isPbrLite({ look, quality, param: params.get("pbrlite") });
 const lite = pbrLite ? PBR_LITE : null;
 // A pbr lite value, or its URL override (to tune one cut at a time).
@@ -239,12 +330,20 @@ const meshFallback = (why) => why && console.warn("level worker failed; building
 // The coarse far ground: past 60 m on low, past 350 m on high (#188).
 // ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
 const farTerrainParam = params.get("farterrain");
-const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : tier.farTerrain;
+const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
+const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
 // The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
 const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
 const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
-const meshBuild = geo ? startGeoMeshBuild(level, {}, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
+const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
+const replaceableBuildingIds = [
+  ...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? []), ...(zone5Art ? ZONE5_REPLACEMENTS : []),
+];
+const replaceableBridgeIds = selectedTrial?.bridgeIds ?? [
+  ...(eastsideZone3 ? ZONE3_BRIDGE_IDS : []), ...(zone4Art ? HIGHLAND_BRIDGE_IDS : []),
+];
+const meshBuild = geo ? startGeoMeshBuild(level, { replaceableBridgeIds, replaceableBuildingIds }, { workers: meshShards, claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const farBuild = farTerrain ? startGeoMeshBuild(level, FAR_TERRAIN_BUILD, { claimLandmarks: landmarkGlbs, createWorker: meshWorkers, onFallback: meshFallback }) : null;
 const propsBuild = geo && levelPropsOn ? startLevelProps(level, { createWorker: meshWorkers, onFallback: meshFallback }) : null;
 // A worker boots only while this thread is free, so the next long step
@@ -351,6 +450,7 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && Pro
 // The skate env: the ground sampler, the props, the grindables.
 const env = createLevelEnv(level, { props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
 const skaterEnv = createSkaterEnv(level, env.grindables);
+const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
 skaterEnv.skater = skaterName;
 // The skate constants follow the skater's body (src/sim/skate/body.js and the
@@ -494,10 +594,11 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 // shows. ?props=0 leaves it out. With the GLB trees (pbr), the batch goes in
 // after the first frame: the impostor bake is long (#190).
 if (geo && params.get("props") !== "0") {
+  const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
   // Pbr lite draws the procedural trees: no Blender tree GLBs to download.
   const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
-    .then(([templates]) => levelView.addProps(env.props, templates, { renderer, impostors: params.get("impostors") !== "0" }))
+    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
       console.error(err);
@@ -529,7 +630,8 @@ const carHeight = carsOn ? streetHeightSampler(createGeoGroundSampler(streetsOnl
 const parked = carsOn
   ? parkedCars(level, levelSample, { heightAt: (x, z) => carHeight(x, z, -Infinity) }).map((c) => ({ ...c, pitch: carPitch(c, (x, z) => carHeight(x, z, c.y)) }))
   : [];
-const makeTraffic = () => createTraffic(level, { seed: carSeed, heightAt: carHeight });
+const trafficNetwork = carsOn && params.get("traffic") !== "0" ? trafficLanes(level) : null;
+const makeTraffic = () => createTraffic(level, { seed: carSeed, heightAt: carHeight, network: trafficNetwork });
 // Walkers on the trail, the sidewalks and the street edges, more of them
 // near the shops and the landmarks (src/sim/peds.js). ?peds=0 leaves them
 // out, and ?peds=<n> sets the count.
@@ -538,8 +640,8 @@ const pedsOn = geo && pedTotal > 0;
 // The walker heights come from the level less the buildings, so a walker
 // at a footprint edge stays on the sidewalk, not on the roof.
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
-const makePeds = () => createPeds(level, { seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props });
-let peds = pedsOn ? makePeds() : null;
+const makePeds = pedsOn ? createPedSpawner(level, { seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props }) : null;
+let peds = makePeds?.() ?? null;
 // Combo points for the walker cheer on the next step, from __atl.peds.cheer().
 let pedCheer = 0;
 const pedsView = peds ? createPedsView(peds, { look }) : null;
@@ -563,7 +665,7 @@ if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
 }
-let traffic = carsOn && params.get("traffic") !== "0" ? makeTraffic() : null;
+let traffic = trafficNetwork ? makeTraffic() : null;
 const carView = carsOn ? createCarView(parked, traffic ? traffic.cars : [], { pitchAt: cachedPitch((c) => (x, z) => carHeight(x, z, c.y)), look }) : null;
 if (carView) {
   carView.update({ x: level.spawn.position[0], z: level.spawn.position[2] }, traffic?.cars);
@@ -625,12 +727,12 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. It is the 1024 px
-// file on every tier (#190): an NPC is never as near as the player.
+// it does not slow the player's skater and the level. Use the smaller NPC
+// textures for a skater the player has not selected.
 const npcBytes = (model) => {
   if (model === skaterName) return skaterBytes;
   if (!npcByteCache.has(model)) {
-    const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { small: true }));
+    const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.
     bytes.catch(() => {});
     npcByteCache.set(model, bytes);
@@ -800,6 +902,7 @@ if (view === "orbit") {
 // (docs/art-loop/reports/brick-loft-r0-judge.md).
 const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
+const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;
 // Photo mode's tilt-shift blur (src/render/tilt-shift.js): on the full
 // chain only, and off in play.
 let tiltShift = post && post.kind === "full" ? addTiltShift(post, camera, renderer) : null;
@@ -844,9 +947,10 @@ const govBudget = Number(params.get("govbudget"));
 // Pbr lite (#246) has one more step at the end: the toon look
 // (src/render/look-down.js). ?lookdown=0 leaves that step out.
 const lookDownOn = pbrLite && params.get("lookdown") !== "0";
-const govBase = lookDownOn ? LITE_GOVERNOR : GOVERNOR;
+const gradedFallback = quality === "high" && look === "pbr";
+const govBase = lookDownOn ? LITE_GOVERNOR : gradedFallback ? HIGH_PBR_GOVERNOR : GOVERNOR;
 const govConfig = Number.isFinite(govBudget) && govBudget > 0 ? { ...govBase, budgetMs: govBudget } : govBase;
-let governor = geo && quality !== "low" && params.get("governor") !== "0" ? createGovernor(ladderFor(tier, { lookDown: lookDownOn }), govConfig) : null;
+let governor = geo && quality !== "low" && params.get("governor") !== "0" ? createGovernor(ladderFor(tier, { lookDown: lookDownOn, gradedFallback }), govConfig) : null;
 // The step from pbr lite to toon. The look builds the scene, so it is a
 // reload: the saved look and the ?look flag go to toon, and the next page
 // shows one HUD line.
@@ -867,10 +971,11 @@ function stepLookDown(to) {
 function applyRung(rung) {
   if (isLookDown(rung, look)) return stepLookDown(rung.look);
   renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, rung.pixelRatio));
-  if (!rung.post && post) {
+  if (post && rung.post !== post.kind) {
     post.dispose();
-    post = null;
+    post = rung.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
     tiltShift = null;
+    labelPostPasses();
   }
   resize();
 }
@@ -922,11 +1027,11 @@ let oneButton = createOneButton();
 // screen) must not start a dance or a manual later: drop the press, keep the
 // place in each set.
 const releaseOneButton = (ob) => ({ ...createOneButton(), next: ob.next });
-let run = createRun(level, { cards: factCardSpots() });
+let run = createRun(level, { ...spawn, cards: factCardSpots() });
 let skater = run.skater;
 runReady = true;
 // The goals of the run (M1-05), or null with ?run=free or ?run=tour. The HUD shows them (#268).
-const goalDef = runRules.timer ? goalsFor(resolveLevelName(params.get("level"))) : null;
+const goalDef = !artTrial && runRules.timer ? goalsFor(resolveLevelName(params.get("level"))) : null;
 const hud = createHud(document.getElementById("hud"), { touch: Boolean(touch), fence: env.fence, reducedMotion: () => effects.reducedMotion, goalDef, tour: runRules.mode === "tour", oneButton: () => Boolean(input.mode?.oneButton) });
 // The trick HUD (#330, docs/ux/trick-hud.md): the manual balance bar beside
 // the skater (E4) and the touch flick card (E5). Rendering only.
@@ -1233,7 +1338,7 @@ function fastTravel(x, z) {
   return { ...spot, y };
 }
 
-function resetSkater(position = level.spawn.position, yaw = level.spawn.yaw) {
+function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   run = createRun(level, { position, yaw, cards: factCardSpots() });
   skater = run.skater;
   oneButton = releaseOneButton(oneButton);
@@ -1546,6 +1651,7 @@ function frame(now) {
     readoutPush(frameReadout, elapsed * 1000);
     if (readoutDue(frameReadout)) frameReadoutEl.textContent = readoutText(readoutStats(frameReadout), { look, lite: pbrLite, quality, pixelRatio: renderer.getPixelRatio(), rung: governor ? governor.rung : null }).join("\n");
   }
+  artTrial?.update(elapsed);
   if (renderPaused) {
     requestAnimationFrame(frame);
     return;
@@ -1681,8 +1787,28 @@ function frame(now) {
     const g = env.sampleGround(skater.position[0], skater.position[2], skater.position[1]);
     blob.position.set(skater.position[0], (g ? g.height : 0) + 0.02, skater.position[2]);
   }
-  // A held take passes its own clock, so the tree wind sways 1/fps a frame.
-  if (levelView.update) levelView.update(isoFocus ?? camera.position, heldSeconds === null ? undefined : now / 1000);
+  if (levelView.update) {
+    const replacedBuildings = artTrial?.baseBuildingVisible
+      ? (artTrial.detailVisible ? trialBuildingIds : selectedTrial.baseBuildingIds)
+      : (artTrial?.detailVisible ? selectedTrial.buildingIds : undefined);
+    const viewPosition = isoFocus ?? camera.position;
+    if (eastsideArtCanLoad) {
+      eastsideZone1?.update(viewPosition, prepareTrailArt);
+      zone7Art?.update(viewPosition);
+      eastsideZone3?.update(skater.position[0], skater.position[2], prepareTrailArt);
+      zone2Art?.update(viewPosition);
+      zone4Art?.update(viewPosition);
+      zone5Art?.update(viewPosition);
+    }
+    const overlaidBridges = artTrial?.bridgeVisible ?? [
+      ...(eastsideZone3?.bridgeVisible ? ZONE3_BRIDGE_IDS : []), ...(zone4Art?.replacedBridges ?? []),
+    ];
+    const overlaidBuildings = artTrial ? replacedBuildings : [
+      ...(zone7Art?.replacedBuildings ?? []), ...(zone5Art?.replacedBuildings ?? []),
+    ];
+    // A held take passes its own clock, so the tree wind sways 1/fps a frame.
+    levelView.update(viewPosition, heldSeconds === null ? undefined : now / 1000, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, overlaidBridges, overlaidBuildings);
+  }
   if (sky) sky.update(camera, now / 1000);
   if (weatherView) weatherView.update(elapsed, camera);
   // The pbr light pass (#160): grade, fog tint, env map, rim. After the weather.
@@ -1933,7 +2059,7 @@ window.__atl = {
     ids: [...level.objects.map((o) => o.id), ...(geoMeshes ? geoMeshes.filter((m) => m.material !== "mural").map((m) => `${m.material}-${m.tile}`) : [])],
     stats: level.stats ?? null,
     bounds: level.bounds,
-    spawn: level.spawn,
+    spawn,
     // The terrain height at (x, z), with no buildings or bridges.
     terrainHeight: (x, z) => terrainY(x, z),
     // The edge fence (#229): its rectangle and its panel count, or null.
@@ -1963,6 +2089,21 @@ window.__atl = {
     },
     get landmarks() {
       return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
+    },
+    get zone2() {
+      return zone2Art?.status ?? null;
+    },
+    get zone3() {
+      return eastsideZone3?.status ?? null;
+    },
+    get zone4() {
+      return zone4Art?.status ?? null;
+    },
+    get zone5() {
+      return zone5Art?.status ?? null;
+    },
+    get zone7() {
+      return zone7Art?.status ?? null;
     },
     // The skatepark (#222): the pad, the placements and the model stats.
     get skatepark() {

@@ -88,48 +88,52 @@ export function createEdgeFenceView(fence, { sample, floor, isSolid = () => fals
   const posts = fencePosts(fence, EDGE_FENCE.panel);
   const heights = postHeights(posts, sample, floor, isSolid);
 
-  const { position, uv } = scrimArrays(posts, heights, k);
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  geom.computeVertexNormals();
-  geom.computeBoundingSphere();
-  const scrimMaterial = litMaterial(look, { map: scrimTexture(k), side: THREE.DoubleSide }, { gradientMap, roughness: 0.85, envLight: 0.6 });
-  const scrim = new THREE.Mesh(geom, scrimMaterial);
-  scrim.name = "edge-fence-scrim";
-  scrim.receiveShadow = true;
-  scrim.matrixAutoUpdate = false;
-  group.add(scrim);
-
-  // The posts and the feet: one of each at every post (the last post is the
-  // first one again).
   const count = posts.length - 1;
+  const scrimMaterial = litMaterial(look, { map: scrimTexture(k), side: THREE.DoubleSide }, { gradientMap, roughness: 0.85, envLight: 0.6 });
+  const postMaterial = litMaterial(look, { color: k.postColor }, { gradientMap, roughness: 0.45, envLight: 0.8 });
+  const footMaterial = litMaterial(look, { color: k.footColor }, { gradientMap, roughness: 0.9, envLight: 0.8 });
   const postH = k.scrimTop + 0.1;
-  const postGeom = new THREE.BoxGeometry(k.postSize, postH, k.postSize);
-  postGeom.translate(0, postH / 2, 0);
-  const footGeom = new THREE.BoxGeometry(...k.foot);
-  footGeom.translate(0, k.foot[1] / 2, 0);
-  const postMesh = new THREE.InstancedMesh(postGeom, litMaterial(look, { color: k.postColor }, { gradientMap, roughness: 0.45, envLight: 0.8 }), count);
-  const footMesh = new THREE.InstancedMesh(footGeom, litMaterial(look, { color: k.footColor }, { gradientMap, roughness: 0.9 }), count);
-  postMesh.name = "edge-fence-posts";
-  footMesh.name = "edge-fence-feet";
+  const postGeom = new THREE.BoxGeometry(k.postSize, postH, k.postSize).translate(0, postH / 2, 0);
+  const footGeom = new THREE.BoxGeometry(...k.foot).translate(0, k.foot[1] / 2, 0);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   const one = new THREE.Vector3(1, 1, 1);
-  for (let i = 0; i < count; i += 1) {
-    const [x, z] = posts[i];
-    const [nx, nz] = posts[i + 1];
-    q.setFromAxisAngle(up, Math.atan2(-(nz - z), nx - x));
-    m.compose(new THREE.Vector3(x, heights[i], z), q, one);
-    postMesh.setMatrixAt(i, m);
-    footMesh.setMatrixAt(i, m);
-  }
-  for (const mesh of [postMesh, footMesh]) {
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.computeBoundingSphere();
-    group.add(mesh);
+
+  // Cull sections independently in both the view and the sun shadow map.
+  // Each boundary post belongs to the next section, including at corners.
+  const panelsPerSection = 24;
+  for (let start = 0; start < count; start += panelsPerSection) {
+    const end = Math.min(count, start + panelsPerSection);
+    const { position, uv } = scrimArrays(posts.slice(start, end + 1), heights.slice(start, end + 1), k);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(position, 3));
+    geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    geom.computeVertexNormals();
+    geom.computeBoundingSphere();
+    const scrim = new THREE.Mesh(geom, scrimMaterial);
+    scrim.name = "edge-fence-scrim";
+    scrim.receiveShadow = true;
+    scrim.matrixAutoUpdate = false;
+
+    const postMesh = new THREE.InstancedMesh(postGeom, postMaterial, end - start);
+    const footMesh = new THREE.InstancedMesh(footGeom, footMaterial, end - start);
+    postMesh.name = "edge-fence-posts";
+    footMesh.name = "edge-fence-feet";
+    for (let i = start; i < end; i += 1) {
+      const [x, z] = posts[i];
+      const [nx, nz] = posts[i + 1];
+      q.setFromAxisAngle(up, Math.atan2(-(nz - z), nx - x));
+      m.compose(new THREE.Vector3(x, heights[i], z), q, one);
+      postMesh.setMatrixAt(i - start, m);
+      footMesh.setMatrixAt(i - start, m);
+    }
+    for (const mesh of [postMesh, footMesh]) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+    }
+    group.add(scrim, postMesh, footMesh);
   }
   return { group, panels: count, posts, heights };
 }

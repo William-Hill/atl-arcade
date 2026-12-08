@@ -1,0 +1,379 @@
+{
+  "coordinateFrame": "+x east, +z south; meters",
+  "trail": {
+    "id": "w83291377",
+    "width": 4.3
+  },
+  "points": [
+    {
+      "name": "Ralph McGill north deck joint",
+      "point": [
+        207.7612,
+        21.8993,
+        -323.5431
+      ],
+      "sampledSurface": "w83291376",
+      "width": 4.3,
+      "ownership": "zone 3 whole bridge; zone 2 through approach"
+    },
+    {
+      "name": "Ralph McGill south deck joint",
+      "point": [
+        242.6878,
+        23.2133,
+        -281.563
+      ],
+      "sampledSurface": "w83291376",
+      "width": 4.3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Zone 2 / zone 3 main trail",
+      "point": [
+        247.8714,
+        22.591,
+        -275
+      ],
+      "sampledSurface": "w83291377",
+      "width": 4.3,
+      "ownership": "zone 3 south; zone 2 north, except whole bridge package"
+    },
+    {
+      "name": "Corridor / reused Freedom spawn art",
+      "point": [
+        338.2108,
+        23.9819,
+        -29.2289
+      ],
+      "sampledSurface": "w83291377",
+      "width": 4.3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Willoughby turn",
+      "point": [
+        324.32,
+        23.0211,
+        -125.82
+      ],
+      "sampledSurface": "w83291377",
+      "width": 3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Willoughby access / athletic field walk",
+      "point": [
+        231.71,
+        21.8679,
+        -112.12
+      ],
+      "sampledSurface": "w1431135526",
+      "width": 2,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Skatepark east entrance / west Freedom path",
+      "point": [
+        316.14,
+        23.4451,
+        -7.58
+      ],
+      "sampledSurface": "w182470305",
+      "width": 3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "West Freedom path / trail",
+      "point": [
+        338.37,
+        24.1563,
+        -13.4
+      ],
+      "sampledSurface": "w83291377",
+      "width": 3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "East Freedom connector / trail",
+      "point": [
+        335.93,
+        24.7639,
+        62.15
+      ],
+      "sampledSurface": "w83291377",
+      "width": 3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Reused arboretum / south join",
+      "point": [
+        314.8828,
+        25.1305,
+        145.984
+      ],
+      "sampledSurface": "w83291377",
+      "width": 4.3,
+      "ownership": "zone 3"
+    },
+    {
+      "name": "Zone 3 / zone 4 main trail",
+      "point": [
+        297.3672,
+        25.7243,
+        195
+      ],
+      "sampledSurface": "w83291377",
+      "width": 4.3,
+      "ownership": "zone 3 north; zone 4 south"
+    }
+  ],
+  "spawn": {
+    "position": [
+      337.07,
+      24.26,
+      -1.3
+    ],
+    "yaw": 1.464
+  },
+  "bands": [
+    {
+      "z": -275,
+      "routes": [
+        {
+          "id": "w1179759506",
+          "kind": "street"
+        },
+        {
+          "id": "w1187794330",
+          "kind": "street",
+          "name": "North Angier Avenue Northeast"
+        },
+        {
+          "id": "w1187794331",
+          "kind": "street"
+        },
+        {
+          "id": "w1229184088",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w182470294",
+          "kind": "street",
+          "name": "Garden Park Drive"
+        },
+        {
+          "id": "w182529836",
+          "kind": "path"
+        },
+        {
+          "id": "w182529838",
+          "kind": "path"
+        },
+        {
+          "id": "w182529854",
+          "kind": "path"
+        },
+        {
+          "id": "w28685648",
+          "kind": "street",
+          "name": "Ralph McGill Boulevard Northeast"
+        },
+        {
+          "id": "w496236660",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w496236684",
+          "kind": "path"
+        },
+        {
+          "id": "w496236695",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w561775175",
+          "kind": "street"
+        },
+        {
+          "id": "w562434883",
+          "kind": "street"
+        },
+        {
+          "id": "w562434884",
+          "kind": "street"
+        },
+        {
+          "id": "w562434885",
+          "kind": "street"
+        },
+        {
+          "id": "w562434886",
+          "kind": "street"
+        },
+        {
+          "id": "w630644287",
+          "kind": "street",
+          "name": "John Lewis Freedom Parkway Northeast"
+        },
+        {
+          "id": "w638300914",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w763918495",
+          "kind": "street",
+          "name": "John Lewis Freedom Parkway Northeast"
+        },
+        {
+          "id": "w83291377",
+          "kind": "trail",
+          "name": "Atlanta Beltline Eastside Trail"
+        },
+        {
+          "id": "w9251367",
+          "kind": "street",
+          "name": "Wilmer Street Northeast"
+        },
+        {
+          "id": "w9269708",
+          "kind": "street",
+          "name": "Rankin Street Northeast"
+        },
+        {
+          "id": "w9275841",
+          "kind": "street",
+          "name": "Glen Iris Drive Northeast"
+        },
+        {
+          "id": "w93727868",
+          "kind": "street",
+          "name": "Village Parkway"
+        }
+      ],
+      "footprints": [
+        "w182533628",
+        "w182544489",
+        "w270469273"
+      ]
+    },
+    {
+      "z": 195,
+      "routes": [
+        {
+          "id": "w1043074286",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w1389249321",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w1466674338",
+          "kind": "street",
+          "name": "Fortune Street Northeast"
+        },
+        {
+          "id": "w208783340",
+          "kind": "street"
+        },
+        {
+          "id": "w208783342",
+          "kind": "street"
+        },
+        {
+          "id": "w217604936",
+          "kind": "street"
+        },
+        {
+          "id": "w219329882",
+          "kind": "street",
+          "name": "John Lewis Freedom Parkway Northeast"
+        },
+        {
+          "id": "w232548873",
+          "kind": "street",
+          "name": "Patterson Way Northeast"
+        },
+        {
+          "id": "w232548874",
+          "kind": "street",
+          "name": "Prospect Way Northeast"
+        },
+        {
+          "id": "w44851091",
+          "kind": "path",
+          "name": "Stone Mountain Trail"
+        },
+        {
+          "id": "w630643911",
+          "kind": "street",
+          "name": "Glen Iris Drive Northeast"
+        },
+        {
+          "id": "w638300933",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w638300936",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w638316214",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w638316218",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w79374472",
+          "kind": "path"
+        },
+        {
+          "id": "w824923688",
+          "kind": "sidewalk"
+        },
+        {
+          "id": "w83291377",
+          "kind": "trail",
+          "name": "Atlanta Beltline Eastside Trail"
+        },
+        {
+          "id": "w88171817",
+          "kind": "street",
+          "name": "John Lewis Freedom Parkway Northeast"
+        },
+        {
+          "id": "w9277811",
+          "kind": "street",
+          "name": "Sampson Street Northeast"
+        },
+        {
+          "id": "w9278236",
+          "kind": "street",
+          "name": "Alaska Avenue Northeast"
+        }
+      ],
+      "footprints": [
+        "r4314932",
+        "w210903817",
+        "w211062615",
+        "w270468621",
+        "w270468628",
+        "w270468632",
+        "w270468637",
+        "w270468639",
+        "w270468711",
+        "w270468713",
+        "w270468759",
+        "w270468789",
+        "w270468812",
+        "w270468817",
+        "w270468822",
+        "w270468884",
+        "w270469219",
+        "w973976337"
+      ]
+    }
+  ]
+}

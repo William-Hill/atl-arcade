@@ -1,0 +1,1421 @@
+{
+ "skater": "marcus",
+ "source": "assets/skaters/marcus/skater.glb",
+ "fps": 30,
+ "joints": 65,
+ "clips": {
+  "air_japan": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot twist min",
+    "value": -159.9,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 10,
+    "ratio": 3.553
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist min",
+     "value": -159.9,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 10,
+     "ratio": 3.553
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot toe_out min",
+     "value": -175.1,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 10,
+     "ratio": 3.502
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist max",
+     "value": 150.6,
+     "limit": 45,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 3.348
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion max",
+     "value": 162.1,
+     "limit": 65,
+     "unit": "deg",
+     "frame": 2,
+     "ratio": 2.495
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -104.9,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 11,
+     "ratio": 2.098
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftUpLeg abduction min",
+     "value": -49.2,
+     "limit": -40,
+     "unit": "deg",
+     "frame": 10,
+     "ratio": 1.229
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "air_liukang": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot twist min",
+    "value": -47.5,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 12,
+    "ratio": 1.057
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist min",
+     "value": -47.5,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.057
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "air_mute": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftArm flexion min",
+    "value": -82.5,
+    "limit": -75,
+    "unit": "deg",
+    "frame": 14,
+    "ratio": 1.101
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftArm flexion min",
+     "value": -82.5,
+     "limit": -75,
+     "unit": "deg",
+     "frame": 14,
+     "ratio": 1.101
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftLeg twist min",
+     "value": -42.5,
+     "limit": -40,
+     "unit": "deg",
+     "frame": 6,
+     "ratio": 1.062
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "air_rocket": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot twist min",
+    "value": -163.4,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 12,
+    "ratio": 3.631
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot twist min",
+     "value": -163.4,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 3.631
+    },
+    {
+     "check": "joint limit",
+     "name": "RightUpLeg twist max",
+     "value": 147.4,
+     "limit": 60,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 2.456
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot toe_out max",
+     "value": 51.8,
+     "limit": 50,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 1.037
+    },
+    {
+     "check": "ankle flip",
+     "name": "RightFoot turn between 2 frames",
+     "value": 45.1,
+     "limit": 45,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 1.003
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "air_tuckknee": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot twist min",
+    "value": -80.6,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 12,
+    "ratio": 1.792
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist min",
+     "value": -80.6,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.792
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot twist min",
+     "value": -80.6,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.79
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftUpLeg twist max",
+     "value": 92.0,
+     "limit": 60,
+     "unit": "deg",
+     "frame": 14,
+     "ratio": 1.533
+    },
+    {
+     "check": "joint limit",
+     "name": "RightUpLeg twist max",
+     "value": 90.5,
+     "limit": 60,
+     "unit": "deg",
+     "frame": 15,
+     "ratio": 1.509
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -72.6,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.452
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -66.9,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.338
+    },
+    {
+     "check": "joint limit",
+     "name": "RightLeg twist max",
+     "value": 43.0,
+     "limit": 40,
+     "unit": "deg",
+     "frame": 10,
+     "ratio": 1.074
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "bail": {
+   "status": "FAIL",
+   "frames": 31,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -97.4,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 18,
+    "ratio": 1.948
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -97.4,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 18,
+     "ratio": 1.948
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "brake": {
+   "status": "PASS",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -36.7,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 0.735
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "carve_left": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -59.7,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 38,
+    "ratio": 1.193
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -59.7,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 38,
+     "ratio": 1.193
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -54.5,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 27,
+     "ratio": 1.091
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "carve_right": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot plantarflexion min",
+    "value": -57.0,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 38,
+    "ratio": 1.139
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -57.0,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 38,
+     "ratio": 1.139
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -56.2,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 28,
+     "ratio": 1.124
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftHandIndex2 twist max",
+     "value": 20.4,
+     "limit": 20,
+     "unit": "deg",
+     "frame": 5,
+     "ratio": 1.022
+    },
+    {
+     "check": "joint limit",
+     "name": "RightHandIndex2 twist min",
+     "value": -20.4,
+     "limit": -20,
+     "unit": "deg",
+     "frame": 11,
+     "ratio": 1.02
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftHandMiddle2 twist max",
+     "value": 20.3,
+     "limit": 20,
+     "unit": "deg",
+     "frame": 5,
+     "ratio": 1.014
+    },
+    {
+     "check": "joint limit",
+     "name": "RightHandMiddle2 twist min",
+     "value": -20.3,
+     "limit": -20,
+     "unit": "deg",
+     "frame": 7,
+     "ratio": 1.013
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "coast": {
+   "status": "PASS",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -37.7,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 24,
+    "ratio": 0.755
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_bankhead": {
+   "status": "PASS",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -42.2,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 0.844
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_crisscross": {
+   "status": "PASS",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -48.5,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 22,
+    "ratio": 0.97
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_drumline": {
+   "status": "FAIL",
+   "frames": 120,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightToeBase twist max",
+    "value": 35.9,
+    "limit": 10,
+    "unit": "deg",
+    "frame": 78,
+    "ratio": 3.591
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightToeBase twist max",
+     "value": 35.9,
+     "limit": 10,
+     "unit": "deg",
+     "frame": 78,
+     "ratio": 3.591
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftToeBase twist max",
+     "value": 34.3,
+     "limit": 10,
+     "unit": "deg",
+     "frame": 58,
+     "ratio": 3.431
+    },
+    {
+     "check": "joint limit",
+     "name": "RightToeBase toe_out min",
+     "value": -27.0,
+     "limit": -10,
+     "unit": "deg",
+     "frame": 76,
+     "ratio": 2.701
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftShoulder elevation min",
+     "value": -37.7,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 2.516
+    },
+    {
+     "check": "joint limit",
+     "name": "RightShoulder elevation min",
+     "value": -36.7,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 59,
+     "ratio": 2.449
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftToeBase toe_out min",
+     "value": -22.8,
+     "limit": -10,
+     "unit": "deg",
+     "frame": 59,
+     "ratio": 2.281
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftToeBase plantarflexion min",
+     "value": -49.7,
+     "limit": -30,
+     "unit": "deg",
+     "frame": 95,
+     "ratio": 1.655
+    },
+    {
+     "check": "joint limit",
+     "name": "RightHand radial_deviation max",
+     "value": 41.1,
+     "limit": 25,
+     "unit": "deg",
+     "frame": 119,
+     "ratio": 1.644
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftHand radial_deviation max",
+     "value": 39.5,
+     "limit": 25,
+     "unit": "deg",
+     "frame": 86,
+     "ratio": 1.579
+    },
+    {
+     "check": "joint limit",
+     "name": "RightToeBase plantarflexion min",
+     "value": -40.0,
+     "limit": -30,
+     "unit": "deg",
+     "frame": 100,
+     "ratio": 1.335
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist min",
+     "value": -59.9,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 86,
+     "ratio": 1.33
+    },
+    {
+     "check": "joint limit",
+     "name": "RightToeBase toe_out max",
+     "value": 11.4,
+     "limit": 10,
+     "unit": "deg",
+     "frame": 105,
+     "ratio": 1.14
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftLeg twist max",
+     "value": 42.4,
+     "limit": 40,
+     "unit": "deg",
+     "frame": 59,
+     "ratio": 1.06
+    }
+   ],
+   "anatomy": {
+    "status": "WARN",
+    "warn": [
+     "left_knee_off_hinge knee off hinge 30.9 > 30"
+    ],
+    "fail": []
+   }
+  },
+  "dance_jamgroove": {
+   "status": "FAIL",
+   "frames": 150,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightShoulder elevation min",
+    "value": -23.8,
+    "limit": -15,
+    "unit": "deg",
+    "frame": 86,
+    "ratio": 1.584
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightShoulder elevation min",
+     "value": -23.8,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 86,
+     "ratio": 1.584
+    },
+    {
+     "check": "joint limit",
+     "name": "RightHand radial_deviation max",
+     "value": 35.7,
+     "limit": 25,
+     "unit": "deg",
+     "frame": 61,
+     "ratio": 1.428
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftShoulder elevation min",
+     "value": -20.2,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 45,
+     "ratio": 1.348
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftHand radial_deviation max",
+     "value": 30.6,
+     "limit": 25,
+     "unit": "deg",
+     "frame": 67,
+     "ratio": 1.224
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_jamstep": {
+   "status": "FAIL",
+   "frames": 120,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightToeBase twist max",
+    "value": 50.7,
+    "limit": 10,
+    "unit": "deg",
+    "frame": 110,
+    "ratio": 5.073
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightToeBase twist max",
+     "value": 50.7,
+     "limit": 10,
+     "unit": "deg",
+     "frame": 110,
+     "ratio": 5.073
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftToeBase twist max",
+     "value": 29.5,
+     "limit": 10,
+     "unit": "deg",
+     "frame": 53,
+     "ratio": 2.948
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftToeBase toe_out min",
+     "value": -27.3,
+     "limit": -10,
+     "unit": "deg",
+     "frame": 48,
+     "ratio": 2.731
+    },
+    {
+     "check": "joint limit",
+     "name": "RightToeBase toe_out min",
+     "value": -21.8,
+     "limit": -10,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 2.181
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftShoulder elevation min",
+     "value": -25.7,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 14,
+     "ratio": 1.715
+    },
+    {
+     "check": "joint limit",
+     "name": "RightShoulder elevation min",
+     "value": -20.0,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 1.337
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_prep": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot plantarflexion min",
+    "value": -58.8,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 1.175
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -58.8,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.175
+    },
+    {
+     "check": "joint limit",
+     "name": "RightUpLeg abduction min",
+     "value": -42.5,
+     "limit": -40,
+     "unit": "deg",
+     "frame": 8,
+     "ratio": 1.064
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_sitspin": {
+   "status": "FAIL",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot twist min",
+    "value": -179.1,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 3.98
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot twist min",
+     "value": -179.1,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 3.98
+    },
+    {
+     "check": "joint limit",
+     "name": "RightUpLeg twist max",
+     "value": 178.2,
+     "limit": 60,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 2.969
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -70.6,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 12,
+     "ratio": 1.413
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_smoothquad": {
+   "status": "FAIL",
+   "frames": 150,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftHand radial_deviation max",
+    "value": 41.8,
+    "limit": 25,
+    "unit": "deg",
+    "frame": 74,
+    "ratio": 1.674
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftHand radial_deviation max",
+     "value": 41.8,
+     "limit": 25,
+     "unit": "deg",
+     "frame": 74,
+     "ratio": 1.674
+    },
+    {
+     "check": "joint limit",
+     "name": "RightShoulder elevation min",
+     "value": -15.9,
+     "limit": -15,
+     "unit": "deg",
+     "frame": 143,
+     "ratio": 1.063
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_snaplean": {
+   "status": "PASS",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -41.7,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 32,
+    "ratio": 0.834
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_spin": {
+   "status": "PASS",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightArm abduction max",
+    "value": 173.7,
+    "limit": 180,
+    "unit": "deg",
+    "frame": 12,
+    "ratio": 0.965
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_swagsurf": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -57.1,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 17,
+    "ratio": 1.142
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -57.1,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 17,
+     "ratio": 1.142
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -56.1,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 42,
+     "ratio": 1.121
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "dance_walkitout": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -52.8,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 25,
+    "ratio": 1.056
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -52.8,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 25,
+     "ratio": 1.056
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -51.9,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 15,
+     "ratio": 1.037
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "grind_frontside": {
+   "status": "PASS",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot plantarflexion min",
+    "value": -47.0,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 0.94
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "grind_makio": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot twist min",
+    "value": -79.3,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 41,
+    "ratio": 1.761
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot twist min",
+     "value": -79.3,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 41,
+     "ratio": 1.761
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot toe_out min",
+     "value": -66.2,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 47,
+     "ratio": 1.324
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot toe_out max",
+     "value": 65.9,
+     "limit": 50,
+     "unit": "deg",
+     "frame": 6,
+     "ratio": 1.318
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftUpLeg abduction max",
+     "value": 71.3,
+     "limit": 60,
+     "unit": "deg",
+     "frame": 40,
+     "ratio": 1.188
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "grind_royale": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot twist min",
+    "value": -105.3,
+    "limit": -45,
+    "unit": "deg",
+    "frame": 28,
+    "ratio": 2.34
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot twist min",
+     "value": -105.3,
+     "limit": -45,
+     "unit": "deg",
+     "frame": 28,
+     "ratio": 2.34
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot toe_out max",
+     "value": 64.1,
+     "limit": 50,
+     "unit": "deg",
+     "frame": 25,
+     "ratio": 1.282
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "grind_soul": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "ground",
+    "name": "Left skate below the ground",
+    "value": 0.0099,
+    "limit": 0.005,
+    "unit": "m",
+    "frame": 0,
+    "ratio": 1.984
+   },
+   "fail": [
+    {
+     "check": "ground",
+     "name": "Left skate below the ground",
+     "value": 0.0099,
+     "limit": 0.005,
+     "unit": "m",
+     "frame": 0,
+     "ratio": 1.984
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -57.0,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 24,
+     "ratio": 1.14
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftArm flexion min",
+     "value": -85.5,
+     "limit": -75,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.139
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot toe_out max",
+     "value": 56.1,
+     "limit": 50,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.122
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "grind_unity": {
+   "status": "FAIL",
+   "frames": 49,
+   "worst": {
+    "check": "ground",
+    "name": "Left skate below the ground",
+    "value": 0.0238,
+    "limit": 0.005,
+    "unit": "m",
+    "frame": 0,
+    "ratio": 4.756
+   },
+   "fail": [
+    {
+     "check": "ground",
+     "name": "Left skate below the ground",
+     "value": 0.0238,
+     "limit": 0.005,
+     "unit": "m",
+     "frame": 0,
+     "ratio": 4.756
+    },
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -56.6,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.131
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "idle": {
+   "status": "PASS",
+   "frames": 97,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftHandIndex2 flexion max",
+    "value": 85.0,
+    "limit": 125,
+    "unit": "deg",
+    "frame": 25,
+    "ratio": 0.68
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "jump": {
+   "status": "FAIL",
+   "frames": 21,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -61.2,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 9,
+    "ratio": 1.224
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -61.2,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 9,
+     "ratio": 1.224
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "land": {
+   "status": "FAIL",
+   "frames": 10,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -66.0,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 5,
+    "ratio": 1.32
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -66.0,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 5,
+     "ratio": 1.32
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "land_stumble": {
+   "status": "FAIL",
+   "frames": 21,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -59.5,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 1.189
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -59.5,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.189
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "manual": {
+   "status": "PASS",
+   "frames": 31,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -42.8,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 23,
+    "ratio": 0.856
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "manual_toe": {
+   "status": "PASS",
+   "frames": 25,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -35.6,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 16,
+    "ratio": 0.712
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "push": {
+   "status": "FAIL",
+   "frames": 45,
+   "worst": {
+    "check": "joint limit",
+    "name": "RightFoot plantarflexion min",
+    "value": -58.0,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 22,
+    "ratio": 1.159
+   },
+   "fail": [
+    {
+     "check": "joint limit",
+     "name": "RightFoot plantarflexion min",
+     "value": -58.0,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 22,
+     "ratio": 1.159
+    },
+    {
+     "check": "joint limit",
+     "name": "LeftFoot plantarflexion min",
+     "value": -53.7,
+     "limit": -50,
+     "unit": "deg",
+     "frame": 0,
+     "ratio": 1.073
+    }
+   ],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  },
+  "ride_back": {
+   "status": "PASS",
+   "frames": 97,
+   "worst": {
+    "check": "joint limit",
+    "name": "LeftFoot plantarflexion min",
+    "value": -41.7,
+    "limit": -50,
+    "unit": "deg",
+    "frame": 0,
+    "ratio": 0.833
+   },
+   "fail": [],
+   "anatomy": {
+    "status": "PASS",
+    "warn": [],
+    "fail": []
+   }
+  }
+ },
+ "pass": 11,
+ "fail": 24
+}

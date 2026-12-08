@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { comboLine, simulate } from "./skatepark-ride.js";
+import { GRIND } from "../src/sim/skate/constants.js";
 
 // Issue #501: grind sparks, carve sparks and skate trails
 // (src/render/effects/skate-fx.js). The tests:
-// - real rides on the high tier in the toon look and the pbr look: a grind
-//   on the long rail of the skatepark, and a hard carve at full push on the
-//   trail. The page freezes on a frame of each (`renderPaused`), so the
+// - real rides on the high tier in the toon look and the pbr look (and on
+//   the phone tier in the toon look): a grind on a curb ledge, and a hard
+//   carve at full push on the trail. The page freezes on a frame of each (`renderPaused`), so the
 //   picture is a frame of the game, not a hook;
 // - the phone tier (#495): the same layered sequence (sparks, trails, dust,
 //   wall sparks, speed lines) with the effects on and with
@@ -19,7 +19,16 @@ import { comboLine, simulate } from "./skatepark-ride.js";
 // are stable.
 
 const BASE = "/?level=beltline-eastside&mute=1&time=14&weather=clear&governor=0&run=free&peds=0&skaters=0&traffic=0&minimap=0";
-const RAIL = "rail:skatepark:h4w-skatepark:long-rail:top";
+// The grind: a 65 m curb ledge (OSM way 1386510618). 50 ticks of push from
+// 10 m before its end, then grind with the steer that holds the balance.
+const LEDGE = "ledge:curb:w1386510618";
+const GRIND_RIDE = {
+  start: { x: -214.9, z: 772.84, yaw: 1.5525 },
+  script: [
+    { frames: 50, input: { push: true } },
+    { frames: 150, input: { grind: true, steer: GRIND.balanceDrift / GRIND.balanceCorrect } },
+  ],
+};
 const MAX = 96;
 
 async function ready(page) {
@@ -43,20 +52,22 @@ function report(name, data) {
 }
 
 // Starts a script in the page. The page freezes on the first frame where
-// `stop` is true: "grind" (0.2 s into a grind on the long rail; a slow frame
-// runs some ticks, so the limit is early in the grind) or "carve"
+// `stop` is true: "grind" (0.5 s into the grind) or "carve"
 // (16 ticks of carve sparks). It keeps the most effect instances of a frame.
+// `from` is { x, z, yaw } (the page puts the skater on the ground there), or
+// nothing for the spawn.
 async function ride(page, script, from, stop) {
   await page.evaluate(
-    ({ script, from, stop, rail }) => {
+    ({ script, from, stop }) => {
       const atl = window.__atl;
+      const at = from ? { position: [from.x, atl.level.sample(from.x, from.z)?.height ?? 0, from.z], yaw: from.yaw } : undefined;
       const r = { running: true, stopped: false, maxInstances: 0, maxDraws: 0 };
       const watch = () => {
         const s = atl.skater;
         const info = atl.effects.info;
         r.maxInstances = Math.max(r.maxInstances, info.bursts);
         r.maxDraws = Math.max(r.maxDraws, info.draws);
-        const hit = stop === "grind" ? s.grind?.id === rail && s.grind.time >= 0.2 : info.triggers.carveSparks >= 16;
+        const hit = stop === "grind" ? s.state === "grind" && s.grind.time >= 0.5 : info.triggers.carveSparks >= 16;
         if (!r.stopped && hit) {
           r.stopped = true;
           r.at = { state: s.state, speed: s.speed, tick: s.tick, grind: s.grind?.id ?? null };
@@ -66,13 +77,13 @@ async function ride(page, script, from, stop) {
         if (r.running) requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
-      r.done = atl.runScript(script, from).then((end) => {
+      r.done = atl.runScript(script, at).then((end) => {
         r.running = false;
         return { state: end.state, position: end.position };
       });
       window.__skfx = r;
     },
-    { script, from, stop, rail: RAIL },
+    { script, from, stop },
   );
   await page.waitForFunction(() => window.__skfx.stopped || !window.__skfx.running, null, { timeout: 1500000 });
   expect(await page.evaluate(() => window.__skfx.stopped), `the ride ended with no ${stop} frame`).toBe(true);
@@ -95,24 +106,25 @@ const CARVE = [
   { frames: 60, input: { push: true, steer: 1 } },
 ];
 
-for (const look of ["toon", "pbr"]) {
-  test(`a grind and a hard carve make sparks and trails on the high tier (${look})`, async ({ page }) => {
+for (const [quality, look] of [
+  ["high", "toon"],
+  ["high", "pbr"],
+  ["phone", "toon"],
+]) {
+  test(`a grind and a hard carve make sparks and trails (${quality}, ${look})`, async ({ page }) => {
     // Headless Chromium renders on the CPU: the rides are slow.
     test.setTimeout(3000000);
     const errors = collectErrors(page);
-    await page.goto(`${BASE}&quality=high&look=${look}`);
+    await page.goto(`${BASE}&quality=${quality}&look=${look}`);
     await ready(page);
-    await page.waitForFunction(() => window.__atl.level.skatepark?.view && (window.__atl.level.skatepark.view.loaded || window.__atl.level.skatepark.view.error), null, { timeout: 300000 });
-    const shot = (name) => page.screenshot({ path: `e2e/__screenshots__/skate-fx-${name}-high-${look}.png`, timeout: 300000 });
+    const shot = (name) => page.screenshot({ path: `e2e/__screenshots__/skate-fx-${name}-${quality}-${look}.png`, timeout: 300000 });
 
-    // The grind: the combo line of the skatepark (e2e/skatepark-ride.js).
-    const line = comboLine();
-    expect(simulate(line.script, line.start).snaps[0]).toBe(RAIL);
-    const grind = await ride(page, line.script, line.start, "grind");
-    expect(grind.at.state).toBe("grind");
-    expect(grind.info.triggers.grindSparks).toBeGreaterThanOrEqual(10);
-    expect(grind.info.pool.sparks).toBeGreaterThan(6);
-    expect(grind.info.skate).toBeGreaterThan(6);
+    const full = quality === "high";
+    const grind = await ride(page, GRIND_RIDE.script, GRIND_RIDE.start, "grind");
+    expect(grind.at.grind.startsWith(LEDGE)).toBe(true);
+    expect(grind.info.triggers.grindSparks).toBeGreaterThanOrEqual(25);
+    expect(grind.info.pool.sparks).toBeGreaterThan(full ? 8 : 3);
+    expect(grind.info.skate).toBeGreaterThan(full ? 8 : 3);
     expect(grind.info.visible.bursts).toBe(true);
     await shot("grind");
     const afterGrind = await finish(page);
@@ -123,9 +135,9 @@ for (const look of ["toon", "pbr"]) {
     expect(carve.at.speed).toBeGreaterThan(8.5);
     expect(carve.info.triggers.carveSparks).toBeGreaterThanOrEqual(16);
     expect(carve.info.triggers.trails).toBeGreaterThanOrEqual(1);
-    expect(carve.info.pool.sparks).toBeGreaterThan(4);
+    expect(carve.info.pool.sparks).toBeGreaterThan(full ? 4 : 1);
     // The 2 ribbons and the sparks.
-    expect(carve.info.skate).toBeGreaterThan(14);
+    expect(carve.info.skate).toBeGreaterThan(full ? 14 : 8);
     await shot("carve");
     const afterCarve = await finish(page);
 
@@ -135,7 +147,7 @@ for (const look of ["toon", "pbr"]) {
       // the burst mesh). The high tier draws the scene in up to 3 passes.
       expect(run.maxDraws).toBeLessThanOrEqual(6);
     }
-    report(`skate-fx-rides-${look}`, { date: new Date().toISOString(), tier: "high", look, grind, carve, afterGrind, afterCarve });
+    report(`skate-fx-rides-${quality}-${look}`, { date: new Date().toISOString(), tier: quality, look, grind, carve, afterGrind, afterCarve });
     expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
   });
 }

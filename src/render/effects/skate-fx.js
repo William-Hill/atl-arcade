@@ -29,29 +29,31 @@ export const SKATE_FX = {
   // The simulation tick, when observe() gets no dt.
   tick: 1 / 60,
   // Grind sparks. They leave the contact point backward along the rail,
-  // with a small side part and an upward part. `stretch` is the time (s) of
-  // travel that the quad length shows.
-  grind: { minSpeed: 2, fullSpeed: 9, life: 0.3, back: [2, 5.5], up: [1, 3.4], side: 1.2, gravity: 14, width: 0.034, stretch: 0.05, length: [0.14, 0.46] },
+  // with a side part and a strong upward part: the follow camera looks
+  // along the rail, so a spark that only goes backward shows as a dot. `stretch` is the time (s) of
+  // travel that the quad length shows. The sizes are large for a spark: the
+  // follow camera is about 8 m from the skater, and the style is comic.
+  grind: { minSpeed: 2, fullSpeed: 9, life: 0.36, back: [1.5, 4], up: [2.5, 6], side: 2.6, gravity: 16, width: 0.06, stretch: 0.09, length: [0.3, 0.8] },
   // Carve sparks. `minAngle` is the physical bank angle of the turn,
   // atan(speed * yawRate / g): 0.9 rad needs a full keyboard carve above
   // 5.2 m/s, or a half stick carve above 10 m/s. `maxTurn` is the largest
   // yaw change of one tick that counts as a carve (a snap or a respawn
   // turns more).
-  carve: { minAngle: 0.9, fullAngle: 1.2, minSpeed: 6, maxTurn: 0.2, g: 9.81, life: 0.24, out: [1.6, 3.8], back: [0.4, 1.8], up: [0.6, 2], gravity: 12, width: 0.03, stretch: 0.05, length: [0.1, 0.34] },
+  carve: { minAngle: 0.9, fullAngle: 1.2, minSpeed: 6, maxTurn: 0.2, g: 9.81, life: 0.3, out: [2, 4.6], back: [0.4, 1.8], up: [1, 3], gravity: 12, width: 0.05, stretch: 0.09, length: [0.22, 0.6] },
   // Skate trails. The ribbons start at `on` and stop under `off`. A new
   // sample each `spacing` m; a sample fades in `life` s. `jump` is a move
   // in one tick that breaks the ribbon (a respawn, a fast travel).
-  trail: { on: 8.5, off: 7.5, spacing: 0.4, life: 0.45, width: 0.05, lift: 0.04, jump: 3, opacity: 0.85 },
+  trail: { on: 8.5, off: 7.5, spacing: 0.4, life: 0.45, width: 0.085, lift: 0.04, jump: 3, opacity: 0.85 },
   // Where the skates are, from the controller state: `half` is the half
   // stance width, `wheel` the distance from the skate center to its front
   // and rear wheels, `rail` the half distance of the feet on a rail.
   stance: { half: 0.15, wheel: 0.11, rail: 0.2 },
 };
 
-// The carve spark color (linear): a pale gold, under the night bloom
+// The carve spark color (linear): an orange gold, under the night bloom
 // threshold of 0.92. The grind sparks use SPARK_COLOR (feel.js). The trails
 // use the district accent at the body emissive (fx.js accentEmissive()).
-export const CARVE_COLOR = [0.9, 0.76, 0.36];
+export const CARVE_COLOR = [0.91, 0.66, 0.12];
 // The pale center of a spark streak (effects-view.js draws it).
 export const SPARK_CENTER = [0.9, 0.82, 0.62];
 

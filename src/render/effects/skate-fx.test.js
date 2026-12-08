@@ -176,9 +176,9 @@ describe("grind sparks", () => {
     expect(pool.live).toBe(12);
     for (let i = 0; i < 12; i += 1) {
       expect(pool.kind[i]).toBe(KIND.grind);
-      // Backward along the rail (-x), more than to the side.
-      expect(pool.vel[i * 3]).toBeLessThan(-1);
-      expect(Math.abs(pool.vel[i * 3])).toBeGreaterThan(Math.abs(pool.vel[i * 3 + 2]));
+      // Backward along the rail (-x).
+      expect(pool.vel[i * 3]).toBeLessThan(-0.9);
+      expect(Math.abs(pool.vel[i * 3 + 2])).toBeLessThanOrEqual(2.6);
       expect(pool.vel[i * 3 + 1]).toBeGreaterThan(0);
       // At the rail, at the front or the rear skate.
       expect(Math.abs(pool.pos[i * 3])).toBeCloseTo(SKATE_FX.stance.rail, 5);

@@ -15,8 +15,10 @@
 // Each shot is a fresh page (a high pbr frame takes seconds on SwiftShader).
 // The facade kit GLB gets 120 s (kitwait), so it is in every shot. Cars,
 // walkers, NPCs, the weather, the wind, and the sky dome (its clouds drift
-// with the time) are off, and the late art loads at once (lateload=0), so
-// only the buildings can change a shot.
+// with the time) are off, the late art loads at once (lateload=0), and the
+// trees are procedural (the tree GLBs have a 15 s limit and fall back on a
+// busy computer), so only the buildings can change a shot. A shot with a
+// load that got no answer in its time limit is taken again.
 
 import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,7 +33,7 @@ const CAMS = [
   ["overline-mid", [-186.39, 18, -369.25, -115.99, 29.3, -387.78], "override w1139043886: Overline Residences, modern-apartment -> stucco-apartment"],
   ["inman-house-street", [308.85, 1.7, 727.36, 302.87, 2.66, 691.63], "low-houses-shotgun: Inman Park houses under 6 m, victorian-house -> shotgun-house, 45 degree gable"],
 ];
-const BASE = "level=beltline-eastside&mute=1&quality=high&look=pbr&governor=0&view=fixed&skater=capsule&npcs=0&cars=0&peds=0&weather=0&wind=0&sky=0&lateload=0&kitwait=120000";
+const BASE = "level=beltline-eastside&mute=1&quality=high&look=pbr&governor=0&view=fixed&skater=capsule&npcs=0&cars=0&peds=0&weather=0&wind=0&sky=0&lateload=0&glbtrees=0&kitwait=120000";
 const STORE = "e2e/__screenshots__/facade-rules";
 const OUT = process.env.FACADE_OUT ?? "e2e/.output/facade-rules";
 const UPDATE = process.env.FACADE_UPDATE ?? "";
@@ -45,10 +47,13 @@ test.setTimeout(1800000);
 // take them again.
 const defaults = new Map();
 
-async function shot(browser, cam, extra, path) {
+async function shotOnce(browser, cam, extra, path) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
+  // A GLB load that got no answer falls back to another shape.
+  let fallback = null;
+  page.on("console", (msg) => { if (msg.type() === "warning" && /no answer in \d+ ms|not loaded in \d+ ms/.test(msg.text())) fallback ??= msg.text(); });
   await page.goto(`/?${BASE}&cam=${cam.join(",")}${extra}`, { waitUntil: "commit", timeout: 300000 });
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 300000 });
   await page.waitForFunction(() => window.__atl.level.props && (window.__atl.level.props.loaded || window.__atl.level.props.error), null, { timeout: 300000 });
@@ -71,7 +76,16 @@ async function shot(browser, cam, extra, path) {
   writeFileSync(path, png);
   await page.close();
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
-  return png;
+  return { png, fallback };
+}
+
+async function shot(browser, cam, extra, path) {
+  let last = null;
+  for (let i = 0; i < 3; i += 1) {
+    last = await shotOnce(browser, cam, extra, path);
+    if (!last.fallback) return last.png;
+  }
+  throw new Error(`a load fell back in 3 shots: ${last.fallback}`);
 }
 
 // The share of changed pixels between two images of the same size.

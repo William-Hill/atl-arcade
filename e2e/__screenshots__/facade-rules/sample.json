@@ -1,18 +1,18 @@
 {
   "venkmans-street": {
     "what": "restaurants-brick: Venkman's, storefront -> brick-loft",
-    "changed": 0.04537977430555556
+    "changed": 0.045596788194444446
   },
   "signal-house-mid": {
     "what": "tall-apartments-glass: Signal House, modern-apartment -> glass-office",
-    "changed": 0.18759657118055556
+    "changed": 0.17984483506944443
   },
   "overline-mid": {
     "what": "override w1139043886: Overline Residences, modern-apartment -> stucco-apartment",
-    "changed": 0.5115549045138889
+    "changed": 0.5123741319444445
   },
   "inman-house-street": {
     "what": "low-houses-shotgun: Inman Park houses under 6 m, victorian-house -> shotgun-house, 45 degree gable",
-    "changed": 0.14960503472222222
+    "changed": 0.15310872395833333
   }
 }

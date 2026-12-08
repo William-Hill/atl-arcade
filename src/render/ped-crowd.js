@@ -13,6 +13,17 @@ import { POSE } from "../sim/ped-activity.js";
 // (LOD1 is torn up close).
 
 export const CROWD_FRAMES = 8;
+// The most walk poses a bake accepts: the batch memory and the bake time
+// grow with the count.
+export const CROWD_FRAMES_MAX = 64;
+
+// Pure: the count of baked walk poses for a ?crowdframes value. A whole
+// number from 1 to CROWD_FRAMES_MAX is valid. Zero, a negative number, a
+// fraction, or a value that is not a number gives the fallback: zero walk
+// poses would leave a moving walker with no pose to show.
+export function crowdFramesFor(value, fallback = CROWD_FRAMES) {
+  return Number.isInteger(value) && value >= 1 && value <= CROWD_FRAMES_MAX ? value : fallback;
+}
 // Under this speed (m/s) a walker shows the idle pose.
 export const CROWD_IDLE_SPEED = 0.15;
 

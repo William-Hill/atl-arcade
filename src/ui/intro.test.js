@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { INTRO, INTRO_SEEN_KEY, createFront, flightLine, flightPose, frontPress, frontStep, introPlan, introPose, introSeen, keyStarts, logoOpacity, markIntroSeen, nearestDistance, pointAt, titlePose } from "./intro.js";
+import { INTRO, INTRO_SEEN_KEY, createFront, flightLine, flightPose, frontHeld, frontPress, frontStep, introPlan, introPose, introSeen, keyStarts, logoOpacity, markIntroSeen, nearestDistance, pointAt, titlePose } from "./intro.js";
 
 function memoryStorage(init = {}) {
   const m = new Map(Object.entries(init));
@@ -191,6 +191,21 @@ describe("flight line", () => {
     expect(pose.position[0]).toBeLessThan(maxX);
     expect(pose.position[2]).toBeGreaterThan(minZ);
     expect(pose.position[2]).toBeLessThan(maxZ);
+  });
+});
+
+describe("frontHeld (the wait for the skater model)", () => {
+  it("waits while the model is not ready", () => {
+    expect(frontHeld({ waited: 0 })).toBe(true);
+    expect(frontHeld({ waited: INTRO.modelWait - 0.01 })).toBe(true);
+  });
+
+  it("ends for a ready model, a load error, the capsule skater, and the time limit", () => {
+    expect(frontHeld({ loaded: true, waited: 0 })).toBe(false);
+    expect(frontHeld({ error: "404", waited: 0 })).toBe(false);
+    expect(frontHeld({ capsule: true, waited: 0 })).toBe(false);
+    expect(frontHeld({ waited: INTRO.modelWait })).toBe(false);
+    expect(frontHeld()).toBe(true);
   });
 });
 

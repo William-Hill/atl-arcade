@@ -43,7 +43,21 @@ export const INTRO = {
   reveal: 2.5,
   // The longest step of the flight clock (s). A slow frame does not jump.
   maxStep: 0.25,
+  // The front screen waits at most this long (s) after the first frame for
+  // the skater model (frontHeld). After that it shows with the capsule.
+  modelWait: 6,
 };
+
+// Pure: does the front screen wait for the skater model? The intro and the
+// title camera start 5.2 m from the skater, so the capsule and the change
+// to the model would show (review 2026-12-08). While this is true the load
+// screen stays and the front clock does not run. `waited` is the time since
+// the first frame (s). A load error, the capsule skater (?skater=capsule)
+// and the time limit all end the wait.
+export function frontHeld({ loaded = false, error = null, capsule = false, waited = 0 } = {}, config = INTRO) {
+  if (loaded || error || capsule) return false;
+  return waited < config.modelWait;
+}
 
 // Pure: where the page starts. `param` is the ?intro= value.
 // - "0": straight to the game (e2e tests, the autopilot, the playtests).

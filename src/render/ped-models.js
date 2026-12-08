@@ -5,7 +5,7 @@ import { getDracoLoader } from "./skater-model.js";
 import { PEDS } from "../sim/peds.js";
 import { ACT, POSE } from "../sim/ped-activity.js";
 import { leashPoints } from "./leash.js";
-import { CROWD_FRAMES, createPedCrowd } from "./ped-crowd.js";
+import { CROWD_FRAMES, createPedCrowd, crowdFramesFor } from "./ped-crowd.js";
 import { PED_VARIANTS, PED_VARIANT_URLS, atlasMaterial, createLookPicker, lookAtlas, lookTile, pedLooks } from "./ped-variants.js";
 
 // The Meshy people (assets/people/; docs/people-props.md) for the walkers
@@ -156,7 +156,7 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
           companions: PED_COMPANION,
           walkClip: PED_WALK_CLIP,
           size: crowd,
-          frames: crowdFrames,
+          frames: crowdFramesFor(crowdFrames),
         });
         group.add(crowdView.group);
       }

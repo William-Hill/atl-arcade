@@ -131,7 +131,7 @@ import { createLandmarkBanner, districtAccent } from "./ui/landmark-banner.js";
 import { createChimes } from "./audio/chimes.js";
 import { createTeachPrompts } from "./ui/teach-prompt.js";
 import { createCallouts } from "./ui/callouts.js";
-import { flightLine, introPlan, introPose, introSeen, markIntroSeen, nearestDistance, titlePose } from "./ui/intro.js";
+import { flightLine, frontHeld, introPlan, introPose, introSeen, markIntroSeen, nearestDistance, titlePose } from "./ui/intro.js";
 import { createFrontScreen } from "./ui/front-screen.js";
 import { applyCaptureDefaults, captureOn, createCaptureClock, requestFrames, tickCapture } from "./ui/capture.js";
 
@@ -1573,6 +1573,18 @@ if (front && frontPlan.start === "title") markIntroSeen(introStorage);
 // The point the intro camera looks at: the shadow box follows it, because
 // the flight goes far from the skater.
 let frontFocus = null;
+// The front screen waits for the skater model (frontHeld in src/ui/intro.js):
+// the load screen stays and the front clock does not run. `frontWaitFrom` is
+// the time of the first frame (ms). The wait ends one time and stays ended.
+let frontWaiting = Boolean(front);
+let frontWaitFrom = null;
+function frontWait() {
+  if (!frontWaiting) return false;
+  const ms = performance.now();
+  if (frontWaitFrom === null) frontWaitFrom = ms;
+  frontWaiting = Boolean(front?.active) && frontHeld({ loaded: skaterModel.loaded, error: skaterModel.error, capsule: skaterName === "capsule", waited: (ms - frontWaitFrom) / 1000 });
+  return frontWaiting;
+}
 function frontCamera(state) {
   const height = (x, z) => terrainOf(level).height(x, z);
   const pose = state.phase === "intro" ? introPose(state, introLine, introAnchor, skater.position, height) : titlePose(skater.position, skater.yaw, state.orbit);
@@ -1592,6 +1604,7 @@ let stepper = createStepper();
 let ticks = 0;
 let last = performance.now();
 let frames = 0;
+let loaderUp = true;
 
 // Screen-space recorder for the camera test: samples the skater's
 // normalized device coordinates every `every` frames.
@@ -1704,8 +1717,9 @@ function frame(now) {
     controls.target.set(skater.position[0], skater.position[1] + 1, skater.position[2]);
     controls.update();
   }
+  const frontHold = frontWait();
   if (front?.active && !paused) {
-    front.update(elapsed, { moving: !effects.reducedMotion });
+    front.update(frontHold ? 0 : elapsed, { moving: !effects.reducedMotion });
     if (front.active) frontCamera(front.state);
   }
   if (follow && !paused && !front?.active) {
@@ -1849,9 +1863,14 @@ function frame(now) {
   perf.frame();
   frames += 1;
   if (frames === 1) {
-    loader.hide();
     performance.mark("atl:first-frame");
     firstFrameDone();
+  }
+  // The load screen hides after the first frame, or when the front screen
+  // has the skater model (frontWait).
+  if (loaderUp && !frontHold) {
+    loaderUp = false;
+    loader.hide();
   }
   if (captureClock && captureClock.pending === 0 && captureWaiters.length) {
     const done = captureWaiters;
@@ -1910,6 +1929,10 @@ window.__atl = {
       return front ? front.state : { phase: "play" };
     },
     plan: frontPlan,
+    // True while the front screen waits for the skater model.
+    get held() {
+      return frontWaiting;
+    },
     press: () => (front ? front.press() : "play"),
     restart: () => (front ? front.restart() : "play"),
   },

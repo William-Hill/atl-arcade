@@ -58,6 +58,7 @@ import { createEastsideZone2Art } from "./render/eastside-zone-2.js";
 import { createEastsideZone3Art, ZONE3_BRIDGE_IDS } from "./render/eastside-zone3.js";
 import { createEastsideZone4Art } from "./render/eastside-zone4.js";
 import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zone-5.js";
+import { createEastsideZone6Art, ZONE6_REPLACEMENTS } from "./render/eastside-zone-6.js";
 import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
 import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
@@ -300,6 +301,10 @@ const zone4Art = wave2ArtEnabled ? createEastsideZone4Art(scene, { approaches: !
 const zone5Art = wave2ArtEnabled && !previousEastsideArt
   ? createEastsideZone5Art(scene, { showProps: params.get("props") !== "0" })
   : null;
+// Zone 6 (#509). In development, ?zone6=before keeps the art of the other zones only.
+const zone6Art = wave2ArtEnabled && !previousEastsideArt && (!import.meta.env.DEV || params.get("zone6") !== "before")
+  ? createEastsideZone6Art(scene, { showProps: params.get("props") !== "0" })
+  : null;
 const pbrLite = isPbrLite({ look, quality, param: params.get("pbrlite") });
 const lite = pbrLite ? PBR_LITE : null;
 // A pbr lite value, or its URL override (to tune one cut at a time).
@@ -339,6 +344,7 @@ const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareC
 const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
 const replaceableBuildingIds = [
   ...trialBuildingIds, ...(zone7Module?.ZONE7_REPLACEMENTS ?? []), ...(zone5Art ? ZONE5_REPLACEMENTS : []),
+  ...(zone6Art ? ZONE6_REPLACEMENTS : []),
 ];
 const replaceableBridgeIds = selectedTrial?.bridgeIds ?? [
   ...(eastsideZone3 ? ZONE3_BRIDGE_IDS : []), ...(zone4Art ? HIGHLAND_BRIDGE_IDS : []),
@@ -1816,12 +1822,14 @@ function frame(now) {
       zone2Art?.update(viewPosition);
       zone4Art?.update(viewPosition);
       zone5Art?.update(viewPosition);
+      zone6Art?.update(viewPosition);
     }
     const overlaidBridges = artTrial?.bridgeVisible ?? [
       ...(eastsideZone3?.bridgeVisible ? ZONE3_BRIDGE_IDS : []), ...(zone4Art?.replacedBridges ?? []),
     ];
     const overlaidBuildings = artTrial ? replacedBuildings : [
       ...(zone7Art?.replacedBuildings ?? []), ...(zone5Art?.replacedBuildings ?? []),
+      ...(zone6Art?.replacedBuildings ?? []),
     ];
     // A held take passes its own clock, so the tree wind sways 1/fps a frame.
     levelView.update(viewPosition, heldSeconds === null ? undefined : now / 1000, artTrial?.landscapeVisible ?? eastsideZone1?.landscapeVisible, overlaidBridges, overlaidBuildings);
@@ -2129,6 +2137,9 @@ window.__atl = {
     },
     get zone5() {
       return zone5Art?.status ?? null;
+    },
+    get zone6() {
+      return zone6Art?.status ?? null;
     },
     get zone7() {
       return zone7Art?.status ?? null;

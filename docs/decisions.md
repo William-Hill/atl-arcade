@@ -3645,3 +3645,47 @@ The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB 
 Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
 
 Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.
+
+### December 8, 2026 · Eastside zone 6: Inman Village and Lake Avenue east blocks
+
+Zone 6 is the last zone of the parallel build plan: `z` from 470 m to 760 m, east of `x = -50 m` (#509). The normal PBR level now streams four Draco packages for it by proximity, 3.42 MB in total. No package loads at the normal spawn.
+
+The earlier trail passes for Inman Way, the Inman Village Curve and Ladybird Grove ran only in the development comparison. Zone 6 rebuilds their photo-referenced buildings with the same Blender builders and puts them in the normal level. The 131.6 m of main trail between the Zone 4 line and the Zone 5 line uses the Zone 5 concrete recipe, so the two sides match at `x = -50 m`. The streets, sidewalks and curb ramps of the east blocks use the shared scanned asphalt and concrete. The ordinary buildings of the east blocks keep the shared PBR facade kit.
+
+One owner for each feature on a zone line, by mapped feature ID. Zone 6 owns the Inman Way townhomes `w211062132`, the curve townhomes `w334597487` and Ladybird Grove `w211061638`. Ladybird Grove is west of `x = -50 m`, but Zone 5 did not replace it and the building stays whole. The Krog Street sidewalk `w742982447` stays with the McGruder package. Each street and sidewalk that crosses a line is split at the line.
+
+A parked car stood on the mapped Lake Avenue crossing at Hale Street (`w1384831587`) and closed its curb ramps. A level can now mark a mapped crossing `keepClear`, and the parking pass keeps a car 1.5 m clear of a marked crossing. Zone 6 marks its 12 mapped crossings. Each other parked car keeps its place, kind and color.
+
+In development, `?zone6=before` shows the level without the Zone 6 packages for a matched comparison. [Evidence and handoff](../reports/eastside-zone-6/README.md) · [Photo and material credits](../assets/landmarks/eastside-zone-6/provenance.json)
+
+## 2026-12-08: Joint limits and a gate for the skater clips in Blender (#504, #317)
+
+Why: the Cascadeur test of 2026-12-01 to 2026-12-03 moved the arms past their limits and had a 175 degree ankle flip in the push clip. The Blender physics pass had only the 13 Crossroads checks, and all shipped clips pass them.
+
+Decision:
+- One data file has the rotation limit of each joint: `scripts/blender/skater_joint_limits.json`. It has 18 profiles for the 65 joints of the Mixamo rig. Each profile and each value has a source or a reason. The 13 Crossroads values (`LIMITS`, `IMPOSSIBLE`) are in the same file; `skater_joint_limits.py` reads them from it.
+- The limit rule: normal range of motion (the AAOS table, as given in Norkin and White) plus 25%, rounded up to 5 degrees. A value over a limit is a FAIL. There is no WARN level for the new limits.
+- Exceptions, each with its reason in the file: the knee and the elbow are hinges (bend, hyperextension, and the angle off the hinge axis); ankle dorsiflexion uses the weight-bearing value (40 degrees, the lunge test), not the 20 degrees of the table; the knee pole angle of the rigs (23 to 24 degrees, #170) is added to the knee off-hinge limit and to the foot toe-out limit; the toe bone is in a rigid skate (30 degrees up, 10 degrees in the other directions); the end markers of the rig must stay at rest; the root has no limit.
+- The measure does not use the bone rolls: the rotation of a joint is read in the axes of the armature, relative to the rest pose, as a swing and a twist. The upper arm is read from the arm at the side of the body, not from the T-pose. A right joint is mirrored, so one profile applies to both sides. `scripts/blender/joint_gate.py` has the full text.
+- Ankle flip: the foot turns more than 45 degrees between 2 frames, relative to the shin (1350 degrees per second at 30 frames per second; the fastest ankle motion of an athlete is about 1000). Wheel flip: the foot bone or the toe bone turns more than 90 degrees between 2 frames in armature space. Ground: the lowest skate vertex is more than 5 mm below z = 0.
+- `npm run gate:skaters` runs the gate headless on all clips of Nia and Marcus and writes `docs/characters/joint-gate/` (`README.md`, `nia.json`, `marcus.json`). It exits with code 1 when a clip fails. Set `BLENDER` to the Blender program when `blender` is not on the path. `npm run gate:skaters:self-test` is the control.
+- `skater_physics_pass.py` runs the gate on each clip that it makes. When a clip fails, the run exits with code 1 and the GLB gets the name `<name>-physics.rejected.glb`, so the graft step does not find it. `graft-clips.mjs` did not change.
+- This change does not change a GLB. The clip fixes belong to #510.
+
+Result on `main` (Blender 5.2.5 LTS, 30 frames per second): 28 PASS and 39 FAIL of 67 clips (Nia 17 PASS and 15 FAIL of 32; Marcus 11 PASS and 24 FAIL of 35). No clip has a wheel flip. One clip has an ankle flip (Marcus `air_rocket`, 45.1 degrees). Four clips have a skate in the ground (`grind_soul` and `grind_unity` of both skaters, 10 to 24 mm). Most failures are the foot: dorsiflexion of more than 50 and up to 123 degrees in the jumps, the landings, the air tricks, and the bail, and a foot twist of up to 179 degrees in the Marcus air tricks and `dance_sitspin` (with a thigh twist of 178 degrees: the leg is turned one half turn and the foot turns it back). The report has the worst frame of each clip.
+
+Limits of this decision:
+- The ranges in the data file are the standard values of the AAOS table and of Neumann, written from memory. Nobody compared them with the books in this session. An owner or a physical therapist can correct a value in the one file.
+- A swing reading is exact for a motion in one plane and approximate for a mixed motion. The shoulder is the weakest reading.
+- The 25% margin and the two flip limits are choices. Before the knee pole angle went into the toe-out limit, 54 of 67 clips failed on a trait of the rig, not on a fault of a clip.
+- The rail of a grind is not in the clip, so the gate reads a skate on a rail against z = 0. #510 must decide: move the skates up in the 4 clips, or give the grinds a written exception.
+- A FAIL is a number. A person did not look at the failed frames.
+
+The follow-ups of #317 (review of #313), in `skater_physics_pass.py`:
+1. The wheel step is computed before the support polygon (`wheel_lift`). A dragging skate that the step puts on the ground is in the polygon, also when its sampled lowest point is above `CONTACT`.
+2. The `A_UP` bound is applied again to the vertical target after the recoil and the drive load. The report has the final vertical acceleration of the keyed clip (`vertical_final`); a value out of range prints a WARN and does not stop the run.
+3. `reach_ok` takes the leg lengths from the original matrices and the ankle positions from the targets. A frame that stays out of reach loses its hips shift, and then its wheel step; the report lists the frames (`reach`).
+4. `spine_check` measures the spine bend and twist of the final pose on every frame, before the keys, against `spine_bend_max_deg` and `spine_twist_max_deg`. A frame over a limit gets its source spine rotation back.
+5. Reports: `docs/characters/physics-pass/*-clip-probe-after.json` and `*-joint-limits.json` are new, from the shipped GLBs and the present code. `*-metrics-shipped.json` (new, `--measure`) has the metrics of the shipped `push`, `coast`, and carve clips. `*-metrics.json` (before and after of the run of 2026-11-21) is not regenerated: that needs a new pass on the clips from before the pass and a new graft, which is the work of #510.
+
+The pass ran in a scratch directory on both skaters with these changes, and the output was not grafted. In that run the new repair paths did nothing: the vertical target was in range, no frame was out of reach, and the spine was at 25 degrees or less. The paths have no test with a clip that needs them.

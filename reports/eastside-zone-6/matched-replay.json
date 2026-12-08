@@ -1,0 +1,1029 @@
+{
+  "browser": "153.0.8010.12",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "flags": "level=beltline&run=free&quality=high&mute=1&facts=offline&governor=0&npcseed=1&carseed=1",
+  "before": "zone6=before (development)",
+  "simulationFps": 60,
+  "filmFps": 30,
+  "filmBytes": 4841278,
+  "frames": 533,
+  "distance": 75.03055574254672,
+  "script": [
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 20,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 7,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 6,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 5,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 6,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 7,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 7,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 6,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 13,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 12,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 8,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 15,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 18,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 11,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 24,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 12,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.02,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.03,
+        "push": true
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.04,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0.04,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.05,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.04,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.05,
+        "push": false
+      }
+    },
+    {
+      "frames": 15,
+      "input": {
+        "steer": 0.04,
+        "push": false
+      }
+    },
+    {
+      "frames": 8,
+      "input": {
+        "steer": 0.03,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0.03,
+        "push": true
+      }
+    },
+    {
+      "frames": 20,
+      "input": {
+        "steer": 0.02,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0.02,
+        "push": false
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 5,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 5,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 5,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 3,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 7,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 9,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": true
+      }
+    },
+    {
+      "frames": 2,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    },
+    {
+      "frames": 9,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 18,
+      "input": {
+        "steer": 0,
+        "push": false
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "steer": 0.01,
+        "push": false
+      }
+    },
+    {
+      "frames": 11,
+      "input": {
+        "steer": 0,
+        "push": true
+      }
+    }
+  ],
+  "spawn": {
+    "position": [
+      27.549195177598705,
+      29.109539780754556,
+      482.6319418869415
+    ],
+    "yaw": -2.4429088820783367
+  },
+  "speed": 2.6,
+  "clipFrames": {
+    "push": 275,
+    "coast": 258
+  },
+  "maxCameraDelta": 0,
+  "maxTargetDelta": 0,
+  "maxPositionDelta": 0,
+  "matchedFrames": 533,
+  "peakTriangles": {
+    "before": 640949,
+    "after": 735461
+  },
+  "end": [
+    -26.38277508163492,
+    30.23643380512817,
+    534.6301999164632
+  ]
+}

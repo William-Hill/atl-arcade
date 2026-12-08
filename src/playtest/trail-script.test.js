@@ -38,4 +38,22 @@ describe("trail script", () => {
     expect(state.position[1]).toBeCloseTo(under.height, 4);
     expect(under.height).toBeGreaterThanOrEqual(LEVEL.surfaces.trail + terrainOf(LEVEL).height(state.position[0], state.position[2]) - 1e-4);
   });
+
+  it("finishes each push stroke in a skate-camera replay while following the trail", () => {
+    const [trail] = chainStrips(LEVEL.strips, "trail");
+    const env = createLevelEnv(LEVEL);
+    const { script, offTrack } = followLineScript(trail, LEVEL.spawn, env, { frames: 1200, finishPushStrokes: true });
+    const strokes = [];
+    let held = 0;
+    for (const { frames, input } of script) {
+      if (input.push) held += frames;
+      else if (held) {
+        strokes.push(held);
+        held = 0;
+      }
+    }
+    expect(strokes.length).toBeGreaterThan(2);
+    expect(Math.min(...strokes)).toBeGreaterThanOrEqual(24);
+    expect(offTrack).toBeLessThan(4.3 / 2);
+  });
 });

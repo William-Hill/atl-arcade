@@ -1,4 +1,9 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "Pillow WebP encoder",
+    "method": "Re-encode the existing game outfit images with WebP 82 at their original dimensions. Preserve the JPG sources and all outfit assignments."
+  },
   "date": "2026-11-07",
   "asset": "Outfit variants of the five Meshy people (base color only): new clothes, skin and hair colors on the same mesh and UVs, so the pbr walkers do not repeat.",
   "tool": "Meshy retexture API (meshy-7, input_task_id = the refine task of each person in ../provenance.json, enable_original_uv true, 2K base color, no PBR maps); Blender 5.x headless: scripts/blender/people_variants.py takes the base color of each retextured GLB and writes a 512 px JPEG 85 (Standard view transform).",

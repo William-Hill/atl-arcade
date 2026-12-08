@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { DEPTH_TILE, FRONT, HOUSE_FRONT, KIT, MURAL_FRAME, WALK, buildingKit, muralFrame, crownKit, crownPanel, doorBay, facadeKit, frontEdge, frontEdges, frontWalk, gableRoof, houseFronts, housePorch, ledge, minRect, offsetRing, porchSpan, roofSolar, roofVents, shopEntrance, shopFront, solidBox, stairBulkhead, wallBox, wallClear, wallDepth } from "./facade-kit.js";
 import { streetTest } from "./geo-mesh.js";
 import { createGeoGroundSampler } from "./geo-ground.js";
@@ -14,13 +14,20 @@ import { muralWalls } from "./geo-mesh.js";
 const LEVEL = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../levels/beltline-eastside/level.json"), "utf8"));
 const SQUARE = orientRing([[0, 0], [10, 0], [10, 10], [0, 10]], false);
 
-// One build of facadeKit(LEVEL) with the default arguments takes about 2 s.
-// The tests that read it share this one build. facadeKit does not change
-// LEVEL. A test must not change the result; a test that must change it
-// builds its own.
+// One build of facadeKit(LEVEL) with the default arguments takes about 4 s
+// on a 4-CPU container. The tests that read it share this one build.
+// facadeKit does not change LEVEL. A test must not change the result; a
+// test that must change it builds its own.
+//
+// The build is in a beforeAll hook, not in the first test that reads it,
+// so the build time does not count against the 5 s limit of a test. The
+// hook gets 30 s because the build is slower when the full suite runs.
+const BUILD_TIMEOUT = 30000;
 let defaultKitResult = null;
+beforeAll(() => {
+  defaultKitResult = facadeKit(LEVEL);
+}, BUILD_TIMEOUT);
 function defaultKit() {
-  defaultKitResult ??= facadeKit(LEVEL);
   return defaultKitResult;
 }
 
@@ -958,10 +965,16 @@ describe("facadeKit and the claimed landmark footprints (#200)", () => {
 });
 
 describe("the mural frame (#198)", () => {
+  // The kit with mural frames is a second full build, about 4 s.
+  let framedKit = null;
+  beforeAll(() => {
+    framedKit = facadeKit(LEVEL, undefined, null, undefined, null, undefined, { muralFrames: true });
+  }, BUILD_TIMEOUT);
+
   it("puts a cap over and a base under each mural only with muralFrames", () => {
     const murals = muralWalls(LEVEL);
     const off = defaultKit();
-    const on = facadeKit(LEVEL, undefined, null, undefined, null, undefined, { muralFrames: true });
+    const on = framedKit;
     expect(off.counts.muralFrame).toBe(0);
     expect(on.counts.muralFrame).toBe(murals.length);
   });

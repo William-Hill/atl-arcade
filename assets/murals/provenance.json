@@ -1,4 +1,11 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "Pillow WebP encoder",
+    "method": "Re-encode the existing 2048 px color atlas for runtime with WebP 84.",
+    "asset": "mural-atlas.webp",
+    "source": "mural-atlas.jpg"
+  },
   "asset": "murals",
   "description": "16 original painted-wall mural designs for the trail-facing walls of the BeltLine Eastside level (pbr look): a 4 x 4 color atlas and a roughness atlas in the cell layout of muralMesh() (src/level/geo/geo-mesh.js).",
   "generated": "2026-11-07",

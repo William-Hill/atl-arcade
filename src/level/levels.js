@@ -19,20 +19,35 @@ function facadeRulesVariant() {
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, districts, rules] = await Promise.all([
+    const [level, canopy, skatepark, features, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
       facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
+      import("./geo/inman-junction.js"),
+      import("./geo/inman-south-paving.js"),
+      import("./geo/dobbs-access.js"),
+      import("./geo/mcgruder-access.js"),
+      import("./geo/eastside-zone-1.js"),
+      import("./geo/zone7.js"),
+      import("./geo/eastside-zone-2.js"),
+      import("./geo/zone3/park.js"),
+      import("./geo/zone4/streets.js"),
+      import("./geo/eastside-zone-5.js"),
     ]);
     // The skatepark (#222) grades the terrain under its pad, so it goes in
     // before anything reads the ground. The City historic districts (#407)
     // and the style districts tag the buildings, so chooseStyle() gives the
     // same style with and without the level. The facade rule file (#318)
-    // tags the buildings it picks; chooseStyle() reads that tag first.
-    return withSkatepark(withFacadeRules(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), rules.default), skatepark.default, features.default);
+    // goes last, so it matches the building types the zones set; it tags the
+    // buildings it picks, and chooseStyle() reads that tag first.
+    const withCityMetadata = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), skatepark.default, features.default);
+    const southInman = withInmanSouthPaving(withInmanJunction(withCityMetadata));
+    const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(southInman))));
+    const central = withEastsideZone4(withEastsideZone3(withEastsideZone2(access)));
+    return withFacadeRules(withEastsideZone5(central), rules.default);
   },
 };
 

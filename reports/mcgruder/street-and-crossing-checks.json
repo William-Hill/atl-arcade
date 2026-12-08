@@ -1,0 +1,262 @@
+{
+  "crossing": 43.29349388534956,
+  "trailWidth": 4.3,
+  "footwayWidth": 3,
+  "accessDriveWidth": 4,
+  "sidewalkWidth": 1.65,
+  "endOfWalk": [
+    -141.4,
+    693.88
+  ],
+  "courtSetback": 5.368289972365977,
+  "buildingClearance": [
+    {
+      "building": "w211061299",
+      "parkingClearance": 5.638367039730928
+    },
+    {
+      "building": "w211061298",
+      "parkingClearance": 9.244888920939779
+    }
+  ],
+  "wheelStops": 27,
+  "whitePaintVerticesChecked": 344,
+  "markedRoadIntersections": [
+    "-217.88,692.63",
+    "-62.21,740.34"
+  ],
+  "rampCount": 1,
+  "samples": [
+    {
+      "name": "Dobbs handoff",
+      "position": [
+        -108.52057045671641,
+        659.4693543726099
+      ],
+      "height": 32.01110568798594,
+      "normal": [
+        0.03996722090238621,
+        0.9991814754533658,
+        -0.006245027155640122
+      ],
+      "id": "w83291377"
+    },
+    {
+      "name": "Trail and footway meeting",
+      "position": [
+        -126.26,
+        698.96
+      ],
+      "height": 32.36037358283996,
+      "normal": [
+        0.032482482400439563,
+        0.9994527851616337,
+        -0.006246484592015044
+      ],
+      "id": "w83291377"
+    },
+    {
+      "name": "West access footway",
+      "position": [
+        -138,
+        695
+      ],
+      "height": 34.41302516460419,
+      "normal": [
+        0.1564987989790404,
+        0.9630700973819204,
+        -0.21909841041617822
+      ],
+      "id": "w217602876"
+    },
+    {
+      "name": "Sampson-side kerb ramp",
+      "position": [
+        -211.01,
+        688.75
+      ],
+      "height": 37.29895504019133,
+      "normal": [
+        -0.0012649650862581044,
+        0.9973658169587938,
+        0.07252466494544134
+      ],
+      "id": "mcgruder-north-walk"
+    },
+    {
+      "name": "North sidewalk",
+      "position": [
+        -160,
+        690.43
+      ],
+      "height": 34.92401281833653,
+      "normal": [
+        0.03680018160005196,
+        0.9496895850919492,
+        0.31102321232037416
+      ],
+      "id": "mcgruder-north-walk"
+    },
+    {
+      "name": "Gravel access drive",
+      "position": [
+        -160,
+        692.1
+      ],
+      "height": 34.85068798065184,
+      "normal": [
+        0.03771614284382437,
+        0.9733274807689996,
+        -0.22629871353778597
+      ],
+      "id": "w217602877"
+    },
+    {
+      "name": "Court north aisle",
+      "position": [
+        -106,
+        701
+      ],
+      "height": 28.346963052749636,
+      "normal": [
+        0.031233192283616363,
+        0.9994621530757236,
+        0.00999461199914338
+      ],
+      "id": "mcgruder-east-parking"
+    },
+    {
+      "name": "Planted parking island",
+      "position": [
+        -93,
+        712
+      ],
+      "height": 27.51962441205978,
+      "normal": [
+        0.022437255566421444,
+        0.9972202347253258,
+        0.07105190368324645
+      ],
+      "id": "ground"
+    },
+    {
+      "name": "Court south aisle",
+      "position": [
+        -85,
+        720
+      ],
+      "height": 27.04656188726425,
+      "normal": [
+        -0.003746873093753051,
+        0.9991432897590945,
+        0.04121465117398971
+      ],
+      "id": "mcgruder-east-parking"
+    },
+    {
+      "name": "Krog sidewalk at north entrance",
+      "position": [
+        -55.94,
+        706.79
+      ],
+      "height": 27.232699806690214,
+      "normal": [
+        0.008743303904676519,
+        0.9992118618184883,
+        0.038719631171550487
+      ],
+      "id": "w742982447"
+    },
+    {
+      "name": "Krog sidewalk at south entrance",
+      "position": [
+        -64.59,
+        727.19
+      ],
+      "height": 27.524925091266624,
+      "normal": [
+        0.18189963166902887,
+        0.9832402892310099,
+        0.01229055049993816
+      ],
+      "id": "w742982447"
+    },
+    {
+      "name": "Trail end",
+      "position": [
+        -135.34814774454267,
+        729.336110688693
+      ],
+      "height": 32.620604833234005,
+      "normal": [
+        0.003749633565481259,
+        0.9999429719120235,
+        -0.00999965858790348
+      ],
+      "id": "w83291377"
+    }
+  ],
+  "browserRides": [
+    {
+      "name": "West access drive",
+      "traveled": 7.221511825745405,
+      "surfaces": [
+        "w217602877"
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      }
+    },
+    {
+      "name": "North sidewalk",
+      "traveled": 9.562502996401657,
+      "surfaces": [
+        "mcgruder-north-walk"
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      }
+    },
+    {
+      "name": "West footway onto the main trail",
+      "traveled": 12.970354822658884,
+      "surfaces": [
+        "w217602876",
+        "w83291377"
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      }
+    },
+    {
+      "name": "East parking court",
+      "traveled": 8.111672267187481,
+      "surfaces": [
+        "mcgruder-east-parking"
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      }
+    }
+  ]
+}

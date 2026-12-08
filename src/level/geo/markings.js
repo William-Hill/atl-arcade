@@ -320,6 +320,7 @@ export function roadMarkings(level) {
   // The crosswalks: one for each street arm at each intersection of two
   // named streets, past the cross street (lanes.js crosswalksOf()).
   const crosswalks = crosswalksOf(level, streets, isOneway);
+  const mappedCrossings = (level.crossings ?? []).filter(({ id }) => level.mappedCrosswalkRoads?.[id]);
   // The crosswalk distance from the node, and the far side of the stop bar.
   const crossAt = (c) => c.crossHalf + S.crossOut;
   const stopEnd = (c) => crossAt(c) + S.crossDepth / 2 + S.stopGap + S.stopDepth;
@@ -342,6 +343,11 @@ export function roadMarkings(level) {
         r = Math.max(r, kind === "curb" ? crossAt(c) + S.crossDepth / 2 + 0.2 : stopEnd(c) + 0.1);
       }
       cuts.push({ x: n.x, z: n.z, r });
+    }
+    for (const { id, points } of mappedCrossings) {
+      if (level.mappedCrosswalkRoads[id] !== s.id) continue;
+      const [x, z] = points[Math.floor(points.length / 2)];
+      cuts.push({ x, z, r: S.crossDepth / 2 + 0.2 });
     }
     return cuts;
   };

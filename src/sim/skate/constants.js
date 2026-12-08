@@ -51,11 +51,17 @@ export const SKATER_BODY = {
 // Follow camera, THPS style: behind and above, leads the travel direction,
 // pulls back with speed, smooths through turns.
 export const CAMERA = {
-  distance: 6.5, // m behind the skater at rest. min 4 / typical 6.5 / max 10.
+  distance: 5.6, // m behind the skater at rest.
   height: 2.8, // m above the skater's feet. min 1.5 / typical 2.8 / max 5.
   lookAhead: 3.0, // m ahead of the skater that the camera looks at, at full speed. min 0 / typical 3 / max 6.
   lookHeight: 1.0, // m above the feet for the look-at point. min 0.5 / typical 1 / max 1.6.
-  speedPullback: 0.22, // extra m of distance per m/s. min 0 / typical 0.22 / max 0.5.
+  // On a tall screen (width / height under portraitAspect) the camera comes
+  // closer and lower and aims higher: the skater is bigger and sits in the
+  // lower half, and the city ahead fills the top, not the trail under the
+  // camera (sim/camera.js framingFor).
+  portraitAspect: 0.8,
+  portrait: { distance: 4.5, height: 2.2, lookHeight: 1.5 },
+  speedPullback: 0.17, // extra m of distance per m/s.
   maxPullback: 3.0, // m cap on the speed pullback. min 0 / typical 3 / max 6.
   yawSmoothing: 5.0, // 1/s rate the camera yaw chases the skater yaw. min 2 / typical 5 / max 12.
   maxYawRate: 3.0, // rad/s cap on the camera swing, so a turnaround takes about 1 s. min 1.5 / typical 3 / max 6.

@@ -200,6 +200,22 @@ function buildLayout(level) {
       }
     }
   }
+  // Grade the ends of footways that have authored surface connections.
+  // Use the same ramps for the rendered mesh and the ground sampler.
+  for (const { s, cum, L, cuts, ramps } of info.values()) {
+    for (const { end, surface, source } of s.walkJoins ?? []) {
+      const h1 = level.surfaces?.[surface];
+      if (L < CURB.ramp || h1 === undefined) continue;
+      const start = end === "start";
+      const [s0, s1] = start ? [0, CURB.ramp] : [L - CURB.ramp, L];
+      const overlaps = ([lo, hi]) => lo < s1 && hi > s0;
+      if (cuts.some(overlaps) || ramps.some(ramp => overlaps([ramp.s0, ramp.s1]))) continue;
+      const a = frame(s.points, cum, start ? s1 : s0);
+      const b = frame(s.points, cum, start ? s0 : s1);
+      ramps.push({ id: s.id, strip: s.id, kind: "end", a: [a.x, a.z], b: [b.x, b.z], r: s.width / 2,
+        h0: top, h1, s0, s1, source });
+    }
+  }
   // The ramps at the crossing ends.
   for (const e of crossingEnds(level)) {
     let best = null;

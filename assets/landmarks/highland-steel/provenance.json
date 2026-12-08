@@ -1,0 +1,49 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "highland-steel-pbr.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "asset": "highland-steel-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Model the next 75 meters of the Eastside Trail after the Bernina Avenue run, along the North Highland Steel frontage and up to the mapped access toward North Highland Avenue. Match real photos, use physically based materials, and preserve the existing playable grade and path alignment.",
+  "method": "Use the game terrain, building footprint and mapped access path. Original Blender geometry reconstructs the inset ribbed panels, warm masonry, dark balconies, concrete base and trail paving. The photographs guide the cladding palette, street-side shade and broad planted bank. The bay spacing, balcony placement, planting and signage are modeling estimates. Reference photos guide modeling.",
+  "credits": [
+    {
+      "name": "North Highland Steel Apartments",
+      "use": "Property aerial and exterior photography for the warehouse-sized massing, warm brick, ribbed gray siding, dark balcony guards and orange accents.",
+      "url": "https://www.nhighlandsteel.com/amenities/"
+    },
+    {
+      "name": "Esri World Imagery",
+      "use": "Aerial image of the exact handoff-to-access segment for the paved connector, street setback, tree placement, and green bank opposite the apartments.",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    },
+    {
+      "name": "Vantage Realty Partners",
+      "use": "North Highland Steel leasing photography for ribbed panel seams and the dark steel architectural detail.",
+      "url": "https://static1.squarespace.com/static/5432a8fee4b0bb2c6b8c8f9e/t/5523f663e4b05485b52c249e/1428420195234/North%2BHighland%2BSteel%2BFlyer.pdf"
+    },
+    {
+      "name": "Atlanta Beltline",
+      "use": "North Highland Avenue access confirmation behind 240 North Highland Avenue.",
+      "url": "https://www.youtube.com/watch?v=2N8hBhLm9JA"
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Existing mainline and access route, building footprint, and level terrain.",
+      "url": "https://www.openstreetmap.org/copyright",
+      "elevation": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "name": "Poly Haven",
+      "use": "Bundled CC0 red_brick, brushed_concrete_03, concrete_floor_03, and leafy_grass base-color, normal, and roughness scans.",
+      "url": "https://polyhaven.com/textures"
+    }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/highland-steel.py"
+}

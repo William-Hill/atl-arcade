@@ -3432,3 +3432,216 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - `scripts/building-sources.mjs` reads the live file: a building with no OSM material whose facade comes from a rule gets a `facade` fact with source `facade-rule` and confidence `low` (a game style, not a surveyed material).
 - For #435 (per-building style files for the hero streets): the override object is the place for a per-building entry, and new result fields (a kit or script) go next to `style`, `roof`, and `pitch` in the checked key list. #318 does not add them.
 - Ideas only from the Pocket City skill (MIT, April Zhu and Tolga Cohce): rules by building attributes with first match wins. No code is copied.
+
+## 2026-11-30 — Capture mode and portrait framing for social video
+
+Skate ATL appears as a short flash in vertical (9:16) social video for the Concept to Playable workshop. Main had the pieces (`?intro=`, `?date=`/`?time=`/`?weather=`, seeds, photo mode, `runScript`) but no clean, repeatable take: the HUD, touch hints, minimap and cards filled a 9:16 frame, and the frame clock ran on wall time, so a software GPU filmed a different, choppy ride.
+
+- `?capture=1` (`src/ui/capture.js`): hides the DOM game UI (the ODbL credit stays on screen), and sets `intro=0`, `teach=0`, `mute=1`, `date=10-15`, `governor=0`, `quality=high`, `pedrigs=24` when the URL leaves them out. `quality=high` keeps the PBR look on a software GPU, which would otherwise film the low toon tier. `pedrigs=24` gives the 24 nearest walkers a rig with a smooth walk clip (the high tier has 8, often behind the camera). The other walkers step through 8 baked poses per stride (`CROWD_FRAMES`, about 7 a second), which films as stop motion. On SwiftShader a 3 s 540x960 ride took 422 s with 24 rigs and 425 s with 8.
+- Held-clock stutter (`src/ui/capture.js`, `src/main.js`): the game steps the held clock by exactly `1 / fps` s, not by `now - last`. That difference rounds, and at 30 fps the 60 Hz sim ran 1 or 3 steps in about 1 frame in 100 instead of 2. The groove clips do not follow the beat clock while the held clock runs: the beat clock is on wall time, so the clips would jump between held frames. `npm run capture` writes `stepsPerFrame` (2 at 30 fps in every frame) to `run.json` and the skater and camera per frame to `motion.json`. Two cases run other counts, and `run.json` records them: a PERFECT hit stop (#338) slows the sim for its frames, and a frame with photo mode, the map or a menu open advances no sim time. A paused render (`__atl.renderPaused`) keeps the frame pending until it resumes.
+- `__atl.capture.hold(fps)` / `step(n)` / `release()`: a held clock. Each frame waits for a step and advances the game clock exactly 1/fps s, so takes repeat frame for frame on any GPU. The rate is 12 to 240 fps: under 12 a frame needs more than the stepper's 5-step catch-up cap. A new `hold()` resolves the waiters of the old one with null.
+- `npm run capture -- --shot intro|hero|ride` (`scripts/capture-clip.mjs`): films a shot frame by frame to PNG and MP4 (1080x1920 by default).
+- Portrait framing (`framingFor` in `src/sim/camera.js`, `CAMERA.portrait`): under an aspect of 0.8 the follow camera comes closer and lower and aims higher (distance 5.6 to 4.5 m, height 2.8 to 2.2 m, look-at 1.0 to 1.5 m), so the skater is bigger and sits in the lower half and the city ahead fills the top, not the trail under the camera. The field of view stays 60 degrees. This also applies to phone play in portrait.
+- Portrait values tuned again (2026-12-08): the first values (5.2 m, 2.3 m, 1.5 m) were set when the landscape distance was 6.5 m. Main changed the landscape distance to 5.6 m and the speed pullback to 0.17 (2026-12-03 entry). The portrait distance keeps the same ratio to the landscape distance (0.8), and the height drops to keep the same downward angle (about 9 degrees). On a 405x720 viewport the hips of the skater are at NDC y -0.26 at rest (-0.22 before) and -0.23 at speed. The first camera pose after a reset uses the tuning for the screen shape (`createFollowCamera`), so a tall screen does not start at the landscape pose.
+- Capture mode shows the photo panel, the full map and an open menu dialog (`src/shell.css`). Before, a key opened them and the capture rule kept them invisible but active. Their buttons stay hidden.
+
+## 2026-11-30 — Intro opens on the skater; title camera along the trail
+
+The first 3 s of a vertical cut must show the skater. The intro was a 16 m high flight 270 m from the spawn, so she never showed, and the title orbit framed the grass bank at the side of the trail.
+
+- Intro crane (`introPose` in `src/ui/intro.js`): the intro starts 5.2 m in front of the skater at her height, looking at her, and rises to the flight height in `INTRO.reveal` (2.5 s) while it pulls back along the trail at `INTRO.speed`. The look point moves 45 m past her, so she stays in the frame for the whole intro (9 s). On BeltLine Eastside she starts under the John Lewis Freedom Parkway bridge. `state.flight` still moves, so the flight e2e checks hold; a level without a skater keeps the plain flight.
+- Title camera (`INTRO.titleStart`, `titleHeight`, `titleLook`): the orbit starts 0.15 rad from her heading (was 0.6), at 1.4 m (was 1.8), looking at 1.1 m (was 1.05), so the trail behind her and the bridge fill the frame, not the bank. The trail is in a cut, so no skyline shows from the spawn.
+- `__atl.front.restart()`: the intro or the title screen again from its first frame. `npm run capture -- --shot intro` calls it after the load, because the page plays the intro while it loads.
+- Crowd walk poses (`?crowdframes=<n>`, `createPedModels({ crowdFrames })`): capture mode bakes 16 walk poses per stride for the walkers without a rig (the game keeps `CROWD_FRAMES` = 8), so a far walker steps about 14 poses a second, not 7. On SwiftShader (beltline-eastside, high tier) the bake went from 305 ms to 464 ms at load and the baked vertices from 1.22 M to 2.11 M (+73%); `__atl.pedModels` reports `crowdFrames`, `crowdVerts` and `crowdBakeMs`, and `npm run capture` writes them to `run.json`. 16 in the game waits for a measurement on a phone.
+- Wait for the skater model (2026-12-08, `frontHeld` in `src/ui/intro.js`): the intro and the title camera start 5.2 m from the skater, but the skater GLB arrived after the first frame. A browser run showed the capsule until intro time 2.0 s, then the change to the model. Now the load screen stays and the front clock does not run until the model is ready. A load error, `?skater=capsule`, or 6 s after the first frame (`INTRO.modelWait`) ends the wait. The first frame still starts the late loads. `__atl.front.held` gives the state.
+- `?crowdframes` accepts a whole number from 1 to 64 (`crowdFramesFor` in `src/render/ped-crowd.js`). Other values give the game count (8): zero poses would leave a moving walker with no pose.
+
+## 2026-12-03 — Ponce City Market Blender comparison
+
+The Vite dev game accepts `?level=beltline&ponce=before` or `?level=beltline&ponce=after`. Both start on the same 100 m section of the Eastside Trail facing south. The in-game buttons and V switch the art in place. Restart stretch returns the player to the comparison start. The panel displays the median FPS and 95th-percentile frame time of the last sample window.
+
+The Blender 5.2.4 bake places brick relief and multipane windows on the mapped east facade, rebuilds The Shed and timber approach from visual references, and drapes concrete slabs over the current terrain triangles. The GLB is 1,240,380 bytes with 57,354 triangles across 19 meshes. The approach dimensions and grade are approximate. Rapier and the skate controller use the original terrain and mapped paths. The asset is specific to the dev comparison and is omitted from the production build. [Bake script](../scripts/blender/ponce-trail.py), [asset provenance](../assets/landmarks/ponce-trial/provenance.json)
+
+The Playwright comparison drove two 100.3 m rides per variant per tier, in Before/After/After/Before order. It verified the live switch while pushing, the restart control, matching end positions within 1 cm, and 249 colliders in every ride. Chromium 153 on an M4 Max with ANGLE Metal held 59.9 median FPS in every run. Desktop high-tier p95 was 16.7 ms before and 16.7–16.8 ms after. Phone-tier p95 was 16.8 ms in both modes. Median draw calls went from 268 to 322 on high and 59 to 71 on phone. The phone viewport and render tier ran on the Mac, so physical-phone frame time and cold-load impact remain unmeasured. [Comparison image](../reports/ponce-trial/before-after.jpg), [raw runs](../reports/ponce-trial/performance.json), [Playwright benchmark](../scripts/ponce-trial-check.mjs)
+
+### Photo-referenced second pass
+
+Trail-level photographs and the 2012 permit plan establish the long porch parallel to the trail and the crosswise Trestle behind it. The revision models the orange truss, suspended red letters, concrete stairs, timber screens, and rails, along with the planted verge and scored concrete. Footway and level coordinates locate the entrance. Heights, dimensions, and planting positions are approximations. The art uses photo-matched colors and bundled CC0 material scans. The first-pass performance figures above describe its smaller asset. The revised GLB is 3,005,432 bytes with 87,814 triangles across 27 meshes. [Photo and plan references](../assets/landmarks/ponce-trial/provenance.json), [original ride](../reports/ponce-trial/ponce-skate-before-after.mp4), [photo-referenced comparison](../reports/ponce-trial/ponce-skate-photo-before-after.mp4)
+
+### 725 Ponce and the east trail edge
+
+The next Blender pass adds the 725 Ponce frontage across from The Shed. Photographs inform the pale concrete bays, blue-gray windows, dark canopy, timber grocery porch, outdoor steel stair, and rust-colored planters. The frontage overlays the game's generic facade and its procedural mural on the study variant. The mapped access loop guides the planting island and gaps in the trail-edge grasses. The copy uses approximate dimensions and the level's existing collision. The combined Draco GLB is 3,734,392 bytes with 133,326 triangles across 51 meshes. [Photo references and credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison uses the photo-referenced Shed pass on the left and the new combined pass on the right. Both sides replay the same 100.3 m line at the previous speed and share an identical camera turn toward 725 Ponce. Headless Chromium verified matching skater and camera positions across the 774 frames and 249 colliders in both runs. The 60 fps video is a fixed-timestep capture. [Side-by-side ride](../reports/ponce-trial/ponce-skate-725-ponce-comparison.mp4)
+
+### Landscaping and trail surfaces
+
+Trail-level Atlanta Beltline and Garey Gomez photographs informed the lawn by The Shed, the taller grasses and shrubs by 725 Ponce, and the concrete and gravel edges. The Blender bake follows the existing terrain triangles, uses subtle color changes between concrete pours, and blends the lawn into the underlying level. The dev comparison replaces 16 tree meshes at their existing trunk anchors in After and restores the original instances in Before. The tree forms and planting locations are visual estimates. The combined GLB is 6,166,956 bytes with 227,397 triangles across 62 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The recording pairs the previous Shed + 725 Ponce capture with the landscaping pass. Both rides cover 100.3 m with matching skater and camera positions at all 774 samples and 249 colliders. Chromium also verified the tree swap in both directions. [Landscaping comparison](../reports/ponce-trial/ponce-skate-landscaping-comparison.mp4)
+
+### Ford Factory trail frontage
+
+The Ford Factory pass follows the OpenStreetMap footprint and the recent exterior images in the property gallery. The trail wall gets red-brick piers, recessed factory sash, the shallow pale arch row and cornice, blue tile inserts, and the low shop awnings and stepped patios. The south return uses the light masonry visible in the aerial photograph. Window dimensions and patio grades are estimated from the photos. The terraces and facade are render geometry and the original level colliders continue to drive the skate run. The combined asset is 6,617,432 bytes with 262,537 triangles across 81 meshes. [Photo references](../assets/landmarks/ponce-trial/provenance.json)
+
+The recording compares the landscaping pass with the Ford Factory addition. The original camera movement, skater positions, and 249-collider count match across the same 774-frame, 100.3 m run. The Ford frontage is most visible on the left side of each view in the first five seconds. [Ford Factory comparison](../reports/ponce-trial/ponce-skate-ford-factory-comparison.mp4)
+
+### Signal House and the North Avenue bridge approach
+
+The next section adds the glass and metal Signal House frontage, patio with curved paver courses and planted tree circles, and galvanized rails with wire infill near North Avenue. The photo-referenced apron and lawn tie into the previous pass. The concrete trail uses the existing terrain triangles and the level's bridge deck sampler at the run-on joint. Patio and architectural dimensions are estimates, and the prior level colliders still drive skating. The combined GLB is 7,446,008 bytes with 303,509 triangles across 104 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The 75.1 m comparison starts at skating speed where the previous 100.3 m recording ended and stops at the bridge approach. Both scenes use the same ride and brief look toward Signal House. Chromium checks the skater and camera at all 566 captured frames. [Signal House comparison](../reports/ponce-trial/ponce-skate-signal-house-comparison.mp4)
+
+### North Avenue bridge and south landing
+
+The next pass refines the steel mesh and deck joints on the North Avenue bridge and carries scored concrete, lawn and planted shoulders through the south landing. The mapped Excelsior Mill paths remain open. Concrete retaining walls and a low weathering-steel garden edge follow the landscape photographs. The visible facades take their materials and proportions from photos of Excelsior Mill, 755 North, and the North & Line corner. The visual overlay uses the existing terrain and bridge deck sampler. Facade dimensions and planting are estimates. The combined GLB is 8,314,484 bytes with 362,652 triangles across 139 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison starts at the 175.4 m finish of the previous run and continues for another 75.0 m. Chromium compares camera and skater positions across 528 recorded frames with the existing 249 colliders. [South landing comparison](../reports/ponce-trial/ponce-skate-north-avenue-south-landing-comparison.mp4)
+
+### North & Line trail frontage
+
+The next 75.0 m carries the scored concrete south from the bridge landing and models the North & Line frontage, planted slope, terraced garden walls, and mapped side path. TSW and Smith Dalia photos guide the granite base, charcoal balconies, weathering-steel edges, and layered grasses and flowers. Eleven new tree meshes use the existing trunk anchors. The terrain and mapped paths guide the visual overlays. Facade dimensions, wall profiles, and planting are estimates. The combined Draco GLB is 9,484,820 bytes with 440,527 triangles across 148 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison begins at the 250.4 m finish of the south landing ride. Chromium matched the skater and camera poses at all 565 recorded frames and counted 249 colliders in both runs. The 60 fps video is a fixed-timestep capture. [North & Line comparison](../reports/ponce-trial/ponce-skate-north-line-comparison.mp4)
+
+### 755 North and the Angier Springs approach
+
+The next 75.0 m continues beside the planted banks below 755 North toward the Angier Springs access point. Trail photos guide the scored concrete, longitudinal center seam, dark porous shoulders, and low-profile fixtures. The building and landscape photos guide the two flanking facades and the prairie grasses, shrubs, and occasional golden blooms. The Blender art reuses 15 tree anchors and four light locations, and the game still uses the same terrain and collision. Details and plant positions are photographic estimates. The dev comparison loads the existing Ponce GLB and a 4,902,240-byte Angier GLB containing 138,954 triangles across 38 meshes. The two files stay below the per-file asset limit. [Photo references and material credits](../assets/landmarks/ponce-trial/angier/provenance.json)
+
+The 60 fps comparison begins at the 325.4 m finish of the North & Line ride and stops short of the access junction. Chromium matched all 564 skater and camera poses between passes, with 249 colliders in each. [Angier Springs approach comparison](../reports/ponce-trial/ponce-skate-angier-approach-comparison.mp4)
+
+### Angier Springs junction
+
+The next 75.0 m crosses the Angier Springs spur and continues to the next Fourth Ward access path. The Blender pass carries the scored concrete and porous shoulders through the junction, with breaks at the side paths. Atlanta Beltline photographs guide the park entrance's tactile strip, upper concrete deck, stair runnels, mesh railings, and glazed elevator tower. The adjacent facades use the office and brewery architecture photos. The park access structures are visual geometry, with estimated dimensions and the existing level colliders. The dev comparison loads the 4,564,480-byte junction GLB alongside the two earlier assets. The new file contains 136,900 triangles across 36 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/junction/provenance.json)
+
+The comparison starts at the 400.4 m finish of the previous ride. Chromium matched the skater and camera poses at all 564 frames, counted 249 colliders in both runs, and verified the in-game switch restored the original props. [Angier Springs junction comparison](../reports/ponce-trial/ponce-skate-angier-junction-comparison.mp4)
+
+### Common Ground and New Realm
+
+The next 75.0 m passes the brewery and the warehouse veranda. The ai3 and New Realm photos guide the timber canopy, raised lettering, divided windows, and layered patio with concrete stairs, dark rails, planters, and picnic tables. Draped concrete slabs continue the trail through the two mapped access paths. Architectural dimensions are estimated, with the same level collision in both passes. The new Draco GLB is 4,379,760 bytes with 115,463 triangles across 41 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/common-ground/provenance.json)
+
+The 60 fps comparison begins at the 475.4 m finish of the Angier Springs ride. Chromium matched all 564 frame poses and verified that the Before and After buttons swap the corresponding props. [Common Ground comparison](../reports/ponce-trial/ponce-skate-common-ground-comparison.mp4)
+
+### South Common Ground and Telephone Factory Lofts
+
+The following 75.0 m passes the south warehouse and reaches the Telephone Factory Lofts. Project photography and the factory aerial inform the dark steel warehouse canopy and divided glass, raised patio, buff brick factory walls, and long rows of steel sash. The Blender landscape follows the existing level grade and leaves room for both storefront approaches using the same walk geometry as the base view. Patio and facade dimensions are estimates. The Draco GLB is 4,635,056 bytes with 128,460 triangles across 38 meshes. [Photo and material credits](../assets/landmarks/ponce-trial/telephone-factory/provenance.json)
+
+The 60 fps comparison starts at the 550.4 m finish of the Common Ground ride and uses that pass as its baseline. Each 564-frame run uses the same scripted input, camera movement, and 249 colliders. [Telephone Factory comparison](../reports/ponce-trial/ponce-skate-telephone-factory-comparison.mp4)
+
+### Ralph McGill Boulevard bridge
+
+The next 75.0 m continues past the Telephone Factory stair tower and onto the Ralph McGill Boulevard bridge. Real bridge photographs guide the concrete deck joints, dark wire guardrails, steel girders, and the adjacent timber railroad span with its retained rails. The approach follows the existing terrain and bridge deck sampler. The comparison swaps the bridge structure in the renderer and uses the same merged collision meshes in both modes. Deck details, rail geometry, and plant placement are photographic estimates. The art repositions three visual props clear of the railroad deck. The Draco GLB is 4,301,528 bytes with 130,915 triangles across 41 meshes. [Photo and material credits](../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json)
+
+The 60 fps ride begins at the 625.4 m finish of the Telephone Factory replay and ends on the bridge. Chromium matched the camera and skater at all 565 frames and counted 249 colliders in each pass. [Ralph McGill bridge comparison](../reports/ponce-trial/ponce-skate-ralph-mcgill-bridge-comparison.mp4)
+
+## 2026-12-04 — Eastside Trail full-route baseline
+
+Use the continuous 2.05 km Ponce-to-Krog District access replay to review the Eastside level across location packages. The first package starts at the 700.5 m Ralph McGill replay finish, crosses the south landing at 709.5 m, and ends at the Willoughby Way turn at 899.0 m with a short connector lead-in. The northbound replay and the connector ride check how the environment reads off the southbound comparison line. The playable-block skate-object issue remains open because the Ponce camera stretch still lacks nearby grindables and the level has no authored ramp. Local Chromium figures establish the comparison baseline. Physical-phone measurements are pending. [Route, ride, and measurements](../reports/eastside-baseline/README.md) · [World roadmap](games/2026-12-03-skate-atl-world-roadmap.md)
+
+Use complete push strokes when planning new skate-camera replays. The original speed-threshold input caused 123 clip switches in the opening 13 seconds. Holding each stroke through its normal cadence reduced that to 26 at approximately the same distance. The option lives in the replay planner so older comparisons can reproduce their original routes. [Cadence comparison and replay evidence](../reports/eastside-baseline/README.md#nias-replay-cadence)
+
+### Freedom Parkway spawn art
+
+The trail-level Freedom Parkway photos establish the approach’s concrete joints, the repeating bridge girders and piers, and the Marketplace stalls and gravel apron on the west side. The Freedom Park Trail span and concrete surfaces follow the same existing deck and terrain heights. The comparison loads one 3.04 MB Draco GLB separately from the earlier Ponce art. Its dimensions and vegetation are approximate, with the base collision retained. Use `?level=beltline&freedom=after&skater=nia` for the dev comparison at the normal Eastside spawn. The paired 75.05 m ride begins at that spawn, turns the starting view south toward the bridges, and matches Nia’s complete push strokes and camera across 683 frames. [Photo references](../assets/landmarks/freedom-spawn/provenance.json) · [Ride and screenshots](../reports/freedom-spawn/README.md)
+
+### PBR default and the next 75 m toward Bernina Avenue
+
+The normal Eastside level now selects the tuned PBR sun, sky lighting, grade, and materials on all render tiers. Quality still controls shadows, post effects, and draw distances. Nia uses her native GLB PBR materials. The prior Freedom Parkway desktop comparison already used this PBR look. Its earlier emulated-phone run used the toon default in effect at the time.
+
+The continuation keeps the Freedom Parkway asset on both sides and adds a separate 3.06 MB Draco GLB for the next 75.03 m. Trees Atlanta’s Succession Hill photos guide the grass, thicket, and small trees. Mapped access paths, concrete joints, and shoulders follow the level’s terrain. The new scanned materials carry base color, normals, and roughness. The same 683 lead-in ticks bring Nia to the exact prior finish before the matched 622-frame skate-camera recording. [PBR comparison and evidence](../reports/freedom-south/README.md) · [Photo sources](../assets/landmarks/freedom-south/provenance.json)
+
+### Bernina Avenue access and PBR ambient occlusion
+
+The desktop PBR ambient-occlusion pass was darkening the pavement in a speckled halo around the moving skater. On matching Freedom Parkway frames the halo disappeared with ambient occlusion disabled and remained with just the ink pass disabled. Keep the PBR pass at a 0.85 m radius and 0.4 m depth thickness for tighter contact shading. The same 12-sample pass and directional shadows remain in place. The toon look keeps its wider occlusion profile.
+
+The Bernina access comparison continues the same ride through the mapped access at Elizabeth Street and past the Beech Circle area. Trees Atlanta and the Georgia Native Plant Society photos guide the woodland understory, pale pavement, granite edging, and central planting. The Blender GLB is 2.69 MB compressed and uses scanned PBR materials for the concrete, gravel, woodland ground, and granite. The circle dimensions, plant spacing, and wayfinding details are modeling estimates. The preview keeps the previous Freedom Parkway art loaded in both views and uses the existing collision. [Bernina ride and speck investigation](../reports/bernina-access/README.md) · [Photo and material credits](../assets/landmarks/bernina-access/provenance.json)
+
+### Nia’s planted-skate coast and the North Highland Steel approach
+
+The realistic PBR export on this branch used the earlier ATL Ryde coast. Its alternating drag step brought Nia’s ankles within 2 cm. Bring the planted stance from the v3 rink glide onto the realistic rig using the current leg IK. Keep a left-foot lead and a light weight shift with relaxed arms. The transfer replaces the coast in both shipped texture variants. The mesh, texture, and other clip payloads match the original files.
+
+The next 75.10 m starts at the exact previous Bernina finish and continues alongside North Highland Steel past the mapped spur. Use photos and aerial imagery for the red-orange brick bays, ribbed metal between them, dark balcony rails, and the planted trail banks. Preserve the level building footprint and terrain. The new 2.39 MB Draco GLB is loaded by the local comparison, with the earlier corridor art and collision shared by both modes. The same 624 frames use the repaired coast and completed push strokes in each run. [Ride and animation evidence](../reports/highland-steel/README.md)
+
+### Painted Park and the Inman Park Village street edges
+
+The next 75.04 m begins at the exact North Highland Steel finish and passes Painted Park. Owner-supplied trail photos and a ground-level photograph inform the arch, hedge, circular courtyard, gazebo and glazed frontage. Aerial photography and the existing map place the service lanes and paths. Use mapped street junction patches, sidewalk cuts and curb ramp grades for the visual pavement, with unmarked asphalt for the local access lanes. The main streets retain the markings in the existing street layout. The grade-separated Highland Avenue crossing is farther south at 135.8 m from the handoff and is outside this pass.
+
+Both art modes keep the same map and collision. Chromium checked eight positions on the trail, entrance footway, junction, roadway and sidewalks and skated along the access lane. The 60 fps comparison uses Nia’s restored coast and completed strokes on both sides. [Ride and street evidence](../reports/painted-park/README.md)
+
+### Highland Avenue overpass and skater framing
+
+The Highland Avenue comparison continues 75.07 m from the exact Painted Park handoff. The Eastside Trail runs underneath the north sidewalk at 48.8 m, the roadway at 60.7 m and the south sidewalk at 73.7 m. Use the mapped deck and approach profiles for the two sidewalks and the asphalt roadway. Keep the map’s lane markings and use the archived photographs to guide the exposed steel, concrete piers, masonry, outer parapets and light handrails. The underpass paint is original artwork. The local preview swaps the three bridge structures and hides canopy and lamps that intersect the span. [Replay and browser checks](../reports/highland-bridge/README.md)
+
+The player and NPC clones use the same full-scale rigs. Measured GLB heights are about 1.70 m for Nia and 1.78 m for Marcus. The adult walker mesh measures 1.71 m. For readability, shorten the follow-camera distance from 6.5 m to 5.6 m at rest and reduce speed pullback from 0.22 to 0.17 m per m/s. On the same replay, a 1.70 m standing reference fills a median 17.2% of picture height, up from 15.0%. Both sides of the art comparison use the revised framing.
+
+### Montag Circle access and relative scale
+
+Continue 75.12 m from the Highland Avenue finish along Montag Circle and Mariposa Lofts. Both comparison views load the Highland bridge pass. The new Blender art follows the mapped 4.30 m trail, 3 m access spur and apartment-side sidewalk. Carry the visual approach to the roadway edge, using asphalt where the access lies across the street. Base collision and playable grade stay consistent between the two views.
+
+The relative-scale audit checked characters against doors, a bench, lamps and nearby tree geometry. Keep the characters at their authored heights and use the closer chase camera. Check individual outliers against real site references. The map gave the small Mariposa poolside footprint a default 15 m apartment height. The new preview uses a 3.2 m single-story model estimated from aerial imagery. [Scale research](research/2026-12-04-skate-atl-relative-scale.md) · [PBR ride and street checks](../reports/montag-access/README.md)
+
+### Highland connector and Inman Way
+
+Keep Nia, Marcus and adult NPCs at their established world scale. Epic’s character and doorway guidelines provide comparison points for common props. On this stretch, follow the authored 2.10 m residential doors and 1.07 m trail rail tops, and keep the 4.30 m trail, 3 m connector, 8 m Inman Way centerline corridor and 2 m sidewalks tied to the playable map. Where the road and trail margins approach each other, keep the continuous trail paving and leave space clear of fences and foliage props.
+
+The next 75.03 m continues from the exact Mariposa finish and passes the Highland connector at 18.18 m. The Blender asset adds the low boardwalk, granite drainage and two stair flights from the real connector photo. The modeled stair surfaces follow the playable slope. Add brick stoops, white cornices and iron handrails to the Inman Way house using the local photographs and mapped footprint. Both comparison modes retain the prior corridor overlays and the same playable ground. [PBR comparison and browser checks](../reports/inman-way/README.md) · [Relative scale audit](research/2026-12-04-skate-atl-relative-scale.md)
+
+### Inman Lane junction and the Inman Village Curve
+
+Continue 75.05 m from the Inman Way finish. Use exterior photos and aerial imagery for the curved brick townhomes, cream cornices, courtyard planting and paved edges. Keep the trail 4.30 m wide and use the existing furniture placements. The photo-referenced Blender art uses a 3.29 MB Draco GLB in the comparison. [Photo and material credits](../assets/landmarks/inman-curve/provenance.json)
+
+Fit the road and sidewalk geometry together at the Inman Way and Inman Lane T-junction. The three approaches have estimated paved widths of 4.60, 5.20 and 4.65 m, with two continuous 1.50 m building-side sidewalks and two curb-ramped connections to the trail. Build crosswalks using the direction and width of each existing street arm. The BeltLine map, collision and Blender overlay share the corrected street layout, and both replay views use it. The overhead comparison shows the street correction directly. [Replay and junction checks](../reports/inman-curve/README.md)
+
+### Ladybird Grove approach south of the Inman Village Curve
+
+Continue 75.10 m from the exact Inman Village Curve finish, ending about 9 m short of the John Wesley Dobbs trail access. Aerial photography shows one continuous parking court with a planted island. Build that shape into the playable map, join its south driveway, and keep the 2 m sidewalk along the edge of the court and around the neighboring building. Use the observed parking-stripe directions and keep the trail clear of road paint. The two access paths remain on their mapped alignment. [Surface checks](../reports/inman-south/street-and-sidewalk-checks.json)
+
+Use Ladybird's photographs as reference for the PBR timber deck, screened frontage, yellow umbrellas and railings. Both views keep the corrected road and sidewalk geometry. The new look is the After view of the local comparison. [Asset provenance](../assets/landmarks/inman-south/provenance.json) · [Replay and browser checks](../reports/inman-south/README.md)
+
+### John Wesley Dobbs Avenue access and remodel coverage
+
+Continue 75.02 m from the Ladybird finish, crossing the pedestrian connection at 8.98 m. Keep both 3 m connector paths and the 4.30 m trail connected. Set the terminal avenue approach to 5.40 m and carry the 2 m sidewalk along the Cotton Docks frontage to the west footway. Build the PBR overlays from the same street and sidewalk plan as the playable level. The trail junction is a pedestrian crossing with no street zebra. The new art models the Cotton Docks brick frontage and green loading canopy, and Rathbun's steel patio canopy, brick fireplace and corrugated upper volume from photographs. [Replay and browser checks](../reports/dobbs/README.md)
+
+Count main-trail coverage along the 2.046 km Ponce-to-Krog baseline. After Dobbs, the photo-referenced spans total 1.526 km. The remaining trail is approximately 324 m between Ralph McGill and the Freedom Parkway spawn and 195 m farther south to Krog. For a separate full-map estimate, count each 10 × 10 m tile touched by a photo-referenced Blender triangle. Dobbs raises that footprint from 5.9% to 6.6% of the playable map. A touched tile can contain both remodeled and base art. [Full-map coverage](../reports/dobbs/whole-map-coverage.png) · [Measurement data](../reports/dobbs/whole-map-coverage.json)
+
+### December 5, 2026 · McGruder walk and Bicycle Barn
+
+Continue 75.09 m from the John Wesley Dobbs finish. The 3 m McGruder footway meets the trail at 43.29 m. Keep the west access drive, connect the Sampson sidewalk to the footway with a 1.65 m walk, and rebuild the paved court across the trail around its planted divider. The court connects to Krog Street via two driveways and remains separate from the BeltLine. The painted street crossings stay at Sampson and Krog, and the trail footway junction is unstriped. The parking envelope and sidewalk dimensions are photographic estimates.
+
+Use the photo-referenced Bicycle Barn roofs and gravel yard, the south Cotton Docks frontage, and the painted panels and windows of 130 Krog in the After view. Both replay views use the corrected playable surfaces. Chromium replayed the same 623 frames with the closer camera, restored coast, and completed push strokes. After this pass, about 444 m of the main Ponce-to-Krog route remain. [Replay and crossing evidence](../reports/mcgruder/README.md) · [Parallel build plan](games/2026-12-03-skate-atl-world-roadmap.md#parallel-build-plan--december-5-2026)
+
+### December 5, 2026 · North Avenue street-to-trail approach
+
+Use the mapped east connection from North Avenue through Ford Place to the secondary BeltLine bridge. Continue the sidewalk to both ends of the driveway crossing so the same curb ramps serve the visible paving and skate controller. Use the existing bridge sampler for the graded access walk and preserve the west span's original profile while smoothing the road beneath the bridges. Both comparison views use the corrected playable surfaces.
+
+The tuned PBR level loads the two portable zone assets near Ponce and retains the legacy landmark overlay. The new geometry follows the mapped widths and clips at `z = −670 m`. The original Ponce GLB continues into the next zone and its overlap stays on the integration handoff. [Source, playable route, and seam ownership](../reports/eastside-zone-1/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 1, 3 and 7
+
+Load the three geographic packages in the normal PBR level by proximity. Preserve the current skatepark challenge pad and clip the added photo-referenced skate surfaces around it. Rebake the authored meshes against the current terrain and keep the original-source ground scans available for Blender. The application continues to use the packed PBR textures. The same fixed-step Ponce-to-Krog ride matched camera and skater on 6,953 video frames. [Integrated browser and replay evidence](../reports/eastside-three-zones/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 2, 4 and 5
+
+Build on the PBR level deployed by PR #497. The Angier package connects the mapped BeltLine Gateway approaches and North Angier crossing to the Historic Fourth Ward Park lower loop. It preserves the elevations of the pond bridges and the prior Ponce and Ralph McGill packages. The Freedom Park and Highland package fits the bridge structure to the playable deck, carries the marked crossings to the curb cuts, and keeps the Alaska stairs distinct from the at-grade approaches. The Dobbs and McGruder west package follows the mapped sidewalks, fits the east Sampson landing, and ties into the existing Bicycle Barn and Krog connection.
+
+Stream the photo-referenced models by proximity. Keep the procedural bridge structures and Cotton Docks buildings visible until their replacement assets have loaded. Use mapped structure IDs so the Highland and Ralph McGill replacements can load independently. In development, `eastside-wave2=before` leaves the deployed PBR art in view and omits the new zone overlays while keeping the integrated playable surfaces. The full Ponce-to-Krog capture compares the two compiled builds with the same fixed-step input and camera settings.
+
+[Angier references and source](../assets/landmarks/eastside-zone-2/provenance.json) · [Highland references and source](../assets/landmarks/eastside-zone4/provenance.json) · [Dobbs and McGruder references and source](../assets/landmarks/eastside-zone-5/provenance.json)
+
+### December 6, 2026 · High PBR frame pacing in populated scenes
+
+High PBR keeps its full post chain while frame pacing holds. A measurement window with at least 15% of frames taking 40 ms or longer now also steps down the existing resolution ladder. The final rung uses the one-pass PBR grade already used on phones. It drops the additional ambient occlusion geometry pass and bloom while retaining the PBR materials and lighting. The scene still runs buildings, crowds, pedestrians, cars and optional animated NPC skaters. Use frame-time tails as well as the median when checking populated rides.
+
+### December 6, 2026 · Triangle and transfer budgets for populated Eastside PBR
+
+High PBR reconstructs ambient-occlusion normals from the main scene depth. The full PBR grade, sun shadows, bloom and material maps stay in the render chain. The toon outline pass still uses its separate geometric normals. Use frustum-sized sections for the edge fence so unseen posts and their shadows leave the draw list. Use the coarse surface meshes past 190 m in the normal high Eastside PBR view. The detailed terrain, painted crossings and playable collision surfaces remain in the near view.
+
+Hold the photo-referenced Eastside model requests until the first rendered frame. Stream the Freedom South landscaping pack within 70 m. Repack the larger Blender models as Draco and WebP, locking the edges of static meshes during simplification. Use compact PBR textures for ground layers, traffic, walkers and the NPC skater model that differs from the selected player model. Keep the player's existing skater asset and keep the playable streets, prop placements, rigs and animations.
+
+The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB transferred and 4.97 MB before the first frame, all within the existing triangle and transfer limits. The benchmark still exceeds the geometry-count and JS heap limits. Compare continuous route peaks and network bytes separately from the spawn caps.
+
+### December 8, 2026 · Ponce and Freedom Parkway frame pacing
+
+Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
+
+Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.

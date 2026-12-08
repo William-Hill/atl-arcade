@@ -6,7 +6,7 @@ import * as THREE from "three";
 // pbr walkers get a look that no other walker near them has, so the 5
 // people read as 19 different people.
 
-const url = (f) => new URL(`../../assets/people/variants/${f}.jpg`, import.meta.url).href;
+const url = (f) => new URL(`../../assets/people/variants/${f}.webp`, import.meta.url).href;
 export const PED_VARIANTS = {
   walker_sundress: ["walker_sundress_v1", "walker_sundress_v2", "walker_sundress_v3"],
   elder_polo: ["elder_polo_v1", "elder_polo_v2", "elder_polo_v3"],

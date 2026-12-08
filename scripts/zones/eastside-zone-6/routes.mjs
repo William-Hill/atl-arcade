@@ -74,7 +74,7 @@ export const routes = {
   trailToEast: () => plan([
     pointAt(trail.points, curveStart + 4), pointAt(trail.points, curveStart + 15),
     ...points("inman-trail-south-landing"), ...points("inman-curve-sidewalk").slice(4),
-    ...points("w334597491").toReversed().slice(1), montagWalk[0],
+    ...points("w334597491").toReversed().slice(1, -1), ...montagWalk.slice(0, 2).toReversed(),
   ], { cruise: 4.4, lookAhead: 1.7 }),
   // The Lake Avenue sidewalk along the east residential frontage.
   lakeAvenue: () => plan(lake.slice(5, -3).toReversed(), { cruise: 5.2, lookAhead: 2.2 }),

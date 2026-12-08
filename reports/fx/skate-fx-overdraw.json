@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-08T20:27:44.520Z",
+  "date": "2026-12-08T21:45:52.963Z",
   "viewport": "1280x720, device pixel ratio 1, SwiftShader",
   "high": {
     "info": {
       "lines": 18,
       "spikes": 0,
-      "bursts": 76,
+      "bursts": 79,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -18,16 +18,16 @@
         "carveSparks": 1,
         "trails": 1
       },
-      "skate": 39,
+      "skate": 42,
       "pool": {
-        "sparks": 25,
-        "instances": 39,
+        "sparks": 28,
+        "instances": 42,
         "spawned": {
           "grind": 24,
           "carve": 15,
           "trail": 16
         },
-        "recycled": 2,
+        "recycled": 4,
         "clipped": 0,
         "budget": {
           "sparks": 32,
@@ -72,13 +72,13 @@
     "overdraw": {
       "width": 1280,
       "height": 720,
-      "fragments": 188826,
-      "covered": 82650,
-      "maxLayers": 31,
-      "fill": 0.20488932291666667,
+      "fragments": 199076,
+      "covered": 86636,
+      "maxLayers": 32,
+      "fill": 0.21601128472222222,
       "instances": {
         "screen": 18,
-        "bursts": 76
+        "bursts": 79
       }
     },
     "isolated": {
@@ -101,20 +101,20 @@
         "instances": 30
       },
       "grindSparks": {
-        "fill": 0.0023817274305555558,
-        "fragments": 2195,
-        "maxLayers": 2,
-        "instances": 20
+        "fill": 0.009135199652777778,
+        "fragments": 8419,
+        "maxLayers": 4,
+        "instances": 21
       },
       "carveSparks": {
-        "fill": 0.0020496961805555555,
-        "fragments": 1889,
+        "fill": 0.00763671875,
+        "fragments": 7038,
         "maxLayers": 2,
-        "instances": 10
+        "instances": 13
       },
       "trails": {
-        "fill": 0.005272352430555556,
-        "fragments": 4859,
+        "fill": 0.008961588541666666,
+        "fragments": 8259,
         "maxLayers": 1,
         "instances": 14
       }
@@ -124,7 +124,7 @@
     "info": {
       "lines": 10,
       "spikes": 0,
-      "bursts": 42,
+      "bursts": 45,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -137,10 +137,10 @@
         "carveSparks": 1,
         "trails": 1
       },
-      "skate": 18,
+      "skate": 21,
       "pool": {
-        "sparks": 10,
-        "instances": 18,
+        "sparks": 13,
+        "instances": 21,
         "spawned": {
           "grind": 9,
           "carve": 6,
@@ -191,18 +191,18 @@
     "overdraw": {
       "width": 1280,
       "height": 720,
-      "fragments": 110456,
-      "covered": 65818,
+      "fragments": 115792,
+      "covered": 68096,
       "maxLayers": 21,
-      "fill": 0.11985243055555556,
+      "fill": 0.1256423611111111,
       "instances": {
         "screen": 10,
-        "bursts": 42
+        "bursts": 45
       }
     },
     "frames": {
       "frames": 40,
-      "median": 133.3,
+      "median": 133.4,
       "p95": 150.1,
       "slow": 40
     },
@@ -226,20 +226,20 @@
         "instances": 20
       },
       "grindSparks": {
-        "fill": 0.0011284722222222221,
-        "fragments": 1040,
-        "maxLayers": 1,
-        "instances": 6
+        "fill": 0.0032259114583333332,
+        "fragments": 2973,
+        "maxLayers": 2,
+        "instances": 8
       },
       "carveSparks": {
-        "fill": 0.0007595486111111111,
-        "fragments": 700,
+        "fill": 0.002472873263888889,
+        "fragments": 2279,
         "maxLayers": 1,
-        "instances": 4
+        "instances": 5
       },
       "trails": {
-        "fill": 0.0022265625,
-        "fragments": 2052,
+        "fill": 0.0037847222222222223,
+        "fragments": 3488,
         "maxLayers": 1,
         "instances": 8
       }
@@ -319,8 +319,8 @@
     },
     "frames": {
       "frames": 40,
-      "median": 133.4,
-      "p95": 150.1,
+      "median": 133.3,
+      "p95": 133.4,
       "slow": 40
     }
   },
@@ -398,7 +398,7 @@
     }
   },
   "skateFill": {
-    "phone": 0.004114583333333333,
-    "high": 0.009703776041666667
+    "phone": 0.009483506944444445,
+    "high": 0.025733506944444446
   }
 }

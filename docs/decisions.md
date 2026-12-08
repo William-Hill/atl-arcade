@@ -3626,17 +3626,21 @@ Emissive. The spark colors are 0.91 and 0.90 and the trail is 0.8, all under the
 
 The skate positions come from the controller state (a stance of 0.30 m on the ground, in line on a rail), not from the model bones. This keeps the module pure and keeps `src/main.js` out of the foot IK. The cost: a ribbon can start a few centimeters from a wheel in a wide pose.
 
+Size. The follow camera is about 8 m from the skater, so a real spark size does not show. A spark is a wedge 0.12 m wide and 0.3 to 0.8 m long; a ribbon is 0.17 m wide at the skate. The grind sparks fan up and to the side, because the camera looks along the rail.
+
 Positive light. The effects show speed and style. They do not show fire, smoke, damage, or a hazard, and no effect starts from a contact with a car or a person.
 
 Overdraw on the phone tier (#495), measured in headless Chromium (SwiftShader, 1280 × 720, device pixel ratio 1). A test hook draws each effect quad into an offscreen target with additive blending, with no depth test and no discard, and counts the fragments. The result is the upper limit of the transparent pixel work.
 
 | Effect alone | Phone: part of the screen | High: part of the screen |
 | --- | --- | --- |
-| Grind sparks | 0.11 % | 0.24 % |
-| Carve sparks | 0.08 % | 0.21 % |
-| Skate trails | 0.22 % | 0.53 % |
+| Grind sparks | 0.32 % | 0.91 % |
+| Carve sparks | 0.25 % | 0.76 % |
+| Skate trails | 0.38 % | 0.90 % |
 | Speed lines | 0.25 % | 0.45 % |
 | Wall-slide sparks (#105) | 2.66 % | 3.81 % |
 | Landing dust (#105) | 5.08 % | 8.98 % |
 
-The 3 new effects together are 0.41 % of the screen on the phone tier, so they get no further cap. The highest cost is the landing dust of #105, then the wall-slide sparks; a cap of those effects stays with #495. [Overdraw data](../reports/fx/skate-fx-overdraw.json) · [Stress run data](../reports/fx/skate-fx-stress.json)
+The 3 new effects together are 0.95 % of the screen on the phone tier (2.57 % on the high tier), so they get no further cap. The Playwright spec fails above 1.5 % on the phone tier. The highest cost is the landing dust of #105, then the wall-slide sparks; a cap of those effects stays with #495. [Overdraw data](../reports/fx/skate-fx-overdraw.json) · [Stress run data](../reports/fx/skate-fx-stress.json)
+
+Stress run (#492), phone tier: 40 rounds of every emitter made 384 grind sparks, 256 carve sparks and 640 trail samples. The most instances in one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next trigger used it again. With `prefers-reduced-motion` the same run made 0 particles. Each of the 80 frames took 50 ms or more with the effects and also without them (median 133 ms in both cases), so the software GPU of the test container sets the frame time, not the effects.

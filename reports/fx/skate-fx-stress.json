@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08T20:31:00.973Z",
+  "date": "2026-12-08T21:48:40.444Z",
   "tier": "phone",
   "look": "toon",
   "rounds": 40,
@@ -79,7 +79,7 @@
     "after": {
       "lines": 0,
       "spikes": 0,
-      "bursts": 25,
+      "bursts": 27,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -92,16 +92,16 @@
         "carveSparks": 40,
         "trails": 40
       },
-      "skate": 13,
+      "skate": 15,
       "pool": {
-        "sparks": 5,
-        "instances": 13,
+        "sparks": 7,
+        "instances": 15,
         "spawned": {
           "grind": 384,
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 32,
@@ -168,7 +168,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 32,
@@ -235,7 +235,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 32,
@@ -277,7 +277,7 @@
         "bursts": true
       }
     },
-    "maxInstances": 42,
+    "maxInstances": 47,
     "slow": 79,
     "frames": 80,
     "heapDelta": 0
@@ -313,7 +313,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 0,
@@ -372,7 +372,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 0,
@@ -431,7 +431,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 0,
@@ -490,7 +490,7 @@
           "carve": 256,
           "trail": 640
         },
-        "recycled": 0,
+        "recycled": 11,
         "clipped": 0,
         "budget": {
           "sparks": 0,

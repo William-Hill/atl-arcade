@@ -429,7 +429,7 @@ and a ribbon quad), so they add no draw call.
 - Grind sparks: hard-edged wedges, stretched along their travel, backward
   along the rail from the contact skate. Hot orange (0.91) with a pale
   center (0.90).
-- Carve sparks: the same wedges in pale gold (0.90), outward from the
+- Carve sparks: the same wedges in orange gold (0.91), outward from the
   wheels of the outer skate. Only when the bank angle of the turn is 0.9 rad
   or more and the speed is 6 m/s or more.
 - Skate trails: one flat ribbon behind each skate from 8.5 m/s (off under

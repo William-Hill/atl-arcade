@@ -1171,3 +1171,11 @@ body.reduced-motion .flick-ring[data-dir="n"] .flick-n { transform: none; }
 body.reduced-motion :is(.flick-ring[data-dir="u"] .flick-u, .flick-ring[data-dir="d"] .flick-d, .flick-ring[data-dir="l"] .flick-l, .flick-ring[data-dir="r"] .flick-r, .flick-ring[data-dir="n"] .flick-n) { border-width: 3px; }
 /* One-button mode (R12.1): no tick marks and no ring (8.5). */
 #touch-controls[data-one-button="1"] .flick-ring { display: none; }
+/* Capture mode (?capture=1, src/ui/capture.js): only the canvas, the intro
+   logo and the ODbL credit (it must stay on screen) show. The photo panel,
+   the full map and an open menu also show: a key opens them, and they have
+   no box while they are closed. Their buttons stay hidden. */
+body.capture { cursor: none; }
+body.capture > :not(#stage):not(#front):not(#loader):not(#attribution):not(#photo-panel):not(#photo-band-guide):not(#fullmap):not(dialog[open]):not(style):not(script) { visibility: hidden !important; }
+body.capture:has(> :is(#photo-panel:not([hidden]), #fullmap:not([hidden]), dialog[open])) { cursor: auto; }
+body.capture #front :is(.front-title, .front-skip) { display: none !important; }

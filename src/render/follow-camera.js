@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { NO_LOOK, cameraGoal, cameraPivot, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, isVert, orbitAbout, placeCamera, resolveClip, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
+import { NO_LOOK, cameraGoal, cameraPivot, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
 import { CAMERA_FX, cameraFxOffsets, createCameraFx, stepCameraFx } from "../sim/camera-fx.js";
 import { CAMERA } from "../sim/skate/constants.js";
 import { ALL_GROUPS, GROUP, collisionGroups } from "../physics/world.js";
@@ -34,7 +34,9 @@ import { createShake, feelTriggers, fovTarget, motionPolicy, shakeAngles, shakeP
 const FX_TUNING = { ...CAMERA_FX, speedFov: 0 };
 
 export function createFollowCamera(camera, { RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}) }) {
-  let state = createCameraState(skater);
+  // The first pose uses the tuning for the screen shape, so a tall screen
+  // does not start at the landscape pose and ease in after each reset.
+  let state = createCameraState(skater, framingFor(camera.aspect));
   let fx = createCameraFx();
   let offsets = cameraFxOffsets(fx, FX_TUNING);
   const canopy = createCanopyIndex(canopyVolumes(props));
@@ -112,14 +114,15 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     update(current, dt, lookDelta = null, events = [], fxOpts = {}) {
       look = stepLook(look, lookDelta ?? NO_LOOK, dt);
       const orbit = (offset) => (offset === 0 ? look : { yaw: look.yaw + offset, pitch: look.pitch });
-      state = stepCamera(state, current, dt, undefined, orbit(swing));
+      const k = framingFor(camera.aspect);
+      state = stepCamera(state, current, dt, k, orbit(swing));
       const pivot = cameraPivot(current);
       let hits = blockers(pivot, state.position);
       let full = Math.hypot(state.position[0] - pivot[0], state.position[1] - pivot[1], state.position[2] - pivot[2]);
       // Swing around the skater when a blocker is close (not on vert, where
       // the orbit yaw holds). The probes test the camera goal at each offset.
       if (!isVert(current) && (swing !== 0 || hits.distance < CAMERA.swingBelow * full)) {
-        const goalAt = (offset) => cameraGoal(current, state.yaw, CAMERA, orbit(offset)).position;
+        const goalAt = (offset) => cameraGoal(current, state.yaw, k, orbit(offset)).position;
         const g = goalAt(0);
         const range = Math.hypot(g[0] - pivot[0], g[1] - pivot[1], g[2] - pivot[2]);
         const target = chooseSwing((offset) => blockers(pivot, goalAt(offset)).distance, range, swing);
@@ -173,7 +176,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       return { fovBoost, fov: camera.fov, shake: { ...shake, ...shakeAngles(shake) } };
     },
     reset(current) {
-      state = createCameraState(current);
+      state = createCameraState(current, framingFor(camera.aspect));
       fx = createCameraFx();
       offsets = cameraFxOffsets(fx, FX_TUNING);
       look = createLook();

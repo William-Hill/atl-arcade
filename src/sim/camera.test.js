@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAMERA, SKATE } from "./skate/constants.js";
-import { NO_LOOK, cameraGoal, cameraPivot, chooseSwing, createCameraState, createLook, mapLook, orbitAbout, stepCamera, stepLook, stepSwing } from "./camera.js";
+import { NO_LOOK, cameraGoal, cameraPivot, chooseSwing, framingFor, createCameraState, createLook, mapLook, orbitAbout, stepCamera, stepLook, stepSwing } from "./camera.js";
 import { createSkateState } from "./skate/controller.js";
 
 function skaterAt(position, yaw, speed) {
@@ -510,5 +510,34 @@ describe("swing around a close blocker", () => {
     const dt = 1 / 60;
     for (let i = 0; i < 18; i += 1) offset = stepSwing(offset, chooseSwing(hit, range, offset), dt);
     expect(hit(offset)).toBeGreaterThanOrEqual(CAMERA.swingBelow * range);
+  });
+});
+
+describe("framingFor (portrait framing)", () => {
+  it("keeps the tuning on a wide or square-ish screen", () => {
+    expect(framingFor(16 / 9)).toBe(CAMERA);
+    expect(framingFor(1)).toBe(CAMERA);
+    expect(framingFor(Number.NaN)).toBe(CAMERA);
+  });
+
+  it("comes closer and lower and aims higher on a tall screen", () => {
+    const tall = framingFor(9 / 16);
+    expect(tall).toMatchObject(CAMERA.portrait);
+    expect(tall.maxPullback).toBe(CAMERA.maxPullback);
+    expect(framingFor(9 / 16)).toBe(tall);
+    const s = skaterAt([0, 0, 0], 0, 8);
+    const wide = cameraGoal(s, 0, CAMERA);
+    const high = cameraGoal(s, 0, tall);
+    expect(high.distance).toBeLessThan(wide.distance);
+    expect(high.position[1]).toBeLessThan(wide.position[1]);
+    expect(high.lookAt[1]).toBeGreaterThan(wide.lookAt[1]);
+  });
+
+  it("gives the first camera pose of a tall screen the portrait tuning", () => {
+    const s = skaterAt([3, 0, -2], 0.4, 0);
+    const tall = framingFor(9 / 16);
+    const first = createCameraState(s, tall);
+    expect(first.position).toEqual(cameraGoal(s, s.yaw, tall).position);
+    expect(first.position).not.toEqual(createCameraState(s).position);
   });
 });

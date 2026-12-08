@@ -216,6 +216,15 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
       logo.style.opacity = String(logoOpacity(state, { reducedMotion: reducedMotion() }));
       return state;
     },
+    // Starts the intro or the title screen again, at its first frame (for
+    // the capture filmer: the page runs the intro while it loads).
+    restart() {
+      if (state.phase === "play") return state.phase;
+      state = createFront(plan);
+      el.dataset.phase = state.phase;
+      logo.style.opacity = String(logoOpacity(state, { reducedMotion: reducedMotion() }));
+      return state.phase;
+    },
     // The same as a key or a tap (for the tests).
     press() {
       apply(frontPress(state));

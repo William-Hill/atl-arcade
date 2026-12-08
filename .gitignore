@@ -18,3 +18,4 @@ landmarks/*/ref/reference-4000.jpg
 .cache/
 reports/perf/
 levels/*/raw/lidar/
+reports/capture/

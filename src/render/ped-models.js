@@ -5,7 +5,7 @@ import { getDracoLoader } from "./skater-model.js";
 import { PEDS } from "../sim/peds.js";
 import { ACT, POSE } from "../sim/ped-activity.js";
 import { leashPoints } from "./leash.js";
-import { createPedCrowd } from "./ped-crowd.js";
+import { CROWD_FRAMES, createPedCrowd, crowdFramesFor } from "./ped-crowd.js";
 import { PED_VARIANTS, PED_VARIANT_URLS, atlasMaterial, createLookPicker, lookAtlas, lookTile, pedLooks } from "./ped-variants.js";
 
 // The Meshy people (assets/people/; docs/people-props.md) for the walkers
@@ -87,7 +87,7 @@ export function poseClip(pose) {
 // `crowd` (the walker pool size, needs WEBGL_multi_draw) draws the other
 // walkers as baked people too; figureSkip then hides every instanced figure
 // of peds-view.js, also while the GLBs load (unless they fail).
-export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
+export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
   const group = new THREE.Group();
   group.name = "ped-models";
   const skip = new Set();
@@ -156,6 +156,7 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
           companions: PED_COMPANION,
           walkClip: PED_WALK_CLIP,
           size: crowd,
+          frames: crowdFramesFor(crowdFrames),
         });
         group.add(crowdView.group);
       }
@@ -344,6 +345,8 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
         crowdView.update(state, skip, camera);
         stats.crowd = crowdView.stats.drawn;
         stats.crowdBakeMs = crowdView.stats.bakeMs;
+        stats.crowdFrames = crowdView.stats.frames;
+        stats.crowdVerts = crowdView.stats.verts;
       }
     },
   };

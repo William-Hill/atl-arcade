@@ -13,7 +13,8 @@ import { CAR_MODEL_HALF_WIDTH, carBodyDistance } from "../src/sim/traffic/traffi
 // skates head on into a tree, a lamp, a parked car (its side) and a
 // building wall near the spawn. At rest against it, no vertex of the
 // skinned mesh is inside the rendered shape:
-// - a tree: its trunk radius (TREE_TRUNK_RADIUS, the larger of the two tiers);
+// - a tree: its trunk radius (TREE_TRUNK_RADIUS, the larger of the two tiers,
+//   in the trunk band; the root flare and the branches are not in the check);
 // - a lamp: the kit pole, 0.158 m (scripts/collider-fit.mjs);
 // - a parked car: the model box with the mirrors (CAR_MODEL_HALF_WIDTH);
 // - a wall: the footprint and the facade relief (the piers, 0.16 m).

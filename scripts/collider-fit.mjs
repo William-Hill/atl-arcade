@@ -1,6 +1,8 @@
 // Measures the render meshes against their colliders (#286). Prints JSON:
 // - the trunk radius of each tree species and variant, procedural (low
-//   tier) and GLB (high tier), in the body band over the base;
+//   tier) and GLB (high tier), in the trunk band (TREE_TRUNK_BAND): over
+//   the root flare, below the first branches. `bodyBand` is the widest bark
+//   in the full body band, with the flare, the lean and the low branches;
 // - the kit lamp pole radius;
 // - the car model half width and half length (the GLB is scaled to the
 //   CAR_SIZE length, src/render/car-models.js).
@@ -13,7 +15,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
 import { Matrix4, Vector3 } from "three";
-import { TREE_SPECIES, TREE_TRUNK_RADIUS, TREE_VARIANTS, treeTemplate } from "../src/level/geo/trees.js";
+import { TREE_SPECIES, TREE_TRUNK_BAND, TREE_TRUNK_RADIUS, TREE_VARIANTS, treeTemplate } from "../src/level/geo/trees.js";
 import { TREE_KIND } from "../src/level/geo/tree-placement.js";
 import { CAR_MODEL_HALF_WIDTH, CAR_SIZE } from "../src/sim/traffic/traffic.js";
 import { BODY_REACH_PAD } from "../src/sim/skate/constants.js";
@@ -95,11 +97,14 @@ for (const species of Object.keys(TREE_SPECIES)) {
   trees[species] = [];
   for (let v = 0; v < TREE_VARIANTS; v += 1) {
     const t = treeTemplate(species, v, 0);
-    const proc = maxRadius(edgePoints(t, (i) => isBark([t.colors[i * 3], t.colors[i * 3 + 1], t.colors[i * 3 + 2]], BARK_OF[species])));
+    const procPoints = edgePoints(t, (i) => isBark([t.colors[i * 3], t.colors[i * 3 + 1], t.colors[i * 3 + 2]], BARK_OF[species]));
+    const proc = maxRadius(procPoints, TREE_TRUNK_BAND);
     // The GLB bark has a _LEAF code < 0 (scripts/blender/tree_species.py).
     const node = glbNodes[`tree_${species}_${v}`];
-    const glb = node ? maxRadius(edgePoints(node, (i) => node.attrs[i] && node.attrs[i][2] < 0)) : null;
-    trees[species].push({ procedural: r2(proc), glb: glb === null ? null : r2(glb), baselineCollider: PROP_SOLID[TREE_KIND[species]].r, currentCollider: r2(TREE_TRUNK_RADIUS[species][v] + BODY_REACH_PAD) });
+    const glbPoints = node ? edgePoints(node, (i) => node.attrs[i] && node.attrs[i][2] < 0) : null;
+    const glb = glbPoints ? maxRadius(glbPoints, TREE_TRUNK_BAND) : null;
+    const bodyBand = Math.max(maxRadius(procPoints), glbPoints ? maxRadius(glbPoints) : 0);
+    trees[species].push({ procedural: r2(proc), glb: glb === null ? null : r2(glb), bodyBand: r2(bodyBand), baselineCollider: PROP_SOLID[TREE_KIND[species]].r, currentCollider: r2(TREE_TRUNK_RADIUS[species][v] + BODY_REACH_PAD) });
   }
 }
 
@@ -154,4 +159,4 @@ if (process.argv[2] === "--profile") {
     }
   }
 }
-console.log(JSON.stringify({ band: BAND, reachPad: BODY_REACH_PAD, trees, lamp: { model: lamp, ...lampColliders }, cars }, null, 1));
+console.log(JSON.stringify({ band: BAND, trunkBand: TREE_TRUNK_BAND, reachPad: BODY_REACH_PAD, trees, lamp: { model: lamp, ...lampColliders }, cars }, null, 1));

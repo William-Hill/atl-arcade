@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildPropMeshes } from "./geo-mesh.js";
 import { levelProps } from "./props.js";
-import { LEAF_CARDS, PUFF_CORE_CODE, cardsPerPuff, leafCore, SEASONS, TREE_SPECIES, TREE_TRUNK_RADIUS, TREE_VARIANTS, isTreeKind, treeTrunkRadius, seasonColors, treeKindFor, treeTemplate, treeTemplates, withProceduralTrees } from "./trees.js";
+import { LEAF_CARDS, PUFF_CORE_CODE, cardsPerPuff, leafCore, SEASONS, TREE_SPECIES, TREE_TRUNK_BAND, TREE_TRUNK_RADIUS, TREE_VARIANTS, isTreeKind, treeTrunkRadius, seasonColors, treeKindFor, treeTemplate, treeTemplates, withProceduralTrees } from "./trees.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
 const SPECIES = Object.keys(TREE_SPECIES);
@@ -252,9 +252,10 @@ describe("a thin shell of leaf cards (pbr lite, #246)", () => {
 });
 
 // The procedural trunk of a template: the points along the edges of its bark
-// triangles (the bark color times a shade, linear), 0.1 to 1.9 m over the base.
+// triangles (the bark color times a shade, linear), in the band `[y0, y1]`
+// (m over the base).
 const BARK_SRGB = { oak: [0.36, 0.28, 0.22], pine: [0.42, 0.3, 0.22], magnolia: [0.38, 0.34, 0.3], myrtle: [0.66, 0.56, 0.48], dogwood: [0.4, 0.33, 0.28], street: [0.44, 0.4, 0.36] };
-function proceduralTrunkRadius(species, variant) {
+function proceduralTrunkRadius(species, variant, [y0, y1] = TREE_TRUNK_BAND) {
   const t = treeTemplate(species, variant, 0);
   const bark = BARK_SRGB[species].map((v) => v ** 2.2);
   const isBark = (i) => {
@@ -271,7 +272,7 @@ function proceduralTrunkRadius(species, variant) {
       for (let k = 0; k <= 24; k += 1) {
         const u = k / 24;
         const at = (j) => t.positions[a * 3 + j] + (t.positions[b * 3 + j] - t.positions[a * 3 + j]) * u;
-        if (at(1) >= 0.1 && at(1) <= 1.9) r = Math.max(r, Math.hypot(at(0), at(2)));
+        if (at(1) >= y0 && at(1) <= y1) r = Math.max(r, Math.hypot(at(0), at(2)));
       }
     }
   }
@@ -288,6 +289,21 @@ describe("the tree trunk colliders (#286)", () => {
         expect(TREE_TRUNK_RADIUS[species][v], `${species} ${v}`).toBeGreaterThanOrEqual(proc);
       }
     }
+  });
+
+  // The limit: the collider is the trunk, not the root flare, a low branch
+  // or the canopy. No radius is over 0.7 m at scale 1, and a tree with a
+  // thin trunk and a wide low branch (magnolia, dogwood) keeps the thin
+  // radius.
+  it("keeps each radius at the trunk, below the limit", () => {
+    for (const species of Object.keys(TREE_SPECIES)) {
+      for (let v = 0; v < TREE_VARIANTS; v += 1) expect(TREE_TRUNK_RADIUS[species][v], `${species} ${v}`).toBeLessThanOrEqual(0.7);
+    }
+    expect(TREE_TRUNK_BAND).toEqual([0.3, 1.0]);
+    // Magnolia variant 2 has a branch at head height, 0.76 m from the axis.
+    expect(proceduralTrunkRadius("magnolia", 2, [0.1, 1.9])).toBeGreaterThan(0.7);
+    expect(TREE_TRUNK_RADIUS.magnolia[2]).toBeLessThanOrEqual(0.35);
+    for (const r of TREE_TRUNK_RADIUS.dogwood) expect(r).toBeLessThanOrEqual(0.25);
   });
 
   it("scales the radius with the placement and follows the species of treeKindFor", () => {

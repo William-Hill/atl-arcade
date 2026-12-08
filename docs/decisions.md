@@ -3441,12 +3441,21 @@ On the city level the skater stopped with her body capsule (0.3 m) on the solid,
 Decisions:
 - The body radius stays 0.3 m. A 0.45 m capsule broke the skatepark quarters and kickers, the bridge joints, the greybox stairs and the moving-car rules (the cars pinned her), so the capsule keeps its job in the grinds and ramps.
 - Instead the solids the skater meets head on are wider in her ground by `BODY_REACH_PAD` = 0.15 m (`src/sim/skate/constants.js`): body radius + pad = 0.45 m, the median side reach. The arm swing past that (to 0.8 m) is a moment of the push, not the rest pose against a solid.
-- A tree collider is its species variant trunk (`TREE_TRUNK_RADIUS`, the larger of the two tiers, so the low and high tier play the same) times the placement scale, plus the pad. A test keeps the procedural numbers in step with `trees.js`.
+- A tree collider is its species variant trunk (`TREE_TRUNK_RADIUS`, the larger of the two tiers, so the low and high tier play the same) times the placement scale, plus the pad. A test keeps the procedural numbers in step with `trees.js`. The radius is the trunk only: see the 2026-12-08 update below.
 - A lamp is 0.2 m + the pad (the pole is 0.158 m).
 - Each building wall gets a skin of the pad + the facade relief (piers, sills: 0.16 m) as segment solids (`wallSkin()` in `geo-ground.js`).
 - A parked car is its model half width (`CAR_MODEL_HALF_WIDTH`, with the mirrors) + the pad, solid as a wall. A moving car uses the model half width with no pad and stays a soft wall: it never knocks her down, stops or pins her (#261).
 - Evidence: `e2e/city-clipping.spec.js` skates Nia and Marcus head on into a tree, a lamp, a parked car (side) and a wall near the spawn on the high tier and checks that no vertex of the skinned mesh is inside the rendered shape (0.1 to 1.9 m band).
 - The same runs on `main` before the fix: the mesh was 0.52 m (Nia) and 0.59 m (Marcus) inside the myrtle trunks and 0.17 m and 0.23 m inside the wall relief; the lamp and the car side were already clear head on (0 m). Shots: `reports/city-clipping-286/`.
+
+Update 2026-12-08 (review of #466):
+- The tree radius in the table is the widest bark from 0.1 to 1.9 m: the root flare, the lean of the myrtle trunks and the low branches. As a collider it made the skater stop on air beside a thin trunk: of 5498 trees the median collider was 0.92 m, the largest 1.48 m, and 1091 were over 1 m.
+- `TREE_TRUNK_RADIUS` is now the trunk in `TREE_TRUNK_BAND` = 0.3 to 1.0 m over the base (over the root flare, below the first branches). At scale 1: oak 0.53, pine 0.58 / 0.58 / 0.57, magnolia 0.35, myrtle 0.66 / 0.69 / 0.61, dogwood 0.19 / 0.21 / 0.2, street 0.27. On the level the median collider with the pad is at most 0.75 m and the largest is at most 1.05 m (tests in `trees.test.js` and `props.test.js`).
+- The cost: the root flare (to 0.73 m, oak GLB), a head-high branch (dogwood GLB variant 2, magnolia procedural variant 2) and the top of the leaning low tier myrtle trunks (to 1.01 m) are not solid. The mesh can touch them.
+- `CAR_MODEL_HALF_WIDTH` is correct for the vehicle GLBs of 2026-12-06: `scripts/collider-fit.mjs` gives the same half widths (0.984 / 0.978 / 1.168 / 1.255 / 1.111 / 1.326 / 1.541 m).
+- `parkedCars()` gets the padded ground. With the trunk radius the level has 454 parked cars, as on `main` (the wide tree colliders removed 2). A test in `parking.test.js` holds the count range.
+- The wall skin covers the center line of 22 strips. On 21 the covered part is the end of a strip at a wall (`w1409591701` ends at the wall of `w211747264`), or a stretch with 1.5 m or more of open width beside it (`w1118174884`, `w282324122`). Service street `w262895144` goes into the footprint of North Highland Steel (`r4314932`) 9.5 m from its start: the skin closes that place, where the skater went through a rendered wall before.
+
 ## 2026-12-03 — Ponce City Market Blender comparison
 
 The Vite dev game accepts `?level=beltline&ponce=before` or `?level=beltline&ponce=after`. Both start on the same 100 m section of the Eastside Trail facing south. The in-game buttons and V switch the art in place. Restart stretch returns the player to the comparison start. The panel displays the median FPS and 95th-percentile frame time of the last sample window.

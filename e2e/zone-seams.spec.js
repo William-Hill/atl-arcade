@@ -1,0 +1,448 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+// #484 and #490: the join of the geodata level and the streamed Ralph McGill
+// art, and the view tests at the bridge, the Willoughby connector and the
+// look-back shots.
+//
+// The spec holds the two art files of the bridge (a delayed load), so it
+// sees the fallback and the swap in one page. It writes its captures and its
+// numbers to reports/zone-seams/.
+
+const OUT = "reports/zone-seams";
+const QUERY = "level=beltline&skater=nia&quality=high&governor=0&run=free&mute=1&view=fixed&npcs=0&peds=0&cars=0&skaters=0&wind=0";
+const RALPH_BRIDGE = "w83291376";
+// Only the two GLB files. A card image has the same name as the bridge
+// file, and the dev server serves "<file>.glb?import&url" as a module of the
+// page: a hold on that request stops the page load.
+const HELD = /(ralph-mcgill-bridge|eastside-zone3\/corridor)\.glb$/;
+
+// Each shot: the skater place (the art loads by it), the camera place and
+// height above the ground, and the look point.
+const SHOTS = {
+  // Grazing views of the base and detail bridge join, from each approach.
+  "north-approach": { skater: [212, -318], cam: [203, 1.6, -329], look: [236, 0.2, -290] },
+  "south-approach": { skater: [240, -285], cam: [250, 1.6, -272], look: [214, 0.2, -316] },
+  // The south landing: retaining wall, saw cuts, and the trail past it.
+  "south-landing": { skater: [262, -257], cam: [240, 1.6, -285], look: [300, 0.2, -195] },
+  // A steep view of the saw cuts, where a small depth gap is hardest to hold.
+  "landing-overhead": { skater: [262, -257], cam: [250, 30, -272], look: [280, 0, -232] },
+};
+
+// The three matched camera angles of #490.
+const ANGLES = {
+  bridge: { skater: [240, -285], cam: [250, 1.8, -272], look: [214, 0.6, -316] },
+  connector: { skater: [322, -126], cam: [330, 1.8, -128], look: [290, 0.4, -125] },
+  "look-back": { skater: [262, -257], cam: [276, 1.8, -236], look: [236, 0.6, -290] },
+};
+
+// The collision samples: the bridge deck, both landings, the trail and the
+// connector mouth.
+const SAMPLES = [
+  [205, -326], [212, -318], [218, -311], [225, -303], [231, -296], [236, -290], [241, -284], [248, -275],
+  [256, -265], [265, -253], [276, -236], [288, -218], [320, -126], [311, -122.5], [300, -122.5],
+];
+
+// A progress line: one run takes many minutes on a software GPU.
+const started = Date.now();
+const step = (text) => console.log(`[zone-seams ${Math.round((Date.now() - started) / 1000)} s] ${text}`);
+
+function collectErrors(page) {
+  const errors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(String(err)));
+  return errors;
+}
+
+// Holds each request that matches `pattern` until release() is called.
+async function holdFiles(page, pattern) {
+  let open = false;
+  const waiting = [];
+  const held = [];
+  await page.route(pattern, (route) => {
+    held.push(new URL(route.request().url()).pathname);
+    if (open) route.continue();
+    else waiting.push(route);
+  });
+  return {
+    held,
+    async release() {
+      open = true;
+      await Promise.all(waiting.splice(0).map((route) => route.continue()));
+    },
+  };
+}
+
+async function openLevel(page, extra = "") {
+  await page.goto(`/?${QUERY}${extra}`);
+  step("page open");
+  await page.waitForFunction(() => window.__atl?.ready && window.__atl.level.props?.loaded, null, { timeout: 240000, polling: 200 });
+  step("level ready");
+  // The page tools: the camera pose, the scene audit, the frame wait.
+  await page.evaluate(async () => {
+    const THREE = await import("/@id/three");
+    const scene = window.__atl.scene;
+    const frames = (n) => new Promise((resolve) => {
+      const step = () => (n-- > 0 ? requestAnimationFrame(step) : resolve());
+      step();
+    });
+    const shownInTree = (o) => {
+      for (let p = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
+    const label = (o) => {
+      const names = [];
+      for (let p = o; p && p !== scene; p = p.parent) names.unshift(p.name || p.type);
+      return names.slice(0, 3).join("/");
+    };
+    const pose = (shot) => {
+      const height = (x, z) => window.__atl.level.sample(x, z)?.height ?? 23;
+      const cam = [shot.cam[0], height(shot.cam[0], shot.cam[2]) + shot.cam[1], shot.cam[2]];
+      const look = [shot.look[0], height(shot.look[0], shot.look[2]) + shot.look[1], shot.look[2]];
+      return { cam, look };
+    };
+    const boxes = new WeakMap();
+    window.__seams = {
+      frames,
+      pose,
+      place(shot) {
+        const [x, z] = shot.skater;
+        window.__atl.resetSkater([x, (window.__atl.level.sample(x, z)?.height ?? 23) + 0.1, z], 0);
+      },
+      async aim(shot, yaw = 0) {
+        const { cam, look } = pose(shot);
+        // `yaw` turns the look point around the camera (the look-back turn).
+        const dx = look[0] - cam[0];
+        const dz = look[2] - cam[2];
+        const x = cam[0] + dx * Math.cos(yaw) - dz * Math.sin(yaw);
+        const z = cam[2] + dx * Math.sin(yaw) + dz * Math.cos(yaw);
+        window.__atl.setFixedCamera(...cam, x, look[1], z);
+        await frames(3);
+        return { cam, look: [x, look[1], z] };
+      },
+      // Compares what the renderer draws with what is in the view.
+      //   vanished: not drawn, but a vertex is in the view (a bound that hides).
+      //   loose: drawn, but the box of the mesh is out of the view (a bound that keeps).
+      audit({ cam, look }) {
+        const canvas = document.querySelector("canvas");
+        const camera = new THREE.PerspectiveCamera(60, canvas.width / canvas.height, 0.1, 650);
+        camera.position.set(...cam);
+        camera.lookAt(...look);
+        camera.updateMatrixWorld(true);
+        scene.updateMatrixWorld(true);
+        const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        const v = new THREE.Vector3();
+        const out = { meshes: 0, drawn: 0, vanished: [], loose: [], looseTriangles: 0 };
+        scene.traverse((o) => {
+          if (!o.isMesh || o.isBatchedMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position || !shownInTree(o)) return;
+          out.meshes += 1;
+          let box = boxes.get(o.geometry);
+          if (!box) boxes.set(o.geometry, (box = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position)));
+          const boxSeen = frustum.intersectsBox(box.clone().applyMatrix4(o.matrixWorld));
+          const drawn = o.layers.test(camera.layers) && (!o.frustumCulled || frustum.intersectsObject(o));
+          const position = o.geometry.attributes.position;
+          const triangles = (o.geometry.index ? o.geometry.index.count : position.count) / 3;
+          if (drawn) out.drawn += 1;
+          if (drawn && !boxSeen) {
+            out.loose.push(label(o));
+            out.looseTriangles += triangles;
+          }
+          if (!drawn && boxSeen) {
+            const step = Math.max(1, Math.floor(position.count / 4000));
+            for (let i = 0; i < position.count; i += step) {
+              if (frustum.containsPoint(v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))) {
+                out.vanished.push(label(o));
+                break;
+              }
+            }
+          }
+        });
+        return out;
+      },
+      // True when the named mesh of the art is drawn and a vertex of it is in the view.
+      inView({ cam, look }, name) {
+        const canvas = document.querySelector("canvas");
+        const camera = new THREE.PerspectiveCamera(60, canvas.width / canvas.height, 0.1, 650);
+        camera.position.set(...cam);
+        camera.lookAt(...look);
+        camera.updateMatrixWorld(true);
+        const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        const o = scene.getObjectByName(name);
+        if (!o || !shownInTree(o) || !o.layers.test(camera.layers)) return false;
+        const position = o.geometry.attributes.position;
+        const v = new THREE.Vector3();
+        for (let i = 0; i < position.count; i += 1) {
+          if (frustum.containsPoint(v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))) return true;
+        }
+        return false;
+      },
+      // Hides or shows the pavement and the decals of the art.
+      artGround(on) {
+        scene.traverse((o) => {
+          if (!o.isMesh || !/^(Trail|Park_Deck|Park_path)/.test(o.name) || !/Eastside/.test(label(o))) return;
+          if (!on) o.userData.seamsVisible = o.visible;
+          o.visible = on ? o.userData.seamsVisible ?? o.visible : false;
+        });
+      },
+      // Turns the depth offset of the decals off (as before #484) or on.
+      decalDepth(on) {
+        scene.traverse((o) => {
+          if (o.isMesh && o.userData.groundDecal) o.material.polygonOffset = on;
+        });
+      },
+      // The polygon offset of each pavement and decal mesh of the art now in the scene.
+      depthOrder() {
+        const out = {};
+        scene.traverse((o) => {
+          if (!o.isMesh || !/^(Trail|Park_Deck|Park_path)/.test(o.name) || !/Eastside/.test(label(o))) return;
+          out[label(o)] = { decal: o.userData.groundDecal ?? null, offset: o.material.polygonOffset, factor: o.material.polygonOffsetFactor, units: o.material.polygonOffsetUnits };
+        });
+        return out;
+      },
+      collision(samples) {
+        return {
+          colliders: window.__atl.physics.colliderCount,
+          byId: window.__atl.physics.collidersById,
+          ground: samples.map(([x, z]) => {
+            const g = window.__atl.level.sample(x, z);
+            return g ? { id: g.id, height: g.height, normal: g.normal } : null;
+          }),
+        };
+      },
+      shown(name) {
+        const o = scene.getObjectByName(name);
+        return o ? shownInTree(o) : null;
+      },
+    };
+  });
+}
+
+const artState = (page) => page.evaluate(() => window.__atl.level.zone3);
+
+async function waitForArt(page, names, state = "ready") {
+  step(`wait for ${names.join(", ")}: ${state}`);
+  await page.waitForFunction(([list, want]) => list.every((name) => window.__atl.level.zone3[name] === want), [names, state], { timeout: 600000, polling: 250 });
+  await page.evaluate(() => window.__seams.frames(3));
+}
+
+async function capture(page, name) {
+  step(`capture ${name}`);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 88, timeout: 180000 });
+}
+
+const png = async (page) => (await page.screenshot({ type: "png", timeout: 180000 })).toString("base64");
+
+// The pixels where the pavement or a decal of the art is the surface in
+// view: the pixels that change when these meshes are hidden.
+async function artGroundShots(page, shot) {
+  await page.evaluate((s) => window.__seams.aim(s), shot);
+  await page.waitForTimeout(1500);
+  const shown = await png(page);
+  await page.evaluate(() => window.__seams.artGround(false));
+  await page.waitForTimeout(1500);
+  const hidden = await png(page);
+  await page.evaluate(() => window.__seams.artGround(true));
+  return [shown, hidden];
+}
+
+// The count of art ground pixels that change when the camera moves by
+// about 1 mm. A stable surface gives few: the picture moves by much less
+// than one pixel, so only thin edges change. A pair of faces at one depth
+// gives patches, because the winner changes with each move.
+async function depthFlips(page, shot, maskShots) {
+  const shots = [];
+  for (const nudge of [0, 0.0008, 0.0016]) {
+    await page.evaluate(async ([s, d]) => {
+      const { cam, look } = window.__seams.pose(s);
+      window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
+      await window.__seams.frames(4);
+    }, [shot, nudge]);
+    await page.waitForTimeout(600);
+    shots.push(await png(page));
+  }
+  return page.evaluate(async ([images, maskImages]) => {
+    const read = async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const canvas = new OffscreenCanvas(img.width, img.height);
+      const context = canvas.getContext("2d");
+      context.drawImage(img, 0, 0);
+      return context.getImageData(0, 0, img.width, img.height).data;
+    };
+    const frames = await Promise.all(images.map(read));
+    const [shown, hidden] = await Promise.all(maskImages.map(read));
+    let mask = 0;
+    let flips = 0;
+    for (let p = 0; p < shown.length / 4; p++) {
+      const i = p * 4;
+      if (Math.abs(shown[i] - hidden[i]) + Math.abs(shown[i + 1] - hidden[i + 1]) + Math.abs(shown[i + 2] - hidden[i + 2]) <= 24) continue;
+      mask += 1;
+      let low = 255;
+      let high = 0;
+      for (const d of frames) {
+        const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+        low = Math.min(low, l);
+        high = Math.max(high, l);
+      }
+      if (high - low > 20) flips += 1;
+    }
+    return { artGroundPixels: mask, changed: flips };
+  }, [shots, maskShots]);
+}
+
+test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
+
+test("#484: the Ralph McGill join holds its surface and its collision through a delayed swap", async ({ page }) => {
+  test.setTimeout(1500000);
+  const errors = collectErrors(page);
+  const gate = await holdFiles(page, HELD);
+  await openLevel(page);
+  const report = { held: gate.held, collision: {}, depthOrder: {}, flips: {} };
+
+  // 1. The delayed load: the art files do not arrive. The geodata bridge
+  // and trail stay in view, with no missing piece.
+  await page.evaluate((shot) => window.__seams.place(shot), SHOTS["north-approach"]);
+  await waitForArt(page, ["ralph-mcgill", "corridor"], "loading");
+  expect(await page.evaluate((id) => window.__seams.shown(`building-${id}`), RALPH_BRIDGE)).toBe(true);
+  const fallback = await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES);
+  expect(fallback.ground.every(Boolean)).toBe(true);
+  for (const name of ["north-approach", "south-approach"]) {
+    await page.evaluate(async (shot) => {
+      window.__seams.place(shot);
+      await window.__seams.aim(shot);
+    }, SHOTS[name]);
+    await capture(page, `${name}-fallback`);
+  }
+  expect((await artState(page))["ralph-mcgill"]).toBe("loading");
+  report.fallbackGroundCull = await page.evaluate(() => window.__atl.level.groundCull);
+
+  // 2. The files arrive. The swap hides the geodata bridge structure in the
+  // frame that shows the art, and the collision does not change.
+  await gate.release();
+  await waitForArt(page, ["ralph-mcgill", "corridor"]);
+  expect(await page.evaluate((id) => window.__seams.shown(`building-${id}`), RALPH_BRIDGE)).toBe(false);
+  expect(await page.evaluate(() => window.__seams.shown("ralph-mcgill"))).toBe(true);
+  // One deck surface: the older deck paving is hidden under the corridor paving.
+  expect(await page.evaluate(() => window.__seams.shown("Trail_Ralph_McGill_Deck"))).toBe(false);
+  expect(await page.evaluate(() => window.__seams.shown("Trail_Zone3_brushed_concrete"))).toBe(true);
+  const active = await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES);
+  expect(active).toEqual(fallback);
+  report.collision = { colliders: active.colliders, samples: SAMPLES.length, same: true };
+
+  // 3. The depth order: the saw cut sheet lies under the pavement, so it
+  // has a constant offset away from the camera. The pavement keeps its depth.
+  const order = await page.evaluate(() => window.__seams.depthOrder());
+  report.depthOrder = order;
+  expect(order["Eastside zone 3/corridor/Trail_Zone3_sawcut"]).toEqual({ decal: "under", offset: true, factor: 0, units: 2 });
+  expect(order["Eastside zone 3/corridor/Trail_Zone3_brushed_concrete"]).toMatchObject({ decal: null, offset: false });
+  for (const [name, entry] of Object.entries(order)) {
+    expect(entry.decal !== null, name).toBe(/joint|saw_?cut|scoring|crossing_(bars|paint)|crosswalk_paint|pedestrian_paint|white_crossing|tactile/i.test(name));
+    expect(entry.offset, name).toBe(entry.decal !== null);
+    if (entry.decal) expect(entry.units, name).toBe(entry.decal === "under" ? 2 : -2);
+  }
+
+  // 4. Before and after at each view: the same page and camera, with the
+  // decal offset off (as before this change) and on. The count of changed
+  // pixels goes to the report. It has no pass limit: on the software GPU of
+  // the test computer the count changes by a few hundred from run to run.
+  for (const [name, shot] of Object.entries(SHOTS)) {
+    await page.evaluate((s) => window.__seams.place(s), shot);
+    await waitForArt(page, ["ralph-mcgill", "corridor"]);
+    const mask = await artGroundShots(page, shot);
+    const flips = {};
+    for (const mode of ["before", "after"]) {
+      await page.evaluate(async ([s, on]) => {
+        window.__seams.decalDepth(on);
+        await window.__seams.aim(s);
+      }, [shot, mode === "after"]);
+      await capture(page, `${name}-${mode}`);
+      flips[mode] = await depthFlips(page, shot, mask);
+    }
+    report.flips[name] = flips;
+    expect(flips.after.artGroundPixels, `${name}: the art ground is in the view`).toBeGreaterThan(2000);
+  }
+
+  expect(await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES)).toEqual(fallback);
+  writeFileSync(`${OUT}/seams.json`, `${JSON.stringify(report, null, 2)}\n`);
+  expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
+});
+
+test("#484: a failed art load keeps the geodata bridge and the collision", async ({ page }) => {
+  test.setTimeout(600000);
+  await page.route(/ralph-mcgill-bridge\.glb$/, (route) => route.abort());
+  await openLevel(page);
+  await page.evaluate((shot) => window.__seams.place(shot), SHOTS["north-approach"]);
+  const before = await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES);
+  await waitForArt(page, ["ralph-mcgill"], "failed");
+  await page.evaluate((shot) => window.__seams.aim(shot), SHOTS["north-approach"]);
+  expect(await page.evaluate((id) => window.__seams.shown(`building-${id}`), RALPH_BRIDGE)).toBe(true);
+  expect(await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES)).toEqual(before);
+  await capture(page, "north-approach-failed-load");
+});
+
+test("#490: the view tests at the bridge, the connector and the look-back turn", async ({ page }) => {
+  test.setTimeout(1500000);
+  const errors = collectErrors(page);
+  await openLevel(page);
+  const report = { angles: {}, turn: [] };
+
+  for (const [name, shot] of Object.entries(ANGLES)) {
+    await page.evaluate((s) => window.__seams.place(s), shot);
+    await waitForArt(page, ["ralph-mcgill", "corridor"]);
+    const row = {};
+    for (const mode of ["sphere", "box"]) {
+      const result = await page.evaluate(async ([s, on]) => {
+        window.__atl.level.setGroundCull(on);
+        const view = await window.__seams.aim(s);
+        await window.__seams.frames(3);
+        return { audit: window.__seams.audit(view), info: window.__atl.rendererInfo, cull: window.__atl.level.groundCull };
+      }, [shot, mode === "box"]);
+      row[mode] = { calls: result.info.calls, triangles: result.info.triangles, meshes: result.audit.meshes, drawn: result.audit.drawn, loose: result.audit.loose.length, looseTriangles: result.audit.looseTriangles, hidden: result.cull.hidden, vanished: result.audit.vanished };
+      // No bound hides a mesh that is in the view.
+      expect(result.audit.vanished, `${name} (${mode}): meshes in the view that are not drawn`).toEqual([]);
+    }
+    // The box test draws no more than the sphere test, and it leaves no
+    // registered ground mesh drawn out of the view.
+    expect(row.box.calls).toBeLessThanOrEqual(row.sphere.calls);
+    expect(row.box.loose).toBeLessThanOrEqual(row.sphere.loose);
+    report.angles[name] = row;
+    await capture(page, `angle-${name}`);
+  }
+
+  // The look-back turn: from the trail south of the landing, turn the camera
+  // from the way ahead to the bridge behind. At each step, nothing in the
+  // view is missing, and the rail and the wall of the bridge are in the last frames.
+  const shot = ANGLES["look-back"];
+  await page.evaluate((s) => window.__seams.place(s), shot);
+  await waitForArt(page, ["ralph-mcgill", "corridor"]);
+  const steps = 8;
+  for (let i = 0; i <= steps; i++) {
+    const yaw = Math.PI * (1 - i / steps); // 180 degrees away, then to the bridge.
+    const result = await page.evaluate(async ([s, angle]) => {
+      const view = await window.__seams.aim(s, angle);
+      await window.__seams.frames(3);
+      return {
+        audit: window.__seams.audit(view),
+        info: window.__atl.rendererInfo,
+        hidden: window.__atl.level.groundCull.hidden,
+        rail: window.__seams.inView(view, "Ralph_McGill_dark_galvanized_steel"),
+        wall: window.__seams.inView(view, "Ralph_landing_cast_retaining_wall"),
+        deck: window.__seams.inView(view, "Trail_Zone3_brushed_concrete"),
+      };
+    }, [shot, yaw]);
+    expect(result.audit.vanished, `turn step ${i}: meshes in the view that are not drawn`).toEqual([]);
+    report.turn.push({ step: i, degreesFromBridge: Math.round((yaw * 180) / Math.PI), calls: result.info.calls, triangles: result.info.triangles, hidden: result.hidden, rail: result.rail, wall: result.wall, deck: result.deck });
+    if (i % 2 === 0) await capture(page, `turn-${String(i).padStart(2, "0")}`);
+  }
+  const last = report.turn.at(-1);
+  expect(last.rail && last.wall && last.deck).toBe(true);
+  // The view away from the bridge hides ground that the view of it shows.
+  expect(report.turn[0].hidden).toBeGreaterThan(0);
+
+  writeFileSync(`${OUT}/culling.json`, `${JSON.stringify(report, null, 2)}\n`);
+  expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
+});

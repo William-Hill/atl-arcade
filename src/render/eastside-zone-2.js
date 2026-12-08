@@ -1,5 +1,7 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ZONE_2_BOUNDS } from "../level/geo/eastside-zone-2.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 import { getDracoLoader } from "./skater-model.js";
 
 const compact = [
@@ -40,7 +42,9 @@ export function createEastsideZone2Art(scene, { approaches, showProps }) {
         object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Landscape_Grass_");
         object.receiveShadow = true;
       });
+      applyDecalDepth(model);
       scene.add(model);
+      groundCull.add(model);
       chunk.model = model;
       chunk.state = "ready";
     }).catch((error) => {

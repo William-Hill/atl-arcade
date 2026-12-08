@@ -1,5 +1,7 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { COTTON_DOCKS_BUILDINGS } from "../level/geo/dobbs-route.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 import { getDracoLoader } from "./skater-model.js";
 
 export const ZONE5_REPLACEMENTS = COTTON_DOCKS_BUILDINGS;
@@ -31,7 +33,9 @@ export function createEastsideZone5Art(scene, { showProps }) {
           object.castShadow = !object.name.startsWith("Trail_");
           object.receiveShadow = true;
         });
+        applyDecalDepth(model);
         scene.add(model);
+        groundCull.add(model);
         chunk.state = "ready";
       }).catch(error => {
         chunk.state = "failed";

@@ -23,6 +23,7 @@ import { createFacadeKitView } from "./facade-kit-view.js";
 import { createPbrSurfaceMaterial } from "./pbr-ground.js";
 import { LAMP_GLOBE } from "./ground-light.js";
 import { FAR_TREE_DISTANCE, createFarTrees } from "./far-trees.js";
+import { groundCull } from "./ground-cull.js";
 import brickInfo from "../../assets/landmarks/textures/brick/set.json";
 import stoneInfo from "../../assets/landmarks/textures/trim/set.json";
 import asphaltInfo from "../../assets/ground/asphalt/set.json";
@@ -1182,6 +1183,10 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // The shop name boards from the OSM shop and amenity tags (issue #135).
   const signs = kit ? createShopSigns(signList, (params) => litMaterial(look, params, { gradientMap, roughness: 0.7, envLight: ENV_LIGHT.props }), { hot: look === "pbr" }) : null;
   if (signs) root.add(signs.group);
+
+  // The box view test of the ground tiles, the markings, the murals and the
+  // depth tiles (#490, ground-cull.js). They cast no shadow.
+  groundCull.add(root);
 
   // Kit props load after the level shows. All props are one batch (one
   // draw call); update() picks the LOD of each prop.

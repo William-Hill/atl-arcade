@@ -18,7 +18,7 @@ import {
   stepFx,
 } from "./fx.js";
 import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
-import { SKATE_FX, SPARK_CENTER, createSkatePool, emitCarveSparks, emitGrindSparks, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, writeSkateInstances } from "./skate-fx.js";
+import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, writeSkateInstances } from "./skate-fx.js";
 
 // Comic effects (#113): the render layer. The pure logic is in fx.js.
 //
@@ -552,14 +552,16 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     // heading of the sparks.
     // Skate effects (#501): trigger("grindSparks" | "carveSparks" | "trails",
     // position, { skater, strength, side }) plays `ticks` ticks of the effect
-    // for a skater that moves along its heading at `speed` m/s.
+    // for a skater that moves along its heading at `speed` m/s to
+    // `position`. Each new spark gets the age of its tick; the other
+    // particles do not age, so a picture can hold some effects together.
     trigger(kind, position, opts = {}) {
       if (!policy.enabled) return;
       if (kind === "grindSparks" || kind === "carveSparks" || kind === "trails") {
         const base = opts.skater ?? {};
         const yaw = base.yaw ?? 0;
         const speed = opts.speed ?? 10;
-        const ticks = opts.ticks ?? 30;
+        const ticks = opts.ticks ?? 24;
         const dt = SKATE_FX.tick;
         const h = [Math.cos(yaw), -Math.sin(yaw)];
         // The skater `ticks` ticks before `position`, so the effect ends there.
@@ -567,10 +569,11 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         for (let t = ticks - 1; t >= 0; t -= 1) {
           s.position[0] = position[0] - h[0] * speed * dt * t;
           s.position[2] = position[2] - h[1] * speed * dt * t;
-          if (kind === "grindSparks") emitGrindSparks(skate, s, opts.strength ?? 1, policy.grindSparks ?? 0, dt);
-          else if (kind === "carveSparks") emitCarveSparks(skate, s, opts.strength ?? 1, opts.side ?? 1, policy.carveSparks ?? 0, dt);
+          let made = 0;
+          if (kind === "grindSparks") made = emitGrindSparks(skate, s, opts.strength ?? 1, policy.grindSparks ?? 0, dt);
+          else if (kind === "carveSparks") made = emitCarveSparks(skate, s, opts.strength ?? 1, opts.side ?? 1, policy.carveSparks ?? 0, dt);
           else sampleTrails(skate, s, true, policy.trails ?? 0);
-          if (t > 0) stepSkatePool(skate, dt);
+          for (let i = 1; i <= made; i += 1) ageSpark(skate, (skate.head - i + skate.max) % skate.max, t * dt);
         }
         info.triggers[kind] += 1;
         return;

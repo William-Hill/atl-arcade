@@ -232,6 +232,7 @@ change, and `?pbrlite=0` gives the phone tier's old pbr look.
 | Draw distance | 320 m | 320 m | 650 m |
 | Lamp pools at night | keep (decals) | keep (decals) | keep |
 | Comic effects (#113) | drop | keep, reduced | keep |
+| Skate sparks and trails (#501) | drop | 24 grind sparks and 16 carve sparks per second, 5 trail samples per skate | 60 and 40 sparks per second, 10 trail samples per skate |
 | Governor (slow frames) | none | pixel ratio 1.5, 1.25, 1, then the toon look with one HUD line (#246) | pixel ratio 2, 1.25, 1, then no post pass |
 
 Budget caps per tier are in `docs/perf/budget.json`; no art change may go
@@ -419,6 +420,27 @@ brightest accent of the district at the skater, so the dark trail accents
 and no star. Both looks get the effects. `?fx=0` turns them off. The
 landmark claim (#221) spawns its burst and petals with `effects.burst()`
 and adds its own tier row to `EFFECT_TIERS`.
+
+Skate effects (#501, 2026-12-08): `src/render/effects/skate-fx.js` (pure)
+adds grind sparks, carve sparks and skate trails, in the style of Jet Set
+Radio and Hi-Fi Rush. They are 2 more shapes of the burst mesh (a streak
+and a ribbon quad), so they add no draw call.
+
+- Grind sparks: hard-edged wedges, stretched along their travel, backward
+  along the rail from the contact skate. Hot orange (0.91) with a pale
+  center (0.90).
+- Carve sparks: the same wedges in pale gold (0.90), outward from the
+  wheels of the outer skate. Only when the bank angle of the turn is 0.9 rad
+  or more and the speed is 6 m/s or more.
+- Skate trails: one flat ribbon behind each skate from 8.5 m/s (off under
+  7.5 m/s), in the district accent at emissive 0.8, with a pale center
+  line. A ribbon ends in a point.
+- No value goes over the 0.92 night bloom threshold, so no skate effect
+  blooms. The effects show speed and style only: no fire, no smoke, no
+  damage.
+- Budget: the particles live in one pool of typed arrays (32 sparks, 20
+  ribbon quads), made once. The older bursts draw first; the skate
+  instances take the room that is left in `FX.burst.max` (96).
 
 ## 12. What stays out (AGENTS.md political rules)
 

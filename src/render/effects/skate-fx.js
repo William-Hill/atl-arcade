@@ -338,27 +338,31 @@ export function observeSkate(pool, prev, next, policy, dt = SKATE_FX.tick, k = S
   return t;
 }
 
+// Age the spark in slot `i` by dt s, in place. A spark at the end of its
+// life frees the slot.
+export function ageSpark(pool, i, dt, k = SKATE_FX) {
+  if (pool.life[i] <= 0) return;
+  const age = pool.age[i] + dt;
+  if (age >= pool.life[i]) {
+    pool.life[i] = 0;
+    pool.live -= 1;
+    return;
+  }
+  pool.age[i] = age;
+  const i3 = i * 3;
+  pool.vel[i3 + 1] -= (pool.kind[i] === KIND.carve ? k.carve.gravity : k.grind.gravity) * dt;
+  pool.pos[i3] += pool.vel[i3] * dt;
+  pool.pos[i3 + 1] += pool.vel[i3 + 1] * dt;
+  pool.pos[i3 + 2] += pool.vel[i3 + 2] * dt;
+}
+
 // Age the pool by dt s, in place: the sparks move and fall, and the old
 // trail samples go.
 export function stepSkatePool(pool, dt, k = SKATE_FX) {
   if (!(dt > 0)) return pool;
   pool.time += dt;
   if (pool.live > 0) {
-    for (let i = 0; i < pool.max; i += 1) {
-      if (pool.life[i] <= 0) continue;
-      const age = pool.age[i] + dt;
-      if (age >= pool.life[i]) {
-        pool.life[i] = 0;
-        pool.live -= 1;
-        continue;
-      }
-      pool.age[i] = age;
-      const i3 = i * 3;
-      pool.vel[i3 + 1] -= (pool.kind[i] === KIND.carve ? k.carve.gravity : k.grind.gravity) * dt;
-      pool.pos[i3] += pool.vel[i3] * dt;
-      pool.pos[i3 + 1] += pool.vel[i3 + 1] * dt;
-      pool.pos[i3 + 2] += pool.vel[i3 + 2] * dt;
-    }
+    for (let i = 0; i < pool.max; i += 1) ageSpark(pool, i, dt, k);
   }
   for (const s of pool.strips) {
     // The oldest samples go first; a strip with no tip and no sample is empty.

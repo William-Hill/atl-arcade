@@ -27,9 +27,11 @@ export function pointInRings(x, z, rings) {
   let inside = false;
   for (const ring of rings) {
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
-      const [xi, zi] = ring[i];
-      const [xj, zj] = ring[j];
-      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+      const a = ring[i];
+      const b = ring[j];
+      const zi = a[1];
+      const zj = b[1];
+      if (zi > z !== zj > z && x < ((b[0] - a[0]) * (z - zi)) / (zj - zi) + a[0]) inside = !inside;
     }
   }
   return inside;
@@ -74,6 +76,23 @@ export function surfaceTop(level, kind) {
 export function geoShapes(level) {
   const shapes = [];
   const terrain = terrainOf(level);
+  for (const { id, mesh } of level.skateSurfaces ?? []) {
+    const { positions, indices } = mesh;
+    const vertex = (index) => Array.from(positions.subarray(index * 3, index * 3 + 3));
+    for (let i = 0; i < indices.length; i += 3) {
+      const corners = [vertex(indices[i]), vertex(indices[i + 1]), vertex(indices[i + 2])];
+      const triangle = groundTriangle(...corners);
+      if (triangle) shapes.push({ id, triangle, rings: [corners.map(([x, , z]) => [x, z])] });
+    }
+  }
+  for (const { id, kind, position, size } of level.objects ?? []) {
+    if (kind !== "ledge" || !id.startsWith("zone3:") || !size) continue;
+    const [x, y, z] = position;
+    const [dx, dy, dz] = size.map((length) => length / 2);
+    shapes.push({ id, kind, top: y + dy, abs: true, rings: [[
+      [x - dx, z - dz], [x - dx, z + dz], [x + dx, z + dz], [x + dx, z - dz],
+    ]] });
+  }
   for (const b of level.buildings ?? []) {
     // A building top is absolute (it does not follow the terrain).
     shapes.push({ id: b.id, kind: "building", top: buildingSpan(level, b).top, abs: true, rings: [b.outer, ...(b.holes ?? [])] });
@@ -173,6 +192,25 @@ function contains(s, x, z) {
   return distanceToSegment(x, z, s.a[0], s.a[1], s.b[0], s.b[1]) <= s.r;
 }
 
+function groundTriangle(a, b, c) {
+  const [ux, uy, uz] = b.map((v, i) => v - a[i]);
+  const [vx, vy, vz] = c.map((v, i) => v - a[i]);
+  const normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+  const ny = normal[1];
+  if (ny <= 1e-8) return null;
+  const length = Math.hypot(...normal);
+  return { a, ux, uy, uz, vx, vy, vz, inv: 1 / ny, normal: normal.map((n) => n / length) };
+}
+
+function triangleSurface({ a, ux, uy, uz, vx, vy, vz, inv, normal }, x, z) {
+  const dx = x - a[0];
+  const dz = z - a[2];
+  const u = (dz * vx - dx * vz) * inv;
+  const v = (dx * uz - dz * ux) * inv;
+  if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) return null;
+  return { height: a[1] + u * uy + v * vy, normal };
+}
+
 // `obstacles` are solid circles { id, c: [x, z], r, top }, for example the
 // street props (src/level/geo/props.js).
 export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] } = {}) {
@@ -208,6 +246,11 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] 
     if (list) {
       for (const e of list) {
         const s = e.s;
+        if (s.triangle) {
+          const surface = triangleSurface(s.triangle, x, z);
+          if (surface && surface.height > best.height) best = { ...surface, id: s.id };
+          continue;
+        }
         if (s.ramp) {
           // A curb ramp (curbs.js): it wins over the sidewalk it cuts.
           const r = ramp ? null : rampAt(s.ramp, x, z);

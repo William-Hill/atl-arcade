@@ -17,6 +17,7 @@
 //   npm run perf
 //   npm run perf -- --dist dist --repeat 2 --seconds 15 --tiers low,phone --looks toon
 //   npm run perf -- --out docs/perf/baseline.json --md docs/perf/baseline.md
+//   npm run perf -- --gpu --populated --tiers high --looks pbr
 //   npm run perf -- --budget docs/perf/budget.json   (exit 1 when a run is over the budget)
 // --no-build serves dist/ as it is. --gpu uses the machine GPU (ANGLE Metal).
 
@@ -51,6 +52,7 @@ const gpu = args.includes("--gpu");
 const maxWall = Number(arg("max-wall", "150"));
 // Extra URL parameters for every run, for example "&peds=0".
 const extra = arg("extra", "");
+const populated = args.includes("--populated");
 
 if (!args.includes("--no-build") && !args.includes("--dist")) {
   console.log("building dist/ ...");
@@ -127,20 +129,33 @@ async function oneRun(quality, look, n) {
   page.on("console", (m) => m.type() === "error" && runErrors.push(m.text()));
 
   const load = loadavg()[0];
-  await page.goto(`${base}/?level=${LEVEL}&quality=${quality}&look=${look}&perf=1&mute=1&npcseed=1&governor=0&run=free${extra}`);
+  await page.goto(`${base}/?level=${LEVEL}&quality=${quality}&look=${look}&perf=1&mute=1&npcseed=1&governor=0&run=free${populated ? "&skaters=1" : ""}${extra}`);
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 0, null, { timeout: 240000, polling: 100 });
   const firstFrameMs = await page.evaluate(() => performance.getEntriesByName("atl:first-frame")[0]?.startTime ?? null);
   // Wait for the late loads (props, skater, NPC skaters, people, cars), then
   // two more seconds for the shader compiles.
   await page.waitForFunction(
-    () => {
+    (populated) => {
       const a = window.__atl;
-      return (a.level.props?.loaded || a.level.props?.error) && (a.skaterModel?.loaded || a.skaterModel?.error) && a.frames > 30;
+      return (a.level.props?.loaded || a.level.props?.error) && (a.skaterModel?.loaded || a.skaterModel?.error)
+        && a.frames > 30 && (!populated || !a.skaters || a.skaters.settled);
     },
-    null,
+    populated,
     { timeout: 240000, polling: 250 },
   );
   const settledMs = await page.evaluate(() => Math.round(performance.now()));
+  const population = populated ? await page.evaluate(() => {
+    const a = window.__atl;
+    return { props: Boolean(a.level.props?.loaded), crowd: a.npcs?.count ?? 0,
+      pedestrians: a.peds?.count ?? 0, skaters: a.skaters?.count ?? 0,
+      skatersLoaded: a.skaters?.loaded ?? 0, movingCars: a.cars?.moving ?? 0,
+      parkedCars: a.cars?.parked ?? 0 };
+  }) : null;
+  if (population && (!population.props || !population.crowd || !population.pedestrians
+    || !population.movingCars || !population.parkedCars || !population.skaters
+    || population.skatersLoaded !== population.skaters)) {
+    runErrors.push(`Populated run failed to load the full scene: ${JSON.stringify(population)}`);
+  }
   await page.waitForTimeout(2000);
 
   // The ride. runScript plays one script tick per fixed step, so a slow frame
@@ -183,6 +198,7 @@ async function oneRun(quality, look, n) {
     run: n + passOffset,
     load: round(load),
     finished: data.finished,
+    ...(population ? { population } : {}),
     wallSeconds: round(data.wallMs / 1000),
     frame: frameStats(data.frameMs),
     calls: data.info.calls,

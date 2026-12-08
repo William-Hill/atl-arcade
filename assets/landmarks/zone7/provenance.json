@@ -1,0 +1,74 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "irwin-krog.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "date": "2026-12-05",
+  "tool": "Blender 5.3.0 Python API, Draco glTF exporter, and the Skate ATL Eastside geometry helpers",
+  "prompt": "Finish the Eastside Trail from the recorded McGruder handoff to Irwin, Krog Street Market, Stove Works, and Studioplex. Carry sidewalks through the west and east approaches and south of the Krog replay on mapped public alignments.",
+  "assets": [
+    {
+      "exports": ["irwin-krog.blend", "irwin-krog.glb"],
+      "content": "The scored trail, crossing table and markings, approaches, architectural shells, historic water tower, and planted edges in level coordinates."
+    },
+    {
+      "exports": ["west-sidewalks.blend", "west-sidewalks.glb"],
+      "content": "Draped walk and curb-ramp finishes on the mapped west approaches, including Auburn and Randolph."
+    },
+    {
+      "exports": ["east-sidewalks.blend", "east-sidewalks.glb"],
+      "content": "Draped walk and curb-ramp finishes on the mapped east approaches, including Lake, Dixie, Delta, and Euclid."
+    }
+  ],
+  "placement": "scripts/zone7/geometry.mjs derives meshes from the level and src/level/geo/zone7.js. scripts/blender/zone7.py assembles the scenes. Roofs, wall openings, landscape and ramp dimensions are modeled estimates. Source imagery provided reference only. Blender source packs the shared game scans.",
+  "credits": [
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "url": "https://www.openstreetmap.org/copyright",
+      "use": "Existing level alignment, crossing endpoints, footprint IDs and grades. OSM inputs in levels/beltline-eastside/raw and included under ODbL 1.0."
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Plan review of curb lines, the tower location, storefront hardscape and the trail junctions. Source imagery is a temporary reference."
+    },
+    {
+      "name": "Atlanta Beltline, MARTA and City of Atlanta, Streetcar East Extension public presentation, page 30",
+      "url": "https://static1.squarespace.com/static/64cbd9b5ec937b74d5c2667b/t/64cc64d524f12a1268cceedc/1691116759336/230612_Beltline%2BStreetcar%2BPresentation_Final_v2.pdf#page=30",
+      "use": "Existing Irwin trail crossing and adjacent path widths in plan. The proposed streetcar was excluded."
+    },
+    {
+      "name": "Junction Krog District, property photo gallery",
+      "url": "https://www.junctionkrogdistrict.com/",
+      "use": "Glazing, horizontal canopy and publicly accessible porch."
+    },
+    {
+      "name": "26th Street Partners, The Krog District, exterior photography",
+      "url": "https://www.26streetpartners.com/mixed-use/thekrogdistrict",
+      "use": "Brick, pale sash, Stockyard sidewalk and plantings."
+    },
+    {
+      "name": "TSW, Studioplex Beltline Retail & Townhomes",
+      "url": "https://www.tsw-design.com/portfolio-items/studioplex-beltline-retail-townhomes/",
+      "use": "Trail-facing commercial storefronts, dark metal and warm trim."
+    },
+    {
+      "name": "Studioplex Lofts, trail and water tower photography",
+      "url": "https://studioplexatl.com/",
+      "use": "Historic cylindrical water tower silhouette and nearby tree character."
+    },
+    {
+      "name": "LittleT889, Krog Street Market, CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Krog_Street_Market.jpg",
+      "use": "Reference behind the existing Krog Street Market model, reused with its original provenance in ../provenance.json."
+    },
+    {
+      "name": "Existing ATL Arcade shared material scans and trail kit",
+      "use": "See assets/ground/provenance.json, assets/landmarks/textures/provenance.json, and assets/landmarks/mcgruder/provenance.json."
+    }
+  ]
+}

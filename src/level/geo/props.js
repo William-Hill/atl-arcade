@@ -49,6 +49,7 @@ import { cornerSpots, shortName, streetIntersections } from "./signs.js";
 import { buildingSpan, terrainOf } from "./terrain.js";
 import { medianSpots, medianStrips } from "./medians.js";
 import { treeTrunkRadius } from "./trees.js";
+import { bridgePropClearance } from "./highland-bridge-route.js";
 import { TREE_KIND as TREE_KIND_OF, canopyCandidates, clearanceIds, decodeCanopy, fitTree, pickSpecies } from "./tree-placement.js";
 
 // Solid size of each prop for the ground sampler: radius and height in m.
@@ -298,6 +299,8 @@ export function streetProps(level, sample, fronts = null, report = null) {
     // A name that the city layer does not confirm gets no sign (issue #78).
     if (!ix.confirmed) continue;
     const extra = { names: ix.names.map(shortName), yaws: ix.dirs.map(([dx, dz]) => Math.round(yawToward(dx, dz) * 1000) / 1000) };
+    const anchor = level.streetSignAnchors?.[`${ix.x},${ix.z}`];
+    if (anchor && put("street_sign", ...anchor, 0, 1, extra)) continue;
     for (const [x, z] of cornerSpots(ix)) if (put("street_sign", x, z, 0, 1, extra)) break;
   }
 
@@ -511,6 +514,9 @@ export function propObstacles(props) {
 // A street prop stands on the terrain (y is the terrain height under it).
 export function levelProps(level) {
   const t = terrainOf(level);
-  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level)).map((p) => (t.flat ? p : { ...p, y: Math.round(t.height(p.x, p.z) * 100) / 100 }));
+  const inSpan = level.clearBridgePropIds?.length ? bridgePropClearance(level, level.clearBridgePropIds) : null;
+  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level))
+    .filter((p) => !inSpan?.(p))
+    .map((p) => (t.flat ? p : { ...p, y: Math.round(t.height(p.x, p.z) * 100) / 100 }));
   return [...street, ...allRoofProps(level)];
 }

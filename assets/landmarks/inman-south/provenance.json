@@ -1,0 +1,28 @@
+{
+  "asset": "inman-south-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Continue the Skate ATL Eastside Trail 75 meters from the Inman Village Curve finish. Use photographs and PBR to reconstruct the trail-side parking court, its sidewalk and planted island, and the approach beside Ladybird Grove. Keep street paint on paved surfaces and preserve the mapped pedestrian link on either side of the BeltLine.",
+  "method": "The asphalt envelope, planting island, stall layout, sidewalk alignment and grove outline use overhead photography and the existing map projection. The venue's photographs and floor plan inform the colored umbrellas, timber deck, steel-framed lanai, gravel, and low railings. Individual furnishings, facade openings and the exact parking paint and curb dimensions are modeling estimates. The photo pixels are references. Materials use the project's scan library and authored PBR textures.",
+  "credits": [
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Orthophoto for the parking court and driveway, planted island, stripe direction, curb, sidewalk, trail setback and grove."
+    },
+    {
+      "name": "Ladybird Grove & Mess Hall, event packet (pp. 3–5, 8)",
+      "url": "https://static1.squarespace.com/static/62fe67f87c730513c9d8c414/t/67057709c986596c65208c0b/1738604675992/LB_EVENTS_9.30.24-compressed_1%2B%281%29.pdf",
+      "use": "The illustrated venue layout and real photographs of the timber patio, yellow umbrellas, screened former industrial frontage and grove furnishings."
+    },
+    {
+      "name": "Atlanta Beltline, Eastside Trail",
+      "url": "https://beltline.org/parks-trails/eastside-trail/",
+      "use": "Confirmation of the named John Wesley Dobbs Avenue pedestrian access."
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Trail centerline, connecting footways, parking drive and building footprints, and terrain elevation."
+    }
+  ]
+}

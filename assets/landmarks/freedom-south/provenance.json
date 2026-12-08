@@ -1,0 +1,25 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "freedom-south-pbr.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "asset": "freedom-south-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Finish the next 75 meters south of the Freedom Parkway run. Use real site photographs, tuned PBR lighting and PBR assets, and the same skate-camera run with Nia's full push strokes.",
+  "method": "Continue from the previous replay's exact finish. Follow the existing terrain and mapped route. Photographs guide the center and cross joints, native grass, thicket, small trees, and the path openings. Reuse existing tree anchors and drape the visual surfaces on the playable grade. Location and material references are photographic. Plant groupings, signs, and small details are modeling estimates. PBR materials use original Blender geometry with bundled CC0 color, normal, and roughness scans. No reference photo pixels are used in the game.",
+  "credits": [
+    { "name": "Trees Atlanta / John Becker", "use": "2019 Succession Hill photograph for the depth and arrangement of meadow, mixed shrub thicket, and young trees next to the Freedom Parkway bridge.", "url": "https://www.treesatlanta.org/news/forest-succession-in-the-urban-forest/" },
+    { "name": "Trees Atlanta", "use": "Arboretum mile 14.5 photo station between Freedom Parkway and Bernina Avenue, including the photo of the slope and the recorded chickasaw plum, sumac, and loblolly pine.", "url": "https://www.treesatlanta.org/arboretum-observations/#arboretum14dot5" },
+    { "name": "On the Grid / Atlanta BeltLine Eastside Trail", "use": "Trail-level photograph for pale concrete with a curved longitudinal joint, grasses close to the pavement, and backdrop canopy.", "url": "https://onthegrid.city/atlanta/inman-park/atlanta-beltline-eastside-trail" },
+    { "name": "Atlanta Beltline", "use": "Eastside Trail guide for the local Freedom Park Trail and Elizabeth Street at Bernina Avenue access names.", "url": "https://beltline.org/parks-trails/eastside-trail/" },
+    { "name": "OpenStreetMap contributors", "use": "Existing trail, Freedom Park connector, and Bernina approach alignment.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP and City of Atlanta", "use": "Existing elevation grid and mapped urban canopy data.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "Poly Haven", "use": "Bundled brushed_concrete_03, concrete_floor_03, and leafy_grass albedo, normal, and roughness maps.", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/freedom-south.py"
+}

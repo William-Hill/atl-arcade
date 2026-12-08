@@ -13,7 +13,7 @@ with the upper bone. For each frame the gate measures the signed bend
 (negative = hyperextension) and, when the joint bends more than 25 degrees,
 the angle between the bend plane and the hinge (a hinge cannot bend sideways).
 
-Two levels, the same values as Crossroads:
+Two levels, the same values as Crossroads (in skater_joint_limits.json):
   LIMITS      the edge of a trained athlete's range: WARN (look at it).
   IMPOSSIBLE  past what any body does: FAIL. An off-hinge value fails only
               when it holds for half of the frames or more.
@@ -40,20 +40,12 @@ import sys
 import numpy as np
 
 P = "mixamorig:"
-LIMITS = {
-    "knee_flex_max_deg": 160.0, "knee_hyperextension_max_deg": 12.0, "knee_off_hinge_max_deg": 30.0,
-    "elbow_flex_max_deg": 160.0, "elbow_hyperextension_max_deg": 15.0, "elbow_off_hinge_max_deg": 35.0,
-    "hip_flex_max_deg": 150.0, "hip_extension_max_deg": 50.0,
-    "hip_abduction_max_deg": 105.0, "hip_adduction_max_deg": 40.0,
-    "spine_bend_max_deg": 80.0, "spine_twist_max_deg": 75.0, "neck_bend_max_deg": 75.0,
-}
-IMPOSSIBLE = {
-    "knee_flex_max_deg": 175.0, "knee_hyperextension_max_deg": 30.0, "knee_off_hinge_max_deg": 60.0,
-    "elbow_flex_max_deg": 175.0, "elbow_hyperextension_max_deg": 45.0, "elbow_off_hinge_max_deg": 60.0,
-    "hip_flex_max_deg": 170.0, "hip_extension_max_deg": 80.0,
-    "hip_abduction_max_deg": 130.0, "hip_adduction_max_deg": 60.0,
-    "spine_bend_max_deg": 110.0, "spine_twist_max_deg": 110.0, "neck_bend_max_deg": 100.0,
-}
+# The values are in skater_joint_limits.json ("anatomy"), the one data file
+# for the joint limits (#504).
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "skater_joint_limits.json")) as _f:
+    _ANATOMY = json.load(_f)["anatomy"]
+LIMITS = _ANATOMY["limits"]
+IMPOSSIBLE = _ANATOMY["impossible"]
 SUSTAINED_SHARE = 0.5
 HINGE_MIN_BEND_DEG = 25.0
 SAGITTAL_MIN_SHARE = 0.35

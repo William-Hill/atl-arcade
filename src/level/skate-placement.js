@@ -15,7 +15,6 @@
 //   offset, side }.
 
 import { pointAt, projectOnLine } from "../playtest/trail-script.js";
-import { featureFootprint } from "./skate-features.js";
 import { pointInRings } from "./geo/geo-ground.js";
 
 export const PLACEMENT = {
@@ -437,9 +436,4 @@ export function placeSkateObjects({ level, env, features, manifest, block: block
 // True when (x, z) is in the closed ring of a mapped feature.
 function insideFeature(f, x, z) {
   return f.closed && pointInRings(x, z, [f.points]);
-}
-
-// The footprint corners of a placed object, [[x, z]].
-export function objectFootprint(object, manifest) {
-  return featureFootprint(manifest.features[object.model], object);
 }

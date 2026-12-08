@@ -1,0 +1,62 @@
+{
+  "assets": ["inman-village.glb", "ladybird-grove.glb", "lake-avenue-mid.glb", "lake-avenue-east.glb"],
+  "date": "2026-12-08",
+  "tool": "Headless Blender 5.3 with the Blender Python API and the Draco glTF exporter",
+  "prompt": "Extend the Skate ATL PBR streetscape from the Eastside Trail to the Inman Village and Lake Avenue east blocks, for z from 470 m to 760 m east of x = -50 m. Bring the photo-referenced Inman Way townhomes, the Inman Village Curve townhomes and Ladybird Grove into the normal level. Fit the scored trail concrete, the sidewalks, the asphalt and the curb ramps to the playable terrain. Keep one owner for each feature on a zone line.",
+  "method": "scripts/zones/eastside-zone-6/bake.py rebuilds the four packages. scripts/zones/eastside-zone-6/geometry.mjs takes the surface geometry from the current runtime Eastside level, USGS 3DEP terrain and OpenStreetMap centerlines, and clips it at the zone lines. The townhome and Ladybird Grove builders are the builders of the earlier trail passes (scripts/blender/inman-way.py, inman-curve.py and inman-south.py), with footprints and heights from the level data. The street widths, the curb-ramp dimensions, the window and door rhythm, the stoops, the patio furniture and the fence are modeling estimates. The photographs are references only. No photograph, logo or mural text is in the assets. The ordinary blocks keep the shared PBR facade kit of the level.",
+  "content": [
+    {
+      "export": "inman-village.glb",
+      "features": ["w83291377 from z = 470 m to x = -50 m", "w211062132", "w334597487", "inman-trail-parking"],
+      "content": "The scored trail with its shoulders and verge grass, the Inman Way townhomes, the Inman Village Curve townhomes with the courtyard walk and the trail fence, and the streets, sidewalks and curb ramps from x = -50 m to x = 130 m."
+    },
+    {
+      "export": "ladybird-grove.glb",
+      "features": ["w211061638"],
+      "content": "Ladybird Grove: the painted brick building, the screened frontage, the timber deck, the gravel patio, the yellow umbrellas and the patio fence."
+    },
+    {
+      "export": "lake-avenue-mid.glb",
+      "content": "The streets, sidewalks and curb ramps from x = 130 m to x = 310 m: Montag Circle, Inman Village Parkway, Virgil Street and Lake Avenue."
+    },
+    {
+      "export": "lake-avenue-east.glb",
+      "content": "The streets, sidewalks and curb ramps from x = 310 m to the east map edge: Hale Street, Lake Avenue, Waverly Way and Elizabeth Street."
+    }
+  ],
+  "credits": [
+    {
+      "name": "AtlantaTownhomes.com, Inman Village photo gallery",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "use": "Street-level and courtyard references for the Inman Way and Inman Village Curve townhomes: brick palettes, white cornices, tall divided windows, raised stoops and iron rails. First used for assets/landmarks/inman-way and assets/landmarks/inman-curve."
+    },
+    {
+      "name": "Inman Park Neighborhood Association, July 2017 edition of The Advocator",
+      "url": "https://ipna.memberclicks.net/assets/Advocator/2017/inmanpark_ipn_07-17_web.pdf#page=10",
+      "use": "Local account of the Curve, its landscaping and its relation to the Eastside Trail."
+    },
+    {
+      "name": "Ladybird Grove & Mess Hall, event packet (pp. 3-5, 8)",
+      "url": "https://static1.squarespace.com/static/62fe67f87c730513c9d8c414/t/67057709c986596c65208c0b/1738604675992/LB_EVENTS_9.30.24-compressed_1%2B%281%29.pdf",
+      "use": "The venue layout and photographs of the timber patio, the yellow umbrellas, the screened former industrial frontage and the grove furnishings. First used for assets/landmarks/inman-south."
+    },
+    {
+      "name": "jjnix / Rails-to-Trails Conservancy",
+      "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
+      "use": "Trail edge, paved surface, setback and fence proportion south of Highland Avenue."
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Aerial photography for the curved building, the parking court, the roofs and the street layout."
+    },
+    {
+      "name": "OpenStreetMap contributors, City of Atlanta street data, and USGS 3DEP",
+      "use": "Current checked-in Eastside data: trail centerline, streets, sidewalks, crossings, footprints and terrain."
+    },
+    {
+      "name": "ATL Arcade shared street, concrete, brick and vegetation materials",
+      "use": "Reused concrete, aggregate, asphalt, brick and trim scans and procedural vegetation. See assets/ground/provenance.json, assets/landmarks/textures/provenance.json, assets/landmarks/inman-way/provenance.json, assets/landmarks/inman-curve/provenance.json and assets/landmarks/inman-south/provenance.json."
+    }
+  ]
+}

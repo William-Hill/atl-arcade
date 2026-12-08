@@ -3634,3 +3634,15 @@ The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB 
 Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
 
 Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.
+
+### December 8, 2026 · Eastside zone 6: Inman Village and Lake Avenue east blocks
+
+Zone 6 is the last zone of the parallel build plan: `z` from 470 m to 760 m, east of `x = -50 m` (#509). The normal PBR level now streams four Draco packages for it by proximity, 3.42 MB in total. No package loads at the normal spawn.
+
+The earlier trail passes for Inman Way, the Inman Village Curve and Ladybird Grove ran only in the development comparison. Zone 6 rebuilds their photo-referenced buildings with the same Blender builders and puts them in the normal level. The 131.6 m of main trail between the Zone 4 line and the Zone 5 line uses the Zone 5 concrete recipe, so the two sides match at `x = -50 m`. The streets, sidewalks and curb ramps of the east blocks use the shared scanned asphalt and concrete. The ordinary buildings of the east blocks keep the shared PBR facade kit.
+
+One owner for each feature on a zone line, by mapped feature ID. Zone 6 owns the Inman Way townhomes `w211062132`, the curve townhomes `w334597487` and Ladybird Grove `w211061638`. Ladybird Grove is west of `x = -50 m`, but Zone 5 did not replace it and the building stays whole. The Krog Street sidewalk `w742982447` stays with the McGruder package. Each street and sidewalk that crosses a line is split at the line.
+
+A parked car stood on the mapped Lake Avenue crossing at Hale Street (`w1384831587`) and closed its curb ramps. A level can now mark a mapped crossing `keepClear`, and the parking pass keeps a car 1.5 m clear of a marked crossing. Zone 6 marks its 12 mapped crossings. Each other parked car keeps its place, kind and color.
+
+In development, `?zone6=before` shows the level without the Zone 6 packages for a matched comparison. [Evidence and handoff](../reports/eastside-zone-6/README.md) · [Photo and material credits](../assets/landmarks/eastside-zone-6/provenance.json)

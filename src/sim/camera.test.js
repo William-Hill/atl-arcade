@@ -532,4 +532,12 @@ describe("framingFor (portrait framing)", () => {
     expect(high.position[1]).toBeLessThan(wide.position[1]);
     expect(high.lookAt[1]).toBeGreaterThan(wide.lookAt[1]);
   });
+
+  it("gives the first camera pose of a tall screen the portrait tuning", () => {
+    const s = skaterAt([3, 0, -2], 0.4, 0);
+    const tall = framingFor(9 / 16);
+    const first = createCameraState(s, tall);
+    expect(first.position).toEqual(cameraGoal(s, s.yaw, tall).position);
+    expect(first.position).not.toEqual(createCameraState(s).position);
+  });
 });

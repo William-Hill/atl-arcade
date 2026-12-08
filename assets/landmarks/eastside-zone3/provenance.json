@@ -1,0 +1,29 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "corridor.glb",
+      "skatepark.glb",
+      "south-join.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "assets": ["corridor.glb", "skatepark.glb", "south-join.glb", "eastside-zone3.blend"],
+  "date": "2026-12-05",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue the Eastside Trail from the Ralph McGill bridge art to the Freedom Parkway spawn. Make the Willoughby Way access, Thomas Taylor Memorial Skatepark and nearby public routes playable using the existing height field, scale and PBR materials.",
+  "method": "Original geometry. Traced the skatepark deck and approaches from a north-up aerial in the existing level projection. Modeled the street course, coupled bowls, small practice bowl, floodlights, shade structure, concrete edging and gray loft trim from photographs. Bowl and bank heights and frontage spacing are estimates tuned for skating. All lettering was modeled from the place names. No source photographs are baked into the art.",
+  "credits": [
+    {"name": "Atlanta Beltline / The Sintoses", "use": "2023 aerial and ground-level site photos for the bowl arrangement, street course, floodlights, pergola, field and native verge.", "url": "https://beltline.org/parks-trails/thomas-taylor-memorial-skatepark/"},
+    {"name": "Esri World Imagery and contributors", "use": "North-up georeferenced imagery consulted December 5, 2026 for the deck perimeter, west and east entries, lawn walk, field and nearby street approaches. Imagery acquisition date was not given in the export.", "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"},
+    {"name": "Atlanta Beltline / Georgia Department of Transportation", "use": "2013 completed-site photos on slide 16 for the concrete transitions and skatepark landscaping.", "url": "https://www.dot.ga.gov/AboutGeorgia/Board/Presentations/AtlantaBeltline.pdf#page=16"},
+    {"name": "Atlanta Beltline Subarea 5 Master Plan", "use": "March 2021 public plan, page 67. Ralph McGill / Ensley street view and Block Lofts street context.", "url": "https://a-us.storyblok.com/f/1020195/19b2411a41/sa5_masterplan_report_042321.pdf#page=71"},
+    {"name": "Bell Partners / Block Lofts", "use": "Photo gallery for four-story massing, gray and light wall panels, oxide accents, balconies and dark metal rails.", "url": "https://blockloftsapartments.com/"},
+    {"name": "OpenStreetMap contributors", "use": "Baked centerlines and widths, bridge deck limits and building footprints. The manually traced skatepark features use local IDs.", "url": "https://www.openstreetmap.org/copyright"},
+    {"name": "USGS 3DEP", "use": "Existing level elevation grid.", "url": "https://www.usgs.gov/3d-elevation-program"},
+    {"name": "Poly Haven", "use": "Bundled CC0 brushed_concrete_03 and concrete_floor_03 scans reused through the shared Blender PBR recipe.", "url": "https://polyhaven.com/textures"}
+  ],
+  "reuse": ["../ponce-trial/ralph-mcgill/provenance.json", "../freedom-spawn/provenance.json", "../freedom-south/provenance.json"],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/zone3/bake.py"
+}

@@ -1104,25 +1104,42 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   const markingTiles = new Map([...groundExtras].map(([tile, list]) => [tile, list.length > 1 ? mergeMeshes(list) : list[0]]));
   // The facade kit (cornices, copings, belt courses, house roofs) joins the
   // render copy of its building tile in the same way.
+  const replaceableBuildings = new Set(meshes.filter(({ replacedByOverlay }) => replacedByOverlay === "building").map(({ tile }) => tile));
+  const kitLevel = replaceableBuildings.size
+    ? { ...level, buildings: level.buildings.filter(({ id }) => !replaceableBuildings.has(id)) }
+    : level;
   const shopBoards = [];
-  const signList = kit ? shopSigns(level, fronts) : [];
-  const glbKit = kit && depth && kitGlb && look === "pbr" ? facadeKitPlacements(level, fronts, { signs: signList }) : null;
+  const signList = kit ? shopSigns(kitLevel, fronts) : [];
+  const glbKit = kit && depth && kitGlb && look === "pbr" ? facadeKitPlacements(kitLevel, fronts, { signs: signList }) : null;
   // The pbr look frames each mural with a cap and a base (#198).
-  const kitParts = kit ? facadeKit(level, fronts, shopBoards, undefined, glbKit?.covers ?? null, undefined, { muralFrames: look === "pbr" }) : { tiles: [], depthTiles: [], counts: {} };
+  const kitParts = kit ? facadeKit(kitLevel, fronts, shopBoards, undefined, glbKit?.covers ?? null, undefined, { muralFrames: look === "pbr" }) : { tiles: [], depthTiles: [], counts: {} };
   // The shop names on the GLB sign boards go in the GLB depth tiles, so they hide with their boards.
   const glbNames = glbKit ? boardNamesBatch(glbKit.buildings.flatMap((b) => b.boards), look) : null;
   const glbView = glbKit ? createFacadeKitView(kitGlb, glbKit.buildings, { depthDistance, names: glbNames }) : null;
   if (glbView) root.add(glbView.root);
   const facadeGlb = { on: glbView !== null, loaded: glbView !== null, instances: glbKit?.instances ?? 0, buildings: glbKit?.buildings.length ?? 0, near: 0, shown: 0, lod1: 0, drawCalls: 0, triangles: 0 };
   const kitTiles = new Map(kitParts.tiles.map((t) => [t.tile, t.mesh]));
-  for (const { material, tile, mesh } of meshes) {
+  const bridgeStructures = [];
+  const buildingStructures = [];
+  for (const { material, tile, mesh, replacedByOverlay } of meshes) {
     // A "claimed" mesh is the footprint of a landmark with claim: true —
     // the landmark model draws it; physics still sees the collider.
     if (material === "claimed") continue;
     const extra = material === "surface" ? markingTiles.get(tile) : material === "building" ? kitTiles.get(tile) : null;
     if (extra && material === "surface") markingTiles.delete(tile);
     if (extra && material === "building") kitTiles.delete(tile);
-    addMesh(root, byId, `${material}-${tile}`, geoGeometry(extra ? mergeMeshes([mesh, extra]) : mesh), materials[material], { castShadow: material === "building" });
+    const object = addMesh(root, byId, `${material}-${tile}`, geoGeometry(extra ? mergeMeshes([mesh, extra]) : mesh), materials[material], { castShadow: material === "building" });
+    if (replacedByOverlay === "bridge") bridgeStructures.push({ id: tile, object });
+    if (replacedByOverlay === "building") {
+      buildingStructures.push({ id: tile, object });
+      const building = level.buildings.find(({ id }) => id === tile);
+      if (material !== "building" || !kit || !building) continue;
+      const extras = facadeKit({ ...level, buildings: [building] }, fronts);
+      for (const { mesh: trim } of [...extras.tiles, ...extras.depthTiles]) {
+        const detail = addMesh(root, byId, `replacement-detail-${tile}-${buildingStructures.length}`, geoGeometry(trim), materials.building, { castShadow: true });
+        buildingStructures.push({ id: tile, object: detail });
+      }
+    }
   }
   for (const [tile, mesh] of markingTiles) addMesh(root, byId, `markings-${tile}`, geoGeometry(mesh), materials.surface);
 
@@ -1175,7 +1192,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // `impostors` is false) and the baked leaf cut.
   const treeCost = { impostorKinds: 0, atlasBytes: 0, bakeMs: 0, leafCut: "procedural", leafBakeBytes: 0, leafBakeMs: 0 };
   const treeAtlas = { pixels: null, size: 0 };
-  function addProps(placements, templates, { renderer = null, impostors = true } = {}) {
+  function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
     // in the colors of the season.
@@ -1203,7 +1220,10 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     const all = trees ? { ...templates, ...treeTemplates({ season, cards: leaves ? leafCards : false }), ...glb, ...far } : templates;
     const glbKinds = new Set(Object.keys(glb));
     // Each GLB tree gets its own turn when the data gives none.
-    const placed = (trees ? withProceduralTrees(placements) : placements).map((p) => (glbKinds.has(p.kind) && !p.yaw ? { ...p, yaw: Math.round(unitHash(p.x * 3.7 + p.z * 0.29) * 6283) / 1000 } : p));
+    const placed = (trees ? withProceduralTrees(placements) : placements).map((prop) => {
+      const yaw = glbKinds.has(prop.kind) && !prop.yaw ? Math.round(unitHash(prop.x * 3.7 + prop.z * 0.29) * 6283) / 1000 : prop.yaw;
+      return { ...prop, yaw, replacedByOverlay: replacedByOverlay?.(prop) };
+    });
     const fade = glbKinds.size ? { band: TREE_FADE_BAND, kinds: [...glbKinds] } : null;
     if (fade) TREE_UNIFORMS.uLodFade.value.set(lod0Distance - TREE_FADE_BAND, lod0Distance);
     // The lamp pools and the mulch under the trees on the pbr ground
@@ -1257,7 +1277,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     addProps,
     // Shows each prop at one level of detail by its distance from the
     // camera, and hides the far props and depth tiles.
-    update(cameraPosition, seconds = performance.now() / 1000) {
+    update(cameraPosition, seconds = performance.now() / 1000, overlayVisible = false, bridgeOverlayVisible = false, replacedBuildings) {
       propMaterial.time.value = seconds;
       // The street depth map of the wet ground (#450), baked at the first
       // rain only, so a dry load does not pay for it.
@@ -1267,6 +1287,10 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
         if (wetMap) props.wetMap = wetMap;
       }
       TREE_UNIFORMS.uLodCamera.value.copy(cameraPosition);
+      for (const { id, object } of bridgeStructures) {
+        object.visible = !(bridgeOverlayVisible === true || bridgeOverlayVisible?.includes?.(id));
+      }
+      for (const { id, object } of buildingStructures) object.visible = !replacedBuildings?.includes(id);
       let farTiles = 0;
       let nearestFar = Infinity;
       for (const t of terrainLods) {
@@ -1299,7 +1323,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       }
       if (signs) signs.update(cameraPosition);
       if (propBatch) {
-        propBatch.update(cameraPosition);
+        propBatch.update(cameraPosition, seconds, overlayVisible);
         props.drawn = propBatch.info.drawn;
         props.lod0 = propBatch.info.lod0;
       }

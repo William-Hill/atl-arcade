@@ -79,6 +79,20 @@ describe("parked cars", () => {
     }
   });
 
+  it("keeps clear of a mapped crossing that the level marks", () => {
+    const elm = cars.filter((c) => stripOf(c) === "e1");
+    expect(elm.length).toBeGreaterThan(0);
+    const { x, z } = elm[0];
+    const crossing = { id: "x1", keepClear: true, points: [[x, z - 6], [x, z + 6]] };
+    const marked = parkedCars({ ...TOWN, crossings: [crossing] }, sample, { mainStreets: [["Main Street"]] });
+    const reach = (c) => Math.abs(c.x - x) < CAR_SIZE[c.kind].length / 2 + PARKING.crossingGap && Math.abs(c.z - z) < 6;
+    expect(cars.some(reach)).toBe(true);
+    expect(marked.some(reach)).toBe(false);
+    // A crossing with no mark changes nothing.
+    const plain = parkedCars({ ...TOWN, crossings: [{ ...crossing, keepClear: false }] }, sample, { mainStreets: [["Main Street"]] });
+    expect(plain).toEqual(cars);
+  });
+
   it("gives the same cars on every load", () => {
     expect(parkedCars(TOWN, sample, { mainStreets: [["Main Street"]] })).toEqual(cars);
   });

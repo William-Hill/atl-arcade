@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor, nextRung } from "./governor.js";
+import { GOVERNOR, HIGH_PBR_GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor, nextRung } from "./governor.js";
 import { QUALITY } from "./quality.js";
 
 function feed(g, ms, frames) {
@@ -76,6 +76,21 @@ describe("governorStep", () => {
       if (g.changed) changes += 1;
     }
     expect(changes).toBe(0);
+  });
+});
+
+describe("high PBR frame pacing", () => {
+  it("keeps ordinary frame variation and drops to the graded pass for repeated stalls", () => {
+    const ladder = ladderFor(QUALITY.high, { gradedFallback: true });
+    let g = feed(createGovernor(ladder, HIGH_PBR_GOVERNOR), 16.7, 180).g;
+    for (let frame = 0; frame < 900; frame += 1) {
+      g = governorStep(g, frame % 10 === 0 ? 66.7 : 16.7);
+    }
+    expect(currentRung(g)).toEqual({ pixelRatio: 2, post: "full" });
+    for (let frame = 0; frame < 900; frame += 1) {
+      g = governorStep(g, frame % 5 === 0 ? 66.7 : 16.7);
+    }
+    expect(currentRung(g)).toEqual({ pixelRatio: 1, post: "lite" });
   });
 });
 

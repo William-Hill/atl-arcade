@@ -1,0 +1,29 @@
+{
+  "asset": "inman-way-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Continue Skate ATL 75 meters south of the Mariposa Lofts run, through the Highland connector and along Inman Way. Rebuild the visual surfaces with PBR, real photo references, and pedestrian-scale details.",
+  "method": "Geometry follows game terrain, mapped roads and sidewalks, and the existing Inman Park Village building footprint. Photographs guide the boardwalk, concrete stair flights, granite riprap, brick, white cornices, stoops and ironwork. Dimensions of individual stairs, windows, and fences are visual estimates. The lower connector uses the existing playable slope under the authored steps. The legacy asphalt overlay stops at the rebuilt Inman Lane approaches, and the adjacent townhouse stoops were fitted to leave room for the sidewalk.",
+  "credits": [
+    {
+      "name": "Collin Kelley / Atlanta INtown",
+      "url": "https://roughdraftatlanta.com/2017/02/09/news-briefs-city-bribery-records-beltline-access-aglanta-conference/",
+      "use": "Completed Highland connector photograph for boardwalk, stair flights, soil, and granite drainage."
+    },
+    {
+      "name": "AtlantaTownhomes.com, Inman Village photo gallery",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "use": "Street-level references for masonry palettes, white cornices, tall divided windows, scaled doors, raised stoops and iron rails."
+    },
+    {
+      "name": "jjnix / Rails-to-Trails Conservancy",
+      "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
+      "use": "Trail edge, paved surface, setback and fence proportion south of Highland."
+    },
+    {
+      "name": "Esri World Imagery, OpenStreetMap contributors, USGS 3DEP",
+      "use": "Aerial imagery for canopy and corridor layout, mapped roads, sidewalks and footprint, plus terrain grade.",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    }
+  ]
+}

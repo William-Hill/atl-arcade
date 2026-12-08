@@ -71,7 +71,7 @@ export function streetIntersections(level) {
   }
   const out = [];
   for (const node of nodes.values()) {
-    if (node.streets.size < 2) continue;
+    if (node.streets.size < 2 || level.throughStreetNodes?.includes(`${node.x},${node.z}`)) continue;
     const named = [...node.streets.entries()].sort((a, b) => a[1].rank - b[1].rank || (a[0] < b[0] ? -1 : 1));
     const [a, b] = named;
     const pair = [a[0], b[0]];

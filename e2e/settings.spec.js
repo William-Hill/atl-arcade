@@ -23,7 +23,8 @@ async function ready(page, query = "") {
 test("the menu opens, shows the auto tier, and a tier change applies on a reload", async ({ page }) => {
   test.setTimeout(240000);
   const errors = collectErrors(page);
-  await ready(page);
+  // This test exercises the ink pass, so request the Toon look explicitly.
+  await ready(page, "&look=toon");
   // Headless Chromium renders with SwiftShader: the auto tier is low.
   expect(await page.evaluate(() => window.__atl.render.quality)).toBe("low");
 

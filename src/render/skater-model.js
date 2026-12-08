@@ -20,6 +20,13 @@ export const SKATER_MODELS_SMALL = {
   marcus: new URL("../../assets/skaters/marcus/skater-1024.glb", import.meta.url).href,
 };
 
+// This texture tier is for the other NPC skater model. NPCs that use
+// the player's model already share its downloaded bytes.
+const SKATER_MODELS_NPC = {
+  nia: new URL("../../assets/skaters/nia/skater-npc.glb", import.meta.url).href,
+  marcus: new URL("../../assets/skaters/marcus/skater-npc.glb", import.meta.url).href,
+};
+
 // The LOD1 models for far NPC skaters (#280): about 3,000 triangles in place
 // of about 18,000, made by scripts/skater-lod.mjs. A LOD1 file holds only
 // the simplified skinned mesh and the skin (the same 65 joints, in the same
@@ -64,8 +71,8 @@ export function wrapModel(model, name = null) {
 // Starts the download of a skater GLB at once (#74), so that it runs in
 // parallel with the level load. loadSkaterModel() takes the promise.
 // `onProgress(loaded, total)` reports the bytes.
-export function fetchSkaterModel(name = "nia", onProgress = null, { small = false } = {}) {
-  const url = skaterModelUrl(name, { small });
+export function fetchSkaterModel(name = "nia", onProgress = null, { small = false, npc = false } = {}) {
+  const url = (npc ? SKATER_MODELS_NPC[name] : null) ?? skaterModelUrl(name, { small });
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
   return fetch(url).then(async (res) => {
     if (!res.ok) throw new Error(`Skater model ${name}: HTTP ${res.status}`);

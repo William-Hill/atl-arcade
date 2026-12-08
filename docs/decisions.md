@@ -3605,3 +3605,9 @@ High PBR reconstructs ambient-occlusion normals from the main scene depth. The f
 Hold the photo-referenced Eastside model requests until the first rendered frame. Stream the Freedom South landscaping pack within 70 m. Repack the larger Blender models as Draco and WebP, locking the edges of static meshes during simplification. Use compact PBR textures for ground layers, traffic, walkers and the NPC skater model that differs from the selected player model. Keep the player's existing skater asset and keep the playable streets, prop placements, rigs and animations.
 
 The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB transferred and 4.97 MB before the first frame, all within the existing triangle and transfer limits. The benchmark still exceeds the geometry-count and JS heap limits. Compare continuous route peaks and network bytes separately from the spawn caps.
+
+### December 8, 2026 · Ponce and Freedom Parkway frame pacing
+
+Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
+
+Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.

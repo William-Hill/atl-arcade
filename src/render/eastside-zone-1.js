@@ -13,7 +13,7 @@ export function createEastsideZone1Art(scene, level, { showTrees, approaches = t
   let priorArt;
   let started = false;
 
-  function update(position) {
+  function update(position, prepare) {
     if (started || position.z > ZONE_1_SOUTH + LOAD_AHEAD) return;
     started = true;
     const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
@@ -25,6 +25,7 @@ export function createEastsideZone1Art(scene, level, { showTrees, approaches = t
         object.castShadow = !object.name.startsWith("Trail_");
         object.receiveShadow = true;
       });
+      await prepare?.(model);
       scene.add(model);
       return model;
     };

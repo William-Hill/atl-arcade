@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-08T21:38:45.954Z",
+  "tier": "high",
+  "look": "toon",
+  "grind": {
+    "at": {
+      "state": "grind",
+      "speed": 5.878586250136359,
+      "tick": 85,
+      "grind": "ledge:curb:w1386510618:1"
+    },
+    "info": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 15,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 1,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 35,
+        "carveSparks": 0,
+        "trails": 0
+      },
+      "skate": 15,
+      "pool": {
+        "sparks": 15,
+        "instances": 15,
+        "spawned": {
+          "grind": 35,
+          "carve": 0,
+          "trail": 0
+        },
+        "recycled": 0,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 20,
+          "total": 52,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 1,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 18,
+        "impact": 3,
+        "spikes": 16,
+        "burst": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "dust": 7,
+        "sparks": 3,
+        "claim": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "petals": 16,
+        "grindSparks": 60,
+        "carveSparks": 40,
+        "trails": 10,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": true
+      }
+    }
+  },
+  "carve": {
+    "at": {
+      "state": "rolling",
+      "speed": 11.686074534152526,
+      "tick": 190,
+      "grind": null
+    },
+    "info": {
+      "lines": 18,
+      "spikes": 0,
+      "bursts": 23,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 2,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 131,
+        "carveSparks": 20,
+        "trails": 1
+      },
+      "skate": 23,
+      "pool": {
+        "sparks": 8,
+        "instances": 23,
+        "spawned": {
+          "grind": 131,
+          "carve": 13,
+          "trail": 75
+        },
+        "recycled": 0,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 20,
+          "total": 52,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 2,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 18,
+        "impact": 3,
+        "spikes": 16,
+        "burst": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "dust": 7,
+        "sparks": 3,
+        "claim": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "petals": 16,
+        "grindSparks": 60,
+        "carveSparks": 40,
+        "trails": 10,
+        "enabled": true
+      },
+      "speed": 0.6245927240435789,
+      "impactFrames": 0,
+      "visible": {
+        "screen": true,
+        "bursts": true
+      }
+    }
+  },
+  "afterGrind": {
+    "info": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 13,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 2,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 126,
+        "carveSparks": 0,
+        "trails": 0
+      },
+      "skate": 13,
+      "pool": {
+        "sparks": 13,
+        "instances": 13,
+        "spawned": {
+          "grind": 126,
+          "carve": 0,
+          "trail": 0
+        },
+        "recycled": 0,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 20,
+          "total": 52,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 1,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 18,
+        "impact": 3,
+        "spikes": 16,
+        "burst": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "dust": 7,
+        "sparks": 3,
+        "claim": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "petals": 16,
+        "grindSparks": 60,
+        "carveSparks": 40,
+        "trails": 10,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": true
+      }
+    },
+    "maxInstances": 17,
+    "maxDraws": 1
+  },
+  "afterCarve": {
+    "info": {
+      "lines": 18,
+      "spikes": 0,
+      "bursts": 24,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 2,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 131,
+        "carveSparks": 60,
+        "trails": 1
+      },
+      "skate": 24,
+      "pool": {
+        "sparks": 8,
+        "instances": 24,
+        "spawned": {
+          "grind": 131,
+          "carve": 39,
+          "trail": 107
+        },
+        "recycled": 0,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 20,
+          "total": 52,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 2,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 18,
+        "impact": 3,
+        "spikes": 16,
+        "burst": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "dust": 7,
+        "sparks": 3,
+        "claim": {
+          "star": true,
+          "ring": true,
+          "core": true
+        },
+        "petals": 16,
+        "grindSparks": 60,
+        "carveSparks": 40,
+        "trails": 10,
+        "enabled": true
+      },
+      "speed": 0.6019073386377808,
+      "impactFrames": 0,
+      "visible": {
+        "screen": true,
+        "bursts": true
+      }
+    },
+    "maxInstances": 26,
+    "maxDraws": 2
+  }
+}

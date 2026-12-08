@@ -71,6 +71,11 @@ export const EFFECT_TIERS = {
     high: { star: true, ring: true, core: true },
   },
   petals: { low: 0, phone: 8, high: 16 },
+  // Skate effects (#501, skate-fx.js): grind sparks and carve sparks per
+  // second, and trail samples per skate.
+  grindSparks: { low: 0, phone: 24, high: 60 },
+  carveSparks: { low: 0, phone: 16, high: 40 },
+  trails: { low: 0, phone: 5, high: 10 },
 };
 
 // Pure: the effects policy for a tier. `reducedMotion` (the

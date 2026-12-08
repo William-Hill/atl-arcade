@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { facadeRuleFor, parseFacadeRules, ruleMatches, withFacadeRules } from "./facade-rules.js";
 import { STYLES, chooseStyle, roofForm, roofPitch, withStyleDistricts } from "./styles.js";
 import { withHistoricDistricts } from "./historic-districts.js";
-import { buildingKit, KIT } from "./facade-kit.js";
+import { buildingKit, hasGableRoof, KIT } from "./facade-kit.js";
+import { allRoofProps, roofProps } from "./props.js";
 
 const DIR = resolve(import.meta.dirname, "../../../levels/beltline-eastside");
 const read = (f) => JSON.parse(readFileSync(resolve(DIR, f), "utf8"));
@@ -184,6 +185,49 @@ describe("facade rules: the roof form and the pitch", () => {
     // The ridge rise is half the span times tan(pitch): 4 m * tan(45) = 4 m.
     expect(top(45)).toBeCloseTo(6 + 4, 1);
     expect(top(null)).toBeCloseTo(6 + 4 * Math.tan(KIT.roof.pitch), 1);
+  });
+
+  // The roof props follow the roof form: a gable has no flat part for the
+  // roof units and the water tower of the roof plan.
+  describe("the roof props under a rule gable", () => {
+    const loft = style("brick-loft");
+    // 15 m by 40 m, 10 m high: in the gable span, and large enough for roof units.
+    const outer = [[0, 0], [40, 0], [40, 15], [0, 15]];
+    const flat = bld({ id: "w9", outer });
+    const gable = { ...flat, facadeRule: { style: "brick-loft", roof: "gable", pitch: 30 } };
+    const kit = (b) => buildingKit({ positions: [], indices: [], colors: [], facade: [] }, b);
+
+    it("gives roof props to the flat roof and none to the gable", () => {
+      expect(roofProps(flat, loft).length).toBeGreaterThan(0);
+      expect(hasGableRoof(flat, loft)).toBe(false);
+      expect(hasGableRoof(gable, loft)).toBe(true);
+      expect(kit(gable).roof).toBe(1);
+      expect(roofProps(gable, loft)).toEqual([]);
+    });
+
+    it("gives none to a gable from the OSM roof shape", () => {
+      // The industrial shed has a low parapet (0.4 m) and roof rates, so a
+      // gable shape of OSM gives it a gable (styles.js roofForm()).
+      const shed = style("industrial-shed");
+      const b = bld({ id: "w9", outer, roofShape: "gabled" });
+      expect(roofProps({ ...b, roofShape: undefined }, shed).length).toBeGreaterThan(0);
+      expect(roofProps(b, shed)).toEqual([]);
+    });
+
+    it("keeps the roof props when the kit cannot build the gable", () => {
+      // Too high for a gable, and too wide for one: buildingKit() builds a flat roof.
+      for (const b of [{ ...gable, height: KIT.roof.maxHeight + 1 }, { ...gable, outer: [[0, 0], [40, 0], [40, 30], [0, 30]] }]) {
+        expect(hasGableRoof(b, loft)).toBe(false);
+        expect(kit(b).roof).toBe(0);
+        expect(roofProps(b, loft).length).toBeGreaterThan(0);
+      }
+    });
+
+    it("applies in the level list of roof props", () => {
+      const level = (b) => ({ format: "geo-level/1", bounds: { minX: -50, maxX: 90, minZ: -50, maxZ: 65 }, buildings: [b] });
+      expect(allRoofProps(level(flat)).length).toBeGreaterThan(0);
+      expect(allRoofProps(level(gable))).toEqual([]);
+    });
   });
 
   // A Victorian house has its own roof (victorianKit()); the rule roof and

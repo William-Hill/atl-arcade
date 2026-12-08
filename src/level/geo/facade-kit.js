@@ -367,9 +367,26 @@ function ringArea(ring) {
 // A gable roof over the footprint's rectangle, with the ridge on the long
 // axis, at `pitch` (radians). Returns false when the footprint is not near
 // a rectangle or is too wide for a house roof.
+// True when a gable roof fits the ring: the short side is in the span of
+// the kit and the ring fills most of its rectangle.
+function gableFits(ring) {
+  const r = minRect(ring);
+  return Boolean(r) && r.short <= KIT.roof.maxSpan && ringArea(ring) / r.area >= KIT.roof.minFill;
+}
+
+// True when buildingKit() gives the building a gable roof (gableRoof() or
+// the Victorian roof), so the roof has no flat part for the roof plan. The
+// roof props (props.js roofProps()) use it: a building with a gable from
+// the facade rule file (#318) or from the OSM roof shape gets no roof units
+// at the wall top.
+export function hasGableRoof(b, style) {
+  if (!(b.outer?.length >= 3) || !(b.height > 0) || b.height > KIT.roof.maxHeight) return false;
+  return roofForm(b, style) === "gable" && gableFits(orientRing(b.outer, false));
+}
+
 export function gableRoof(m, ring, top, wall, shingle, style, pitch = KIT.roof.pitch) {
   const r = minRect(ring);
-  if (!r || r.short > KIT.roof.maxSpan || ringArea(ring) / r.area < KIT.roof.minFill) return false;
+  if (!gableFits(ring)) return false;
   const oh = KIT.roof.overhang;
   const hl = r.long / 2 + oh;
   const hs = r.short / 2 + oh;

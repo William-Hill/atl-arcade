@@ -34,6 +34,9 @@ export const PED_MODEL_KINDS = ["walker_sundress", "elder_polo", "jogger", "dog_
 // a person and an outfit variant that no other walker within 40 m has.
 export const PED_MODEL_COUNT = { low: 0, phone: 3, high: 8 };
 export const PED_MODEL_RADIUS = 45;
+// In the model root's meters. All shipped walker and dog poses fit within
+// 1.31 m of this center, including the arms-up cheer.
+const PED_RIG_BOUNDS = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.5);
 // Each person's walking clip, and what walks with it (x, z in the person's
 // frame, m; +z ahead, +x its left).
 export const PED_WALK_CLIP = { stroller_dad: "push" };
@@ -170,14 +173,19 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
     const g = gltfs[kind];
     const root = cloneSkinned(g.scene);
     const lods = [];
+    const toMesh = new THREE.Matrix4();
+    root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
       o.receiveShadow = true;
-      // Keep the frustum culling on: a person behind the camera or out of
-      // the shadow frustum then costs no draw call. The skinned bounds move
-      // with the root, and the walk and idle clips stay inside them.
+      // Some rigs use centimeter-space joints. Convert the model-root
+      // sphere to the mesh space expected by Three's color and shadow cull.
+      // A new rig can then draw without skinning every vertex for its bound.
       o.frustumCulled = true;
+      if (o.isSkinnedMesh) {
+        o.boundingSphere = PED_RIG_BOUNDS.clone().applyMatrix4(toMesh.copy(o.matrixWorld).invert());
+      }
       const m = /_lod(\d)$/.exec(o.name);
       if (m) lods[Number(m[1])] = { mesh: o, distance: o.userData.lodDistance ?? 0 };
     });

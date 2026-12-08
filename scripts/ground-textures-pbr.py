@@ -29,7 +29,7 @@ from a single reference"):
    stay aligned to the albedo.
 
 Output, assets/ground/pbr/:
-- albedo-1024.webp, normal-1024.webp, orm-512.webp: the high tier.
+- albedo-512.webp, normal-512.webp, orm-512.webp: the high tier.
 - albedo-512.webp, orm-512.webp: the phone and low tiers (no normal map).
 - sets.json: the layer order, tile size, mean linear albedo, mean roughness
   and AO, the scores of every candidate, and the bytes and GPU memory.
@@ -60,7 +60,7 @@ OUT = ROOT / "assets" / "ground" / "pbr"
 SRC = 1024
 # Layer size per map and tier. The ORM map holds slow detail (AO and
 # roughness), so the high tier keeps it at 512 px to stay under 2 MB.
-TIERS = {"high": {"albedo": 1024, "normal": 1024, "orm": 512}, "small": {"albedo": 512, "orm": 512}}
+TIERS = {"high": {"albedo": 512, "normal": 512, "orm": 512}, "small": {"albedo": 512, "orm": 512}}
 QUALITY = {"albedo": 65, "normal": 55, "orm": 80}
 
 # Set id -> candidates (Poly Haven assets). Clean scans only: no cracks,

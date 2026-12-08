@@ -639,20 +639,35 @@ function propIndex(obstacles) {
 // new walker; route.stripIds are the strips of the route); the default is
 // the flat surface height of the route kind. `props` are the street props
 // (the level env props), as obstacles; their benches are places to sit.
-export function createPeds(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts } = {}) {
+export function createPeds(level, options) {
+  return createPedSpawner(level, options)();
+}
+
+// A restart reuses the city layout and gives each new run its own walkers
+// and place occupancy. Rebuilding these indexes looks up thousands of
+// ground points even when the level and props are the same.
+export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts } = {}) {
   const built = pedRoutes(level, { fronts });
+  const places = pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs });
+  const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)));
+  return () => spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });
+}
+
+function spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt }) {
   const at = focus ?? [level.spawn.position[0], level.spawn.position[2]];
+  const list = places.list.map((place) => ({ ...place }));
+  const copyIndex = (index) => new Map([...index].map(([key, entries]) => [key, entries.map(({ id }) => list[id])]));
   const state = {
     built,
     routes: built.routes,
     // The places (ped-activity.js): the bench seats, the bus stops, and the
     // shop doors. Each state has its own copy (a place holds its user).
-    places: pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs }),
+    places: { list, byRoute: copyIndex(places.byRoute), grid: copyIndex(places.grid) },
     rand: seededRandom(seed),
     radius,
     focus: [at[0], at[1]],
     heightAt: heightAt ?? ((x, z, y, r) => r.height),
-    props: propIndex(propObstacles(props.filter((p) => !p.roof))),
+    props: obstacles,
     spawnCache: { key: null, set: null },
     movers: moverGrid([], null),
     grid: createGrid(PEDS.near),

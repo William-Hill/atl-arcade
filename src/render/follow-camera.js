@@ -34,7 +34,9 @@ import { createShake, feelTriggers, fovTarget, motionPolicy, shakeAngles, shakeP
 const FX_TUNING = { ...CAMERA_FX, speedFov: 0 };
 
 export function createFollowCamera(camera, { RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}) }) {
-  let state = createCameraState(skater);
+  // The first pose uses the tuning for the screen shape, so a tall screen
+  // does not start at the landscape pose and ease in after each reset.
+  let state = createCameraState(skater, framingFor(camera.aspect));
   let fx = createCameraFx();
   let offsets = cameraFxOffsets(fx, FX_TUNING);
   const canopy = createCanopyIndex(canopyVolumes(props));
@@ -174,7 +176,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       return { fovBoost, fov: camera.fov, shake: { ...shake, ...shakeAngles(shake) } };
     },
     reset(current) {
-      state = createCameraState(current);
+      state = createCameraState(current, framingFor(camera.aspect));
       fx = createCameraFx();
       offsets = cameraFxOffsets(fx, FX_TUNING);
       look = createLook();

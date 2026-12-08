@@ -9,23 +9,23 @@
   "tiers": {
     "high": {
       "files": {
-        "albedo": "albedo-1024.webp",
-        "normal": "normal-1024.webp",
+        "albedo": "albedo-512.webp",
+        "normal": "normal-512.webp",
         "orm": "orm-512.webp"
       },
       "layers": 5,
       "bytes": {
-        "albedo": 803692,
-        "normal": 1074414,
+        "albedo": 175306,
+        "normal": 273296,
         "orm": 145694
       },
       "gpuBytes": {
-        "albedo": 27962027,
-        "normal": 27962027,
+        "albedo": 6990507,
+        "normal": 6990507,
         "orm": 6990507
       },
-      "totalBytes": 2023800,
-      "totalGpuBytes": 62914561
+      "totalBytes": 594296,
+      "totalGpuBytes": 20971521
     },
     "small": {
       "files": {

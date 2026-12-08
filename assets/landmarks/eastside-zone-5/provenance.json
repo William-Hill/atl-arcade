@@ -1,0 +1,42 @@
+{
+  "assets": ["dobbs.glb", "west-blocks.glb"],
+  "date": "2026-12-05",
+  "tool": "Headless Blender 5.3 with the Blender Python API and Draco glTF exporter",
+  "prompt": "Extend the Skate ATL PBR streetscape from the Dobbs and McGruder west access paths to their public approaches near Randolph. Use the existing Cotton Docks kit and its photographed loading-dock details. Fit scored concrete, sidewalks, asphalt, curb ramps, and crossing paint to the playable terrain. Keep the existing McGruder and Bicycle Barn package at its recorded join.",
+  "method": "The scene is reproducible through scripts/zones/eastside-zone-5/bake.py. Surface geometry comes from the current runtime Eastside level, USGS 3DEP terrain and OpenStreetMap centerlines. The current level street widths, the curb-ramp dimensions, the crossing bar spacing and individual facade details are estimates. No photograph, logo or mural text is embedded.",
+  "credits": [
+    {
+      "name": "Atlanta BeltLine, Inc., Subarea 5 Master Plan (March 2021), printed p. 92",
+      "url": "https://a-us.storyblok.com/f/1020195/19b2411a41/sa5_masterplan_report_042321.pdf#page=96",
+      "use": "Virginia Cotton Docks brick warehouse exterior and trail-facing footprint context."
+    },
+    {
+      "name": "Atlanta BeltLine, Inc. and EDAW/AECOM, original Subarea 5 Master Plan (March 2009), printed p. 51",
+      "url": "https://a-us.storyblok.com/f/1020195/x/a2df27483d/atlanta-beltline-subarea-5-master-plan-original-2009.pdf#page=59",
+      "use": "Street-level Cotton Docks photo showing the raised loading platform, retaining wall, canopy, metal doors and window rhythm."
+    },
+    {
+      "name": "Terry, Architecture Tourist, Virginia Cotton Docks and Sampson Street walk (June 2009)",
+      "url": "https://architecturetourist.blogspot.com/2009/06/",
+      "use": "Street-facing masonry, warehouse openings and the surrounding low-rise residential scale. Historical visual reference."
+    },
+    {
+      "name": "National Park Service, Martin Luther King, Jr. Historic District boundary increase and additional documentation",
+      "url": "https://npgallery.nps.gov/GetAsset/aed2eed0-43c2-4073-b83b-1277caacc2c9/",
+      "use": "Historic Sampson and McGruder streetscape photo documentation and residential context."
+    },
+    {
+      "name": "Atlanta Bike Barn, exterior and rental-yard photographs",
+      "url": "https://bikebarnatlanta.com/",
+      "use": "Existing Bicycle Barn scene and named approach at 151 Sampson Street. The original McGruder model remains the owner."
+    },
+    {
+      "name": "OpenStreetMap contributors, City of Atlanta street data, and USGS 3DEP",
+      "use": "Current checked-in Eastside data. Street crossings use the baked OSM positions and marking tags."
+    },
+    {
+      "name": "ATL Arcade shared street, concrete and vegetation materials",
+      "use": "Reused concrete, aggregate, asphalt and brick scans and procedural vegetation. See assets/ground/provenance.json, assets/landmarks/textures/provenance.json, assets/landmarks/dobbs/provenance.json and assets/landmarks/mcgruder/provenance.json."
+    }
+  ]
+}

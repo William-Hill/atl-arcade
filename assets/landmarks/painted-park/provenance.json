@@ -1,0 +1,44 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "painted-park-pbr.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "asset": "painted-park-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue 75 meters of the Eastside Trail from North Highland Steel using real photos and PBR materials. Make the streets, service access, sidewalks and BeltLine read as separate, connected routes.",
+  "method": "Use the game terrain, OpenStreetMap streets and path centerlines, the same street junction generator, and the same sidewalk cuts and ramps as the playable map. Photographs guide the Painted Park gate, hedge, courtyard, gazebo and glazing. The gazebo and solarium dimensions, planting and small details are approximate. The artist reconstructed all elements from original geometry.",
+  "credits": [
+    {
+      "name": "Painted Park / Painted Hospitality",
+      "use": "Trail-level and courtyard photography supplied to Rough Draft Atlanta for the gate, hedge, circular paving, gazebo, and glazed upper room.",
+      "url": "https://roughdraftatlanta.com/2024/10/28/painted-park-eastside-beltline-atlanta-menu-photos/"
+    },
+    {
+      "name": "Sarah Newman / The Infatuation",
+      "use": "BeltLine-side photograph of the metal arch, cream lettering, narrow gate opening and hedged fence.",
+      "url": "https://www.theinfatuation.com/atlanta/reviews/painted-park"
+    },
+    {
+      "name": "Esri World Imagery",
+      "use": "Overhead photography for the local service-lane bend, separate sidewalks, the setback from the trail and its relationship to North Highland Avenue.",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    },
+    {
+      "name": "OpenStreetMap contributors / USGS 3DEP",
+      "use": "Centerlines, street and walkway alignments, the Highland Avenue bridge crossing, and terrain elevation.",
+      "url": "https://www.openstreetmap.org/copyright",
+      "elevation": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "name": "Poly Haven",
+      "use": "Bundled CC0 asphalt, concrete, gravel, grass, brick and trim base-color, normal, and roughness scans.",
+      "url": "https://polyhaven.com/textures"
+    }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/painted-park.py"
+}

@@ -1,0 +1,19 @@
+{
+  "asset": "angier-approach.glb",
+  "date": "2026-12-03",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue the Eastside Trail study for 75 meters south of North & Line toward Angier Springs. Use real trail and building photos and compare the result with the previous pass on the same skate-camera line.",
+  "method": "Model scored concrete, a longitudinal seam, two-foot porous shoulders, path lights, meadow banks, and the visible building elevations from the mapped centerline, terrain, prop anchors, and footprints. Site photos guide shape, finish, and planting. Facade dimensions and planting positions are estimates. Reference photos supply no texture pixels.",
+  "credits": [
+    { "name": "OpenStreetMap contributors", "use": "Trail centerline and building footprints in the game level.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "Ground elevations in the game level.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "City of Atlanta Department of City Planning", "use": "The existing tree anchors use the Urban Tree Canopy 2018 dataset.", "url": "https://dpcd-coaplangis.opendata.arcgis.com/maps/coaplangis::urban-tree-canopy-2018-raster-image" },
+    { "name": "Josh Green / Urbanize Atlanta", "use": "The southbound photo just south of North Avenue shows the center seam, light fixtures, planted slopes, and stepped facades.", "url": "https://atlanta.urbanize.city/post/beltline-photos-two-noteworthy-recent-additions-popular-segments" },
+    { "name": "John Becker / Atlanta Beltline", "use": "The January 2022 completion photo shows the dark porous finish of the soft shoulders.", "url": "https://beltline.org/blog/atlanta-beltline-design-and-construction-updates-january-2022/" },
+    { "name": "Trees Atlanta", "use": "Angier Springs stewardship photo shows young trees, grass, and irregular shrub and wildflower groupings.", "url": "https://www.treesatlanta.org/wp-content/uploads/2026/10/a51298f7978e7833fbd4e79bc27fe4b4.jpg" },
+    { "name": "Choate Construction", "use": "755 North project photos guide the brick bands, windows, and balconies.", "url": "https://www.choateco.com/project/755-north/" },
+    { "name": "Smith Dalia Architects / Dorian Shy", "use": "North & Line project photos guide the pale south elevation, articulated granite, and charcoal rails.", "url": "https://smithdalia.com/north-line/" },
+    { "name": "Poly Haven", "use": "Bundled CC0 scans for brushed concrete (Amal Kumar), concrete aggregate (Matterfield and Rob Tuytel), leafy grass (Charlotte Baglioni), and red brick (Rob Tuytel).", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/ponce-trail.py -- angier"
+}

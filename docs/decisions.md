@@ -3678,3 +3678,36 @@ The follow-ups of #317 (review of #313), in `skater_physics_pass.py`:
 5. Reports: `docs/characters/physics-pass/*-clip-probe-after.json` and `*-joint-limits.json` are new, from the shipped GLBs and the present code. `*-metrics-shipped.json` (new, `--measure`) has the metrics of the shipped `push`, `coast`, and carve clips. `*-metrics.json` (before and after of the run of 2026-11-21) is not regenerated: that needs a new pass on the clips from before the pass and a new graft, which is the work of #510.
 
 The pass ran in a scratch directory on both skaters with these changes, and the output was not grafted. In that run the new repair paths did nothing: the vertical target was in range, no frame was out of reach, and the spine was at 25 degrees or less. The paths have no test with a clip that needs them.
+
+### December 8, 2026 · Grind sparks, carve sparks and skate trails (#501)
+
+Add 3 skate effects to the effect layer, in the style of Jet Set Radio and Hi-Fi Rush. Grind sparks are quads stretched along their travel; they leave the contact skate backward along the rail. Carve sparks leave the wheels of the outer skate, outward. Skate trails are one flat ribbon behind each skate, in the district accent with a pale center line.
+
+Limits. Carve sparks need a bank angle of 0.9 rad or more and a speed of 6 m/s or more. The bank angle is `atan(speed × yaw rate / g)`, from two controller ticks. A full keyboard carve gets there at 5.2 m/s; a half stick carve at 10 m/s. Trails start at 8.5 m/s and stop under 7.5 m/s. Grind sparks need 2 m/s. Real skaters must review these values.
+
+Pool and budget (#492). The effects live in one pool of typed arrays (`src/render/effects/skate-fx.js`): 32 spark slots and 20 ribbon quads, made once. A spawn takes the oldest slot. A tick and a frame change the arrays in place and make no object. The instances draw in the burst mesh, as 2 new shapes, so the effects add no mesh and no draw call. The older bursts draw first; the skate instances take the room that is left in `FX.burst.max` (96), and the layer counts each instance that it cuts. The older burst list of `fx.js` (dust, wall sparks, stars, petals) keeps its copy-on-step design: #492 asks for a change there only when a profile shows a problem, and the stress run shows none.
+
+Tiers. Off on the low tier, with `prefers-reduced-motion`, and with `?fx=0`. The phone tier makes 24 grind sparks and 16 carve sparks per second and keeps 5 trail samples per skate. The high tier makes 60 and 40 per second and keeps 10.
+
+Emissive. The spark colors are 0.91 and 0.90 and the trail is 0.8, all under the 0.92 night bloom threshold. No skate effect blooms.
+
+The skate positions come from the controller state (a stance of 0.30 m on the ground, in line on a rail), not from the model bones. This keeps the module pure and keeps `src/main.js` out of the foot IK. The cost: a ribbon can start a few centimeters from a wheel in a wide pose.
+
+Size. The follow camera is about 8 m from the skater, so a real spark size does not show. A spark is a wedge 0.12 m wide and 0.3 to 0.8 m long; a ribbon is 0.17 m wide at the skate. The grind sparks fan up and to the side, because the camera looks along the rail.
+
+Positive light. The effects show speed and style. They do not show fire, smoke, damage, or a hazard, and no effect starts from a contact with a car or a person.
+
+Overdraw on the phone tier (#495), measured in headless Chromium (SwiftShader, 1280 × 720, device pixel ratio 1). A test hook draws each effect quad into an offscreen target with additive blending, with no depth test and no discard, and counts the fragments. The result is the upper limit of the transparent pixel work.
+
+| Effect alone | Phone: part of the screen | High: part of the screen |
+| --- | --- | --- |
+| Grind sparks | 0.32 % | 0.91 % |
+| Carve sparks | 0.25 % | 0.76 % |
+| Skate trails | 0.38 % | 0.90 % |
+| Speed lines | 0.25 % | 0.45 % |
+| Wall-slide sparks (#105) | 2.66 % | 3.81 % |
+| Landing dust (#105) | 5.08 % | 8.98 % |
+
+The 3 new effects together are 0.95 % of the screen on the phone tier (2.57 % on the high tier), so they get no further cap. The Playwright spec fails above 1.5 % on the phone tier. The highest cost is the landing dust of #105, then the wall-slide sparks; a cap of those effects stays with #495. [Overdraw data](../reports/fx/skate-fx-overdraw.json) · [Stress run data](../reports/fx/skate-fx-stress.json)
+
+Stress run (#492), phone tier: 40 rounds of every emitter made 384 grind sparks, 256 carve sparks and 640 trail samples. The most instances in one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next trigger used it again. With `prefers-reduced-motion` the same run made 0 particles. Each of the 80 frames took 50 ms or more with the effects and also without them (median 133 ms in both cases), so the software GPU of the test container sets the frame time, not the effects.

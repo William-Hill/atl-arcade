@@ -27,6 +27,7 @@ import { withEastsideZone2 } from "../src/level/geo/eastside-zone-2.js";
 import { withEastsideZone3 } from "../src/level/geo/zone3/park.js";
 import { withEastsideZone4 } from "../src/level/geo/zone4/streets.js";
 import { withEastsideZone5 } from "../src/level/geo/eastside-zone-5.js";
+import { withEastsideZone6 } from "../src/level/geo/eastside-zone-6.js";
 import { claimedProps } from "../src/level/skate-objects.js";
 import { PLACEMENT, RULES, placeSkateObjects } from "../src/level/skate-placement.js";
 
@@ -42,7 +43,7 @@ export const BLOCKS = [{ id: "ponce", name: "Ponce City Market to North Avenue",
 export function baseLevel() {
   const level = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(read(`${DIR}level.json`), read(`${DIR}canopy.json`)), read(`${DIR}historic-districts.json`))), read(`${DIR}skatepark.json`), read("../assets/skate-features/features.json"));
   const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(withInmanSouthPaving(withInmanJunction(level))))));
-  return withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access))));
+  return withEastsideZone6(withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access)))));
 }
 
 // The mapped features of the raw OpenStreetMap files, in level meters.

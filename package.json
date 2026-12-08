@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "gate:skaters": "\"${BLENDER:-blender}\" -b --factory-startup --python-exit-code 1 -P scripts/blender/skater_joint_gate.py -- --all --out docs/characters/joint-gate",
+    "gate:skaters:self-test": "\"${BLENDER:-blender}\" -b --factory-startup --python-exit-code 1 -P scripts/blender/skater_joint_gate.py -- --self-test",
     "e2e": "playwright test",
     "playtest": "node scripts/playtest.mjs",
     "playtest:beltline": "node scripts/playtest.mjs --level beltline-eastside",

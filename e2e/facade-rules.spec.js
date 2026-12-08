@@ -1,17 +1,22 @@
 // The facade rule file (issue #318).
 //
-// 1. The empty rule file: the default shots match the shots of a baseline
-//    checkout (main) at the same cameras. Make the baseline with this spec in
-//    the other checkout and FACADE_DEFAULT_ONLY=1 FACADE_OUT=<dir>, then run
-//    it here with FACADE_BASELINE=<dir>. Without FACADE_BASELINE the default
-//    shots are only saved.
+// 1. The empty rule file: the default shots match the stored baseline
+//    (STORE/<name>-default.webp, lossless), which comes from `main`. The
+//    check runs on every run. To make the baseline again, copy this spec to
+//    a checkout of `main` and run it there with FACADE_UPDATE=baseline; it
+//    writes the default shots to STORE and does no other check. Copy the 4
+//    WebP files to this checkout.
 // 2. The sample rule file (?facaderules=sample): each camera looks at a
 //    building that a sample rule or override restyles, and the shot changes.
+//    With FACADE_UPDATE=evidence the sample shots and the diffs go to STORE
+//    as JPEG, with the reports.
+// The shots and the diffs of a run go to OUT (not in git).
 //
 // Each shot is a fresh page (a high pbr frame takes seconds on SwiftShader).
 // The facade kit GLB gets 120 s (kitwait), so it is in every shot. Cars,
-// walkers, NPCs, the weather, and the wind are off, so only the buildings
-// can change a shot.
+// walkers, NPCs, the weather, the wind, and the sky dome (its clouds drift
+// with the time) are off, and the late art loads at once (lateload=0), so
+// only the buildings can change a shot.
 
 import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,8 +31,11 @@ const CAMS = [
   ["overline-mid", [-186.39, 18, -369.25, -115.99, 29.3, -387.78], "override w1139043886: Overline Residences, modern-apartment -> stucco-apartment"],
   ["inman-house-street", [308.85, 1.7, 727.36, 302.87, 2.66, 691.63], "low-houses-shotgun: Inman Park houses under 6 m, victorian-house -> shotgun-house, 45 degree gable"],
 ];
-const BASE = "level=beltline-eastside&mute=1&quality=high&look=pbr&governor=0&view=fixed&skater=capsule&npcs=0&cars=0&peds=0&weather=0&wind=0&kitwait=120000";
-const OUT = process.env.FACADE_OUT ?? "e2e/__screenshots__/facade-rules";
+const BASE = "level=beltline-eastside&mute=1&quality=high&look=pbr&governor=0&view=fixed&skater=capsule&npcs=0&cars=0&peds=0&weather=0&wind=0&sky=0&lateload=0&kitwait=120000";
+const STORE = "e2e/__screenshots__/facade-rules";
+const OUT = process.env.FACADE_OUT ?? "e2e/.output/facade-rules";
+const UPDATE = process.env.FACADE_UPDATE ?? "";
+const jpeg = (png, path) => sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFile(path);
 // A pixel counts as changed when a channel moves more than this (0..255).
 const PIXEL_DELTA = 24;
 
@@ -50,7 +58,7 @@ async function shot(browser, cam, extra, path) {
   await page.addStyleTag({ content: "body > :not(#stage) { visibility: hidden !important; }" });
   const start = await page.evaluate(() => window.__atl.frames);
   await page.waitForFunction((n) => window.__atl.frames > n + 6, start, { timeout: 300000 });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4000);
   const png = await page.locator("#stage").screenshot({ path, timeout: 300000 });
   await page.close();
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
@@ -81,27 +89,35 @@ async function diff(a, b, path) {
 
 test("the empty rule file renders the level as before", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
-  const base = process.env.FACADE_BASELINE;
+  mkdirSync(STORE, { recursive: true });
   const report = {};
   for (const [name, cam] of CAMS) {
     const png = await shot(browser, cam, "", `${OUT}/${name}-default.png`);
     defaults.set(name, png);
-    if (base) report[name] = await diff(readFileSync(`${base}/${name}-default.png`), png, `${OUT}/${name}-empty-vs-baseline.png`);
+    if (UPDATE === "baseline") {
+      await sharp(png).webp({ lossless: true, effort: 6 }).toFile(`${STORE}/${name}-default.webp`);
+      continue;
+    }
+    report[name] = await diff(readFileSync(`${STORE}/${name}-default.webp`), png, `${OUT}/${name}-empty-vs-baseline.png`);
   }
-  if (!base) return;
-  writeFileSync(`${OUT}/empty-vs-baseline.json`, `${JSON.stringify(report, null, 2)}\n`);
+  if (UPDATE === "baseline") return;
+  if (UPDATE === "evidence") writeFileSync(`${STORE}/empty-vs-baseline.json`, `${JSON.stringify(report, null, 2)}\n`);
   for (const [name, share] of Object.entries(report)) expect(share, `${name}: changed share`).toBeLessThan(0.001);
 });
 
 test("the sample rule file restyles the picked buildings", async ({ browser }) => {
-  test.skip(Boolean(process.env.FACADE_DEFAULT_ONLY), "baseline run");
+  test.skip(UPDATE === "baseline", "baseline run");
   mkdirSync(OUT, { recursive: true });
   const report = {};
   for (const [name, cam, what] of CAMS) {
     const a = defaults.get(name) ?? (await shot(browser, cam, "", `${OUT}/${name}-default.png`));
     const b = await shot(browser, cam, "&facaderules=sample", `${OUT}/${name}-sample.png`);
     report[name] = { what, changed: await diff(a, b, `${OUT}/${name}-sample-diff.png`) };
+    if (UPDATE === "evidence") {
+      await jpeg(b, `${STORE}/${name}-sample.jpg`);
+      await jpeg(readFileSync(`${OUT}/${name}-sample-diff.png`), `${STORE}/${name}-sample-diff.jpg`);
+    }
   }
-  writeFileSync(`${OUT}/sample.json`, `${JSON.stringify(report, null, 2)}\n`);
+  if (UPDATE === "evidence") writeFileSync(`${STORE}/sample.json`, `${JSON.stringify(report, null, 2)}\n`);
   for (const [name, r] of Object.entries(report)) expect(r.changed, `${name}: changed share`).toBeGreaterThan(0.01);
 });

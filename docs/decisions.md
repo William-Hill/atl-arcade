@@ -3433,6 +3433,8 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - `scripts/building-sources.mjs` reads the live file: a building with no OSM material whose facade comes from a rule gets a `facade` fact with source `facade-rule` and confidence `low` (a game style, not a surveyed material).
 - For #435 (per-building style files for the hero streets): the override object is the place for a per-building entry, and new result fields (a kit or script) go next to `style`, `roof`, and `pitch` in the checked key list. #318 does not add them.
 - Ideas only from the Pocket City skill (MIT, April Zhu and Tolga Cohce): rules by building attributes with first match wins. No code is copied.
+- Update 2026-12-08 (review of #465): the roof props respect the roof form. `hasGableRoof()` in `facade-kit.js` is the one check for the kit and for `roofProps()`: a building with a gable roof (from a rule, or from the OSM roof shape) gets no roof units and no water tower at the wall top. No building of the live level changes (1066 roof props before and after).
+- Update 2026-12-08: `e2e/facade-rules.spec.js` compares the default shots with a stored baseline from `main` on each run (`e2e/__screenshots__/facade-rules/<name>-default.webp`, lossless). The sample shots and the diffs are JPEG evidence. `FACADE_UPDATE=baseline` (in a checkout of `main`) and `FACADE_UPDATE=evidence` write them again. The baseline is from `main` at `532901b2`.
 
 ## 2026-12-03 — Ponce City Market Blender comparison
 

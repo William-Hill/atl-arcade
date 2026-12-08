@@ -111,6 +111,59 @@ test.describe("intro and title screen", () => {
     expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
   });
 
+  test("the intro waits for the skater model, so the capsule does not show", async ({ page }) => {
+    // Each frame: the intro clock, the load screen and the model state.
+    await page.addInitScript(() => {
+      window.__reveal = [];
+      const tick = () => {
+        const a = window.__atl;
+        if (a?.ready && a.frames > 0 && a.front.phase === "intro") {
+          const loader = document.getElementById("loader");
+          window.__reveal.push({ t: a.front.state.t, held: a.front.held, loaded: a.skaterModel.loaded, covered: Boolean(loader) && loader.dataset.hidden !== "1" });
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto(`/?${QUERY}&quality=low&intro=1`);
+    await page.waitForFunction(() => window.__atl?.skaterModel.loaded && window.__atl.front.state.t > 0.5, null, { timeout: 240000 });
+    const samples = await page.evaluate(() => window.__reveal);
+    const before = samples.filter((s) => !s.loaded);
+    // The test is valid only if the first frame came before the model.
+    expect(before.length).toBeGreaterThan(0);
+    for (const s of before) expect(s).toEqual({ t: 0, held: true, loaded: false, covered: true });
+    expect(samples.at(-1)).toMatchObject({ held: false, loaded: true, covered: false });
+    expect(await page.evaluate(() => window.__atl.front.held)).toBe(false);
+  });
+
+  test("restart() starts the intro again at its first frame", async ({ page }) => {
+    await open(page, "&quality=low&intro=1");
+    const start = (await page.evaluate(() => window.__atl.front.state)).flight;
+    await expect.poll(async () => (await page.evaluate(() => window.__atl.front.state)).t, { timeout: 60000 }).toBeGreaterThan(1);
+    // In the intro. The clock, the flight and the logo go back, in one task.
+    const again = await page.evaluate(() => {
+      const a = window.__atl;
+      const moved = a.front.state.flight;
+      const phase = a.front.restart();
+      return { phase, moved, state: a.front.state, logo: Number(document.querySelector("#front .front-logo").style.opacity) };
+    });
+    expect(again.moved).toBeGreaterThan(again.state.flight);
+    expect(again.phase).toBe("intro");
+    expect(again.state).toMatchObject({ phase: "intro", t: 0, orbit: 0 });
+    expect(again.state.flight).toBeLessThanOrEqual(start);
+    expect(again.logo).toBe(0);
+    // On the title screen, the plan (the intro) starts again.
+    await page.keyboard.press("KeyW");
+    expect(await phase(page)).toBe("title");
+    const fromTitle = await page.evaluate(() => ({ phase: window.__atl.front.restart(), t: window.__atl.front.state.t, shown: document.getElementById("front").dataset.phase }));
+    expect(fromTitle).toEqual({ phase: "intro", t: 0, shown: "intro" });
+    // In the game, restart() does nothing.
+    await page.evaluate(() => (window.__atl.front.press(), window.__atl.front.press()));
+    expect(await phase(page)).toBe("play");
+    expect(await page.evaluate(() => window.__atl.front.restart())).toBe("play");
+    await expect(page.locator("#front")).toHaveCount(0);
+  });
+
   test("the intro ends by itself and goes to the title screen", async ({ page }) => {
     await open(page, "&intro=1");
     await expect.poll(() => phase(page), { timeout: 300000, intervals: [1000] }).toBe("title");
@@ -155,6 +208,8 @@ test.describe("intro and title screen", () => {
     await open(page, "&intro=1");
     expect(await page.evaluate(() => window.__atl.front.plan)).toEqual({ start: "title", reason: "reduced-motion" });
     expect(await phase(page)).toBe("title");
+    // The title clock starts when the skater model is ready.
+    await page.waitForFunction(() => !window.__atl.front.held, null, { timeout: 120000 });
     const a = await page.evaluate(() => ({ ...window.__atl.front.state }));
     await page.waitForFunction((n) => window.__atl.frames > n + 5, await page.evaluate(() => window.__atl.frames), { timeout: 60000 });
     const b = await page.evaluate(() => ({ ...window.__atl.front.state }));

@@ -1,0 +1,25 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "freedom-spawn.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "asset": "freedom-spawn.glb",
+  "date": "2026-12-04",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Remodel the actual Eastside Trail level spawn near Freedom Parkway from real site photos. Capture the same skate-camera ride in both scenes using Nia's full push strokes.",
+  "method": "Use the level's mapped trail and bridge alignments and terrain sampler for the spawn approach, scored concrete slabs, gravel, piers, girder rows, and marketplace placement. Site photography guides the structure, service windows, corrugated containers, signs, canopy tents, furnishings, and planting. Dimensions and planting are visual estimates. Container artwork and signs are original interpretations using the location name. The source photographs are modeling references only.",
+  "credits": [
+    { "name": "Atlanta Beltline / Erin Sintos", "use": "2024 trail-level Marketplace photographs for the concrete girder rhythm, gravel shoulder, storefronts, sign band, and fixtures.", "url": "https://beltline.org/parks-trails/eastside-trail/" },
+    { "name": "Atlanta Beltline Marketplace", "use": "Published incubator photograph for the west-side container row, crest frames, and ochre tent canopies.", "url": "https://beltline.org/work/small-business/beltline-marketplace/" },
+    { "name": "Marc Merlin / Wikimedia Commons", "use": "2017 photograph of exposed concrete beam caps, square piers, trail joints, and gravel aprons.", "url": "https://commons.wikimedia.org/wiki/File:Gathering_space_beneath_Freedom_Parkway_along_the_Atlanta_BeltLine_Eastside_Trail.jpg" },
+    { "name": "KAIZEN Collaborative", "use": "Freedom Park Trail project photographs for the blade-grass verge and trail concrete.", "url": "https://www.kaizencollaborative.com/design/freedom-park-trail" },
+    { "name": "OpenStreetMap contributors", "use": "Level geodata for the Eastside Trail, two Freedom Parkway spans, the Stone Mountain Trail span, and nearby access paths.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "Ground and bridge-height samples from the game's terrain data.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "Poly Haven", "use": "Bundled CC0 brushed_concrete_03 and concrete_floor_03 scans for the concrete and aggregate materials.", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/freedom-spawn.py"
+}

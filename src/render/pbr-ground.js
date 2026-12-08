@@ -16,13 +16,12 @@ import { WET_MAP_CODE, WHEEL_TRACKS, bakeWetMap } from "./wet-map.js";
 // shader needs 3 samplers (not 15), and it reads only the layer of its own
 // surface kind.
 //
-// Tiers: "high" gets 1024 px albedo and normal layers and 512 px ORM;
+// Tiers: "high" gets 512 px albedo, normal, and ORM layers;
 // "small" (phone and low) gets 512 px albedo and ORM and no normal map.
 
 const URLS = {
-  "albedo-1024.webp": new URL("../../assets/ground/pbr/albedo-1024.webp", import.meta.url).href,
   "albedo-512.webp": new URL("../../assets/ground/pbr/albedo-512.webp", import.meta.url).href,
-  "normal-1024.webp": new URL("../../assets/ground/pbr/normal-1024.webp", import.meta.url).href,
+  "normal-512.webp": new URL("../../assets/ground/pbr/normal-512.webp", import.meta.url).href,
   "orm-512.webp": new URL("../../assets/ground/pbr/orm-512.webp", import.meta.url).href,
 };
 

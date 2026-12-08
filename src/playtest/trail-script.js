@@ -73,11 +73,14 @@ function wrap(a) {
 }
 
 // Rides `frames` steps from the spawn along `line`, in the direction of the
-// spawn yaw. Pushes to `cruise` m/s. Returns { script, state, offTrack }:
+// spawn yaw. Pushes to `cruise` m/s. Camera replays can finish each push
+// stroke when they cross that speed to preserve the skating cadence.
+// Returns { script, state, offTrack }:
 // offTrack is the largest distance from the line, in meters.
 // k: the skate constants (SKATE, or a skater body's constants from body.js).
-export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, lookAhead = 8, cruise = 8, gain = 2.5, k = SKATE } = {}) {
+export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, lookAhead = 8, cruise = 8, gain = 2.5, finishPushStrokes = false, startSpeed = 0, meters = Infinity, k = SKATE } = {}) {
   let s = createSkateState({ position: spawn.position, yaw: spawn.yaw });
+  s.speed = startSpeed;
   const start = projectOnLine(line, s.position[0], s.position[2]).s;
   const probe = pointAt(line, start + 1);
   const fwd = [Math.cos(spawn.yaw), -Math.sin(spawn.yaw)];
@@ -91,11 +94,13 @@ export function followLineScript(line, spawn, env, { frames = 900, dt = 1 / 60, 
     const want = yawFromHeading(target[0] - s.position[0], target[1] - s.position[2]);
     const err = wrap(want - s.yaw);
     const steer = Math.round(Math.max(-1, Math.min(1, err * gain)) * 100) / 100;
-    const input = { steer, push: s.speed < cruise };
     const last = script[script.length - 1];
+    const finishingStroke = finishPushStrokes && last?.input.push && s.pushCooldown > dt + 1e-8;
+    const input = { steer, push: Boolean(finishingStroke) || s.speed < cruise };
     if (last && last.input.steer === input.steer && last.input.push === input.push) last.frames += 1;
     else script.push({ frames: 1, input });
     s = stepSkate(s, input, dt, env, k);
+    if (Number.isFinite(meters) && sign * (projectOnLine(line, s.position[0], s.position[2]).s - start) >= meters) break;
   }
   return { script, state: s, offTrack };
 }

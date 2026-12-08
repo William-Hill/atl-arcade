@@ -86,6 +86,8 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
   const withTemplate = placements.filter((p) => templates[p.kind]);
   const plain = withTemplate.filter((p) => !fading.has(p.kind));
   const used = [...plain, ...withTemplate.filter((p) => fading.has(p.kind))];
+  const replaced = used.some((p) => p.replacedByOverlay)
+    ? Uint8Array.from(used, (p) => p.replacedByOverlay ? 1 : 0) : null;
   const plainCount = plain.length;
   const pairCount = used.length - plainCount;
   const copies = fadeCopies(plainCount, lodFade);
@@ -142,7 +144,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
     fade: fader.info,
     // Sets the LOD and the visibility of each prop for a camera position.
     // Only a changed instance is written. `time` (s) is for the tests.
-    update(cameraPosition, time) {
+    update(cameraPosition, time, overlayVisible = false) {
       let drawn = 0;
       let lod0 = 0;
       let both = 0;
@@ -150,7 +152,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
       const cz = cameraPosition.z;
       fader.begin(cameraPosition, time);
       for (let i = 0; i < used.length; i += 1) {
-        const d = Math.hypot(xz[i * 2] - cx, xz[i * 2 + 1] - cz);
+        const d = overlayVisible && replaced?.[i] ? Infinity : Math.hypot(xz[i * 2] - cx, xz[i * 2 + 1] - cz);
         if (i >= plainCount) {
           const [a, b] = fadeLodsFor(d, lod0Distance, drawDistance, band);
           if (a || b) drawn += 1;

@@ -1,0 +1,24 @@
+{
+  "method": "Any 10 m by 10 m level tile intersected by a projected triangle in the photo-reference environment GLBs counts as touched. The tile may be only partly detailed.",
+  "bounds": {
+    "minX": -485.31,
+    "maxX": 485.31,
+    "minZ": -972.96,
+    "maxZ": 972.96
+  },
+  "boundsArea": 1888748.8704000001,
+  "buildings": 1042,
+  "assets": 17,
+  "before": {
+    "tileCount": 1114,
+    "touchedArea": 111400,
+    "untouchedArea": 1777348.8704000001,
+    "pctTouched": 5.898084268683515
+  },
+  "after": {
+    "tileCount": 1238,
+    "touchedArea": 123800,
+    "untouchedArea": 1764948.8704000001,
+    "pctTouched": 6.554603523007353
+  }
+}

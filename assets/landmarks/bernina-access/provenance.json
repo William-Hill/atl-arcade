@@ -1,0 +1,42 @@
+{
+  "asset": "bernina-access-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue 75 meters south from the Freedom Parkway art comparison through the Bernina Avenue access. Use real site photography and physically based assets with tuned PBR lighting.",
+  "method": "Drape original Blender geometry onto the game terrain and mapped path alignments. Reference photos inform the concrete joints, woodlot, gravel circle with granite edging and planted center, and the woodland ground cover. The circle dimensions and placement, vegetation, and sign designs are estimates. The project uses its bundled CC0 material maps. Reference photos guide modeling.",
+  "credits": [
+    {
+      "name": "Trees Atlanta / Atlanta Beltline",
+      "use": "Overhead Beech Circle photograph on page 13 of the 2026–2030 strategic plan and the program gallery for the gravel opening, planted center, framing trees, and pale jointed trail.",
+      "url": "https://www.treesatlanta.org/programs/atlanta-beltline-arboretum/",
+      "report": "https://e1.nmcdn.io/assets/treesatl/wp-content/uploads/2026/01/Trees-Atlanta-26-30-Strategic-Plan.pdf#page=13"
+    },
+    {
+      "name": "Georgia Native Plant Society",
+      "use": "Native woodland photos and planting plan for the curved paving, terrain, granite ring, and planting placement around the approach.",
+      "url": "https://gnps.org/about-us/our-projects/atlanta-beltline-project/"
+    },
+    {
+      "name": "Georgia Native Plant Society / Virginia Wolf",
+      "use": "Winter site imagery for the concrete path and soil and leaf litter under the woodland canopy.",
+      "url": "https://gnps.org/gnps-in-the-atlanta-beltline-arboretum/"
+    },
+    {
+      "name": "Atlanta Beltline",
+      "use": "Official Elizabeth Street at Bernina Avenue access name.",
+      "url": "https://beltline.org/parks-trails/eastside-trail/"
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Mainline and access routes from the existing level, together with the local elevation grid.",
+      "url": "https://www.openstreetmap.org/copyright",
+      "elevation": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "name": "Poly Haven",
+      "use": "Bundled brushed_concrete_03, concrete_floor_03, and leafy_grass base color, normal, and roughness scans.",
+      "url": "https://polyhaven.com/textures"
+    }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/bernina-access.py"
+}

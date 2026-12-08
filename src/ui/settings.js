@@ -130,7 +130,7 @@ export function effectiveSettings(choice, autoQuality) {
   const quality = c.quality === "auto" ? autoQuality : c.quality;
   return {
     quality,
-    look: lookFor(c.look === "auto" ? null : c.look, quality),
+    look: lookFor(c.look === "auto" ? null : c.look),
     peds: pedCount(quality, c.peds === "auto" ? null : String(c.peds)),
     shadows: c.shadows === "auto" ? QUALITY[quality].shadows : c.shadows,
     ink: c.ink,

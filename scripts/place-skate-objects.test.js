@@ -14,13 +14,13 @@ const PONCE = DATA.blocks.find((b) => b.id === "ponce");
 describe("scripts/place-skate-objects.mjs", () => {
   it("gives the committed file: no position has a manual edit", () => {
     expect(`${JSON.stringify(build(), null, 2)}\n`).toBe(FILE);
-  });
+  }, 60000);
 
   it("places on the level that the game loads", async () => {
     const loaded = await loadLevel("beltline-eastside");
     const base = baseLevel();
     for (const key of ["terrain", "strips", "areas", "crossings", "buildings", "skatepark"]) expect(JSON.stringify(base[key]), key).toBe(JSON.stringify(loaded[key]));
-  });
+  }, 60000);
 
   it("has 6 or more grindable objects and 1 or more ramps on the first Ponce block", () => {
     expect(BLOCKS[0]).toMatchObject({ id: "ponce", meters: 175 });

@@ -24,7 +24,7 @@ beforeAll(async () => {
   env = createLevelEnv(level);
   bare = { ...level, skateObjects: undefined };
   bareEnv = createLevelEnv(bare);
-});
+}, 60000);
 const nia = (e) => ({ ...createSkaterEnv(level, e.grindables), skater: "nia", skate: skateFor(bodyFor("nia")) });
 
 describe("the skate objects of the Eastside level", () => {

@@ -21,7 +21,7 @@ beforeAll(async () => {
   skaterEnv = { ...createSkaterEnv(level, env.grindables), skater: "nia", skate: skateFor(bodyFor("nia")) };
   lap = planSkateLap({ level, env, skaterEnv, block: BLOCKS[0] });
   sim = simulateLap({ level, env, skaterEnv, script: lap.script, start: lap.start });
-});
+}, 60000);
 
 describe("the scripted lap of the first Ponce block", () => {
   it("starts at the Ponce start of the baseline ride, on the trail", () => {

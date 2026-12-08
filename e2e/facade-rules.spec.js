@@ -58,11 +58,29 @@ async function shot(browser, cam, extra, path) {
   await page.addStyleTag({ content: "body > :not(#stage) { visibility: hidden !important; }" });
   const start = await page.evaluate(() => window.__atl.frames);
   await page.waitForFunction((n) => window.__atl.frames > n + 6, start, { timeout: 300000 });
-  await page.waitForTimeout(4000);
-  const png = await page.locator("#stage").screenshot({ path, timeout: 300000 });
+  // The shadows and the streamed art can settle some seconds after the
+  // first frames: take the shot when 2 shots 2 s apart are the same.
+  let png = await page.locator("#stage").screenshot({ timeout: 300000 });
+  for (let i = 0; i < 10; i += 1) {
+    await page.waitForTimeout(2000);
+    const next = await page.locator("#stage").screenshot({ timeout: 300000 });
+    const same = (await changedShare(png, next)) < 0.00005;
+    png = next;
+    if (same) break;
+  }
+  writeFileSync(path, png);
   await page.close();
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
   return png;
+}
+
+// The share of changed pixels between two images of the same size.
+async function changedShare(a, b) {
+  const A = await sharp(a).removeAlpha().raw().toBuffer();
+  const B = await sharp(b).removeAlpha().raw().toBuffer();
+  let changed = 0;
+  for (let i = 0; i < A.length; i += 3) if (Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])) > PIXEL_DELTA) changed += 1;
+  return changed / (A.length / 3);
 }
 
 // The share of changed pixels between two PNGs, and a diff PNG (changed

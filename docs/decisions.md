@@ -3611,3 +3611,26 @@ The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB 
 Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
 
 Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.
+
+### December 8, 2026 · Zone decal depth order and box view test (#484, #490)
+
+Set the depth order of the zone ground decals from their geometry. A decal is a joint, saw cut, scoring, crossing paint or tactile mesh of a zone model. The loader measures each decal against the pavement of its model when the model loads (`src/render/overlay-depth.js`). A decal with a median position below the pavement gets a constant polygon offset of +2 units, away from the camera. A decal above the pavement gets -2 units, toward the camera. The pavement, the geodata ground and all other meshes keep their depth. The collision does not use these materials, so the collision does not change.
+
+The cause: the camera has a near plane of 0.1 m and a 24-bit depth buffer. One depth step is approximately d² / (0.1 × 2²⁴) meters at a distance d. The saw cut and joint meshes of zones 3, 4, 5 and 7 are dark sheets that lie 5 mm to 11 mm below the pavement. At a steep or far view that gap is smaller than the depth steps that the interpolation of two different triangle sets needs, and the sheet shows through as dark specks that change with each camera move. `scripts/zones/decal-gaps.mjs` measures each decal in each package; the table is `reports/zone-seams/decal-gaps.json`.
+
+Rejected alternatives, each measured in the browser:
+
+- A slope-scaled offset (`polygonOffsetFactor`). The draped triangles of the decal and the pavement have different tilts. The slope term made the flicker at grazing views larger.
+- An offset on the pavement, or a rank offset for each layer (ground, pavement, decal). The art pavement lies only 15 mm to 30 mm above the geodata ground. At a distance the offset was larger than the true gap, and the geodata ground showed through the art.
+- A forward offset on all decals. The saw cut sheets cover an area near that of the slab. Pulled forward, they showed as large dark patches.
+- A larger near plane. It changes the close camera in tricks and wall rides. It is outside this area.
+
+The offset does not repair an art fault. Some sheets have a part of their triangles above the pavement (for example 2702 of 6425 for `Trail_Highland sawcuts`, 260 of 10052 for `Trail_Zone3 sawcut`). Those triangles show as dark marks at all distances. The repair is a new bake with the sheets fully below the slab, or with true groove geometry. `scripts/blender/` owns that work.
+
+The Ralph McGill swap logic did not change. The checks in `e2e/zone-seams.spec.js` show that it is correct: with the art files held back, the geodata bridge and trail stay in view; when the files arrive, the base bridge structure and the older deck paving go out of view in the frame that shows the art; 15 ground and collider samples are equal before, during and after the swap; a failed load keeps the geodata bridge.
+
+Add a box view test for static ground meshes (`src/render/ground-cull.js`). Three.js tests the bounding sphere of a mesh against the view. A long merged strip (a surface tile, a zone pavement run) has a sphere much larger than its box, so the renderer draws the strip when the camera looks away from it. The new test compares the world box of each mesh with the view of `view-cull.js` and sets the render layers of the mesh: mask 1 in the view, mask 0 out of the view. It registers only plain meshes that cast no shadow, because the shadow camera uses the same layers and a shadow caster out of the view can put a shadow into the view. It does not change `visible`, so the zone swap logic and the tests that read `visible` are not affected. `?groundcull=0` turns it off for a comparison.
+
+The audit for #490 found no bound that hides an object in the view at the Ralph McGill bridge, the connector, or through the look-back turn. The loose bounds were the long strips given above. The far tree batch and the shop name batch have `frustumCulled = false` by design; the far tree coverage belongs to #288. The numbers are in `reports/zone-seams/README.md`.
+
+Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is the same for a 24-bit buffer, but the driver chooses the size of one polygon offset unit. The count of changed pixels from a 1 mm camera move is not a pass limit, because on the software GPU it changes by some hundreds from run to run.

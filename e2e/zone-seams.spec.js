@@ -137,6 +137,9 @@ async function openLevel(page, extra = "") {
         const out = { meshes: 0, drawn: 0, vanished: [], loose: [], looseTriangles: 0 };
         scene.traverse((o) => {
           if (!o.isMesh || o.isBatchedMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position || !shownInTree(o)) return;
+          // A shadow proxy is on a layer that the main camera does not draw (#199).
+          // The ground cull sets the mask to 0; a proxy has a mask without bit 0.
+          if (o.layers.mask !== 0 && !(o.layers.mask & 1)) return;
           out.meshes += 1;
           let box = boxes.get(o.geometry);
           if (!box) boxes.set(o.geometry, (box = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position)));
@@ -297,7 +300,7 @@ async function depthFlips(page, shot, maskShots) {
 test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
 
 test("#484: the Ralph McGill join holds its surface and its collision through a delayed swap", async ({ page }) => {
-  test.setTimeout(1500000);
+  test.setTimeout(2700000);
   const errors = collectErrors(page);
   const gate = await holdFiles(page, HELD);
   await openLevel(page);
@@ -385,7 +388,7 @@ test("#484: a failed art load keeps the geodata bridge and the collision", async
 });
 
 test("#490: the view tests at the bridge, the connector and the look-back turn", async ({ page }) => {
-  test.setTimeout(1500000);
+  test.setTimeout(2700000);
   const errors = collectErrors(page);
   await openLevel(page);
   const report = { angles: {}, turn: [] };

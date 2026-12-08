@@ -37,8 +37,6 @@ async function start(page, { script, start: from }, stops = []) {
   await page.evaluate(
     ({ script, from, stops }) => {
       const atl = window.__atl;
-      const first = atl.events.length;
-      const tick0 = atl.skater.tick;
       const ride = { running: true, stopped: null, stops: [...stops], began: false };
       const watch = () => {
         const s = atl.skater;
@@ -50,11 +48,11 @@ async function start(page, { script, start: from }, stops = []) {
         }
         if (ride.running) requestAnimationFrame(watch);
       };
+      // runScript() resets the skater and the event list.
       ride.done = atl.runScript(script, from).then((end) => {
         ride.running = false;
-        return { end: { state: end.state, position: end.position, stats: end.stats, speed: end.speed }, events: atl.events.slice(first).map((e) => ({ ...e })), missed: ride.stops, tick0 };
+        return { end: { state: end.state, position: end.position, stats: end.stats, speed: end.speed }, events: atl.events.map((e) => ({ ...e })), missed: ride.stops };
       });
-      // runScript() resets the skater: its tick counts from 0 again.
       ride.began = true;
       requestAnimationFrame(watch);
       window.__ride = ride;

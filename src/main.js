@@ -537,6 +537,14 @@ if (skateparkView) {
   scene.add(skateparkView.group);
   skateparkView.ready.catch((err) => console.error(err));
 }
+// The skate objects on mapped features (#14): the same feature models at the
+// placements of level.skateObjects, one more draw call. ?skateobjects=0 hides
+// the models (the ground and the grind edges stay).
+const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows }) : null;
+if (skateObjectsView) {
+  scene.add(skateObjectsView.group);
+  skateObjectsView.ready.catch((err) => console.error(err));
+}
 // Landmark discovery (#217): the spot states of this level, with the save
 // under `atl.landmarks`. It takes the loaded level: the skatepark pad that
 // a spot names is an area of the loaded level only (#222).
@@ -2156,6 +2164,11 @@ window.__atl = {
     // The ground under (x, z), from the pure sampler. With `y`, a bridge
     // high over y is left out (the skater is under it).
     sample: (x, z, y) => env.sampleGround(x, z, y),
+    // The skate objects on mapped features (#14) and the model stats.
+    get skateObjects() {
+      const so = level.skateObjects;
+      return so ? { placements: so.placements.map((p) => ({ id: p.id, name: p.name, rule: p.rule, kind: p.kind, source: p.source, position: p.position, yaw: p.yaw })), view: skateObjectsView ? { ...skateObjectsView.stats } : null } : null;
+    },
     // The grindables by kind (#136: the OSM benches and the curbs are ledges).
     grindables: skaterEnv.grindables.reduce((acc, g) => ({ ...acc, [g.id.split(":").slice(0, 2).join(":")]: (acc[g.id.split(":").slice(0, 2).join(":")] ?? 0) + 1 }), {}),
   },

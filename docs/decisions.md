@@ -3746,3 +3746,13 @@ Overdraw on the phone tier (#495), measured in headless Chromium (SwiftShader, 1
 The 3 new effects together are 0.95 % of the screen on the phone tier (2.57 % on the high tier), so they get no further cap. The Playwright spec fails above 1.5 % on the phone tier. The highest cost is the landing dust of #105, then the wall-slide sparks; a cap of those effects stays with #495. [Overdraw data](../reports/fx/skate-fx-overdraw.json) · [Stress run data](../reports/fx/skate-fx-stress.json)
 
 Stress run (#492), phone tier: 40 rounds of every emitter made 384 grind sparks, 256 carve sparks and 640 trail samples. The most instances in one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next trigger used it again. With `prefers-reduced-motion` the same run made 0 particles. Each of the 80 frames took 50 ms or more with the effects and also without them (median 133 ms in both cases), so the software GPU of the test container sets the frame time, not the effects.
+
+### December 8, 2026 · Skate object placement on mapped features (#14)
+
+Place the skate objects of a block with a script and a set of rules. Each object is tied to one OpenStreetMap feature id. A bicycle parking node is a flat bar rail. Steps with a handrail are a round rail, and steps with no handrail are a ledge. A sidewalk by the trail is a curb ledge. A building wall that faces the trail is a dock ledge. A park along the trail gets one planter ledge for each 60 m. A footway mapped as a ramp is a kicker.
+
+A solver takes the first candidate position that has flat open ground, an 8 m run-up lane, an 8 m roll-out lane, and no contact with a trail, a path, a sidewalk, or a street. No person edits a position. A test fails when the output file is not the output of the rules. A rail at a bicycle parking node replaces the rack prop of that node.
+
+The first Ponce block has 6 grindable objects and 1 ramp. The scripted lap reads the grind edges from the level and grinds 4 of the objects. The objects use the existing skate feature models and one more draw call.
+
+The raw OpenStreetMap files do not have railings, planters, or loading docks. Thus the sidewalk, wall, and park rules use the nearest mapped feature class. No photo was compared with the object positions. The recorded input list of the December 4 baseline does not replay on the current ground at the Ponce start, with or without the objects. The route test plans the ride again on each ground. [Placement rules](skate-object-placement.md) · [Objects](../levels/beltline-eastside/skate-objects.json)

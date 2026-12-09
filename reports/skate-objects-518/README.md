@@ -50,5 +50,5 @@ The numbers come from `assets/skate-features/features.json`. On the page with `q
 
 These stored pictures show the old positions. They need a GPU run:
 
-- `e2e/__screenshots__/skate-objects-*.jpg` (15 files). Delete `skate-objects-walk-curb-w1118174884.jpg`, `skate-objects-lap-walk-curb-w1118174884.jpg`, and `skate-objects-lap-park-planter-w187954728-1.jpg`: the new run does not make them.
+- `e2e/__screenshots__/skate-objects-*.jpg` (15 files). Delete `skate-objects-walk-curb-w1118174884.jpg`, `skate-objects-lap-walk-curb-w1118174884.jpg`, `skate-objects-lap-park-planter-w187954728-1.jpg`, and `skate-objects-grind-park-planter-w187954728-3.jpg`: the new run does not make them.
 - `reports/city-clipping-286/*.jpg` (from the review of #466).

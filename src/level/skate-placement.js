@@ -5,7 +5,9 @@
 // feature that a rule accepts. A rule gives the model and an ordered list of
 // candidate positions at the mapped feature. The solver takes the first
 // candidate that has clear ground under it, a clear run-up and roll-out, and
-// no contact with a trail, a path, a sidewalk, or a street. The solver never
+// no contact with a trail, a path, a sidewalk, or a street. An object and
+// its lanes also stay out of the keep-out rings (the planting beds of the
+// art, #518) and clear of the prop colliders. The solver never
 // reads a position that a person wrote: the rules and the constants below
 // are the only inputs. The rules are in docs/skate-object-placement.md.
 //
@@ -30,6 +32,8 @@ export const PLACEMENT = {
   trailMargin: 0.75, // m between an object and the edge of a trail
   walkMargin: 0.2, // m between an object and the edge of a path or sidewalk
   apart: 0.6, // m between a lane of one object and another object
+  propGap: 1.2, // m between an object and a prop collider: the skater (0.9 m with the reach pad) goes through the gap
+  bedMargin: 0.3, // m between an object or a lane and a keep-out ring (a planting bed)
   rackShift: 3, // m, the largest move of a rail from its bicycle parking node
   rackLong: 20, // bicycle capacity from which the rail is the 6 m bar
   stepsSide: 1.5, // m from the center line of steps to its handrail or edge
@@ -124,6 +128,17 @@ const nearest = (block, points) => alongLine(points, 2, 0).reduce((best, { p }) 
 // with `slots` places one object for each slot of a feature.
 export const RULES = [
   {
+    // A footpath that goes from the trail to a street or a building (not a
+    // sidewalk, a mapped ramp, or a bridge) is a low seat wall at its edge.
+    // This rule is first: a path has few clear positions, and a rail at a
+    // bicycle parking node can move (#518).
+    id: "path-ledge",
+    kind: "ledge",
+    match: (f, block, k) => !f.closed && f.points.length > 1 && f.tags.highway === "footway" && f.tags.footway !== "sidewalk" && !yes(f.tags.ramp) && !yes(f.tags["ramp:wheelchair"]) && !f.tags.bridge && !f.tags.level && nearest(block, f.points) <= k.walkReach,
+    models: () => ["ledge_concrete_3m"],
+    candidates: (f, block, k) => walkCandidates(f, block, k, (c) => stationOf(block, ...c.p).d),
+  },
+  {
     // A bicycle parking node is a flat bar rail along the trail direction.
     id: "rack-rail",
     kind: "rail",
@@ -160,18 +175,7 @@ export const RULES = [
     kind: "ledge",
     match: (f, block, k) => !f.closed && f.points.length > 1 && f.tags.highway === "footway" && f.tags.footway === "sidewalk" && nearest(block, f.points) <= k.walkReach,
     models: (f) => (lengthOf(f.points) >= 10 ? ["ledge_concrete_6m", "ledge_concrete_3m"] : ["ledge_concrete_3m"]),
-    *candidates(f, block, k) {
-      const half = (f.width ?? 2) / 2 + k.walkSide;
-      const samples = alongLine(f.points, 2, 0).filter((c) => stationOf(block, ...c.p).inside);
-      samples.sort((u, v) => stationOf(block, ...u.p).s - stationOf(block, ...v.p).s);
-      for (const { p, dir } of samples) {
-        const st = stationOf(block, ...p);
-        // The normal of the walk that points to the trail.
-        const n = [-dir[1], dir[0]];
-        const sign = n[0] * st.toward[0] + n[1] * st.toward[1] >= 0 ? 1 : -1;
-        yield { x: p[0] + n[0] * sign * half, z: p[1] + n[1] * sign * half, yaw: yawAlong(...dir) };
-      }
-    },
+    candidates: (f, block, k) => walkCandidates(f, block, k, (c) => stationOf(block, ...c.p).s),
   },
   {
     // A building wall that faces the trail is a dock ledge along the wall.
@@ -246,6 +250,22 @@ export const RULES = [
   },
 ];
 
+// The positions at the two edges of a walk or a path, each 2 m along it, in
+// the order of `order`. The edge that faces the trail comes first.
+function* walkCandidates(f, block, k, order) {
+  const half = (f.width ?? 2) / 2 + k.walkSide;
+  const samples = alongLine(f.points, 2, 0).filter((c) => stationOf(block, ...c.p).inside);
+  samples.sort((u, v) => order(u) - order(v));
+  for (const edge of [1, -1])
+    for (const { p, dir } of samples) {
+      const st = stationOf(block, ...p);
+      // The normal of the walk that points to the trail.
+      const n = [-dir[1], dir[0]];
+      const sign = (n[0] * st.toward[0] + n[1] * st.toward[1] >= 0 ? 1 : -1) * edge;
+      yield { x: p[0] + n[0] * sign * half, z: p[1] + n[1] * sign * half, yaw: yawAlong(...dir) };
+    }
+}
+
 function* stepsCandidates(f, block, k) {
   const total = lengthOf(f.points);
   for (const { p, dir } of alongLine(f.points, 1, total / 2)) {
@@ -286,6 +306,9 @@ function rectOf(model, placement, grow = 0) {
   return { c: [placement.position[0] + u[0] * mx + v[0] * mz, placement.position[2] + u[1] * mx + v[1] * mz], u, v, hu: (max[0] - min[0]) / 2 + grow, hv: (max[1] - min[1]) / 2 + grow };
 }
 
+// The footprint of a placed object { model fields, position, yaw } as a rectangle.
+export const footprintRect = (model, placement) => rectOf(model, placement);
+
 // The run-up and roll-out lanes of a placement, as rectangles. A grind
 // object has a lane at each end of its long side. A ramp has the run-up at
 // its front (+z) and the roll-out at its back.
@@ -321,9 +344,59 @@ function distanceToLine(points, x, z) {
   return projectOnLine(points, x, z).d;
 }
 
+// The distance from the point (x, z) to a rectangle; 0 in the rectangle.
+function distanceToRect(rect, x, z) {
+  const a = Math.abs((x - rect.c[0]) * rect.u[0] + (z - rect.c[1]) * rect.u[1]) - rect.hu;
+  const b = Math.abs((x - rect.c[0]) * rect.v[0] + (z - rect.c[1]) * rect.v[1]) - rect.hv;
+  return Math.hypot(Math.max(a, 0), Math.max(b, 0));
+}
+
+// True when the circle { c: [x, z], r } is less than `gap` m from a rectangle.
+// A thin trunk can stand between two ground samples of a lane, so the
+// solver tests the circle, not the samples (#518).
+export const circleTouchesRect = (rect, circle, gap = 0) => distanceToRect(rect, circle.c[0], circle.c[1]) < circle.r + gap;
+
+const cornersOf = (rect, grow = 0) =>
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [rect.c[0] + rect.u[0] * a * (rect.hu + grow) + rect.v[0] * b * (rect.hv + grow), rect.c[1] + rect.u[1] * a * (rect.hu + grow) + rect.v[1] * b * (rect.hv + grow)]);
+const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+const segmentsCross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+
+// True when the closed ring [[x, z]] and the rectangle, wider by `grow` m,
+// have a common point.
+export function ringTouchesRect(ring, rect, grow = 0) {
+  const corners = cornersOf(rect, grow);
+  if (ring.some(([x, z]) => inRect(rect, x, z, grow))) return true;
+  if (corners.some(([x, z]) => pointInRings(x, z, [ring]))) return true;
+  for (let i = 0; i < ring.length; i += 1)
+    for (let j = 0; j < 4; j += 1) if (segmentsCross(ring[i], ring[(i + 1) % ring.length], corners[j], corners[(j + 1) % 4])) return true;
+  return false;
+}
+
+// The keep-out areas with the box of each ring, for a fast first test.
+function boxed(keepOut) {
+  return (keepOut ?? []).map((area) => {
+    const xs = area.ring.map((p) => p[0]);
+    const zs = area.ring.map((p) => p[1]);
+    return { ...area, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  });
+}
+
+// The keep-out area that a rectangle (wider by `grow` m) touches, or null.
+function keepOutAt(keepOut, rect, grow) {
+  const reach = Math.hypot(rect.hu, rect.hv) + grow;
+  for (const area of keepOut ?? []) {
+    const [x0, z0, x1, z1] = area.box;
+    if (rect.c[0] < x0 - reach || rect.c[0] > x1 + reach || rect.c[1] < z0 - reach || rect.c[1] > z1 + reach) continue;
+    if (ringTouchesRect(area.ring, rect, grow)) return area;
+  }
+  return null;
+}
+
 // Why a placement is not clear, or null when it is clear. `ctx` is
-// { level, env, kindOf, block, manifest, placed } with `env` the level env
-// (createLevelEnv) with no skate object in it.
+// { level, env, kindOf, block, manifest, placed, keepOut, obstacles } with
+// `env` the level env (createLevelEnv) with no skate object in it.
+// `keepOut` is the list of keep-out areas { id, kind, ring, box } and
+// `obstacles` is the list of prop colliders { c: [x, z], r, pad }.
 export function blockedReason(model, placement, ctx, k = PLACEMENT) {
   const { level, env, kindOf, block } = ctx;
   const [x, , z] = placement.position;
@@ -341,6 +414,12 @@ export function blockedReason(model, placement, ctx, k = PLACEMENT) {
     hi = Math.max(hi, g.height);
   }
   if (hi - lo > k.flat) return "ground not flat";
+  // 1b. The art and the props (#518): the object is in no keep-out ring (a
+  // planting bed), and the skater can go between the object and each prop.
+  const bare = rectOf(model, placement);
+  const bed = keepOutAt(ctx.keepOut, bare, k.bedMargin);
+  if (bed) return `on ${bed.kind}`;
+  if ((ctx.obstacles ?? []).some((o) => circleTouchesRect(bare, o, k.propGap))) return "too near a prop";
   // 2. The trail, the paths and the sidewalks stay free.
   for (const s of level.strips ?? []) {
     if (!["trail", "path", "sidewalk"].includes(s.kind)) continue;
@@ -350,6 +429,9 @@ export function blockedReason(model, placement, ctx, k = PLACEMENT) {
   // 3. The lanes: ground that the skater can roll on, with no wall, no
   // prop, no street, and no steep grade.
   for (const lane of lanesOf(model, placement, k)) {
+    if ((ctx.obstacles ?? []).some((o) => circleTouchesRect(lane, o, o.pad ?? 0))) return "lane on prop";
+    const inBed = keepOutAt(ctx.keepOut, lane, 0);
+    if (inBed) return `lane on ${inBed.kind}`;
     const rows = new Map();
     for (const [sx, sz, i, j] of samplesOf(lane, k.step)) {
       const g = env.sampleGround(sx, sz);
@@ -380,10 +462,15 @@ const round = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
 // is the list of mapped features, `manifest` is
 // assets/skate-features/features.json, and `env` is the level env with no
 // skate object. Returns { objects, skipped }: `skipped` lists each accepted
-// feature with no clear position and the reasons.
-export function placeSkateObjects({ level, env, features, manifest, block: blockDef, rules = RULES, k = PLACEMENT }) {
+// feature with no clear position and the reasons. `keepOut` is the list of
+// areas where no object and no lane can be: { id, kind, ring: [[x, z]] }
+// (the planting beds of the art, levels/<level>/planting-beds.json).
+// `obstacles` is the list of prop colliders: { c: [x, z], r, pad }. `pad` is
+// the reach pad of the skater at that prop (a tree or a lamp): a lane is
+// clear of the collider by the pad.
+export function placeSkateObjects({ level, env, features, manifest, block: blockDef, rules = RULES, k = PLACEMENT, keepOut = [], obstacles = [] }) {
   const block = { ...blockDef, ...blockLine(level, blockDef) };
-  const ctx = { level, env, kindOf: groundKinds(level), block, manifest, placed: [] };
+  const ctx = { level, env, kindOf: groundKinds(level), block, manifest, placed: [], keepOut: boxed(keepOut), obstacles };
   const skipped = [];
   // A feature counts when a point of its outline is by the block and in
   // reach, or when its ring holds a point of the block line.

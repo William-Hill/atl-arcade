@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Skate objects out of the planting beds (#518), 2026-12-09
+
+Branch `claude/gracious-ride-aojebp` from `main` (train 2, lane L5). Design: `docs/decisions.md`, December 9, 2026. Rules: `docs/skate-object-placement.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Keep-out rings of the planting beds, prop circles, gap at a prop, `path-ledge` rule | `src/level/skate-placement.js`, `levels/beltline-eastside/planting-beds.json`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js` |
+| Minimum counts and bed check in `--check` | `scripts/place-skate-objects.mjs` | Vitest; `node scripts/place-skate-objects.mjs --check` |
+| Lap by the trail center, straight after an edge | `src/playtest/skate-lap.js` | Vitest `skate-lap.test.js` (3 grinds, no fall, no wall slide) |
+| One trim material for the two skate feature views | `src/render/skatepark-view.js`, `src/main.js` 541 to 545 | Playwright `e2e/skate-objects.spec.js` |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
 ## Blind clip scorecard (#451), 2026-11-29
 
 Branch `claude/sweet-euler-1syy1m` from `main`. Measure only: no clip or GLB changed. Report: `docs/characters/clip-scorecard/README.md`. Design: `docs/decisions.md`, 2026-11-29.
@@ -378,3 +391,15 @@ Branch `claude/nice-dijkstra-2vz9vl` from `main` (train 2, lane L6). Design: `do
 | Button names, map Tab loop, default focus ring | `src/ui/` (settings, photo, trick list, map, Guide, results, turn hint), `src/shell.css` | Playwright `a11y.spec.js` |
 
 NOT verified: no screen reader, no screen reader user, no person, no physical phone; the PBR look; the full Playwright suite did not run.
+
+## Style tokens for the menus and the HUD (#302), 2026-12-09
+
+Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #259 first). Design: `docs/decisions.md`, 2026-12-09.
+
+| Part | Where | Verified |
+|---|---|---|
+| One sheet of tokens: colors, type, shapes, states | `src/ui/tokens.css` | Vitest `src/ui/tokens.test.js` |
+| Each sheet and each style string uses the tokens | `src/shell.css`, `src/ui/*.css`, `src/ui/*.js` | Vitest `src/ui/tokens.test.js` |
+| Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
+
+NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.

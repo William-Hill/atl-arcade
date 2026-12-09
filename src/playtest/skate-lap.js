@@ -20,6 +20,7 @@ export const LAP = {
   cruise: 6, // m/s, the planner pushes under this speed
   straight: 4, // m of straight guide line before a grind edge
   after: 3, // m of straight guide line after a grind edge
+  afterMax: 15, // m, the longest straight guide line after a grind edge, when a prop is in the way back to the trail
   reach: 1.2, // m of trail for each m of side move between two guide points
   lookAhead: 3, // m, the pursuit distance on the guide line
   gain: 3, // steer per rad of heading error
@@ -79,7 +80,9 @@ export function clearSegment(env, kindOf, a, b, k = LAP) {
 // the skater can get to its straight from the guide point before it: the
 // trail distance between the two is `reach` times the side move or more,
 // the segment between the two is clear, and a clear segment goes from its
-// end back to the trail center before the finish.
+// end back to the trail center before the finish. When the direct segment
+// is not clear, the guide goes back to the trail center, along the trail,
+// and out to the straight (#518).
 export function lapGuide(block, edges, { env, kindOf }, k = LAP) {
   const signed = (p) => {
     const st = stationOf(block, p[0], p[1]);
@@ -88,11 +91,27 @@ export function lapGuide(block, edges, { env, kindOf }, k = LAP) {
   const finish = block.length - k.finish;
   const origin = pointAt(block.line, 0);
   // The point on the trail center where the skater comes back from `p`.
-  const backFrom = (p) => {
+  // `wide`: the line is also clear 2 and 3 times `body` m at each side. The
+  // skater cuts the corner at the start of the line.
+  const direct = (p, wide = false) => {
     const at = signed(p);
     for (let back = at.s + k.reach * Math.abs(at.d); back <= finish; back += 1) {
       const on = pointAt(block.line, back);
-      if (clearSegment(env, kindOf, p, on, k)) return on;
+      if ((wide ? [1, 2, 3] : [1]).every((n) => clearSegment(env, kindOf, p, on, { ...k, body: k.body * n }))) return on;
+    }
+    return null;
+  };
+  // The way back to the trail from the end of an edge: from the point
+  // `after` m past the end, or from a point farther on the same straight
+  // line (to `afterMax` m) when a prop is between that point and the trail
+  // (#518). Returns { leave, back } or null.
+  const backFrom = (end, u) => {
+    for (let after = k.after; after <= k.afterMax + 1e-9; after += 1) {
+      const leave = [end[0] + u[0] * after, end[1] + u[1] * after];
+      // The first `after` m are on the lane of the object.
+      if (after > k.after && !clearSegment(env, kindOf, [end[0] + u[0] * k.after, end[1] + u[1] * k.after], leave, k)) return null;
+      const back = direct(leave, after > k.after);
+      if (back) return { leave, back };
     }
     return null;
   };
@@ -102,19 +121,29 @@ export function lapGuide(block, edges, { env, kindOf }, k = LAP) {
     const len = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]);
     const u = [(e.b[0] - e.a[0]) / len, (e.b[1] - e.a[1]) / len];
     const join = [e.a[0] - u[0] * k.straight, e.a[1] - u[1] * k.straight];
-    const leave = [e.b[0] + u[0] * k.after, e.b[1] + u[1] * k.after];
-    const from = stops.length ? stops[stops.length - 1].leave : origin;
+    const last = stops[stops.length - 1];
+    const from = last ? last.leave : origin;
     const at = signed(from);
     const j = signed(join);
-    if (j.s - at.s < k.reach * Math.abs(j.d - at.d)) continue;
-    if (!clearSegment(env, kindOf, from, join, k)) continue;
-    const back = backFrom(leave);
-    if (!back) continue;
-    stops.push({ edge: e, join, leave, back });
+    // The direct line from the guide point before, or the line by the
+    // trail (#518): back to the trail center after the edge before, along
+    // the trail, then out to the straight of this edge.
+    let via = null;
+    if (j.s - at.s < k.reach * Math.abs(j.d - at.d) || !clearSegment(env, kindOf, from, join, k)) {
+      if (!last) continue;
+      const entry = j.s - k.reach * Math.abs(j.d);
+      if (entry < signed(last.back).s) continue;
+      via = [last.back, pointAt(block.line, entry)];
+      if (!clearSegment(env, kindOf, via[1], join, k)) continue;
+    }
+    const out = backFrom(e.b, u);
+    if (!out) continue;
+    stops.push({ edge: e, join, ...out, via });
   }
   const guide = [origin];
   const marks = [];
   for (const stop of stops) {
+    if (stop.via) guide.push(...stop.via);
     guide.push(stop.join, stop.edge.a);
     marks.push({ ...stop.edge, from: guide.length - 1 });
     guide.push(stop.edge.b, stop.leave);

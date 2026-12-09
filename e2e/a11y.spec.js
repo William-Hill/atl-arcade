@@ -310,7 +310,7 @@ test.describe("WCAG 2.1 AA on a desktop", () => {
     await tabTo("#settings-version", "settings");
     await key("Enter");
     await expect(page.locator("#whats-new")).toBeVisible();
-    await round("what is new", "#whats-new", 12);
+    expect((await round("what is new", "#whats-new", 12)).length).toBeGreaterThan(0);
     await key("Escape");
     await expect(page.locator("#whats-new")).toBeHidden();
     expect(await active("#settings-version")).toBe(true);

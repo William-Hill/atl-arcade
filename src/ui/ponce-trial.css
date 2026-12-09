@@ -7,12 +7,12 @@
   width: max-content;
   max-width: calc(100% - 16px);
   padding: 8px 10px;
-  border: 1px solid #ffffff33;
-  border-radius: 9px;
-  background: #11131aee;
-  color: #f3f3f7;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
   text-align: center;
-  font: 600 13px/1.3 system-ui, sans-serif;
+  font: var(--ui-weight-medium) var(--ui-text-sm)/1.3 var(--ui-font);
 }
 
 .ponce-trial-controls {
@@ -25,23 +25,22 @@
 .ponce-trial button {
   min-height: 36px;
   padding: 4px 8px;
-  border: 1px solid #ffffff40;
-  border-radius: 5px;
-  background: #252733;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-surface-2);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 .ponce-trial button[aria-pressed="true"] {
-  background: #ff80c4;
-  border-color: #ff80c4;
-  color: #11131a;
+  background: var(--ui-pink-text);
+  border-color: var(--ui-pink-text);
+  color: var(--ui-ink);
 }
 
-.ponce-trial button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ponce-trial button:disabled { opacity: 0.55; cursor: wait; }
-.ponce-trial output { color: #dadbea; font-variant-numeric: tabular-nums; }
+.ponce-trial button:disabled { opacity: var(--ui-disabled-opacity); cursor: wait; }
+.ponce-trial output { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
 
 @media (min-width: 681px) {
   body.touch:has(.ponce-trial) #photo-toggle { left: calc(50% - 196px); }

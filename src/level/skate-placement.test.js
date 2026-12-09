@@ -2,7 +2,7 @@
 // level.
 
 import { describe, expect, it } from "vitest";
-import { PLACEMENT, RULES, blockLine, blockedReason, groundKinds, lanesOf, placeSkateObjects, stationOf, yawAlong, yawRide } from "./skate-placement.js";
+import { PLACEMENT, RULES, blockLine, blockedReason, circleTouchesRect, footprintRect, groundKinds, lanesOf, placeSkateObjects, ringTouchesRect, stationOf, yawAlong, yawRide } from "./skate-placement.js";
 import { toWorld } from "./skate-features.js";
 
 const MANIFEST = {
@@ -31,7 +31,7 @@ function envWith(solid = [], height = () => 0) {
     },
   };
 }
-const place = (features, env = envWith(), k = PLACEMENT) => placeSkateObjects({ level: LEVEL, env, features, manifest: MANIFEST, block: BLOCK, k });
+const place = (features, env = envWith(), k = PLACEMENT, more = {}) => placeSkateObjects({ level: LEVEL, env, features, manifest: MANIFEST, block: BLOCK, k, ...more });
 const node = (id, x, z, tags) => ({ id, tags, points: [[x, z]], closed: false });
 
 describe("the block and the stations", () => {
@@ -108,8 +108,26 @@ describe("the rules", () => {
     expect(objects[0]).toMatchObject({ rule: "access-ramp", kind: "ramp", model: "ramp_kicker" });
   });
 
+  it("puts a seat wall at the edge of a footpath that goes to the trail", () => {
+    const path = (tags) => ({ id: "w1", tags: { highway: "footway", ...tags }, points: [[-30, 40], [-2, 40]], closed: false, width: 2 });
+    const { objects } = place([path({})]);
+    expect(objects[0]).toMatchObject({ id: "path-ledge:w1", rule: "path-ledge", kind: "ledge", model: "ledge_concrete_3m" });
+    // Along the path, 0.65 m off its edge, and clear of the trail and the sidewalk.
+    expect(Math.abs(objects[0].position[2] - 40)).toBeCloseTo(1 + PLACEMENT.walkSide, 2);
+    expect(objects[0].yaw).toBeCloseTo(yawAlong(1, 0), 3);
+    expect(objects[0].offset).toBeGreaterThan(2 + PLACEMENT.trailMargin);
+    // A sidewalk, a mapped ramp, a bridge, and a deck on a level are not footpaths for this rule.
+    for (const tags of [{ footway: "sidewalk" }, { ramp: "yes" }, { bridge: "yes" }, { level: "2" }]) expect(place([path(tags)]).objects.every((o) => o.rule !== "path-ledge")).toBe(true);
+    // A path far from the trail has no seat wall.
+    expect(place([{ ...path({}), points: [[-60, 40], [-30, 40]] }]).objects).toEqual([]);
+  });
+
+  it("places the seat walls first, so a rail at a rack moves from a path", () => {
+    expect(RULES[0].id).toBe("path-ledge");
+  });
+
   it("accepts no feature without the tags of a rule", () => {
-    expect(place([node("n1", -6, 40, { amenity: "bench" }), { id: "w1", tags: { highway: "footway" }, points: [[-8, 0], [-8, 100]], closed: false }]).objects).toEqual([]);
+    expect(place([node("n1", -6, 40, { amenity: "bench" }), { id: "w1", tags: { highway: "service" }, points: [[-8, 0], [-8, 100]], closed: false }]).objects).toEqual([]);
   });
 
   it("has a rule for each kind of the issue: rails, ledges, and ramps", () => {
@@ -165,6 +183,77 @@ describe("the clearance checks", () => {
     const none = place([node("n1", -6, 40, { amenity: "bicycle_parking" })], envWith(wall));
     expect(none.objects).toEqual([]);
     expect(none.skipped[0]).toMatchObject({ rule: "rack-rail", feature: "n1" });
+  });
+
+  // #518: the planting beds of the art and the prop circles.
+  const bed = { id: "bed:1", kind: "planting bed", ring: [[-7, 30], [-5, 30], [-5, 34], [-7, 34]] };
+  const withMore = (more) => ({ ...ctx(envWith()), ...more });
+
+  it("keeps an object and its margin out of a keep-out ring", () => {
+    const keepOut = [{ ...bed, ring: [[-7, 39], [-5, 39], [-5, 41], [-7, 41]], box: [-7, 39, -5, 41] }];
+    expect(blockedReason(rail, at(-6, 40), withMore({ keepOut }))).toBe("on planting bed");
+    // The end of the rail is 0.2 m from the ring: less than the margin.
+    expect(blockedReason(rail, at(-6, 42.7), withMore({ keepOut }))).toBe("on planting bed");
+    // A ring that is thinner than the sample grid of the ground.
+    const thin = [{ ...bed, ring: [[-9, 40.01], [-3, 40.01], [-3, 40.04], [-9, 40.04]], box: [-9, 40.01, -3, 40.04] }];
+    expect(blockedReason(rail, at(-6, 40), withMore({ keepOut: thin }))).toBe("on planting bed");
+    expect(blockedReason(rail, at(-6, 40), withMore({ keepOut: [] }))).toBeNull();
+  });
+
+  it("keeps the lanes out of a keep-out ring", () => {
+    const keepOut = [{ ...bed, box: [-7, 30, -5, 34] }];
+    expect(blockedReason(rail, at(-6, 40), withMore({ keepOut }))).toBe("lane on planting bed");
+    // The same bed 3 m to the side of the lane is no problem.
+    const side = [{ ...bed, ring: bed.ring.map(([x, z]) => [x + 3, z]), box: [-4, 30, -2, 34] }];
+    expect(blockedReason(rail, at(-6, 40), withMore({ keepOut: side }))).toBeNull();
+  });
+
+  it("moves an object off a planting bed", () => {
+    const rack = [node("n1", -6, 40, { amenity: "bicycle_parking" })];
+    const keepOut = [{ ...bed, ring: [[-7, 39], [-5, 39], [-5, 41], [-7, 41]] }];
+    const { objects } = place(rack, envWith(), PLACEMENT, { keepOut });
+    expect(objects).toHaveLength(1);
+    expect(objects[0].position).not.toEqual([-6, 0, 40]);
+    const rect = footprintRect(rail, objects[0]);
+    expect(ringTouchesRect(keepOut[0].ring, rect, PLACEMENT.bedMargin)).toBe(false);
+    for (const lane of lanesOf(rail, objects[0])) expect(ringTouchesRect(keepOut[0].ring, lane)).toBe(false);
+  });
+
+  it("finds a thin trunk between two ground samples of a lane", () => {
+    // The lane is 0.96 m wide with samples each 0.5 m along it and each
+    // 0.48 m across it. A trunk of radius 0.16 m between the samples is not
+    // in a sample, but its circle is in the lane.
+    const trunk = { c: [-6.24, 35.25], r: 0.16 };
+    const env = envWith([[...trunk.c, trunk.r, "prop:tree_round"]]);
+    expect(blockedReason(rail, at(-6, 40), ctx(env))).toBeNull();
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(env), obstacles: [trunk] })).toBe("lane on prop");
+    // The circle only touches the edge of the lane.
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [{ c: [-6.6, 35.25], r: 0.16 }] })).toBe("lane on prop");
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [{ c: [-6.7, 35.25], r: 0.16 }] })).toBeNull();
+    // A tree or a lamp has the reach pad of the skater: 0.06 m from the lane is too near.
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [{ c: [-6.7, 35.25], r: 0.16, pad: 0.15 }] })).toBe("lane on prop");
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [{ c: [-6.85, 35.25], r: 0.16, pad: 0.15 }] })).toBeNull();
+  });
+
+  it("leaves a gap for the skater between an object and a prop", () => {
+    // A trunk 0.33 m from the long side of the rail: the skater cannot go through.
+    const near = { c: [-6 - 0.18 - 0.33 - 0.16, 40], r: 0.16 };
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [near] })).toBe("too near a prop");
+    const far = { c: [-6 - 0.18 - PLACEMENT.propGap - 0.16 - 0.01, 40], r: 0.16 };
+    expect(blockedReason(rail, at(-6, 40), { ...ctx(envWith()), obstacles: [far] })).toBeNull();
+  });
+
+  it("tests a circle and a ring against a turned rectangle", () => {
+    const rect = footprintRect(rail, { position: [0, 0, 0], yaw: yawAlong(0, 1) });
+    expect(circleTouchesRect(rect, { c: [0.3, 0], r: 0.15 })).toBe(true);
+    expect(circleTouchesRect(rect, { c: [0.4, 0], r: 0.15 })).toBe(false);
+    expect(circleTouchesRect(rect, { c: [0.4, 0], r: 0.15 }, 0.1)).toBe(true);
+    // A ring around the rectangle, a ring in it, and a ring that only crosses it.
+    expect(ringTouchesRect([[-5, -5], [5, -5], [5, 5], [-5, 5]], rect)).toBe(true);
+    expect(ringTouchesRect([[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05]], rect)).toBe(true);
+    expect(ringTouchesRect([[-3, -0.1], [3, -0.1], [3, 0.1], [-3, 0.1]], rect)).toBe(true);
+    expect(ringTouchesRect([[1, -1], [2, -1], [2, 1], [1, 1]], rect)).toBe(false);
+    expect(ringTouchesRect([[0.3, -1], [2, -1], [2, 1], [0.3, 1]], rect, 0.2)).toBe(true);
   });
 
   it("gives a grind object a lane at each end and a ramp a lane at its front and back", () => {

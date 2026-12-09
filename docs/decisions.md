@@ -3895,6 +3895,138 @@ Verified: `npm test` (2,941 tests) and `npm run build`. `e2e/ponce-camera.spec.j
 
 Not verified: a physical phone, a person at the controls, a hardware GPU, and the pbr look. With reduced motion the skater still covers a rail on a straight approach (the rail is in the frame), because that setting permits no new camera motion. On the phone tier the turn back ride has 75%: after a U-turn the rail goes behind the skater for a short time. A finding outside this ticket: on the page the speed on the rack rail is 0.14 m/s less than in the pure simulation of `e2e/skate-objects-ride.js`, with and without the lead.
 
+### December 9, 2026 · Event order of grind, air, landing and style across render rates (#479)
+
+The frame loop runs whole 60 Hz simulation steps, and a script gives one input for each step. Thus the render rate can change only the count of steps in a frame, not their order. The work was to prove this, and to find order faults in the simulation itself.
+
+What was done:
+- `src/sim/skate/event-trace.js` (pure). `tickEvents()` gives the events of one tick in the order of the page event list (`events` in `src/main.js`). `transitionOf()` gives the state change. `orderFaults()` checks one tick against 22 order rules. `replayAtCadence()` plays a script through `advance()` of `src/sim/fixed-step.js` with a list of frame times.
+- A random input run found 2 faults. Each fix is in the state path that owns the fault.
+  - A jump press on the tick of a snap. `stepSkate()` started the jump, then the snap put the skater on the rail. The tick had a `jump` event with no air, and the teach prompt counted a jump. Before: 159 such ticks in 2 160 000 random ticks. The snap path of `stepSkater()` (`skater.js`) now clears `justJumped`, as it clears `bonked`. The rail wins (GDD R12).
+  - A TRICK press in the air after a grind balance out. The fall is the bail, and the bail resets the combo. But the press started a grab, and the landing added a link to the reset combo ("Mute Grab", 88 points, on a rail 3 m above the ground). `startGrab()` (`trick-step.js`) now starts no grab when `airFrom` is `"fall"`. On the grind edges of the first Ponce block (0.33 m to 0.5 m high) the fall is too short for this fault: 154 tries, 0 links, before and after the change.
+- Not a fault, kept: a touchdown and a snap can be on one tick. The landing is first, its air link is before the grind link, and each is there one time. A test holds this order.
+
+Verified:
+- Vitest `event-order-479.test.js`. The greybox line (push, grind, hop off, land, dance) gives `snap, grind link, exit, air link, land, style link, bank` with 3 links. The bail branch gives `jump, air link, land, snap, bail, fall, land`, banks 25 % of the pending points, and leaves the combo reset. The trace is equal at 60, 30, 20 and 12 frames a second and through a stall of 0.4 s (the stall frame runs 5 steps and drops the other time). 216 000 random ticks (old rules, trick input, one-button mode) give no order fault. The tests of the 2 faults fail on the code before the change.
+- Playwright `e2e/event-order.spec.js`, toon look, software GPU. The line and the bail branch ride the rack rail of the first Ponce block (`e2e/event-order-ride.js` plans them from the level data). On the held clock at 60, 30, 20 and 12 frames a second each frame ran 1, 2, 3 and 5 steps. In real time the median frame was 83 ms (3 to 5 steps), with one stall of 483 ms in the grind. Each of the 10 replays gave the event list of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation at that tick.
+- Evidence: `reports/event-order/trace.json` (the replay input, the matched trace, the steps of each frame), `reports/event-order/line-30fps.mp4`, and `e2e/__screenshots__/event-order-*.jpg`. `EVIDENCE=1` writes the report again.
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The input of a keyboard, a gamepad or a touch screen was not in the test: the scripts give the input by tick, as the ticket says. The beat clock was off, so no PERFECT hit stop ran in the browser replays. The Ponce line has no carve.
+
+### December 9, 2026 · Rail and ramp contacts at high speed (#471)
+
+The question: does a fast skater go past a rail, a narrow solid or a ramp transition between two 60 Hz samples.
+
+Rails: the probes cover the route. No change.
+- `findSnap()` tests the skater of each tick: 1.2 m horizontal radius, a height window of 1.25 m (`snapBelow` 0.35 m, `snapAbove` 0.9 m) and the heading gate (`minAlongDot` 0.5, 60 degrees). At the top speed (Nia 11.8 m/s, Marcus 12.4 m/s) one tick is 0.2 m. A line through the snap zone has 12 ticks or more in it.
+- Pure sweep on the grind edges of the first Ponce block, GRIND held: 1496 approaches at each speed (11 angles, 4 places of the tick samples, 2 directions). At 6, 9, 12 and 12.5 m/s, 0 approaches had a snap position between two ticks that the ticks did not find. The first such cases came at 16 m/s (2), at lines that only touch the corner of the snap zone.
+- Vitest `contacts-471.test.js`: 560 aligned lines on a flat bar snap (4 m/s to 16 m/s, both directions, to 55 degrees off the bar, 8 places of the tick samples); a pass across the bar at 65 degrees to 115 degrees leaves the skater free; a parallel line 1.0 m to the side snaps and 1.4 m does not; 1600 lines have no snap between two ticks that the ticks did not find. The height gate, the nearer of two rails, the first rail of the list at an equal distance, the near edge of a ledge, and the snap again after a jump (only after `resnapCooldown`, only inside the height gate) are held by tests.
+
+Solids: the probes cover the route. No change. A wall 0.10 m thick stops the skater at each speed to 24 m/s and each place of the tick samples. A wall 0.08 m thick let her through in 2 of 600 lines at 12 m/s. The thinnest solid of the skate feature set is 0.12 m (the back of the trail bench). Seen, not changed: a skater who goes up in a jump can be up to `maxStep` (0.25 m) inside the top of a planter cap for one tick, because a rise under `maxStep` is a step and not a wall. That is the step rule, not a sample fault (#286 has the solid clipping).
+
+Ramp exit: a repeatable fault from the samples between ticks. Fixed.
+- The launch off the end of a kicker used the surface tangent of the last tick sample, up to one step (0.2 m) before the lip. The face of the kicker is a curve of 14 flat pieces, steeper at the lip. Thus the launch went up and down with the place of the last sample: at 12 m/s on the Ponce kicker, 6.32 m/s to 7.17 m/s upward (13 %), 0.68 s to 0.78 s of air.
+- `lipTangent()` in `controller.js` finds the last point on the ramp face along the step of the launch tick (8 bisection steps) and uses its tangent. It runs only on the tick of a launch off a ramp end. After: 7.11 m/s to 7.25 m/s (2 %), 0.77 s to 0.78 s. The launch angle is 39.7 degrees at each place of the tick samples (before: 34 degrees to 40 degrees). The spread that stays is from the slope gravity, which acts for whole ticks.
+- The launch of a quarter pipe (`launchVert`) and a roll off a flat edge do not change. The ramp entry had no fault: 0 bonks at the foot of the kicker at 6 m/s to 16 m/s. From the side the kicker is a wall. The mean launch of a curved kicker is now higher (it is the launch of the lip): the feel tune (#478, #480) starts from this.
+
+Browser (Playwright `e2e/contacts.spec.js`, toon look, software GPU), 9 rides planned from the level data by `e2e/contacts-ride.js`: the front edge of planter 1 at 11.7 m/s in both directions, to the end of the edge, into the air and back to a roll; a pass across the rack rail with GRIND down (free, 18 ticks in the snap radius); a parallel line 1.6 m to the side (free); a jump off the dock ledge with GRIND down (the snap again after 0.42 s); the kicker at 11.5 m/s from 4 start points 5 cm apart. Each ride ran in real time (median frame 83 ms, 3 to 5 steps for each frame) and on the held clock at 20 frames a second (3 steps for each frame). Each replay gave the events of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation.
+
+| Kicker ride (start point) | Before: angle, upward speed, air | After |
+|---|---|---|
+| 0 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+| 5 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 10 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 15 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+
+Evidence: `reports/contacts-471/ticks-before.json` and `ticks-after.json` (the replay input, the events, the steps of each frame, the launch on the page), 4 clips (`fast-forward-*.mp4`, `ramp-0-*.mp4`), and `e2e/__screenshots__/contacts-*.jpg`.
+
+Cases that would justify a swept snap query or a spatial index: a top speed over 16 m/s; a snap radius under 0.3 m; a simulation step longer than 1/60 s; a solid thinner than 0.10 m; more grind edges than the box test of `findSnap()` can skip in the time budget (the block has 260 edges now).
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The quarter pipe, the bank and the pyramid were not in the sweep (the first Ponce block has one kicker). The skatepark features were not ridden in the browser for this ticket.
+
+### December 9, 2026 · Clean landings, hard landings and bails read differently (#481)
+
+Train 2, lane L4. Feedback only: `src/sim/skate/` and `src/main.js` did not change.
+
+What changed:
+- `src/render/effects/landing-read.js` (pure) reads the controller flags and gives one of three kinds. Clean: a touchdown. Hard: a touchdown after 0.9 s of air or a fall of 7 m/s (the limits of the impact frame), or a stumble. Bail: a fall off a grind or a respawn, and the touchdown that ends that fall.
+- Each kind has its own sound shape (`src/audio/sfx-math.js` `landingCue()`, `src/audio/sfx.js`). Clean: two bright wheel clacks 60 ms apart on a soft thud. Hard: one low, long thud with a dull noise and no clack. Bail: no hit; a noise band and a tone that fall for 0.34 s, then a soft thud at the touchdown. Before, a bail had no sound, and its touchdown had the sound of a clean landing.
+- Each kind has its own particles. Clean: the dust of #105. Hard: that dust, the impact frame, and a flat ring on the ground. Bail: a skid, a line of low dust puffs behind the skater. The particles use `addBurst()` and the pool of `FX.burst.max`. The tier rows `landRing` and `skid` in `EFFECT_TIERS`: off on low, 1 ring and 3 puffs on phone, 1 ring and 6 puffs on high. Reduced motion and `?fx=0` turn them off.
+- A bail shows dust and a falling tone only. There is no blood and no injury.
+
+The cue that a player can tell apart: the sound. It stays with reduced motion, on the low tier and with `?fx=0`. With the effects, the particles are a second cue. With reduced motion and no sound, the clean landing and the hard landing show the same `land` pose; the bail has the `bail` pose and the bank number on the HUD. Clip note for #107: give the hard landing a deeper leg compression and a slower extension than `land`.
+
+Verified:
+- Vitest: `landing-read.test.js`, `sfx.test.js` (the three kinds, the tier rows, the pool limit, and a run with the readers that is equal to a run with none).
+- Playwright `e2e/landing-reads.spec.js` (SwiftShader, high tier, toon look): three matched cases at one place (a hop, a drop from 3 m, a grind with no balance input), camera 0.35 m above the ground. Three runs (effects on, prefers-reduced-motion, `?fx=0`) have equal ticks, positions, events and scores. The game played each sound on the audio context after a key press. An offline render of each sound gave the numbers in `reports/landing-reads/sounds.json` (clacks 2, 1, 1; bright part 0.16, 0.006, 0.21; the pitch of the bail falls).
+- Pictures: `e2e/__screenshots__/landing-reads-*.jpg`. Report: `reports/landing-reads/README.md`.
+
+Not verified: no person heard the sounds; no person played; no physical phone; the pbr look and the phone tier did not run in the spec; real skaters did not review the tuning.
+
+### December 9, 2026 · One sheet of style tokens for the menus and the HUD (#302)
+
+Add `src/ui/tokens.css`: one sheet of CSS custom properties for the menus and the HUD. It holds the colors, the type scale (the font families, 9 text sizes, 5 weights, the display sizes of the callouts), the shapes (7 radii, the panel, the button, the 44 px touch target) and the states of a control (hover, pressed, disabled, selected, focus). `src/shell.css` and `src/ui/text-page.css` import it. `src/shell.css`, each sheet in `src/ui/` and each style string of a module in `src/ui/` now use only these names. `src/ui/tokens.test.js` reads those sources and fails on a raw color, font size, font weight, font family, radius or focus ring, and on a name that the sheet does not define.
+
+What changed on the screen:
+
+- The type scale has 9 sizes: 11, 12, 13, 14, 15, 16, 18, 22 and 28 px. Text of 10 px is now 11 px, 17 px is 18 px, 20 and 24 px are 22 px, 26 and 30 px are 28 px.
+- The radii are 2, 4, 6, 8 and 12 px, a pill and a circle.
+- Pink text uses the text pink `#ff80c4`. The brand pink `#ff5fb2` stays for fills and borders. The dark pills of the HUD have one opacity (0.82).
+- One default focus ring for each control: 3 px gold with an ink edge. The rules of each screen for the ring are gone. A story card keeps an ink ring on its paper.
+- One default hover state, pressed state and disabled state for each button, with no weight (`:where()`), so a rule of a screen wins.
+- The key letter of a HUD button uses the muted text color, not an opacity. The title of the photo panel uses the text pink. These 2 texts were under 4.5:1.
+- The name of a dance button in the trick list is the text on the button (axe `label-content-name-mismatch`, serious; the check of #259 did not open this list on each view).
+
+Verified in headless Chromium on SwiftShader with `?look=toon`:
+
+- `e2e/style-pass.spec.js` takes a picture of 12 screens on 3 views: the high tier at 1280 x 720, a phone in portrait (390 x 844) and a phone in landscape (844 x 390). The screens are the start screen, the settings menu, the Controls screen, the HUD with the Found banner, the HUD, the HUD with a fact card, the trick list, the photo panel, the Guide tab of the map, a story card, the results screen and its story card. `STYLE_SHOTS=before` made the 36 pictures `style-before-*.jpg` at the commit of #259. The default run made the 36 pictures `style-after-*.jpg`.
+- In the default run, each screen has 0 axe-core violations (WCAG 2.1 A and AA tags) and each measured text has 4.5:1 or more over any scene, large text too. This includes the HUD, the touch buttons, the goal chips and the banner, which the check of #259 did not measure.
+- No overlap regression (#245, #277): the spec compares the boxes of 21 HUD items. The lists are the same before and after the pass. `e2e/a11y.spec.js`, `e2e/phone-layout.spec.js` and `e2e/phone-polish.spec.js` ran on the branch; the pull request gives the result.
+- `npm test` and `npm run build`.
+
+Findings that the style pass did not change (they are the same at the commit before it):
+
+- On a phone in portrait, the fact card covers the TRICKS, SETTINGS, PHOTO and FULL SCREEN buttons while it shows (2 s). This is a layout finding.
+- The box of the beat pulse touches a skater button on a beat.
+
+Not verified:
+
+- No person and no designer compared the pictures. No physical phone, no screen reader, no browser other than Chromium. The PBR look did not run; the menus and the HUD are DOM and do not change with the look.
+- The contrast check does not measure the callouts (their text has an ink outline, which the check cannot model) and the text that a canvas draws. The colors that a script draws (`src/ui/fullmap.js`, `src/ui/minimap.js`, `src/ui/landmark-icons.js`, the accent of `src/ui/landmark-banner.js`) do not use the tokens: a canvas does not read a CSS custom property without more code.
+- The hover state and the pressed state were not captured in a picture.
+
+### December 9, 2026 · Skate objects stay out of the planting beds (#518)
+
+Problem: `walk-curb:w1118174884` and `park-planter:w187954728:2` stood in the sedge beds of the trail art. The solver read the collision ground only, and the art GLB has no collider.
+
+Decisions:
+- **Keep-out input.** `scripts/place-skate-objects.mjs` reads the bed meshes of `scripts/ponce-trial-geometry.mjs` (the input of the art bake) and writes their outlines to `levels/beltline-eastside/planting-beds.json` (26 rings). The solver keeps each object 0.3 m from a ring and keeps each lane out of a ring. The file is an output: `--check` and a Vitest test compare it with the art source. The other choice was a mask picture of the art GLB. The source data is exact and needs no render.
+- **Prop circles.** The solver tests each prop collider circle against the lane rectangles. A tree or a lamp gets the reach pad of the skater (0.15 m). The lane step stays 0.5 m. The review of #466 said that a step of 0.1 m also moves the access ramp and planter 3, and concluded that `main` had the same sample gap there. That is not the cause: a smaller step makes the rise test (0.12 m between two samples) less strict, so an earlier candidate passes. The two old positions have no prop in a lane.
+- **Gap at a prop.** An object is 1.2 m or more from each prop collider (`propGap`). Planter 1 was 0.33 m from an oak trunk; it is now 1.34 m from the nearest trunk.
+- **More mapped features.** The new rule `path-ledge` puts a 3 m concrete seat wall at the edge of a mapped footpath that goes to the trail. It gives 2 objects (ways `w431795702` and `w310394974`). The rule is first, because a path has few clear positions; the rack rail is now 3.6 m from its node (3.0 m before). The `walk-curb` rule also tries the far edge of a sidewalk. The block has 8 objects on 6 mapped features: 7 grindable objects on 5 features, and 1 ramp. The park way has 3 of the 7 (3 of 6 before). The raw OpenStreetMap files have no more feature classes in reach of this block.
+- **A rule that did not stay.** A solver rule for a clear straight line from the trail to each lane removed the ramp and the rack rail, so it is not in the solver.
+- **Minimum counts.** A block has `least: { grindable: 6, ramp: 1 }`. `--check` exits 1 under these counts, and when an object stands in a bed.
+- **Lap.** The lap planner (`src/playtest/skate-lap.js`) goes by the trail center when the direct line between two objects is not clear, and it continues straight after an edge (to 15 m) when a prop is in the way back. The lap grinds the rack rail, planter 2, and planter 3.
+- **Trim textures.** `createSkateparkView()` has a `shared` option. The view of the skate objects uses the material of the skatepark view, so the 3 trim textures load one time. The edit in `src/main.js` is lines 541 to 545.
+- **Zone 6 route.** `trailToEast` had the point (81.32, 522.06) two times. It has it one time now. The plan result is the same: 162.53 m, 1766 frames, the same end position.
+- **Triangles.** From `assets/skate-features/features.json`: the 3 planters are 11,868 triangles on the high tier (LOD 0) and 4,605 on the phone and low tiers (LOD 1). All 8 objects are 12,140 and 4,877.
+
+Verified:
+- Vitest, full suite: 217 files, 2,937 tests pass. New tests: the keep-out rings, a thin trunk between two lane samples, the gap at a prop, the `path-ledge` rule, the bed file against the art source, no object and no lane in a bed, the faults that `--check` reports, the prop circles on the real level, and the triangle cost.
+- `node scripts/place-skate-objects.mjs --check` passes. With `least` set to 8 and 2 for a test, it printed the two count faults and gave exit code 1.
+- `npm run build` passes.
+- Playwright, `e2e/skate-objects.spec.js` only, headless Chromium on SwiftShader, `quality=high&look=pbr`, 960 x 540: pass in 22 minutes with no console error. The page grinds the 3 lap objects and ends at the position of the pure simulation; a short ride gets to each of the other 5 objects. `sharedMaterial` is true for the skate object view, and the page loads each of the 3 trim textures one time. The 17 pictures from skate height are in `reports/skate-objects-518/`.
+- Phone tier in the browser (`quality=phone&look=pbr`): the skate object view reports 4,877 triangles in 1 draw call, equal to the number from the manifest.
+
+Not verified:
+- No person and no real skater looked at the positions. No photo was compared with them.
+- No hardware GPU and no physical phone. The stored pictures `e2e/__screenshots__/skate-objects-*.jpg` are not made again: they show the old positions, and the two `walk-curb` pictures show an object that is gone.
+- The full Playwright suite did not run.
+- The keep-out covers the planting beds of `ponce-trail.glb` only. Other art solids have no collider and are not in the input. One example is in the pictures: one lane of `path-ledge:w310394974` ends on the timber steps of the art at Ford Factory Lofts (`reports/skate-objects-518/skate-objects-path-ledge-w310394974.jpg`).
+- The solver tests the trunk of a tree, not its crown. The crown of a low tree hangs in front of planter 1 (`skate-objects-park-planter-w187954728-1.jpg`).
+- The lap planner does not read the beds: the guide line can cross a bed between the trail and an object.
+- The drop simulation of the #466 review (108 of 1,780 drops pinned at planter 1) was not run again. The gap rule replaces it: 1.34 m at planter 1.
+
 ### December 9, 2026 · Stepped effect time at 12 fps and a cosmetic hit stop (#502)
 
 Train 2, lane L4.

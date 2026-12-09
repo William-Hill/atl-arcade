@@ -3,28 +3,28 @@
    17.6:1, the link blue #9fd8ff is 12.6:1, the muted text #c4c4d0 is 11.2:1
    (WCAG AA needs 4.5:1). The text is 18 px, it wraps at 320 px with no
    sideways scroll (WCAG 1.4.10), and the page has no motion. */
+@import "./tokens.css";
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-html { background: #0b0b12; color: #f3f3f7; font: 18px/1.6 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+html { background: var(--ui-ink); color: var(--ui-text); font: var(--ui-text-xl)/1.6 var(--ui-font); -webkit-text-size-adjust: 100%; }
 body { margin: 0 auto; padding: 24px 20px 64px; max-width: 46rem; overflow-wrap: break-word; }
 h1 { margin: 0 0 12px; font-size: 1.7rem; line-height: 1.25; }
-h2 { margin: 40px 0 8px; font-size: 1.4rem; line-height: 1.3; color: #ff80c4; }
-h3 { margin: 36px 0 8px; padding-top: 12px; border-top: 2px solid rgba(255, 255, 255, 0.25); font-size: 1.25rem; }
-h4 { margin: 28px 0 4px; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c4c4d0; }
+h2 { margin: 40px 0 8px; font-size: 1.4rem; line-height: 1.3; color: var(--ui-pink-text); }
+h3 { margin: 36px 0 8px; padding-top: 12px; border-top: 2px solid var(--ui-line); font-size: 1.25rem; }
+h4 { margin: 28px 0 4px; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ui-text-muted); }
 h5 { margin: 16px 0 4px; font-size: 1.1rem; }
 p { margin: 0 0 10px; }
-a { color: #9fd8ff; text-decoration: underline; text-underline-offset: 2px; }
-a:hover { color: #ffffff; }
-:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; border-radius: 2px; }
+a { color: var(--ui-link); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--ui-text); }
 main:focus, h3:focus { outline: none; }
-.skip { position: absolute; left: 12px; top: -80px; padding: 10px 14px; border-radius: 8px; background: #f3f3f7; color: #0b0b12; font-weight: 700; }
-.skip:hover { color: #0b0b12; }
+.skip { position: absolute; left: 12px; top: -80px; padding: 10px 14px; border-radius: var(--ui-radius); background: var(--ui-paper); color: var(--ui-ink); font-weight: var(--ui-weight-bold); }
+.skip:hover { color: var(--ui-ink); }
 .skip:focus { top: 12px; }
 nav ul { margin: 0; padding-left: 22px; }
 nav li { padding: 4px 0; }
 .facts { margin: 8px 0 0; padding-left: 26px; display: grid; gap: 12px; }
 .fact { margin: 0; }
-.source { margin: 2px 0 0; font-size: 0.9rem; color: #c4c4d0; }
-.short { font-weight: 600; }
-.story { margin: 0 0 8px; padding: 12px 16px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; background: #14141f; }
+.source { margin: 2px 0 0; font-size: 0.9rem; color: var(--ui-text-muted); }
+.short { font-weight: var(--ui-weight-medium); }
+.story { margin: 0 0 8px; padding: 12px 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-lg); background: var(--ui-surface); }
 .story h5 { margin-top: 0; }

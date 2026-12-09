@@ -1,0 +1,396 @@
+{
+  "held": [
+    "/assets/landmarks/eastside-zone3/corridor.glb",
+    "/assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+  ],
+  "collision": {
+    "colliders": 268,
+    "samples": 15,
+    "same": true
+  },
+  "depthOrder": {
+    "Eastside zone 3/skatepark/Park_path_concrete001": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/skatepark/Park_Deck_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/skatepark/Park_Deck_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/skatepark/Trail_Zone3_aggregate001": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_contraction_joints": {
+      "decal": "under",
+      "offset": true,
+      "factor": 0,
+      "units": 2
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_gravel_apron": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_scored_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/south-join/Park_path_concrete002": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/south-join/Trail_Zone3_aggregate002": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/south-join/Trail_Zone3_brushed_concrete001": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/south-join/Trail_Zone3_sawcut001": {
+      "decal": "under",
+      "offset": true,
+      "factor": 0,
+      "units": 2
+    },
+    "Eastside zone 3/corridor/Park_path_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/corridor/Trail_Zone3_aggregate": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/corridor/Trail_Zone3_brushed_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/corridor/Trail_Zone3_sawcut": {
+      "decal": "under",
+      "offset": true,
+      "factor": 0,
+      "units": 2
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Bank": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Gold_Blooms": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Grass_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Grass_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Grass_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Grass_Seeds": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Porous_Shoulder": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Shrub_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Shrub_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Angier_Shrub_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/ralph-mcgill/Trail_Ralph_McGill_Deck": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Bank": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Gold_Blooms": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Grass_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Grass_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Grass_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Grass_Seeds": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Porous_Shoulder": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Shrub_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Shrub_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Angier_Shrub_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-common-ground/Trail_Common_Ground_Approaches": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_brushed_pale_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_control_joints": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_ochre_tactile_panels": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_warm_white_crossing": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 east/Trail_Angier_brushed_pale_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 east/Trail_Angier_control_joints": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Bank": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Gold_Blooms": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_Seeds": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Porous_Shoulder": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    }
+  },
+  "flips": {
+    "north-approach": {
+      "before": {
+        "artGroundPixels": 133767,
+        "changed": 10406
+      },
+      "after": {
+        "artGroundPixels": 133767,
+        "changed": 7691
+      }
+    },
+    "south-approach": {
+      "before": {
+        "artGroundPixels": 187530,
+        "changed": 4557
+      },
+      "after": {
+        "artGroundPixels": 187530,
+        "changed": 4151
+      }
+    },
+    "south-landing": {
+      "before": {
+        "artGroundPixels": 157726,
+        "changed": 4694
+      },
+      "after": {
+        "artGroundPixels": 157726,
+        "changed": 2960
+      }
+    },
+    "landing-overhead": {
+      "before": {
+        "artGroundPixels": 28914,
+        "changed": 2136
+      },
+      "after": {
+        "artGroundPixels": 28914,
+        "changed": 1368
+      }
+    }
+  },
+  "fallbackGroundCull": {
+    "on": true,
+    "meshes": 720,
+    "hidden": 527
+  }
+}

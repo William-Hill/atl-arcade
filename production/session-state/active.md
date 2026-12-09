@@ -353,3 +353,15 @@ Branch `devin/1796149096-318-facade-rules` from `main`; draft PR into `main`. De
 | Live (empty) and sample rule files | `levels/beltline-eastside/facade-rules*.json`, `src/level/levels.js` | Playwright `e2e/facade-rules.spec.js`: empty file vs `main` screenshot diff; sample shots at 4 restyled buildings |
 
 NOT verified: a rule file on a level other than BeltLine Eastside (only that level has one); FPS (SwiftShader).
+
+## #484 and #490 Zone seams and view tests, 2026-12-08
+
+Branch `claude/affectionate-hypatia-60t9al` from `main` at `6e236b5c`; one pull request to `main`. Design and rejected alternatives: `docs/decisions.md`, December 8, 2026. Evidence and the list of items not verified: `reports/zone-seams/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Decal depth order from geometry (pure) | `src/render/overlay-depth.js` | Vitest `overlay-depth.test.js`; Playwright `e2e/zone-seams.spec.js` (delayed swap, failed load) |
+| Box view test for ground meshes | `src/render/ground-cull.js`, `seesBox` in `src/render/view-cull.js` | Vitest; Playwright `e2e/zone-seams.spec.js` (three angles, look-back turn) |
+| Hooks | `src/main.js` (import, `?groundcull=0`, one update call, two debug entries) | Same spec |
+
+Open follow-ups: an art bake for the saw cut sheets that lie partly above the pavement and for the north approach of the Ralph McGill bridge (`scripts/blender/` owns it); far tree coverage (#288).

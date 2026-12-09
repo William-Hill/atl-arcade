@@ -1,6 +1,8 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MCGRUDER_BUILDINGS } from "../level/geo/mcgruder-route.js";
 import { ZONE7_BUILDINGS } from "../level/geo/zone7.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 import { getDracoLoader } from "./skater-model.js";
 
 const KROG_REPLACEMENTS = [
@@ -34,7 +36,9 @@ export function createZone7View(scene, { showProps, approaches = true }) {
           object.castShadow = !object.name.startsWith("Trail_");
           object.receiveShadow = true;
         });
+        applyDecalDepth(art);
         scene.add(art);
+        groundCull.add(art);
         chunk.state = "ready";
       }).catch(error => {
         chunk.state = "failed";

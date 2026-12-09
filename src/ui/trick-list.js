@@ -26,9 +26,9 @@ const STYLE = `
 #tricks-toggle {
   position: fixed; right: 16px; bottom: 108px; z-index: 20;
   min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
-  background: var(--hud-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
+  background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
-#tricks-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
+#tricks-toggle kbd { font: inherit; color: var(--ui-text-muted); margin-left: 6px; }
 body:not(.touch):has(#minimap) #tricks-toggle { right: calc(16px + 180px + 10px + env(safe-area-inset-right)); }
 body.photo-open #tricks-toggle { visibility: hidden; }
 body.touch #tricks-toggle { min-height: 44px; }

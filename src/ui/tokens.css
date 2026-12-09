@@ -135,12 +135,6 @@
   --ui-focus-inset: -3px;
   --ui-focus-edge: 0 0 0 7px var(--ui-ink);
   --ui-focus-ring-on-light: 3px solid var(--ui-ink);
-
-  /* The old names (index.html, src/main.js). */
-  --atl-ink: var(--ui-ink);
-  --atl-paper: var(--ui-paper);
-  --atl-pink: var(--ui-pink);
-  --hud-pill: var(--ui-pill);
 }
 
 /* The states of each control. :where() has no weight, so a rule of a

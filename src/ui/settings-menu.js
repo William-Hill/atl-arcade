@@ -44,10 +44,10 @@ const STYLE = `
 #settings-toggle {
   position: fixed; right: 16px; bottom: 60px; z-index: 20;
   min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
-  background: var(--hud-pill); color: var(--atl-paper);
+  background: var(--ui-pill); color: var(--ui-text);
   font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
-#settings-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
+#settings-toggle kbd { font: inherit; color: var(--ui-text-muted); margin-left: 6px; }
 #settings-menu {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box;
   padding: 16px 18px; border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg);

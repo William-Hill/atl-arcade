@@ -8,7 +8,7 @@ import { GLYPHS } from "./trick-hud-text.js";
 
 const STYLE = `
 #flick-card { position: fixed; left: 0; top: 0; z-index: 14; box-sizing: border-box; max-width: 220px; max-height: 100px; padding: 4px 6px;
-  border-radius: var(--ui-radius); background: var(--hud-pill); color: var(--ui-text); font: var(--ui-weight-bold) var(--ui-text-sm)/1.2 var(--ui-font); pointer-events: none;
+  border-radius: var(--ui-radius); background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-bold) var(--ui-text-sm)/1.2 var(--ui-font); pointer-events: none;
   display: grid; grid-template-columns: auto auto; grid-template-areas: "u u" "l r" "n n" "d d"; gap: 2px 8px; justify-items: center; }
 #flick-card[hidden] { display: none; }
 #flick-card[data-line="1"] { display: block; }

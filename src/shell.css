@@ -7,8 +7,8 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--atl-ink);
-  color: var(--atl-paper);
+  background: var(--ui-ink);
+  color: var(--ui-text);
   font-family: var(--ui-font);
   overflow: hidden;
 }
@@ -31,7 +31,7 @@ html, body {
   /* On the dark pill of the HUD: 4.5:1 or more over any scene (#259). */
   padding: 6px 10px;
   border-radius: var(--ui-radius);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   pointer-events: none;
   /* Keep the text clear of the minimap in the bottom right corner. */
   max-width: calc(100vw - 232px);
@@ -69,10 +69,9 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   max-width: 100%;
   padding: 2px 8px;
   border-radius: var(--ui-radius-sm);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
 }
 .hud-combo:empty, .hud-pending:empty, .hud-tag:empty { background: none; padding: 0; }
-:root { --hud-pill: var(--ui-pill); }
 
 .hud-score { font-size: var(--ui-text-3xl); font-weight: var(--ui-weight-bold); letter-spacing: 0.02em; }
 /* A lighter pink than the brand pink: 4.5:1 or more on the pill. */
@@ -114,7 +113,7 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
 .hud-meter { display: flex; align-items: center; gap: 8px; }
 .hud-label { font-size: var(--ui-text-md); letter-spacing: 0.08em; min-width: 72px; }
 .hud-bar { position: relative; width: 180px; height: 10px; background: var(--ui-track); border-radius: var(--ui-radius-xs); overflow: hidden; }
-.hud-fill { height: 100%; width: 0; background: var(--atl-pink); transition: width 0.15s; }
+.hud-fill { height: 100%; width: 0; background: var(--ui-pink); transition: width 0.15s; }
 /* Style ready (#97, MOB-12): the label reads "★ READY" (hud.js) and the
    full bar gets stripes, so the cue does not need color vision. */
 .hud-style[data-ready="1"] .hud-fill { background: repeating-linear-gradient(135deg, var(--ui-mint) 0 5px, var(--ui-mint-deep) 5px 10px); }
@@ -128,8 +127,8 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   width: 18px;
   height: 18px;
   border-radius: var(--ui-radius-round);
-  background: var(--atl-pink);
-  box-shadow: 0 0 12px var(--atl-pink);
+  background: var(--ui-pink);
+  box-shadow: 0 0 12px var(--ui-pink);
   transform-origin: center;
 }
 .hud-hint { font-size: var(--ui-text-md); color: var(--ui-gold); margin-top: 4px; }
@@ -180,7 +179,7 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   padding: 0 8px;
   border: 0;
   border-radius: var(--ui-radius-sm);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   color: var(--ui-text);
   font: var(--ui-text-xs)/1.3 var(--ui-font);
   text-decoration: underline dotted;
@@ -192,7 +191,7 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   margin-top: 4px;
   padding: 6px 8px;
   border-radius: var(--ui-radius-sm);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   font-size: var(--ui-text-xs);
   text-align: left;
 }
@@ -214,15 +213,15 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   padding: 6px 12px;
   border: 2px solid var(--ui-line-strong);
   border-radius: var(--ui-radius);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   font: inherit;
   font-size: var(--ui-text-sm);
   cursor: pointer;
 }
 
 #skater-select button span { font-size: var(--ui-text-2xs); opacity: 0.75; }
-#skater-select button[aria-pressed="true"] { border-color: var(--atl-pink); }
+#skater-select button[aria-pressed="true"] { border-color: var(--ui-pink); }
 /* A lighter pink than the brand pink: 4.5:1 or more on the pill (#259). */
 #skater-select button[aria-pressed="true"] strong { color: var(--ui-pink-text); }
 
@@ -295,7 +294,7 @@ body.touch #shell-info { display: none; }
   border-radius: var(--ui-radius-round);
   border: 2px solid var(--ui-line-strong);
   background: var(--ui-backdrop);
-  color: var(--atl-paper);
+  color: var(--ui-text);
   font: var(--ui-weight-bold) var(--ui-text-sm)/1 var(--ui-font);
   letter-spacing: 0.04em;
   text-shadow: 0 1px 2px var(--ui-shade-strong);
@@ -358,8 +357,8 @@ body:not(.touch):has(#minimap) #photo-toggle {
   padding: 0 8px;
   border: 2px solid var(--ui-line-strong);
   border-radius: var(--ui-radius-pill);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   font: var(--ui-weight-bold) var(--ui-text-md)/1 var(--ui-font);
   cursor: pointer;
   pointer-events: auto;
@@ -391,8 +390,8 @@ body.touch #minimap {
   padding: 10px 14px;
   border: 3px solid var(--ui-gold);
   border-radius: var(--ui-radius-lg);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   text-align: center;
   z-index: 15;
   pointer-events: none;
@@ -464,7 +463,7 @@ body.touch #minimap {
 .hud-timer {
   padding: 2px 8px;
   border-radius: var(--ui-radius-sm);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   font-size: var(--ui-text-2xl);
   font-weight: var(--ui-weight-bold);
   font-variant-numeric: tabular-nums;
@@ -483,7 +482,7 @@ body.touch #minimap {
 .hud-goal-chip {
   padding: 2px 8px;
   border-radius: var(--ui-radius-sm);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   font-size: var(--ui-text-md);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -531,7 +530,7 @@ body.touch #minimap {
   padding: 6px 14px;
   border: 2px solid var(--ui-mint);
   border-radius: var(--ui-radius-lg);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
   color: var(--ui-text);
   font: var(--ui-weight-bold) var(--ui-text-xl)/1.3 var(--ui-font);
   text-align: center;
@@ -631,8 +630,8 @@ body.results-open #touch-controls { display: none; }
   min-height: 48px;
   border: 0;
   border-radius: var(--ui-radius-lg);
-  background: var(--atl-pink);
-  color: var(--atl-ink);
+  background: var(--ui-pink);
+  color: var(--ui-ink);
   font: var(--ui-weight-heavy) var(--ui-text-xl)/1 var(--ui-font);
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -721,8 +720,8 @@ body.results-open #touch-controls { display: none; }
   padding: 10px 16px;
   border: 3px solid var(--ui-gold);
   border-radius: var(--ui-radius-lg);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   text-align: center;
   /* Over the SETTINGS, PHOTO and FULL SCREEN buttons (20), which sit in its
      band on a phone: the banner takes no pointer input, so they still work. */
@@ -822,7 +821,7 @@ body.results-open #touch-controls { display: none; }
   inset: 0;
   z-index: 30;
   background: var(--ui-map-bg);
-  color: var(--atl-paper);
+  color: var(--ui-text);
   font: var(--ui-text-md)/1.3 var(--ui-font);
 }
 #fullmap[hidden] { display: none; }
@@ -851,7 +850,7 @@ body.results-open #touch-controls { display: none; }
 #fullmap .fullmap-legend {
   padding: 8px 12px;
   border-radius: var(--ui-radius-lg);
-  background: var(--hud-pill);
+  background: var(--ui-pill);
 }
 #fullmap .fullmap-title { font-weight: var(--ui-weight-heavy); font-size: var(--ui-text-lg); letter-spacing: 0.04em; text-transform: uppercase; }
 #fullmap .fullmap-hint { opacity: 0.9; }
@@ -860,8 +859,8 @@ body.results-open #touch-controls { display: none; }
   height: 44px;
   border: 2px solid var(--ui-line-strong);
   border-radius: var(--ui-radius-pill);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   font: var(--ui-weight-bold) var(--ui-text-2xl)/1 var(--ui-font);
   cursor: pointer;
   pointer-events: auto;
@@ -899,10 +898,10 @@ body.results-open #touch-controls { display: none; }
   pointer-events: none;
 }
 #fullmap .fullmap-legend-row { display: flex; align-items: center; gap: 8px; }
-#fullmap .fullmap-key { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--atl-ink); }
-#fullmap .fullmap-key-you { background: var(--atl-paper); border-radius: var(--ui-radius-2xs); transform: rotate(45deg) scale(0.8); outline: 2px solid var(--atl-pink); }
+#fullmap .fullmap-key { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--ui-ink); }
+#fullmap .fullmap-key-you { background: var(--ui-paper); border-radius: var(--ui-radius-2xs); transform: rotate(45deg) scale(0.8); outline: 2px solid var(--ui-pink); }
 #fullmap .fullmap-key-park { background: var(--ui-map-park); clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
-#fullmap .fullmap-key-trail { background: var(--atl-pink); height: 6px; border: 0; border-radius: var(--ui-radius-2xs); }
+#fullmap .fullmap-key-trail { background: var(--ui-pink); height: 6px; border: 0; border-radius: var(--ui-radius-2xs); }
 #fullmap .spot-icon { display: block; flex: none; }
 
 /* The landmark spots on the full map (#218, src/ui/landmark-guide.js): the
@@ -910,7 +909,7 @@ body.results-open #touch-controls { display: none; }
 #fullmap .fullmap-tabs { display: flex; gap: 6px; }
 #fullmap .fullmap-tabs[hidden] { display: none; }
 #fullmap .fullmap-tab { padding: 0 16px; font-size: var(--ui-text-md); }
-#fullmap .fullmap-tab[aria-selected="true"] { background: var(--atl-paper); color: var(--atl-ink); border-color: var(--atl-paper); }
+#fullmap .fullmap-tab[aria-selected="true"] { background: var(--ui-paper); color: var(--ui-ink); border-color: var(--ui-paper); }
 #fullmap .fullmap-guide {
   position: absolute;
   top: calc(80px + env(safe-area-inset-top));
@@ -1002,8 +1001,8 @@ body.results-open #touch-controls { display: none; }
   padding: 8px 12px;
   border: 2px solid var(--ui-line-strong);
   border-radius: var(--ui-radius);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font);
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -1054,8 +1053,8 @@ body.results-open #touch-controls { display: none; }
   padding: 6px 6px 6px 14px;
   border: 2px solid var(--ui-gold);
   border-radius: var(--ui-radius-lg);
-  background: var(--hud-pill);
-  color: var(--atl-paper);
+  background: var(--ui-pill);
+  color: var(--ui-text);
   font: var(--ui-weight-medium) var(--ui-text-base)/1.3 var(--ui-font);
 }
 #turn-hint[hidden] { display: none; }
@@ -1119,7 +1118,7 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--atl-paper);
+  color: var(--ui-text);
   font: var(--ui-weight-bold) var(--ui-text-xs)/1 var(--ui-font);
   text-shadow: 0 1px 2px var(--ui-shade-strong);
 }

@@ -16,14 +16,14 @@ import logoUrl from "../../assets/brand/logo/skate-atl-logo.svg?url";
 import { FACTS_LINK_TEXT, FACTS_PAGE } from "./front-screen-text.js";
 import { createFront, frontPress, frontStep, keyStarts, logoOpacity } from "./intro.js";
 
-// Colors: each text sits on the dark pill of the HUD (--hud-pill), so paper
+// Colors: each text sits on the dark pill of the HUD (--ui-pill), so paper
 // #f3f3f7 keeps 4.5:1 or more over any scene (e2e/a11y.spec.js measures it).
 const STYLE = `
 #front {
   position: fixed; inset: 0; z-index: 40;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3vh, 28px);
   padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  box-sizing: border-box; color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-lg) var(--ui-font); text-align: center;
+  box-sizing: border-box; color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-lg) var(--ui-font); text-align: center;
   background: linear-gradient(180deg, var(--ui-ink-35) 0%, var(--ui-ink-0) 35%, var(--ui-ink-0) 55%, var(--ui-backdrop) 100%);
   cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: none;
 }
@@ -36,19 +36,19 @@ const STYLE = `
 /* The prompt and the skip line sit on the dark pill of the HUD, so the text
    keeps 4.5:1 or more over any scene (#259). The pulse moves a ring around
    the pill, not the opacity of the text. */
-#front .front-press { margin: 0; padding: 6px 16px; border-radius: var(--ui-radius-lg); background: var(--hud-pill); font-size: clamp(var(--ui-text-xl), 3.2vh, var(--ui-text-3xl)); font-weight: var(--ui-weight-heavy); letter-spacing: 0.12em; text-transform: uppercase; animation: front-pulse 1.6s ease-in-out infinite; }
-#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; padding: 4px 10px; border-radius: var(--ui-radius-sm); background: var(--hud-pill); font-size: var(--ui-text-sm); }
+#front .front-press { margin: 0; padding: 6px 16px; border-radius: var(--ui-radius-lg); background: var(--ui-pill); font-size: clamp(var(--ui-text-xl), 3.2vh, var(--ui-text-3xl)); font-weight: var(--ui-weight-heavy); letter-spacing: 0.12em; text-transform: uppercase; animation: front-pulse 1.6s ease-in-out infinite; }
+#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; padding: 4px 10px; border-radius: var(--ui-radius-sm); background: var(--ui-pill); font-size: var(--ui-text-sm); }
 #front[data-phase="title"] .front-skip { display: none; }
 #front .front-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; cursor: default; }
 #front #skater-select { position: static; }
 #front .front-settings {
   min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
-  background: var(--hud-pill); color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
+  background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
-#front .front-settings kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
+#front .front-settings kbd { font: inherit; color: var(--ui-text-muted); margin-left: 6px; }
 #front .front-facts {
   display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
-  background: var(--hud-pill); color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.04em; text-decoration: underline; cursor: pointer;
+  background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.04em; text-decoration: underline; cursor: pointer;
 }
 body.reduced-motion #front .front-press { animation: none; }
 @media (prefers-reduced-motion: reduce) { #front .front-press { animation: none; } }

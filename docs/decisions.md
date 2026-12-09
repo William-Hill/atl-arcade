@@ -3843,3 +3843,22 @@ Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time
 Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · Mariposa Lofts stream as a fifth zone 6 package (#514)
+Before, the Mariposa Lofts art (`assets/landmarks/montag-access/montag-access-pbr.glb`, 3.3 MB, 22 textures) showed only in the dev trial `?montag=after`. That file covers x 69 to 168 m and z 386 to 573 m, and it also has the trail slabs, the trail shoulders and the Montag access spur. Zone 4 (`south-trail.glb`) already draws those, and the zone 6 `village` and `mid` packages draw the ground south of z = 470 m. The owner chose a new package with that ground cut out, streamed by zone 6.
+
+`scripts/zones/eastside-zone-6/bake.py` now builds `assets/landmarks/eastside-zone-6/mariposa.glb` (`-- assets/landmarks/eastside-zone-6 mariposa` rebuilds only this package). It uses the builders of the Montag pass (`scripts/blender/montag-access.py`, `scripts/montag-access-geometry.mjs`) and keeps:
+- the two street walls of Mariposa Lofts and the pool house (`w270469210`, which the package replaces when it is ready);
+- the trail edge fence, the planted verge with grass and ground cover;
+- the Montag Circle asphalt, sidewalk and curb ramps near the trail (z under 458 m, so zone 6 does not draw them).
+
+It leaves out the trail slabs, the seam, the saw cuts, the shoulders, the access spur, and the trail trees; the trees stay the tree props of the level, as in the other zone 6 packages.
+
+The level building stands on its highest ground (`buildingSpan`), so its roof is at 47.97 m, 20.9 m over the low corner of the street walls. The trial art stopped at 16.86 m over the low corner, and the facade kit of the level building showed over it. In the package (`mariposa(..., parapet=True)`), the brick and the bays go up to the stucco band under that roof. The trial file is not changed.
+
+The package is 2.29 MB with 18 textures, under the 10 MB limit; 1 texture (87 KB) is also in another zone 6 package. Zone 6 starts the load 80 m from its box. On the T4 at high/pbr (`scripts/perf.mjs --gpu` with ANGLE Vulkan), the spawn still downloads 4.88 MB before the first frame (cap 5.0 MB), and the package does not load in the 15 s ride. T4 screenshots (ANGLE Vulkan) of the normal level, with and without the package, are in the pull request.
+
+Not done: the level trees along the walls stand 2.4 to 3.1 m from the wall line, so some crowns touch the balconies, as they touch the level building.
+
+### December 9, 2026 · The zone 6 packages keep their own copies of shared textures (#514)
+With `mariposa.glb`, the 5 zone 6 packages are 5.71 MB. 10 textures are in more than one package (2 to 4 copies each): 8 normal and roughness maps of the shared PBR kit, and the `Trail_Zone6 cast sidewalk` and `Trail_Zone6 neutral asphalt` color maps. The extra copies are 612,801 bytes, about 11 % of the zone 6 art. The owner chose to keep them. A skater downloads them only near zone 6, after the first frame, so the 5.0 MB first-frame cap does not change (4.88 MB on the T4 at high/pbr). Separate texture files or a shared texture package would remove the copies, but each package would then need another download before it can show. Measure again when a package is added or the kit changes.

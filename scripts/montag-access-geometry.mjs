@@ -8,7 +8,7 @@ import { highlandBridgePropFilter, HIGHLAND_BRIDGE_METERS, HIGHLAND_BRIDGE_START
 import { streetJunctions } from "../src/level/geo/junctions.js";
 import { MARIPOSA_POOL_STRUCTURE, MONTAG_METERS, MONTAG_START, montagTreeFilter } from "../src/level/geo/montag-route.js";
 import { levelProps } from "../src/level/geo/props.js";
-import { drapeMesh, terrainOf } from "../src/level/geo/terrain.js";
+import { buildingSpan, drapeMesh, terrainOf } from "../src/level/geo/terrain.js";
 import { treeKindFor, treeTemplate } from "../src/level/geo/trees.js";
 import { pointAt, projectOnLine } from "../src/playtest/trail-script.js";
 
@@ -167,7 +167,9 @@ for (const [from, to, offset] of [[25.0, 76.5, -2.84], [30.5, 73.5, 3.59]]) {
 }
 const loft = level.buildings.find(({ id }) => id === "w211062135");
 const [near, west, front] = [loft.outer[10], loft.outer[11], loft.outer[9]];
-const facades = [[near, west], [front, near]].map(([a, b]) => ({ a: ground(a), b: ground(b), height: loft.height }));
+// `top`: the roof of the level building, which stands on its highest ground.
+const loftTop = buildingSpan(level, loft).top;
+const facades = [[near, west], [front, near]].map(([a, b]) => ({ a: ground(a), b: ground(b), height: loft.height, top: loftTop }));
 const roadChecks = {
   road: road.id, sidewalk: sidewalk.id, access: access.id, trail: trail.id,
   accessMeters: junction, accessWidth: access.width, pavedTrailWidth: trail.width,

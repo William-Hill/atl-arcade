@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import level from "../../../levels/beltline-eastside/level.json";
 import { COTTON_DOCKS_BUILDINGS } from "./dobbs-route.js";
 import { ZONE_5_BAND } from "./eastside-zone-5.js";
-import { withEastsideZone6, ZONE_6_BAND, ZONE_6_OWNERSHIP, ZONE6_LADYBIRD_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "./eastside-zone-6.js";
+import { withEastsideZone6, ZONE_6_BAND, ZONE_6_OWNERSHIP, ZONE6_LADYBIRD_BUILDINGS, ZONE6_MARIPOSA_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "./eastside-zone-6.js";
 import { createLevelEnv } from "../ground.js";
 import { distanceToSegment } from "./geo-ground.js";
 import { parkedCars } from "../../sim/traffic/parking.js";
@@ -16,7 +16,7 @@ describe("Eastside Zone 6 ownership", () => {
 
   it("replaces buildings that are in the level", () => {
     const ids = new Set(level.buildings.map(({ id }) => id));
-    for (const id of [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS]) expect(ids.has(id), id).toBe(true);
+    for (const id of [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS, ...ZONE6_MARIPOSA_BUILDINGS]) expect(ids.has(id), id).toBe(true);
   });
 
   it("keeps the townhomes inside the band", () => {
@@ -32,7 +32,7 @@ describe("Eastside Zone 6 ownership", () => {
 
   it("gives each replaced building one owner", () => {
     const others = new Set([...COTTON_DOCKS_BUILDINGS, ...MCGRUDER_BUILDINGS]);
-    const mine = [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS];
+    const mine = [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS, ...ZONE6_MARIPOSA_BUILDINGS];
     expect(new Set(mine).size).toBe(mine.length);
     for (const id of mine) expect(others.has(id), id).toBe(false);
   });

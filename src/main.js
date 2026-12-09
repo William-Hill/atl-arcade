@@ -1831,8 +1831,8 @@ function frame(now) {
       eastsideZone3?.update(skater.position[0], skater.position[2], prepareTrailArt);
       zone2Art?.update(viewPosition);
       zone4Art?.update(viewPosition);
-      zone5Art?.update(viewPosition);
-      zone6Art?.update(viewPosition);
+      zone5Art?.update(viewPosition, prepareTrailArt);
+      zone6Art?.update(viewPosition, prepareTrailArt);
     }
     const overlaidBridges = artTrial?.bridgeVisible ?? [
       ...(eastsideZone3?.bridgeVisible ? ZONE3_BRIDGE_IDS : []), ...(zone4Art?.replacedBridges ?? []),

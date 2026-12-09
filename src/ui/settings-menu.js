@@ -44,7 +44,7 @@ const STYLE = `
 #settings-toggle {
   position: fixed; right: 16px; bottom: 60px; z-index: 20;
   min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7); color: var(--atl-paper, #f3f3f7);
+  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7);
   font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
 }
 #settings-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
@@ -146,8 +146,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
   let stored = true;
   let blocked = [];
 
-  const toggleButton = el("button", root, { id: "settings-toggle", type: "button", innerHTML: "SETTINGS<kbd>O</kbd>", title: "Settings (O)" });
-  toggleButton.setAttribute("aria-label", "Settings");
+  const toggleButton = el("button", root, { id: "settings-toggle", type: "button", innerHTML: 'SETTINGS<kbd aria-hidden="true">O</kbd>', title: "Settings (O)" });
   toggleButton.setAttribute("aria-keyshortcuts", "O");
   toggleButton.setAttribute("aria-haspopup", "dialog");
   toggleButton.setAttribute("aria-controls", "settings-menu");
@@ -268,7 +267,6 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     versionButton = el("button", aboutSet, { id: "settings-version", type: "button", textContent: VERSION_TEXT.button(version) });
     versionButton.setAttribute("aria-label", VERSION_TEXT.label(version));
     versionButton.setAttribute("aria-haspopup", "dialog");
-    versionButton.setAttribute("aria-controls", "whats-new");
     versionButton.addEventListener("click", async () => {
       if (whatsNewLoading || whatsNew?.isOpen) return;
       if (!whatsNew) {
@@ -277,6 +275,8 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
         try {
           const mod = await loadWhatsNew();
           whatsNew = mod.createWhatsNew({ root, onClose: () => dialog.open && versionButton.focus() });
+          // The dialog exists now: aria-controls must name an element of the page.
+          versionButton.setAttribute("aria-controls", "whats-new");
         } catch {
           say(VERSION_TEXT.failed, true);
         } finally {

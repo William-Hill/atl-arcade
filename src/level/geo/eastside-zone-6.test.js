@@ -8,6 +8,9 @@ import { distanceToSegment } from "./geo-ground.js";
 import { parkedCars } from "../../sim/traffic/parking.js";
 import { CAR_SIZE } from "../../sim/traffic/traffic.js";
 import { MCGRUDER_BUILDINGS } from "./mcgruder-route.js";
+import { LEVELS } from "../levels.js";
+import { levelProps } from "./props.js";
+import { rampAt, sidewalkLayout } from "./curbs.js";
 
 describe("Eastside Zone 6 ownership", () => {
   it("shares the band and the x line of Zone 5", () => {
@@ -44,6 +47,24 @@ describe("Eastside Zone 6 ownership", () => {
     expect(marked.length).toBe(12);
     expect(withEastsideZone6(patched)).toBe(patched);
   });
+
+  it("marks each crossing of the zone when another crossing is already marked (#514)", () => {
+    const zone = withEastsideZone6(level).crossings.filter(({ keepClear }) => keepClear).map(({ id }) => id);
+    const outside = level.crossings.find(({ id }) => !zone.includes(id));
+    const premarked = { ...level, crossings: level.crossings.map(c => c === outside ? { ...c, keepClear: true } : c) };
+    const marked = withEastsideZone6(premarked).crossings.filter(({ keepClear }) => keepClear).map(({ id }) => id);
+    expect(marked.sort()).toEqual([...zone, outside.id].sort());
+  });
+
+  it("keeps the Lake Avenue and West Ashland sign off the curb ramps (#514)", async () => {
+    const eastside = await LEVELS["beltline-eastside"]();
+    const sign = levelProps(eastside).find(p => p.kind === "street_sign" && p.names.includes("Lake Ave NE") && p.names.includes("West Ashland Ave NE"));
+    expect([sign.x, sign.z]).toEqual([112.15, 723.59]);
+    const ramps = [...sidewalkLayout(eastside).values()].flatMap(({ ramps }) => ramps);
+    // No ramp within 1 m of the pole.
+    const ring = [[0, 0], ...Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)])];
+    expect(ramps.filter(r => ring.some(([dx, dz]) => rampAt(r, sign.x + dx, sign.z + dz))).map(r => r.id)).toEqual([]);
+  }, 60000);
 
   it("keeps parked cars off the marked crossings", () => {
     const onCrossing = (data) => {

@@ -3843,3 +3843,13 @@ Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time
 Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · The zone 6 keep-clear guard applies to each crossing (#514)
+
+`withEastsideZone6` skipped all marks when any crossing of the level already had `keepClear`. So a keep-clear mark from another zone would stop zone 6 from marking its own crossings, and parked cars could stand on them again. The guard now applies to each crossing: a crossing that is already marked, or that has no point in the zone, stays as it is. The function still returns the same level object when no crossing changes, so a second call does nothing. The new Vitest test marks one crossing outside the zone first; it fails on the old code.
+
+### December 9, 2026 · The Lake Avenue sign moves off the curb ramp (#514)
+
+The street sign at Lake Avenue NE and West Ashland Avenue NE (intersection 101.8, 723.8) took its first corner spot, (110.16, 725.1). That spot is on the cross ramp of the Lake Avenue sidewalk (w742982443), in the line of a skater who rolls up from the crossing. `withEastsideZone6` now gives the sign a `streetSignAnchors` spot at (112.15, 723.59): 2.5 m farther along the sidewalk, away from the intersection, with no curb ramp within 1 m of the pole. Zones 3 and 4 move signs the same way.
+
+The move also changes one more prop of 8081: the spot that the sign left is now free, so the prop pass puts a lamp at (111.84, 726.78) where a round tree stood at (113.81, 727.61). `node scripts/place-skate-objects.mjs --check` passes. A T4 screenshot from the crossing shows the sign beside the sidewalk, past the ramp.

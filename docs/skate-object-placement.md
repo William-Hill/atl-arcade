@@ -68,7 +68,7 @@ A feature with no clear candidate is in the `skipped` list of the output, with t
 | `rack-rail:n10226559258` | `rail_flatbar_3m` | Bicycle parking, node 10226559258 | 14.9 m | 6.4 m, west |
 | `park-planter:w187954728:1` | `ledge_planter` | BeltLine corridor park, way 187954728 | 30.0 m | 7.5 m, west |
 | `walk-curb:w1118174884` | `ledge_concrete_3m` | Concrete sidewalk, way 1118174884 | 61.4 m | 3.4 m, east |
-| `park-planter:w187954728:2` | `ledge_planter` | BeltLine corridor park, way 187954728 | 86.0 m | 4.5 m, east |
+| `park-planter:w187954728:2` | `ledge_planter` | BeltLine corridor park, way 187954728 | 86.0 m | 5.5 m, east |
 | `park-planter:w187954728:3` | `ledge_planter` | BeltLine corridor park, way 187954728 | 138.0 m | 9.5 m, west |
 | `dock-ledge:w741961703` | `ledge_concrete_6m` | 725 Ponce, building way 741961703 | 157.4 m | 7.8 m, east |
 

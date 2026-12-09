@@ -58,15 +58,18 @@ const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:lamp"]);
 // has their tops and ramp faces in its ground and their edges in its
 // grindables. A rail at a mapped bicycle parking node is the rack: the rack
 // prop of that node is not in the props.
-export function createLevelEnv(level, { props = true, placed: made = null } = {}) {
+export function createLevelEnv(level, { props = true, placed: made = null, reach = true } = {}) {
   const geo = typeof level.format === "string" && level.format.startsWith("geo-level/");
   if (!geo) return { sampleGround: createGroundSampler(level), bounds: level.bounds, spawn: level.spawn, props: [], grindables: [], fence: null };
   const placed = offSkateObjects(offPad(props ? (made ?? levelProps(level)) : [], level.skatepark), level.skateObjects);
   // The skater mesh reaches past the body radius (#286): the trees and the
   // lamps are wider by the reach pad, and each building wall has a skin of
-  // the pad and the facade relief (the piers and the sills).
-  const obstacles = propObstacles(placed.filter((p) => !p.roof)).map((o) => (REACH_PROPS.has(o.id) ? { ...o, r: o.r + BODY_REACH_PAD } : o));
-  const skin = wallSkin(level, BODY_REACH_PAD + Math.max(KIT.pier.out, KIT.sill.out));
+  // the pad and the facade relief (the piers and the sills). `reach: false`
+  // gives the colliders with no pad: the placement of the skate objects
+  // (#14) tests the footprint of a model, not the skater, against the props.
+  const pad = reach ? BODY_REACH_PAD : 0;
+  const obstacles = propObstacles(placed.filter((p) => !p.roof)).map((o) => (pad && REACH_PROPS.has(o.id) ? { ...o, r: o.r + pad } : o));
+  const skin = reach ? wallSkin(level, pad + Math.max(KIT.pier.out, KIT.sill.out)) : [];
   const ground = withSkateparkGround(withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles: [...obstacles, ...skin] }), level.skatepark), level.skateObjects);
   const fence = edgeFence(level.bounds);
   const sampleGround = withEdgeFence(ground, fence);

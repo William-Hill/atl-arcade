@@ -72,7 +72,8 @@ export function build() {
   const features = mappedFeatures(level);
   // A rail at a bicycle parking node stands in for the rack prop of that node.
   const claimed = new Set(features.filter((f) => RULES[0].match(f)).map((f) => f.id));
-  const env = createLevelEnv(level, { placed: claimedProps(levelProps(level), claimed) });
+  // `reach: false`: a model must be clear of the prop, not of the reach pad of the skater (#286).
+  const env = createLevelEnv(level, { placed: claimedProps(levelProps(level), claimed), reach: false });
   const blocks = BLOCKS.map((block) => {
     const { objects, skipped } = placeSkateObjects({ level, env, features, manifest, block });
     return { ...block, objects: objects.map((o) => ({ ...o, tags: Object.fromEntries(Object.entries(o.tags).filter(([key]) => KEEP.test(key))) })), skipped };

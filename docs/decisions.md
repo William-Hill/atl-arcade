@@ -3796,3 +3796,6 @@ Add a box view test for static ground meshes (`src/render/ground-cull.js`). Thre
 The audit for #490 found no bound that hides an object in the view at the Ralph McGill bridge, the connector, or through the look-back turn. The loose bounds were the long strips given above. The far tree batch and the shop name batch have `frustumCulled = false` by design; the far tree coverage belongs to #288. The numbers are in `reports/zone-seams/README.md`.
 
 Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is the same for a 24-bit buffer, but the driver chooses the size of one polygon offset unit. The count of changed pixels from a 1 mm camera move is not a pass limit, because on the software GPU it changes by some hundreds from run to run.
+
+### December 9, 2026 · npm test runs on every pull request (#526)
+Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel deploy and the `e2e-smoke/` checks), so a Vitest failure could reach `main`. The owner chose a separate workflow, `.github/workflows/test.yml`. It runs `npm ci` and `npm test` on Node 24 for each pull request and for each push to `main`. It needs no secrets. `deploy-vercel.yml` is not changed. Playwright is not in this workflow: the specs need a GPU or long SwiftShader timeouts (#519).

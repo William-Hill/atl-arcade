@@ -1,8 +1,8 @@
 # Zone seams and view tests · Ralph McGill bridge, connector, look-back turn
 
-December 8, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entry is in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test).
+December 8 and 9, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entries are in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test; December 9, 2026 · Zone seam flicker limits on a hardware GPU).
 
-All runs used headless Chromium with a software GPU (SwiftShader) at 1280 × 720, `quality=high`, with pedestrians, cars and wind off.
+All runs used headless Chromium at 1280 × 720, `quality=high`, with pedestrians, cars and wind off. The #484 captures and [seams.json](seams.json) are from a Tesla T4 (ANGLE, Vulkan, December 9). The #490 captures and [culling.json](culling.json) are from the software GPU (SwiftShader, December 8).
 
 ## #484 · Depth seams and the swap
 
@@ -23,20 +23,57 @@ Checks that passed ([seams.json](seams.json)):
 
 - With the files held back, the geodata bridge structure stays in view and each of the 15 ground samples has a surface. No piece is missing.
 - When the files arrive, the base bridge structure and the older deck paving (`Trail_Ralph_McGill_Deck`) are out of view, and the bridge art and the corridor concrete are in view.
-- The collision is the same before the files arrive, after the swap, and at the end of the test: 268 colliders, the same collider identifiers, and the same surface, height and normal at the 15 samples (deck, both landings, trail, connector).
+- The collision is the same before the files arrive, after the swap, and at the end of the test: 271 colliders, the same collider identifiers, and the same surface, height and normal at the 15 samples (deck, both landings, trail, connector).
 - Each joint, saw cut, crossing and tactile mesh in the scene has a constant offset on the side that its geometry gives. No pavement mesh has an offset. 56 pavement and decal meshes were in the scene; 7 were decals.
 - A failed load of the bridge file keeps the geodata bridge in view and the collision the same: [capture](north-approach-failed-load.jpg).
 
 ### Stability of the surface
 
-The spec moves the camera by 0.8 mm and 1.6 mm and counts the pixels of the art ground that change by more than 20 luminance levels. A stable surface gives a small count. This count is a record, not a pass limit: on the software GPU it changes by some hundreds from run to run, and thin lines add to it.
+The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes three shots: all, the art pavement and decals hidden, and only the decals hidden. The skater is hidden and the cloud clock of the sky is stopped, so nothing moves but the camera.
 
-| View | Art ground pixels | Changed, before | Changed, after |
-| --- | ---: | ---: | ---: |
-| North approach | 133767 | 10406 | 7691 |
-| South approach | 187530 | 4557 | 4151 |
-| South landing | 157726 | 4694 | 2960 |
-| Landing from above | 28914 | 2136 | 1368 |
+- Art ground pixels: the pixels that change when the pavement and decals are hidden, at all three places.
+- Ground flips: art ground pixels whose brightness changes by more than 20 levels.
+- Decal flips: art ground pixels where a decal shows at some places and not at others.
+
+The limits apply only on a hardware GPU: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view at most 0.6 of the decal flips without the offset. On SwiftShader one count takes about 15 minutes, so there the spec makes only the captures.
+
+Tesla T4, "before" with the decal offset off, "after" with it on:
+
+| View | Art ground pixels | Ground flips, before | Ground flips, after | Decal flips, before | Decal flips, after | Decal flips after, part |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| North approach | 66316 | 493 | 477 | 136 | 114 | 0.17 % |
+| South approach | 174182 | 745 | 749 | 453 | 436 | 0.25 % |
+| South landing | 141668 | 350 | 350 | 528 | 520 | 0.37 % |
+| Landing from above | 28675 | 772 | 390 | 970 | 349 | 1.22 % |
+
+The offset cuts the flips at the steep view to 0.36 of the count without it. At the low views the counts are the same with and without the offset: the flips that stay are thin saw cut lines and edges, less than one pixel wide, that change with a move much smaller than one pixel.
+
+The ride: the camera moves from the north approach over the bridge deck, offset on.
+
+| Meters | Art ground pixels | Ground flips | Decal flips |
+| ---: | ---: | ---: | ---: |
+| 0 | 66316 | 383 | 6 |
+| 4 | 171154 | 613 | 10 |
+| 8 | 253407 | 523 | 20 |
+| 12 | 141565 | 422 | 55 |
+| 16 | 124289 | 758 | 39 |
+| 20 | 207659 | 371 | 19 |
+| 24 | 166213 | 236 | 64 |
+
+The old count (December 8, SwiftShader: 10406 to 7691 at the north approach) used all `Trail_` meshes as the mask, plants too. On the T4, a map of its changed pixels showed them on grass blade edges, on the idle skater and on the cloud edges, not on the pavement.
+
+### The gray wedge at the north approach
+
+The spec samples the heights on a 1 m grid at the north approach (x 190 to 245, z -340 to -290): the geodata ground height minus the art pavement height. A positive gap puts the geodata ground in front of the art.
+
+| Pavement mesh | Points | Under the geodata ground | Median gap | Largest gap |
+| --- | ---: | ---: | ---: | ---: |
+| `Trail_Angier_Concrete` | 96 | 96 | 192 mm | 272 mm |
+| `Trail_Angier_Porous_Shoulder` | 25 | 24 | 172 mm | 230 mm |
+| `Trail_Angier_Bank` | 350 | 325 | 207 mm | 915 mm |
+| `Trail_Zone3_brushed_concrete` | 199 | 0 | -24 mm | -16 mm |
+
+The zone 2 Angier trail lies under the geodata ground, so the geodata trail covers it. The zone 3 corridor concrete lies above it and shows. The edge between the two is the gray wedge. It is a height fault of the art, not a depth fault: no depth offset can repair a gap of 0.2 m. The spec records the heights with no pass limit.
 
 ### Decal gaps in the art
 
@@ -47,7 +84,7 @@ Art faults that this change does not repair (the GLB files are not changed here)
 - Some sheets have triangles above the pavement, and those triangles show as dark marks. The largest: `Trail_Highland sawcuts` in `eastside-zone4/highland-current.glb` (2702 of 6425 triangles), `Trail_McGruder fine concrete joints` (987 of 3663), `Trail_South saw cut` (527 of 3928), `Trail_Painted saw cuts` (476 of 3408), `Trail_Z7 control joints` (371 of 13526), `Trail_Highland saw cuts` (345 of 2829), `Trail_Bernina saw cuts` (276 of 1238), `Trail_Zone3 sawcut` in `corridor.glb` (260 of 10052).
 - `Trail_Zone1 recessed control joints` has 1710 of 4855 triangles below the pavement in `north-approaches.glb`, and 448 of 1276 in `ponce-approaches.glb`.
 - One `Trail_Angier ochre tactile panels` triangle in `eastside-zone-2/park.glb` is 97 mm below the pavement.
-- North approach of the bridge: the legacy `Trail_Angier_Concrete` of the bridge file lies 5 cm to 8 cm below the base trail surface, and the corridor concrete ends in an uneven edge. The captures show a gray wedge on the tan trail.
+- North approach of the bridge: `Trail_Angier_Concrete` lies under the geodata trail surface (see the gray wedge above), and the corridor concrete ends in an uneven edge. The captures show a gray wedge on the tan trail.
 
 ## #490 · View tests
 

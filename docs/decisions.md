@@ -3796,3 +3796,22 @@ Add a box view test for static ground meshes (`src/render/ground-cull.js`). Thre
 The audit for #490 found no bound that hides an object in the view at the Ralph McGill bridge, the connector, or through the look-back turn. The loose bounds were the long strips given above. The far tree batch and the shop name batch have `frustumCulled = false` by design; the far tree coverage belongs to #288. The numbers are in `reports/zone-seams/README.md`.
 
 Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is the same for a 24-bit buffer, but the driver chooses the size of one polygon offset unit. The count of changed pixels from a 1 mm camera move is not a pass limit, because on the software GPU it changes by some hundreds from run to run.
+
+### December 9, 2026 · Zone seam flicker limits on a hardware GPU (#484)
+
+Measure the #484 flicker on a hardware GPU and give it pass limits in `e2e/zone-seams.spec.js`. The run used a Tesla T4 through ANGLE on Vulkan (`reports/gpu-preflight/README.md`).
+
+The old count (the art ground pixels that change when the camera moves by 1 mm) was mostly not depth flicker. On the T4, a map of the changed pixels showed them on grass blade edges (the old mask took all `Trail_` meshes, plants too), on the idle skater, and on the cloud edges, because the cloud clock runs between shots. Most of the art pavement had no changed pixel.
+
+The new count:
+
+- The page holds still: the skater is hidden and the sky gets a fixed time.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count.
+- Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
+- A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
+
+Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. The T4 gave at most 1.2 % decal and 1.4 % ground flips, and 0.36 at the steep view (970 to 349 pixels). The other views gave the same count with and without the offset: their remaining flips are thin saw cut lines and edges less than one pixel wide.
+
+On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
+
+The gray wedge at the north approach is not a depth fault. The spec samples the heights on a 1 m grid: the zone 2 `Trail_Angier_Concrete` lies a median 192 mm (at most 272 mm) under the geodata ground at all 96 points, so the geodata trail covers it. The zone 3 corridor concrete lies 16 mm to 33 mm above the geodata ground. No depth offset can repair a gap of that size. The repair is in the art (a new bake with the trail at the geodata height), so the spec records these heights with no pass limit, and #484 stays open for that work.

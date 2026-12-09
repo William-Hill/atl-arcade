@@ -10,6 +10,7 @@ import { levelProps, propObstacles } from "./geo/props.js";
 import { benchLedges, curbLedges } from "./geo/grindables.js";
 import { clipGrindables, edgeFence, withEdgeFence } from "./edge-fence.js";
 import { offPad, skateparkGrindables, withSkateparkGround } from "./skatepark.js";
+import { offSkateObjects, skateObjectGrindables } from "./skate-objects.js";
 
 export function createGroundSampler(level) {
   const boxes = level.objects.filter((o) => o.size && o.kind !== "rail");
@@ -48,12 +49,16 @@ export function createGroundSampler(level) {
 // A level with a skatepark (`level.skatepark`, skatepark.js withSkatepark(),
 // #222) has the ramps and ledge tops in its ground, the rails, ledges and
 // copings in its grindables, and no prop on the pad.
+// A level with skate objects (`level.skateObjects`, skate-objects.js, #14)
+// has their tops and ramp faces in its ground and their edges in its
+// grindables. A rail at a mapped bicycle parking node is the rack: the rack
+// prop of that node is not in the props.
 export function createLevelEnv(level, { props = true, placed: made = null } = {}) {
   const geo = typeof level.format === "string" && level.format.startsWith("geo-level/");
   if (!geo) return { sampleGround: createGroundSampler(level), bounds: level.bounds, spawn: level.spawn, props: [], grindables: [], fence: null };
-  const placed = offPad(props ? (made ?? levelProps(level)) : [], level.skatepark);
+  const placed = offSkateObjects(offPad(props ? (made ?? levelProps(level)) : [], level.skatepark), level.skateObjects);
   const obstacles = propObstacles(placed.filter((p) => !p.roof));
-  const ground = withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles }), level.skatepark);
+  const ground = withSkateparkGround(withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles }), level.skatepark), level.skateObjects);
   const fence = edgeFence(level.bounds);
   const sampleGround = withEdgeFence(ground, fence);
   // The skate features (#136): the OSM benches and the curbs are ledges.
@@ -63,6 +68,6 @@ export function createLevelEnv(level, { props = true, placed: made = null } = {}
     return streetIds.has(id) || Boolean(id?.startsWith("junction:"));
   };
   // A grind does not sample the ground, so the ledges stop before the fence.
-  const grindables = clipGrindables([...benchLedges(level, placed), ...curbLedges(level, isStreet), ...skateparkGrindables(level.skatepark)], fence);
+  const grindables = clipGrindables([...benchLedges(level, placed), ...curbLedges(level, isStreet), ...skateparkGrindables(level.skatepark), ...skateObjectGrindables(level.skateObjects)], fence);
   return { sampleGround, sampleGroundNoFence: ground, bounds: level.bounds, spawn: level.spawn, props: placed, grindables, fence };
 }

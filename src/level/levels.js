@@ -5,17 +5,19 @@
 
 import { GREYBOX } from "./greybox.js";
 import { withSkatepark } from "./skatepark.js";
+import { withSkateObjects } from "./skate-objects.js";
 import { withHistoricDistricts } from "./geo/historic-districts.js";
 import { withStyleDistricts } from "./geo/styles.js";
 
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, districts, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }] = await Promise.all([
+    const [level, canopy, skatepark, features, skateObjects, districts, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
+      import("../../levels/beltline-eastside/skate-objects.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
       import("./geo/inman-junction.js"),
       import("./geo/inman-south-paving.js"),
@@ -27,6 +29,7 @@ export const LEVELS = {
       import("./geo/zone3/park.js"),
       import("./geo/zone4/streets.js"),
       import("./geo/eastside-zone-5.js"),
+      import("./geo/eastside-zone-6.js"),
     ]);
     // The skatepark (#222) grades the terrain under its pad, so it goes in
     // before anything reads the ground. The City historic districts (#407)
@@ -36,7 +39,9 @@ export const LEVELS = {
     const southInman = withInmanSouthPaving(withInmanJunction(withCityMetadata));
     const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(southInman))));
     const central = withEastsideZone4(withEastsideZone3(withEastsideZone2(access)));
-    return withEastsideZone5(central);
+    // The skate objects on mapped features (#14) stand on the finished
+    // ground, so they go in last.
+    return withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default);
   },
 };
 

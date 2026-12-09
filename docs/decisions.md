@@ -3843,3 +3843,10 @@ Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time
 Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · The skate-object and city-clipping screenshots again, on the cloud T4 (#518)
+
+The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15 files) and `reports/city-clipping-286/` showed the old object positions. They now come from `main` `c66ded43` on the cloud Tesla T4, the machine that the owner chose for the stored screenshots. The load average was 1.7 at the start and 2.4 at the end. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed (3 tests).
+
+- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. All 8 stops have 0 cm of mesh inside the shape. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
+- The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.

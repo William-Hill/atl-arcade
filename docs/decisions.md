@@ -3797,6 +3797,9 @@ The audit for #490 found no bound that hides an object in the view at the Ralph 
 
 Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is the same for a 24-bit buffer, but the driver chooses the size of one polygon offset unit. The count of changed pixels from a 1 mm camera move is not a pass limit, because on the software GPU it changes by some hundreds from run to run.
 
+### December 9, 2026 · npm test runs on every pull request (#526)
+Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel deploy and the `e2e-smoke/` checks), so a Vitest failure could reach `main`. The owner chose a separate workflow, `.github/workflows/test.yml`. It runs `npm ci` and `npm test` on Node 24 for each pull request and for each push to `main`. It needs no secrets. `deploy-vercel.yml` is not changed. Playwright is not in this workflow: the specs need a GPU or long SwiftShader timeouts (#519).
+
 ### December 9, 2026 · Zone seam flicker limits on a hardware GPU (#484)
 
 Measure the #484 flicker on a hardware GPU and give it pass limits in `e2e/zone-seams.spec.js`. The run used a Tesla T4 through ANGLE on Vulkan (`reports/gpu-preflight/README.md`).
@@ -3815,3 +3818,4 @@ Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % gr
 On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
 
 The gray wedge at the north approach is not a depth fault. The spec samples the heights on a 1 m grid: the zone 2 `Trail_Angier_Concrete` lies a median 192 mm (at most 272 mm) under the geodata ground at all 96 points, so the geodata trail covers it. The zone 3 corridor concrete lies 16 mm to 33 mm above the geodata ground. No depth offset can repair a gap of that size. The repair is in the art (a new bake with the trail at the geodata height), so the spec records these heights with no pass limit, and #484 stays open for that work.
+||||||| d2c636d7

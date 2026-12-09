@@ -5,6 +5,7 @@
 
 import { GREYBOX } from "./greybox.js";
 import { withSkatepark } from "./skatepark.js";
+import { withSkateObjects } from "./skate-objects.js";
 import { withHistoricDistricts } from "./geo/historic-districts.js";
 import { withStyleDistricts } from "./geo/styles.js";
 import { withFacadeRules } from "./geo/facade-rules.js";
@@ -19,11 +20,12 @@ function facadeRulesVariant() {
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
+    const [level, canopy, skatepark, features, skateObjects, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
+      import("../../levels/beltline-eastside/skate-objects.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
       facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
       import("./geo/inman-junction.js"),
@@ -48,7 +50,10 @@ export const LEVELS = {
     const southInman = withInmanSouthPaving(withInmanJunction(withCityMetadata));
     const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(southInman))));
     const central = withEastsideZone4(withEastsideZone3(withEastsideZone2(access)));
-    return withFacadeRules(withEastsideZone6(withEastsideZone5(central)), rules.default);
+    // The skate objects on mapped features (#14) stand on the finished
+    // ground, so they go in after the zones; the facade rules tag only
+    // buildings and go on top.
+    return withFacadeRules(withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default), rules.default);
   },
 };
 

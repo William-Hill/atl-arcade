@@ -6,6 +6,16 @@
 
 * { box-sizing: border-box; }
 
+/* The focus ring of an item that has no ring of its own (#259): a scroll
+   container, which the browser lets the keyboard focus so the arrow keys
+   scroll it (a dialog, a list). The ring is inside the box, so a parent
+   that clips does not hide it. :where() has no weight: a rule of a screen
+   wins. */
+:where(dialog, div, section, ul, ol):focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+/* The same for a control with no ring of its own (the PHOTO button had
+   only the 1 px ring of the browser). */
+:where(button, a, input, select, summary, [tabindex]):focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -30,7 +40,10 @@ html, body {
   gap: 2px;
   font-size: 13px;
   line-height: 1.4;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  /* On the dark pill of the HUD: 4.5:1 or more over any scene (#259). */
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--hud-pill);
   pointer-events: none;
   /* Keep the text clear of the minimap in the bottom right corner. */
   max-width: calc(100vw - 232px);
@@ -40,7 +53,8 @@ html, body {
    of them too. */
 body:not(.touch):has(#minimap) #shell-info { max-width: calc(100vw - 370px); }
 
-#shell-info strong { color: var(--atl-pink); }
+/* A lighter pink than the brand pink: 4.5:1 or more on the pill. */
+#shell-info strong { color: #ff80c4; }
 
 /* Developer hints show only with ?dev=1 or ?debug=1. */
 .dev-only { display: none; }
@@ -213,7 +227,7 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   padding: 6px 12px;
   border: 2px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7);
+  background: var(--hud-pill);
   color: var(--atl-paper);
   font: inherit;
   font-size: 13px;
@@ -222,7 +236,9 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
 
 #skater-select button span { font-size: 11px; opacity: 0.75; }
 #skater-select button[aria-pressed="true"] { border-color: var(--atl-pink); }
-#skater-select button[aria-pressed="true"] strong { color: var(--atl-pink); }
+/* A lighter pink than the brand pink: 4.5:1 or more on the pill (#259). */
+#skater-select button[aria-pressed="true"] strong { color: #ff80c4; }
+#skater-select button:focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
 
 /* Touch controls (src/input/touch.js). Shown only on a touch screen. The
    targets are 64 px or larger and stay inside the safe area. */

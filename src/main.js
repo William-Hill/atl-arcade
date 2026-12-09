@@ -8,7 +8,7 @@ import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/sk
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
-import { createFollowCamera } from "./render/follow-camera.js";
+import { createFollowCamera, skateFeatures } from "./render/follow-camera.js";
 import { createScreenFlash } from "./ui/screen-flash.js";
 import { advance, createStepper } from "./sim/fixed-step.js";
 import { createSkaterEnv, oneButtonContext } from "./sim/skate/skater.js";
@@ -1404,7 +1404,7 @@ function runScript(entries, { position, yaw } = {}) {
 // Mouse drag on the canvas and the right stick turn the follow camera.
 let lookInput = null;
 if (view === "follow") {
-  follow = createFollowCamera(camera, { RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }) });
+  follow = createFollowCamera(camera, { RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
   lookInput = createLookInput({ element: renderer.domElement });
 }
 
@@ -2783,6 +2783,10 @@ window.__atl = {
   projectSkater,
   get cameraState() {
     return follow ? follow.state : null;
+  },
+  // The next skate feature of the follow camera and its lead (#474).
+  get cameraFeature() {
+    return follow ? follow.feature : null;
   },
   get cameraLook() {
     return follow ? { ...follow.look } : null;

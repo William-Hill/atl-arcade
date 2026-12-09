@@ -365,3 +365,16 @@ Branch `claude/affectionate-hypatia-60t9al` from `main` at `6e236b5c`; one pull 
 | Hooks | `src/main.js` (import, `?groundcull=0`, one update call, two debug entries) | Same spec |
 
 Open follow-ups: an art bake for the saw cut sheets that lie partly above the pavement and for the north approach of the Ralph McGill bridge (`scripts/blender/` owns it); far tree coverage (#288).
+
+## WCAG 2.1 AA check and text page (#259), 2026-12-09
+
+Branch `claude/nice-dijkstra-2vz9vl` from `main` (train 2, lane L6). Design: `docs/decisions.md`, 2026-12-09. The style pass #302 is a stacked branch on this one.
+
+| Part | Where | Verified |
+|---|---|---|
+| axe-core check, contrast over any scene, keyboard-only walk, reduced motion | `e2e/a11y.spec.js`, `e2e/a11y-helpers.js` | Playwright (6 tests, `?look=toon`); screenshots `e2e/__screenshots__/a11y-*.jpg` |
+| Text page with all facts, story cards and sources | `facts.html`, `src/ui/text-page.js`, `src/ui/text-page.css`, `tools/vite/text-page.js` | Vitest `text-page.test.js`; Playwright `a11y.spec.js`; `npm run build` |
+| Start screen: Tab focus, link to the text page, text on pills | `src/ui/front-screen.js`, `src/ui/skater-select.js` | Playwright `a11y.spec.js` |
+| Button names, map Tab loop, default focus ring | `src/ui/` (settings, photo, trick list, map, Guide, results, turn hint), `src/shell.css` | Playwright `a11y.spec.js` |
+
+NOT verified: no screen reader, no screen reader user, no person, no physical phone; the PBR look; the full Playwright suite did not run.

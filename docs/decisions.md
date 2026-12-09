@@ -3802,4 +3802,3 @@ Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel 
 
 ### December 9, 2026 · Zone 7 route crossingMarketSouth stops before the edge fence (#522)
 `scripts/zone7/routes.mjs` exited 1 on `main`. The last point of `crossingMarketSouth` was `[-95.16, 972.96]`, on the level bound. The edge fence (`src/level/edge-fence.js`) has its inner face 3 m inside the bound, at z 969.96, so the skater stopped at z 969.654, 2.1 m before the target. The route now ends at `[-95.54, 969.2]`. The plan reaches 241.78 m of its target, and the route still rides `w742982445` and `w742982435`, the two surfaces that `scripts/zone7/verify.mjs` asserts. The stored replay `reports/zone7/replay.json` did not change.
-||||||| d2c636d7

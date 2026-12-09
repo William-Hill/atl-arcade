@@ -31,7 +31,7 @@
 import { FACE, orientRing } from "./extrude.js";
 import { createGeoGroundSampler, pointInRings } from "./geo-ground.js";
 import { AWNING_COLORS, GEO_TILE, buildingTest, muralWalls, streetTest, streetWalls } from "./geo-mesh.js";
-import { BELT, HOUSE_STYLES, SIGN_COLORS, STYLES, STYLE_INDEX, awningHeight, chooseStyle, floorCount, hash32, roofForm, seededRandom, wallColor } from "./styles.js";
+import { BELT, HOUSE_STYLES, SIGN_COLORS, STYLES, STYLE_INDEX, awningHeight, chooseStyle, floorCount, hash32, roofForm, roofPitch, seededRandom, wallColor } from "./styles.js";
 import { buildingSpan, terrainOf } from "./terrain.js";
 import { BULKHEAD, bulkheadBox, minRect, roofPlan } from "./roof-plan.js";
 import { claimedIds } from "./landmarks.js";
@@ -279,7 +279,7 @@ export function wallBox(m, o, t, n, a0, a1, y0, y1, out, color, style, bottom = 
 // `covers` (facade-kit-glb.js kitCovers()) lists the windows and bay lines
 // that the GLB facade kit dresses (pbr look): they get no sill, lintel,
 // head, or pier here.
-export function wallDepth(m, ring, top, style, si, base = 0, mural = null, floors = Math.max(1, Math.round((top - base) / style.floorHeight)), covers = null) {
+export function wallDepth(m, ring, top, style, si, base = 0, mural = null, floors = Math.max(1, Math.round((top - base) / style.floorHeight)), covers = null, pitch = KIT.roof.pitch) {
   const counts = { sill: 0, pier: 0, lintel: 0, head: 0 };
   const floorH = (top - base) / floors;
   const sills = !NO_SILLS.has(style.id);
@@ -287,7 +287,7 @@ export function wallDepth(m, ring, top, style, si, base = 0, mural = null, floor
   const [ww, wh] = style.window;
   // A lintel or a head stays under the cornice and its bed molding, and
   // under the eave of a house roof.
-  const ceiling = hasCornice(style, top - base) ? top - KIT.cornice.height - KIT.bed.height : HOUSES.has(style.id) ? top - KIT.roof.overhang * Math.tan(KIT.roof.pitch) : top;
+  const ceiling = hasCornice(style, top - base) ? top - KIT.cornice.height - KIT.bed.height : HOUSES.has(style.id) ? top - KIT.roof.overhang * Math.tan(pitch) : top;
   for (let i = 0; i < ring.length; i += 1) {
     const [px, pz] = ring[i];
     const [qx, qz] = ring[(i + 1) % ring.length];
@@ -365,18 +365,35 @@ function ringArea(ring) {
 }
 
 // A gable roof over the footprint's rectangle, with the ridge on the long
-// axis. Returns false when the footprint is not near a rectangle or is too
-// wide for a house roof.
-export function gableRoof(m, ring, top, wall, shingle, style) {
+// axis, at `pitch` (radians). Returns false when the footprint is not near
+// a rectangle or is too wide for a house roof.
+// True when a gable roof fits the ring: the short side is in the span of
+// the kit and the ring fills most of its rectangle.
+function gableFits(ring) {
   const r = minRect(ring);
-  if (!r || r.short > KIT.roof.maxSpan || ringArea(ring) / r.area < KIT.roof.minFill) return false;
+  return Boolean(r) && r.short <= KIT.roof.maxSpan && ringArea(ring) / r.area >= KIT.roof.minFill;
+}
+
+// True when buildingKit() gives the building a gable roof (gableRoof() or
+// the Victorian roof), so the roof has no flat part for the roof plan. The
+// roof props (props.js roofProps()) use it: a building with a gable from
+// the facade rule file (#318) or from the OSM roof shape gets no roof units
+// at the wall top.
+export function hasGableRoof(b, style) {
+  if (!(b.outer?.length >= 3) || !(b.height > 0) || b.height > KIT.roof.maxHeight) return false;
+  return roofForm(b, style) === "gable" && gableFits(orientRing(b.outer, false));
+}
+
+export function gableRoof(m, ring, top, wall, shingle, style, pitch = KIT.roof.pitch) {
+  const r = minRect(ring);
+  if (!gableFits(ring)) return false;
   const oh = KIT.roof.overhang;
   const hl = r.long / 2 + oh;
   const hs = r.short / 2 + oh;
-  const rise = (r.short / 2) * Math.tan(KIT.roof.pitch);
+  const rise = (r.short / 2) * Math.tan(pitch);
   // The eave drops below the wall top by the overhang slope, as on a real
   // house, so the roof edge covers the wall top.
-  const eave = top - oh * Math.tan(KIT.roof.pitch);
+  const eave = top - oh * Math.tan(pitch);
   const ridge = top + rise;
   const { cx, cz, ux, uz } = r;
   const vx = -uz;
@@ -388,7 +405,7 @@ export function gableRoof(m, ring, top, wall, shingle, style) {
   const e3 = at(-hl, hs, eave);
   const r0 = at(-hl, 0, ridge);
   const r1 = at(hl, 0, ridge);
-  const slope = Math.cos(KIT.roof.pitch);
+  const slope = Math.cos(pitch);
   quad(m, e0, e1, r1, r0, shingle, [-vx * slope, 1, -vz * slope], style);
   quad(m, e3, e2, r1, r0, shingle, [vx * slope, 1, vz * slope], style);
   // The soffit under each eave overhang is left open: it is hidden from the
@@ -886,7 +903,7 @@ export function porchSteps(deck, ground) {
 // under the first floor windows, two steps, and a painted door. `wall` is
 // the wall color: the knee walls and the roof fascia match the house.
 // Returns 1 when it builds the porch, else 0.
-export function housePorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0]) {
+export function housePorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0], pitch = KIT.roof.pitch) {
   const P = KIT.porch;
   if (!front || front.edge < 0 || front.edge >= ring.length) return 0;
   const w = wallOf(ring, front.edge);
@@ -906,7 +923,7 @@ export function housePorch(m, ring, style, si, base, floorH, top, front, foot = 
   if (depth < P.minDepth) return 0;
   // The roof: under the eave of a gable roof and under the window sills of
   // the second floor.
-  const eave = top - KIT.roof.overhang * Math.tan(KIT.roof.pitch);
+  const eave = top - KIT.roof.overhang * Math.tan(pitch);
   const sill2 = floorH < top - base - 0.01 ? base + (1 + WINDOW_CENTER - (style.window[1] + FRAME) / 2) * floorH - KIT.sill.height : Infinity;
   const yb = Math.min(base + floorH - 0.1, eave - 0.1, sill2 - 0.15);
   const yf = yb - P.rise;
@@ -1094,12 +1111,12 @@ function balustrade(m, o, t, n, a0, a1, d0, d1, dt, color, si) {
 // into mesh `m`. `side` (1 or -1) moves the gable toward the +t or -t end
 // of the front wall `frontEdge`. Returns false when the footprint is not
 // near a rectangle or is too wide, as gableRoof().
-export function victorianRoof(m, ring, top, wall, shingle, accent, style, frontEdge, side = 1) {
+export function victorianRoof(m, ring, top, wall, shingle, accent, style, frontEdge, side = 1, pitch = VICTORIAN.pitch) {
   const V = VICTORIAN;
   const r = minRect(ring);
   if (!r || r.short > KIT.roof.maxSpan || ringArea(ring) / r.area < KIT.roof.minFill) return false;
   const oh = KIT.roof.overhang;
-  const tp = Math.tan(V.pitch);
+  const tp = Math.tan(pitch);
   const hl = r.long / 2 + oh;
   const hs = r.short / 2 + oh;
   const eave = top - oh * tp;
@@ -1255,7 +1272,7 @@ export function victorianTurret(m, ring, edge, plan, foot, base, top, floorH, wa
 // run around the corner onto the side wall (`front.wrap`, houseFronts()).
 // The two shed roofs meet on a hip line at the corner. Returns 1 when it
 // builds the porch, else 0.
-export function victorianPorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0], accent = style.trim, plan = null) {
+export function victorianPorch(m, ring, style, si, base, floorH, top, front, foot = base, wall = style.walls[0], accent = style.trim, plan = null, pitch = VICTORIAN.pitch) {
   const P = KIT.porch;
   const V = VICTORIAN.porch;
   if (!front || front.edge < 0 || front.edge >= ring.length) return 0;
@@ -1275,7 +1292,7 @@ export function victorianPorch(m, ring, style, si, base, floorH, top, front, foo
   // The wrap run, when the side wall has room.
   const wrap = front.wrap && Number.isFinite(front.wrap.clear) && front.wrap.clear - P.margin >= P.minDepth ? front.wrap : null;
   if (wrap) depth = Math.min(depth, wrap.clear - P.margin);
-  const eave = top - KIT.roof.overhang * Math.tan(VICTORIAN.pitch);
+  const eave = top - KIT.roof.overhang * Math.tan(pitch);
   const sill2 = floorH < top - base - 0.01 ? base + (1 + WINDOW_CENTER - (style.window[1] + FRAME) / 2) * floorH - KIT.sill.height : Infinity;
   const yb = Math.min(base + floorH - 0.1, eave - 0.1, sill2 - 0.15);
   const yf = yb - P.rise;
@@ -1414,16 +1431,20 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   // the line of the facade floors.
   const floors = floorCount(b, style, top - base);
   const floorH = (top - base) / floors;
-  const d = wallDepth(depth, ring, top, style, si, base, mural, floors, covers);
+  // The eave clearance of the walls and the porch: the gable pitch of the
+  // facade rule file (#318) under a gable, else the kit pitch, so the pitch
+  // of a flat roof changes nothing.
+  const pitch = roofForm(b, style) === "gable" ? roofPitch(b, KIT.roof.pitch) : KIT.roof.pitch;
+  const d = wallDepth(depth, ring, top, style, si, base, mural, floors, covers, pitch);
   counts.sill = d.sill;
   counts.pier = d.pier;
   counts.lintel = d.lintel;
   counts.head = d.head;
   if (style.id === "victorian-house" && b.height <= KIT.roof.maxHeight) return victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts);
-  if (HOUSES.has(style.id) && front && !(mural && mural.edge === front.edge)) counts.porch = housePorch(depth, ring, style, si, base, floorH, top, front, foot, wallColor(style, b.id));
+  if (HOUSES.has(style.id) && front && !(mural && mural.edge === front.edge)) counts.porch = housePorch(depth, ring, style, si, base, floorH, top, front, foot, wallColor(style, b.id), pitch);
   if (roofForm(b, style) === "gable" && b.height <= KIT.roof.maxHeight) {
     const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
-    if (gableRoof(m, ring, top, wallColor(style, b.id), shingle, si)) {
+    if (gableRoof(m, ring, top, wallColor(style, b.id), shingle, si, pitch)) {
       counts.roof = 1;
       return counts;
     }
@@ -1474,15 +1495,18 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
 
 // The kit of a Victorian house (#407): the wrap porch, the hip roof with
 // the front gable, and the corner turret. Returns the part counts.
+// A flat rule roof (#318) keeps the porch, with no hip roof and no turret.
 function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts) {
+  const flat = b.facadeRule?.roof === "flat";
+  const pitch = flat ? 0 : roofPitch(b, VICTORIAN.pitch);
   const edge = front?.edge ?? longestWall(ring);
   const plan = victorianPlan(b.id, ring, edge);
   const wall = wallColor(style, b.id);
   const accent = style.accents[hash32(`${b.id}:accent`) % style.accents.length];
   const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
-  if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan);
+  if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan, pitch);
   // The gable goes toward the porch end: away from the turret.
-  if (!victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1)) return counts;
+  if (flat || !victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1, pitch)) return counts;
   counts.roof = 1;
   counts.turret = victorianTurret(m, ring, edge, plan, foot, base, top, floorH, wall, accent, shingle, style.trim, style.glass, si);
   return counts;

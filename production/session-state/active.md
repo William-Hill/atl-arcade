@@ -341,3 +341,15 @@ Branch `feat/305-callouts` from `epic/city-look`; draft PR, base `epic/city-look
 | Hooks: landmark claim, combo bank | `src/main.js` | NOT verified by the spec: it pushes the claim and combo callouts through `window.__atl.callouts`, not through a real claim or a real bank |
 
 NOT verified: the 55 FPS gate (3.5 FPS in this container with or without the callouts); the motion at full speed; a real phone.
+
+## #318 Facade rule file, 2026-12-01
+
+Branch `devin/1796149096-318-facade-rules` from `main`; draft PR into `main`. Design: `docs/decisions.md`, 2026-12-01.
+
+| Part | Where | Verified |
+|---|---|---|
+| Rule file parse, match, first match, override, default (pure) | `src/level/geo/facade-rules.js` | Vitest `facade-rules.test.js` |
+| Style, roof, pitch from the rule | `src/level/geo/styles.js`, `src/level/geo/facade-kit.js` | Same Vitest file |
+| Live (empty) and sample rule files | `levels/beltline-eastside/facade-rules*.json`, `src/level/levels.js` | Playwright `e2e/facade-rules.spec.js`: empty file vs `main` screenshot diff; sample shots at 4 restyled buildings |
+
+NOT verified: a rule file on a level other than BeltLine Eastside (only that level has one); FPS (SwiftShader).

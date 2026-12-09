@@ -23,6 +23,7 @@ import { pathToFileURL } from "node:url";
 import { buildingHeight, buildLevel, lidarByOsmId } from "./build-block.mjs";
 import { createProjection } from "../src/level/geo/projection.js";
 import { chooseStyle } from "../src/level/geo/styles.js";
+import { facadeRuleFor, parseFacadeRules } from "../src/level/geo/facade-rules.js";
 import {
   HEIGHT_CONFIDENCE,
   cityAddressText,
@@ -52,7 +53,9 @@ function heightRef(source, { override, overtureRelease, lidarSource }) {
 }
 
 // Builds the records. Pure: the inputs are parsed JSON.
-export function buildSources({ raw, bbox, name, overture, heights, city, lidar = null, structures = null }) {
+export function buildSources({ raw, bbox, name, overture, heights, city, lidar = null, structures = null, facadeRules = null }) {
+  // The facade rule file of the level (levels/<name>/facade-rules.json, #318).
+  const rules = parseFacadeRules(facadeRules);
   const overtureRows = overture?.heights ?? null;
   const lidarRows = lidar ? lidarByOsmId(lidar.heights) : null;
   const lidarSource = lidar ? `${lidar.source}; scripts/lidar-heights.py` : null;
@@ -119,9 +122,12 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
     // Facade: OSM has no material tag on this level, so the value is the
     // game facade style, which is a rule and not a survey.
     const material = tags["building:material"] ?? tags["building:facade:material"];
+    const ruled = material ? null : facadeRuleFor({ ...b, height: height.value }, rules);
     const facade = material
       ? { value: material, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:material" }
-      : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
+      : ruled
+        ? { value: ruled.style, source: "facade-rule", confidence: "low", ref: `levels/${name}/facade-rules.json ${ruled.source} ${ruled.ref} (a game style, not a surveyed material)` }
+        : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
 
     // Address: the city points inside the footprint, else the OSM addr:* tags.
     let minX = Infinity;
@@ -241,7 +247,8 @@ function main() {
   const heights = readJson(resolve(levelDir, "heights.json"))?.heights ?? null;
   const lidar = readJson(resolve(levelDir, "raw", "lidar-heights.json"));
   const structures = readJson(resolve(levelDir, "raw", "fulton-structures.json"));
-  const { records, stats, disagreements } = buildSources({ raw, bbox, name, overture, heights, city, lidar, structures });
+  const facadeRules = readJson(resolve(levelDir, "facade-rules.json"));
+  const { records, stats, disagreements } = buildSources({ raw, bbox, name, overture, heights, city, lidar, structures, facadeRules });
   const problems = records.flatMap(recordProblems);
   if (problems.length) throw new Error(`building-sources: ${problems.length} problems\n${problems.slice(0, 20).join("\n")}`);
   const outDir = resolve(ROOT, "data", "buildings");

@@ -17,6 +17,7 @@ import { withCanopy } from "../src/level/levels.js";
 import { withSkatepark } from "../src/level/skatepark.js";
 import { withHistoricDistricts } from "../src/level/geo/historic-districts.js";
 import { withStyleDistricts } from "../src/level/geo/styles.js";
+import { withFacadeRules } from "../src/level/geo/facade-rules.js";
 import { withInmanJunction } from "../src/level/geo/inman-junction.js";
 import { withInmanSouthPaving } from "../src/level/geo/inman-south-paving.js";
 import { withDobbsAccess } from "../src/level/geo/dobbs-access.js";
@@ -43,7 +44,9 @@ export const BLOCKS = [{ id: "ponce", name: "Ponce City Market to North Avenue",
 export function baseLevel() {
   const level = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(read(`${DIR}level.json`), read(`${DIR}canopy.json`)), read(`${DIR}historic-districts.json`))), read(`${DIR}skatepark.json`), read("../assets/skate-features/features.json"));
   const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(withInmanSouthPaving(withInmanJunction(level))))));
-  return withEastsideZone6(withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access)))));
+  // The facade rules (#318): a rule can change the bay of a storefront, and
+  // thus the planters on its sidewalk. The placement reads the same props as the game.
+  return withFacadeRules(withEastsideZone6(withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access))))), read(`${DIR}facade-rules.json`));
 }
 
 // The mapped features of the raw OpenStreetMap files, in level meters.

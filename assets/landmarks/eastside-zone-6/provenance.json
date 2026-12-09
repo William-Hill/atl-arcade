@@ -85,5 +85,56 @@
       "name": "ATL Arcade shared street, concrete, brick and vegetation materials",
       "use": "Reused concrete, aggregate, asphalt, brick and trim scans and procedural vegetation. See assets/ground/provenance.json, assets/landmarks/textures/provenance.json, assets/landmarks/inman-way/provenance.json, assets/landmarks/inman-curve/provenance.json and assets/landmarks/inman-south/provenance.json."
     }
+  ],
+  "photos": [
+    {
+      "source": "jjnix / Rails-to-Trails Conservancy",
+      "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
+      "date": "Not published. The page and the image file give no date.",
+      "viewpoint": "On the Eastside Trail beside the trail fence at the Inman Way townhomes (about x = 25 m, z = 500 m), looking north-east along the trail toward the North Highland Avenue bridge. The townhomes are on the right.",
+      "use": "Trail paving, the trail fence, the planted edge and the townhome frontage seen from the trail."
+    },
+    {
+      "source": "AtlantaTownhomes.com, Inman Village photo gallery, Inman-Village-Townhomes-2a.jpg",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "date": "2018 or earlier (the watermark reads 2018; the file has no camera date).",
+      "viewpoint": "On the courtyard walk inside the Inman Village Curve, looking along the curved row of brick bays.",
+      "use": "The curved bays, the white cornice, the iron stoop rails and the courtyard walk."
+    },
+    {
+      "source": "AtlantaTownhomes.com, Inman Village photo gallery, Inman-Village-Townhomes-4a.jpg and -5a.jpg",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "date": "2018-09-25 (camera date in the files, 11:46 and 11:47).",
+      "viewpoint": "On the street sidewalks of Inman Village, looking along the townhome fronts under the street trees.",
+      "use": "The masonry colors, the tall divided windows, the white porticos, the raised stoops and the sidewalk setback."
+    },
+    {
+      "source": "AtlantaTownhomes.com, Inman Village photo gallery, Inman-Village-Townhomes-9a.jpg",
+      "url": "https://www.atlantatownhomes.com/project/inman-village-townhomes-atlanta/",
+      "date": "2018-09-25 (camera date in the file, 11:37).",
+      "viewpoint": "On the Eastside Trail at the Inman Village parking, looking north-east toward the North Highland Avenue bridge. The parked cars are on the right.",
+      "use": "The trail paving, the grass verges and the parking edge beside the trail."
+    },
+    {
+      "source": "Ladybird Grove & Mess Hall, event packet LB_EVENTS_9.30.24, pages 3 to 5 and 8",
+      "url": "https://static1.squarespace.com/static/62fe67f87c730513c9d8c414/t/67057709c986596c65208c0b/1738604675992/LB_EVENTS_9.30.24-compressed_1%2B%281%29.pdf",
+      "date": "Packet dated 2024-09-30 (file name), uploaded 2025-02-03. The photographs have no dates.",
+      "viewpoint": "Inside the venue: the patio deck at dusk (page 4), the Lanai interior (page 5), and the grove, the deck and the vintage trailers (page 8). Page 3 is the plan of the venue. The packet gives no camera positions.",
+      "use": "The timber deck, the yellow umbrellas, the screened frontage, the string lights and the patio layout."
+    },
+    {
+      "source": "Real Property Research Group / Georgia Department of Community Affairs, 2020 market study, page 119 (Mariposa Lofts profile)",
+      "url": "https://dca.georgia.gov/document/applications/2020-503madreymspdf/download#page=119",
+      "date": "Report made 2020-06-10, with data as of 2020-04-30. The photographs have no dates.",
+      "viewpoint": "Two street-level views of the corners of Mariposa Lofts. The report does not name the streets.",
+      "use": "The red brick and sand stucco walls, the recessed balconies and the 4-story profile of Mariposa Lofts."
+    },
+    {
+      "source": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "date": "Not recorded. The service mixes images of different dates.",
+      "viewpoint": "Overhead.",
+      "use": "Building outlines, roofs, the parking courts, the pool house roof and the street layout."
+    }
   ]
 }

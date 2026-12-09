@@ -26,7 +26,7 @@ const STYLE = `
 #tricks-toggle {
   position: fixed; right: 16px; bottom: 108px; z-index: 20;
   min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7); color: #f3f3f7; font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: #f3f3f7; font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
 }
 #tricks-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
 #tricks-toggle:focus-visible, #trick-list :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
@@ -86,8 +86,7 @@ function el(tag, parent, props = {}) {
 export function createTrickList({ root = document.body, skater = () => "nia", source = () => "keyboard", bindings = () => null, oneButton = () => false, canOpen = () => true, onChange = () => {}, touch = false } = {}) {
   if (!document.getElementById("trick-list-style")) el("style", document.head, { id: "trick-list-style", textContent: STYLE });
 
-  const toggle = el("button", root, { id: "tricks-toggle", type: "button", innerHTML: "TRICKS<kbd>T</kbd>", title: "Trick list (T)" });
-  toggle.setAttribute("aria-label", "Trick list");
+  const toggle = el("button", root, { id: "tricks-toggle", type: "button", innerHTML: 'TRICKS<kbd aria-hidden="true">T</kbd>', title: "Trick list (T)" });
   toggle.setAttribute("aria-keyshortcuts", "T");
   toggle.setAttribute("aria-haspopup", "dialog");
   toggle.setAttribute("aria-controls", "trick-list");

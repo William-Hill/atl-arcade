@@ -3835,6 +3835,8 @@ Findings of the first run, and the correction of each:
 | Tab left the open map and went to buttons that the map covers | 2.4.3 | Tab goes around the buttons of the map |
 | The PHOTO button and a scroll container (the settings dialog) had only the 1 px focus ring of the browser | 2.4.7 | A default ring of 3 px in `src/shell.css` for each item with no ring of its own |
 | "Press any key", the help text, the selected skater name and the key letters did not have 4.5:1 over a bright scene | 1.4.3 | Each text sits on the dark pill of the HUD. The pink text is `#ff80c4`. The pulse of "Press any key" moves a ring, not the opacity of the text |
+| The game input cancelled Space on a button of the start screen (Space is the jump), so Space did not open the settings | 2.1.1 | The start screen stops Enter and Space on its buttons and its link before the game input. The keyboard test presses Space on the Settings button |
+| The "NEW" stamp of a results card had a translucent background; over a dark picture it measured 4.08:1 in one run | 1.4.3 | The stamp background is opaque paper (6.6:1) |
 
 Text contrast: axe-core cannot measure text over the 3D view or over a translucent panel (it reports "needs review"). `contrastReport()` in `e2e/a11y-helpers.js` measures it in the browser. It blends the layers under each text. Where the last layer is the 3D view, a map canvas or a picture, it computes the contrast over black and over white and keeps the lower value. The spec fails under 4.5:1, for large text too. It measures the 6 screen groups of the ticket and the text page, not the full HUD and not the touch controls; #302 extends it to each screen of `src/ui/`.
 

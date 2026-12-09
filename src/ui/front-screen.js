@@ -156,7 +156,12 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
     // A key in the skater select, on the Settings button or on the text page
     // link: Enter and Space press it, Tab moves the focus.
     const inButton = e.target instanceof Element && e.target.closest?.("#front button, #front a");
-    if (inButton && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) return;
+    if (inButton && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) {
+      // The game input cancels each bound key (Space is the jump). Stop the
+      // key here, so the browser still presses the button or the link.
+      e.stopImmediatePropagation();
+      return;
+    }
     e.stopImmediatePropagation();
     onGesture();
     if (state.phase === "title" && e.code === settingsCode && !e.repeat) {

@@ -159,7 +159,7 @@ export async function contrastReport(page, { root = "body" } = {}) {
       if (sides.some((d) => d > 0) && sides.some((d) => d < 0)) worst = 1;
       const size = Number.parseFloat(cs.fontSize);
       const weight = Number(cs.fontWeight) || 400;
-      rows.push({ id, text: text.slice(0, 40), ratio: Math.round(worst * 100) / 100, size, weight, large: size >= 24 || (size >= 18.66 && weight >= 700), scene, color: cs.color });
+      rows.push({ id, text: text.slice(0, 40), ratio: worst, size, weight, large: size >= 24 || (size >= 18.66 && weight >= 700), scene, color: cs.color });
     }
     force.remove();
     return { rows, behind, clipped };
@@ -168,7 +168,7 @@ export async function contrastReport(page, { root = "body" } = {}) {
 
 // The texts under `min`:1 (the default is 4.5, the WCAG AA level of normal
 // text; this project uses it for large text too, #302).
-export const lowContrast = (report, min = 4.5) => report.rows.filter((r) => r.ratio < min).map((r) => `${r.id} "${r.text}" ${r.ratio}:1`);
+export const lowContrast = (report, min = 4.5) => report.rows.filter((r) => r.ratio < min).map((r) => `${r.id} "${r.text}" ${Math.floor(r.ratio * 100) / 100}:1`);
 
 // The focus ring of the active element: its outline, as the browser draws
 // it. `visible` needs a solid outline of 2 px or more that is not clear.

@@ -74,7 +74,8 @@
   padding: 2px 10px;
   border: 3px solid var(--card-stamp);
   border-radius: var(--ui-radius-sm);
-  background: var(--card-paper-soft);
+  /* Opaque paper: the stamp pink is 6.6:1 on it, over any picture (#259). */
+  background: var(--card-paper);
   color: var(--card-stamp);
   font: var(--ui-weight-black) var(--ui-text-2xl)/1.1 var(--ui-font);
   letter-spacing: 0.12em;
@@ -188,7 +189,8 @@
   padding: 0 4px;
   border: 2px solid var(--card-stamp);
   border-radius: var(--ui-radius-xs);
-  background: var(--card-paper-soft);
+  /* Opaque paper: the stamp pink is 6.6:1 on it, over any picture (#259). */
+  background: var(--card-paper);
   color: var(--card-stamp);
   font: var(--ui-weight-black) var(--ui-text-2xs)/1.2 var(--ui-font);
   letter-spacing: 0.08em;

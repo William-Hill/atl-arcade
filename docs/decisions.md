@@ -3472,7 +3472,7 @@ Update 2026-12-08 (review of #466):
 - `parkedCars()` gets the padded ground. With the trunk radius the level has the same parked cars as `main`: 450 after #511 (454 before it). The wide tree colliders removed 2. A test in `parking.test.js` holds the count range.
 - The wall skin covers the center line of 22 strips. On 21 the covered part is the end of a strip at a wall (`w1409591701` ends at the wall of `w211747264`), or a stretch with 1.5 m or more of open width beside it (`w1118174884`, `w282324122`). Service street `w262895144` goes into the footprint of North Highland Steel (`r4314932`): on `main` its center line is inside the footprint from 10.04 m, and the skin moves the wall to 9.5 m. No route uses that way.
 - A parked car collider is 0.21 m wider on each side than the `CAR_SIZE` box (a van). The Zone 6 route `trailToEast` cut across Montag Circle 0.50 m from the box of a parked van and stopped there. The route now follows the mapped footpath `w334597491` to its node with the Montag sidewalk `w1384938389`, then the sidewalk. The parked car stays. `scripts/zones/routes.test.js` builds every Zone 5 and Zone 6 route on the ground with the parked cars.
-- Skate objects (#14, after the merge of #515): `createLevelEnv()` has a `reach` option. `scripts/place-skate-objects.mjs` uses `reach: false`, because the placement tests the footprint of a model against the props, not the skater. The tree colliders are the rendered trunks, so one trunk is wider than on `main`. The rules move `park-planter:w187954728:2` from 4.5 m to 5.5 m from the trail center line. `levels/beltline-eastside/skate-objects.json` is the new output. The scripted lap grinds the same 4 objects with no fall, no bonk, and no wall slide.
+- Skate objects (#14, after the merge of #515): `createLevelEnv()` has a `reach` option. `scripts/place-skate-objects.mjs` uses `reach: false`, because the placement tests the footprint of a model against the props, not the skater. The tree colliders are the rendered trunks. Correction 2026-12-09 (#518): the trunk is not wider. Its collider went from 0.35 m to 0.16 m, so the ground samples of the placement changed, and the first clear candidate changed. The rules move `park-planter:w187954728:2` from 4.5 m to 5.5 m from the trail center line. `levels/beltline-eastside/skate-objects.json` is the new output. The scripted lap grinds the same 4 objects with no fall, no bonk, and no wall slide.
 
 ## 2026-11-30 — Capture mode and portrait framing for social video
 
@@ -3817,3 +3817,35 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Skate objects stay out of the planting beds (#518)
+
+Problem: `walk-curb:w1118174884` and `park-planter:w187954728:2` stood in the sedge beds of the trail art. The solver read the collision ground only, and the art GLB has no collider.
+
+Decisions:
+- **Keep-out input.** `scripts/place-skate-objects.mjs` reads the bed meshes of `scripts/ponce-trial-geometry.mjs` (the input of the art bake) and writes their outlines to `levels/beltline-eastside/planting-beds.json` (26 rings). The solver keeps each object 0.3 m from a ring and keeps each lane out of a ring. The file is an output: `--check` and a Vitest test compare it with the art source. The other choice was a mask picture of the art GLB. The source data is exact and needs no render.
+- **Prop circles.** The solver tests each prop collider circle against the lane rectangles. A tree or a lamp gets the reach pad of the skater (0.15 m). The lane step stays 0.5 m. The review of #466 said that a step of 0.1 m also moves the access ramp and planter 3, and concluded that `main` had the same sample gap there. That is not the cause: a smaller step makes the rise test (0.12 m between two samples) less strict, so an earlier candidate passes. The two old positions have no prop in a lane.
+- **Gap at a prop.** An object is 1.2 m or more from each prop collider (`propGap`). Planter 1 was 0.33 m from an oak trunk; it is now 1.34 m from the nearest trunk.
+- **More mapped features.** The new rule `path-ledge` puts a 3 m concrete seat wall at the edge of a mapped footpath that goes to the trail. It gives 2 objects (ways `w431795702` and `w310394974`). The rule is first, because a path has few clear positions; the rack rail is now 3.6 m from its node (3.0 m before). The `walk-curb` rule also tries the far edge of a sidewalk. The block has 8 objects on 6 mapped features: 7 grindable objects on 5 features, and 1 ramp. The park way has 3 of the 7 (3 of 6 before). The raw OpenStreetMap files have no more feature classes in reach of this block.
+- **A rule that did not stay.** A solver rule for a clear straight line from the trail to each lane removed the ramp and the rack rail, so it is not in the solver.
+- **Minimum counts.** A block has `least: { grindable: 6, ramp: 1 }`. `--check` exits 1 under these counts, and when an object stands in a bed.
+- **Lap.** The lap planner (`src/playtest/skate-lap.js`) goes by the trail center when the direct line between two objects is not clear, and it continues straight after an edge (to 15 m) when a prop is in the way back. The lap grinds the rack rail, planter 2, and planter 3.
+- **Trim textures.** `createSkateparkView()` has a `shared` option. The view of the skate objects uses the material of the skatepark view, so the 3 trim textures load one time. The edit in `src/main.js` is lines 541 to 545.
+- **Zone 6 route.** `trailToEast` had the point (81.32, 522.06) two times. It has it one time now. The plan result is the same: 162.53 m, 1766 frames, the same end position.
+- **Triangles.** From `assets/skate-features/features.json`: the 3 planters are 11,868 triangles on the high tier (LOD 0) and 4,605 on the phone and low tiers (LOD 1). All 8 objects are 12,140 and 4,877.
+
+Verified:
+- Vitest, full suite: 217 files, 2,937 tests pass. New tests: the keep-out rings, a thin trunk between two lane samples, the gap at a prop, the `path-ledge` rule, the bed file against the art source, no object and no lane in a bed, the faults that `--check` reports, the prop circles on the real level, and the triangle cost.
+- `node scripts/place-skate-objects.mjs --check` passes. With `least` set to 8 and 2 for a test, it printed the two count faults and gave exit code 1.
+- `npm run build` passes.
+- Playwright, `e2e/skate-objects.spec.js` only, headless Chromium on SwiftShader, `quality=high&look=pbr`, 960 x 540: pass in 22 minutes with no console error. The page grinds the 3 lap objects and ends at the position of the pure simulation; a short ride gets to each of the other 5 objects. `sharedMaterial` is true for the skate object view, and the page loads each of the 3 trim textures one time. The 17 pictures from skate height are in `reports/skate-objects-518/`.
+- Phone tier in the browser (`quality=phone&look=pbr`): the skate object view reports 4,877 triangles in 1 draw call, equal to the number from the manifest.
+
+Not verified:
+- No person and no real skater looked at the positions. No photo was compared with them.
+- No hardware GPU and no physical phone. The stored pictures `e2e/__screenshots__/skate-objects-*.jpg` are not made again: they show the old positions, and the two `walk-curb` pictures show an object that is gone.
+- The full Playwright suite did not run.
+- The keep-out covers the planting beds of `ponce-trail.glb` only. Other art solids have no collider and are not in the input. One example is in the pictures: one lane of `path-ledge:w310394974` ends on the timber steps of the art at Ford Factory Lofts (`reports/skate-objects-518/skate-objects-path-ledge-w310394974.jpg`).
+- The solver tests the trunk of a tree, not its crown. The crown of a low tree hangs in front of planter 1 (`skate-objects-park-planter-w187954728-1.jpg`).
+- The lap planner does not read the beds: the guide line can cross a bed between the trail and an object.
+- The drop simulation of the #466 review (108 of 1,780 drops pinned at planter 1) was not run again. The gap rule replaces it: 1.34 m at planter 1.

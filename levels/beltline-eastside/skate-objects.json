@@ -1,7 +1,7 @@
 {
   "v": 1,
   "note": "The output of scripts/place-skate-objects.mjs. Do not edit a position: change a rule in src/level/skate-placement.js and run the script again. `feature` is the OpenStreetMap id (n = node, w = way). `position` is [x, y, z] in level meters, `yaw` is the model turn about +y, `station` is the distance along the block, and `offset` is the distance from the trail center line.",
-  "source": "OpenStreetMap (ODbL 1.0), levels/beltline-eastside/raw/overpass.json and raw/street-furniture.json",
+  "source": "OpenStreetMap (ODbL 1.0), levels/beltline-eastside/raw/overpass.json and raw/street-furniture.json. Keep-out: levels/beltline-eastside/planting-beds.json",
   "constants": {
     "reach": 35,
     "margin": 0.3,
@@ -15,6 +15,8 @@
     "trailMargin": 0.75,
     "walkMargin": 0.2,
     "apart": 0.6,
+    "propGap": 1.2,
+    "bedMargin": 0.3,
     "rackShift": 3,
     "rackLong": 20,
     "stepsSide": 1.5,
@@ -46,6 +48,10 @@
         -894
       ],
       "meters": 175,
+      "least": {
+        "grindable": 6,
+        "ramp": 1
+      },
       "objects": [
         {
           "id": "access-ramp:w431795703",
@@ -70,6 +76,27 @@
           "side": "right"
         },
         {
+          "id": "path-ledge:w431795702",
+          "rule": "path-ledge",
+          "kind": "ledge",
+          "model": "ledge_concrete_3m",
+          "feature": "w431795702",
+          "tags": {
+            "highway": "footway",
+            "name": "Beltline Access Line",
+            "surface": "paved"
+          },
+          "position": [
+            -115.8,
+            13.96,
+            -876.42
+          ],
+          "yaw": 0.1919,
+          "station": 16.2,
+          "offset": 8.2,
+          "side": "right"
+        },
+        {
           "id": "rack-rail:n10226559258",
           "rule": "rack-rail",
           "kind": "rail",
@@ -79,13 +106,13 @@
             "amenity": "bicycle_parking"
           },
           "position": [
-            -114.28,
-            13.98,
-            -878.09
+            -111.06,
+            14.05,
+            -872.64
           ],
           "yaw": -1.3578,
-          "station": 14.9,
-          "offset": 6.4,
+          "station": 20.8,
+          "offset": 4.4,
           "side": "right"
         },
         {
@@ -96,34 +123,33 @@
           "feature": "w187954728",
           "tags": {},
           "position": [
-            -112.11,
+            -113.09,
             14,
-            -863.02
+            -862.8
           ],
           "yaw": -1.3518,
           "station": 30,
-          "offset": 7.5,
+          "offset": 8.5,
           "side": "right"
         },
         {
-          "id": "walk-curb:w1118174884",
-          "rule": "walk-curb",
+          "id": "path-ledge:w310394974",
+          "rule": "path-ledge",
           "kind": "ledge",
           "model": "ledge_concrete_3m",
-          "feature": "w1118174884",
+          "feature": "w310394974",
           "tags": {
-            "footway": "sidewalk",
             "highway": "footway",
-            "surface": "concrete"
+            "name": "Beltline Access Line"
           },
           "position": [
-            -94.62,
-            13.02,
-            -834.76
+            -85.6,
+            13.52,
+            -809.91
           ],
-          "yaw": 1.7688,
-          "station": 61.4,
-          "offset": 3.4,
+          "yaw": -2.6137,
+          "station": 88,
+          "offset": 6.1,
           "side": "left"
         },
         {
@@ -134,14 +160,14 @@
           "feature": "w187954728",
           "tags": {},
           "position": [
-            -86.71,
-            13.47,
-            -811.68
+            -96.36,
+            13.51,
+            -802.15
           ],
-          "yaw": -1.2882,
-          "station": 86,
-          "offset": 5.5,
-          "side": "left"
+          "yaw": -1.2167,
+          "station": 92,
+          "offset": 6.5,
+          "side": "right"
         },
         {
           "id": "park-planter:w187954728:3",
@@ -213,11 +239,25 @@
         },
         {
           "rule": "walk-curb",
+          "feature": "w1118174884",
+          "reasons": {
+            "on building": 4,
+            "ground not flat": 69,
+            "on prop": 16,
+            "on path": 10,
+            "on sidewalk": 11,
+            "lane on prop": 1,
+            "on planting bed": 5
+          }
+        },
+        {
+          "rule": "walk-curb",
           "feature": "w1118174885",
           "reasons": {
             "ground not flat": 1,
             "on prop": 1,
-            "on sidewalk": 2
+            "on sidewalk": 4,
+            "lane has a step": 2
           }
         },
         {

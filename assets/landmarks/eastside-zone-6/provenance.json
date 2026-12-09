@@ -1,18 +1,31 @@
 {
-  "assets": ["inman-village.glb", "ladybird-grove.glb", "lake-avenue-mid.glb", "lake-avenue-east.glb"],
+  "assets": [
+    "inman-village.glb",
+    "ladybird-grove.glb",
+    "lake-avenue-mid.glb",
+    "lake-avenue-east.glb",
+    "mariposa.glb"
+  ],
   "date": "2026-12-08",
   "tool": "Headless Blender 5.3 with the Blender Python API and the Draco glTF exporter",
   "prompt": "Extend the Skate ATL PBR streetscape from the Eastside Trail to the Inman Village and Lake Avenue east blocks, for z from 470 m to 760 m east of x = -50 m. Bring the photo-referenced Inman Way townhomes, the Inman Village Curve townhomes and Ladybird Grove into the normal level. Fit the scored trail concrete, the sidewalks, the asphalt and the curb ramps to the playable terrain. Keep one owner for each feature on a zone line.",
-  "method": "scripts/zones/eastside-zone-6/bake.py rebuilds the four packages. scripts/zones/eastside-zone-6/geometry.mjs takes the surface geometry from the current runtime Eastside level, USGS 3DEP terrain and OpenStreetMap centerlines, and clips it at the zone lines. The townhome and Ladybird Grove builders are the builders of the earlier trail passes (scripts/blender/inman-way.py, inman-curve.py and inman-south.py), with footprints and heights from the level data. The street widths, the curb-ramp dimensions, the window and door rhythm, the stoops, the patio furniture and the fence are modeling estimates. The photographs are references only. No photograph, logo or mural text is in the assets. The ordinary blocks keep the shared PBR facade kit of the level.",
+  "method": "scripts/zones/eastside-zone-6/bake.py rebuilds the five packages. scripts/zones/eastside-zone-6/geometry.mjs takes the surface geometry from the current runtime Eastside level, USGS 3DEP terrain and OpenStreetMap centerlines, and clips it at the zone lines. The townhome and Ladybird Grove builders are the builders of the earlier trail passes (scripts/blender/inman-way.py, inman-curve.py and inman-south.py), with footprints and heights from the level data. The street widths, the curb-ramp dimensions, the window and door rhythm, the stoops, the patio furniture and the fence are modeling estimates. The photographs are references only. No photograph, logo or mural text is in the assets. The ordinary blocks keep the shared PBR facade kit of the level. The Mariposa package (added 2026-12-09) reuses the builders of the Montag trial pass (scripts/blender/montag-access.py, scripts/montag-access-geometry.mjs), less the trail slabs, the trail shoulders and the access spur that zone 4 draws, and less the trail trees, which stay the tree props of the level.",
   "content": [
     {
       "export": "inman-village.glb",
-      "features": ["w83291377 from z = 470 m to x = -50 m", "w211062132", "w334597487", "inman-trail-parking"],
+      "features": [
+        "w83291377 from z = 470 m to x = -50 m",
+        "w211062132",
+        "w334597487",
+        "inman-trail-parking"
+      ],
       "content": "The scored trail with its shoulders and verge grass, the Inman Way townhomes, the Inman Village Curve townhomes with the courtyard walk and the trail fence, and the streets, sidewalks and curb ramps from x = -50 m to x = 130 m."
     },
     {
       "export": "ladybird-grove.glb",
-      "features": ["w211061638"],
+      "features": [
+        "w211061638"
+      ],
       "content": "Ladybird Grove: the painted brick building, the screened frontage, the timber deck, the gravel patio, the yellow umbrellas and the patio fence."
     },
     {
@@ -22,6 +35,16 @@
     {
       "export": "lake-avenue-east.glb",
       "content": "The streets, sidewalks and curb ramps from x = 310 m to the east map edge: Hale Street, Lake Avenue, Waverly Way and Elizabeth Street."
+    },
+    {
+      "export": "mariposa.glb",
+      "features": [
+        "w211062135",
+        "w270469210",
+        "w9239208 near the trail",
+        "w282324122 near the trail"
+      ],
+      "content": "The Montag Circle approach: the two street walls of Mariposa Lofts (red brick, sand stucco bands, recessed balconies), the pool house, the trail edge fence, the planted verge with grass and ground cover, and the Montag Circle asphalt, sidewalk and curb ramps near the trail."
     }
   ],
   "credits": [
@@ -44,6 +67,10 @@
       "name": "jjnix / Rails-to-Trails Conservancy",
       "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
       "use": "Trail edge, paved surface, setback and fence proportion south of Highland Avenue."
+    },
+    {
+      "name": "Montag trial pass sources",
+      "use": "The Mariposa Lofts massing and the pool house height (3.2 m, estimated from aerial imagery). See assets/landmarks/montag-access/provenance.json and docs/research/2026-12-04-skate-atl-relative-scale.md."
     },
     {
       "name": "Esri World Imagery",

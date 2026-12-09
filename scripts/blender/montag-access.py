@@ -73,7 +73,7 @@ def fence(meshes, data):
             meshes.bar(foot, point - up * 0.055, point + up * 0.025, 0.17)
 
 
-def mariposa(meshes, data):
+def mariposa(meshes, data, parapet=False):
     brick = scan("Mariposa fired red brick PBR", ROOT / "assets/landmarks/textures/brick", "A1624F", 0.51, 0.53)
     base_brick = scan("Mariposa base brick PBR", ROOT / "assets/landmarks/textures/brick", "735646", 0.67, 0.64)
     stucco = scan("Mariposa sand stucco PBR", "concrete", "D2C3A4", 0.46, 0.43)
@@ -91,9 +91,12 @@ def mariposa(meshes, data):
         # Survey-scale massing follows the building outline. Photo-guided
         # masonry and openings add depth to the two street-facing walls.
         base = min(a[1], b[1])
-        roof = base + info["height"]
+        # With `parapet`, the walls go up to the roof of the level building.
+        roof = info["top"] if parapet else base + info["height"]
         skin = 0.45
-        meshes.box(brick, frame, length / 2, base + 6.60, skin, length, 13.30, 0.22)
+        # With `parapet`, the brick and the bays also go up to the stucco band.
+        top = roof - 0.87 if parapet else base + 13.25
+        meshes.box(brick, frame, length / 2, (base - 0.05 + top) / 2, skin, length, top - base + 0.05, 0.22)
         meshes.box(base_brick, frame, length / 2, base + 0.80, skin + 0.15, length, 1.70, 0.16)
         meshes.box(stucco, frame, length / 2, roof - 0.48, skin + 0.12, length, 0.78, 0.19)
         meshes.box(cap, frame, length / 2, roof - 0.01, skin + 0.24, length + 0.14, 0.15, 0.42)
@@ -105,7 +108,8 @@ def mariposa(meshes, data):
             facade = band if i % 5 == 0 else stucco
             w = spacing * (0.81 if bay else 0.69)
             face = 0.72
-            meshes.box(facade, frame, center, base + 6.76, 0.62, w, 12.14, 0.20)
+            bay_top = top if parapet else base + 12.83
+            meshes.box(facade, frame, center, (base + 0.69 + bay_top) / 2, 0.62, w, bay_top - base - 0.69, 0.20)
             floor_height = 3.17
             for floor in range(4):
                 floor_y = base + 0.47 + floor * floor_height

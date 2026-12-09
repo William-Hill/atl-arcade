@@ -3817,3 +3817,11 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
+
+The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.
+
+- Before the change, the T4 shot of `venkmans-street` changed by 5.5 % from the old baseline (limit 0.1 %). On SwiftShader at `main`, the test failed before the check: the facade kit GLB did not load in 120 s in 3 tries.
+- On the T4 with the new baseline, the empty rule file changes at most 0.004 % of a shot. The sample rule file changes 4.6 % (`venkmans-street`) to 51 % (`overline-mid`), about the same as before (`sample.json`).
+- To make the baseline again, run the spec on the T4 with `FACADE_UPDATE=baseline` and the hardware GPU flags of `reports/gpu-preflight/README.md`.

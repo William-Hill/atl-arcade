@@ -76,6 +76,10 @@ export const EFFECT_TIERS = {
   grindSparks: { low: 0, phone: 24, high: 60 },
   carveSparks: { low: 0, phone: 16, high: 40 },
   trails: { low: 0, phone: 5, high: 10 },
+  // Landing reads (#481, landing-read.js): the ground ring of a hard
+  // landing and the skid puffs of a bail.
+  landRing: { low: 0, phone: 1, high: 1 },
+  skid: { low: 0, phone: 3, high: 6 },
 };
 
 // Pure: the effects policy for a tier. `reducedMotion` (the

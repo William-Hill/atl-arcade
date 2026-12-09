@@ -3817,3 +3817,7 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · The zone 6 keep-clear guard applies to each crossing (#514)
+
+`withEastsideZone6` skipped all marks when any crossing of the level already had `keepClear`. So a keep-clear mark from another zone would stop zone 6 from marking its own crossings, and parked cars could stand on them again. The guard now applies to each crossing: a crossing that is already marked, or that has no point in the zone, stays as it is. The function still returns the same level object when no crossing changes, so a second call does nothing. The new Vitest test marks one crossing outside the zone first; it fails on the old code.

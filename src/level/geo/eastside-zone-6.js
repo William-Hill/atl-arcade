@@ -29,11 +29,16 @@ const inZone = ([x, z]) => x > ZONE_6_BAND.west && z > ZONE_6_BAND.north && z < 
 // A parked car stood on the mapped Lake Avenue crossing at Hale Street
 // (w1384831587) and closed its curb ramps. Mark each mapped crossing that
 // has a point in the zone, so the parking pass keeps it clear. This includes
-// the three Ashland Avenue crossings on the Zone 7 line.
+// the three Ashland Avenue crossings on the Zone 7 line. A crossing that
+// another pass already marked stays as it is; the level is the same object
+// when no crossing changes.
 export function withEastsideZone6(level) {
-  if (!level.crossings?.length || level.crossings.some(({ keepClear }) => keepClear)) return level;
-  return {
-    ...level,
-    crossings: level.crossings.map(crossing => crossing.points.some(inZone) ? { ...crossing, keepClear: true } : crossing),
-  };
+  if (!level.crossings?.length) return level;
+  let changed = false;
+  const crossings = level.crossings.map(crossing => {
+    if (crossing.keepClear || !crossing.points.some(inZone)) return crossing;
+    changed = true;
+    return { ...crossing, keepClear: true };
+  });
+  return changed ? { ...level, crossings } : level;
 }

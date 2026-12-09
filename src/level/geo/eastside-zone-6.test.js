@@ -45,6 +45,14 @@ describe("Eastside Zone 6 ownership", () => {
     expect(withEastsideZone6(patched)).toBe(patched);
   });
 
+  it("marks each crossing of the zone when another crossing is already marked (#514)", () => {
+    const zone = withEastsideZone6(level).crossings.filter(({ keepClear }) => keepClear).map(({ id }) => id);
+    const outside = level.crossings.find(({ id }) => !zone.includes(id));
+    const premarked = { ...level, crossings: level.crossings.map(c => c === outside ? { ...c, keepClear: true } : c) };
+    const marked = withEastsideZone6(premarked).crossings.filter(({ keepClear }) => keepClear).map(({ id }) => id);
+    expect(marked.sort()).toEqual([...zone, outside.id].sort());
+  });
+
   it("keeps parked cars off the marked crossings", () => {
     const onCrossing = (data) => {
       const cars = parkedCars(data, createLevelEnv(data).sampleGround);

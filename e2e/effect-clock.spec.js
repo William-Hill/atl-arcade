@@ -9,6 +9,8 @@ import { expect, test } from "@playwright/test";
 //   the hold (the sim and the input are continuous). The pictures are a
 //   frame in each hold;
 // - with prefers-reduced-motion the time is smooth and no hit stop starts;
+// - the saved setting `fxTime: "stepped"` (src/ui/settings.js) selects the
+//   stepped time, and the URL flag ?fxtime=smooth wins over it;
 // - a ride with held keys through the Autopilot bridge (a push, a grind with
 //   no balance input that ends in a fall, two hops) has the same falls, the
 //   same movement and the same event ticks with smooth time, with stepped
@@ -199,6 +201,20 @@ const RIDE = [
   { keys: ["W", "Space"], frames: 1 },
   { keys: [], frames: 12 },
 ];
+
+test("the saved setting fxTime selects the stepped time, and the URL flag wins", async ({ page }) => {
+  test.setTimeout(1200000);
+  await page.setViewportSize(VIEW);
+  const errors = collectErrors(page);
+  await page.addInitScript(() => window.localStorage.setItem("atl.settings.v1", JSON.stringify({ fxTime: "stepped" })));
+  await page.goto(BASE);
+  await ready(page);
+  expect(await page.evaluate(() => window.__atl.effects.info.clock.mode)).toBe("stepped");
+  await page.goto(`${BASE}&fxtime=smooth`);
+  await ready(page);
+  expect(await page.evaluate(() => window.__atl.effects.info.clock.mode)).toBe("smooth");
+  expect(errors).toEqual([]);
+});
 
 test("Autopilot bridge ride: the same falls, movement and event ticks with smooth time, stepped time and no effects", async ({ browser }) => {
   test.setTimeout(3000000);

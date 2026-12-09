@@ -935,7 +935,7 @@ const pbrLook = geo && look === "pbr" && params.get("pbrgrade") !== "0" ? create
 // Comic effects (#113, src/render/effects/): speed lines, impact frames and
 // bursts from the controller flags. Emissive overlays: no material or grade
 // change. Off on the low tier, with prefers-reduced-motion, and with ?fx=0.
-const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") });
+const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") || savedSettings.fxTime });
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));

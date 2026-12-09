@@ -140,6 +140,12 @@ describe("skateTriggers", () => {
     expect(skateTriggers(a, { ...b, manual: { balance: 0 } }, DT).carve).toBe(0);
   });
 
+  it("draws no trail in the air (review of #516)", () => {
+    const air = { ...rolling({ speed: 11 }), state: "air" };
+    expect(skateTriggers(rolling({ speed: 11 }), air, DT, true).trail).toBe(false);
+    expect(skateTriggers(air, rolling({ speed: 11 }), DT, false).trail).toBe(true);
+  });
+
   it("starts the trails at the high limit and stops them under the low limit", () => {
     const at = (v, on) => skateTriggers(rolling({ speed: v }), rolling({ speed: v }), DT, on).trail;
     expect(at(8, false)).toBe(false);

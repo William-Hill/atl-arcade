@@ -3817,3 +3817,25 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Stepped effect time at 12 fps and a cosmetic hit stop (#502)
+
+Train 2, lane L4.
+
+What changed:
+- `src/render/effects/effect-clock.js` (pure, new) gives the effects layer its time. Smooth: the frame time. Stepped: `floor(t * 12) / 12`, so the particles, the trails and the speed lines hold each picture for 1/12 s. No time is lost: a step gives the effects the full 1/12 s.
+- The setting: the URL parameter `?fxtime=smooth|stepped`, the saved settings key `fxTime`, and `effects.setTime()`. The owner chose smooth as the default (2026-12-09). The settings menu has no row for it: `src/ui/` belongs to lane L6 in this train.
+- `src/sim/skate/hit-stop.js` `cosmeticHitStopFor()`: 50 ms on a grind start and 80 ms on a hard landing (0.9 s of air or a fall of 7 m/s, the limits of the impact frame). The touchdown of a fall off a rail starts none. For that time the effect time and the pose of the skater hold. The fixed simulation, the skate input and the camera go on. This is not the PERFECT hit stop of #338, which stops the sim.
+- With prefers-reduced-motion (or the reduced motion setting) the time is smooth and no hit stop starts. `?fx=0` also starts no hit stop. The low tier keeps the hit stop: it has no render cost.
+- From the review of PR #516: no skate trail in the air; `resetSkater` calls `effects.clear()`; index loops in place of `for...of` and array destructuring in the tick and frame functions of `skate-fx.js`; the comment on a ribbon break now says what the code does (the old part goes at once).
+
+Hooks in `src/main.js`: the `time` option of `createEffects` (line 937), `effects.clear()` in `resetSkater` (lines 1381 to 1382), and the pose hold in the `skaterView.sync` call (lines 1731 to 1732).
+
+Verified:
+- Vitest: `effect-clock.test.js`, `hit-stop.test.js`, `effects-view.test.js`, `skate-fx.test.js`.
+- Playwright `e2e/effect-clock.spec.js` (SwiftShader, high tier, toon look): with `?fxtime=stepped` the shown time is on the steps of 1/12 s; a grind start and a hard landing hold the effect time while the skater moves on each tick; with prefers-reduced-motion the time is smooth and no hit stop starts.
+- A ride with held keys through the Autopilot bridge has the same falls (1, at tick 184), the same movement and the same event ticks with smooth time, with stepped time and with `?fx=0`. Report: `reports/effect-clock/README.md`.
+
+Not verified: the Autopilot agent service did not run (the ride used the bridge ops in the page); the points of that ride are not compared, because the beat bonus comes from the audio clock; no person looked at the stepped time or the hit stop in motion; no physical phone; the pbr look and the phone tier did not run in the spec; `e2e/skate-fx.spec.js` and `e2e/effects.spec.js` did not run again.
+
+Not done from the review of PR #516: the small gaps at the joints of a ribbon in a tight carve (`burstVertex`), and a fade for the old part of a ribbon after a break.

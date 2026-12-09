@@ -111,7 +111,8 @@ export function resetSkatePool(pool) {
   pool.acc.grind = 0;
   pool.acc.carve = 0;
   pool.trailOn = false;
-  for (const s of pool.strips) {
+  for (let j = 0; j < pool.strips.length; j += 1) {
+    const s = pool.strips[j];
     s.head = 0;
     s.count = 0;
     s.live = false;
@@ -154,7 +155,8 @@ export function skateTriggers(prev, next, dt = SKATE_FX.tick, trailOn = false, o
     // A left turn (a positive angle): the right skate is the outer skate.
     out.side = angle > 0 ? 1 : -1;
   }
-  out.trail = !next.respawned && v >= (trailOn ? k.trail.off : k.trail.on);
+  // No trail in the air: the ribbon lies on the ground (review of #516).
+  out.trail = !next.respawned && next.state !== "air" && v >= (trailOn ? k.trail.off : k.trail.on);
   return out;
 }
 
@@ -162,7 +164,9 @@ export function skateTriggers(prev, next, dt = SKATE_FX.tick, trailOn = false, o
 // (left x, y, z, right x, y, z). On the ground the skates are side by side;
 // on a rail they are in line, the left skate in front.
 export function skatePoints(state, out, k = SKATE_FX) {
-  const [x, y, z] = state.position;
+  const x = state.position[0];
+  const y = state.position[1];
+  const z = state.position[2];
   const yaw = state.yaw ?? 0;
   // The heading (controller.js heading()) and the skater's right.
   const hx = Math.cos(yaw);
@@ -214,7 +218,8 @@ const lerp = (range, t) => range[0] + (range[1] - range[0]) * t;
 export function emitGrindSparks(pool, state, strength, rate, dt = SKATE_FX.tick, k = SKATE_FX) {
   if (!(rate > 0) || !(strength > 0)) return 0;
   const G = k.grind;
-  const [vx, , vz] = state.velocity ?? [0, 0, 0];
+  const vx = state.velocity ? state.velocity[0] : 0;
+  const vz = state.velocity ? state.velocity[2] : 0;
   const n = Math.hypot(vx, vz);
   const yaw = state.yaw ?? 0;
   // The rail direction of travel. With no horizontal velocity, the yaw.
@@ -301,13 +306,14 @@ function pushSample(pool, s, x, y, z, link, segs) {
 // The trail samples of one tick. `on` from skateTriggers(); `segs` is the
 // tier's sample count per skate. Each skate keeps a ring of samples and a
 // tip (the skate now). A stop or a jump breaks the ribbon: the old part
-// fades, and the next sample starts a new part.
+// goes at once (writeSkateInstances() draws to the first break), and the
+// next sample starts a new part.
 export function sampleTrails(pool, state, on, segs, k = SKATE_FX) {
   const T = k.trail;
   pool.trailOn = Boolean(on) && segs > 0;
   if (segs > 0) pool.trailSegs = Math.min(segs, pool.trailMax);
   if (!pool.trailOn) {
-    for (const s of pool.strips) s.live = false;
+    for (let j = 0; j < pool.strips.length; j += 1) pool.strips[j].live = false;
     return;
   }
   skatePoints(state, pool.skates, k);
@@ -366,7 +372,8 @@ export function stepSkatePool(pool, dt, k = SKATE_FX) {
   if (pool.live > 0) {
     for (let i = 0; i < pool.max; i += 1) ageSpark(pool, i, dt, k);
   }
-  for (const s of pool.strips) {
+  for (let q = 0; q < pool.strips.length; q += 1) {
+    const s = pool.strips[q];
     // The oldest samples go first; a strip with no tip and no sample is empty.
     while (s.count > 0) {
       const oldest = (s.head - s.count + pool.trailMax * 2) % pool.trailMax;
@@ -392,7 +399,8 @@ function sampleFade(pool, s, j, frac, k) {
 // sparks). For effectsInfo and the budget tests.
 export function skateInstanceCount(pool) {
   let n = pool.live;
-  for (const s of pool.strips) {
+  for (let q = 0; q < pool.strips.length; q += 1) {
+    const s = pool.strips[q];
     if (s.count === 0) continue;
     n += s.live ? 1 : 0;
     for (let j = 0; j < s.count - 1; j += 1) {
@@ -435,7 +443,8 @@ export function writeSkateInstances(pool, a, from, room, trailColor, k = SKATE_F
   const end = from + Math.max(0, room);
   const T = k.trail;
   let want = 0;
-  for (const s of pool.strips) {
+  for (let q = 0; q < pool.strips.length; q += 1) {
+    const s = pool.strips[q];
     if (s.count === 0) continue;
     // From the head back: the tip quad, then a quad for each linked pair.
     let bx = s.tip[0];

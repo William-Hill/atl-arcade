@@ -3817,3 +3817,18 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Zone 5 and zone 6 prepare their art before it shows (#514)
+
+`src/render/eastside-zone-5.js` and `src/render/eastside-zone-6.js` now give each loaded package to `prepareTrailArt` (`src/render/prepare-trail-art.js`, PR #500) before `scene.add`, as zones 1 and 3 do: one texture upload a frame, then `compileAsync`. Before, the first draw of `inman-village.glb` (40 materials, 25 textures) uploaded all its textures and linked its shaders in one frame.
+
+`scripts/zones/eastside-zone-6/boundary-frames.mjs --gpu` records the frames from a camera jump next to the Inman Village and Lake Avenue mid packages until both are ready, plus 2 s. Cloud T4, high tier, pbr look, 5 runs each, load average under 2.2:
+
+| | Frames over 50 ms (5 runs) | Worst frame | p99 of each run | Time to ready |
+| --- | ---: | ---: | --- | ---: |
+| Before | 11 | 100 ms | 50 to 83 ms | 289 to 468 ms |
+| After | 6 | 83 ms | 33 to 83 ms | 844 to 1066 ms |
+
+- The art now shows about 0.6 s later, after the uploads. The packages load 80 m to 105 m ahead of the view, so a skater does not see the delay.
+- Frames of 83 ms are still there in 4 of 5 runs. The prewarm does not remove them; their cause (the GLB decode, or the city that the jump shows) is not found.
+- Headless Chromium draws at 60 Hz, so the median is 16.7 ms in every run.

@@ -21,13 +21,18 @@ function collectErrors(page) {
   return errors;
 }
 
+// look=toon: in SwiftShader the pbr look (the default since #497) draws about
+// 1 frame a second, too slow for the 600-frame script (#519).
 async function open(page, query) {
-  await page.goto(`/?level=beltline-eastside&mute=1&${query}`);
+  await page.goto(`/?level=beltline-eastside&mute=1&look=toon&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
   await page.waitForFunction(() => window.__atl.level.props && (window.__atl.level.props.loaded || window.__atl.level.props.error), null, { timeout: 60000 });
 }
 
 test("NPCs ride the trail in view of Nia, apart, and a bump never knocks one down", async ({ page }) => {
+  // The page plays the 600-frame script at its frame rate, after a load that
+  // can use the 60 s waits. 30 s is too short on a busy or software GPU (#519).
+  test.setTimeout(120000);
   const errors = collectErrors(page);
   await open(page, "view=follow");
   await page.waitForFunction(() => window.__atl.skaterModel.loaded || window.__atl.skaterModel.error, null, { timeout: 60000 });

@@ -13,6 +13,7 @@ import { buildingSpan, terrainOf } from "../src/level/geo/terrain.js";
 // shell, Nia skates on the trail, and the camera shows the real block.
 
 const LEVEL = JSON.parse(readFileSync(new URL("../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
+const BUDGET = JSON.parse(readFileSync(new URL("../docs/perf/budget.json", import.meta.url), "utf8")).tiers;
 
 function collectErrors(page) {
   const errors = [];
@@ -38,12 +39,14 @@ function insidePoint(b) {
 
 async function open(page, query) {
   // landmarkload=all: the tests check both landmark models, and they stand
-  // out of load range of the spawn (#431).
-  await page.goto(`/?level=beltline-eastside&mute=1&landmarkload=all&${query}`);
+  // out of load range of the spawn (#431). look=toon: the pbr look (the
+  // default since #497) draws about 1 frame a second in SwiftShader, too slow
+  // for the 30 s test timeout (#519).
+  await page.goto(`/?level=beltline-eastside&mute=1&look=toon&landmarkload=all&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
-  // The landmark towers load after the level; wait for them unless ?landmarks=0.
+  // The landmark models load after the level; wait for them unless ?landmarks=0.
   if (!query.includes("landmarks=0")) {
-    await page.waitForFunction(() => window.__atl.level.landmarks && window.__atl.level.landmarks.towers >= 2, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.__atl.level.landmarks && window.__atl.level.landmarks.loaded, null, { timeout: 60000 });
   }
   // The street kit loads after the level; wait for it unless ?props=0.
   if (!query.includes("props=0")) {
@@ -59,6 +62,7 @@ test("the BeltLine block loads with Rapier colliders on every merged mesh", asyn
     collidersById: window.__atl.physics.collidersById,
     colliderCount: window.__atl.physics.colliderCount,
     renderer: window.__atl.rendererInfo,
+    tier: `${window.__atl.quality}/${window.__atl.look}`,
   }));
   expect(info.level.name).toBe("beltline-eastside");
   expect(info.level.format).toBe("geo-level/1");
@@ -76,12 +80,16 @@ test("the BeltLine block loads with Rapier colliders on every merged mesh", asyn
   expect(props.drawn).toBeGreaterThan(0);
   expect(props.drawn).toBeLessThan(props.instances);
   // M2-01: the Ponce City Market tower with its rooftop sign, and the Krog
-  // Street Market front (both from img2threejs).
-  const landmarks = await page.evaluate(() => window.__atl.level.landmarks);
-  expect(landmarks).toMatchObject({ towers: 2, signs: 1 });
+  // Street Market front (both from img2threejs). The pbr look (the default
+  // since #497) draws the Ponce City Market GLB in place of the tower and its
+  // sign, so only the Krog Street Market front stays (#519).
+  const landmarks = await page.evaluate(() => ({ ...window.__atl.level.landmarks, look: window.__atl.look }));
+  expect(landmarks).toMatchObject(landmarks.look === "pbr" ? { towers: 1, signs: 0 } : { towers: 2, signs: 1 });
   expect(landmarks.triangles).toBeGreaterThan(1000);
-  // Merged meshes: the draw calls stay far under one per building.
-  expect(info.renderer.calls).toBeLessThan(120);
+  // Merged meshes: the draw calls stay far under one per building, in the
+  // budget of the tier and the look (docs/perf/budget.json). The old cap of
+  // 120 was for the low tier toon look; the high tier pbr look draws 212 (#519).
+  expect(info.renderer.calls).toBeLessThanOrEqual(BUDGET[info.tier]?.calls ?? BUDGET[info.tier.split("/")[0]].calls);
   await page.screenshot({ path: "e2e/__screenshots__/beltline-fixed.png" });
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
@@ -124,6 +132,9 @@ test("the ground sampler finds the trail, a street, a sidewalk, and a building w
 // North along the trail from the spawn. The script comes from the pure
 // controller with a trail follower; the browser replays it.
 test("Nia skates north on the Eastside Trail and the run matches the pure controller", async ({ page }) => {
+  // The page plays the 600-frame script at its frame rate, after a load that
+  // can use the 60 s waits. 30 s is too short on a busy or software GPU (#519).
+  test.setTimeout(120000);
   const errors = collectErrors(page);
   await open(page, "view=follow");
   await page.waitForFunction(() => window.__atl.skaterModel.loaded || window.__atl.skaterModel.error, null, { timeout: 60000 });

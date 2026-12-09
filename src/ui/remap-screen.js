@@ -18,34 +18,33 @@ import { ACTION_NAMES, RESERVED_KEYS, RESERVED_PAD_BUTTONS, keyName, newPadButto
 const STYLE = `
 #controls-menu {
   width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box;
-  padding: 16px 18px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px;
-  background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  padding: 16px 18px; border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
-#controls-menu::backdrop { background: rgba(0, 0, 0, 0.55); }
-#controls-menu h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0.1em; color: #ff5fb2; }
-#controls-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; }
-#controls-menu legend { padding: 0 4px; font-weight: 700; }
-#controls-menu :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#controls-menu::backdrop { background: var(--ui-backdrop); }
+#controls-menu h2 { margin: 0 0 8px; font-size: var(--ui-text-xl); letter-spacing: 0.1em; color: var(--ui-pink-text); }
+#controls-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+#controls-menu legend { padding: 0 4px; font-weight: var(--ui-weight-bold); }
 #controls-menu .controls-option { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; padding: 4px 0; cursor: pointer; }
-#controls-menu .controls-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #ff5fb2; }
-#controls-menu .controls-option small, #controls-menu .controls-note { display: block; color: #c4c4d0; font-size: 13px; }
+#controls-menu .controls-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ui-pink); }
+#controls-menu .controls-option small, #controls-menu .controls-note { display: block; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
 #controls-menu .controls-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0; }
-#controls-menu select { min-height: 36px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: #22222e; color: #f3f3f7; font: inherit; }
+#controls-menu select { min-height: 36px; padding: 4px 8px; border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-strong); background: var(--ui-surface-2); color: var(--ui-text); font: inherit; }
 #controls-menu table { width: 100%; border-collapse: collapse; }
-#controls-menu th { text-align: left; font-size: 13px; color: #c4c4d0; font-weight: 600; padding: 2px 4px; }
+#controls-menu th { text-align: left; font-size: var(--ui-text-sm); color: var(--ui-text-muted); font-weight: var(--ui-weight-medium); padding: 2px 4px; }
 #controls-menu td { padding: 2px 4px; }
 #controls-menu td button {
-  width: 100%; min-height: 36px; padding: 4px 8px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 6px;
-  background: #22222e; color: #f3f3f7; font: 600 14px system-ui, sans-serif; cursor: pointer; text-align: left;
+  width: 100%; min-height: 36px; padding: 4px 8px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-md) var(--ui-font); cursor: pointer; text-align: left;
 }
-#controls-menu td button[data-waiting="1"] { border-style: dashed; border-color: #ff5fb2; }
-#controls-menu .controls-status { min-height: 1.4em; margin: 0 0 10px; font-size: 14px; }
-#controls-menu .controls-status[data-kind="refused"] { color: #ffd166; font-weight: 700; }
+#controls-menu td button[data-waiting="1"] { border-style: dashed; border-color: var(--ui-pink); }
+#controls-menu .controls-status { min-height: 1.4em; margin: 0 0 10px; font-size: var(--ui-text-md); }
+#controls-menu .controls-status[data-kind="refused"] { color: var(--ui-gold); font-weight: var(--ui-weight-bold); }
 #controls-menu .controls-status[data-kind="refused"]::before { content: "\\26A0  "; }
 #controls-menu .controls-row { display: flex; gap: 8px; }
 #controls-menu .controls-row button {
-  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
 `;
 

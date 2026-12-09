@@ -378,3 +378,15 @@ Branch `claude/nice-dijkstra-2vz9vl` from `main` (train 2, lane L6). Design: `do
 | Button names, map Tab loop, default focus ring | `src/ui/` (settings, photo, trick list, map, Guide, results, turn hint), `src/shell.css` | Playwright `a11y.spec.js` |
 
 NOT verified: no screen reader, no screen reader user, no person, no physical phone; the PBR look; the full Playwright suite did not run.
+
+## Style tokens for the menus and the HUD (#302), 2026-12-09
+
+Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #259 first). Design: `docs/decisions.md`, 2026-12-09.
+
+| Part | Where | Verified |
+|---|---|---|
+| One sheet of tokens: colors, type, shapes, states | `src/ui/tokens.css` | Vitest `src/ui/tokens.test.js` |
+| Each sheet and each style string uses the tokens | `src/shell.css`, `src/ui/*.css`, `src/ui/*.js` | Vitest `src/ui/tokens.test.js` |
+| Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
+
+NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.

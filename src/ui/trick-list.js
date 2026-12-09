@@ -128,7 +128,9 @@ export function createTrickList({ root = document.body, skater = () => "nia", so
     const text = `${ARROWS[c.dir]} ${c.name}`;
     if (c.origin) {
       const b = el("button", li, { type: "button", className: "tl-cell" });
-      b.setAttribute("aria-label", `${c.label}. ${originText(c.origin)}. Show the origin`);
+      // The name is the text on the button (WCAG 2.5.3); the title adds
+      // the direction in words and the action.
+      b.title = `${c.label}. Show the origin`;
       el("span", b, { textContent: text });
       el("small", b, { textContent: originText(c.origin) });
       b.dataset.dance = c.name;

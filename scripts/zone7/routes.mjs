@@ -35,9 +35,11 @@ const marketWalk = [
 export const plans = {
   seamToKrog: () => plan(trailFrom(0), { position: ZONE7_START.position, heading: ZONE7_START.yaw, meters: 119.92, cruise: 8, lookAhead: 7 }),
   comparison: () => plan(trailFrom(45), { meters: 75, cruise: 8, lookAhead: 7 }),
+  // The route stops before the edge fence: its inner face is 3 m inside the
+  // level bound at z 972.96 (src/level/edge-fence.js).
   crossingMarketSouth: () => plan([
     ...marketWalk, [-89.15, 814.7], [-92.3, 842.0], [-95.43, 870.54], [-97.24, 872.8],
-    [-98.72, 899.82], [-98.24, 930.65], [-95.66, 968.06], [-95.16, 972.96],
+    [-98.72, 899.82], [-98.24, 930.65], [-95.66, 968.06], [-95.54, 969.2],
   ], { cruise: 4.4, lookAhead: 1.9 }),
   marketCanopy: () => plan([
     ...marketWalk, [-85.52, 807.62], [-73.3, 808.67], [-69.2, 809.15], [-67.4, 813.3], [-66.33, 819.97],

@@ -3804,6 +3804,9 @@ Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel 
 
 Set `test.testTimeout` in `vite.config.js` to 30000 ms. The default is 5000 ms. On the GitHub runner of the `vitest` job (#526), more than 10 simulation tests take 2.5 s to 4.7 s, and one (the intersection test in `traffic.test.js`) took 5097 ms on PR #528 and failed with no code change. Their time depends on the speed of the machine, not on a fault. 30000 ms is the limit that the slowest tests already set for themselves. A test that hangs still fails.
 
+### December 9, 2026 · Zone 7 route crossingMarketSouth stops before the edge fence (#522)
+`scripts/zone7/routes.mjs` exited 1 on `main`. The last point of `crossingMarketSouth` was `[-95.16, 972.96]`, on the level bound. The edge fence (`src/level/edge-fence.js`) has its inner face 3 m inside the bound, at z 969.96, so the skater stopped at z 969.654, 2.1 m before the target. The route now ends at `[-95.54, 969.2]`. The plan reaches 241.78 m of its target, and the route still rides `w742982445` and `w742982435`, the two surfaces that `scripts/zone7/verify.mjs` asserts. The stored replay `reports/zone7/replay.json` did not change.
+
 ### December 9, 2026 · Playwright specs that expect the toon look on the Eastside (#519)
 The cause of the 15 failures of #519 is not the load average of the Mac and not the GPU. Commit `a97d72a1` (#497, 2026-12-05) made the pbr look the default on the Eastside on every quality tier (before, only the high tier). In the pbr look, `claimLandmarkModels()` gives the Ponce City Market footprint to the Blender GLB: the tower template and its rooftop sign do not load. `__atl.level.landmarks` stays at `towers: 1, signs: 0, loading: 0, failed: 0, loaded: true`, so a wait for `towers >= 2` never ends. A measurement on the T4 (ANGLE Vulkan) and on SwiftShader gave the same counts for 124 s. In the pbr look, an NPC skater has no ink hull, so `skaters.drawCalls` is equal to `skaters.drawn`, not two times it.
 
@@ -3814,5 +3817,3 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
-||||||| d2c636d7
-||||||| 4199b83d

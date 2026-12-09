@@ -48,6 +48,7 @@ import { STYLES, chooseStyle, hash32, seededRandom } from "./styles.js";
 import { cornerSpots, shortName, streetIntersections } from "./signs.js";
 import { buildingSpan, terrainOf } from "./terrain.js";
 import { medianSpots, medianStrips } from "./medians.js";
+import { treeTrunkRadius } from "./trees.js";
 import { bridgePropClearance } from "./highland-bridge-route.js";
 import { TREE_KIND as TREE_KIND_OF, canopyCandidates, clearanceIds, decodeCanopy, fitTree, pickSpecies } from "./tree-placement.js";
 
@@ -504,7 +505,9 @@ export function propObstacles(props) {
   const out = [];
   for (const p of props) {
     const solid = PROP_SOLID[p.kind];
-    if (solid) out.push({ id: `prop:${p.kind}`, c: [p.x, p.z], r: solid.r, top: solid.h });
+    // A tree is as wide as its rendered trunk (#286).
+    const tree = p.kind === "tree_round" || p.kind === "tree_tall";
+    if (solid) out.push({ id: `prop:${p.kind}`, c: [p.x, p.z], r: tree ? treeTrunkRadius(p) : solid.r, top: solid.h });
   }
   return out;
 }

@@ -43,6 +43,26 @@ import { hash32, seededRandom } from "./styles.js";
 
 export const TREE_VARIANTS = 3;
 
+// The trunk band (m over the base): over the root flare, below the first
+// branches and the wide part of the leaning myrtle trunks.
+export const TREE_TRUNK_BAND = [0.3, 1.0];
+
+// The trunk radius (m) of each species variant at scale 1, the collider of
+// the tree (#286). It is the largest of the procedural trunk (low tier) and
+// the GLB bark (high tier) in the trunk band, so the two tiers play the
+// same. The root flare, the low branches and the canopy are not solid: the
+// skater does not stop on air beside a thin trunk. Measured by
+// scripts/collider-fit.mjs; the tests keep the procedural part in step and
+// hold the limit.
+export const TREE_TRUNK_RADIUS = {
+  oak: [0.53, 0.53, 0.53],
+  pine: [0.58, 0.58, 0.57],
+  magnolia: [0.35, 0.35, 0.35],
+  myrtle: [0.66, 0.69, 0.61],
+  dogwood: [0.19, 0.21, 0.2],
+  street: [0.27, 0.27, 0.27],
+};
+
 // Sizes in meters. `crown`: [center height, half width, half height].
 // `puffs`: [count, min radius, max radius]. `clear` is the lowest leaf or
 // branch height off the trunk at scale 1, over all variants; the tests check
@@ -149,6 +169,13 @@ const TALL_MIX = [
 
 export function isTreeKind(kind) {
   return kind === "tree_round" || kind === "tree_tall";
+}
+
+// The collider radius (m) of a tree placement: its species variant trunk
+// times its scale.
+export function treeTrunkRadius(p) {
+  const [, species, variant] = treeKindFor(p).split(":");
+  return TREE_TRUNK_RADIUS[species][Number(variant)] * (p.scale ?? 1);
 }
 
 // The template name for one tree placement. A placement with a `species`

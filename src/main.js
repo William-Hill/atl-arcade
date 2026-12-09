@@ -2118,6 +2118,10 @@ window.__atl = {
     get props() {
       return geo ? { ...levelView.props } : null;
     },
+    // The street props near (x, z), within r m (#286): kind, place, scale, species.
+    propsNear(x, z, r) {
+      return env.props.filter((p) => !p.roof && Math.hypot(p.x - x, p.z - z) <= r).map((p) => ({ kind: p.kind, x: p.x, y: p.y, z: p.z, scale: p.scale ?? 1, species: p.species ?? null }));
+    },
     // The timed LOD fade of the props (#279): { fading, copiesUsed, ... }.
     get propFade() {
       const info = geo ? levelView.byId.get("props")?.userData.lodFade : null;
@@ -2713,6 +2717,23 @@ window.__atl = {
       m.root.updateMatrixWorld(true);
       draw();
       return { name, duration: clip.duration };
+    },
+    // The skinned mesh vertices in world space, each `step`-th one (#286).
+    bodyPoints(step = 1) {
+      const m = skaterView.model;
+      if (!m) return null;
+      m.root.updateMatrixWorld(true);
+      const v = new THREE.Vector3();
+      const out = [];
+      for (const mesh of m.skinnedMeshes) {
+        const n = mesh.geometry.attributes.position.count;
+        for (let i = 0; i < n; i += step) {
+          mesh.getVertexPosition(i, v);
+          v.applyMatrix4(mesh.matrixWorld);
+          out.push([v.x, v.y, v.z]);
+        }
+      }
+      return out;
     },
     // The skater mask from a camera in front of it (for the T-pose check).
     silhouette() {

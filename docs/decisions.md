@@ -3438,6 +3438,42 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Update 2026-12-08: `e2e/facade-rules.spec.js` compares the default shots with a stored baseline from `main` on each run (`e2e/__screenshots__/facade-rules/<name>-default.webp`, lossless). The sample shots and the diffs are JPEG evidence. `FACADE_UPDATE=baseline` (in a checkout of `main`) and `FACADE_UPDATE=evidence` write them again. The baseline is from `main` at `b73dd0be`. The sky dome is off and the late art loads at once in the shots (`sky=0`, `lateload=0`), and a shot waits until 2 frames 2 s apart are the same: the clouds drift and the shadows settle late.
 - Update 2026-12-08 (after the merge of #515): `baseLevel()` in `scripts/place-skate-objects.mjs` has the facade rule step. A rule can change the bay of a storefront, and thus the planters on its sidewalk, so the placement of the skate objects must read the same props as the game. With the empty rule file, `skate-objects.json` does not change.
 
+## 2026-12-01 — The skater mesh stays out of trees, lamps, parked cars and walls (#286)
+
+On the city level the skater stopped with her body capsule (0.3 m) on the solid, but the skinned mesh reaches further, and most colliders were smaller than the rendered shapes. Measured with `scripts/collider-fit.mjs` (GLBs and the procedural low tier, 0.1 to 1.9 m over the base) and in the browser (`__atl.skaterModel.bodyPoints()`, a recorded ride):
+
+| Shape | Rendered radius / half width (m) | Old collider (m) |
+|---|---|---|
+| oak (variants 0/1/2) | 0.71 / 0.70 / 0.73 (GLB) | 0.35 |
+| pine | 0.65 / 0.65 / 0.65 (GLB) | 0.30 |
+| magnolia | 0.49 / 0.49 / 0.50 (GLB), 0.76 (procedural v2, low branch) | 0.30 |
+| myrtle (leaning trunks) | 0.58 / 0.59 / 0.59 (GLB), 1.01 / 1.01 / 0.93 (procedural) | 0.35 |
+| dogwood | 0.49 / 0.54 / 0.74 (GLB) | 0.35 |
+| street | 0.39 / 0.39 / 0.39 (GLB) | 0.35 |
+| lamp pole | 0.158 | 0.20 |
+| sedan / hatchback / pickup / van / taxi / box truck / bus, half width with mirrors | 0.98 / 0.98 / 1.17 / 1.26 / 1.11 / 1.33 / 1.54 | 0.90 / 0.875 / 1.0 / 1.2 / 0.975 / 1.25 / 1.275 |
+| skater mesh, side reach from the position (median / 95th pct / max) | Nia 0.44 / 0.71 / 0.74, Marcus 0.49 / 0.77 / 0.80 | capsule 0.3 |
+
+Decisions:
+- The body radius stays 0.3 m. A 0.45 m capsule broke the skatepark quarters and kickers, the bridge joints, the greybox stairs and the moving-car rules (the cars pinned her), so the capsule keeps its job in the grinds and ramps.
+- Instead the solids the skater meets head on are wider in her ground by `BODY_REACH_PAD` = 0.15 m (`src/sim/skate/constants.js`): body radius + pad = 0.45 m, the median side reach. The arm swing past that (to 0.8 m) is a moment of the push, not the rest pose against a solid.
+- A tree collider is its species variant trunk (`TREE_TRUNK_RADIUS`, the larger of the two tiers, so the low and high tier play the same) times the placement scale, plus the pad. A test keeps the procedural numbers in step with `trees.js`. The radius is the trunk only: see the 2026-12-08 update below.
+- A lamp is 0.2 m + the pad (the pole is 0.158 m).
+- Each building wall gets a skin of the pad + the facade relief (piers, sills: 0.16 m) as segment solids (`wallSkin()` in `geo-ground.js`).
+- A parked car is its model half width (`CAR_MODEL_HALF_WIDTH`, with the mirrors) + the pad, solid as a wall. A moving car uses the model half width with no pad and stays a soft wall: it never knocks her down, stops or pins her (#261).
+- Evidence: `e2e/city-clipping.spec.js` skates Nia and Marcus head on into a tree, a lamp, a parked car (side) and a wall near the spawn on the high tier. After the ride stops (speed under 1 m/s), it checks two things. First, the skater rests on the target she was aimed at: her distance to that collider is the body radius, within 0.08 m. Second, it reads every vertex of her skinned mesh once, in that final pose, between 0.1 and 1.9 m over the base of the shape. It checks these vertices against a proxy shape for each object, not against the object's rendered mesh: a circle of the measured trunk radius times the scale for the tree, a 0.158 m circle for the lamp pole, the model box (`CAR_MODEL_HALF_WIDTH` by the `CAR_SIZE` half length) for the car, and the footprint edge plus the 0.16 m facade relief for the wall. The deepest vertex, rounded to 1 mm, may be at most 0.01 m inside the circles or the wall band; any vertex inside the car box fails. The test does not check poses during the ride, angled or sliding contact, or the arm swing of a push.
+- The same runs on `main` before the fix: the mesh was 0.52 m (Nia) and 0.59 m (Marcus) inside the myrtle trunks and 0.17 m and 0.23 m inside the wall relief; the lamp and the car side were already clear head on (0 m). Shots: `reports/city-clipping-286/`.
+
+Update 2026-12-08 (review of #466):
+- The tree radius in the table is the widest bark from 0.1 to 1.9 m: the root flare, the lean of the myrtle trunks and the low branches. As a collider it made the skater stop on air beside a thin trunk: of 5498 trees the median collider was 0.92 m, the largest 1.48 m, and 1091 were over 1 m.
+- `TREE_TRUNK_RADIUS` is now the trunk in `TREE_TRUNK_BAND` = 0.3 to 1.0 m over the base (over the root flare, below the first branches). At scale 1: oak 0.53, pine 0.58 / 0.58 / 0.57, magnolia 0.35, myrtle 0.66 / 0.69 / 0.61, dogwood 0.19 / 0.21 / 0.2, street 0.27. On the level the median collider with the pad is at most 0.75 m and the largest is at most 1.05 m (tests in `trees.test.js` and `props.test.js`).
+- The cost: the root flare (to 0.73 m, oak GLB), a head-high branch (dogwood GLB variant 2, magnolia procedural variant 2) and the top of the leaning low tier myrtle trunks (to 1.01 m) are not solid. The mesh can touch them.
+- `CAR_MODEL_HALF_WIDTH` is correct for the vehicle GLBs of 2026-12-06: `scripts/collider-fit.mjs` gives the same half widths (0.984 / 0.978 / 1.168 / 1.255 / 1.111 / 1.326 / 1.541 m).
+- `parkedCars()` gets the padded ground. With the trunk radius the level has the same parked cars as `main`: 450 after #511 (454 before it). The wide tree colliders removed 2. A test in `parking.test.js` holds the count range.
+- The wall skin covers the center line of 22 strips. On 21 the covered part is the end of a strip at a wall (`w1409591701` ends at the wall of `w211747264`), or a stretch with 1.5 m or more of open width beside it (`w1118174884`, `w282324122`). Service street `w262895144` goes into the footprint of North Highland Steel (`r4314932`): on `main` its center line is inside the footprint from 10.04 m, and the skin moves the wall to 9.5 m. No route uses that way.
+- A parked car collider is 0.21 m wider on each side than the `CAR_SIZE` box (a van). The Zone 6 route `trailToEast` cut across Montag Circle 0.50 m from the box of a parked van and stopped there. The route now follows the mapped footpath `w334597491` to its node with the Montag sidewalk `w1384938389`, then the sidewalk. The parked car stays. `scripts/zones/routes.test.js` builds every Zone 5 and Zone 6 route on the ground with the parked cars.
+- Skate objects (#14, after the merge of #515): `createLevelEnv()` has a `reach` option. `scripts/place-skate-objects.mjs` uses `reach: false`, because the placement tests the footprint of a model against the props, not the skater. The tree colliders are the rendered trunks, so one trunk is wider than on `main`. The rules move `park-planter:w187954728:2` from 4.5 m to 5.5 m from the trail center line. `levels/beltline-eastside/skate-objects.json` is the new output. The scripted lap grinds the same 4 objects with no fall, no bonk, and no wall slide.
+
 ## 2026-11-30 — Capture mode and portrait framing for social video
 
 Skate ATL appears as a short flash in vertical (9:16) social video for the Concept to Playable workshop. Main had the pieces (`?intro=`, `?date=`/`?time=`/`?weather=`, seeds, photo mode, `runScript`) but no clean, repeatable take: the HUD, touch hints, minimap and cards filled a 9:16 frame, and the frame clock ran on wall time, so a software GPU filmed a different, choppy ride.

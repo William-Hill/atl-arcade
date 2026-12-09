@@ -3895,6 +3895,24 @@ Verified: `npm test` (2,941 tests) and `npm run build`. `e2e/ponce-camera.spec.j
 
 Not verified: a physical phone, a person at the controls, a hardware GPU, and the pbr look. With reduced motion the skater still covers a rail on a straight approach (the rail is in the frame), because that setting permits no new camera motion. On the phone tier the turn back ride has 75%: after a U-turn the rail goes behind the skater for a short time. A finding outside this ticket: on the page the speed on the rack rail is 0.14 m/s less than in the pure simulation of `e2e/skate-objects-ride.js`, with and without the lead.
 
+### December 9, 2026 · Event order of grind, air, landing and style across render rates (#479)
+
+The frame loop runs whole 60 Hz simulation steps, and a script gives one input for each step. Thus the render rate can change only the count of steps in a frame, not their order. The work was to prove this, and to find order faults in the simulation itself.
+
+What was done:
+- `src/sim/skate/event-trace.js` (pure). `tickEvents()` gives the events of one tick in the order of the page event list (`events` in `src/main.js`). `transitionOf()` gives the state change. `orderFaults()` checks one tick against 22 order rules. `replayAtCadence()` plays a script through `advance()` of `src/sim/fixed-step.js` with a list of frame times.
+- A random input run found 2 faults. Each fix is in the state path that owns the fault.
+  - A jump press on the tick of a snap. `stepSkate()` started the jump, then the snap put the skater on the rail. The tick had a `jump` event with no air, and the teach prompt counted a jump. Before: 159 such ticks in 2 160 000 random ticks. The snap path of `stepSkater()` (`skater.js`) now clears `justJumped`, as it clears `bonked`. The rail wins (GDD R12).
+  - A TRICK press in the air after a grind balance out. The fall is the bail, and the bail resets the combo. But the press started a grab, and the landing added a link to the reset combo ("Mute Grab", 88 points, on a rail 3 m above the ground). `startGrab()` (`trick-step.js`) now starts no grab when `airFrom` is `"fall"`. On the grind edges of the first Ponce block (0.33 m to 0.5 m high) the fall is too short for this fault: 154 tries, 0 links, before and after the change.
+- Not a fault, kept: a touchdown and a snap can be on one tick. The landing is first, its air link is before the grind link, and each is there one time. A test holds this order.
+
+Verified:
+- Vitest `event-order-479.test.js`. The greybox line (push, grind, hop off, land, dance) gives `snap, grind link, exit, air link, land, style link, bank` with 3 links. The bail branch gives `jump, air link, land, snap, bail, fall, land`, banks 25 % of the pending points, and leaves the combo reset. The trace is equal at 60, 30, 20 and 12 frames a second and through a stall of 0.4 s (the stall frame runs 5 steps and drops the other time). 216 000 random ticks (old rules, trick input, one-button mode) give no order fault. The tests of the 2 faults fail on the code before the change.
+- Playwright `e2e/event-order.spec.js`, toon look, software GPU. The line and the bail branch ride the rack rail of the first Ponce block (`e2e/event-order-ride.js` plans them from the level data). On the held clock at 60, 30, 20 and 12 frames a second each frame ran 1, 2, 3 and 5 steps. In real time the median frame was 83 ms (3 to 5 steps), with one stall of 483 ms in the grind. Each of the 10 replays gave the event list of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation at that tick.
+- Evidence: `reports/event-order/trace.json` (the replay input, the matched trace, the steps of each frame), `reports/event-order/line-30fps.mp4`, and `e2e/__screenshots__/event-order-*.jpg`. `EVIDENCE=1` writes the report again.
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The input of a keyboard, a gamepad or a touch screen was not in the test: the scripts give the input by tick, as the ticket says. The beat clock was off, so no PERFECT hit stop ran in the browser replays. The Ponce line has no carve.
+
 ### December 9, 2026 · One sheet of style tokens for the menus and the HUD (#302)
 
 Add `src/ui/tokens.css`: one sheet of CSS custom properties for the menus and the HUD. It holds the colors, the type scale (the font families, 9 text sizes, 5 weights, the display sizes of the callouts), the shapes (7 radii, the panel, the button, the 44 px touch target) and the states of a control (hover, pressed, disabled, selected, focus). `src/shell.css` and `src/ui/text-page.css` import it. `src/shell.css`, each sheet in `src/ui/` and each style string of a module in `src/ui/` now use only these names. `src/ui/tokens.test.js` reads those sources and fails on a raw color, font size, font weight, font family, radius or focus ring, and on a name that the sheet does not define.

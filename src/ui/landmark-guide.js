@@ -61,7 +61,9 @@ export function createGuide(parent, { onPick }) {
           const text = el("span", "fullmap-guide-text", b);
           el("span", "fullmap-guide-name", text, row.title);
           el("span", "fullmap-guide-status", text, row.status);
-          b.setAttribute("aria-label", row.look === "unknown" ? `A spot. ${row.status}` : `${row.title}. ${row.status}`);
+          // A known row takes its name from its text (the name, then the status):
+          // an aria-label must hold the text on screen (WCAG 2.5.3).
+          if (row.look === "unknown") b.setAttribute("aria-label", `A spot. ${row.status}`);
           b.addEventListener("click", (e) => onPick(row.id, e));
           if (row.id === focused) b.focus({ preventScroll: true });
         }

@@ -44,7 +44,8 @@ export function createScreenControls({ root = document.body, touch = false, doc 
   hint.setAttribute("role", "status");
   el("span", hint, { textContent: TURN_HINT });
   const ok = el("button", hint, { type: "button", textContent: "OK" });
-  ok.setAttribute("aria-label", "Close the hint");
+  // The name starts with the text on the button (WCAG 2.5.3).
+  ok.setAttribute("aria-label", "OK: close the hint");
   let timer = null;
   let last = null;
   const hide = () => {

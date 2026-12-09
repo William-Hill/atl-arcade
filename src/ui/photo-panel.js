@@ -13,11 +13,12 @@ const STYLE = `
 #photo-toggle {
   position: fixed; right: 16px; bottom: 16px; z-index: 20;
   padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7); color: var(--atl-paper, #f3f3f7);
+  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7);
   font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
 }
-#photo-toggle[aria-pressed="true"] { border-color: var(--atl-pink, #ff5fb2); color: var(--atl-pink, #ff5fb2); }
-#photo-toggle kbd { font: inherit; opacity: 0.6; margin-left: 6px; }
+/* #ff80c4, not the brand pink: 4.5:1 or more on the pill over any scene (#259). */
+#photo-toggle[aria-pressed="true"] { border-color: var(--atl-pink, #ff5fb2); color: #ff80c4; }
+#photo-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
 #photo-panel {
   position: fixed; right: 16px; bottom: 64px; z-index: 20; width: 260px;
   display: flex; flex-direction: column; gap: 8px; padding: 12px;
@@ -73,10 +74,10 @@ export function createPhotoPanel({ root = document.body, canvas, camera, tiltShi
   const keys = new Set();
   const saved = { position: camera.position.clone(), quaternion: camera.quaternion.clone() };
 
-  const toggleButton = el("button", root, { id: "photo-toggle", type: "button", innerHTML: "PHOTO<kbd>P</kbd>", title: "Photo mode (P)" });
+  const toggleButton = el("button", root, { id: "photo-toggle", type: "button", innerHTML: 'PHOTO<kbd aria-hidden="true">P</kbd>', title: "Photo mode (P)" });
   toggleButton.setAttribute("aria-pressed", "false");
-  // The visible text reads "PHOTO P". Screen readers get a clear name.
-  toggleButton.setAttribute("aria-label", "Photo mode");
+  // The name is the visible word (WCAG 2.5.3). The key letter is hidden from
+  // screen readers; aria-keyshortcuts and the title give it.
   toggleButton.setAttribute("aria-keyshortcuts", "P");
   toggleButton.setAttribute("aria-controls", "photo-panel");
   const guide = el("div", root, { id: "photo-band-guide", hidden: true });

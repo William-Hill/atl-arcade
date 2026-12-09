@@ -3855,3 +3855,35 @@ Not verified, and not corrected here:
 - The results screen and the photo panel do not keep Tab inside them. On the results screen, Tab also reaches the buttons beside the panel, and each one shows a ring.
 - The 3D game itself has no audio description and no screen reader mode. The text page gives the educational content only.
 - The PBR look was not run (it is very slow on the software renderer); the menus are DOM and do not change with the look.
+
+### December 9, 2026 · One sheet of style tokens for the menus and the HUD (#302)
+
+Add `src/ui/tokens.css`: one sheet of CSS custom properties for the menus and the HUD. It holds the colors, the type scale (the font families, 9 text sizes, 5 weights, the display sizes of the callouts), the shapes (7 radii, the panel, the button, the 44 px touch target) and the states of a control (hover, pressed, disabled, selected, focus). `src/shell.css` and `src/ui/text-page.css` import it. `src/shell.css`, each sheet in `src/ui/` and each style string of a module in `src/ui/` now use only these names. `src/ui/tokens.test.js` reads those sources and fails on a raw color, font size, font weight, font family, radius or focus ring, and on a name that the sheet does not define.
+
+What changed on the screen:
+
+- The type scale has 9 sizes: 11, 12, 13, 14, 15, 16, 18, 22 and 28 px. Text of 10 px is now 11 px, 17 px is 18 px, 20 and 24 px are 22 px, 26 and 30 px are 28 px.
+- The radii are 2, 4, 6, 8 and 12 px, a pill and a circle.
+- Pink text uses the text pink `#ff80c4`. The brand pink `#ff5fb2` stays for fills and borders. The dark pills of the HUD have one opacity (0.82).
+- One default focus ring for each control: 3 px gold with an ink edge. The rules of each screen for the ring are gone. A story card keeps an ink ring on its paper.
+- One default hover state, pressed state and disabled state for each button, with no weight (`:where()`), so a rule of a screen wins.
+- The key letter of a HUD button uses the muted text color, not an opacity. The title of the photo panel uses the text pink. These 2 texts were under 4.5:1.
+- The name of a dance button in the trick list is the text on the button (axe `label-content-name-mismatch`, serious; the check of #259 did not open this list on each view).
+
+Verified in headless Chromium on SwiftShader with `?look=toon`:
+
+- `e2e/style-pass.spec.js` takes a picture of 12 screens on 3 views: the high tier at 1280 x 720, a phone in portrait (390 x 844) and a phone in landscape (844 x 390). The screens are the start screen, the settings menu, the Controls screen, the HUD with the Found banner, the HUD, the HUD with a fact card, the trick list, the photo panel, the Guide tab of the map, a story card, the results screen and its story card. `STYLE_SHOTS=before` made the 36 pictures `style-before-*.jpg` at the commit of #259. The default run made the 36 pictures `style-after-*.jpg`.
+- In the default run, each screen has 0 axe-core violations (WCAG 2.1 A and AA tags) and each measured text has 4.5:1 or more over any scene, large text too. This includes the HUD, the touch buttons, the goal chips and the banner, which the check of #259 did not measure.
+- No overlap regression (#245, #277): the spec compares the boxes of 21 HUD items. The lists are the same before and after the pass. `e2e/a11y.spec.js`, `e2e/phone-layout.spec.js` and `e2e/phone-polish.spec.js` ran on the branch; the pull request gives the result.
+- `npm test` and `npm run build`.
+
+Findings that the style pass did not change (they are the same at the commit before it):
+
+- On a phone in portrait, the fact card covers the TRICKS, SETTINGS, PHOTO and FULL SCREEN buttons while it shows (2 s). This is a layout finding.
+- The box of the beat pulse touches a skater button on a beat.
+
+Not verified:
+
+- No person and no designer compared the pictures. No physical phone, no screen reader, no browser other than Chromium. The PBR look did not run; the menus and the HUD are DOM and do not change with the look.
+- The contrast check does not measure the callouts (their text has an ink outline, which the check cannot model) and the text that a canvas draws. The colors that a script draws (`src/ui/fullmap.js`, `src/ui/minimap.js`, `src/ui/landmark-icons.js`, the accent of `src/ui/landmark-banner.js`) do not use the tokens: a canvas does not read a CSS custom property without more code.
+- The hover state and the pressed state were not captured in a picture.

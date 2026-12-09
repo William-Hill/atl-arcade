@@ -19,14 +19,14 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border: 3px solid #7ef0c2;
-  border-radius: 14px;
-  background: rgba(11, 11, 18, 0.88);
-  color: #f3f3f7;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  border: 3px solid var(--ui-mint);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-pill);
+  color: var(--ui-text);
+  box-shadow: 0 4px 16px var(--ui-shade);
   animation: teach-in 0.25s ease-out;
 }
-#teach[data-done="1"] .teach-card { border-color: #ffd166; }
+#teach[data-done="1"] .teach-card { border-color: var(--ui-gold); }
 #teach[data-rm="1"] .teach-card { animation: none; }
 @keyframes teach-in {
   from { opacity: 0; transform: translateY(12px); }
@@ -36,10 +36,10 @@
 .teach-icons { display: flex; gap: 6px; flex: none; }
 .teach-icons[hidden] { display: none; }
 .teach-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 7em; }
-.teach-title { font: 800 20px/1.2 system-ui, sans-serif; }
-.teach-hint { font: 600 14px/1.3 system-ui, sans-serif; color: #ffd166; }
+.teach-title { font: var(--ui-weight-heavy) var(--ui-text-2xl)/1.2 var(--ui-font); }
+.teach-hint { font: var(--ui-weight-medium) var(--ui-text-md)/1.3 var(--ui-font); color: var(--ui-gold); }
 .teach-hint[hidden] { display: none; }
-.teach-count { flex: none; font: 700 12px/1 system-ui, sans-serif; color: #c9c9d6; letter-spacing: 0.04em; align-self: flex-start; }
+.teach-count { flex: none; font: var(--ui-weight-bold) var(--ui-text-xs)/1 var(--ui-font); color: var(--ui-text-muted); letter-spacing: 0.04em; align-self: flex-start; }
 
 /* The icons have a shape per input, so the type does not need color:
    a key is a square cap, a gamepad button is a circle, the stick is a ring,
@@ -52,16 +52,16 @@
   height: 36px;
   padding: 0 8px;
   box-sizing: border-box;
-  font: 800 16px/1 system-ui, sans-serif;
-  color: #0b0b12;
-  background: #f3f3f7;
+  font: var(--ui-weight-heavy) var(--ui-text-lg)/1 var(--ui-font);
+  color: var(--ui-ink);
+  background: var(--ui-paper);
 }
-.teach-icon-key { border-radius: 6px; border-bottom: 4px solid #9a9aae; }
-.teach-icon-pad { width: 36px; padding: 0; border-radius: 50%; background: #7ef0c2; }
-.teach-icon-stick { border-radius: 18px; background: transparent; color: #f3f3f7; border: 3px solid #f3f3f7; }
+.teach-icon-key { border-radius: var(--ui-radius-sm); border-bottom: 4px solid var(--ui-key-edge); }
+.teach-icon-pad { width: 36px; padding: 0; border-radius: var(--ui-radius-round); background: var(--ui-mint); }
+.teach-icon-stick { border-radius: var(--ui-radius-pill); background: transparent; color: var(--ui-text); border: 3px solid var(--ui-paper); }
 /* Dark text on the pink pill: about 5.8:1 (white was about 3.3:1). */
-.teach-icon-touch { border-radius: 18px; background: rgba(255, 95, 178, 0.9); color: #0b0b12; font-size: 13px; letter-spacing: 0.04em; }
-.teach-icon-check { width: 36px; padding: 0; border-radius: 50%; background: #ffd166; font-size: 22px; }
+.teach-icon-touch { border-radius: var(--ui-radius-pill); background: var(--ui-pink-soft); color: var(--ui-ink); font-size: var(--ui-text-sm); letter-spacing: 0.04em; }
+.teach-icon-check { width: 36px; padding: 0; border-radius: var(--ui-radius-round); background: var(--ui-gold); font-size: var(--ui-text-2xl); }
 
 /* The grind pin: a label over the rail or ledge, or on the screen edge with
    an arrow to it. */
@@ -82,11 +82,11 @@
   transform: translate(-50%, 0);
   white-space: nowrap;
   padding: 4px 10px;
-  border: 2px solid #7ef0c2;
-  border-radius: 12px;
-  background: rgba(11, 11, 18, 0.88);
-  color: #f3f3f7;
-  font: 800 15px/1.2 system-ui, sans-serif;
+  border: 2px solid var(--ui-mint);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-pill);
+  color: var(--ui-text);
+  font: var(--ui-weight-heavy) var(--ui-text-base)/1.2 var(--ui-font);
 }
 .teach-pin-arrow {
   position: absolute;
@@ -109,7 +109,7 @@
 .teach-pin[data-edge="0"] .teach-pin-arrow { transform: none !important; }
 .teach-pin[data-edge="0"] .teach-pin-arrow::before {
   top: 0;
-  border-top: 16px solid #7ef0c2;
+  border-top: 16px solid var(--ui-mint);
 }
 /* On the edge: an arrow that points to the feature (rotated by the script;
    0 rad points right). */
@@ -118,15 +118,15 @@
   top: 4px;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
-  border-left: 18px solid #7ef0c2;
+  border-left: 18px solid var(--ui-mint);
   border-right: 0;
 }
 .teach-pin[data-edge="1"] .teach-pin-label { bottom: 22px; }
 
 /* Touch: the button of the step glows. */
 .touch-btn[data-teach="1"] {
-  border-color: #7ef0c2;
-  box-shadow: 0 0 0 4px rgba(126, 240, 194, 0.6), 0 0 16px rgba(126, 240, 194, 0.8);
+  border-color: var(--ui-mint);
+  box-shadow: 0 0 0 4px var(--ui-mint-glow), 0 0 16px var(--ui-mint-glow);
 }
 
 /* Touch screens: above the stick and the buttons. */
@@ -150,7 +150,7 @@ body.touch #teach { bottom: calc(230px + env(safe-area-inset-bottom)); }
    roll", needs about 168 px at 17 px. At 16 px it keeps one line with a
    margin for other system fonts. */
 @media (max-width: 380px) and (orientation: portrait) {
-  body.touch #teach .teach-title { font-size: 16px; }
+  body.touch #teach .teach-title { font-size: var(--ui-text-lg); }
 }
 /* A phone in landscape: the card sits at the top middle, under the beat
    pulse (top 28 px), the PHOTO button (top 40 px) and the SETTINGS button
@@ -159,8 +159,8 @@ body.touch #teach { bottom: calc(230px + env(safe-area-inset-bottom)); }
   body.touch #teach { bottom: auto; top: calc(84px + env(safe-area-inset-top)); }
 }
 @media (max-width: 600px), (max-height: 500px) {
-  .teach-title { font-size: 17px; }
-  .teach-icon { min-width: 32px; height: 32px; font-size: 14px; }
+  .teach-title { font-size: var(--ui-text-xl); }
+  .teach-icon { min-width: 32px; height: 32px; font-size: var(--ui-text-md); }
   .teach-icon-pad, .teach-icon-check { width: 32px; }
   .teach-card { gap: 10px; padding: 8px 12px; }
 }

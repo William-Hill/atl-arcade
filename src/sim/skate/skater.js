@@ -126,6 +126,10 @@ export function stepSkater(prev, input = {}, dt, env = FLAT_GROUND, skaterEnv = 
         s = startGrind(caught ? { ...s, speed: Math.max(Math.abs(s.speed), caught.speed) } : s, snap, lean, k.grind);
         if (T) s.grind.stance = trickStance(prev, input, dt, T);
         s.bonked = false;
+        // The rail wins on a tick with a jump press and a snap (GDD R12):
+        // the skater is on the rail with no air, so the tick has no jump
+        // event (#479).
+        s.justJumped = false;
         s.bonkCatch = null;
         s.grindBuffer = 0;
         s.jumpBuffer = 0;

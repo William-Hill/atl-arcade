@@ -235,6 +235,7 @@ function stepRolling(s, input, dt, env, k) {
 
   if (!g) {
     // Nothing under the feet: fall with the current velocity.
+    if (popUp) t = lipTangent(s, env, nx, ny, nz, t, k);
     s.velocity = [t[0] * s.speed, popUp ? t[1] * s.speed : Math.min(t[1] * s.speed, 0), t[2] * s.speed];
     s.state = "air";
     s.airTime = 0;
@@ -261,6 +262,7 @@ function stepRolling(s, input, dt, env, k) {
 
   if (rise < -k.dropThreshold) {
     // The ground fell away: roll off the edge into the air.
+    if (popUp) t = lipTangent(s, env, nx, ny, nz, t, k);
     s.velocity = [t[0] * s.speed, popUp ? t[1] * s.speed : Math.min(t[1] * s.speed, 0), t[2] * s.speed];
     s.state = "air";
     s.airTime = 0;
@@ -274,6 +276,33 @@ function stepRolling(s, input, dt, env, k) {
   s.groundNormal = [...g.normal];
   s.groundId = g.id;
   s.velocity = [t[0] * s.speed, t[1] * s.speed, t[2] * s.speed];
+}
+
+// The launch direction off the end of a ramp (#471): the surface tangent at
+// the lip. The tangent `t` is from the ground sample of the last tick, up to
+// one step before the lip. On a curved kicker the face is steeper at the
+// lip, so the launch speed went up and down with the place of the last
+// sample (at 12 m/s on the 0.45 m kicker: 6.3 m/s to 7.2 m/s upward). A
+// bisection along the step finds the last point on the ramp face, and its
+// normal gives the tangent. It runs only on the tick of the launch.
+const LIP_STEPS = 8; // bisection steps: the lip to 1 / 256 of the step.
+function lipTangent(s, env, nx, ny, nz, t, k) {
+  const [x, y, z] = s.position;
+  let lo = 0;
+  let hi = 1;
+  let normal = null;
+  for (let i = 0; i < LIP_STEPS; i += 1) {
+    const mid = (lo + hi) / 2;
+    const py = y + (ny - y) * mid;
+    const p = env.sampleGround(x + (nx - x) * mid, z + (nz - z) * mid, py);
+    if (p && p.normal[1] < k.rampNormalY && Math.abs(p.height - py) <= k.dropThreshold) {
+      lo = mid;
+      normal = p.normal;
+    } else hi = mid;
+  }
+  if (!normal) return t;
+  const lip = surfaceTangent(s.yaw, normal);
+  return lip[1] > 0 ? lip : t;
 }
 
 // The position where the skater leaves the ground at (x, y, z): pushed out of

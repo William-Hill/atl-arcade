@@ -3818,6 +3818,83 @@ Corrections:
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
 
+### December 9, 2026 · Coyote time and the jump buffer stay at 120 ms and 100 ms (#472)
+No behavior changed. `SKATE.coyoteTime` stays 0.12 s and `SKATE.jumpBuffer` stays 0.1 s. The measurement found no fault, and the two human playtests (#468, #470) did not run, so there is no evidence that a window is wrong.
+
+Measured limits at 60 simulation ticks a second (`src/sim/skate/jump-windows-472.test.js`, 19 tests):
+
+| Window | Constant | Accepted press | First refused press | One press, one jump |
+|---|---|---|---|---|
+| Coyote time | 0.12 s | tick 1 to tick 8 after the first air tick (17 ms to 133 ms) | tick 9 (150 ms) | Yes. A second press, a third press, and a held key give no second jump. |
+| Jump buffer | 0.1 s | 0 to 5 ticks before the landing tick (17 ms to 100 ms before the jump tick) | 6 ticks before (117 ms) | Yes. The jump clears the buffer. A held key and two presses give one jump. |
+
+- Coyote time applies only to a roll off an edge (`airFrom` "edge"). It does not apply after a jump, a ramp launch, or a grind exit. The jump has the full jump speed; the fall speed is not kept.
+- The coyote limit is 133 ms, not 120 ms, because the check reads the air time before the step adds to it, and 0.12 s is between tick 7 and tick 8.
+- The buffered jump is on the first ground tick after the landing tick. The limit of 100 ms is exact because `0.1 - 6 / 60` is 2e-17 in binary floating point, not 0. The values 0.05, 0.15, 0.2 and 0.25 s have the same property. The tune lane (#478, #480) must test the limit tick again if it changes the constant.
+
+Browser (`e2e/jump-windows.spec.js`, toon look, SwiftShader, `?hitstop=0`). The place is the walk curb of the first Ponce block (`walk-curb:w1118174884`, drop 0.40 m at its low end). The input device is the keyboard: Playwright sends Space key events to headless Chromium, and the page reads the real keyboard after a lead script.
+
+- Held clock at 60 frames a second, 10 rides: the jump ticks, the landing ticks, and the skater position of each tick (to 1e-6 m) are those of the pure simulation.
+- The fall from the curb is 12 ticks (200 ms). The two windows together cover 13 ticks, so no press in the fall is lost: tick 1 to 8 is a coyote jump in the air, and tick 9 to 12 is a buffered jump on the tick after the landing.
+- Held clock at 12 frames a second (5 ticks for each frame) and real time (median frame 67 ms to 83 ms): the page gives the ticks of the key events, and the pure simulation with those ticks gives the same jumps. A key held for 950 ms gives one jump.
+
+Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time, and the jump path of each ride), two clips at half speed (`coyote-accepted-half-speed.mp4`, `buffer-accepted-half-speed.mp4`), and `e2e/__screenshots__/jump-windows-*.jpg`. There are no before and after clips of a change, because nothing changed.
+
+Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
+
+Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · WCAG 2.1 AA check and the accessible text page (#259)
+
+Add an automated WCAG 2.1 AA check, `e2e/a11y.spec.js`. It runs axe-core 4.14.1 (`@axe-core/playwright` 4.14.1, a dev dependency) with the rule tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa` on these screens, on a 1280 x 720 desktop and on a 390 x 844 touch phone: the start screen, the settings menu (with the reset confirm and "What is new" on the desktop), the map, the Guide tab, a story card on the map, the plain card of a Found spot, a fact card, the results screen, and a story card on the results screen. It also runs on the text page. The result is 0 violations of any impact on each screen.
+
+Add an accessible text page, `facts.html`. It holds the 3 fact cards and the 15 landmark story cards (65 facts) of the Eastside level, each with its source link. The page is static HTML with no script: `tools/vite/text-page.js` makes it from the level files when Vite serves or builds the page. It has no second copy of a fact. A fact card is `fixtureFacts()` on `levels/<level>/facts.json` and the recorded fixture, as in the game. A story card is the `card` list of `landmarks.json`. `src/ui/text-page.test.js` compares each text and each source on the page with those files. The start screen has a link to the page, "Facts and stories (text page)".
+
+Findings of the first run, and the correction of each:
+
+| Finding | Rule | Correction |
+|---|---|---|
+| The SETTINGS, PHOTO and TRICKS buttons had an `aria-label` that did not hold the text on the button | WCAG 2.5.3, axe `label-content-name-mismatch` (serious) | The name is the word on the button. The key letter is hidden from screen readers; `aria-keyshortcuts` and the title give it |
+| The same for the 2D or 3D button of the map, the Guide rows, the story card buttons of the results row, and the OK button of the turn hint | 2.5.3 | The label starts with the text on the button, or the name comes from the text and the action is the description |
+| The version button named a dialog that did not exist before its first open | axe `aria-valid-attr-value` (needs review) | `aria-controls` is set after the dialog loads |
+| The buttons of the start screen dropped the focus at once, so Tab did not show them | 2.1.1, 2.4.7 | A tap or a click drops the focus, as on the minimap. A Tab focus stays, and Enter or Space presses the button |
+| Tab left the open map and went to buttons that the map covers | 2.4.3 | Tab goes around the buttons of the map |
+| The PHOTO button and a scroll container (the settings dialog) had only the 1 px focus ring of the browser | 2.4.7 | A default ring of 3 px in `src/shell.css` for each item with no ring of its own |
+| "Press any key", the help text, the selected skater name and the key letters did not have 4.5:1 over a bright scene | 1.4.3 | Each text sits on the dark pill of the HUD. The pink text is `#ff80c4`. The pulse of "Press any key" moves a ring, not the opacity of the text |
+| The game input cancelled Space on a button of the start screen (Space is the jump), so Space did not open the settings | 2.1.1 | The start screen stops Enter and Space on its buttons and its link before the game input. The keyboard test presses Space on the Settings button |
+| The "NEW" stamp of a results card had a translucent background; over a dark picture it measured 4.08:1 in one run | 1.4.3 | The stamp background is opaque paper (6.6:1) |
+
+Text contrast: axe-core cannot measure text over the 3D view or over a translucent panel (it reports "needs review"). `contrastReport()` in `e2e/a11y-helpers.js` measures it in the browser. It blends the layers under each text. Where the last layer is the 3D view, a map canvas or a picture, it computes the contrast over black and over white and keeps the lower value. The spec fails under 4.5:1, for large text too. It measures the 6 screen groups of the ticket and the text page, not the full HUD and not the touch controls; #302 extends it to each screen of `src/ui/`.
+
+Keyboard: one test uses only the keyboard on the desktop (the test hooks only set the landmark claims and end the timer). It goes through the start screen, the settings menu, the Controls, "What is new" and Trick list dialogs, the map, the Guide tab, a story card, the results screen and its story card, and "Skate again". Each focus stop must show an outline of 2 px or more.
+
+Reduced motion (#97): with `prefers-reduced-motion: reduce`, `?intro=1` shows the title screen with no intro flight, the prompt has no pulse, the "Reduce motion" check box is on and says that it follows the device, the camera effects report `reduced`, the foil edge of a hard story card does not move, and no CSS animation or transition longer than 200 ms runs on the start screen, the settings menu, the story card and the results screen. A second test shows that the same check finds the pulse with no reduced motion.
+
+Verified: `npm test`, `npm run build` (the built `facts.html` has no script), and `e2e/a11y.spec.js` (6 tests) in headless Chromium on SwiftShader with `?look=toon`. Screenshots: `e2e/__screenshots__/a11y-*.jpg`.
+
+Not verified, and not corrected here:
+
+- No screen reader user and no person tested the game or the page. No screen reader ran. No physical phone and no browser other than Chromium was used. The text page was checked at a text size of 200 % and at a width of 320 px; the game menus were not checked with zoom.
+- axe-core finds only a part of the WCAG failures. A pass is not a statement of conformance, and a lawyer must confirm which rule applies (the ticket).
+- A fact card pop-up shows for 2 s (`FACT_CARDS.showSeconds` in `src/sim/fact-cards.js`), which is short for a slow reader (WCAG 2.2.1). The text page is the alternative. The time is simulation data, outside this lane.
+- The text that a canvas draws (the map and the minimap) is not measured. The Guide tab gives the same spots as DOM text.
+- The results screen and the photo panel do not keep Tab inside them. On the results screen, Tab also reaches the buttons beside the panel, and each one shows a ring.
+- The 3D game itself has no audio description and no screen reader mode. The text page gives the educational content only.
+- The PBR look was not run (it is very slow on the software renderer); the menus are DOM and do not change with the look.
+
+### December 9, 2026 · The follow camera leads to the next skate feature (#474)
+The problem, reproduced in the pure simulation and in the browser: on a straight approach the skater is between the camera and the rail, and her body covers the rail from 8.2 m (16:9) or 10.9 m (393 x 852) to the snap. On a tall screen a carve also puts the rail out of the frame for a short time.
+
+The change is in `src/render/follow-camera.js`. The camera turns a small angle around the skater (the lead: 0.42 rad at most, 0.7 rad/s at most) to show the next rail, ledge or ramp at one side of her, or to bring it back into the frame. The lead is an orbit offset, as the wall swing is. The math is in pure functions with Vitest tests: `skateFeatures`, `pickFeature`, `coverDistance`, `sideAngle`, `leadTarget`, `stepLead`, `screenPoint`, `featureView`. The constants are `FEATURE_VIEW` in the same file. The features are the placed skate objects (`:object:` grind edges and ramps), not each curb of the city. The lead tests the wall ray, the edge fence and the tree volumes at its target; it uses the other side of the skater, or no lead, when the target is blocked. The wall clip of each frame did not change. The lead is 0 with reduced motion (the settings menu, the system setting, `?camfx=0`), on vert, while the player turns the camera, and while a wall swings the camera. `?camlead=0` turns it off. The camera effects of #253 did not change.
+
+A camera deadzone was not added. A small steer (0.25, a period of 0.5 s) did not move the rail out of the frame on the two screen shapes; the cause of the hidden rail was the body of the skater, and the lead corrects that.
+
+The hook in `src/main.js` is 6 lines: the import of `skateFeatures`, the `features` and `lead` options of `createFollowCamera`, and the `__atl.cameraFeature` getter for the tests. The simulation does not read the camera.
+
+Verified: `npm test` (2,941 tests) and `npm run build`. `e2e/ponce-camera.spec.js` in headless Chromium (SwiftShader, toon look), on the desktop tier (960 x 540, `quality=high`) and the phone tier (iPhone 15 emulation, `quality=phone`): six rides (approach, carve, ramp, slow turn, reverse, turn back), each before (`?camlead=0`), with the lead, and with reduced motion. Share of the approach frames with the rail clear of the skater on the straight approach: 63% to 100% (desktop) and 51% to 97% (phone); for the ramp 49% to 100% and 31% to 100%. The camera was not past a wall, the fence or a tree volume on any frame. With reduced motion the lead was 0 on each frame. The end position, the events, the counts and the combo of each ride were equal for the three variants. The pictures and the numbers are in `reports/ponce-camera-474/`.
+
+Not verified: a physical phone, a person at the controls, a hardware GPU, and the pbr look. With reduced motion the skater still covers a rail on a straight approach (the rail is in the frame), because that setting permits no new camera motion. On the phone tier the turn back ride has 75%: after a U-turn the rail goes behind the skater for a short time. A finding outside this ticket: on the page the speed on the rack rail is 0.14 m/s less than in the pure simulation of `e2e/skate-objects-ride.js`, with and without the lead.
+
 ### December 9, 2026 · Event order of grind, air, landing and style across render rates (#479)
 
 The frame loop runs whole 60 Hz simulation steps, and a script gives one input for each step. Thus the render rate can change only the count of steps in a frame, not their order. The work was to prove this, and to find order faults in the simulation itself.

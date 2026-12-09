@@ -18,6 +18,7 @@ import {
   stepFx,
 } from "./fx.js";
 import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
+import { landingRead, landingSpecs } from "./landing-read.js";
 import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, writeSkateInstances } from "./skate-fx.js";
 
 // Comic effects (#113): the render layer. The pure logic is in fx.js.
@@ -260,7 +261,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   let fx = createFx();
   let hold = false;
   let forceSpeed = null;
-  const info = { lines: 0, spikes: 0, bursts: 0, impacts: 0, triggers: { bonk: 0, land: 0, grind: 0, beat: 0, dust: 0, sparks: 0, grindSparks: 0, carveSparks: 0, trails: 0 }, skate: 0 };
+  const info = { lines: 0, spikes: 0, bursts: 0, impacts: 0, triggers: { bonk: 0, land: 0, grind: 0, beat: 0, dust: 0, sparks: 0, grindSparks: 0, carveSparks: 0, trails: 0, landRing: 0, skid: 0 }, landings: { clean: 0, hard: 0, bail: 0 }, skate: 0 };
   // The draw calls of the effect meshes in the last frame (all passes).
   let draws = 0;
   let lastDraws = 0;
@@ -397,13 +398,23 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   function spawnDust(position, strength, seed) {
     for (const spec of dustSpecs(position, strength, policy.dust, seed)) fx = addBurst(fx, spec);
   }
-  function spawnSparks(skater, strength, tick) {
+  // The travel direction [x, z] of a skater. With no horizontal velocity,
+  // the yaw (controller.js heading()).
+  function headingOf(skater) {
     const [vx, , vz] = skater.velocity ?? [0, 0, 0];
     const n = Math.hypot(vx, vz);
-    // With no horizontal velocity, use the yaw (controller.js heading()).
     const yaw = skater.yaw ?? 0;
-    const heading = n > 1e-6 ? [vx / n, vz / n] : [Math.cos(yaw), -Math.sin(yaw)];
-    for (const spec of sparkSpecs(skater.position, heading, strength, policy.sparks, tick)) fx = addBurst(fx, spec);
+    return n > 1e-6 ? [vx / n, vz / n] : [Math.cos(yaw), -Math.sin(yaw)];
+  }
+  function spawnSparks(skater, strength, tick) {
+    for (const spec of sparkSpecs(skater.position, headingOf(skater), strength, policy.sparks, tick)) fx = addBurst(fx, spec);
+  }
+  // Landing reads (#481): the ring of a hard landing and the skid of a
+  // bail. `from` is the skater that gives the travel direction.
+  function spawnLanding(read, position, from, seed) {
+    const specs = landingSpecs(read, position, headingOf(from), policy, seed);
+    if (specs.length) info.triggers[read.kind === "hard" ? "landRing" : "skid"] += 1;
+    for (const spec of specs) fx = addBurst(fx, spec);
   }
 
   function spawn(reason, position) {
@@ -457,6 +468,12 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
           fx = startImpact(fx, t.reason, policy);
           if (fx.impact.seq !== before) info.impacts += 1;
         } else spawn(t.reason, next.position);
+      }
+      const read = landingRead(prev, next);
+      if (read) {
+        if (read.phase === "fall" || read.kind !== "bail") info.landings[read.kind] += 1;
+        // A fall off a rail keeps its travel; a respawn has none to show.
+        if (!next.respawned) spawnLanding(read, read.phase === "fall" ? prev.position : next.position, read.phase === "fall" ? prev : next, next.tick ?? 0);
       }
       if (!policy.dust && !policy.sparks) return;
       const feel = feelTriggers(prev, next);
@@ -580,6 +597,13 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         info.triggers[kind] += 1;
         return;
       }
+      // Landing reads (#481): trigger("landRing" | "skid", position,
+      // { skater }), aged a little, so a held picture shows it.
+      if (kind === "landRing" || kind === "skid") {
+        spawnLanding(kind === "landRing" ? { kind: "hard", phase: "touchdown" } : { kind: "bail", phase: "fall" }, position, opts.skater ?? {}, 1);
+        fx = stepFx(fx, 0.12, { speed: forceSpeed ?? 0 });
+        return;
+      }
       if (kind === "dust" || kind === "sparks") {
         if (kind === "dust") spawnDust(position, opts.strength ?? 1, 1);
         // Sparks of several ticks, aged, so a held picture shows a spray.
@@ -618,7 +642,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     },
     get info() {
       const pool = { sparks: skate.live, instances: skateInstanceCount(skate), spawned: { ...skate.spawned }, recycled: skate.recycled, clipped: skate.clipped, budget: skateBudget(policy), max: FX.burst.max };
-      return { ...info, pool, triggers: { ...info.triggers }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
+      return { ...info, pool, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
     },
     // The fill of the effect meshes now (#495): each rasterized fragment of
     // each effect quad adds 1 to a pixel of an offscreen target, with no

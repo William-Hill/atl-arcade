@@ -283,6 +283,12 @@ test.describe("WCAG 2.1 AA on a desktop", () => {
     await key("Escape");
     await expect(page.locator("#settings-menu")).toBeHidden();
     expect(await active("#front .front-settings")).toBe(true);
+    // Space presses the button too: the game input does not cancel it.
+    await key("Space");
+    await expect(page.locator("#settings-menu")).toBeVisible();
+    await key("Escape");
+    await expect(page.locator("#settings-menu")).toBeHidden();
+    expect(await active("#front .front-settings")).toBe(true);
     await expectRing("start screen, after the settings");
     expect(await page.evaluate(() => window.__atl.front.phase)).toBe("title");
     // A key that is not Enter, Space or Tab starts the game.

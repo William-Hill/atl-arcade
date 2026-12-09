@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { fixtureFacts } from "../facts/client.js";
 import { STORY_CARD } from "../landmarks/story-card.js";
@@ -9,7 +10,7 @@ import { TEXT_PAGE_FILE, TEXT_PAGE_LEVELS, TEXT_PAGE_MARKER, readTextLevels } fr
 // The accessible text page (#259): it holds every fact card and every story
 // card fact of the level files, unchanged, each with its source.
 
-const ROOT = new URL("../../", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 const SPECS = read("levels/beltline-eastside/facts.json").cards;
 const FIXTURE = read("src/facts/fixtures/beltline-eastside.json");

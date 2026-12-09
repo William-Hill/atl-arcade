@@ -3895,6 +3895,55 @@ Verified: `npm test` (2,941 tests) and `npm run build`. `e2e/ponce-camera.spec.j
 
 Not verified: a physical phone, a person at the controls, a hardware GPU, and the pbr look. With reduced motion the skater still covers a rail on a straight approach (the rail is in the frame), because that setting permits no new camera motion. On the phone tier the turn back ride has 75%: after a U-turn the rail goes behind the skater for a short time. A finding outside this ticket: on the page the speed on the rack rail is 0.14 m/s less than in the pure simulation of `e2e/skate-objects-ride.js`, with and without the lead.
 
+### December 9, 2026 · Event order of grind, air, landing and style across render rates (#479)
+
+The frame loop runs whole 60 Hz simulation steps, and a script gives one input for each step. Thus the render rate can change only the count of steps in a frame, not their order. The work was to prove this, and to find order faults in the simulation itself.
+
+What was done:
+- `src/sim/skate/event-trace.js` (pure). `tickEvents()` gives the events of one tick in the order of the page event list (`events` in `src/main.js`). `transitionOf()` gives the state change. `orderFaults()` checks one tick against 22 order rules. `replayAtCadence()` plays a script through `advance()` of `src/sim/fixed-step.js` with a list of frame times.
+- A random input run found 2 faults. Each fix is in the state path that owns the fault.
+  - A jump press on the tick of a snap. `stepSkate()` started the jump, then the snap put the skater on the rail. The tick had a `jump` event with no air, and the teach prompt counted a jump. Before: 159 such ticks in 2 160 000 random ticks. The snap path of `stepSkater()` (`skater.js`) now clears `justJumped`, as it clears `bonked`. The rail wins (GDD R12).
+  - A TRICK press in the air after a grind balance out. The fall is the bail, and the bail resets the combo. But the press started a grab, and the landing added a link to the reset combo ("Mute Grab", 88 points, on a rail 3 m above the ground). `startGrab()` (`trick-step.js`) now starts no grab when `airFrom` is `"fall"`. On the grind edges of the first Ponce block (0.33 m to 0.5 m high) the fall is too short for this fault: 154 tries, 0 links, before and after the change.
+- Not a fault, kept: a touchdown and a snap can be on one tick. The landing is first, its air link is before the grind link, and each is there one time. A test holds this order.
+
+Verified:
+- Vitest `event-order-479.test.js`. The greybox line (push, grind, hop off, land, dance) gives `snap, grind link, exit, air link, land, style link, bank` with 3 links. The bail branch gives `jump, air link, land, snap, bail, fall, land`, banks 25 % of the pending points, and leaves the combo reset. The trace is equal at 60, 30, 20 and 12 frames a second and through a stall of 0.4 s (the stall frame runs 5 steps and drops the other time). 216 000 random ticks (old rules, trick input, one-button mode) give no order fault. The tests of the 2 faults fail on the code before the change.
+- Playwright `e2e/event-order.spec.js`, toon look, software GPU. The line and the bail branch ride the rack rail of the first Ponce block (`e2e/event-order-ride.js` plans them from the level data). On the held clock at 60, 30, 20 and 12 frames a second each frame ran 1, 2, 3 and 5 steps. In real time the median frame was 83 ms (3 to 5 steps), with one stall of 483 ms in the grind. Each of the 10 replays gave the event list of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation at that tick.
+- Evidence: `reports/event-order/trace.json` (the replay input, the matched trace, the steps of each frame), `reports/event-order/line-30fps.mp4`, and `e2e/__screenshots__/event-order-*.jpg`. `EVIDENCE=1` writes the report again.
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The input of a keyboard, a gamepad or a touch screen was not in the test: the scripts give the input by tick, as the ticket says. The beat clock was off, so no PERFECT hit stop ran in the browser replays. The Ponce line has no carve.
+
+### December 9, 2026 · Rail and ramp contacts at high speed (#471)
+
+The question: does a fast skater go past a rail, a narrow solid or a ramp transition between two 60 Hz samples.
+
+Rails: the probes cover the route. No change.
+- `findSnap()` tests the skater of each tick: 1.2 m horizontal radius, a height window of 1.25 m (`snapBelow` 0.35 m, `snapAbove` 0.9 m) and the heading gate (`minAlongDot` 0.5, 60 degrees). At the top speed (Nia 11.8 m/s, Marcus 12.4 m/s) one tick is 0.2 m. A line through the snap zone has 12 ticks or more in it.
+- Pure sweep on the grind edges of the first Ponce block, GRIND held: 1496 approaches at each speed (11 angles, 4 places of the tick samples, 2 directions). At 6, 9, 12 and 12.5 m/s, 0 approaches had a snap position between two ticks that the ticks did not find. The first such cases came at 16 m/s (2), at lines that only touch the corner of the snap zone.
+- Vitest `contacts-471.test.js`: 560 aligned lines on a flat bar snap (4 m/s to 16 m/s, both directions, to 55 degrees off the bar, 8 places of the tick samples); a pass across the bar at 65 degrees to 115 degrees leaves the skater free; a parallel line 1.0 m to the side snaps and 1.4 m does not; 1600 lines have no snap between two ticks that the ticks did not find. The height gate, the nearer of two rails, the first rail of the list at an equal distance, the near edge of a ledge, and the snap again after a jump (only after `resnapCooldown`, only inside the height gate) are held by tests.
+
+Solids: the probes cover the route. No change. A wall 0.10 m thick stops the skater at each speed to 24 m/s and each place of the tick samples. A wall 0.08 m thick let her through in 2 of 600 lines at 12 m/s. The thinnest solid of the skate feature set is 0.12 m (the back of the trail bench). Seen, not changed: a skater who goes up in a jump can be up to `maxStep` (0.25 m) inside the top of a planter cap for one tick, because a rise under `maxStep` is a step and not a wall. That is the step rule, not a sample fault (#286 has the solid clipping).
+
+Ramp exit: a repeatable fault from the samples between ticks. Fixed.
+- The launch off the end of a kicker used the surface tangent of the last tick sample, up to one step (0.2 m) before the lip. The face of the kicker is a curve of 14 flat pieces, steeper at the lip. Thus the launch went up and down with the place of the last sample: at 12 m/s on the Ponce kicker, 6.32 m/s to 7.17 m/s upward (13 %), 0.68 s to 0.78 s of air.
+- `lipTangent()` in `controller.js` finds the last point on the ramp face along the step of the launch tick (8 bisection steps) and uses its tangent. It runs only on the tick of a launch off a ramp end. After: 7.11 m/s to 7.25 m/s (2 %), 0.77 s to 0.78 s. The launch angle is 39.7 degrees at each place of the tick samples (before: 34 degrees to 40 degrees). The spread that stays is from the slope gravity, which acts for whole ticks.
+- The launch of a quarter pipe (`launchVert`) and a roll off a flat edge do not change. The ramp entry had no fault: 0 bonks at the foot of the kicker at 6 m/s to 16 m/s. From the side the kicker is a wall. The mean launch of a curved kicker is now higher (it is the launch of the lip): the feel tune (#478, #480) starts from this.
+
+Browser (Playwright `e2e/contacts.spec.js`, toon look, software GPU), 9 rides planned from the level data by `e2e/contacts-ride.js`: the front edge of planter 1 at 11.7 m/s in both directions, to the end of the edge, into the air and back to a roll; a pass across the rack rail with GRIND down (free, 18 ticks in the snap radius); a parallel line 1.6 m to the side (free); a jump off the dock ledge with GRIND down (the snap again after 0.42 s); the kicker at 11.5 m/s from 4 start points 5 cm apart. Each ride ran in real time (median frame 83 ms, 3 to 5 steps for each frame) and on the held clock at 20 frames a second (3 steps for each frame). Each replay gave the events of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation.
+
+| Kicker ride (start point) | Before: angle, upward speed, air | After |
+|---|---|---|
+| 0 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+| 5 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 10 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 15 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+
+Evidence: `reports/contacts-471/ticks-before.json` and `ticks-after.json` (the replay input, the events, the steps of each frame, the launch on the page), 4 clips (`fast-forward-*.mp4`, `ramp-0-*.mp4`), and `e2e/__screenshots__/contacts-*.jpg`.
+
+Cases that would justify a swept snap query or a spatial index: a top speed over 16 m/s; a snap radius under 0.3 m; a simulation step longer than 1/60 s; a solid thinner than 0.10 m; more grind edges than the box test of `findSnap()` can skip in the time budget (the block has 260 edges now).
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The quarter pipe, the bank and the pyramid were not in the sweep (the first Ponce block has one kicker). The skatepark features were not ridden in the browser for this ticket.
+
 ### December 9, 2026 · Clean landings, hard landings and bails read differently (#481)
 
 Train 2, lane L4. Feedback only: `src/sim/skate/` and `src/main.js` did not change.

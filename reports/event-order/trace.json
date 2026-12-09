@@ -1,0 +1,436 @@
+{
+ "level": "beltline-eastside",
+ "query": "look=toon&quality=low&cars=0&npcs=0",
+ "rides": {
+  "line": {
+   "edge": "rail:object:rack-rail:n10226559258:top",
+   "start": {
+    "position": [
+     -112.48318959064575,
+     14.023417727297463,
+     -869.7820837538625
+    ],
+    "yaw": 1.7837926535897963
+   },
+   "ticks": 296,
+   "script": [
+    {
+     "frames": 58,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 5,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 5,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 4,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 20,
+     "input": {
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "steer": 0.25,
+      "jump": true
+     }
+    },
+    {
+     "frames": 44,
+     "input": {}
+    },
+    {
+     "frames": 2,
+     "input": {
+      "style2": true
+     }
+    },
+    {
+     "frames": 142,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 87,
+     "type": "snap",
+     "id": "rail:object:rack-rail:n10226559258:top",
+     "s": 3
+    },
+    {
+     "tick": 108,
+     "type": "move",
+     "move": "grind",
+     "name": "Rail Grind",
+     "points": 174,
+     "earned": 174,
+     "landing": "clean"
+    },
+    {
+     "tick": 108,
+     "type": "exit",
+     "reason": "jump"
+    },
+    {
+     "tick": 142,
+     "type": "move",
+     "move": "air",
+     "name": "Hop",
+     "points": 50,
+     "earned": 50,
+     "landing": "clean"
+    },
+    {
+     "tick": 142,
+     "type": "land",
+     "speed": 5.9617
+    },
+    {
+     "tick": 229,
+     "type": "move",
+     "move": "style",
+     "name": "Cross Step",
+     "points": 150,
+     "earned": 150,
+     "landing": "clean"
+    },
+    {
+     "tick": 276,
+     "type": "bank",
+     "points": 1122
+    }
+   ],
+   "transitions": [
+    {
+     "tick": 87,
+     "from": "rolling",
+     "to": "grind",
+     "by": "snap"
+    },
+    {
+     "tick": 108,
+     "from": "grind",
+     "to": "air",
+     "by": "jump"
+    },
+    {
+     "tick": 142,
+     "from": "air",
+     "to": "rolling",
+     "by": "land"
+    }
+   ],
+   "combo": {
+    "score": 1122,
+    "bails": 0
+   },
+   "cadences": {
+    "held-60": {
+     "frames": 297,
+     "stepsPerFrame": {
+      "1": 297
+     },
+     "sameEvents": true
+    },
+    "held-30": {
+     "frames": 149,
+     "stepsPerFrame": {
+      "2": 149
+     },
+     "sameEvents": true
+    },
+    "held-20": {
+     "frames": 99,
+     "stepsPerFrame": {
+      "3": 99
+     },
+     "sameEvents": true
+    },
+    "held-12": {
+     "frames": 60,
+     "stepsPerFrame": {
+      "5": 60
+     },
+     "sameEvents": true
+    },
+    "real-time-stall": {
+     "frames": 64,
+     "stepsPerFrame": {
+      "3": 1,
+      "4": 23,
+      "5": 40
+     },
+     "medianFrameMs": 83,
+     "stallFrameMs": 483,
+     "sameEvents": true
+    }
+   }
+  },
+  "bail": {
+   "edge": "rail:object:rack-rail:n10226559258:top",
+   "start": {
+    "position": [
+     -116.07681040935425,
+     13.709631851723413,
+     -886.3979162461376
+    ],
+    "yaw": -1.357799999999997
+   },
+   "ticks": 187,
+   "script": [
+    {
+     "frames": 39,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "jump": true
+     }
+    },
+    {
+     "frames": 66,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 5,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 4,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 18,
+     "input": {
+      "grind": true,
+      "steer": -1
+     }
+    },
+    {
+     "frames": 6,
+     "input": {}
+    },
+    {
+     "frames": 5,
+     "input": {
+      "style1": true
+     }
+    },
+    {
+     "frames": 40,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 40,
+     "type": "jump"
+    },
+    {
+     "tick": 71,
+     "type": "move",
+     "move": "air",
+     "name": "Hop",
+     "points": 50,
+     "earned": 50,
+     "landing": "clean"
+    },
+    {
+     "tick": 71,
+     "type": "land",
+     "speed": 2.6533
+    },
+    {
+     "tick": 118,
+     "type": "snap",
+     "id": "rail:object:rack-rail:n10226559258:top",
+     "s": 0
+    },
+    {
+     "tick": 136,
+     "type": "bail"
+    },
+    {
+     "tick": 136,
+     "type": "fall"
+    },
+    {
+     "tick": 147,
+     "type": "land",
+     "speed": 3.2444
+    }
+   ],
+   "transitions": [
+    {
+     "tick": 40,
+     "from": "rolling",
+     "to": "air",
+     "by": "jump"
+    },
+    {
+     "tick": 71,
+     "from": "air",
+     "to": "rolling",
+     "by": "land"
+    },
+    {
+     "tick": 118,
+     "from": "rolling",
+     "to": "grind",
+     "by": "snap"
+    },
+    {
+     "tick": 136,
+     "from": "grind",
+     "to": "air",
+     "by": "fall"
+    },
+    {
+     "tick": 147,
+     "from": "air",
+     "to": "rolling",
+     "by": "land"
+    }
+   ],
+   "combo": {
+    "score": 13,
+    "bails": 1
+   },
+   "cadences": {
+    "held-60": {
+     "frames": 188,
+     "stepsPerFrame": {
+      "1": 188
+     },
+     "sameEvents": true
+    },
+    "held-30": {
+     "frames": 94,
+     "stepsPerFrame": {
+      "2": 94
+     },
+     "sameEvents": true
+    },
+    "held-20": {
+     "frames": 63,
+     "stepsPerFrame": {
+      "3": 63
+     },
+     "sameEvents": true
+    },
+    "held-12": {
+     "frames": 38,
+     "stepsPerFrame": {
+      "5": 38
+     },
+     "sameEvents": true
+    },
+    "real-time-stall": {
+     "frames": 38,
+     "stepsPerFrame": {
+      "4": 3,
+      "5": 35
+     },
+     "medianFrameMs": 83,
+     "stallFrameMs": 483,
+     "sameEvents": true
+    }
+   }
+  }
+ }
+}

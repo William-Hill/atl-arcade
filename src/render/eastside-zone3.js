@@ -1,5 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 import { getDracoLoader } from "./skater-model.js";
 import { ponceTrialRalphMcGillPropFilter } from "../level/geo/ponce-trial-route.js";
 import { RALPH_BRIDGE } from "../level/geo/zone3/placements.js";
@@ -53,9 +55,11 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
         object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Park_Deck");
         object.receiveShadow = true;
       });
+      applyDecalDepth(scene);
       await prepare?.(scene);
       scene.visible = false;
       root.add(scene);
+      groundCull.add(scene);
       asset.group = scene;
       asset.state = "ready";
     }).catch((error) => {

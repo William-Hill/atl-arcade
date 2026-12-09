@@ -40,7 +40,7 @@
 //   the corner.
 
 import { orientRing } from "./extrude.js";
-import { doorBay, frontEdges } from "./facade-kit.js";
+import { doorBay, frontEdges, hasGableRoof } from "./facade-kit.js";
 import { walkStrip } from "./aprons.js";
 import { roofPlan } from "./roof-plan.js";
 import { createGeoGroundSampler } from "./geo-ground.js";
@@ -479,8 +479,10 @@ export function streetProps(level, sample, fronts = null, report = null) {
 // Roof props for one building: [{ kind, x, y, z, yaw }]. They are the roof
 // units and the water tower of the roof plan (roof-plan.js roofPlan()), so
 // they are square to the walls and clear of the stair bulkhead and the
-// vents of the facade kit.
+// vents of the facade kit. A building with a gable roof (facade-kit.js
+// hasGableRoof()) has no flat roof, so it gets no roof props.
 export function roofProps(b, style) {
+  if (hasGableRoof(b, style)) return [];
   return roofPlan(b, style)
     .parts.filter((p) => p.kind === "roof_unit" || p.kind === "water_tower")
     .map((p) => ({ kind: p.kind, x: p.x, y: b.height, z: p.z, yaw: p.yaw }));

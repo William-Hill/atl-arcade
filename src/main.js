@@ -121,6 +121,7 @@ import { NO_PERF, createFrameCost } from "./perf/frame-cost.js";
 import { createDrawSplit } from "./perf/draw-split.js";
 import { createShadowPass } from "./render/shadow-pass.js";
 import { createViewCull } from "./render/view-cull.js";
+import { groundCull } from "./render/ground-cull.js";
 import { createEffects } from "./render/effects/effects-view.js";
 import { createLateLoads, lateLoadPlan, propTimeoutFor } from "./render/late-load.js";
 import { medalScore } from "./sim/landmarks.js";
@@ -755,6 +756,7 @@ const npcBytes = (model) => {
   return npcByteCache.get(model);
 };
 const viewCull = createViewCull();
+let groundCullOn = params.get("groundcull") !== "0";
 // Far NPC skaters use the LOD1 model (#280); ?npclod=0 keeps the full model.
 // ?npcmax=, ?npcdist=, ?npclod1=, and ?npcfull= change the draw limits of the tier.
 const npcDraw = { ...(NPC_DRAW[quality] ?? NPC_DRAW.low) };
@@ -1855,6 +1857,8 @@ function frame(now) {
   // The view test for the people and NPC skater syncs (#189), from the
   // camera of this frame.
   viewCull.update(camera);
+  // The box view test of the ground meshes (#490). ?groundcull=0 leaves it out.
+  if (groundCullOn) groundCull.update(viewCull);
   perf.begin("crowdView");
   if (npcView) npcView.sync(crowd, camera.position);
   perf.end("crowdView");
@@ -2137,6 +2141,15 @@ window.__atl = {
     },
     get landmarks() {
       return landmarks ? { ...landmarks.info, glb: landmarkModels ? { ...landmarkModels.info } : null, loaded: landmarksLoaded(), failed: landmarksFailed() } : null;
+    },
+    // The ground meshes with a box view test (#490), and how many it hides now.
+    get groundCull() {
+      return { on: groundCullOn, ...groundCull.info };
+    },
+    // Turns the box view test on or off, for a matched draw count.
+    setGroundCull(on) {
+      groundCullOn = Boolean(on);
+      if (!groundCullOn) groundCull.reset();
     },
     get zone2() {
       return zone2Art?.status ?? null;

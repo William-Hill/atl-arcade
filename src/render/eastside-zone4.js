@@ -2,6 +2,8 @@ import { Group } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HIGHLAND_BRIDGE_IDS } from "../level/geo/highland-bridge-route.js";
 import { ZONE4_NORTH, ZONE4_SOUTH } from "../level/geo/zone4/streets.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 import { getDracoLoader } from "./skater-model.js";
 
 const PACKAGES = [
@@ -44,7 +46,9 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
         object.castShadow = !name.startsWith("Trail_");
         object.receiveShadow = true;
       });
+      applyDecalDepth(chunk);
       root.add(chunk);
+      groundCull.add(chunk);
       entry.chunk = chunk;
       entry.state = "ready";
     }).catch((error) => {

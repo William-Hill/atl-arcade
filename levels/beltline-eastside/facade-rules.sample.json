@@ -1,0 +1,11 @@
+{
+  "about": "A sample facade rule file (issue #318), not the live one: open the game with ?facaderules=sample to see it. It shows each kind of match (use, type with a height range, an override) and is the evidence for the rule file in e2e/facade-rules.spec.js. The format is in src/level/geo/facade-rules.js.",
+  "rules": [
+    { "id": "restaurants-brick", "match": { "use": "amenity=restaurant" }, "style": "brick-loft" },
+    { "id": "tall-apartments-glass", "match": { "type": "apartments", "height": [40, null] }, "style": "glass-office" },
+    { "id": "low-houses-shotgun", "match": { "type": "house", "height": [null, 6] }, "style": "shotgun-house", "roof": "gable", "pitch": 45 }
+  ],
+  "overrides": {
+    "w1139043886": { "style": "stucco-apartment", "note": "Overline Residences: the override wins over the tall-apartments rule." }
+  }
+}

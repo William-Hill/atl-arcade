@@ -21,7 +21,7 @@ import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
 import { createEffectClock, effectTimeMode, setEffectClockMode, stepEffectClock, stopEffectClock } from "./effect-clock.js";
 import { cosmeticHitStopFor } from "../../sim/skate/hit-stop.js";
 import { landingRead, landingSpecs } from "./landing-read.js";
-import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, writeSkateInstances } from "./skate-fx.js";
+import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, latchTrails, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, trailStrips, writeSkateInstances } from "./skate-fx.js";
 
 // Comic effects (#113): the render layer. The pure logic is in fx.js.
 //
@@ -527,6 +527,10 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       if (!policy.enabled) return;
       fx = stepFx(fx, step.dt, { speed: forceSpeed ?? skater?.speed ?? 0, active });
       if (!hold) stepSkatePool(skate, step.dt);
+      // The skate trails take the ribbons of the simulation only when the
+      // effect time moves (#502), so they hold with the particles. A
+      // screenshot hold shows the ribbons of trigger().
+      if (step.dt > 0 || hold) latchTrails(skate);
       if (renderer) renderer.getDrawingBufferSize(size);
       screenMat.uniforms.uRes.value.copy(size);
       const aspect = size.x / Math.max(1, size.y);
@@ -583,7 +587,8 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         }
       }
       info.skate = 0;
-      if (active && (skate.live > 0 || skate.strips[0].count > 0 || skate.strips[1].count > 0)) {
+      const ribbons = trailStrips(skate);
+      if (active && (skate.live > 0 || ribbons[0].count > 0 || ribbons[1].count > 0)) {
         if (skater) trailColorFor(skater);
         info.skate = writeSkateInstances(skate, skateArrays, m, FX.burst.max - m, trailColor);
         m += info.skate;

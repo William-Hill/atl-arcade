@@ -5,8 +5,10 @@
 // the effects layer its time:
 // - smooth: the effect time is the frame time (the default);
 // - stepped: the effect time is floor(t * 12) / 12, so the particles, the
-//   trails and the speed lines hold each picture for 1/12 s. A new spark and the tip of a skate trail come from the simulation tick,
-//   so a trail stays on the skates;
+//   trails and the speed lines hold each picture for 1/12 s. A new spark
+//   comes from the simulation tick. A skate trail takes its samples on the
+//   tick, but the ribbon that draws changes only when the effect time
+//   moves (latchTrails() in skate-fx.js);
 // - a cosmetic hit stop (src/sim/skate/hit-stop.js) holds the effect time
 //   for some milliseconds on a grind start and on a hard landing.
 //
@@ -28,7 +30,8 @@ export function steppedTime(t, fps = EFFECT_CLOCK.fps) {
   return Math.floor(t * fps + 1e-9) / fps;
 }
 
-// Pure: the mode for a choice (the ?fxtime= parameter).
+// Pure: the mode for a choice (the ?fxtime= parameter, or the saved
+// setting `fxTime`).
 // An unknown choice is smooth. Reduced motion is always smooth.
 export function effectTimeMode(choice, { reducedMotion = false } = {}) {
   return !reducedMotion && choice === "stepped" ? "stepped" : "smooth";

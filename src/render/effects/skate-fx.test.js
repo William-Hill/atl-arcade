@@ -15,6 +15,7 @@ import {
   emitGrindSparks,
   observeSkate,
   resetSkatePool,
+  latchTrails,
   sampleTrails,
   skateBudget,
   skateInstanceCount,
@@ -378,6 +379,65 @@ describe("skate trails", () => {
     const a = arrays();
     const n = writeSkateInstances(pool, a, 0, FX.burst.max, [1, 1, 1]);
     for (let i = 0; i < n; i += 1) expect(Math.abs(a.axis[i * 3])).toBeLessThan(1);
+  });
+});
+
+describe("the trails hold a picture (#502)", () => {
+  const picture = (pool) => {
+    const a = arrays();
+    const n = writeSkateInstances(pool, a, 0, FX.burst.max, [1, 1, 1]);
+    return JSON.stringify([n, skateInstanceCount(pool), [...a.center.subarray(0, n * 3)], [...a.axis.subarray(0, n * 3)], [...a.orient.subarray(0, n * 2)]]);
+  };
+  // `ticks` simulation ticks with no effect time: the tip moves, and the
+  // ride is long enough for a new sample (0.4 m).
+  const ticksOnly = (pool, prev, ticks) => {
+    let last = prev;
+    for (let t = 1; t <= ticks; t += 1) {
+      const next = rolling({ speed: 11, position: [prev.position[0] + 11 * DT * t, 0, 0], velocity: [11, 0, 0] });
+      observeSkate(pool, last, next, HIGH, DT);
+      last = next;
+    }
+    return last;
+  };
+
+  it("with no latch the ribbons draw from the simulation", () => {
+    const pool = createSkatePool();
+    const end = ride(pool, HIGH, 11, 120);
+    const before = picture(pool);
+    ticksOnly(pool, end, 1);
+    expect(picture(pool)).not.toBe(before);
+  });
+
+  it("after a latch the simulation ticks do not move the ribbons; the next latch does", () => {
+    const pool = createSkatePool();
+    const end = ride(pool, HIGH, 11, 120);
+    latchTrails(pool);
+    const held = picture(pool);
+    const samples = pool.spawned.trail;
+    // 5 ticks at 11 m/s: 0.92 m, 2 new samples for each skate.
+    ticksOnly(pool, end, 5);
+    expect(pool.spawned.trail).toBeGreaterThan(samples);
+    expect(picture(pool)).toBe(held);
+    stepSkatePool(pool, 5 * DT);
+    latchTrails(pool);
+    const next = picture(pool);
+    expect(next).not.toBe(held);
+    // The new picture has the tip at the skates of the last tick.
+    const fresh = createSkatePool();
+    ticksOnly(fresh, ride(fresh, HIGH, 11, 120), 5);
+    stepSkatePool(fresh, 5 * DT);
+    expect(next).toBe(picture(fresh));
+  });
+
+  it("a held ribbon stays through a stop of the trail, and a reset removes it", () => {
+    const pool = createSkatePool();
+    const end = ride(pool, HIGH, 11, 120);
+    latchTrails(pool);
+    const held = picture(pool);
+    sampleTrails(pool, end, false, 10);
+    expect(picture(pool)).toBe(held);
+    resetSkatePool(pool);
+    expect(skateInstanceCount(pool)).toBe(0);
   });
 });
 

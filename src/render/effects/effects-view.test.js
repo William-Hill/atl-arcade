@@ -191,6 +191,57 @@ describe("the effect clock in the layer (#502)", () => {
     fx.dispose();
   });
 
+  // A ride east at 11 m/s, one simulation tick and one frame of 1/60 s for
+  // each step. Returns the trail instances of each frame as text.
+  const trailRide = (fx, ticks, onTick = () => {}) => {
+    const at = (t) => base({ state: "rolling", speed: 11, position: [(11 * t) / 60, 0, -5], velocity: [11, 0, 0] });
+    const center = fx.meshes[1].geometry.getAttribute("center");
+    const axis = fx.meshes[1].geometry.getAttribute("axis");
+    const pictures = [];
+    for (let t = 1; t <= ticks; t += 1) {
+      fx.observe(at(t - 1), at(t));
+      onTick(t);
+      fx.update(1 / 60, { skater: at(t) });
+      // The skate instances are the last of the burst mesh.
+      const info = fx.info;
+      const from = info.bursts - info.skate;
+      pictures.push(JSON.stringify([info.skate, [...center.array.subarray(from * 3, info.bursts * 3)], [...axis.array.subarray(from * 3, info.bursts * 3)]]));
+    }
+    return pictures;
+  };
+
+  it("stepped: the skate trails hold each picture for 1/12 s", () => {
+    const smooth = createEffects({ camera, tier: "high", win: fakeWindow(false) });
+    const moving = trailRide(smooth, 124).slice(64);
+    // Smooth: the tip moves on each frame.
+    expect(new Set(moving).size).toBe(60);
+    smooth.dispose();
+
+    const fx = createEffects({ camera, tier: "high", time: "stepped", win: fakeWindow(false) });
+    // The time steps on each 5th frame, so frame 65 starts a picture.
+    const held = trailRide(fx, 124).slice(64);
+    expect(fx.info.triggers.trails).toBe(1);
+    expect(fx.info.skate).toBeGreaterThan(0);
+    // 60 frames at 60 a second: 12 pictures, each for 5 frames.
+    expect(new Set(held).size).toBe(12);
+    for (let i = 0; i < 60; i += 5) expect(new Set(held.slice(i, i + 5)).size).toBe(1);
+    fx.dispose();
+  });
+
+  it("a cosmetic hit stop holds the skate trails, also with smooth time", () => {
+    const fx = createEffects({ camera, tier: "high", win: fakeWindow(false) });
+    // The hard landing comes on tick 90: 80 ms of hit stop. The stop ends in
+    // the frame of tick 94 (5 frames of 16.7 ms), so 4 frames have no time.
+    const pictures = trailRide(fx, 100, (t) => t === 90 && fx.observe(...hardLanding));
+    expect(fx.info.clock.stops).toBe(1);
+    expect(fx.info.clock.stopLeft).toBe(0);
+    const stop = pictures.slice(88, 93);
+    expect(new Set(stop).size).toBe(1);
+    expect(pictures[87]).not.toBe(pictures[88]);
+    expect(new Set(pictures.slice(93)).size).toBe(7);
+    fx.dispose();
+  });
+
   it("a grind start and a hard landing start a hit stop that holds the particles", () => {
     for (const time of ["smooth", "stepped"]) {
       const fx = createEffects({ camera, tier: "high", time, win: fakeWindow(false) });

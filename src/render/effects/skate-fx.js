@@ -90,6 +90,10 @@ export function createSkatePool(k = SKATE_FX) {
     // The tier's samples per skate, from the last sampleTrails().
     trailSegs: m,
     strips: [strip(m), strip(m)],
+    // The ribbons that draw (#502): a copy of `strips` from the last
+    // latchTrails(). `latched` false: the ribbons draw from `strips`.
+    shown: [strip(m), strip(m)],
+    latched: false,
     // The two skate centers: left x, y, z, right x, y, z.
     skates: new Float32Array(6),
     // Counts for the stress run (#492): spawns by kind, slots that a new
@@ -111,6 +115,7 @@ export function resetSkatePool(pool) {
   pool.acc.grind = 0;
   pool.acc.carve = 0;
   pool.trailOn = false;
+  pool.latched = false;
   for (let j = 0; j < pool.strips.length; j += 1) {
     const s = pool.strips[j];
     s.head = 0;
@@ -118,6 +123,33 @@ export function resetSkatePool(pool) {
     s.live = false;
   }
   return pool;
+}
+
+// Copy the ribbons of the simulation into the ribbons that draw, in place
+// (#502). The simulation tick moves the tip of a ribbon and adds samples
+// (sampleTrails()). The effects layer calls this only on a frame where the
+// effect time moves, so the ribbons hold each picture through a step of the
+// stepped time and through a cosmetic hit stop. A pool with no latch draws
+// the ribbons of the simulation.
+export function latchTrails(pool) {
+  for (let j = 0; j < pool.strips.length; j += 1) {
+    const from = pool.strips[j];
+    const to = pool.shown[j];
+    to.pts.set(from.pts);
+    to.born.set(from.born);
+    to.link.set(from.link);
+    to.tip.set(from.tip);
+    to.head = from.head;
+    to.count = from.count;
+    to.live = from.live;
+  }
+  pool.latched = true;
+  return pool;
+}
+
+// The ribbons that draw: the latched copy, or the ribbons of the simulation.
+export function trailStrips(pool) {
+  return pool.latched ? pool.shown : pool.strips;
 }
 
 // Pure: the physical bank angle (rad) of the turn between two rolling
@@ -305,7 +337,8 @@ function pushSample(pool, s, x, y, z, link, segs) {
 
 // The trail samples of one tick. `on` from skateTriggers(); `segs` is the
 // tier's sample count per skate. Each skate keeps a ring of samples and a
-// tip (the skate now). A stop or a jump breaks the ribbon: the old part
+// tip (the skate now). The ribbons that draw are a copy from latchTrails()
+// (#502), so this function does not move the picture. A stop or a jump breaks the ribbon: the old part
 // goes at once (writeSkateInstances() draws to the first break), and the
 // next sample starts a new part.
 export function sampleTrails(pool, state, on, segs, k = SKATE_FX) {
@@ -399,8 +432,9 @@ function sampleFade(pool, s, j, frac, k) {
 // sparks). For effectsInfo and the budget tests.
 export function skateInstanceCount(pool) {
   let n = pool.live;
-  for (let q = 0; q < pool.strips.length; q += 1) {
-    const s = pool.strips[q];
+  const strips = trailStrips(pool);
+  for (let q = 0; q < strips.length; q += 1) {
+    const s = strips[q];
     if (s.count === 0) continue;
     n += s.live ? 1 : 0;
     for (let j = 0; j < s.count - 1; j += 1) {
@@ -443,8 +477,9 @@ export function writeSkateInstances(pool, a, from, room, trailColor, k = SKATE_F
   const end = from + Math.max(0, room);
   const T = k.trail;
   let want = 0;
-  for (let q = 0; q < pool.strips.length; q += 1) {
-    const s = pool.strips[q];
+  const strips = trailStrips(pool);
+  for (let q = 0; q < strips.length; q += 1) {
+    const s = strips[q];
     if (s.count === 0) continue;
     // From the head back: the tip quad, then a quad for each linked pair.
     let bx = s.tip[0];

@@ -3800,6 +3800,10 @@ Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is th
 ### December 9, 2026 · npm test runs on every pull request (#526)
 Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel deploy and the `e2e-smoke/` checks), so a Vitest failure could reach `main`. The owner chose a separate workflow, `.github/workflows/test.yml`. It runs `npm ci` and `npm test` on Node 24 for each pull request and for each push to `main`. It needs no secrets. `deploy-vercel.yml` is not changed. Playwright is not in this workflow: the specs need a GPU or long SwiftShader timeouts (#519).
 
+### December 9, 2026 · A 30 s Vitest test limit (#529)
+
+Set `test.testTimeout` in `vite.config.js` to 30000 ms. The default is 5000 ms. On the GitHub runner of the `vitest` job (#526), more than 10 simulation tests take 2.5 s to 4.7 s, and one (the intersection test in `traffic.test.js`) took 5097 ms on PR #528 and failed with no code change. Their time depends on the speed of the machine, not on a fault. 30000 ms is the limit that the slowest tests already set for themselves. A test that hangs still fails.
+
 ### December 9, 2026 · Playwright specs that expect the toon look on the Eastside (#519)
 The cause of the 15 failures of #519 is not the load average of the Mac and not the GPU. Commit `a97d72a1` (#497, 2026-12-05) made the pbr look the default on the Eastside on every quality tier (before, only the high tier). In the pbr look, `claimLandmarkModels()` gives the Ponce City Market footprint to the Blender GLB: the tower template and its rooftop sign do not load. `__atl.level.landmarks` stays at `towers: 1, signs: 0, loading: 0, failed: 0, loaded: true`, so a wait for `towers >= 2` never ends. A measurement on the T4 (ANGLE Vulkan) and on SwiftShader gave the same counts for 124 s. In the pbr look, an NPC skater has no ink hull, so `skaters.drawCalls` is equal to `skaters.drawn`, not two times it.
 
@@ -3811,3 +3815,4 @@ Corrections:
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
 ||||||| d2c636d7
+||||||| 4199b83d

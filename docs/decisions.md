@@ -3799,3 +3799,7 @@ Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is th
 
 ### December 9, 2026 · npm test runs on every pull request (#526)
 Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel deploy and the `e2e-smoke/` checks), so a Vitest failure could reach `main`. The owner chose a separate workflow, `.github/workflows/test.yml`. It runs `npm ci` and `npm test` on Node 24 for each pull request and for each push to `main`. It needs no secrets. `deploy-vercel.yml` is not changed. Playwright is not in this workflow: the specs need a GPU or long SwiftShader timeouts (#519).
+
+### December 9, 2026 · A 30 s Vitest test limit (#529)
+
+Set `test.testTimeout` in `vite.config.js` to 30000 ms. The default is 5000 ms. On the GitHub runner of the `vitest` job (#526), more than 10 simulation tests take 2.5 s to 4.7 s, and one (the intersection test in `traffic.test.js`) took 5097 ms on PR #528 and failed with no code change. Their time depends on the speed of the machine, not on a fault. 30000 ms is the limit that the slowest tests already set for themselves. A test that hangs still fails.

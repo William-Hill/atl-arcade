@@ -3804,6 +3804,9 @@ Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel 
 
 Set `test.testTimeout` in `vite.config.js` to 30000 ms. The default is 5000 ms. On the GitHub runner of the `vitest` job (#526), more than 10 simulation tests take 2.5 s to 4.7 s, and one (the intersection test in `traffic.test.js`) took 5097 ms on PR #528 and failed with no code change. Their time depends on the speed of the machine, not on a fault. 30000 ms is the limit that the slowest tests already set for themselves. A test that hangs still fails.
 
+### December 9, 2026 · Zone 7 route crossingMarketSouth stops before the edge fence (#522)
+`scripts/zone7/routes.mjs` exited 1 on `main`. The last point of `crossingMarketSouth` was `[-95.16, 972.96]`, on the level bound. The edge fence (`src/level/edge-fence.js`) has its inner face 3 m inside the bound, at z 969.96, so the skater stopped at z 969.654, 2.1 m before the target. The route now ends at `[-95.54, 969.2]`. The plan reaches 241.78 m of its target, and the route still rides `w742982445` and `w742982435`, the two surfaces that `scripts/zone7/verify.mjs` asserts. The stored replay `reports/zone7/replay.json` did not change.
+
 ### December 9, 2026 · Zone seam flicker limits on a hardware GPU (#484)
 
 Measure the #484 flicker on a hardware GPU and give it pass limits in `e2e/zone-seams.spec.js`. The run used a Tesla T4 through ANGLE on Vulkan (`reports/gpu-preflight/README.md`).
@@ -3824,3 +3827,4 @@ On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec 
 The gray wedge at the north approach is not a depth fault. The spec samples the heights on a 1 m grid: the zone 2 `Trail_Angier_Concrete` lies a median 192 mm (at most 272 mm) under the geodata ground at all 96 points, so the geodata trail covers it. The zone 3 corridor concrete lies 16 mm to 33 mm above the geodata ground. No depth offset can repair a gap of that size. The repair is in the art (a new bake with the trail at the geodata height), so the spec records these heights with no pass limit, and #484 stays open for that work.
 ||||||| d2c636d7
 ||||||| 4199b83d
+||||||| b5026d7f

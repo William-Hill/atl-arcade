@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-09T22:42:29.857Z",
+  "heights": {
+    "clean": 0.626096977685149,
+    "hard": 2.844444444444445
+  },
+  "played": {
+    "clean": [
+      {
+        "kind": "clean",
+        "phase": "touchdown",
+        "eventTick": 81,
+        "at": {
+          "tick": 87,
+          "state": "rolling",
+          "position": [
+            -214.77977531215137,
+            34.473837855287265,
+            766.2885215834083
+          ],
+          "speed": 6.488460633596845
+        },
+        "bursts": 4,
+        "spikes": 0,
+        "lastCue": {
+          "kind": "clean",
+          "phase": "touchdown",
+          "parts": 3
+        }
+      }
+    ],
+    "hard": [
+      {
+        "kind": "hard",
+        "phase": "touchdown",
+        "eventTick": 34,
+        "at": {
+          "tick": 40,
+          "state": "rolling",
+          "position": [
+            -214.88239503121665,
+            35.01878717811816,
+            772.7629573640991
+          ],
+          "speed": 0.7919227966295368
+        },
+        "bursts": 8,
+        "spikes": 0,
+        "lastCue": {
+          "kind": "hard",
+          "phase": "touchdown",
+          "parts": 2
+        }
+      }
+    ],
+    "bail": [
+      {
+        "kind": "bail",
+        "phase": "fall",
+        "eventTick": 179,
+        "at": {
+          "tick": 185,
+          "state": "air",
+          "position": [
+            -214.76861939392347,
+            33.983906192273516,
+            757.749383259995
+          ],
+          "speed": 2.91921840898241
+        },
+        "bursts": 20,
+        "spikes": 0,
+        "lastCue": {
+          "kind": "bail",
+          "phase": "fall",
+          "parts": 2
+        }
+      },
+      {
+        "kind": "bail",
+        "phase": "touchdown",
+        "eventTick": 186,
+        "at": {
+          "tick": 192,
+          "state": "rolling",
+          "position": [
+            -214.92650608886217,
+            33.96001194150775,
+            757.4443992692837
+          ],
+          "speed": 2.9189541550717544
+        },
+        "bursts": 10,
+        "spikes": 0,
+        "lastCue": {
+          "kind": "bail",
+          "phase": "touchdown",
+          "parts": 1
+        }
+      }
+    ]
+  },
+  "numbers": {
+    "clean": {
+      "peak": 0.34397566318511963,
+      "length": 0.09,
+      "bright": 0.1555741771393847,
+      "clacks": 2,
+      "fall": 2.8157894736842106
+    },
+    "hard": {
+      "peak": 0.5702048540115356,
+      "length": 0.17,
+      "bright": 0.0055830841943529785,
+      "clacks": 1,
+      "fall": 0.4375
+    },
+    "bail": {
+      "peak": 0.4418726861476898,
+      "length": 0.185,
+      "bright": 0.21356013468405732,
+      "clacks": 1,
+      "fall": 0.38461538461538464
+    }
+  }
+}

@@ -3817,3 +3817,22 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Clean landings, hard landings and bails read differently (#481)
+
+Train 2, lane L4. Feedback only: `src/sim/skate/` and `src/main.js` did not change.
+
+What changed:
+- `src/render/effects/landing-read.js` (pure) reads the controller flags and gives one of three kinds. Clean: a touchdown. Hard: a touchdown after 0.9 s of air or a fall of 7 m/s (the limits of the impact frame), or a stumble. Bail: a fall off a grind or a respawn, and the touchdown that ends that fall.
+- Each kind has its own sound shape (`src/audio/sfx-math.js` `landingCue()`, `src/audio/sfx.js`). Clean: two bright wheel clacks 60 ms apart on a soft thud. Hard: one low, long thud with a dull noise and no clack. Bail: no hit; a noise band and a tone that fall for 0.34 s, then a soft thud at the touchdown. Before, a bail had no sound, and its touchdown had the sound of a clean landing.
+- Each kind has its own particles. Clean: the dust of #105. Hard: that dust, the impact frame, and a flat ring on the ground. Bail: a skid, a line of low dust puffs behind the skater. The particles use `addBurst()` and the pool of `FX.burst.max`. The tier rows `landRing` and `skid` in `EFFECT_TIERS`: off on low, 1 ring and 3 puffs on phone, 1 ring and 6 puffs on high. Reduced motion and `?fx=0` turn them off.
+- A bail shows dust and a falling tone only. There is no blood and no injury.
+
+The cue that a player can tell apart: the sound. It stays with reduced motion, on the low tier and with `?fx=0`. With the effects, the particles are a second cue. With reduced motion and no sound, the clean landing and the hard landing show the same `land` pose; the bail has the `bail` pose and the bank number on the HUD. Clip note for #107: give the hard landing a deeper leg compression and a slower extension than `land`.
+
+Verified:
+- Vitest: `landing-read.test.js`, `sfx.test.js` (the three kinds, the tier rows, the pool limit, and a run with the readers that is equal to a run with none).
+- Playwright `e2e/landing-reads.spec.js` (SwiftShader, high tier, toon look): three matched cases at one place (a hop, a drop from 3 m, a grind with no balance input), camera 0.35 m above the ground. Three runs (effects on, prefers-reduced-motion, `?fx=0`) have equal ticks, positions, events and scores. The game played each sound on the audio context after a key press. An offline render of each sound gave the numbers in `reports/landing-reads/sounds.json` (clacks 2, 1, 1; bright part 0.16, 0.006, 0.21; the pitch of the bail falls).
+- Pictures: `e2e/__screenshots__/landing-reads-*.jpg`. Report: `reports/landing-reads/README.md`.
+
+Not verified: no person heard the sounds; no person played; no physical phone; the pbr look and the phone tier did not run in the spec; real skaters did not review the tuning.

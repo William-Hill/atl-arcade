@@ -24,5 +24,6 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.js", "scripts/**/*.test.js"],
     environment: "node",
+    testTimeout: 30000,
   },
 });

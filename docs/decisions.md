@@ -3817,3 +3817,34 @@ Corrections:
 - The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Rail and ramp contacts at high speed (#471)
+
+The question: does a fast skater go past a rail, a narrow solid or a ramp transition between two 60 Hz samples.
+
+Rails: the probes cover the route. No change.
+- `findSnap()` tests the skater of each tick: 1.2 m horizontal radius, a height window of 1.25 m (`snapBelow` 0.35 m, `snapAbove` 0.9 m) and the heading gate (`minAlongDot` 0.5, 60 degrees). At the top speed (Nia 11.8 m/s, Marcus 12.4 m/s) one tick is 0.2 m. A line through the snap zone has 12 ticks or more in it.
+- Pure sweep on the grind edges of the first Ponce block, GRIND held: 1496 approaches at each speed (11 angles, 4 places of the tick samples, 2 directions). At 6, 9, 12 and 12.5 m/s, 0 approaches had a snap position between two ticks that the ticks did not find. The first such cases came at 16 m/s (2), at lines that only touch the corner of the snap zone.
+- Vitest `contacts-471.test.js`: 560 aligned lines on a flat bar snap (4 m/s to 16 m/s, both directions, to 55 degrees off the bar, 8 places of the tick samples); a pass across the bar at 65 degrees to 115 degrees leaves the skater free; a parallel line 1.0 m to the side snaps and 1.4 m does not; 1600 lines have no snap between two ticks that the ticks did not find. The height gate, the nearer of two rails, the first rail of the list at an equal distance, the near edge of a ledge, and the snap again after a jump (only after `resnapCooldown`, only inside the height gate) are held by tests.
+
+Solids: the probes cover the route. No change. A wall 0.10 m thick stops the skater at each speed to 24 m/s and each place of the tick samples. A wall 0.08 m thick let her through in 2 of 600 lines at 12 m/s. The thinnest solid of the skate feature set is 0.12 m (the back of the trail bench). Seen, not changed: a skater who goes up in a jump can be up to `maxStep` (0.25 m) inside the top of a planter cap for one tick, because a rise under `maxStep` is a step and not a wall. That is the step rule, not a sample fault (#286 has the solid clipping).
+
+Ramp exit: a repeatable fault from the samples between ticks. Fixed.
+- The launch off the end of a kicker used the surface tangent of the last tick sample, up to one step (0.2 m) before the lip. The face of the kicker is a curve of 14 flat pieces, steeper at the lip. Thus the launch went up and down with the place of the last sample: at 12 m/s on the Ponce kicker, 6.32 m/s to 7.17 m/s upward (13 %), 0.68 s to 0.78 s of air.
+- `lipTangent()` in `controller.js` finds the last point on the ramp face along the step of the launch tick (8 bisection steps) and uses its tangent. It runs only on the tick of a launch off a ramp end. After: 7.11 m/s to 7.25 m/s (2 %), 0.77 s to 0.78 s. The launch angle is 39.7 degrees at each place of the tick samples (before: 34 degrees to 40 degrees). The spread that stays is from the slope gravity, which acts for whole ticks.
+- The launch of a quarter pipe (`launchVert`) and a roll off a flat edge do not change. The ramp entry had no fault: 0 bonks at the foot of the kicker at 6 m/s to 16 m/s. From the side the kicker is a wall. The mean launch of a curved kicker is now higher (it is the launch of the lip): the feel tune (#478, #480) starts from this.
+
+Browser (Playwright `e2e/contacts.spec.js`, toon look, software GPU), 9 rides planned from the level data by `e2e/contacts-ride.js`: the front edge of planter 1 at 11.7 m/s in both directions, to the end of the edge, into the air and back to a roll; a pass across the rack rail with GRIND down (free, 18 ticks in the snap radius); a parallel line 1.6 m to the side (free); a jump off the dock ledge with GRIND down (the snap again after 0.42 s); the kicker at 11.5 m/s from 4 start points 5 cm apart. Each ride ran in real time (median frame 83 ms, 3 to 5 steps for each frame) and on the held clock at 20 frames a second (3 steps for each frame). Each replay gave the events of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation.
+
+| Kicker ride (start point) | Before: angle, upward speed, air | After |
+|---|---|---|
+| 0 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+| 5 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 10 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 15 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+
+Evidence: `reports/contacts-471/ticks-before.json` and `ticks-after.json` (the replay input, the events, the steps of each frame, the launch on the page), 4 clips (`fast-forward-*.mp4`, `ramp-0-*.mp4`), and `e2e/__screenshots__/contacts-*.jpg`.
+
+Cases that would justify a swept snap query or a spatial index: a top speed over 16 m/s; a snap radius under 0.3 m; a simulation step longer than 1/60 s; a solid thinner than 0.10 m; more grind edges than the box test of `findSnap()` can skip in the time budget (the block has 260 edges now).
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The quarter pipe, the bank and the pyramid were not in the sweep (the first Ponce block has one kicker). The skatepark features were not ridden in the browser for this ticket.

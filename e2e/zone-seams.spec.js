@@ -429,6 +429,8 @@ test("#490: the view tests at the bridge, the connector and the look-back turn",
   const shot = ANGLES["look-back"];
   await page.evaluate((s) => window.__seams.place(s), shot);
   await waitForArt(page, ["ralph-mcgill", "corridor"]);
+  // The last angle reading left the sphere test on. The turn uses the box test.
+  await page.evaluate(() => window.__atl.level.setGroundCull(true));
   const steps = 8;
   for (let i = 0; i <= steps; i++) {
     const yaw = Math.PI * (1 - i / steps); // 180 degrees away, then to the bridge.

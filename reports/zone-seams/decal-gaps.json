@@ -238,6 +238,23 @@
     }
   },
   {
+    "file": "eastside-zone-6/inman-village.glb",
+    "mesh": "Trail_Zone6 concrete scoring",
+    "side": "under",
+    "triangles": 3991,
+    "areaM2": 564.9,
+    "overPavement": 3956,
+    "below": 3956,
+    "above": 0,
+    "gapMm": {
+      "min": -7.1,
+      "p10": -7,
+      "median": -7,
+      "p90": -7,
+      "max": -6.9
+    }
+  },
+  {
     "file": "eastside-zone3/corridor.glb",
     "mesh": "Trail_Zone3 sawcut",
     "side": "under",

@@ -1,6 +1,8 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ZONE_6_BAND, ZONE6_LADYBIRD_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "../level/geo/eastside-zone-6.js";
 import { getDracoLoader } from "./skater-model.js";
+import { groundCull } from "./ground-cull.js";
+import { applyDecalDepth } from "./overlay-depth.js";
 
 export const ZONE6_REPLACEMENTS = [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS];
 
@@ -38,7 +40,9 @@ export function createEastsideZone6Art(scene, { showProps }) {
           object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Landscape_");
           object.receiveShadow = true;
         });
+        applyDecalDepth(model);
         scene.add(model);
+        groundCull.add(model);
         chunk.state = "ready";
       }).catch(error => {
         chunk.state = "failed";

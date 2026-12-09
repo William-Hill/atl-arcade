@@ -139,10 +139,15 @@ export function worldTriangles(mesh) {
   return soup;
 }
 
+// The most triangles of a decal mesh that the loader tests to find its
+// side. scripts/zones/decal-gaps.mjs uses the same sample for its `side`
+// field, so the report and the loader agree.
+export const DECAL_SAMPLES = 600;
+
 // Sets the offset on each ground decal of a loaded package. A material that
 // another mesh shares is cloned once, so that mesh keeps its depth.
 // Returns the count of decal meshes on each side.
-export function applyDecalDepth(model, { nameOf = (object) => object.userData?.name ?? object.name, samples = 600 } = {}) {
+export function applyDecalDepth(model, { nameOf = (object) => object.userData?.name ?? object.name, samples = DECAL_SAMPLES } = {}) {
   const decals = [];
   const pavement = [];
   model.updateWorldMatrix(true, true);

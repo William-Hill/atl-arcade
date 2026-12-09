@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
-import { decalGaps, decalSide, isGroundDecal, isPavement, triangleGrid } from "../../src/render/overlay-depth.js";
+import { DECAL_SAMPLES, decalGaps, decalSide, isGroundDecal, isPavement, triangleGrid } from "../../src/render/overlay-depth.js";
 
 const PACKAGES = /eastside-zone|ponce-trial\/(ponce-trail|ralph-mcgill)|freedom-s|highland-steel|painted-park|mcgruder\/|zone7/;
 
@@ -64,8 +64,10 @@ for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path
     report.push({
       file: file.replace("assets/landmarks/", ""),
       mesh: node.getName(),
-      // The side that the loader gives it (it tests 600 triangles; this script tests all).
-      side: decalSide(gaps),
+      // The side that the loader gives it. The loader tests a sample of
+      // the triangles, so this field uses the same sample. The gap
+      // statistics below use all triangles.
+      side: decalSide(decalGaps(soup, grid, { limit: DECAL_SAMPLES })),
       triangles: soup.length / 9,
       areaM2: round(area(soup)),
       overPavement: gaps.length,

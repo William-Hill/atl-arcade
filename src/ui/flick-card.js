@@ -8,13 +8,13 @@ import { GLYPHS } from "./trick-hud-text.js";
 
 const STYLE = `
 #flick-card { position: fixed; left: 0; top: 0; z-index: 14; box-sizing: border-box; max-width: 220px; max-height: 100px; padding: 4px 6px;
-  border-radius: 8px; background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: #f3f3f7; font: 700 13px/1.2 system-ui, sans-serif; pointer-events: none;
+  border-radius: var(--ui-radius); background: var(--hud-pill); color: var(--ui-text); font: var(--ui-weight-bold) var(--ui-text-sm)/1.2 var(--ui-font); pointer-events: none;
   display: grid; grid-template-columns: auto auto; grid-template-areas: "u u" "l r" "n n" "d d"; gap: 2px 8px; justify-items: center; }
 #flick-card[hidden] { display: none; }
 #flick-card[data-line="1"] { display: block; }
-#flick-card .fc-cell { padding: 1px 4px; border: 2px solid transparent; border-radius: 4px; white-space: nowrap; }
+#flick-card .fc-cell { padding: 1px 4px; border: 2px solid transparent; border-radius: var(--ui-radius-xs); white-space: nowrap; }
 #flick-card .fc-n { grid-area: n; } #flick-card .fc-u { grid-area: u; } #flick-card .fc-l { grid-area: l; } #flick-card .fc-r { grid-area: r; } #flick-card .fc-d { grid-area: d; }
-#flick-card .fc-cell[data-lit="1"] { background: #f3f3f7; color: #0b0b12; border-color: #0b0b12; }
+#flick-card .fc-cell[data-lit="1"] { background: var(--ui-paper); color: var(--ui-ink); border-color: var(--ui-ink); }
 `;
 
 function el(tag, className, parent) {

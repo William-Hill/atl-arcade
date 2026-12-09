@@ -23,11 +23,11 @@ const STYLE = `
   position: fixed; inset: 0; z-index: 40;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3vh, 28px);
   padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  box-sizing: border-box; color: var(--atl-paper, #f3f3f7); font: 600 16px system-ui, sans-serif; text-align: center;
-  background: linear-gradient(180deg, rgba(11, 11, 18, 0.35) 0%, rgba(11, 11, 18, 0) 35%, rgba(11, 11, 18, 0) 55%, rgba(11, 11, 18, 0.6) 100%);
+  box-sizing: border-box; color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-lg) var(--ui-font); text-align: center;
+  background: linear-gradient(180deg, var(--ui-ink-35) 0%, var(--ui-ink-0) 35%, var(--ui-ink-0) 55%, var(--ui-backdrop) 100%);
   cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: none;
 }
-#front .front-logo { width: min(78vw, 620px); max-height: 34vh; height: auto; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+#front .front-logo { width: min(78vw, 620px); max-height: 34vh; height: auto; object-fit: contain; filter: drop-shadow(0 6px 18px var(--ui-shade)); pointer-events: none; }
 /* On the title screen the logo goes to the top and the controls to the
    bottom, so the skater in the middle of the view shows. */
 #front[data-phase="title"] { justify-content: space-between; }
@@ -36,24 +36,23 @@ const STYLE = `
 /* The prompt and the skip line sit on the dark pill of the HUD, so the text
    keeps 4.5:1 or more over any scene (#259). The pulse moves a ring around
    the pill, not the opacity of the text. */
-#front .front-press { margin: 0; padding: 6px 16px; border-radius: 10px; background: var(--hud-pill, rgba(11, 11, 18, 0.82)); font-size: clamp(18px, 3.2vh, 26px); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; animation: front-pulse 1.6s ease-in-out infinite; }
-#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; padding: 4px 10px; border-radius: 6px; background: var(--hud-pill, rgba(11, 11, 18, 0.82)); font-size: 13px; }
+#front .front-press { margin: 0; padding: 6px 16px; border-radius: var(--ui-radius-lg); background: var(--hud-pill); font-size: clamp(var(--ui-text-xl), 3.2vh, var(--ui-text-3xl)); font-weight: var(--ui-weight-heavy); letter-spacing: 0.12em; text-transform: uppercase; animation: front-pulse 1.6s ease-in-out infinite; }
+#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; padding: 4px 10px; border-radius: var(--ui-radius-sm); background: var(--hud-pill); font-size: var(--ui-text-sm); }
 #front[data-phase="title"] .front-skip { display: none; }
 #front .front-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; cursor: default; }
 #front #skater-select { position: static; }
 #front .front-settings {
-  min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7); font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--hud-pill); color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
 #front .front-settings kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
 #front .front-facts {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7); font: 600 13px system-ui, sans-serif; letter-spacing: 0.04em; text-decoration: underline; cursor: pointer;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--hud-pill); color: var(--atl-paper); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.04em; text-decoration: underline; cursor: pointer;
 }
-#front button:focus-visible, #front a:focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
 body.reduced-motion #front .front-press { animation: none; }
 @media (prefers-reduced-motion: reduce) { #front .front-press { animation: none; } }
-@keyframes front-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 128, 196, 0.9); } 50% { box-shadow: 0 0 0 6px rgba(255, 128, 196, 0); } }
+@keyframes front-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--ui-pink-ring); } 50% { box-shadow: 0 0 0 6px var(--ui-pink-ring-0); } }
 /* The game UI hides under the front screen. The canvas, the load screen,
    dialogs, the ODbL attribution, and the front screen stay. */
 body.front-open > :not(#stage):not(#front):not(#loader):not(#attribution):not(dialog):not(style):not(script) { visibility: hidden !important; }

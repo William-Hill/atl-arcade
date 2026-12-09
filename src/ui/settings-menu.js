@@ -43,55 +43,53 @@ const KEY_TEXT = { quality: "the quality tier", look: "the look", peds: "the wal
 const STYLE = `
 #settings-toggle {
   position: fixed; right: 16px; bottom: 60px; z-index: 20;
-  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7);
-  font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--hud-pill); color: var(--atl-paper);
+  font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
 #settings-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
-#settings-toggle:focus-visible, #settings-menu :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
 #settings-menu {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box;
-  padding: 16px 18px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px;
-  background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  padding: 16px 18px; border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
-#settings-menu::backdrop { background: rgba(0, 0, 0, 0.55); }
-#settings-menu h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0.1em; color: #ff5fb2; }
-#settings-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; }
-#settings-menu legend { padding: 0 4px; font-weight: 700; }
+#settings-menu::backdrop { background: var(--ui-backdrop); }
+#settings-menu h2 { margin: 0 0 8px; font-size: var(--ui-text-xl); letter-spacing: 0.1em; color: var(--ui-pink-text); }
+#settings-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+#settings-menu legend { padding: 0 4px; font-weight: var(--ui-weight-bold); }
 #settings-menu .settings-option { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; padding: 4px 0; cursor: pointer; }
-#settings-menu .settings-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #ff5fb2; }
-#settings-menu .settings-option small { display: block; color: #c4c4d0; font-size: 13px; }
+#settings-menu .settings-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ui-pink); }
+#settings-menu .settings-option small { display: block; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
 #settings-menu .settings-option.is-off { cursor: default; }
-#settings-menu .settings-option.is-off span { color: #c4c4d0; }
-#settings-menu .settings-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-weight: 700; }
-#settings-menu select { min-height: 36px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: #22222e; color: #f3f3f7; font: inherit; }
-#settings-menu .settings-note { margin: 4px 0 0; color: #c4c4d0; font-size: 13px; }
-#settings-menu .settings-status { min-height: 1.4em; margin: 0 0 10px; font-size: 14px; }
-#settings-menu .settings-status.is-reload { color: #ffd166; }
+#settings-menu .settings-option.is-off span { color: var(--ui-text-muted); }
+#settings-menu .settings-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-weight: var(--ui-weight-bold); }
+#settings-menu select { min-height: 36px; padding: 4px 8px; border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-strong); background: var(--ui-surface-2); color: var(--ui-text); font: inherit; }
+#settings-menu .settings-note { margin: 4px 0 0; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
+#settings-menu .settings-status { min-height: 1.4em; margin: 0 0 10px; font-size: var(--ui-text-md); }
+#settings-menu .settings-status.is-reload { color: var(--ui-gold); }
 #settings-menu .settings-row { display: flex; gap: 8px; }
 #settings-menu .settings-row button {
-  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
-#settings-menu #settings-reload { border-color: #ff5fb2; background: #ff5fb2; color: #14141c; }
+#settings-menu #settings-reload { border-color: var(--ui-pink); background: var(--ui-pink); color: var(--ui-surface); }
 #settings-menu #settings-reload[hidden] { display: none; }
-#settings-menu #settings-progress-note { color: #ffd166; margin: 0 0 8px; }
+#settings-menu #settings-progress-note { color: var(--ui-gold); margin: 0 0 8px; }
 #settings-menu #settings-progress-note[hidden] { display: none; }
 #settings-menu #settings-reset, #settings-menu #settings-version, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
-  min-height: 44px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  min-height: 44px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
 #settings-reset-dialog {
   width: min(360px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 18px;
-  border: 2px solid #ffd166; border-radius: 12px; background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  border: 2px solid var(--ui-gold); border-radius: var(--ui-radius-lg); background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
-#settings-reset-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
-#settings-reset-dialog h2 { margin: 0 0 8px; font-size: 18px; color: #ffd166; }
+#settings-reset-dialog::backdrop { background: var(--ui-backdrop); }
+#settings-reset-dialog h2 { margin: 0 0 8px; font-size: var(--ui-text-xl); color: var(--ui-gold); }
 #settings-reset-dialog p { margin: 0 0 14px; }
 #settings-reset-dialog .settings-row { display: flex; gap: 8px; }
 #settings-reset-dialog .settings-row button { flex: 1; }
-#settings-reset-dialog #settings-reset-yes { border-color: #ffd166; background: #ffd166; color: #14141c; }
-#settings-reset-dialog :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#settings-reset-dialog #settings-reset-yes { border-color: var(--ui-gold); background: var(--ui-gold); color: var(--ui-surface); }
 /* Over the photo button, at the same right edge (src/shell.css moves that
    button left of the minimap). */
 body:not(.touch):has(#minimap) #settings-toggle { right: calc(16px + 180px + 10px + env(safe-area-inset-right)); }

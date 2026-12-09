@@ -1,27 +1,15 @@
-:root {
-  --atl-ink: #0b0b12;
-  --atl-paper: #f3f3f7;
-  --atl-pink: #ff5fb2;
-}
+/* The colors, the type, the shapes and the states come from one sheet of
+   tokens (#302). This sheet and the sheets in src/ui/ use only those names. */
+@import "./ui/tokens.css";
 
 * { box-sizing: border-box; }
-
-/* The focus ring of an item that has no ring of its own (#259): a scroll
-   container, which the browser lets the keyboard focus so the arrow keys
-   scroll it (a dialog, a list). The ring is inside the box, so a parent
-   that clips does not hide it. :where() has no weight: a rule of a screen
-   wins. */
-:where(dialog, div, section, ul, ol):focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
-/* The same for a control with no ring of its own (the PHOTO button had
-   only the 1 px ring of the browser). */
-:where(button, a, input, select, summary, [tabindex]):focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 
 html, body {
   margin: 0;
   height: 100%;
   background: var(--atl-ink);
   color: var(--atl-paper);
-  font-family: system-ui, sans-serif;
+  font-family: var(--ui-font);
   overflow: hidden;
 }
 
@@ -38,11 +26,11 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--ui-text-sm);
   line-height: 1.4;
   /* On the dark pill of the HUD: 4.5:1 or more over any scene (#259). */
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--ui-radius);
   background: var(--hud-pill);
   pointer-events: none;
   /* Keep the text clear of the minimap in the bottom right corner. */
@@ -54,7 +42,7 @@ html, body {
 body:not(.touch):has(#minimap) #shell-info { max-width: calc(100vw - 370px); }
 
 /* A lighter pink than the brand pink: 4.5:1 or more on the pill. */
-#shell-info strong { color: #ff80c4; }
+#shell-info strong { color: var(--ui-pink-text); }
 
 /* Developer hints show only with ?dev=1 or ?debug=1. */
 .dev-only { display: none; }
@@ -68,8 +56,8 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   flex-direction: column;
   gap: 6px;
   min-width: 260px;
-  font-size: 14px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  font-size: var(--ui-text-md);
+  text-shadow: 0 1px 3px var(--ui-shade-strong);
   pointer-events: none;
 }
 
@@ -80,58 +68,58 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   align-self: flex-start;
   max-width: 100%;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   background: var(--hud-pill);
 }
 .hud-combo:empty, .hud-pending:empty, .hud-tag:empty { background: none; padding: 0; }
-:root { --hud-pill: rgba(11, 11, 18, 0.82); }
+:root { --hud-pill: var(--ui-pill); }
 
-.hud-score { font-size: 28px; font-weight: 700; letter-spacing: 0.02em; }
+.hud-score { font-size: var(--ui-text-3xl); font-weight: var(--ui-weight-bold); letter-spacing: 0.02em; }
 /* A lighter pink than the brand pink: 4.5:1 or more on the pill. */
-.hud-combo { font-size: 18px; font-weight: 600; min-height: 22px; color: #ff80c4; }
-.hud-combo[data-active="0"] { color: #ffd166; }
+.hud-combo { font-size: var(--ui-text-xl); font-weight: var(--ui-weight-medium); min-height: 22px; color: var(--ui-pink-text); }
+.hud-combo[data-active="0"] { color: var(--ui-gold); }
 /* The "+N" of a bank fades out after a fixed time (#269, hud.js). Only the
    fade-out has a transition, so a new combo shows at once. With reduced motion
    (the settings menu, or else the media query; hud.js sets data-rm) the "+N"
    goes with no transition. */
 .hud-combo[data-fade="1"] { opacity: 0; transition: opacity 0.4s; }
 .hud-combo[data-fade="1"][data-rm="1"] { transition: none; }
-.hud-pending { font-size: 16px; min-height: 20px; }
+.hud-pending { font-size: var(--ui-text-lg); min-height: 20px; }
 /* E2, the live trick chip (#330, docs/ux/trick-hud.md 6.1). Each state has
    its own border and word, so no state is color only (R12.4): progress solid
    2 px, clean none, GOOD 2 px, PERFECT 3 px and bold, WOBBLE dotted, Busy and
    refused none at 16 px. The borders are inset outlines, so the HUD column
    keeps its height (#268, #277). */
-.hud-tag { font-size: 22px; font-weight: 700; color: #f3f3f7; min-height: 26px; outline: 0 solid transparent; outline-offset: -2px; transition: opacity 0.3s; }
+.hud-tag { font-size: var(--ui-text-2xl); font-weight: var(--ui-weight-bold); color: var(--ui-text); min-height: 26px; outline: 0 solid transparent; outline-offset: -2px; transition: opacity 0.3s; }
 /* Before the first chip the text is empty: no pill. */
 .hud-tag:has(> .hud-tag-text:empty) { background: none; }
-.hud-tag[data-look="progress"] { outline: 2px solid #f3f3f7; font-weight: 600; }
+.hud-tag[data-look="progress"] { outline: 2px solid var(--ui-paper); font-weight: var(--ui-weight-medium); }
 .hud-tag[data-look="clean"] { outline: none; }
-.hud-tag[data-look="good"] { color: #ffd166; outline: 2px solid #ffd166; }
-.hud-tag[data-look="perfect"] { color: #7ef0c2; outline: 3px solid #7ef0c2; outline-offset: -3px; font-weight: 800; }
-.hud-tag[data-look="wobble"] { color: #f3f3f7; outline: 2px dotted #f3f3f7; }
-.hud-tag[data-look="busy"], .hud-tag[data-refused="1"] { font-size: 16px; font-weight: 600; color: #ffffff; outline: none; }
+.hud-tag[data-look="good"] { color: var(--ui-gold); outline: 2px solid var(--ui-gold); }
+.hud-tag[data-look="perfect"] { color: var(--ui-mint); outline: 3px solid var(--ui-mint); outline-offset: -3px; font-weight: var(--ui-weight-heavy); }
+.hud-tag[data-look="wobble"] { color: var(--ui-text); outline: 2px dotted var(--ui-paper); }
+.hud-tag[data-look="busy"], .hud-tag[data-refused="1"] { font-size: var(--ui-text-lg); font-weight: var(--ui-weight-medium); color: var(--ui-text); outline: none; }
 .hud-tag-text { display: block; }
 /* E3: the hold bar of a grab (stripes at holdCap) and the beat pips. */
-.hud-hold { height: 4px; margin: 2px 0 1px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; overflow: hidden; }
-.hud-hold-fill { height: 100%; width: 0; background: #f3f3f7; }
-.hud-hold[data-capped="1"] .hud-hold-fill { background: repeating-linear-gradient(135deg, #7ef0c2 0 5px, #1f8f68 5px 10px); }
+.hud-hold { height: 4px; margin: 2px 0 1px; background: var(--ui-track); border-radius: var(--ui-radius-2xs); overflow: hidden; }
+.hud-hold-fill { height: 100%; width: 0; background: var(--ui-paper); }
+.hud-hold[data-capped="1"] .hud-hold-fill { background: repeating-linear-gradient(135deg, var(--ui-mint) 0 5px, var(--ui-mint-deep) 5px 10px); }
 .hud-pips { display: flex; gap: 3px; margin: 3px 0 1px; }
-.hud-pip { width: 6px; height: 6px; box-sizing: border-box; border: 1px solid #f3f3f7; }
-.hud-pip[data-past="1"] { background: #f3f3f7; }
+.hud-pip { width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--ui-paper); }
+.hud-pip[data-past="1"] { background: var(--ui-paper); }
 .hud-hold[hidden], .hud-pips[hidden] { display: none; }
 /* E1: the multiplier in bold; a bail "+N" has a dashed border and paper text. */
-.hud-mult { font-weight: 800; }
-.hud-combo[data-active="0"][data-bail="1"] { color: rgba(243, 243, 247, 0.8); outline: 2px dashed rgba(243, 243, 247, 0.8); outline-offset: -2px; }
+.hud-mult { font-weight: var(--ui-weight-heavy); }
+.hud-combo[data-active="0"][data-bail="1"] { color: var(--ui-paper-soft); outline: 2px dashed var(--ui-paper-soft); outline-offset: -2px; }
 .hud-meter { display: flex; align-items: center; gap: 8px; }
-.hud-label { font-size: 14px; letter-spacing: 0.08em; min-width: 72px; }
-.hud-bar { position: relative; width: 180px; height: 10px; background: rgba(255, 255, 255, 0.15); border-radius: 5px; overflow: hidden; }
+.hud-label { font-size: var(--ui-text-md); letter-spacing: 0.08em; min-width: 72px; }
+.hud-bar { position: relative; width: 180px; height: 10px; background: var(--ui-track); border-radius: var(--ui-radius-xs); overflow: hidden; }
 .hud-fill { height: 100%; width: 0; background: var(--atl-pink); transition: width 0.15s; }
 /* Style ready (#97, MOB-12): the label reads "★ READY" (hud.js) and the
    full bar gets stripes, so the cue does not need color vision. */
-.hud-style[data-ready="1"] .hud-fill { background: repeating-linear-gradient(135deg, #7ef0c2 0 5px, #1f8f68 5px 10px); }
-.hud-style[data-ready="1"] .hud-label { color: #7ef0c2; font-weight: 700; }
-.hud-dot { position: absolute; top: -2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: #ffd166; }
+.hud-style[data-ready="1"] .hud-fill { background: repeating-linear-gradient(135deg, var(--ui-mint) 0 5px, var(--ui-mint-deep) 5px 10px); }
+.hud-style[data-ready="1"] .hud-label { color: var(--ui-mint); font-weight: var(--ui-weight-bold); }
+.hud-dot { position: absolute; top: -2px; width: 14px; height: 14px; margin-left: -7px; border-radius: var(--ui-radius-sm); background: var(--ui-gold); }
 
 .hud-pulse {
   position: fixed;
@@ -139,15 +127,15 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   top: 24px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--atl-pink);
   box-shadow: 0 0 12px var(--atl-pink);
   transform-origin: center;
 }
-.hud-hint { font-size: 14px; color: #ffd166; margin-top: 4px; }
-.hud-notice { color: #fff; }
+.hud-hint { font-size: var(--ui-text-md); color: var(--ui-gold); margin-top: 4px; }
+.hud-notice { color: var(--ui-text); }
 /* The round line at the end of a timed round (#260): why the input stops. */
-.hud-notice[data-round="1"] { color: #ff80c4; font-weight: 800; font-size: 18px; }
+.hud-notice[data-round="1"] { color: var(--ui-pink-text); font-weight: var(--ui-weight-heavy); font-size: var(--ui-text-xl); }
 
 /* The frame-time readout (?fps=1, #246): large enough to read on a phone
    held in the hand. It sits at mid height on the left, clear of the HUD
@@ -158,10 +146,10 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   top: 38%;
   z-index: 30;
   padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(11, 11, 18, 0.88);
-  color: #fff;
-  font: 600 14px/1.35 ui-monospace, Menlo, Consolas, monospace;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-pill);
+  color: var(--ui-text);
+  font: var(--ui-weight-medium) var(--ui-text-md)/1.35 var(--ui-font-mono);
   white-space: pre;
   pointer-events: none;
 }
@@ -173,9 +161,9 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
      never covers it while it scales on the beat (up to 1.6 times). */
   right: calc(56px + env(safe-area-inset-right));
   top: calc(6px + env(safe-area-inset-top));
-  font: 11px/1.3 system-ui, sans-serif;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  font: var(--ui-text-2xs)/1.3 var(--ui-font);
+  color: var(--ui-text);
+  text-shadow: 0 1px 2px var(--ui-shade-strong);
   max-width: min(480px, calc(100vw - 16px));
   text-align: right;
   pointer-events: auto;
@@ -191,22 +179,21 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   min-height: 24px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   background: var(--hud-pill);
-  color: #fff;
-  font: 12px/1.3 system-ui, sans-serif;
+  color: var(--ui-text);
+  font: var(--ui-text-xs)/1.3 var(--ui-font);
   text-decoration: underline dotted;
   cursor: pointer;
 }
-#attribution .attr-short:focus-visible { outline: 2px solid #ffd166; outline-offset: 1px; }
 #attribution .attr-full { display: none; }
 #attribution.open .attr-full {
   display: block;
   margin-top: 4px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   background: var(--hud-pill);
-  font-size: 12px;
+  font-size: var(--ui-text-xs);
   text-align: left;
 }
 
@@ -225,20 +212,19 @@ body.dev .dev-only { display: inline; opacity: 0.8; }
   align-items: flex-start;
   min-width: 96px;
   padding: 6px 12px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 8px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
   background: var(--hud-pill);
   color: var(--atl-paper);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--ui-text-sm);
   cursor: pointer;
 }
 
-#skater-select button span { font-size: 11px; opacity: 0.75; }
+#skater-select button span { font-size: var(--ui-text-2xs); opacity: 0.75; }
 #skater-select button[aria-pressed="true"] { border-color: var(--atl-pink); }
 /* A lighter pink than the brand pink: 4.5:1 or more on the pill (#259). */
-#skater-select button[aria-pressed="true"] strong { color: #ff80c4; }
-#skater-select button:focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#skater-select button[aria-pressed="true"] strong { color: var(--ui-pink-text); }
 
 /* Touch controls (src/input/touch.js). Shown only on a touch screen. The
    targets are 64 px or larger and stay inside the safe area. */
@@ -277,9 +263,9 @@ body.touch #shell-info { display: none; }
   width: 128px;
   height: 128px;
   margin: -64px 0 0 -64px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(11, 11, 18, 0.25);
+  border-radius: var(--ui-radius-round);
+  border: 2px solid var(--ui-line-strong);
+  background: var(--ui-ink-25);
   opacity: 0.6;
 }
 .touch-stick-base[data-active="1"] { opacity: 1; }
@@ -291,9 +277,9 @@ body.touch #shell-info { display: none; }
   width: 60px;
   height: 60px;
   margin: -30px 0 0 -30px;
-  border-radius: 50%;
-  background: rgba(255, 95, 178, 0.85);
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-pink-soft);
+  box-shadow: 0 0 10px var(--ui-shade);
 }
 
 .touch-buttons {
@@ -306,31 +292,31 @@ body.touch #shell-info { display: none; }
 
 .touch-btn {
   position: absolute;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  background: rgba(11, 11, 18, 0.55);
+  border-radius: var(--ui-radius-round);
+  border: 2px solid var(--ui-line-strong);
+  background: var(--ui-backdrop);
   color: var(--atl-paper);
-  font: 700 13px/1 system-ui, sans-serif;
+  font: var(--ui-weight-bold) var(--ui-text-sm)/1 var(--ui-font);
   letter-spacing: 0.04em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 2px var(--ui-shade-strong);
   padding: 0;
   pointer-events: auto;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 /* A held button also gets smaller, so the state does not show by color only. */
-.touch-btn[data-down="1"] { background: rgba(255, 95, 178, 0.75); border-color: #fff; transform: scale(0.92); }
+.touch-btn[data-down="1"] { background: var(--ui-pink-soft); border-color: var(--ui-white); transform: scale(0.92); }
 
 /* A thumb arc: JUMP is the biggest and nearest the corner. The top row
    (SPIN, TRICK, SWITCH) ends 162 px above the pad bottom, under the
    landscape minimap (184 px). SWITCH ends 190 px from the pad right edge, so
    on a 360 px screen it stays clear of the stick base (#65 re-run). Each
    label has 4 px or more of space to the inner edge of its circle. */
-.touch-jump { right: 0; bottom: 0; width: 88px; height: 88px; font-size: 15px; }
+.touch-jump { right: 0; bottom: 0; width: 88px; height: 88px; font-size: var(--ui-text-base); }
 .touch-grind { right: 100px; bottom: 4px; width: 76px; height: 76px; }
-.touch-style1 { right: 66px; bottom: 98px; width: 64px; height: 64px; font-size: 11px; letter-spacing: 0.02em; }
-.touch-style2 { right: 0; bottom: 100px; width: 62px; height: 62px; font-size: 12px; }
-.touch-switch { right: 134px; bottom: 90px; width: 56px; height: 56px; font-size: 10px; letter-spacing: 0; }
+.touch-style1 { right: 66px; bottom: 98px; width: 64px; height: 64px; font-size: var(--ui-text-2xs); letter-spacing: 0.02em; }
+.touch-style2 { right: 0; bottom: 100px; width: 62px; height: 62px; font-size: var(--ui-text-xs); }
+.touch-switch { right: 134px; bottom: 90px; width: 56px; height: 56px; font-size: var(--ui-text-2xs); letter-spacing: 0; }
 
 
 /* The minimap (#86, src/ui/minimap.js). A desktop shows it in the bottom
@@ -359,9 +345,9 @@ body:not(.touch):has(#minimap) #photo-toggle {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  border: 3px solid rgba(243, 243, 247, 0.85);
-  box-shadow: 0 0 0 2px rgba(11, 11, 18, 0.8), 0 2px 10px rgba(0, 0, 0, 0.5);
+  border-radius: var(--ui-radius-round);
+  border: 3px solid var(--ui-paper-soft);
+  box-shadow: 0 0 0 2px var(--ui-pill), 0 2px 10px var(--ui-shade);
 }
 #minimap [hidden] { display: none; }
 #minimap button {
@@ -370,17 +356,16 @@ body:not(.touch):has(#minimap) #photo-toggle {
   min-width: 30px;
   height: 30px;
   padding: 0 8px;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  border-radius: 15px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-pill);
   background: var(--hud-pill);
   color: var(--atl-paper);
-  font: 700 14px/1 system-ui, sans-serif;
+  font: var(--ui-weight-bold) var(--ui-text-md)/1 var(--ui-font);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-#minimap button:focus-visible { outline: 2px solid #ffd166; outline-offset: 1px; }
 #minimap .minimap-mode { left: 0; }
 #minimap .minimap-toggle { right: 0; }
 #minimap .minimap-expand { top: auto; bottom: 0; left: 0; }
@@ -404,8 +389,8 @@ body.touch #minimap {
   transform: translateX(-50%);
   width: min(520px, calc(100vw - 600px));
   padding: 10px 14px;
-  border: 3px solid #ffd166;
-  border-radius: 10px;
+  border: 3px solid var(--ui-gold);
+  border-radius: var(--ui-radius-lg);
   background: var(--hud-pill);
   color: var(--atl-paper);
   text-align: center;
@@ -413,10 +398,9 @@ body.touch #minimap {
   pointer-events: none;
 }
 #fact-popup[hidden] { display: none; }
-#fact-popup .fact-label { font: 800 13px/1.2 system-ui, sans-serif; letter-spacing: 0.1em; color: #ffd166; }
-#fact-popup .fact-text { margin-top: 4px; font: 600 17px/1.3 system-ui, sans-serif; }
-#fact-popup .fact-source { display: inline-block; margin-top: 4px; font-size: 12px; color: #9fd8ff; pointer-events: auto; }
-#fact-popup .fact-source:focus-visible { outline: 2px solid #ffd166; outline-offset: 1px; }
+#fact-popup .fact-label { font: var(--ui-weight-heavy) var(--ui-text-sm)/1.2 var(--ui-font); letter-spacing: 0.1em; color: var(--ui-gold); }
+#fact-popup .fact-text { margin-top: 4px; font: var(--ui-weight-medium) var(--ui-text-xl)/1.3 var(--ui-font); }
+#fact-popup .fact-source { display: inline-block; margin-top: 4px; font-size: var(--ui-text-xs); color: var(--ui-link); pointer-events: auto; }
 
 /* Compact screens: a phone in portrait or landscape (#73). The layout keeps
    the safe areas and puts each item in its own place:
@@ -441,9 +425,9 @@ body.touch #minimap {
     max-width: calc(100vw - 200px - env(safe-area-inset-left) - env(safe-area-inset-right));
     gap: 4px;
   }
-  .hud-score { font-size: 22px; }
-  .hud-combo, .hud-pending { min-height: 0; font-size: 15px; }
-  .hud-tag { min-height: 0; font-size: 16px; }
+  .hud-score { font-size: var(--ui-text-2xl); }
+  .hud-combo, .hud-pending { min-height: 0; font-size: var(--ui-text-base); }
+  .hud-tag { min-height: 0; font-size: var(--ui-text-lg); }
   .hud-label { min-width: 0; }
   .hud-bar { width: 72px; }
 
@@ -461,7 +445,7 @@ body.touch #minimap {
     gap: 6px;
   }
   #skater-select button { min-width: 0; width: 84px; min-height: 44px; padding: 4px 8px; }
-  #skater-select button span { font-size: 12px; }
+  #skater-select button span { font-size: var(--ui-text-xs); }
 
   /* Under the skater select (top 24 px, 44 px high). In landscape the size
      gets smaller, so the map ends above the touch buttons (184 px from
@@ -479,15 +463,15 @@ body.touch #minimap {
 .hud-top { display: flex; align-items: flex-start; gap: 8px; }
 .hud-timer {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   background: var(--hud-pill);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--ui-text-2xl);
+  font-weight: var(--ui-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
 .hud-timer[hidden] { display: none; }
-.hud-timer[data-low="1"] { color: #ffd166; }
+.hud-timer[data-low="1"] { color: var(--ui-gold); }
 
 /* The round goals (#268): one chip per goal in the score line, next to the
    timer. A met goal gets a check mark (hud-goals.js), so the cue does not
@@ -498,13 +482,13 @@ body.touch #minimap {
 .hud-goals[hidden] { display: none; }
 .hud-goal-chip {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   background: var(--hud-pill);
-  font-size: 14px;
+  font-size: var(--ui-text-md);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hud-goal-chip[data-done="1"] { color: #7ef0c2; font-weight: 700; }
+.hud-goal-chip[data-done="1"] { color: var(--ui-mint); font-weight: var(--ui-weight-bold); }
 /* A phone in portrait: the chips sit in a band just above the touch
    controls (their top is about 175 px from the bottom), under the skater.
    The band keeps its bottom edge, so a second row grows up. */
@@ -545,11 +529,11 @@ body.touch #minimap {
   box-sizing: border-box;
   max-width: min(480px, calc(100vw - 24px));
   padding: 6px 14px;
-  border: 2px solid #7ef0c2;
-  border-radius: 10px;
+  border: 2px solid var(--ui-mint);
+  border-radius: var(--ui-radius-lg);
   background: var(--hud-pill);
-  color: #fff;
-  font: 700 17px/1.3 system-ui, sans-serif;
+  color: var(--ui-text);
+  font: var(--ui-weight-bold) var(--ui-text-xl)/1.3 var(--ui-font);
   text-align: center;
   z-index: 21;
 }
@@ -557,7 +541,7 @@ body.touch #minimap {
 /* A phone in portrait: over the goal chips, which sit over the touch
    controls (2 rows of chips end about 230 px from the bottom). */
 @media (max-width: 600px) and (orientation: portrait) {
-  .hud-met { bottom: calc(240px + env(safe-area-inset-bottom)); font-size: 15px; }
+  .hud-met { bottom: calc(240px + env(safe-area-inset-bottom)); font-size: var(--ui-text-base); }
 }
 /* A short portrait phone (360 x 640, #277): over the goal chips, the line
    reached the FULL SCREEN button (it ends 352 px from the top). The line
@@ -579,7 +563,7 @@ body.touch #minimap {
   .hud-met {
     bottom: calc(112px + env(safe-area-inset-bottom));
     max-width: min(380px, calc(100vw - 2 * (232px + env(safe-area-inset-right))));
-    font-size: 15px;
+    font-size: var(--ui-text-base);
   }
 }
 /* A short landscape phone (667 x 375, #277): the line is as wide as the
@@ -604,7 +588,7 @@ body.touch #minimap {
     calc(212px + env(safe-area-inset-right))
     calc(16px + env(safe-area-inset-bottom))
     calc(16px + env(safe-area-inset-left));
-  background: rgba(11, 11, 18, 0.55);
+  background: var(--ui-backdrop);
 }
 #results[hidden] { display: none; }
 body.results-open #touch-controls { display: none; }
@@ -614,77 +598,74 @@ body.results-open #touch-controls { display: none; }
   max-height: 100%;
   overflow-y: auto;
   padding: 20px 24px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 14px;
-  background: rgba(11, 11, 18, 0.94);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-  font-size: 16px;
+  border: 2px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: 0 8px 32px var(--ui-shade);
+  font-size: var(--ui-text-lg);
 }
 .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.results-title { margin: 0; font-size: 30px; font-weight: 800; color: #ff80c4; letter-spacing: 0.03em; }
-.results-level { font-size: 14px; opacity: 0.85; text-align: right; }
-.results-medal { margin-top: 6px; font-size: 18px; font-weight: 700; color: #f3f3f7; }
-#results[data-medal="gold"] .results-medal { color: #ffd166; }
-#results[data-medal="silver"] .results-medal { color: #dfe3f0; }
-#results[data-medal="bronze"] .results-medal { color: #f0a868; }
+.results-title { margin: 0; font-size: var(--ui-text-3xl); font-weight: var(--ui-weight-heavy); color: var(--ui-pink-text); letter-spacing: 0.03em; }
+.results-level { font-size: var(--ui-text-md); opacity: 0.85; text-align: right; }
+.results-medal { margin-top: 6px; font-size: var(--ui-text-xl); font-weight: var(--ui-weight-bold); color: var(--ui-text); }
+#results[data-medal="gold"] .results-medal { color: var(--ui-gold); }
+#results[data-medal="silver"] .results-medal { color: var(--ui-silver); }
+#results[data-medal="bronze"] .results-medal { color: var(--ui-bronze); }
 
 .results-stats { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin: 12px 0; }
-.results-stats dt { font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; align-self: center; }
-.results-stats dd { margin: 0; font-size: 22px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.results-stats dt { font-size: var(--ui-text-md); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; align-self: center; }
+.results-stats dd { margin: 0; font-size: var(--ui-text-2xl); font-weight: var(--ui-weight-bold); text-align: right; font-variant-numeric: tabular-nums; }
 
 .results-goals { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.results-goals li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: baseline; font-size: 15px; }
-.results-mark { font-weight: 800; text-align: center; color: #b9bccc; }
-.results-goals li[data-done="1"] .results-mark { color: #7ef0c2; }
-.results-progress { font-size: 14px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.results-goals li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: baseline; font-size: var(--ui-text-base); }
+.results-mark { font-weight: var(--ui-weight-heavy); text-align: center; color: var(--ui-text-muted); }
+.results-goals li[data-done="1"] .results-mark { color: var(--ui-mint); }
+.results-progress { font-size: var(--ui-text-md); opacity: 0.9; font-variant-numeric: tabular-nums; }
 
-.results-music { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
-.results-music-select { flex: 1; max-width: 240px; font: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; min-height: 40px; padding: 6px 8px; border-radius: 8px; border: 1px solid #5b5f7a; background: #1d1f2e; color: #f3f3f7; }
-.results-music-select:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.results-music { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: var(--ui-text-md); letter-spacing: 0.06em; text-transform: uppercase; }
+.results-music-select { flex: 1; max-width: 240px; font: inherit; font-size: var(--ui-text-base); letter-spacing: 0; text-transform: none; min-height: 40px; padding: 6px 8px; border-radius: var(--ui-radius); border: 1px solid var(--ui-line-strong); background: var(--ui-surface-2); color: var(--ui-text); }
 /* 48 px high: a touch target. */
 .results-replay {
   display: block;
   width: 100%;
   min-height: 48px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--ui-radius-lg);
   background: var(--atl-pink);
   color: var(--atl-ink);
-  font: 800 18px/1 system-ui, sans-serif;
+  font: var(--ui-weight-heavy) var(--ui-text-xl)/1 var(--ui-font);
   letter-spacing: 0.04em;
   cursor: pointer;
   touch-action: manipulation;
 }
-.results-replay:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 /* The second action (#260): a tour, the landmark loop with no timer. 44 px high. */
 .results-tour {
   display: block;
   width: 100%;
   min-height: 44px;
   margin-top: 8px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 10px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-lg);
   background: transparent;
-  color: #f3f3f7;
-  font: 700 16px/1 system-ui, sans-serif;
+  color: var(--ui-text);
+  font: var(--ui-weight-bold) var(--ui-text-lg)/1 var(--ui-font);
   cursor: pointer;
   touch-action: manipulation;
 }
-.results-tour:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 
 /* A compact screen: the minimap is in the top right corner, 120 px or
    smaller, at 76 px from the top. In landscape the panel leaves that column
    free; in portrait it starts under the map. */
 @media (max-width: 600px), (max-height: 500px) {
-  .hud-timer { font-size: 18px; }
+  .hud-timer { font-size: var(--ui-text-xl); }
   #results { padding-right: calc(146px + env(safe-area-inset-right)); padding-left: calc(146px + env(safe-area-inset-left)); }
-  .results-card { padding: 12px 16px; font-size: 15px; }
-  .results-title { font-size: 22px; }
-  .results-medal { font-size: 16px; margin-top: 2px; }
+  .results-card { padding: 12px 16px; font-size: var(--ui-text-base); }
+  .results-title { font-size: var(--ui-text-2xl); }
+  .results-medal { font-size: var(--ui-text-lg); margin-top: 2px; }
   .results-stats { margin: 6px 0; }
-  .results-stats dd { font-size: 18px; }
+  .results-stats dd { font-size: var(--ui-text-xl); }
   .results-goals { gap: 2px; margin-bottom: 10px; }
-  .results-goals li { font-size: 14px; }
+  .results-goals li { font-size: var(--ui-text-md); }
   .results-music { margin-bottom: 8px; }
 }
 /* A short landscape phone (#260): "Skate again" and the Tour button share
@@ -713,7 +694,7 @@ body.results-open #touch-controls { display: none; }
     width: min(420px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     padding: 8px 10px;
   }
-  #fact-popup .fact-text { font-size: 15px; }
+  #fact-popup .fact-text { font-size: var(--ui-text-base); }
 }
 @media (max-height: 500px) {
   #fact-popup {
@@ -738,8 +719,8 @@ body.results-open #touch-controls { display: none; }
   box-sizing: border-box;
   width: max(280px, min(520px, calc(100vw - 600px)));
   padding: 10px 16px;
-  border: 3px solid #ffd166;
-  border-radius: 14px;
+  border: 3px solid var(--ui-gold);
+  border-radius: var(--ui-radius-lg);
   background: var(--hud-pill);
   color: var(--atl-paper);
   text-align: center;
@@ -749,14 +730,14 @@ body.results-open #touch-controls { display: none; }
   pointer-events: none;
 }
 #landmark-banner[hidden] { display: none; }
-#landmark-banner .lb-title { font: 800 22px/1.2 system-ui, sans-serif; overflow-wrap: anywhere; }
-#landmark-banner .lb-text { margin-top: 2px; font: 600 17px/1.3 system-ui, sans-serif; }
-#landmark-banner .lb-points { margin-top: 2px; font: 800 17px/1.2 system-ui, sans-serif; }
+#landmark-banner .lb-title { font: var(--ui-weight-heavy) var(--ui-text-2xl)/1.2 var(--ui-font); overflow-wrap: anywhere; }
+#landmark-banner .lb-text { margin-top: 2px; font: var(--ui-weight-medium) var(--ui-text-xl)/1.3 var(--ui-font); }
+#landmark-banner .lb-points { margin-top: 2px; font: var(--ui-weight-heavy) var(--ui-text-xl)/1.2 var(--ui-font); }
 #landmark-banner .lb-points[hidden] { display: none; }
 /* Claimed: the pill fills with the district accent (--lb-fill, made light
    enough for the ink: 4.5:1 or more), with dark ink text and an ink border. */
-#landmark-banner[data-type="claimed"] { background: var(--lb-fill, #c9962e); border-color: #0b0b12; color: #0b0b12; }
-#landmark-banner[data-type="claimed"] .lb-title { font-size: 28px; letter-spacing: 0.1em; }
+#landmark-banner[data-type="claimed"] { background: var(--lb-fill); border-color: var(--ui-ink); color: var(--ui-ink); }
+#landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-3xl); letter-spacing: 0.1em; }
 @media (max-width: 600px), (max-height: 500px) {
   #landmark-banner {
     /* Under the minimap and the HUD column, as the fact pop-up (206 px). */
@@ -764,8 +745,8 @@ body.results-open #touch-controls { display: none; }
     width: max(280px, min(420px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))));
     padding: 8px 12px;
   }
-  #landmark-banner .lb-text { font-size: 15px; }
-  #landmark-banner[data-type="claimed"] .lb-title { font-size: 24px; }
+  #landmark-banner .lb-text { font-size: var(--ui-text-base); }
+  #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-2xl); }
 }
 @media (max-height: 500px) {
   /* A phone in landscape: between the HUD column and the minimap. */
@@ -799,8 +780,8 @@ body.results-open #touch-controls { display: none; }
     padding: 6px 10px;
   }
   body:has(#landmark-banner:not([hidden])) .hud-goals { visibility: hidden; }
-  #landmark-banner .lb-title { font-size: 18px; }
-  #landmark-banner .lb-text { font-size: 14px; }
+  #landmark-banner .lb-title { font-size: var(--ui-text-xl); }
+  #landmark-banner .lb-text { font-size: var(--ui-text-md); }
   #landmark-banner[data-type="found"]:not([data-merged="1"]) .lb-text {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -808,14 +789,14 @@ body.results-open #touch-controls { display: none; }
     line-clamp: 2;
     overflow: hidden;
   }
-  #landmark-banner .lb-points { font-size: 15px; }
-  #landmark-banner[data-type="claimed"] .lb-title { font-size: 18px; letter-spacing: 0.05em; }
+  #landmark-banner .lb-points { font-size: var(--ui-text-base); }
+  #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-xl); letter-spacing: 0.05em; }
 }
 
 /* The HUD goal line (#219): the challenge of the nearest Found landmark. */
 /* At most 276 px wide, so the HUD column ends left of the banner on every
    desktop window (the banner starts at 300 px or more from the left). */
-.hud-goal { color: #ffd166; font-weight: 600; max-width: 276px; white-space: pre-line; }
+.hud-goal { color: var(--ui-gold); font-weight: var(--ui-weight-medium); max-width: 276px; white-space: pre-line; }
 .hud-goal[hidden] { display: none; }
 /* A phone in landscape: the HUD column is full to the stick, so the goal
    line leaves the column. It sits low on the screen, between the stick and the
@@ -840,9 +821,9 @@ body.results-open #touch-controls { display: none; }
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: #1d2033;
+  background: var(--ui-map-bg);
   color: var(--atl-paper);
-  font: 14px/1.3 system-ui, sans-serif;
+  font: var(--ui-text-md)/1.3 var(--ui-font);
 }
 #fullmap[hidden] { display: none; }
 #fullmap .fullmap-canvas {
@@ -869,27 +850,26 @@ body.results-open #touch-controls { display: none; }
 #fullmap .fullmap-info,
 #fullmap .fullmap-legend {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--ui-radius-lg);
   background: var(--hud-pill);
 }
-#fullmap .fullmap-title { font-weight: 800; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+#fullmap .fullmap-title { font-weight: var(--ui-weight-heavy); font-size: var(--ui-text-lg); letter-spacing: 0.04em; text-transform: uppercase; }
 #fullmap .fullmap-hint { opacity: 0.9; }
 #fullmap button {
   min-width: 44px;
   height: 44px;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  border-radius: 22px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-pill);
   background: var(--hud-pill);
   color: var(--atl-paper);
-  font: 700 20px/1 system-ui, sans-serif;
+  font: var(--ui-weight-bold) var(--ui-text-2xl)/1 var(--ui-font);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-#fullmap button:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
 #fullmap .fullmap-close { margin-left: auto; }
-#fullmap .fullmap-layer { font-size: 15px; }
+#fullmap .fullmap-layer { font-size: var(--ui-text-base); }
 #fullmap .fullmap-tools {
   position: absolute;
   right: calc(12px + env(safe-area-inset-right));
@@ -903,13 +883,13 @@ body.results-open #touch-controls { display: none; }
   left: 50%;
   bottom: calc(12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  border: 2px solid #ffd166;
-  font-weight: 700;
+  border: 2px solid var(--ui-gold);
+  font-weight: var(--ui-weight-bold);
   max-width: calc(100vw - 140px);
 }
 #fullmap .fullmap-info[hidden] { display: none; }
 #fullmap .fullmap-info { display: flex; align-items: center; gap: 12px; }
-#fullmap .fullmap-travel { height: 36px; font-size: 14px; padding: 0 14px; border-color: #ffd166; }
+#fullmap .fullmap-travel { height: 36px; font-size: var(--ui-text-md); padding: 0 14px; border-color: var(--ui-gold); }
 #fullmap .fullmap-legend {
   position: absolute;
   left: calc(12px + env(safe-area-inset-left));
@@ -920,16 +900,16 @@ body.results-open #touch-controls { display: none; }
 }
 #fullmap .fullmap-legend-row { display: flex; align-items: center; gap: 8px; }
 #fullmap .fullmap-key { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--atl-ink); }
-#fullmap .fullmap-key-you { background: var(--atl-paper); border-radius: 2px; transform: rotate(45deg) scale(0.8); outline: 2px solid var(--atl-pink); }
-#fullmap .fullmap-key-park { background: #7ef0a0; clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
-#fullmap .fullmap-key-trail { background: var(--atl-pink); height: 6px; border: 0; border-radius: 3px; }
+#fullmap .fullmap-key-you { background: var(--atl-paper); border-radius: var(--ui-radius-2xs); transform: rotate(45deg) scale(0.8); outline: 2px solid var(--atl-pink); }
+#fullmap .fullmap-key-park { background: var(--ui-map-park); clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
+#fullmap .fullmap-key-trail { background: var(--atl-pink); height: 6px; border: 0; border-radius: var(--ui-radius-2xs); }
 #fullmap .spot-icon { display: block; flex: none; }
 
 /* The landmark spots on the full map (#218, src/ui/landmark-guide.js): the
    Map and Guide tabs, the Guide list, and the panel of one spot. */
 #fullmap .fullmap-tabs { display: flex; gap: 6px; }
 #fullmap .fullmap-tabs[hidden] { display: none; }
-#fullmap .fullmap-tab { padding: 0 16px; font-size: 14px; }
+#fullmap .fullmap-tab { padding: 0 16px; font-size: var(--ui-text-md); }
 #fullmap .fullmap-tab[aria-selected="true"] { background: var(--atl-paper); color: var(--atl-ink); border-color: var(--atl-paper); }
 #fullmap .fullmap-guide {
   position: absolute;
@@ -939,16 +919,16 @@ body.results-open #touch-controls { display: none; }
   width: min(340px, calc(100vw - 24px));
   box-sizing: border-box;
   padding: 12px;
-  border-radius: 12px;
-  background: rgba(11, 11, 18, 0.92);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 #fullmap .fullmap-guide[hidden] { display: none; }
 #fullmap[data-tab="guide"] .fullmap-legend { display: none; }
-#fullmap .fullmap-guide-counts { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 255, 255, 0.25); }
-#fullmap .fullmap-guide-counts p { margin: 0; font-weight: 800; font-size: 15px; }
-#fullmap .fullmap-guide-kind { margin: 12px 0 4px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+#fullmap .fullmap-guide-counts { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 8px; border-bottom: 2px solid var(--ui-line); }
+#fullmap .fullmap-guide-counts p { margin: 0; font-weight: var(--ui-weight-heavy); font-size: var(--ui-text-base); }
+#fullmap .fullmap-guide-kind { margin: 12px 0 4px; font-size: var(--ui-text-sm); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
 #fullmap .fullmap-guide ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 #fullmap .fullmap-guide-row {
   display: flex;
@@ -958,15 +938,15 @@ body.results-open #touch-controls { display: none; }
   min-height: 44px;
   height: auto;
   padding: 4px 10px 4px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  font: 14px/1.25 system-ui, sans-serif;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-fill-soft);
+  font: var(--ui-text-md)/1.25 var(--ui-font);
   text-align: left;
 }
 #fullmap .fullmap-guide-text { display: grid; min-width: 0; }
-#fullmap .fullmap-guide-name { font-weight: 700; }
-#fullmap .fullmap-guide-status { font-size: 13px; opacity: 0.85; }
+#fullmap .fullmap-guide-name { font-weight: var(--ui-weight-bold); }
+#fullmap .fullmap-guide-status { font-size: var(--ui-text-sm); opacity: 0.85; }
 #fullmap .fullmap-card {
   position: absolute;
   left: 50%;
@@ -980,25 +960,24 @@ body.results-open #touch-controls { display: none; }
   max-height: min(62vh, 520px);
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 2px solid #ffd166;
-  border-radius: 12px;
-  background: #14141f;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  border: 2px solid var(--ui-gold);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: 0 4px 18px var(--ui-shade);
 }
 #fullmap .fullmap-card[hidden] { display: none; }
 #fullmap .fullmap-card-head { display: flex; align-items: center; gap: 10px; }
 #fullmap .fullmap-card-names { flex: 1; min-width: 0; }
-#fullmap .fullmap-card-title { margin: 0; font-size: 18px; line-height: 1.2; }
-#fullmap .fullmap-card-kind { font-size: 13px; opacity: 0.85; }
+#fullmap .fullmap-card-title { margin: 0; font-size: var(--ui-text-xl); line-height: 1.2; }
+#fullmap .fullmap-card-kind { font-size: var(--ui-text-sm); opacity: 0.85; }
 #fullmap .fullmap-card-kind[hidden] { display: none; }
 #fullmap .fullmap-card-body { overflow-y: auto; overscroll-behavior: contain; }
 #fullmap .fullmap-card-body p { margin: 0 0 6px; }
-#fullmap .fullmap-card-short { font-weight: 600; }
-#fullmap .fullmap-card-prompt { font-weight: 800; }
+#fullmap .fullmap-card-short { font-weight: var(--ui-weight-medium); }
+#fullmap .fullmap-card-prompt { font-weight: var(--ui-weight-heavy); }
 #fullmap .fullmap-card-facts { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
-#fullmap .fullmap-card-source { display: block; font-size: 13px; opacity: 0.9; }
-#fullmap .fullmap-card-source a { color: #ffd166; text-decoration: underline; }
-#fullmap .fullmap-card-source a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+#fullmap .fullmap-card-source { display: block; font-size: var(--ui-text-sm); opacity: 0.9; }
+#fullmap .fullmap-card-source a { color: var(--ui-gold); text-decoration: underline; }
 #fullmap .fullmap-card-foot:empty { display: none; }
 /* A wide screen: the panel sits beside the open Guide list, not over it. */
 @media (min-width: 1100px) {
@@ -1010,7 +989,7 @@ body.results-open #touch-controls { display: none; }
   #fullmap .fullmap-guide { top: calc(68px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: auto; }
   #fullmap .fullmap-tab { padding: 0 12px; }
   #fullmap .fullmap-hint { display: none; }
-  #fullmap .fullmap-title { min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fullmap .fullmap-title { min-width: 0; font-size: var(--ui-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #fullmap .fullmap-legend { display: none; }
 }
 
@@ -1021,18 +1000,17 @@ body.results-open #touch-controls { display: none; }
   min-width: 44px;
   min-height: 44px;
   padding: 8px 12px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 8px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
   background: var(--hud-pill);
   color: var(--atl-paper);
-  font: 600 13px system-ui, sans-serif;
+  font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font);
   letter-spacing: 0.08em;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 #fullscreen-toggle { position: fixed; z-index: 20; }
-#fullscreen-toggle:focus-visible, #turn-hint button:focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
 /* Landscape: at the bottom, between the stick zone and the touch buttons. */
 @media (orientation: landscape) {
   #fullscreen-toggle {
@@ -1074,11 +1052,11 @@ body.results-open #touch-controls { display: none; }
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 6px 6px 6px 14px;
-  border: 2px solid #ffd166;
-  border-radius: 10px;
+  border: 2px solid var(--ui-gold);
+  border-radius: var(--ui-radius-lg);
   background: var(--hud-pill);
   color: var(--atl-paper);
-  font: 600 15px/1.3 system-ui, sans-serif;
+  font: var(--ui-weight-medium) var(--ui-text-base)/1.3 var(--ui-font);
 }
 #turn-hint[hidden] { display: none; }
 body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hidden; }
@@ -1142,11 +1120,11 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
   align-items: center;
   justify-content: center;
   color: var(--atl-paper);
-  font: 700 12px/1 system-ui, sans-serif;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  font: var(--ui-weight-bold) var(--ui-text-xs)/1 var(--ui-font);
+  text-shadow: 0 1px 2px var(--ui-shade-strong);
 }
 /* At rest: a short tick mark on the edge of the button. */
-.flick-arrow::before { content: ""; display: block; width: 3px; height: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); }
+.flick-arrow::before { content: ""; display: block; width: 3px; height: 8px; border-radius: var(--ui-radius-2xs); background: var(--ui-fill-on-light); }
 .flick-arrow.flick-l::before, .flick-arrow.flick-r::before { width: 8px; height: 3px; }
 .flick-ring .flick-u { transform: translate(0, -30px); }
 .flick-ring .flick-d { transform: translate(0, 30px); }
@@ -1158,10 +1136,10 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
    with their centers 40 px from the button center, ink fill at 75%, a 1 px
    paper border, and a 16 px glyph. */
 .flick-ring[data-active="1"] .flick-arrow {
-  width: 22px; height: 22px; margin: -11px 0 0 -11px; box-sizing: border-box; border-radius: 50%;
-  background: rgba(11, 11, 18, 0.75); border: 1px solid #f3f3f7; color: #f3f3f7; font-size: 16px; text-shadow: none;
+  width: 22px; height: 22px; margin: -11px 0 0 -11px; box-sizing: border-box; border-radius: var(--ui-radius-round);
+  background: var(--ui-pill); border: 1px solid var(--ui-paper); color: var(--ui-text); font-size: var(--ui-text-lg); text-shadow: none;
 }
-.flick-ring[data-active="1"] .flick-arrow::before { content: attr(data-glyph); width: auto; height: auto; background: none; font-size: 12px; }
+.flick-ring[data-active="1"] .flick-arrow::before { content: attr(data-glyph); width: auto; height: auto; background: none; font-size: var(--ui-text-xs); }
 .flick-ring[data-active="1"] .flick-u { transform: translate(0, -40px); }
 .flick-ring[data-active="1"] .flick-d { transform: translate(0, 40px); }
 .flick-ring[data-active="1"] .flick-l { transform: translate(-40px, 0); }
@@ -1171,7 +1149,7 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
    A tap lights the dot at the center. Shape and size, not only color (R12.4). */
 .flick-ring[data-active="1"]:is([data-dir="u"], [data-dir="d"], [data-dir="l"], [data-dir="r"], [data-dir="n"]) .flick-arrow { visibility: hidden; }
 .flick-ring[data-dir="u"] .flick-u, .flick-ring[data-dir="d"] .flick-d, .flick-ring[data-dir="l"] .flick-l, .flick-ring[data-dir="r"] .flick-r, .flick-ring[data-dir="n"] .flick-n {
-  visibility: visible !important; display: flex; background: #f3f3f7; border: 2px solid #0b0b12; color: #0b0b12;
+  visibility: visible !important; display: flex; background: var(--ui-paper); border: 2px solid var(--ui-ink); color: var(--ui-ink);
 }
 .flick-ring[data-dir="u"] .flick-u { transform: translate(0, -40px) scale(1.25); }
 .flick-ring[data-dir="d"] .flick-d { transform: translate(0, 40px) scale(1.25); }

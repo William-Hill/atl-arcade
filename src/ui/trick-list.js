@@ -25,49 +25,48 @@ export const SKATERS = Object.freeze([
 const STYLE = `
 #tricks-toggle {
   position: fixed; right: 16px; bottom: 108px; z-index: 20;
-  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: #f3f3f7; font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--hud-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
 #tricks-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
-#tricks-toggle:focus-visible, #trick-list :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
 body:not(.touch):has(#minimap) #tricks-toggle { right: calc(16px + 180px + 10px + env(safe-area-inset-right)); }
 body.photo-open #tricks-toggle { visibility: hidden; }
 body.touch #tricks-toggle { min-height: 44px; }
 body.touch #tricks-toggle kbd { display: none; }
 #trick-list {
   width: min(960px, calc(100vw - 16px)); max-height: min(600px, calc(100dvh - 16px)); box-sizing: border-box; padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px; background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg); background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
   overflow: hidden;
 }
 #trick-list[open] { display: flex; flex-direction: column; }
-#trick-list::backdrop { background: rgba(0, 0, 0, 0.55); }
+#trick-list::backdrop { background: var(--ui-backdrop); }
 #trick-list .tl-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; flex: none; flex-wrap: wrap; }
-#trick-list h2 { margin: 0; font-size: 18px; letter-spacing: 0.1em; color: #ff5fb2; }
+#trick-list h2 { margin: 0; font-size: var(--ui-text-xl); letter-spacing: 0.1em; color: var(--ui-pink-text); }
 #trick-list [role="tablist"] { display: flex; gap: 6px; }
 #trick-list [role="tab"], #trick-list .tl-close, #trick-list .tl-back {
-  min-height: 44px; min-width: 44px; padding: 6px 14px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  min-height: 44px; min-width: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
-#trick-list [role="tab"][aria-selected="true"] { border-color: #f3f3f7; box-shadow: inset 0 -3px 0 #ff5fb2; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+#trick-list [role="tab"][aria-selected="true"] { border-color: var(--ui-paper); box-shadow: inset 0 -3px 0 var(--ui-pink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 #trick-list .tl-close { margin-left: auto; }
-#trick-list .tl-input { margin: 0; padding: 0 14px 8px; color: #c4c4d0; font-size: 15px; flex: none; }
+#trick-list .tl-input { margin: 0; padding: 0 14px 8px; color: var(--ui-text-muted); font-size: var(--ui-text-base); flex: none; }
 #trick-list .tl-body { overflow: auto; padding: 0 14px 14px; flex: 1; }
 #trick-list .tl-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-#trick-list section { border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; padding: 6px 10px 8px; }
-#trick-list h3 { margin: 0 0 4px; font-size: 18px; }
-#trick-list h3 small { font-size: 15px; font-weight: 600; color: #c4c4d0; margin-left: 6px; }
+#trick-list section { border: 1px solid var(--ui-line); border-radius: var(--ui-radius); padding: 6px 10px 8px; }
+#trick-list h3 { margin: 0 0 4px; font-size: var(--ui-text-xl); }
+#trick-list h3 small { font-size: var(--ui-text-base); font-weight: var(--ui-weight-medium); color: var(--ui-text-muted); margin-left: 6px; }
 #trick-list ul.tl-compass { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: ". u ." "l n r" ". d ."; gap: 4px; }
 #trick-list ul.tl-compass li[data-dir="n"] { grid-area: n; } #trick-list ul.tl-compass li[data-dir="u"] { grid-area: u; }
 #trick-list ul.tl-compass li[data-dir="l"] { grid-area: l; } #trick-list ul.tl-compass li[data-dir="r"] { grid-area: r; }
 #trick-list ul.tl-compass li[data-dir="d"] { grid-area: d; }
-#trick-list .tl-cell { display: block; width: 100%; min-height: 44px; box-sizing: border-box; padding: 4px 6px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; background: #1b1b26; color: #f3f3f7; font: 600 15px/1.25 system-ui, sans-serif; text-align: center; }
-#trick-list button.tl-cell { cursor: pointer; border-color: rgba(255, 255, 255, 0.45); }
-#trick-list .tl-cell small { display: block; color: #c4c4d0; font-size: 13px; font-weight: 500; }
-#trick-list .tl-note { margin: 6px 0 0; color: #c4c4d0; font-size: 15px; }
+#trick-list .tl-cell { display: block; width: 100%; min-height: 44px; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--ui-track); border-radius: var(--ui-radius-sm); background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base)/1.25 var(--ui-font); text-align: center; }
+#trick-list button.tl-cell { cursor: pointer; border-color: var(--ui-line-strong); }
+#trick-list .tl-cell small { display: block; color: var(--ui-text-muted); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-medium); }
+#trick-list .tl-note { margin: 6px 0 0; color: var(--ui-text-muted); font-size: var(--ui-text-base); }
 #trick-list .tl-ob ol { margin: 2px 0 6px 20px; padding: 0; }
 #trick-list .tl-detail { padding: 4px 0; }
 #trick-list .tl-detail[hidden], #trick-list .tl-sections[hidden] { display: none; }
-#trick-list .tl-detail a { color: #ff80c4; }
+#trick-list .tl-detail a { color: var(--ui-pink-text); }
 @media (max-width: 600px), (orientation: portrait) { #trick-list .tl-sections { grid-template-columns: 1fr; } }
 @media (orientation: landscape) and (max-height: 500px) { #trick-list { max-height: calc(100dvh - 16px); } }
 `;

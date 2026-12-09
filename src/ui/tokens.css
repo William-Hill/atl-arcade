@@ -1,0 +1,163 @@
+/* The style tokens of the menus and the HUD (#302): one sheet for the
+   colors, the type, the panel shape and the button states. Each screen in
+   src/ui/ and src/shell.css uses these names; src/ui/tokens.test.js fails
+   when a style there has a color, a font family, a font size or a radius
+   that is not a token.
+
+   Contrast (WCAG 2.1 AA, 4.5:1; e2e/style-pass.spec.js measures each text
+   over any scene):
+   - --ui-text #f3f3f7 on --ui-surface is 16.4:1; on --ui-pill over a white
+     scene it is 11.5:1.
+   - --ui-pink-text #ff80c4 on --ui-pill over a white scene is 5.2:1. The
+     brand pink --ui-pink #ff5fb2 is 4.3:1 there, so it is for fills,
+     borders and rings only, never for text.
+   - --ui-gold, --ui-mint and --ui-text-muted on --ui-pill over a white
+     scene are 8.5:1, 8.6:1 and 7.3:1. */
+:root {
+  /* Colors: the base. */
+  --ui-ink: #0b0b12;
+  --ui-paper: #f3f3f7;
+  --ui-white: #ffffff;
+  --ui-pink: #ff5fb2;
+  --ui-gold: #ffd166;
+  --ui-mint: #7ef0c2;
+  --ui-mint-deep: #1f8f68;
+  --ui-cyan: #5fd4ff;
+  /* Colors: text. */
+  --ui-text: var(--ui-paper);
+  --ui-text-muted: #c4c4d0;
+  --ui-pink-text: #ff80c4;
+  --ui-link: #9fd8ff;
+  --ui-text-on-light: var(--ui-ink);
+  /* Colors: surfaces. A pill is a panel over the 3D view: dark enough for
+     4.5:1 over any scene. A surface is an opaque panel or dialog. */
+  --ui-pill: rgba(11, 11, 18, 0.82);
+  --ui-surface: #14141c;
+  --ui-surface-2: #22222e;
+  --ui-backdrop: rgba(11, 11, 18, 0.6);
+  --ui-fill-soft: rgba(255, 255, 255, 0.07);
+  --ui-track: rgba(255, 255, 255, 0.18);
+  --ui-fill-on-light: rgba(255, 255, 255, 0.55);
+  --ui-ink-35: rgba(11, 11, 18, 0.35);
+  --ui-ink-25: rgba(11, 11, 18, 0.25);
+  --ui-ink-0: rgba(11, 11, 18, 0);
+  --ui-paper-soft: rgba(243, 243, 247, 0.85);
+  --ui-pink-soft: rgba(255, 95, 178, 0.85);
+  --ui-pink-ring: rgba(255, 128, 196, 0.9);
+  --ui-pink-ring-0: rgba(255, 128, 196, 0);
+  --ui-mint-glow: rgba(126, 240, 194, 0.7);
+  /* Colors: lines and shadows. */
+  --ui-line: rgba(255, 255, 255, 0.25);
+  --ui-line-strong: rgba(255, 255, 255, 0.45);
+  --ui-shade: rgba(0, 0, 0, 0.55);
+  --ui-shade-strong: rgba(0, 0, 0, 0.85);
+  /* Colors: states and medals. */
+  --ui-warn: #d98c1f;
+  --ui-warn-deep: #4a2c00;
+  --ui-danger: #9a2d2d;
+  --ui-danger-deep: #1a0606;
+  --ui-silver: #dfe3f0;
+  --ui-silver-deep: #7d86a8;
+  --ui-bronze: #f0a868;
+  --ui-bronze-deep: #8a4f24;
+  --ui-key-edge: #9a9aae;
+  /* Colors: the map. */
+  --ui-map-bg: #1d2033;
+  --ui-map-park: #7ef0a0;
+  /* Colors: the landmark story card (paper, with ink text). */
+  --card-paper: #f5ecd7;
+  --card-paper-soft: rgba(245, 236, 215, 0.92);
+  --card-muted: #3b3a36;
+  --card-link: #1d4f91;
+  --card-stamp: #a3135f;
+  --card-band: #f0c060;
+  --card-gold: #c9962e;
+  --card-sky: #b6dbf2;
+  --card-foil-1: #b8860b;
+  --card-foil-2: #fff3b0;
+  --card-foil-3: #e0f7ff;
+  --card-foil-4: #d4a5ff;
+
+  /* Type: one family, a scale of 9 sizes, 5 weights. */
+  --ui-font: system-ui, sans-serif;
+  --ui-font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --ui-text-2xs: 11px;
+  --ui-text-xs: 12px;
+  --ui-text-sm: 13px;
+  --ui-text-md: 14px;
+  --ui-text-base: 15px;
+  --ui-text-lg: 16px;
+  --ui-text-xl: 18px;
+  --ui-text-2xl: 22px;
+  --ui-text-3xl: 28px;
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 600;
+  --ui-weight-bold: 700;
+  --ui-weight-heavy: 800;
+  --ui-weight-black: 900;
+  --ui-caps: 0.08em; /* the letter spacing of a label in capitals */
+  /* The display type of the callouts (src/ui/callouts.css): heavy italic. */
+  --ui-font-display: system-ui, "Arial Black", sans-serif;
+  --ui-display: clamp(48px, 9vw, 112px);
+  --ui-display-sub: clamp(24px, 3.6vw, 44px);
+  --ui-display-phone: clamp(40px, 12vw, 64px);
+  --ui-display-count: 96px;
+  --ui-display-short: 40px;
+  --ui-display-short-count: 72px;
+
+  /* Shape: radii, the panel and the button. */
+  --ui-radius-2xs: 2px;
+  --ui-radius-xs: 4px;
+  --ui-radius-sm: 6px;
+  --ui-radius: 8px;
+  --ui-radius-lg: 12px;
+  --ui-radius-pill: 999px;
+  --ui-radius-round: 50%;
+  --ui-panel-bg: var(--ui-surface);
+  --ui-panel-border: 2px solid var(--ui-line);
+  --ui-panel-radius: var(--ui-radius-lg);
+  --ui-panel-shadow: 0 8px 32px var(--ui-shade);
+  --ui-button-bg: var(--ui-surface-2);
+  --ui-button-border: 2px solid var(--ui-line-strong);
+  --ui-button-radius: var(--ui-radius);
+  --ui-target: 44px; /* the least size of a touch target */
+
+  /* Button states. */
+  --ui-hover: brightness(1.3);
+  --ui-active: brightness(0.85);
+  --ui-disabled-opacity: 0.55;
+  --ui-selected: var(--ui-pink);
+  --ui-primary-bg: var(--ui-pink);
+  --ui-primary-text: var(--ui-ink);
+  /* The focus ring: gold with an ink edge, so one of the 2 has contrast on
+     each background. On the paper of a story card the ring is ink. */
+  --ui-focus-ring: 3px solid var(--ui-gold);
+  --ui-focus-offset: 2px;
+  --ui-focus-inset: -3px;
+  --ui-focus-edge: 0 0 0 7px var(--ui-ink);
+  --ui-focus-ring-on-light: 3px solid var(--ui-ink);
+
+  /* The old names (index.html, src/main.js). */
+  --atl-ink: var(--ui-ink);
+  --atl-paper: var(--ui-paper);
+  --atl-pink: var(--ui-pink);
+  --hud-pill: var(--ui-pill);
+}
+
+/* The states of each control. :where() has no weight, so a rule of a
+   screen wins (a touch button has its own pressed state). */
+:where(button, select, summary, a, input, [tabindex], dialog, div, section, ul, ol):focus-visible {
+  outline: var(--ui-focus-ring);
+  outline-offset: var(--ui-focus-offset);
+}
+/* The ink edge, for a control over the 3D view. A control with a shadow of
+   its own keeps that shadow. */
+:where(button, select, a):focus-visible { box-shadow: var(--ui-focus-edge); }
+/* A scroll container takes the focus so the arrow keys scroll it. Its ring
+   is inside the box, so a parent that clips does not hide it. */
+:where(dialog, div, section, ul, ol):focus-visible { outline-offset: var(--ui-focus-inset); }
+@media (hover: hover) {
+  :where(button, select):hover:not(:disabled) { filter: var(--ui-hover); }
+}
+:where(button, select):active:not(:disabled) { filter: var(--ui-active); }
+:where(button, select, input):disabled { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }

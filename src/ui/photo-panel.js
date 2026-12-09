@@ -12,32 +12,32 @@ import { PHOTO_KEY, closePhoto, createPhotoState, lookDirection, nudgeBand, nudg
 const STYLE = `
 #photo-toggle {
   position: fixed; right: 16px; bottom: 16px; z-index: 20;
-  padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: var(--hud-pill, rgba(11, 11, 18, 0.82)); color: var(--atl-paper, #f3f3f7);
-  font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--hud-pill); color: var(--atl-paper);
+  font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
 /* #ff80c4, not the brand pink: 4.5:1 or more on the pill over any scene (#259). */
-#photo-toggle[aria-pressed="true"] { border-color: var(--atl-pink, #ff5fb2); color: #ff80c4; }
+#photo-toggle[aria-pressed="true"] { border-color: var(--atl-pink); color: var(--ui-pink-text); }
 #photo-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
 #photo-panel {
   position: fixed; right: 16px; bottom: 64px; z-index: 20; width: 260px;
   display: flex; flex-direction: column; gap: 8px; padding: 12px;
-  border-radius: 10px; background: rgba(11, 11, 18, 0.78); color: var(--atl-paper, #f3f3f7);
-  font: 13px/1.4 system-ui, sans-serif;
+  border-radius: var(--ui-radius-lg); background: var(--ui-pill); color: var(--atl-paper);
+  font: var(--ui-text-sm)/1.4 var(--ui-font);
 }
 #photo-panel[hidden] { display: none; }
-#photo-panel strong { color: var(--atl-pink, #ff5fb2); letter-spacing: 0.1em; }
-#photo-panel label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-#photo-panel input[type="range"] { width: 100%; accent-color: var(--atl-pink, #ff5fb2); }
+#photo-panel strong { color: var(--atl-pink); letter-spacing: 0.1em; }
+#photo-panel label { display: flex; flex-direction: column; gap: 2px; font-size: var(--ui-text-xs); }
+#photo-panel input[type="range"] { width: 100%; accent-color: var(--atl-pink); }
 #photo-panel .photo-row { display: flex; gap: 8px; }
 #photo-panel button {
-  flex: 1; padding: 6px 10px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; cursor: pointer;
+  flex: 1; padding: 6px 10px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-fill-soft); color: inherit; font: inherit; cursor: pointer;
 }
-#photo-panel .photo-help, #photo-panel .photo-note { font-size: 11px; opacity: 0.75; margin: 0; }
+#photo-panel .photo-help, #photo-panel .photo-note { font-size: var(--ui-text-2xs); opacity: 0.75; margin: 0; }
 #photo-band-guide {
   position: fixed; left: 0; right: 0; z-index: 5; pointer-events: none;
-  border-top: 1px dashed rgba(255, 255, 255, 0.45); border-bottom: 1px dashed rgba(255, 255, 255, 0.45);
+  border-top: 1px dashed var(--ui-line-strong); border-bottom: 1px dashed var(--ui-line-strong);
 }
 #photo-band-guide[hidden] { display: none; }
 body.photo-open #hud, body.photo-open #shell-info, body.photo-open #skater-select, body.photo-open #touch-controls { visibility: hidden; }

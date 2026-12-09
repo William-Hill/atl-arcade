@@ -3843,3 +3843,23 @@ Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time
 Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · The 55 FPS gate on a hardware GPU (#157)
+
+`npm run playtest:beltline -- --gpu` passes the 55 FPS gate on the cloud Tesla T4 (ANGLE, Vulkan), on the high tier with the pbr look. This is the first run of the gate on a hardware GPU.
+
+| Run | Median FPS | Average FPS | p5 FPS | Frames |
+| --- | ---: | ---: | ---: | ---: |
+| 16:58 | 59.9 | 51.6 | 29.9 | 2100 |
+| 16:59 | 59.9 | 51.5 | 30.0 | 2103 |
+| 17:00 | 59.9 | 52.0 | 30.0 | 2104 |
+
+The load average was 0.16 at the start. There were no console errors. Reports: `reports/playtest-beltline-eastside-2026-12-09-*.json`.
+
+The new `--gpu` flag of `scripts/playtest.mjs` starts Chromium with the hardware GPU flags of `reports/gpu-preflight/README.md`. Without it, the harness uses SwiftShader as before. Each session now records the renderer string, the quality tier and the look, so a report shows which GPU made it.
+
+Limits of this result:
+
+- Headless Chromium draws at most 60 frames a second, so 59.9 is the cap. The run does not show how much time is left in each frame.
+- The p5 of 30 FPS means that at least 5 % of the frames took 33 ms, two display frames. The average of 52 FPS comes from those frames. This run does not find their cause.
+- A cloud GPU is not a phone. The phone tier needs a physical phone.

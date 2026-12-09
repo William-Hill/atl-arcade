@@ -7,6 +7,7 @@
 //   npm run playtest -- --gate 55 --port 5182
 //   npm run playtest -- --level beltline-eastside   (one 40 s ride on the trail)
 //   npm run playtest -- --level beltline-eastside --query "props=0"
+//   npm run playtest:beltline -- --gpu   (a hardware GPU through ANGLE on Vulkan)
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -27,6 +28,12 @@ const LEVEL = String(argValue("--level", "greybox"));
 // Extra URL query for the page, for example "lod0=60&propdist=180".
 const QUERY = String(argValue("--query", ""));
 const ROOT = resolve(import.meta.dirname, "..");
+// The default is the software GPU (SwiftShader). --gpu uses a hardware GPU,
+// for example the cloud T4 (reports/gpu-preflight/README.md).
+const GPU = args.includes("--gpu");
+const GPU_ARGS = GPU
+  ? ["--use-angle=vulkan", "--enable-features=Vulkan", "--ignore-gpu-blocklist", "--enable-gpu"]
+  : ["--enable-unsafe-swiftshader"];
 
 // A geodata level gets one session: a ride along the trail, planned with
 // the pure controller (src/playtest/trail-script.js).
@@ -57,7 +64,7 @@ await server.listen();
 
 const browser = await chromium.launch({
   headless: true,
-  args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
+  args: ["--no-sandbox", ...GPU_ARGS, "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
 });
 
 const results = [];
@@ -79,6 +86,11 @@ try {
 
     await page.goto(`http://localhost:${PORT}/?mute=1&level=${LEVEL}${QUERY ? `&${QUERY}` : ""}`);
     await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 10, null, { timeout: 30000 });
+    const view = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      return { renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown", quality: window.__atl.quality, look: window.__atl.look };
+    });
     await page.evaluate(() => window.__atl.beat.start());
     await page.waitForTimeout(300);
 
@@ -140,6 +152,7 @@ try {
       id: session.id,
       title: session.title,
       description: session.description,
+      ...view,
       ticks,
       simulatedSeconds: Number(seconds.toFixed(2)),
       wallSeconds: Number((data.wallMs / 1000).toFixed(2)),
@@ -164,7 +177,7 @@ try {
     };
     results.push(result);
     console.log(
-      `${session.id.padEnd(6)} ${result.simulatedSeconds}s sim, median ${fps.medianFps} fps (avg ${fps.averageFps}, p5 ${fps.p5Fps}), score ${result.score}, max combo ${result.maxCombo}, combos ${result.comboCount}, falls/min ${result.fallsPerMinute}, first 3-link ${result.timeToFirstThreeLinkSec === null ? "none" : `${result.timeToFirstThreeLinkSec}s`}`,
+      `${session.id.padEnd(6)} ${result.quality}/${result.look}, ${result.simulatedSeconds}s sim, median ${fps.medianFps} fps (avg ${fps.averageFps}, p5 ${fps.p5Fps}), score ${result.score}, max combo ${result.maxCombo}, combos ${result.comboCount}, falls/min ${result.fallsPerMinute}, first 3-link ${result.timeToFirstThreeLinkSec === null ? "none" : `${result.timeToFirstThreeLinkSec}s`}`,
     );
   }
 } catch (err) {
@@ -201,7 +214,7 @@ totals.timeToFirstThreeLinkSec = firstThree.length ? Math.min(...firstThree) : n
 const passed = totals.medianFps >= GATE_FPS && results.every((r) => r.consoleErrors.length === 0);
 const report = {
   date: date.toISOString(),
-  machine: { platform: process.platform, arch: process.arch, node: process.version, renderer: "headless Chromium, SwiftShader" },
+  machine: { platform: process.platform, arch: process.arch, node: process.version, renderer: `headless Chromium, ${results[0]?.renderer ?? "unknown"}` },
   level: LEVEL,
   query: QUERY,
   gate: { medianFpsAtLeast: GATE_FPS, passed },

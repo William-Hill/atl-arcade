@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-09T16:58:13.390Z",
+  "machine": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.22.3",
+    "renderer": "headless Chromium, ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)"
+  },
+  "level": "beltline-eastside",
+  "query": "",
+  "gate": {
+    "medianFpsAtLeast": 55,
+    "passed": true
+  },
+  "totals": {
+    "medianFps": 59.9,
+    "averageFps": 51.6,
+    "p5Fps": 29.9,
+    "frames": 2100,
+    "score": 0,
+    "comboCount": 0,
+    "maxCombo": 0,
+    "falls": 0,
+    "simulatedSeconds": 40,
+    "fallsPerMinute": 0,
+    "timeToFirstThreeLinkSec": null
+  },
+  "sessions": [
+    {
+      "id": "trail",
+      "title": "Trail ride",
+      "description": "40 s north on the trail from the spawn, in BeltLine Eastside Trail: Ponce City Market to Krog Street Market. No tricks. The FPS check for a real block.",
+      "renderer": "ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)",
+      "quality": "high",
+      "look": "pbr",
+      "ticks": 2400,
+      "simulatedSeconds": 40,
+      "wallSeconds": 40.43,
+      "fps": {
+        "frames": 2100,
+        "medianFps": 59.9,
+        "averageFps": 51.6,
+        "p5Fps": 29.9
+      },
+      "score": 0,
+      "bestCombo": 0,
+      "comboCount": 0,
+      "maxCombo": 0,
+      "timeToFirstThreeLinkSec": null,
+      "vertAirs": 0,
+      "snaps": 0,
+      "exits": 0,
+      "falls": 0,
+      "respawns": 0,
+      "fallsPerMinute": 0,
+      "grindSeconds": 0,
+      "styleMoves": 0,
+      "moves": [],
+      "screenshots": [
+        "reports/playtest-beltline-eastside-2026-12-09-16-58-13-trail-start.png",
+        "reports/playtest-beltline-eastside-2026-12-09-16-58-13-trail-end.png"
+      ],
+      "video": "reports/playtest-beltline-eastside-2026-12-09-16-58-13-trail.webm",
+      "consoleErrors": []
+    }
+  ]
+}

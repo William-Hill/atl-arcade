@@ -3818,6 +3818,32 @@ Corrections:
 
 The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
 
+### December 9, 2026 · Coyote time and the jump buffer stay at 120 ms and 100 ms (#472)
+No behavior changed. `SKATE.coyoteTime` stays 0.12 s and `SKATE.jumpBuffer` stays 0.1 s. The measurement found no fault, and the two human playtests (#468, #470) did not run, so there is no evidence that a window is wrong.
+
+Measured limits at 60 simulation ticks a second (`src/sim/skate/jump-windows-472.test.js`, 19 tests):
+
+| Window | Constant | Accepted press | First refused press | One press, one jump |
+|---|---|---|---|---|
+| Coyote time | 0.12 s | tick 1 to tick 8 after the first air tick (17 ms to 133 ms) | tick 9 (150 ms) | Yes. A second press, a third press, and a held key give no second jump. |
+| Jump buffer | 0.1 s | 0 to 5 ticks before the landing tick (17 ms to 100 ms before the jump tick) | 6 ticks before (117 ms) | Yes. The jump clears the buffer. A held key and two presses give one jump. |
+
+- Coyote time applies only to a roll off an edge (`airFrom` "edge"). It does not apply after a jump, a ramp launch, or a grind exit. The jump has the full jump speed; the fall speed is not kept.
+- The coyote limit is 133 ms, not 120 ms, because the check reads the air time before the step adds to it, and 0.12 s is between tick 7 and tick 8.
+- The buffered jump is on the first ground tick after the landing tick. The limit of 100 ms is exact because `0.1 - 6 / 60` is 2e-17 in binary floating point, not 0. The values 0.05, 0.15, 0.2 and 0.25 s have the same property. The tune lane (#478, #480) must test the limit tick again if it changes the constant.
+
+Browser (`e2e/jump-windows.spec.js`, toon look, SwiftShader, `?hitstop=0`). The place is the walk curb of the first Ponce block (`walk-curb:w1118174884`, drop 0.40 m at its low end). The input device is the keyboard: Playwright sends Space key events to headless Chromium, and the page reads the real keyboard after a lead script.
+
+- Held clock at 60 frames a second, 10 rides: the jump ticks, the landing ticks, and the skater position of each tick (to 1e-6 m) are those of the pure simulation.
+- The fall from the curb is 12 ticks (200 ms). The two windows together cover 13 ticks, so no press in the fall is lost: tick 1 to 8 is a coyote jump in the air, and tick 9 to 12 is a buffered jump on the tick after the landing.
+- Held clock at 12 frames a second (5 ticks for each frame) and real time (median frame 67 ms to 83 ms): the page gives the ticks of the key events, and the pure simulation with those ticks gives the same jumps. A key held for 950 ms gives one jump.
+
+Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time, and the jump path of each ride), two clips at half speed (`coyote-accepted-half-speed.mp4`, `buffer-accepted-half-speed.mp4`), and `e2e/__screenshots__/jump-windows-*.jpg`. There are no before and after clips of a change, because nothing changed.
+
+Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
+
+Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
 ### December 9, 2026 · Clean landings, hard landings and bails read differently (#481)
 
 Train 2, lane L4. Feedback only: `src/sim/skate/` and `src/main.js` did not change.

@@ -3,7 +3,12 @@ import { expect, test } from "@playwright/test";
 // #431: a landmark template loads only when the camera comes within the far
 // plane + LANDMARK_LOAD_MARGIN of its model. Both models stand more than
 // 940 m from the BeltLine Eastside spawn, so a ride from the spawn does not
-// download them.
+// download them. The specs use ?look=toon: the pbr look (the default since
+// #497) draws the Ponce City Market GLB in place of its template (#519).
+
+// The waits below allow 120 s; the test timeout matches them. With ?fog=0 the
+// overview view takes more than 30 s in SwiftShader (#519).
+test.describe.configure({ timeout: 120000 });
 
 function collectErrors(page) {
   const errors = [];
@@ -19,7 +24,7 @@ async function open(page, query) {
   page.on("request", (req) => {
     if (/(ponce-city-market-tower|krog-street-market-front)[^/]*\.js/.test(req.url())) templates.push(req.url());
   });
-  await page.goto(`/?level=beltline-eastside&mute=1&time=14&weather=clear&${query}`);
+  await page.goto(`/?level=beltline-eastside&mute=1&time=14&weather=clear&look=toon&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 30, null, { timeout: 120000 });
   await page.waitForFunction(() => window.__atl.level.landmarks?.loaded, null, { timeout: 120000 });
   return templates;

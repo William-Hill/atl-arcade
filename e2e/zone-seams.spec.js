@@ -396,8 +396,13 @@ test("#490: the view tests at the bridge, the connector and the look-back turn",
   for (const [name, shot] of Object.entries(ANGLES)) {
     await page.evaluate((s) => window.__seams.place(s), shot);
     await waitForArt(page, ["ralph-mcgill", "corridor"]);
+    // Other art of the zone can arrive during the measurement and add draw
+    // calls. Wait for the stream to settle. Then read the sphere test, the
+    // box test, and the sphere test again: the last pair is the comparison.
+    await page.waitForFunction(() => Object.values(window.__atl.level.zone3).every((state) => state !== "loading"), null, { timeout: 900000, polling: 500 });
+    await page.evaluate(() => window.__seams.frames(30));
     const row = {};
-    for (const mode of ["sphere", "box"]) {
+    for (const mode of ["first", "box", "sphere"]) {
       const result = await page.evaluate(async ([s, on]) => {
         window.__atl.level.setGroundCull(on);
         const view = await window.__seams.aim(s);
@@ -410,6 +415,8 @@ test("#490: the view tests at the bridge, the connector and the look-back turn",
     }
     // The box test draws no more than the sphere test, and it leaves no
     // registered ground mesh drawn out of the view.
+    row.settled = row.first.calls === row.sphere.calls;
+    delete row.first;
     expect(row.box.calls).toBeLessThanOrEqual(row.sphere.calls);
     expect(row.box.loose).toBeLessThanOrEqual(row.sphere.loose);
     report.angles[name] = row;

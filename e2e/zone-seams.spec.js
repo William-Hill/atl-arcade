@@ -43,6 +43,14 @@ const SAMPLES = [
   [256, -265], [265, -253], [276, -236], [288, -218], [320, -126], [311, -122.5], [300, -122.5],
 ];
 
+// The flicker limits on a hardware GPU, as a part of the art ground pixels
+// in the view. steepGain: the most decal flicker at the steep view with the
+// offset, as a part of the flicker without it. Measured on a Tesla T4: at
+// most 1.2 % decal and 1.4 % ground flicker, and a steep gain of 0.36.
+const LIMITS = { decal: 0.02, ground: 0.025, steepGain: 0.6 };
+// The ride: the camera places along the north approach view, in meters.
+const RIDE = [0, 4, 8, 12, 16, 20, 24];
+
 // A progress line: one run takes many minutes on a software GPU.
 const started = Date.now();
 const step = (text) => console.log(`[zone-seams ${Math.round((Date.now() - started) / 1000)} s] ${text}`);
@@ -83,6 +91,7 @@ async function openLevel(page, extra = "") {
   // The page tools: the camera pose, the scene audit, the frame wait.
   await page.evaluate(async () => {
     const THREE = await import("/@id/three");
+    const { isPavement } = await import("/src/render/overlay-depth.js");
     const scene = window.__atl.scene;
     const frames = (n) => new Promise((resolve) => {
       const step = () => (n-- > 0 ? requestAnimationFrame(step) : resolve());
@@ -181,13 +190,34 @@ async function openLevel(page, extra = "") {
         }
         return false;
       },
-      // Hides or shows the pavement and the decals of the art.
-      artGround(on) {
+      // Hides the pavement and the decals of the art ("ground"), only the
+      // decals ("decal"), or nothing (null). Plants and rails stay.
+      hideGround(what) {
         scene.traverse((o) => {
-          if (!o.isMesh || !/^(Trail|Park_Deck|Park_path)/.test(o.name) || !/Eastside/.test(label(o))) return;
-          if (!on) o.userData.seamsVisible = o.visible;
-          o.visible = on ? o.userData.seamsVisible ?? o.visible : false;
+          if (!o.isMesh || !/Eastside/.test(label(o))) return;
+          const decal = Boolean(o.userData.groundDecal);
+          if (!decal && !isPavement(o.name)) return;
+          if (what === null) {
+            if (o.userData.seamsVisible !== undefined) o.visible = o.userData.seamsVisible;
+            delete o.userData.seamsVisible;
+            return;
+          }
+          o.userData.seamsVisible ??= o.visible;
+          o.visible = what === "decal" && !decal ? o.userData.seamsVisible : false;
         });
+      },
+      // Stops all that moves with no camera move: the skater (and her
+      // shadow) and the cloud clock of the sky.
+      still() {
+        scene.traverse((o) => {
+          if (o.isSkinnedMesh) o.visible = false;
+        });
+        const sky = window.__atl.sky;
+        if (sky && !sky.seamsStill) {
+          const update = sky.update.bind(sky);
+          sky.update = (camera) => update(camera, 0);
+          sky.seamsStill = true;
+        }
       },
       // Turns the depth offset of the decals off (as before #484) or on.
       decalDepth(on) {
@@ -222,6 +252,11 @@ async function openLevel(page, extra = "") {
   });
 }
 
+const rendererName = (page) => page.evaluate(() => {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  return gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);
+});
+
 const artState = (page) => page.evaluate(() => window.__atl.level.zone3);
 
 async function waitForArt(page, names, state = "ready") {
@@ -238,35 +273,36 @@ async function capture(page, name) {
 
 const png = async (page) => (await page.screenshot({ type: "png", timeout: 180000 })).toString("base64");
 
-// The pixels where the pavement or a decal of the art is the surface in
-// view: the pixels that change when these meshes are hidden.
-async function artGroundShots(page, shot) {
-  await page.evaluate((s) => window.__seams.aim(s), shot);
-  await page.waitForTimeout(1500);
-  const shown = await png(page);
-  await page.evaluate(() => window.__seams.artGround(false));
-  await page.waitForTimeout(1500);
-  const hidden = await png(page);
-  await page.evaluate(() => window.__seams.artGround(true));
-  return [shown, hidden];
-}
-
-// The count of art ground pixels that change when the camera moves by
-// about 1 mm. A stable surface gives few: the picture moves by much less
-// than one pixel, so only thin edges change. A pair of faces at one depth
-// gives patches, because the winner changes with each move.
-async function depthFlips(page, shot, maskShots) {
-  const shots = [];
+// The flicker when the camera moves by about 1 mm. A stable surface gives
+// few changed pixels: the picture moves by much less than one pixel, so
+// only thin edges change. A pair of faces at one depth gives patches,
+// because the winner changes with each move.
+//
+// At each of the three camera places, three shots: all, the art ground
+// hidden, the decals hidden. A pixel is art ground when it changes with the
+// ground hidden, in all three places (so a leaf or a post that moves in
+// front of the ground is not counted).
+//   groundFlips: art ground pixels whose brightness changes by more than 20.
+//   decalPixels: art ground pixels where a decal shows in a place.
+//   decalFlips: decal pixels where the decal shows in some places only.
+async function flicker(page, shot) {
+  const places = [];
   for (const nudge of [0, 0.0008, 0.0016]) {
-    await page.evaluate(async ([s, d]) => {
-      const { cam, look } = window.__seams.pose(s);
-      window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
-      await window.__seams.frames(4);
-    }, [shot, nudge]);
-    await page.waitForTimeout(600);
-    shots.push(await png(page));
+    const shots = [];
+    for (const hide of [null, "ground", "decal"]) {
+      await page.evaluate(async ([s, d, h]) => {
+        window.__seams.hideGround(h);
+        const { cam, look } = window.__seams.pose(s);
+        window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
+        await window.__seams.frames(4);
+      }, [shot, nudge, hide]);
+      await page.waitForTimeout(300);
+      shots.push(await png(page));
+    }
+    places.push(shots);
   }
-  return page.evaluate(async ([images, maskImages]) => {
+  await page.evaluate(() => window.__seams.hideGround(null));
+  return page.evaluate(async (places) => {
     const read = async (data) => {
       const img = new Image();
       img.src = `data:image/png;base64,${data}`;
@@ -276,25 +312,76 @@ async function depthFlips(page, shot, maskShots) {
       context.drawImage(img, 0, 0);
       return context.getImageData(0, 0, img.width, img.height).data;
     };
-    const frames = await Promise.all(images.map(read));
-    const [shown, hidden] = await Promise.all(maskImages.map(read));
-    let mask = 0;
-    let flips = 0;
-    for (let p = 0; p < shown.length / 4; p++) {
-      const i = p * 4;
-      if (Math.abs(shown[i] - hidden[i]) + Math.abs(shown[i + 1] - hidden[i + 1]) + Math.abs(shown[i + 2] - hidden[i + 2]) <= 24) continue;
-      mask += 1;
+    const frames = await Promise.all(places.map((shots) => Promise.all(shots.map(read))));
+    const differ = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24;
+    const out = { artGroundPixels: 0, groundFlips: 0, decalPixels: 0, decalFlips: 0 };
+    for (let i = 0; i < frames[0][0].length; i += 4) {
+      if (!frames.every(([all, noGround]) => differ(all, noGround, i))) continue;
+      out.artGroundPixels += 1;
       let low = 255;
       let high = 0;
-      for (const d of frames) {
-        const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+      for (const [all] of frames) {
+        const l = 0.3 * all[i] + 0.59 * all[i + 1] + 0.11 * all[i + 2];
         low = Math.min(low, l);
         high = Math.max(high, l);
       }
-      if (high - low > 20) flips += 1;
+      if (high - low > 20) out.groundFlips += 1;
+      const decal = frames.map(([all, , noDecal]) => differ(all, noDecal, i));
+      if (decal.some(Boolean)) {
+        out.decalPixels += 1;
+        if (!decal.every(Boolean)) out.decalFlips += 1;
+      }
     }
-    return { artGroundPixels: mask, changed: flips };
-  }, [shots, maskShots]);
+    return out;
+  }, places);
+}
+
+// The height of the geodata ground over the art pavement, on a 1 m grid
+// of the box [west, east, north, south]: at each point and pavement mesh,
+// the geodata height minus the pavement height. A positive gap puts the
+// geodata ground in front of the art.
+async function groundOverArt(page, box) {
+  return page.evaluate(async ([west, east, north, south]) => {
+    const THREE = await import("/@id/three");
+    const { isPavement } = await import("/src/render/overlay-depth.js");
+    const scene = window.__atl.scene;
+    scene.updateMatrixWorld(true);
+    const shown = (o) => {
+      for (let p = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
+    // The ground cull takes a mesh out of the view layer; the ray test needs it.
+    const culled = [];
+    scene.traverse((o) => {
+      if (o.isMesh && o.layers.mask === 0) {
+        culled.push(o);
+        o.layers.mask = 1;
+      }
+    });
+    const ray = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    const byMesh = {};
+    for (let z = north; z <= south; z += 1) {
+      for (let x = west; x <= east; x += 1) {
+        ray.set(new THREE.Vector3(x, 80, z), down);
+        const hits = ray.intersectObjects(scene.children, true).filter((h) => h.object.isMesh && shown(h.object));
+        const geo = hits.find((h) => /^surface-/.test(h.object.name));
+        if (!geo) continue;
+        for (const h of hits) {
+          if (!isPavement(h.object.name)) continue;
+          (byMesh[h.object.name] ??= []).push(geo.point.y - h.point.y);
+        }
+      }
+    }
+    for (const o of culled) o.layers.mask = 0;
+    const out = {};
+    for (const [name, gaps] of Object.entries(byMesh)) {
+      gaps.sort((a, b) => a - b);
+      const mm = (v) => Math.round(v * 1000);
+      out[name] = { points: gaps.length, under: gaps.filter((g) => g > 0).length, minMm: mm(gaps[0]), medianMm: mm(gaps[Math.floor(gaps.length / 2)]), maxMm: mm(gaps.at(-1)) };
+    }
+    return out;
+  }, box);
 }
 
 test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
@@ -304,7 +391,7 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
   const errors = collectErrors(page);
   const gate = await holdFiles(page, HELD);
   await openLevel(page);
-  const report = { held: gate.held, collision: {}, depthOrder: {}, flips: {} };
+  const report = { renderer: await rendererName(page), held: gate.held, collision: {}, depthOrder: {}, flips: {} };
 
   // 1. The delayed load: the art files do not arrive. The geodata bridge
   // and trail stay in view, with no missing piece.
@@ -349,13 +436,16 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
   }
 
   // 4. Before and after at each view: the same page and camera, with the
-  // decal offset off (as before this change) and on. The count of changed
-  // pixels goes to the report. It has no pass limit: on the software GPU of
-  // the test computer the count changes by a few hundred from run to run.
+  // decal offset off (as before this change) and on. The flicker count needs
+  // a hardware GPU: on the software GPU (SwiftShader) one count takes about
+  // 15 minutes, and its noise is larger than the limits. There the spec
+  // makes the captures only.
+  const hardware = !/SwiftShader|llvmpipe/i.test(report.renderer);
+  if (!hardware) test.info().annotations.push({ type: "skip", description: "#484 flicker limits: no hardware GPU" });
+  await page.evaluate(() => window.__seams.still());
   for (const [name, shot] of Object.entries(SHOTS)) {
     await page.evaluate((s) => window.__seams.place(s), shot);
     await waitForArt(page, ["ralph-mcgill", "corridor"]);
-    const mask = await artGroundShots(page, shot);
     const flips = {};
     for (const mode of ["before", "after"]) {
       await page.evaluate(async ([s, on]) => {
@@ -363,11 +453,40 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
         await window.__seams.aim(s);
       }, [shot, mode === "after"]);
       await capture(page, `${name}-${mode}`);
-      flips[mode] = await depthFlips(page, shot, mask);
+      if (hardware) flips[mode] = await flicker(page, shot);
     }
+    if (!hardware) continue;
     report.flips[name] = flips;
-    expect(flips.after.artGroundPixels, `${name}: the art ground is in the view`).toBeGreaterThan(2000);
+    const { after } = flips;
+    expect(after.artGroundPixels, `${name}: the art ground is in the view`).toBeGreaterThan(20000);
+    expect(after.decalFlips, `${name}: decal pixels that flicker`).toBeLessThanOrEqual(after.artGroundPixels * LIMITS.decal);
+    expect(after.groundFlips, `${name}: art ground pixels that flicker`).toBeLessThanOrEqual(after.artGroundPixels * LIMITS.ground);
   }
+  // The steep view is where the offset settles the saw cut sheet.
+  const steep = report.flips["landing-overhead"];
+  if (hardware) expect(steep.after.decalFlips).toBeLessThanOrEqual(steep.before.decalFlips * LIMITS.steepGain);
+
+  // 5. In motion: the camera rides from the north approach over the
+  // bridge deck, with the offset on (hardware GPU only).
+  const { cam, look } = SHOTS["north-approach"];
+  const ahead = [look[0] - cam[0], look[2] - cam[2]];
+  const length = Math.hypot(...ahead);
+  report.ride = [];
+  for (const meters of hardware ? RIDE : []) {
+    const t = meters / length;
+    const at = (p, y) => [p[0] + ahead[0] * t, y, p[2] + ahead[1] * t];
+    const shot = { skater: [cam[0] + ahead[0] * t, cam[2] + ahead[1] * t], cam: at(cam, cam[1]), look: at(look, look[1]) };
+    await page.evaluate((s) => window.__seams.place(s), shot);
+    await waitForArt(page, ["ralph-mcgill", "corridor"]);
+    const flips = await flicker(page, shot);
+    report.ride.push({ meters, ...flips });
+    expect(flips.decalFlips, `ride ${meters} m: decal pixels that flicker`).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.decal);
+  }
+
+  // 6. The geodata ground over the art at the north approach (the gray
+  // wedge of #484). No pass limit yet: the zone 2 Angier trail art lies
+  // under the geodata ground there, and the fix is in the art.
+  report.groundOverArt = await groundOverArt(page, [190, 245, -340, -290]);
 
   expect(await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES)).toEqual(fallback);
   writeFileSync(`${OUT}/seams.json`, `${JSON.stringify(report, null, 2)}\n`);

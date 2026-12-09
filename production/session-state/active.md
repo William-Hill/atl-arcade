@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Skate objects out of the planting beds (#518), 2026-12-09
+
+Branch `claude/gracious-ride-aojebp` from `main` (train 2, lane L5). Design: `docs/decisions.md`, December 9, 2026. Rules: `docs/skate-object-placement.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Keep-out rings of the planting beds, prop circles, gap at a prop, `path-ledge` rule | `src/level/skate-placement.js`, `levels/beltline-eastside/planting-beds.json`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js` |
+| Minimum counts and bed check in `--check` | `scripts/place-skate-objects.mjs` | Vitest; `node scripts/place-skate-objects.mjs --check` |
+| Lap by the trail center, straight after an edge | `src/playtest/skate-lap.js` | Vitest `skate-lap.test.js` (3 grinds, no fall, no wall slide) |
+| One trim material for the two skate feature views | `src/render/skatepark-view.js`, `src/main.js` 541 to 545 | Playwright `e2e/skate-objects.spec.js` |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
 ## Blind clip scorecard (#451), 2026-11-29
 
 Branch `claude/sweet-euler-1syy1m` from `main`. Measure only: no clip or GLB changed. Report: `docs/characters/clip-scorecard/README.md`. Design: `docs/decisions.md`, 2026-11-29.

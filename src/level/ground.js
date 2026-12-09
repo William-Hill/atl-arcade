@@ -36,7 +36,7 @@ export function createGroundSampler(level) {
 }
 
 // The props that the skater meets head on: their colliders take the reach pad.
-const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:lamp"]);
+export const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:lamp"]);
 
 // Everything the skate controller needs from a level: the ground sampler,
 // the bounds, the spawn point for an out-of-bounds respawn, and on a

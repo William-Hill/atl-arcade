@@ -540,8 +540,9 @@ if (skateparkView) {
 }
 // The skate objects on mapped features (#14): the same feature models at the
 // placements of level.skateObjects, one more draw call. ?skateobjects=0 hides
-// the models (the ground and the grind edges stay).
-const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows }) : null;
+// the models (the ground and the grind edges stay). The two views share one
+// material, so the trim textures load one time (#518).
+const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows, shared: skateparkView?.material }) : null;
 if (skateObjectsView) {
   scene.add(skateObjectsView.group);
   skateObjectsView.ready.catch((err) => console.error(err));

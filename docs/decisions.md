@@ -3843,3 +3843,11 @@ Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time
 Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
+
+The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.
+
+- Before the change, the T4 shot of `venkmans-street` changed by 5.5 % from the old baseline (limit 0.1 %). On SwiftShader at `main`, the test failed before the check: the facade kit GLB did not load in 120 s in 3 tries.
+- On the T4 with the new baseline, the empty rule file changes at most 0.004 % of a shot. The sample rule file changes 4.6 % (`venkmans-street`) to 51 % (`overline-mid`), about the same as before (`sample.json`).
+- To make the baseline again, run the spec on the T4 with `FACADE_UPDATE=baseline` and the hardware GPU flags of `reports/gpu-preflight/README.md`.

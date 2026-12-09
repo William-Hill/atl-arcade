@@ -5,7 +5,9 @@
 //    check runs on every run. To make the baseline again, copy this spec to
 //    a checkout of `main` and run it there with FACADE_UPDATE=baseline; it
 //    writes the default shots to STORE and does no other check. Copy the 4
-//    WebP files to this checkout.
+//    WebP files and baseline.json to this checkout. baseline.json records the
+//    WebGL renderer of the baseline (the cloud T4, decision 2026-12-09). On
+//    another renderer the check is skipped: the GPUs draw different pixels.
 // 2. The sample rule file (?facaderules=sample): each camera looks at a
 //    building that a sample rule or override restyles, and the shot changes.
 //    With FACADE_UPDATE=evidence the sample shots and the diffs go to STORE
@@ -42,6 +44,18 @@ const jpeg = (png, path) => sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFi
 const PIXEL_DELTA = 24;
 
 test.setTimeout(1800000);
+
+// The WebGL renderer of the browser, for example "ANGLE (NVIDIA, Vulkan ...)".
+async function rendererOf(browser) {
+  const page = await browser.newPage();
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown";
+  });
+  await page.close();
+  return renderer;
+}
 
 // The default shots of this run, by camera, so the sample test does not
 // take them again.
@@ -122,6 +136,10 @@ async function diff(a, b, path) {
 test("the empty rule file renders the level as before", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(STORE, { recursive: true });
+  const renderer = await rendererOf(browser);
+  if (UPDATE === "baseline") writeFileSync(`${STORE}/baseline.json`, `${JSON.stringify({ renderer }, null, 2)}\n`);
+  const stored = JSON.parse(readFileSync(`${STORE}/baseline.json`, "utf8")).renderer;
+  test.skip(renderer !== stored, `the baseline is from ${stored}, this browser is ${renderer}`);
   const report = {};
   for (const [name, cam] of CAMS) {
     const png = await shot(browser, cam, "", `${OUT}/${name}-default.png`);

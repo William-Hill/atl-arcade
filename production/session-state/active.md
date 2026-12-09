@@ -342,6 +342,18 @@ Branch `feat/305-callouts` from `epic/city-look`; draft PR, base `epic/city-look
 
 NOT verified: the 55 FPS gate (3.5 FPS in this container with or without the callouts); the motion at full speed; a real phone.
 
+## #318 Facade rule file, 2026-12-01
+
+Branch `devin/1796149096-318-facade-rules` from `main`; draft PR into `main`. Design: `docs/decisions.md`, 2026-12-01.
+
+| Part | Where | Verified |
+|---|---|---|
+| Rule file parse, match, first match, override, default (pure) | `src/level/geo/facade-rules.js` | Vitest `facade-rules.test.js` |
+| Style, roof, pitch from the rule | `src/level/geo/styles.js`, `src/level/geo/facade-kit.js` | Same Vitest file |
+| Live (empty) and sample rule files | `levels/beltline-eastside/facade-rules*.json`, `src/level/levels.js` | Playwright `e2e/facade-rules.spec.js`: empty file vs `main` screenshot diff; sample shots at 4 restyled buildings |
+
+NOT verified: a rule file on a level other than BeltLine Eastside (only that level has one); FPS (SwiftShader).
+
 ## #484 and #490 Zone seams and view tests, 2026-12-08
 
 Branch `claude/affectionate-hypatia-60t9al` from `main` at `6e236b5c`; one pull request to `main`. Design and rejected alternatives: `docs/decisions.md`, December 8, 2026. Evidence and the list of items not verified: `reports/zone-seams/README.md`.

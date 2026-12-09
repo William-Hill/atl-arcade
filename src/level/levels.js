@@ -8,17 +8,26 @@ import { withSkatepark } from "./skatepark.js";
 import { withSkateObjects } from "./skate-objects.js";
 import { withHistoricDistricts } from "./geo/historic-districts.js";
 import { withStyleDistricts } from "./geo/styles.js";
+import { withFacadeRules } from "./geo/facade-rules.js";
+
+// `?facaderules=sample` loads the sample rule file of the level instead of
+// its rule file (levels/<level>/facade-rules.sample.json, issue #318), for
+// the screenshot check and for agents that try a rule.
+function facadeRulesVariant() {
+  return new URLSearchParams(globalThis.location?.search ?? "").get("facaderules") === "sample" ? "sample" : null;
+}
 
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
-    const [level, canopy, skatepark, features, skateObjects, districts, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
+    const [level, canopy, skatepark, features, skateObjects, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
       import("../../levels/beltline-eastside/skate-objects.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
+      facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
       import("./geo/inman-junction.js"),
       import("./geo/inman-south-paving.js"),
       import("./geo/dobbs-access.js"),
@@ -34,14 +43,17 @@ export const LEVELS = {
     // The skatepark (#222) grades the terrain under its pad, so it goes in
     // before anything reads the ground. The City historic districts (#407)
     // and the style districts tag the buildings, so chooseStyle() gives the
-    // same style with and without the level.
+    // same style with and without the level. The facade rule file (#318)
+    // goes last, so it matches the building types the zones set; it tags the
+    // buildings it picks, and chooseStyle() reads that tag first.
     const withCityMetadata = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(level.default, canopy.default), districts.default)), skatepark.default, features.default);
     const southInman = withInmanSouthPaving(withInmanJunction(withCityMetadata));
     const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(southInman))));
     const central = withEastsideZone4(withEastsideZone3(withEastsideZone2(access)));
     // The skate objects on mapped features (#14) stand on the finished
-    // ground, so they go in last.
-    return withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default);
+    // ground, so they go in after the zones; the facade rules tag only
+    // buildings and go on top.
+    return withFacadeRules(withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default), rules.default);
   },
 };
 

@@ -1,0 +1,39 @@
+  t=   0.0 line_up_and_grind_nearest p=0.64 -> worked (grinded) 4.22s
+  t=   4.5 skate_on p=0.12 -> stopped (switched to hop) 0.82s
+  t=   5.3 hop p=0.80 -> stopped (switched to skate_on) 0.48s
+  t=   5.8 skate_on p=0.67 -> worked (skated on) 3.15s
+  t=   9.0 grind_and_hop_off_nearest p=0.61 -> stopped (switched to skate_on) 2.17s
+  t=  11.2 skate_on p=0.69 -> worked (skated on) 3.12s
+  t=  14.6 grind_and_hop_off_nearest p=0.68 -> stopped (switched to skate_on) 2.35s
+  t=  16.9 skate_on p=0.66 -> worked (skated on) 3.03s
+  t=  20.3 skate_on p=0.83 -> stopped (switched to grind_and_hop_off_nearest) 2.96s
+  t=  23.4 grind_and_hop_off_nearest p=0.57 -> worked (grinded and hopped off) 2.4s
+  t=  25.9 skate_on p=0.52 -> worked (skated on) 3.11s
+  t=  29.3 skate_on p=0.41 -> worked (skated on) 3.05s
+  t=  32.6 skate_on p=0.32 -> worked (skated on) 3.23s
+  t=  36.0 skate_on p=0.41 -> stopped (switched to turn_around) 1.08s
+  t=  37.1 turn_around p=0.51 -> worked (turned) 1.4s
+  t=  38.8 grind_and_hop_off_nearest p=0.39 -> stopped (switched to skate_on) 2.57s
+  t=  41.4 skate_on p=0.71 -> worked (skated on) 3.05s
+  t=  44.6 grind_and_hop_off_nearest p=0.61 -> worked (grinded and hopped off) 6.43s
+  t=  51.3 skate_on p=0.39 -> worked (skated on) 3.1s
+  t=  54.7 grind_and_hop_off_nearest p=0.27 -> stopped (switched to skate_on) 3.93s
+  t=  58.7 skate_on p=0.46 -> worked (skated on) 3.01s
+  t=  62.0 skate_on p=0.94 -> worked (skated on) 2.91s
+  t=  65.0 skate_on p=0.95 -> worked (skated on) 3.17s
+  t=  68.5 skate_on p=0.95 -> worked (skated on) 3.16s
+  t=  71.8 skate_on p=0.90 -> worked (skated on) 3.1s
+  t=  75.3 skate_on p=0.91 -> worked (skated on) 3.15s
+  t=  78.6 skate_on p=0.92 -> worked (skated on) 3.15s
+  t=  82.1 skate_on p=0.93 -> worked (skated on) 3.25s
+  t=  85.4 skate_on p=0.95 -> worked (skated on) 3.15s
+  t=  89.0 skate_on p=0.92 -> worked (skated on) 3.05s
+  t=  92.3 skate_on p=0.91 -> worked (skated on) 2.9s
+  t=  95.5 skate_on p=0.94 -> worked (skated on) 3.2s
+  t=  98.9 skate_on p=0.92 -> worked (skated on) 3.03s
+  t= 102.2 skate_on p=0.93 -> worked (skated on) 3.18s
+  t= 105.7 skate_on p=0.94 -> worked (skated on) 3.05s
+  t= 108.9 skate_on p=0.89 -> worked (skated on) 3.13s
+  t= 112.4 skate_on p=0.93 -> worked (skated on) 3.27s
+  t= 115.7 skate_on p=0.91 -> worked (skated on) 3.12s
+  t= 119.3 skate_on p=0.93 -> stopped (episode ended (time limit)) 0.84s

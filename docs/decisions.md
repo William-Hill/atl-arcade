@@ -4107,3 +4107,16 @@ The held-push line is the same before and after. A 300 ms press every 500 ms sti
 Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change, including the kicker at top speed from 4 start points.
 
 Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
+
+### December 10, 2026 · Train 2 gate: Ponce playtests #468 and #470 on merged `main` (FIX FIRST)
+
+Verdict: **FIX FIRST.** Build: `main` at `18d9f553`. Player: Autopilot (agent and Jev), keyboard. No person played. Report: `reports/autopilot/ponce-gate-2026-12-10/README.md`.
+
+- Browser specs of train 2 on `main` (headless, 42.1 min): 9 tests pass, 3 tests fail. Pass: `event-order` (#479), `contacts` (#471), `landing-reads` (#481), `effect-clock` (#502), `skate-objects` (#518). Fail: `jump-windows` (#472) and `ponce-camera` (#474, desktop and phone).
+- Cause of the 2 failures: the #518 placement (`a25180dc`) merged after #472 and #474. It removed `walk-curb:w1118174884`, the only Ponce curb of the jump-windows ride. It also blocks the 15 m approach line of the camera rides `approach`, `carve` and `reverse` to the rack rail (283 bonks, no snap, no picture tick). Hosted CI does not run these specs.
+- Fix before the tickets close: plan the jump-windows curb case on an edge that `main` has, and plan the camera rides again on the `main` placement. Then run the 2 specs again.
+- The line (push, grind, hop off, land, dance) on `main`: `ledge:object:path-ledge:w431795702:front`, snap tick 89, exit 111, land 145, style 232, bank 279 with 1128 points and 3 links. 0 falls, 0 respawns.
+- Autopilot (run 1 with the agent, $1.71; runs 2 and 3 are replays of its harness with Jev only): 218 s of active play. First grind 3.4 s to 3.8 s. First 3-link combo 5.32 s, in run 1 only. GRIND presses 14, snaps 14, missed 0. Rail falls 2: 0.55 a minute (run 1 episode 1 alone: 1.0 a minute). The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met on this small sample.
+- Open risks: every rail and ledge of the block stands beside the trail, so the trail never leads into a rail (line readability). A hit on a picnic table at 7.8 m/s stops the skater within 1 s with no slide. The replay harness did not turn away from the table or start again after a fall; this is a harness fault, not a pin (push with a steer key moves her in the pure simulation).
+- Verified: the 7 specs above on `main`; Vitest 3077 of 3077 pass; 3 Autopilot runs with real key events in a headless browser.
+- Not verified: the curb late jump and the jump buffer on `main`; the camera approach and carve on `main`; a real touch entry in Playwright; 10 minutes of play (the headless game ran at about 0.25 of real time); a new player (the harness read the grind edges from the codex); smooth against stepped effect time as a controlled pair (#502); a physical phone, the 15-minute session with sound, and the local skater (pending human coverage).

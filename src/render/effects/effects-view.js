@@ -18,8 +18,10 @@ import {
   stepFx,
 } from "./fx.js";
 import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
+import { createEffectClock, effectTimeMode, setEffectClockMode, stepEffectClock, stopEffectClock } from "./effect-clock.js";
+import { cosmeticHitStopFor } from "../../sim/skate/hit-stop.js";
 import { landingRead, landingSpecs } from "./landing-read.js";
-import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, writeSkateInstances } from "./skate-fx.js";
+import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emitGrindSparks, latchTrails, observeSkate, resetSkatePool, sampleTrails, skateBudget, skateInstanceCount, stepSkatePool, trailStrips, writeSkateInstances } from "./skate-fx.js";
 
 // Comic effects (#113): the render layer. The pure logic is in fx.js.
 //
@@ -242,8 +244,9 @@ export function watchReducedMotion(win = globalThis.window, onChange = () => {})
 
 // The effects layer. `tier` is the quality tier, `anchors` the district
 // anchors (styles.js districtAnchors()) for the accent color, `off` is
-// ?fx=0. `win` is the window for the reduced-motion query.
-export function createEffects({ scene, camera, renderer, tier, anchors = [], off = false, win = globalThis.window } = {}) {
+// ?fx=0. `win` is the window for the reduced-motion query. `time` is the
+// effect time setting (#502): "smooth" or "stepped" (effect-clock.js).
+export function createEffects({ scene, camera, renderer, tier, anchors = [], off = false, time = null, win = globalThis.window } = {}) {
   // `device` is the media query; `override` is the player's choice in the
   // settings menu (#97), or null to follow the device.
   let device = false;
@@ -258,6 +261,10 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   reduced = device;
 
   let policy = effectsPolicy(tier, { reducedMotion: reduced, off });
+  // The effect clock (#502). `timeChoice` is the setting; reduced motion
+  // makes the time smooth and turns the cosmetic hit stop off.
+  let timeChoice = time;
+  let clock = createEffectClock(effectTimeMode(timeChoice, { reducedMotion: reduced }));
   let fx = createFx();
   let hold = false;
   let forceSpeed = null;
@@ -328,8 +335,13 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   }
   const skateOn = () => Boolean(policy.grindSparks || policy.carveSparks || policy.trails);
 
+  function applyClock() {
+    clock = setEffectClockMode(clock, effectTimeMode(timeChoice, { reducedMotion: reduced }));
+    if (reduced) clock = { ...clock, stopLeft: 0 };
+  }
   function applyPolicy() {
     policy = effectsPolicy(tier, { reducedMotion: reduced, off });
+    applyClock();
     resetSkatePool(skate);
     if (!policy.enabled) {
       fx = createFx();
@@ -448,11 +460,23 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       reduced = override ?? device;
       applyPolicy();
     },
+    // The effect time setting (#502): "smooth" or "stepped".
+    setTime(choice) {
+      timeChoice = choice;
+      applyClock();
+    },
+    // The ms of cosmetic hit stop to go (#502). The skater pose holds too.
+    get hitStopLeft() {
+      return clock.stopLeft;
+    },
     // The district accent at (x, z), linear and scaled to the body emissive.
     accentAt,
     // A simulation tick: the skater before and after and the run's moves.
     // `dt` is the tick (s), for the carve angle and the spark rates (#501).
     observe(prev, next, moves = [], dt = SKATE_FX.tick) {
+      // The cosmetic hit stop (#502) of a grind start or a hard landing.
+      // It has no render cost, so the low tier keeps it.
+      if (!reduced && !off) clock = stopEffectClock(clock, cosmeticHitStopFor(prev, next));
       if (!policy.enabled) return;
       if (skateOn() && prev && next) {
         const was = skate.trailOn;
@@ -496,9 +520,17 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     update(dt, { skater, active = true } = {}) {
       lastDraws = draws;
       draws = 0;
+      // The effect time of this frame (#502): 0 while a hit stop runs and
+      // between two steps of the stepped time.
+      const step = stepEffectClock(clock, hold ? 0 : dt);
+      clock = step.clock;
       if (!policy.enabled) return;
-      fx = stepFx(fx, hold ? 0 : dt, { speed: forceSpeed ?? skater?.speed ?? 0, active });
-      if (!hold) stepSkatePool(skate, dt);
+      fx = stepFx(fx, step.dt, { speed: forceSpeed ?? skater?.speed ?? 0, active });
+      if (!hold) stepSkatePool(skate, step.dt);
+      // The skate trails take the ribbons of the simulation only when the
+      // effect time moves (#502), so they hold with the particles. A
+      // screenshot hold shows the ribbons of trigger().
+      if (step.dt > 0 || hold) latchTrails(skate);
       if (renderer) renderer.getDrawingBufferSize(size);
       screenMat.uniforms.uRes.value.copy(size);
       const aspect = size.x / Math.max(1, size.y);
@@ -555,7 +587,8 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         }
       }
       info.skate = 0;
-      if (active && (skate.live > 0 || skate.strips[0].count > 0 || skate.strips[1].count > 0)) {
+      const ribbons = trailStrips(skate);
+      if (active && (skate.live > 0 || ribbons[0].count > 0 || ribbons[1].count > 0)) {
         if (skater) trailColorFor(skater);
         info.skate = writeSkateInstances(skate, skateArrays, m, FX.burst.max - m, trailColor);
         m += info.skate;
@@ -642,7 +675,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     },
     get info() {
       const pool = { sparks: skate.live, instances: skateInstanceCount(skate), spawned: { ...skate.spawned }, recycled: skate.recycled, clipped: skate.clipped, budget: skateBudget(policy), max: FX.burst.max };
-      return { ...info, pool, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
+      return { ...info, pool, clock: { mode: clock.mode, time: clock.time, shown: clock.shown, stopLeft: clock.stopLeft, stops: clock.stops }, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
     },
     // The fill of the effect meshes now (#495): each rasterized fragment of
     // each effect quad adds 1 to a pixel of an offscreen target, with no

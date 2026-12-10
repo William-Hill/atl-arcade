@@ -4027,6 +4027,30 @@ Not verified:
 - The lap planner does not read the beds: the guide line can cross a bed between the trail and an object.
 - The drop simulation of the #466 review (108 of 1,780 drops pinned at planter 1) was not run again. The gap rule replaces it: 1.34 m at planter 1.
 
+### December 9, 2026 · Stepped effect time at 12 fps and a cosmetic hit stop (#502)
+
+Train 2, lane L4.
+
+What changed:
+- `src/render/effects/effect-clock.js` (pure, new) gives the effects layer its time. Smooth: the frame time. Stepped: `floor(t * 12) / 12`, so the particles, the trails and the speed lines hold each picture for 1/12 s. No time is lost: a step gives the effects the full 1/12 s.
+- The setting: the URL parameter `?fxtime=smooth|stepped`, the saved key `fxTime` and `effects.setTime()`. The owner chose smooth as the default (2026-12-09). The URL parameter wins over the saved key. `normalizeSettings()` in `src/ui/settings.js` keeps `fxTime` when it is `"smooth"` or `"stepped"`; each other value is smooth. This is the only edit in `src/ui/`, which belongs to lane L6 in this train. There is no row in the settings menu, so a player cannot set the key there. A save from the menu keeps the key.
+- The stepped time holds the age of each effect: the place of a particle, the fade of a trail, the speed lines. A new spark comes from the simulation tick: it shows at once and then holds its place to the next step.
+- The skate trails take their samples on the simulation tick (`sampleTrails()`), but the ribbons that draw are a copy (`latchTrails()` in `skate-fx.js`). The effects layer makes the copy only on a frame where the effect time moves. Thus a ribbon holds each picture for 1/12 s with the stepped time, and for the time of a cosmetic hit stop with each time mode. Between two copies the tip of a ribbon is up to one step behind the skates (0.9 m at 11 m/s).
+- `src/sim/skate/hit-stop.js` `cosmeticHitStopFor()`: 50 ms on a grind start and 80 ms on a hard landing (0.9 s of air or a fall of 7 m/s, the limits of the impact frame). The touchdown of a fall off a rail starts none. For that time the effect time and the pose of the skater hold. The fixed simulation, the skate input and the camera go on. This is not the PERFECT hit stop of #338, which stops the sim.
+- With prefers-reduced-motion (or the reduced motion setting) the time is smooth and no hit stop starts. `?fx=0` also starts no hit stop. The low tier keeps the hit stop: it has no render cost.
+- From the review of PR #516: no skate trail in the air; `resetSkater` calls `effects.clear()`; index loops in place of `for...of` and array destructuring in the tick and frame functions of `skate-fx.js`; the comment on a ribbon break now says what the code does (the old part goes at once).
+
+Hooks in `src/main.js` (5 lines): the `time` option of `createEffects`, `params.get("fxtime") || savedSettings.fxTime` (line 938), `effects.clear()` in `resetSkater` (lines 1382 to 1383), and the pose hold in the `skaterView.sync` call (lines 1732 to 1733).
+
+Verified:
+- Vitest: `effect-clock.test.js`, `hit-stop.test.js`, `effects-view.test.js`, `skate-fx.test.js`, `settings.test.js`. The trail tests: with the stepped time, 60 frames at 60 a second show 12 ribbon pictures, each for 5 frames; a hit stop of 80 ms holds the ribbons for 4 frames with the smooth time. These tests fail on the code before the copy. The setting tests: the saved key comes back from storage, a bad value is smooth, and a save from the menu keeps the key.
+- Playwright `e2e/effect-clock.spec.js` (SwiftShader, high tier, toon look): with `?fxtime=stepped` the shown time is on the steps of 1/12 s; a grind start and a hard landing hold the effect time while the skater moves on each tick; with prefers-reduced-motion the time is smooth and no hit stop starts; the saved key `fxTime: "stepped"` selects the stepped time, and `?fxtime=smooth` wins over it.
+- A ride with held keys through the Autopilot bridge has the same falls (1, at tick 184), the same movement and the same event ticks with smooth time, with stepped time and with `?fx=0`. Report: `reports/effect-clock/README.md`.
+
+Not verified: the hold of the skate trails ran in Vitest only, not in a browser (the rides of the spec do not get to the trail speed of 8.5 m/s); the Autopilot agent service did not run (the ride used the bridge ops in the page); the points of that ride are not compared, because the beat bonus comes from the audio clock; no person looked at the stepped time or the hit stop in motion; no physical phone; the pbr look and the phone tier did not run in the spec; `e2e/skate-fx.spec.js` and `e2e/effects.spec.js` did not run again.
+
+Not done from the review of PR #516: the small gaps at the joints of a ribbon in a tight carve (`burstVertex`), and a fade for the old part of a ribbon after a break.
+
 ### December 10, 2026 · Grind taps and rail re-entry on Ponce (#478)
 
 One fault was found and fixed. A held GRIND at the end of an edge snapped again at the end that the skater rode off. This occurred after each `GRIND.resnapCooldown` (0.4 s), for a grind of 0 m. The fault occurred at low speed, near the `GRIND.minSpeed` floor (2.5 m/s). At that speed the skater is still in the snap radius (1.2 m) when the cooldown ends. With GRIND held, the snaps repeat until she moves away.

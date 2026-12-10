@@ -935,7 +935,7 @@ const pbrLook = geo && look === "pbr" && params.get("pbrgrade") !== "0" ? create
 // Comic effects (#113, src/render/effects/): speed lines, impact frames and
 // bursts from the controller flags. Emissive overlays: no material or grade
 // change. Off on the low tier, with prefers-reduced-motion, and with ?fx=0.
-const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0" });
+const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") || savedSettings.fxTime });
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
@@ -1379,6 +1379,8 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   callouts?.clear();
   events.length = 0;
   camFxEvent = 0;
+  // Old sparks and ribbons do not stay at the old place (review of #516).
+  effects.clear();
   // The model faces the new heading at once, also while the render is
   // paused (#231).
   skaterView.respawn(skater);
@@ -1727,7 +1729,8 @@ function frame(now) {
   }
 
   perf.begin("views");
-  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
+  // The pose also holds for the cosmetic hit stop (#502). The sim and the camera go on.
+  skaterView.sync(skater, paused || hitStopLeft > 0 || effects.hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
   if (photo.isOpen) {
     photo.update(Math.min(elapsed, 0.1));
   } else if (controls) {

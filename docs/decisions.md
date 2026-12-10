@@ -4026,3 +4026,60 @@ Not verified:
 - The solver tests the trunk of a tree, not its crown. The crown of a low tree hangs in front of planter 1 (`skate-objects-park-planter-w187954728-1.jpg`).
 - The lap planner does not read the beds: the guide line can cross a bed between the trail and an object.
 - The drop simulation of the #466 review (108 of 1,780 drops pinned at planter 1) was not run again. The gap rule replaces it: 1.34 m at planter 1.
+
+### December 10, 2026 · Grind taps and rail re-entry on Ponce (#478)
+
+One fault was found and fixed. A held GRIND at the end of an edge snapped again at the end that the skater rode off. This occurred after each `GRIND.resnapCooldown` (0.4 s), for a grind of 0 m. The fault occurred at low speed, near the `GRIND.minSpeed` floor (2.5 m/s). At that speed the skater is still in the snap radius (1.2 m) when the cooldown ends. With GRIND held, the snaps repeat until she moves away.
+
+- Fix: `findSnap()` in `src/sim/skate/grind.js` skips an edge with less than `GRIND.minAhead` (0.3 m, new) ahead of the skater in her direction. `grind.js` is a lane L1 file. The owner told this session to make the edit.
+- Evidence: each grind edge of the Ponce level data (262 edges), in both directions, with Nia, a run-up to 2, 3, 4 and 6 m/s, and GRIND held through the ride. Before: 69 to 153 of about 385 rides had a stray snap at the end. After: 0 of about 392 rides. The data is in `reports/feel-478-480/held-grind-sweep.txt`.
+- The other windows had no fault. No value changed:
+
+| Case | Measured at 60 Hz (`src/sim/skate/grind-windows-478.test.js`) |
+|---|---|
+| Early tap (`GRIND.buffer` 0.15 s) | A tap 0 to 9 ticks (0 ms to 150 ms) before the first tick in range snaps on that tick. A tap 10 ticks before does not snap. The same result at 3, 6 and 12 m/s. The 9-tick limit is exact only because `0.15 - 9 / 60` is 2e-17 in binary floating point, not 0. |
+| Consumed buffer | A tap, a grind to the end, and no press after it: one snap. The snap clears the buffer. |
+| Held press | One snap for each edge at 2.5, 3, 4, 6 and 12 m/s (after the fix). |
+| Crosswise pass | No snap with GRIND held across the rail at 4, 6 and 12 m/s (the heading gate). |
+| Intentional re-entry | A jump off the middle of the rail with GRIND held snaps again 25 ticks (417 ms) after the exit. `0.4 - 24 / 60` is 1e-16, not 0, so tick 24 is still in the cooldown. |
+| Keyboard (KeyF) and touch (GRIND button) through `createInput()` | The same snap tick as the sim input. A press 9 ticks early snaps, 10 ticks early does not, and a held press gives one snap. The touch press is at the touch-down. The stance at the flick resolve is held by `touch-grind-340.test.js` (#340). |
+
+Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change: 9 rides in real time and on the held clock at 20 frames a second, including the snap again after a jump off the dock ledge.
+
+Not verified: no person played. No physical keyboard, gamepad or phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
+
+### December 10, 2026 · The push stroke clock runs only while push is held (#480)
+
+One fault was found and fixed. Nia did not move with one short push press for each stroke. The stroke clock (`pushCooldown`) also ran after a release. Thus each short press got only the start of a stroke, where the half-sine thrust is near 0. Then the roll friction and the stop snap removed that speed.
+
+- Fix (owner choice, 2026-12-10): in `stepSkate()` (`src/sim/skate/controller.js`, a lane L1 file) the stroke clock runs only while push is held. A press goes on with the stroke where the last press stopped. The thrust thus depends only on the held time. A release still stops the thrust at once (the rule of 2026-10-31 stays). No value in `constants.js` changed for this ticket.
+- A held push does not change: Nia reaches 6.38 m/s in 1 s and 11.07 m/s in 2 s, before and after.
+
+Nia on flat ground, speed after 4 s (m/s). The cadence is the press time and the period:
+
+| Cadence | Before | After |
+|---|---|---|
+| Held | 11.57 | 11.57 |
+| 100 ms every 400 ms | 0 | 2.82 |
+| 100 ms every 500 ms | 0 | 1.62 |
+| 200 ms every 400 ms | 7.72 | 7.95 |
+| 300 ms every 500 ms | 10.70 | 9.53 |
+
+The 300 ms cadence is slower after the change. The old rule restarted the stroke at each press, so a 300 ms press always got the strong middle of a stroke. Now a press can start near the end of a stroke.
+
+Coast and brake (no change, measured for the record). From 11.8 m/s: half speed in 1.87 s and 15.8 m, a stop in 5.85 s and 26.4 m, a brake stop in 1.1 s and 6.1 m. From 4 m/s: a stop in 2.95 s and 5.7 m. The roll friction stays as the decision of 2026-10-31 set it.
+
+Ramp carry on the kicker of the feature set (`ramp_kicker`, flat ground), Nia, push to a target speed and release 3 m before the foot:
+
+| Push to | Speed at the foot | Launch (up, along) | Landing | 5 m later | Roll-out to a stop |
+|---|---|---|---|---|---|
+| 5 m/s | 4.07 m/s | none: she rolls back | - | - | - |
+| 6 m/s | 5.20 m/s | 1.63, 1.97 m/s | 1.97 m/s | - | 1.5 m |
+| 10 m/s | 9.14 m/s | 5.02, 6.06 m/s | 6.06 m/s | 4.17 m/s | 11.2 m |
+| Held to the lip | 11.60 m/s | 6.66, 8.03 m/s | 8.03 m/s | 6.22 m/s | 16.7 m |
+
+The held-push line is the same before and after. A 300 ms press every 500 ms still clears the kicker (9.65 m/s at the foot, 6.58 m/s at the landing). A 100 ms press every 400 ms reaches the foot at 4.31 m/s and does not clear it. Before, that cadence did not reach the foot. The keyboard (KeyW) and the touch stick (up) through the input layer give the speed of the sim input at each cadence (`src/sim/skate/momentum-480.test.js`).
+
+Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change, including the kicker at top speed from 4 start points.
+
+Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.

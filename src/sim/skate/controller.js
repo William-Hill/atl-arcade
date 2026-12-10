@@ -97,7 +97,12 @@ export function stepSkate(prev, input = {}, dt, env = FLAT_GROUND, k = SKATE) {
   s.jumpHeld = Boolean(input.jump);
   s.jumpBuffer = jumpEdge ? k.jumpBuffer : Math.max(0, (prev.jumpBuffer ?? 0) - dt);
   const wantsJump = s.jumpBuffer > 0;
-  s.pushCooldown = Math.max(0, prev.pushCooldown - dt);
+  // The stroke clock runs only while the push button is held (#480). A press
+  // goes on with the stroke where the last press stopped, so the thrust
+  // depends only on the held time: one short press for each stroke moves her.
+  // Before, the clock also ran after a release, so each short press got only
+  // the start of a stroke, where the half sine gives almost no thrust.
+  s.pushCooldown = input.push ? Math.max(0, prev.pushCooldown - dt) : prev.pushCooldown;
 
   if (s.state === "rolling") {
     stepRolling(s, { steer, push: Boolean(input.push), brake: Boolean(input.brake), jump: wantsJump }, dt, env, k);

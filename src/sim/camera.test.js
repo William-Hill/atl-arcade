@@ -318,6 +318,14 @@ describe("tree canopy", () => {
     expect(canopyDistance([-4, 2.5, 0], [-10, 2.5, 0], v)).toBeCloseTo(0.7, 9);
   });
 
+  it("blocks a view through the bark from inside the clearance margin but allows a swing away", () => {
+    const pine = { kind: "tree_tall", species: "pine", x: 349.54, z: -67.75, scale: 1.3 };
+    const index = createCanopyIndex(canopyVolumes([pine]));
+    const pivot = [pine.x + treeTrunkRadius(pine) + SKATE.bodyRadius / 2, 1, pine.z];
+    expect(index.distance(pivot, [pine.x - 4, 1, pine.z])).toBeCloseTo(SKATE.bodyRadius / 2, 9);
+    expect(index.distance(pivot, [pine.x + 4, 1, pine.z])).toBe(Infinity);
+  });
+
   it("moves the camera out of a canopy between the skater and the camera, with the skater in view", () => {
     // Skater at the origin facing +x: the camera goal is 6.5 m behind, 2.8 m up.
     const s = skaterAt([0, 0, 0], 0, 0);

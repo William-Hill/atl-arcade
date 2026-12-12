@@ -9,6 +9,8 @@ const { defaultBrowserType, ...pixel } = devices["Pixel 7"]; // eslint-disable-l
 
 const SIZES = [
   { name: "portrait", viewport: { width: 390, height: 844 } },
+  // The iPhone 13 page size in Playwright (the scorecard baseline used it).
+  { name: "portrait-short", viewport: { width: 390, height: 664 } },
   { name: "landscape", viewport: { width: 844, height: 390 } },
 ];
 
@@ -22,6 +24,7 @@ function boxes(page) {
   return page.evaluate(() => {
     const items = [
       ["score", "#hud-score"],
+      ["timer", ".hud-timer"],
       ["combo", "#hud-combo"],
       ["pending", "#hud-pending"],
       ["tag", "#hud-tag"],
@@ -33,6 +36,7 @@ function boxes(page) {
       ["nia", '#skater-select button[data-skater="nia"]'],
       ["marcus", '#skater-select button[data-skater="marcus"]'],
       ["minimap", "#minimap"],
+      ["photo", "#photo-toggle"],
       ["stick", ".touch-stick-base"],
       ["jump", ".touch-jump"],
       ["grind", ".touch-grind"],

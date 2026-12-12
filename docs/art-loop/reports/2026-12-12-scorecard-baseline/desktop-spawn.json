@@ -1,0 +1,82 @@
+{
+  "url": "http://localhost:5174/?level=beltline-eastside&mute=1",
+  "mode": "desktop",
+  "state": "spawn",
+  "requestedState": "spawn",
+  "appliedState": "spawn",
+  "runId": "baseline-2026-12-12",
+  "seed": null,
+  "screenshotPath": "desktop-spawn.jpg",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "softwareRendered": false
+  },
+  "result": {
+    "ok": true,
+    "reason": "nonblank",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720
+    },
+    "drawingBuffer": {
+      "width": 1280,
+      "height": 720
+    },
+    "alphaPixels": 4096,
+    "variance": 255,
+    "colorBuckets": 259,
+    "metrics": {
+      "colorBuckets": 420,
+      "colorEntropyBits": 5.72,
+      "edgeDensity": 0.489,
+      "luminance": {
+        "mean": 95.2,
+        "p5": 32.7,
+        "p95": 192.9,
+        "contrast": 160.2
+      },
+      "dominantColorShare": 0.103,
+      "nonBackgroundShare": 0.897
+    },
+    "renderBudget": {
+      "tier": "desktop",
+      "note": "starting-point budget; adjust per game and document overrides",
+      "rows": [
+        {
+          "metric": "calls",
+          "actual": 252,
+          "limit": 300,
+          "ok": true
+        },
+        {
+          "metric": "triangles",
+          "actual": 1202900,
+          "limit": 750000,
+          "ok": false
+        },
+        {
+          "metric": "geometries",
+          "actual": null,
+          "limit": 300,
+          "ok": null
+        },
+        {
+          "metric": "textures",
+          "actual": null,
+          "limit": 60,
+          "ok": null
+        }
+      ],
+      "withinBudget": false
+    }
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "consoleErrorCount": 1,
+  "pageErrorCount": 0
+}

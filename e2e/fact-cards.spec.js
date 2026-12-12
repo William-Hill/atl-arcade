@@ -47,7 +47,7 @@ async function collect(page, i) {
 async function overlaps(page) {
   return page.evaluate(() => {
     const popup = document.getElementById("fact-popup").getBoundingClientRect();
-    const sel = ["#hud > *", "#minimap", "#skater-select button", "#attribution .attr-short", "#attribution .attr-full", ".touch-btn", ".touch-stick-base"];
+    const sel = ["#hud > *", "#minimap", "#skater-select button", "#attribution .attr-short", "#attribution .attr-full", "#photo-toggle", ".touch-btn", ".touch-stick-base"];
     const hits = [];
     for (const s of sel) {
       for (const el of document.querySelectorAll(s)) {

@@ -44,6 +44,17 @@ body.photo-open #hud, body.photo-open #shell-info, body.photo-open #skater-selec
    button stays under the map credit, which takes 2 lines on a wide touch
    screen (it ends at 35 px). */
 body.touch #photo-toggle { bottom: auto; top: calc(40px + env(safe-area-inset-top)); right: auto; left: 50%; transform: translateX(-50%); }
+/* A phone in portrait has no room at the top middle: the HUD column and the
+   skater select fill the width. The button goes under the minimap (top 76 px,
+   the same size rule as in shell.css), with an 8 px gap. */
+@media (max-width: 600px) and (orientation: portrait) {
+  body.touch #photo-toggle {
+    top: calc(76px + clamp(72px, calc(100vh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 120px) + 8px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    left: auto;
+    transform: none;
+  }
+}
 body.touch #photo-panel { bottom: calc(16px + env(safe-area-inset-bottom)); }
 `;
 

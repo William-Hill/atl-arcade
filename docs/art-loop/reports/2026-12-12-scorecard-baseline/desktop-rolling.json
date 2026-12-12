@@ -1,0 +1,80 @@
+{
+  "url": "http://localhost:5174/?level=beltline-eastside&mute=1",
+  "mode": "desktop",
+  "state": "rolling",
+  "requestedState": "rolling",
+  "appliedState": "rolling",
+  "runId": "baseline-2026-12-12",
+  "seed": null,
+  "screenshotPath": "desktop-rolling.jpg",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "softwareRendered": false
+  },
+  "result": {
+    "ok": true,
+    "reason": "nonblank",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720
+    },
+    "drawingBuffer": {
+      "width": 1280,
+      "height": 720
+    },
+    "alphaPixels": 4096,
+    "variance": 255,
+    "colorBuckets": 312,
+    "metrics": {
+      "colorBuckets": 462,
+      "colorEntropyBits": 6.59,
+      "edgeDensity": 0.573,
+      "luminance": {
+        "mean": 100,
+        "p5": 32.7,
+        "p95": 199.4,
+        "contrast": 166.6
+      },
+      "dominantColorShare": 0.071,
+      "nonBackgroundShare": 0.929
+    },
+    "renderBudget": {
+      "tier": "desktop",
+      "note": "starting-point budget; adjust per game and document overrides",
+      "rows": [
+        {
+          "metric": "calls",
+          "actual": 254,
+          "limit": 300,
+          "ok": true
+        },
+        {
+          "metric": "triangles",
+          "actual": 1215580,
+          "limit": 750000,
+          "ok": false
+        },
+        {
+          "metric": "geometries",
+          "actual": null,
+          "limit": 300,
+          "ok": null
+        },
+        {
+          "metric": "textures",
+          "actual": null,
+          "limit": 60,
+          "ok": null
+        }
+      ],
+      "withinBudget": false
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

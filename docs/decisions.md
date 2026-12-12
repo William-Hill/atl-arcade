@@ -4130,4 +4130,6 @@ The renderer maps existing face states to shape keys, blends the jacket hem and 
 
 The Game Studio ride exposed two problems that affect both skaters. For camera clearance, use the wider of the leaning procedural trunk and the measured bark radius, plus the skater's body radius. A pivot under low branches can still see a trunk between it and the camera. On gentle grades, friction holds a stopped skater until gravity along the slope exceeds rolling resistance. This prevents a 180° turn after a slow landing while allowing rollback on ramps.
 
+Inside the camera clearance margin, test the measured bark so the camera can swing to a clear side. A crowd skater can now stop at the braking gap before reaching contact range. When the lane is blocked and both the speed limit and actual speed fall below 0.3 m/s, start the existing one-second turnaround timer. Let the skater finish that turn before timing another.
+
 In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.

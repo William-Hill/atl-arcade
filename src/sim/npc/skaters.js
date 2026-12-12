@@ -316,7 +316,9 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     // On a collision course: slow down, so the side step ends before the
     // obstacle. The NPC keeps a crawl, because a skater with no speed cannot
     // step aside. At contact range it stops.
-    let held = null;
+    // A blocked lane can bring us to rest at the braking gap, before contact.
+    const heldSpeed = 0.3;
+    let held = speedCap < heldSpeed ? block : null;
     for (const o of list) {
       if (o.along <= 0 || Math.abs(here - o.offset) >= o.reach) continue;
       const stop = o.along < k.contact && !o.yields;
@@ -325,7 +327,7 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     }
     // Held still in front of an obstacle for too long: turn around, in
     // place, away from the obstacle side, and push off when it faces away.
-    n.held = held && sk.speed < 0.3 ? (npc.held ?? 0) + dt : 0;
+    n.held = held && !n.escaping && sk.speed < heldSpeed ? (npc.held ?? 0) + dt : 0;
     if (n.held > k.giveUp) {
       n.dir = -dir;
       n.turning = true;

@@ -301,24 +301,30 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
   let want = lane;
   let speedCap = Infinity;
   const { here, list } = obstaclesAhead(n, obstacles, k);
-  const block = list.length ? list.reduce((a, b) => (b.along < a.along ? b : a)) : null;
   if (!list.length) n.pass = null;
   if (list.length) {
     const fit = clearLane(list, lane, here, maxOff, npc.pass ?? null);
     n.pass = fit;
+    let held = null;
+    const heldSpeed = 0.3;
     if (fit !== null) want = fit;
     else {
-      // No room to pass: wait behind the nearest obstacle.
-      want = clamp(block.offset >= 0 ? -maxOff : maxOff, -maxOff, maxOff);
-      speedCap = Math.max(0, (block.along - k.stopGap) * 0.8);
-      n.stats.blocked += 1;
+      // Obstacles beside or behind us constrain the lane, but only one
+      // ahead can force a stop or start a turnaround at the braking gap.
+      let block = null;
+      for (const o of list) {
+        if (o.along > 0 && (!block || o.along < block.along)) block = o;
+      }
+      if (block) {
+        want = block.offset >= 0 ? -maxOff : maxOff;
+        speedCap = Math.max(0, (block.along - k.stopGap) * 0.8);
+        if (speedCap < heldSpeed) held = block;
+        n.stats.blocked += 1;
+      }
     }
     // On a collision course: slow down, so the side step ends before the
     // obstacle. The NPC keeps a crawl, because a skater with no speed cannot
     // step aside. At contact range it stops.
-    // A blocked lane can bring us to rest at the braking gap, before contact.
-    const heldSpeed = 0.3;
-    let held = speedCap < heldSpeed ? block : null;
     for (const o of list) {
       if (o.along <= 0 || Math.abs(here - o.offset) >= o.reach) continue;
       const stop = o.along < k.contact && !o.yields;
@@ -376,7 +382,7 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
   if (tricks.length && n.time >= n.nextTrick && sk.state === "rolling" && !sk.style && !inGrind) {
     const t = tricks[n.trick % tricks.length];
     const ends = Math.min(Math.abs(n.s - route.from), Math.abs(route.to - n.s));
-    const clear = !block || block.along > k.trickClear;
+    const clear = list.every((o) => o.along > k.trickClear);
     const ready = Math.abs(err) < 0.2 && sk.speed >= k.trickSpeed && ends > k.endClear && clear;
     // A dance waits for the next beat, so it starts on the beat.
     const onBeat = t.kind === "jump" || !beat || beatPhase(beat) < (dt * beat.bpm) / 60;

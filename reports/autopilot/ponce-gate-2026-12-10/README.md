@@ -166,3 +166,8 @@ read (`run1-endlog.json`). The page script now keeps one segment for each page l
 | `run2-decisions.txt`, `run3-decisions.txt` | The Jev decisions of the replays. |
 | `run1-*.jpg`, `run2-*.jpg`, `run3-*.jpg`, `run1-first-combo.mp4` | Pictures and a 14 s clip (640 px, 24 fps) of run 1. |
 | `line-approach.jpg`, `line-landing.jpg`, `line-banked.jpg` | The `event-order` line on `main`, from this gate's spec run. |
+
+Note on the page logs. The old harness wrote `run2-page.json` and `run3-page.json`. Its `metrics()` did not count a slow
+span that was still open at the last sample. Thus the `slowSpans` of these files do not show the open stops: run 2 from
+t=21 to t=307 and run 3 from t=60 to t=123. The page script now counts an open span of 3 s or more. The gate did not
+run Autopilot again.

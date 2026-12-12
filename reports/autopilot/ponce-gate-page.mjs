@@ -31,6 +31,7 @@ await page.addInitScript((PONCE) => {
   const presses = []; // GRIND presses
   const banks = [];
   const shots = []; // screenshot requests for the node side
+  let shotTotal = 0; // all screenshot requests of this page load (shots() empties `shots`)
   const samples = []; // one speed sample per game second
   let evIdx = 0;
   let lastLinks = [];
@@ -41,7 +42,9 @@ await page.addInitScript((PONCE) => {
   let prevState = null;
   let lastSample = -1;
   const shot = (name) => {
-    if (shots.length < 16) shots.push(`${String(shots.length).padStart(2, "0")}-${name}`);
+    if (shotTotal >= 16) return;
+    shots.push(`${String(shotTotal).padStart(2, "0")}-${name}`);
+    shotTotal += 1;
   };
   const since = () => (started === null ? null : +(gameT - started).toFixed(2));
   const pos = (s) => s.position.map((v) => +v.toFixed(2));
@@ -136,6 +139,9 @@ await page.addInitScript((PONCE) => {
           run = null;
         }
       }
+      // A slow span that is still open at the last sample also counts.
+      const last = samples[samples.length - 1];
+      if (run && last && last.t - run.from >= 3) slow.push({ ...run, to: last.t, open: true });
       return {
         playSeconds: +t.toFixed(1),
         firstGrind: snaps[0]?.t ?? null,

@@ -13,7 +13,7 @@ for i in range(1, len(BLOCK)):
     CUM.append(CUM[-1] + math.hypot(BLOCK[i][0] - BLOCK[i - 1][0], BLOCK[i][1] - BLOCK[i - 1][1]))
 LEN = CUM[-1]
 # Grind edges of the block's skate objects (features.json grind edges placed like skate-features.js), >= 2 m
-EDGES = [e for e in json.load(open(os.path.join(HERE, "edges.json")))
+EDGES = [e for e in json.load(open(os.path.join(HERE, "run1-edges.json")))
          if math.hypot(e["b"][0] - e["a"][0], e["b"][2] - e["a"][2]) >= 2.0]
 NICE = {"rack-rail": "flat bar rail", "path-ledge": "concrete ledge", "park-planter": "planter ledge",
         "dock-ledge": "long concrete ledge (6 m)"}

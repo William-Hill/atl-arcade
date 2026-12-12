@@ -192,7 +192,7 @@ try {
   }
   scene.add(model.root);
   // The model stands at the dossier height: the face moves with the scale.
-  FACE_TARGET.y = FACE_Y * modelScale(bodyFor(name));
+  FACE_TARGET.y = (model.face?.height ?? FACE_Y) * modelScale(bodyFor(name));
   clips = model.animations;
   modelRoot = model.root;
   face = model.face;
@@ -209,7 +209,7 @@ try {
   radius = sphere.radius;
   controls.target.copy(TARGET);
   state.info = {
-    triangles: model.skinnedMesh.geometry.index.count / 3,
+    triangles: model.skinnedMeshes.reduce((sum, mesh) => sum + mesh.geometry.index.count / 3, 0),
     bones: model.skinnedMesh.skeleton.bones.length,
     skinned: model.skinnedMesh.isSkinnedMesh,
     animations: model.animations.length,

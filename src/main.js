@@ -747,7 +747,8 @@ const npcByteCache = new Map();
 // it does not slow the player's skater and the level. Use the smaller NPC
 // textures for a skater the player has not selected.
 const npcBytes = (model) => {
-  if (model === skaterName) return skaterBytes;
+  // Desktop Nia has a different mesh and wardrobe from her NPC variants.
+  if (model === skaterName && (model !== "nia" || smallSkater)) return skaterBytes;
   if (!npcByteCache.has(model)) {
     const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.

@@ -174,11 +174,13 @@ export function toonSkater(loaded) {
   for (const m of meshes) {
     m.material = Array.isArray(m.material) ? m.material.map(toonMaterial) : toonMaterial(m.material);
   }
-  const opaque = meshes.filter((m) => m.isSkinnedMesh && !isTransparent(m));
+  // An expanded rest-pose hull cuts through moving eyelids, lips and cloth.
+  // Keep toon shading and rim light on those parts without a static hull.
+  const opaque = meshes.filter((m) => m.isSkinnedMesh && !isTransparent(m) && !m.morphTargetInfluences?.length);
   // A LOD1 mesh (#280) shows when the LOD0 parts hide, so it keeps its own
   // hull and stays out of the merge.
   const lod0 = opaque.filter((m) => !m.userData.lod1);
-  const parts = mergeableParts(loaded.root, (m) => !m.userData.lod1);
+  const parts = mergeableParts(loaded.root, (m) => !m.userData.lod1 && !m.morphTargetInfluences?.length);
   const hulls = parts.length === lod0.length && parts.length ? [mergedHull(parts), ...opaque.filter((m) => m.userData.lod1).map(outlineHull)] : opaque.map(outlineHull);
   mergeShadow(loaded.root);
   return hulls;

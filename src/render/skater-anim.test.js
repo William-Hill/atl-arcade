@@ -21,7 +21,9 @@ function run(states, dt = 1 / 60) {
 describe("the state -> clip table", () => {
   it("covers every clip in each skater GLB", () => {
     for (const skater of ["nia", "marcus"]) {
-      for (const file of ["skater.glb", "skater-1024.glb"]) {
+      const files = ["skater.glb", "skater-1024.glb"];
+      if (skater === "nia") files.push("hero/skater.glb");
+      for (const file of files) {
         const buf = readFileSync(new URL(`../../assets/skaters/${skater}/${file}`, import.meta.url));
         const json = JSON.parse(buf.toString("utf8", 20, 20 + buf.readUInt32LE(12)));
         const names = json.animations.map((a) => a.name).sort();

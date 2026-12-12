@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MODEL_YAW, SKATER_MODELS, SKATER_MODELS_LOD1, SKATER_MODELS_SMALL, lod1Material, sameJoints, skaterModelUrl } from "./skater-model.js";
@@ -24,12 +25,14 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
     expect(gltf.images.every((i) => i.mimeType === "image/webp")).toBe(true);
   });
 
-  it("has one skinned mesh under 20,000 triangles", () => {
+  it("has one compact skinned mesh under 45,000 triangles across all primitives", () => {
     expect(gltf.meshes).toHaveLength(1);
-    const prim = gltf.meshes[0].primitives[0];
-    expect(gltf.accessors[prim.indices].count / 3).toBeLessThan(45000);
-    expect(prim.attributes).toHaveProperty("JOINTS_0");
-    expect(prim.attributes).toHaveProperty("WEIGHTS_0");
+    const parts = gltf.meshes[0].primitives;
+    expect(parts.reduce((sum, p) => sum + gltf.accessors[p.indices].count / 3, 0)).toBeLessThan(45000);
+    for (const prim of parts) {
+      expect(prim.attributes).toHaveProperty("JOINTS_0");
+      expect(prim.attributes).toHaveProperty("WEIGHTS_0");
+    }
     expect(gltf.skins[0].joints).toHaveLength(65);
   });
 
@@ -50,7 +53,24 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
   });
 });
 
-// The 1024 px phone variant (#74): the same mesh, rig, and clips, a smaller file.
+it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
+  const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
+  const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
+  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater\.glb$/);
+  expect(statSync(hero).size).toBeLessThan(10_000_000);
+  expect(createHash("sha256").update(readFileSync(hero)).digest("hex")).toBe(origin.candidate_sha256);
+  const model = readGlbJson(hero);
+  expect([...model.extensionsRequired].sort()).toEqual(["EXT_texture_webp", "KHR_draco_mesh_compression"]);
+  expect(model.meshes[0].primitives.reduce((sum, p) => sum + model.accessors[p.indices].count / 3, 0)).toBeLessThan(200000);
+  const compact = readGlbJson(new URL("../skater.glb", hero));
+  const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
+  expect(joints(model)).toEqual(joints(compact));
+  expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
+  expect(origin.controls).toHaveLength(14);
+  expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
+});
+
+// The phone variant (#74) shares geometry with the compact master.
 describe.each(Object.keys(SKATERS))("the %s phone GLB", (name) => {
   const FULL = new URL(`../../assets/skaters/${name}/skater.glb`, import.meta.url);
   const SMALL = new URL(`../../assets/skaters/${name}/skater-1024.glb`, import.meta.url);

@@ -4107,3 +4107,13 @@ The held-push line is the same before and after. A 300 ms press every 500 ms sti
 Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change, including the kicker at top speed from 4 start points.
 
 Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
+
+## 2026-12-12 — Playable Nia for desktop
+
+The desktop player and skater viewer use the reviewed Nia export in `assets/skaters/nia/hero/`. The file has 65 joints, 32 clips, 12 facial shapes and two baked cloth shapes. It weighs 7,288,512 bytes. The desktop test flags growth to 200,000 triangles for this 196,206-triangle model while we evaluate performance. The previous viewer counted only the first material primitive. Across all primitives, the compact Nia has 23,472 triangles and Marcus has 39,074.
+
+The phone keeps Nia's compact 1024 px model, earlier motion and painted expressions. NPCs use the compact wardrobe and matching far LOD. Cache parses by download or URL so a prior NPC load cannot determine the player's mesh. The detailed model exceeds the compact goals of 20,000 triangles and 3 MB. Physical device profiling and an optimized art pass remain open.
+
+The renderer maps existing face states to shape keys, blends the jacket hem and corrects wheel support after foot IK. An expanded static outline crossed the moving eyes and mouth in the toon look, so morphing parts use the toon ramp and rim alone. All 32 clips passed the Blender joint gate. A scripted Eastside ride with reduced traffic and crowds measured a maximum support error below 1 mm across 298 rolling frames. Real skaters still need to judge the grips and revised poses. Check the Countess bind-pose reference's distribution terms before release.
+
+[Repeatable character workflow](characters/playable-skater-workflow.md)

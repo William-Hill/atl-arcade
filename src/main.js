@@ -733,9 +733,7 @@ scene.add(skaterView.group);
 if (params.get("view") === "iso") skaterView.group.visible = false;
 
 // NPC skaters (#134): other skaters on the trail, on the same controller as
-// the player. On by default on a geodata level; ?skaters=0 turns them off,
-// and ?skaters=1 turns them on for the greybox. Each skater GLB is parsed
-// once: the player and the NPCs share the parse.
+// the player.
 // The NPC skaters reuse the Nia and Marcus models, so they are off by default:
 // other copies of the playable skaters must not ride the trail. ?skaters=1
 // turns them on (for the NPC tests and later NPC work).
@@ -744,25 +742,27 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. Use the smaller NPC
-// textures for a skater the player has not selected.
-const npcBytes = (model) => {
-  if (model === skaterName) return skaterBytes;
+// it does not slow the player's skater and the level. Marcus NPCs always
+// use compact geometry so their LOD1 fits and a player swap stays independent.
+function loadNpcSkater(model, options) {
+  if (model === skaterName && model !== "marcus") {
+    return cloneSkaterModel(model, skaterBytes, { ...options, small: smallSkater });
+  }
   if (!npcByteCache.has(model)) {
     const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.
     bytes.catch(() => {});
     npcByteCache.set(model, bytes);
   }
-  return npcByteCache.get(model);
-};
+  return cloneSkaterModel(model, npcByteCache.get(model), { ...options, npc: true });
+}
 const viewCull = createViewCull();
 let groundCullOn = params.get("groundcull") !== "0";
 // Far NPC skaters use the LOD1 model (#280); ?npclod=0 keeps the full model.
 // ?npcmax=, ?npcdist=, ?npclod1=, and ?npcfull= change the draw limits of the tier.
 const npcDraw = { ...(NPC_DRAW[quality] ?? NPC_DRAW.low) };
 for (const [param, key] of [["npcmax", "max"], ["npcdist", "distance"], ["npclod1", "lod1From"], ["npcfull", "full"]]) if (numParam(param) !== undefined) npcDraw[key] = numParam(param);
-const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: (model, opts) => cloneSkaterModel(model, npcBytes(model), opts), toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
+const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: loadNpcSkater, toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
 if (npcSkatersView) scene.add(npcSkatersView.group);
 
 // A blob shadow under the skater for a level with no shadow map.
@@ -788,7 +788,7 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { small: smallSkater }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);

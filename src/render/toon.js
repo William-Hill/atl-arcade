@@ -142,6 +142,7 @@ function outlineHull(src) {
   const hull = new THREE.SkinnedMesh(src.geometry, outlineMaterial());
   hull.name = src.name ? `${src.name}-outline` : "skater-outline";
   hull.userData.outlineOf = src;
+  if (src.morphTargetInfluences) hull.morphTargetInfluences = src.morphTargetInfluences;
   hull.castShadow = false;
   hull.receiveShadow = false;
   hull.frustumCulled = src.frustumCulled;

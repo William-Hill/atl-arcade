@@ -61,7 +61,7 @@ import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zo
 import { createEastsideZone6Art, ZONE6_REPLACEMENTS } from "./render/eastside-zone-6.js";
 import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
-import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
+import { QUALITY, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
 import { setPostToggles } from "./render/post-toggles.js";
 import { choiceFrom, paramFor, readSettings, reloadHref, safeStorage, sourcesOf, writeSettings } from "./ui/settings.js";
@@ -165,10 +165,9 @@ const numParam = (name) => (params.has(name) && Number.isFinite(Number(params.ge
 const physicsReady = initPhysics();
 const skaterName = resolveSkater(params.get("skater"));
 const loader = createLoader(document.getElementById("loader"), { skater: skaterName !== "capsule" });
-// A phone gets the skater with a 1024 px base color (#74). The tier is not
-// known yet (it needs the WebGL renderer), so this uses the same device test
-// as the phone tier. ?quality=phone forces it, and ?quality=high keeps 2048 px.
-const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && isPhone(deviceFacts));
+// Start before WebGL is available. Use the phone tier's device rules,
+// including low-core CPUs, unless the player forces full detail.
+const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
 // A failed download is reported where the model loads, not here.
 skaterBytes?.catch(() => {});

@@ -81,3 +81,17 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
   expect(weights[1][2]).toBeGreaterThan(0.5);
   expect(errors).toEqual([]);
 });
+
+test("automatic quality downloads compact Marcus on a two-core desktop", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }));
+  const models = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/assets/skaters/marcus/") && path.endsWith(".glb")) models.push(path);
+  });
+  await page.goto("/?level=beltline&skater=marcus&skaters=0&look=toon&mute=1");
+  await page.waitForFunction(() => window.__atl?.skaterModel.loaded);
+  expect(models).toEqual(["/assets/skaters/marcus/skater-1024.glb"]);
+  expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
+});

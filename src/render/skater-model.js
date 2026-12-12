@@ -5,6 +5,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
+import { marcusControls } from "./marcus-model.js";
 import { attachFace } from "./skater-face.js";
 import { alignNiaClips, attachNia } from "./nia.js";
 
@@ -14,8 +15,7 @@ export const SKATER_MODELS = {
   marcus: new URL("../../assets/skaters/marcus/skater.glb", import.meta.url).href,
 };
 
-// Phone models use the compact mesh and 1024 px textures (#74). Nia's
-// compact family still uses face decals and the original skating clips.
+// Phone models (#74) keep the compact body and the same skeleton and clip names.
 export const SKATER_MODELS_SMALL = {
   nia: new URL("../../assets/skaters/nia/skater-1024.glb", import.meta.url).href,
   marcus: new URL("../../assets/skaters/marcus/skater-1024.glb", import.meta.url).href,
@@ -38,7 +38,8 @@ export const SKATER_MODELS_LOD1 = {
 };
 
 // Pure: the model URL for a skater. `small` picks the 1024 px variant.
-export function skaterModelUrl(name, { small = false } = {}) {
+export function skaterModelUrl(name, { small = false, npc = false } = {}) {
+  if (npc) return SKATER_MODELS_NPC[name] ?? null;
   return (small ? SKATER_MODELS_SMALL[name] : null) ?? SKATER_MODELS[name] ?? null;
 }
 
@@ -71,8 +72,8 @@ export function wrapModel(model, name = null) {
 // Starts the download of a skater GLB at once (#74), so that it runs in
 // parallel with the level load. loadSkaterModel() takes the promise.
 // `onProgress(loaded, total)` reports the bytes.
-export function fetchSkaterModel(name = "nia", onProgress = null, { small = false, npc = false } = {}) {
-  const url = (npc ? SKATER_MODELS_NPC[name] : null) ?? skaterModelUrl(name, { small });
+export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) {
+  const url = skaterModelUrl(name, variant);
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
   return fetch(url).then(async (res) => {
     if (!res.ok) throw new Error(`Skater model ${name}: HTTP ${res.status}`);
@@ -107,7 +108,8 @@ const parsedUrls = new Map();
 
 // Parses a skater GLB once. Returns a promise of { gltf, pristine }.
 // `bytes` is an optional promise from fetchSkaterModel().
-export function parseSkaterGltf(name = "nia", bytes = null, url = SKATER_MODELS[name]) {
+export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
+  const url = skaterModelUrl(name, variant);
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
   const parsed = bytes ? parsedDownloads : parsedUrls;
   const key = bytes ?? url;
@@ -205,9 +207,9 @@ function skinnedMeshesOf(scene) {
 // loadSkaterModel(), with no face decals. With `lod1: true`, `lod1Mesh` is
 // the LOD1 mesh (addLod1Mesh()), or null when the LOD1 model fails to load:
 // then the NPC uses the full model at all distances.
-export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = false } = {}) {
+export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = false, ...variant } = {}) {
   const lod1Promise = lod1 ? parseSkaterLod1(name).catch((err) => (console.warn(`Skater ${name}: no LOD1 (${err?.message ?? err})`), null)) : null;
-  const { gltf, pristine } = await parseSkaterGltf(name, bytes, lod1 ? SKATER_MODELS_NPC[name] : SKATER_MODELS[name]);
+  const { gltf, pristine } = await parseSkaterGltf(name, bytes, variant);
   const scene = cloneSkinned(pristine);
   const skinnedMeshes = skinnedMeshesOf(scene);
   const skinnedMesh = skinnedMeshes[0];
@@ -225,10 +227,10 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 }
 
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
-// the face (null when the skater has no expressions). `bytes` is an optional
+// the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null) {
-  const { gltf, pristine } = await parseSkaterGltf(name, bytes);
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false } = {}) {
+  const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
   const scene = gltf.userData.taken ? cloneSkinned(pristine) : gltf.scene;
@@ -236,17 +238,14 @@ export async function loadSkaterModel(name = "nia", bytes = null) {
   const skinnedMeshes = skinnedMeshesOf(scene);
   const skinnedMesh = skinnedMeshes[0];
   if (!skinnedMesh) throw new Error(`Skater model ${name} has no skinned mesh`);
-  const model = { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations };
-  if (name === "nia" && skinnedMeshes.some((m) => m.morphTargetDictionary?.["Blink.L"] !== undefined)) {
-    return { ...model, ...attachNia(skinnedMeshes) };
-  }
   // The face decals are a bonus: if one fails to load, keep the model with
   // its painted face rather than drop to the capsule.
+  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes);
   let face = null;
   try {
-    face = await attachFace(skinnedMeshes, name);
+    face = controls?.face ?? (await attachFace(skinnedMeshes, name));
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }
-  return { ...model, face };
+  return { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls };
 }

@@ -29,7 +29,7 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
       far: first.lod1Mesh?.skeleton === first.skinnedMesh.skeleton,
       shared: first.skinnedMesh.geometry === second.skinnedMesh.geometry,
       independent: first.skinnedMesh.skeleton !== second.skinnedMesh.skeleton,
-      modeled: Boolean(hero.garment && hero.face && !phone.garment && phone.face),
+      modeled: Boolean(hero.controls?.wheelGaps && hero.face && !phone.controls && phone.face),
     };
   });
   expect(result).toEqual({ mistimed: [], triangles: [23472, 196206, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
@@ -57,8 +57,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
   expect(info.bones).toBe(65);
-  // Count every primitive, including Nia's separately skinned hair and clothing.
-  expect(info.triangles).toBe(name === "nia" ? 196206 : 39074);
+  expect(info.triangles).toBe(name === "nia" ? 196206 : 197867);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
@@ -74,3 +73,51 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
 }
+
+test("switching after NPCs load uses the expressive Marcus player", async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/?level=beltline-eastside&skater=nia&skaters=1&look=toon&quality=high&mute=1");
+  await page.waitForFunction(() => {
+    const skaters = window.__atl?.skaters;
+    return window.__atl?.ready && skaters?.loaded === skaters?.count && skaters?.list.some((s) => s.model === "marcus");
+  });
+  await page.locator('#skater-select button[data-skater="marcus"]').click();
+  await page.waitForURL(/skater=marcus/);
+  const weights = await page.evaluate(async () => {
+    const atl = window.__atl;
+    const player = atl.scene.getObjectByName("skater");
+    const meshes = [];
+    player.traverse((o) => {
+      if (o.isSkinnedMesh && !o.userData.outlineOf && o.morphTargetDictionary) meshes.push(o);
+    });
+    const peak = (name) => Math.max(...meshes.map((m) => m.morphTargetInfluences[m.morphTargetDictionary[name]]));
+    async function pose(eyes, mouth) {
+      atl.skaterModel.holdFace(eyes, mouth);
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      return [peak("Blink.L"), peak("Smile.R"), peak("Jaw")];
+    }
+    return [await pose("closed", "neutral"), await pose("happy", "open")];
+  });
+  expect(weights[0][0]).toBe(1);
+  expect(weights[1][0]).toBeLessThan(0.2);
+  expect(weights[1][1]).toBeGreaterThan(weights[0][1]);
+  expect(weights[1][2]).toBeGreaterThan(0.5);
+  expect(errors).toEqual([]);
+});
+
+test("automatic quality downloads compact Marcus on a two-core desktop", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }));
+  const models = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/assets/skaters/marcus/") && path.endsWith(".glb")) models.push(path);
+  });
+  await page.goto("/?level=beltline&skater=marcus&skaters=0&look=toon&mute=1");
+  await page.waitForFunction(() => window.__atl?.skaterModel.loaded);
+  expect(models).toEqual(["/assets/skaters/marcus/skater-1024.glb"]);
+  expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
+});

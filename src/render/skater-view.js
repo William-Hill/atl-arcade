@@ -3,8 +3,7 @@ import { SKATER_BODY } from "../sim/skate/constants.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
-import { extension } from "./wheel-support.js";
-import { ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
+import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
 import { createFxRig } from "./anim-fx-rig.js";
@@ -158,69 +157,74 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     bone.updateMatrixWorld(true);
   }
 
+  // Both the terrain IK and the final wheel correction use the same
+  // two-bone solve. Preserve the ankle orientation across the leg turn.
   const pos = (bone) => bone.getWorldPosition(_v).toArray();
-  const legPose = (leg) => ({ hip: pos(leg.upLeg), knee: pos(leg.leg), ankle: pos(leg.foot) });
-
-  function moveAnkle(leg, { hip, knee, ankle }, target, tilt) {
-    leg.foot.getWorldQuaternion(_qf);
-    const sol = solveTwoBone(hip, knee, ankle, target);
-    turnBone(leg.upLeg, _a.fromArray(knee).sub(_b.fromArray(hip)), _c.fromArray(sol.knee).sub(_b));
-    leg.leg.getWorldPosition(_b);
-    leg.foot.getWorldPosition(_a);
-    turnBone(leg.leg, _a.sub(_b), _c.fromArray(sol.ankle).sub(_b));
+  function moveAnkle(l, target, tilt = null) {
+    l.foot.getWorldQuaternion(_qf).normalize();
+    const hip = pos(l.upLeg);
+    const knee = pos(l.leg);
+    const sol = solveTwoBone(hip, knee, pos(l.foot), target, knee);
+    turnBone(l.upLeg, _a.fromArray(knee).sub(_b.fromArray(hip)), _c.fromArray(sol.knee).sub(_b));
+    l.leg.getWorldPosition(_b);
+    l.foot.getWorldPosition(_a);
+    turnBone(l.leg, _a.sub(_b), _c.fromArray(sol.ankle).sub(_b));
     if (tilt) {
       _q.setFromAxisAngle(_a.fromArray(tilt.axis), tilt.angle);
       _qf.premultiply(_q);
     }
-    leg.foot.parent.getWorldQuaternion(_qb).invert();
-    leg.foot.quaternion.copy(_qb.multiply(_qf));
-    leg.foot.updateMatrixWorld(true);
+    l.foot.parent.getWorldQuaternion(_qb).invert();
+    l.foot.quaternion.copy(_qb.multiply(_qf));
+    l.foot.updateMatrixWorld(true);
     if (!tilt) {
-      // Wheel correction preserves the tilt already applied by foot IK.
-      // Remove residual rotation from decomposing a nonuniform scale.
-      leg.foot.getWorldQuaternion(_qa).normalize();
-      leg.foot.quaternion.multiply(_qa.invert().multiply(_qf.normalize())).normalize();
-      leg.foot.updateMatrixWorld(true);
+      // Remove residual rotation from the imported nonuniform scale.
+      l.foot.getWorldQuaternion(_qa).normalize();
+      l.foot.quaternion.multiply(_qa.invert().multiply(_qf)).normalize();
+      l.foot.updateMatrixWorld(true);
     }
   }
 
-  // After blending and ankle IK, correct the rendered root against the
-  // actual wheels. sync() restores the controller position each frame.
-  function groundWheels(state) {
+  function lowerSkate(leg, requested) {
+    const hip = pos(leg.upLeg);
+    const knee = pos(leg.leg);
+    const ankle = pos(leg.foot);
+    const reach = (distance(hip, knee) + distance(knee, ankle)) * 0.999;
+    const depth = Math.sqrt(Math.max(0, reach ** 2 - (hip[0] - ankle[0]) ** 2 - (hip[2] - ankle[2]) ** 2));
+    const extension = Math.min(requested, Math.max(0, depth - (hip[1] - ankle[1])));
+    if (extension > 0) {
+      ankle[1] -= extension;
+      moveAnkle(leg, ankle);
+    }
+    return extension;
+  }
+
+  // After clip blending, lean and ankle tilt, place the lowest wheel
+  // just above the ground. Only a two-foot glide brings both skates down.
+  function settleWheels(state) {
     if (state.state !== "rolling" && state.state !== "air") return;
+    const [x, y, z] = state.position;
+    const floor = ground(x, z, y + 0.3);
+    if (!floor) return;
     group.updateMatrixWorld(true);
-    const gaps = model.wheelGaps(ground, state.position);
-    if (!gaps) return;
-    const gap = Math.min(...gaps);
-    if (Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return;
-    group.position.y += 0.0005 - gap;
-
-    // Only plant both feet during glides. Keep the lifted skate free
-    // during pushes and tricks. applyFootIk has saved both leg chains.
-    const delta = Math.abs(gaps[0] - gaps[1]);
-    if (state.state !== "rolling" || !ikWeight || delta >= 0.2) return;
-    let planted = 0;
-    for (const name of ["idle", "coast", "carve_left", "carve_right"]) {
-      const action = actions.get(name);
-      if (action?.isScheduled()) planted += action.getEffectiveWeight();
+    const [left, right] = model.controls.wheelGaps(ground, floor.normal ?? [0, 1, 0]);
+    const gap = Math.min(left, right);
+    if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return;
+    let lower = 0;
+    const difference = Math.abs(left - right);
+    if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
+      let planted = 0;
+      for (const clip of ["idle", "coast", "carve_left", "carve_right"]) planted += blend.weights[clip] ?? 0;
+      const correction = difference * Math.min(1, planted);
+      if (correction > 0) {
+        const high = left > right ? legs.left : legs.right;
+        const low = left > right ? legs.right : legs.left;
+        lower = correction - lowerSkate(high, correction * 0.5);
+        const target = pos(low.foot);
+        target[1] += lower;
+        moveAnkle(low, target);
+      }
     }
-    if (!planted) return;
-    const lower = gaps[0] <= gaps[1] ? legs.left : legs.right;
-    const higher = lower === legs.left ? legs.right : legs.left;
-    const pose = legPose(higher);
-    const difference = delta * Math.min(1, planted);
-    const extend = Math.min(difference / 2, extension(pose));
-    const bend = difference - extend;
-    if (extend > 0) moveAnkle(higher, pose, offsetAnkle(pose, -extend));
-    if (bend > 0) {
-      const support = legPose(lower);
-      moveAnkle(lower, support, offsetAnkle(support, bend));
-    }
-    group.position.y -= bend;
-  }
-
-  function offsetAnkle({ ankle: [x, y, z] }, rise) {
-    return [x, y + rise, z];
+    group.position.y += 0.0005 - gap - lower;
   }
 
   function applyFootIk(state) {
@@ -240,8 +244,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       legs.hips.updateMatrixWorld(true);
     }
     for (const side of ["left", "right"]) {
-      const leg = legs[side];
-      moveAnkle(leg, legPose(leg), plan[side].target, plan[side].tilt);
+      const l = legs[side];
+      moveAnkle(l, plan[side].target, plan[side].tilt);
     }
     ikPlan = plan;
   }
@@ -330,7 +334,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         pivot.remove(model.root);
       }
       model = loaded;
-      model.garment?.reset();
+      model.controls?.reset();
       body.visible = false;
       nose.visible = false;
       pivot.add(loaded.root);
@@ -402,7 +406,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       lean = 0;
       faceState = createFaceState();
       ikPlan = null;
-      model?.garment?.reset();
+      model?.controls?.reset();
       anim = respawnAnim(state);
       facing = anim.facing;
       pivot.rotation.y = facing;
@@ -471,16 +475,16 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         const ikReady = ikOn && legs && ground;
         ikWeight = ikReady ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
         if (ikReady) {
-          const start = performance.now();
+          const t0 = performance.now();
           if (ikWeight > 0) applyFootIk(state);
-          if (model.wheelGaps && !frozen) groundWheels(state);
-          ikMs = performance.now() - start;
+          if (model.controls?.wheelGaps && !frozen) settleWheels(state);
+          ikMs = performance.now() - t0;
         }
-        if (!frozen) model.garment?.advance(state, dt);
+        if (!frozen) model.controls?.advanceJacket(state, dt);
         if (model.face) {
           faceState = stepFace(faceState, anim.clip, dt);
           const f = heldFace ?? faceState;
-          model.face.set(f.eyes, f.mouth);
+          model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt);
         }
       }
     },

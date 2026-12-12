@@ -4108,6 +4108,12 @@ Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/cont
 
 Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
 
+## December 12, 2026 — Marcus player detail and compact variants
+
+Use the reviewed Marcus model for the full-size player. The 6,827,812-byte GLB has 197,867 triangles across 14 material primitives, a 65-joint skin and 35 clips. Cap this player at 200,000 triangles in the asset checks, counting every primitive. His face and jacket use the exported shape keys, and the final wheel contact pass runs in the render layer with foot IK.
+
+Keep the 39,074-triangle body for phones and NPCs. The phone GLB stays below 3 MB, and the existing distant mesh matches the NPC body. Cache by variant so a previously loaded NPC cannot supply the player during a character switch. The compact variants retain the earlier art and animation. The reviewed player exceeds the original 20,000-triangle target. Physical phone performance and real-skater review remain open.
+
 ## 2026-12-12 — Playable Nia for desktop
 
 The desktop player and skater viewer use the reviewed Nia export in `assets/skaters/nia/hero/`. The file has 65 joints, 32 clips, 12 facial shapes and two baked cloth shapes. It weighs 7,288,512 bytes. The desktop test flags growth to 200,000 triangles for this 196,206-triangle model while we evaluate performance. The previous viewer counted only the first material primitive. Across all primitives, the compact Nia has 23,472 triangles and Marcus has 39,074.

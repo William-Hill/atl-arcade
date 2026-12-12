@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "../render/renderer.js";
-import { fetchSkaterModel, loadSkaterModel } from "../render/skater-model.js";
+import { loadSkaterModel } from "../render/skater-model.js";
 import { EYES, MOUTHS } from "../render/face-anim.js";
 import { pbrSkater } from "../render/toon.js";
 import { bodyFor, modelScale } from "../sim/skate/body.js";
@@ -183,7 +183,7 @@ try {
   // ?small=1 shows the phone GLB (skater-1024.glb).
   const name = params.get("skater") ?? "nia";
   const small = params.get("small") === "1";
-  const model = await loadSkaterModel(name, small ? fetchSkaterModel(name, null, { small }) : null);
+  const model = await loadSkaterModel(name, null, { small });
   // ?look=pbr: the materials of the game's pbr look, lit by a room
   // environment map. Without it, the viewer shows the GLB materials.
   if (params.get("look") === "pbr") {
@@ -209,7 +209,7 @@ try {
   radius = sphere.radius;
   controls.target.copy(TARGET);
   state.info = {
-    triangles: model.skinnedMeshes.reduce((sum, mesh) => sum + mesh.geometry.index.count / 3, 0),
+    triangles: model.skinnedMeshes.reduce((sum, m) => sum + m.geometry.index.count / 3, 0),
     bones: model.skinnedMesh.skeleton.bones.length,
     skinned: model.skinnedMesh.isSkinnedMesh,
     animations: model.animations.length,

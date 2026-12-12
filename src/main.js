@@ -61,7 +61,7 @@ import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zo
 import { createEastsideZone6Art, ZONE6_REPLACEMENTS } from "./render/eastside-zone-6.js";
 import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
-import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
+import { QUALITY, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
 import { setPostToggles } from "./render/post-toggles.js";
 import { choiceFrom, paramFor, readSettings, reloadHref, safeStorage, sourcesOf, writeSettings } from "./ui/settings.js";
@@ -165,10 +165,9 @@ const numParam = (name) => (params.has(name) && Number.isFinite(Number(params.ge
 const physicsReady = initPhysics();
 const skaterName = resolveSkater(params.get("skater"));
 const loader = createLoader(document.getElementById("loader"), { skater: skaterName !== "capsule" });
-// A phone gets the skater with a 1024 px base color (#74). The tier is not
-// known yet (it needs the WebGL renderer), so this uses the same device test
-// as the phone tier. ?quality=phone forces it, and ?quality=high keeps 2048 px.
-const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && isPhone(deviceFacts));
+// Start before WebGL is available. Use the phone tier's device rules,
+// including low-core CPUs, unless the player forces full detail.
+const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
 // A failed download is reported where the model loads, not here.
 skaterBytes?.catch(() => {});
@@ -733,9 +732,7 @@ scene.add(skaterView.group);
 if (params.get("view") === "iso") skaterView.group.visible = false;
 
 // NPC skaters (#134): other skaters on the trail, on the same controller as
-// the player. On by default on a geodata level; ?skaters=0 turns them off,
-// and ?skaters=1 turns them on for the greybox. Each skater GLB is parsed
-// once: the player and the NPCs share the parse.
+// the player.
 // The NPC skaters reuse the Nia and Marcus models, so they are off by default:
 // other copies of the playable skaters must not ride the trail. ?skaters=1
 // turns them on (for the NPC tests and later NPC work).
@@ -744,26 +741,27 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. Use the smaller NPC
-// textures for a skater the player has not selected.
-const npcBytes = (model) => {
-  // Desktop Nia has a different mesh and wardrobe from her NPC variants.
-  if (model === skaterName && (model !== "nia" || smallSkater)) return skaterBytes;
+// it does not slow the player's skater and the level. NPCs need compact
+// geometry to match their far LOD. A phone Nia already has this geometry.
+function loadNpcSkater(model, options) {
+  if (model === skaterName && model === "nia" && smallSkater) {
+    return cloneSkaterModel(model, skaterBytes, { ...options, small: true });
+  }
   if (!npcByteCache.has(model)) {
     const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.
     bytes.catch(() => {});
     npcByteCache.set(model, bytes);
   }
-  return npcByteCache.get(model);
-};
+  return cloneSkaterModel(model, npcByteCache.get(model), { ...options, npc: true });
+}
 const viewCull = createViewCull();
 let groundCullOn = params.get("groundcull") !== "0";
 // Far NPC skaters use the LOD1 model (#280); ?npclod=0 keeps the full model.
 // ?npcmax=, ?npcdist=, ?npclod1=, and ?npcfull= change the draw limits of the tier.
 const npcDraw = { ...(NPC_DRAW[quality] ?? NPC_DRAW.low) };
 for (const [param, key] of [["npcmax", "max"], ["npcdist", "distance"], ["npclod1", "lod1From"], ["npcfull", "full"]]) if (numParam(param) !== undefined) npcDraw[key] = numParam(param);
-const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: (model, opts) => cloneSkaterModel(model, npcBytes(model), opts), toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
+const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: loadNpcSkater, toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
 if (npcSkatersView) scene.add(npcSkatersView.group);
 
 // A blob shadow under the skater for a level with no shadow map.
@@ -789,7 +787,7 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { small: smallSkater }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);

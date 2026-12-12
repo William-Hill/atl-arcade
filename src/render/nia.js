@@ -1,5 +1,5 @@
 import { EYES, MOUTHS } from "./face-anim.js";
-import { wheelSampler } from "./wheel-support.js";
+import { bindShapes, playerControls } from "./player-controls.js";
 
 // The desktop export starts every track at Blender frame 1. Three.js holds
 // the first pose until that key, adding a frame to every loop. Normalize once
@@ -60,6 +60,8 @@ function skinAndHair(meshes, closure) {
   // Reserve the bright outline for the outer silhouette. The eyelids, nostrils
   // and inner lip also have grazing angles, especially during a blink.
   for (const mesh of meshes) {
+    // The expanded ink hull cuts through Nia's eyelids and lips.
+    if (mesh.morphTargetInfluences?.length) mesh.userData.skipOutline = true;
     // SkeletonUtils shares materials across clones. Each face needs its own uniforms.
     const material = mesh.material.clone();
     mesh.material = material;
@@ -82,58 +84,10 @@ function skinAndHair(meshes, closure) {
   }
 }
 
-// glTF gives every material all 14 targets, even when the deltas are zero.
-// Bind each control only to the parts it actually deforms.
-function bindShapes(meshes) {
-  const bindings = new Map();
-  for (const mesh of meshes) {
-    for (const [name, index] of Object.entries(mesh.morphTargetDictionary ?? {})) {
-      const delta = mesh.geometry.morphAttributes.position[index];
-      if (!delta.array.some((v) => Math.abs(v) > 1e-6)) continue;
-      if (!bindings.has(name)) bindings.set(name, []);
-      bindings.get(name).push({ mesh, index });
-    }
-  }
-  return (name, value) => {
-    for (const { mesh, index } of bindings.get(name)) mesh.morphTargetInfluences[index] = value;
-  };
-}
-
-// Blend the two baked cloth poses. Trail follows airflow, then the remaining
-// fraction of the hem settles under gravity.
-function bomber(setWeight) {
-  let trail, drop, lastSpeed;
-
-  function reset() {
-    trail = 0;
-    drop = 0.65;
-    lastSpeed = undefined;
-    setWeight("HemDrop", drop);
-    setWeight("HemTrail", trail);
-  }
-  reset();
-
-  return {
-    reset,
-    advance(state, dt) {
-      if (!(dt > 0)) return;
-      const speed = Math.abs(state.speed);
-      const acceleration = (speed - (lastSpeed ?? speed)) / dt;
-      lastSpeed = speed;
-      const gust = Math.min(0.42, Math.max(0, acceleration * 0.04));
-      const airflow = Math.min(1, speed * speed / 90 + gust);
-      trail += (airflow - trail) * (1 - Math.exp(-9 * dt));
-      const gravity = state.state === "air" ? 0 : state.landing?.result === "stumble" ? 1 : 0.73;
-      drop += (gravity * (1 - trail) - drop) * (1 - Math.exp(-14 * dt));
-      setWeight("HemDrop", Math.min(1 - trail, drop));
-      setWeight("HemTrail", trail);
-    },
-  };
-}
-
 const BLINK = { open: 0, closed: 1, half: 0.5, happy: 0.08 };
 
 export function attachNia(meshes) {
+  if (!meshes.some((m) => m.morphTargetDictionary?.["Blink.L"] !== undefined)) return null;
   const closure = { value: 0 };
   skinAndHair(meshes, closure);
   const setWeight = bindShapes(meshes);
@@ -165,6 +119,5 @@ export function attachNia(meshes) {
       setWeight("Focus", mouth === "neutral" ? 0.08 : 0);
     },
   };
-  face.set("open", "neutral");
-  return { face, garment: bomber(setWeight), wheelGaps: wheelSampler(wheels) };
+  return playerControls(face, setWeight, wheels);
 }

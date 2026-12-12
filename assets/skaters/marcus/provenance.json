@@ -1,4 +1,31 @@
 {
+  "desktopPlayer": {
+    "file": "skater.glb",
+    "date": "2026-12-12",
+    "tool": [
+      "Devin image generation",
+      "Tripo H3.5 via API",
+      "Blender 5.3.0"
+    ],
+    "prompt": {
+      "note": "Descriptive reconstruction of the design briefs. Tripo was image-conditioned. See the input images and exact request settings.",
+      "body": "Original Marcus Reid, tall lean 28-year-old Black Atlanta jam skater, straight-on T-pose. Short teal nylon track jacket with white stripes, white tee, navy knee-length shorts, white guards, teal bands, black high-top quad skates. Neutral white background. No logos.",
+      "head": "Realistic game-character head study of Marcus from the supplied concept. Aligned front, left profile and back. Brown skin, high-top curls with temple and nape fade, neatly trimmed beard. Neutral expression, even lighting.",
+      "revision": "Correct Japan elbow and hand contact, Mute left knee and full Drumline and Jam Step repeats. Preserve game accents, clip lengths, right lead and high-detail art.",
+      "expression_and_skating": "Make expressions more natural like Nia and ease the spread and stiffness in the upper body during skating."
+    },
+    "credits": "William-Hill/atl-arcade original character, concept, animation and game. Workflow, scripts and checks adapted from the supplied Nia study. 65 Tripo credits per job, 130 total. Image-generation billing unknown. Motion revision by Devin in Blender. All generation costs belong to review 1. Additional Tripo credits 0. Expression and skating revision by Devin. No additional generation.",
+    "source_revision": "18d9f5538f85a0ab84fdc372d59ddf2807c2562a",
+    "reference": "docs/characters/concept/marcus",
+    "tripo_jobs": {
+      "head": "69b8fe7e-d313-44bc-afc2-7b24267ca734",
+      "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
+    },
+    "source": "Marcus-Flow-Review.zip / Marcus.blend",
+    "sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
+    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. 197867 triangles, 65 joints and 35 clips.",
+    "scope": "The compact phone, NPC and distance models use the earlier pipeline documented below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

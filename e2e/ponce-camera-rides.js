@@ -2,9 +2,13 @@
 // #474), planned in the pure simulation with the level, env and skater
 // constants of the page (skate-objects-ride.js). The page replays each input
 // script tick for tick. Each ride goes to one skate object of the first Ponce
-// block: the rack rail, or the access ramp.
+// block: its rail, or its ramp. The planner finds both in the level data
+// (the first rail and the first ramp of the block). The rail rides use one
+// line to the rail: the longest run-up (15 m down to 8 m), from either end,
+// where the approach ride snaps and each rail ride gets its picture, all
+// with no bonk. So a new placement gives new rides with no edit here.
 //
-//   approach   straight at the rail from 15 m, then the grind
+//   approach   straight at the rail from the run-up, then the grind
 //   carve      the same line with an S carve (steer 0.7, a 1.6 s period)
 //   ramp       straight over the ramp from 12 m
 //   slowTurn   2 m/s, from 6 m at the side of the line, a turn to the rail
@@ -20,8 +24,15 @@ import { createSkater, stepSkater } from "../src/sim/skate/skater.js";
 import { skateFeatures } from "../src/render/follow-camera.js";
 import { world } from "./skate-objects-ride.js";
 
-export const RAIL = "rack-rail:n10226559258";
-export const RAMP = "access-ramp:w431795703";
+// The first placement of `kind` on the first Ponce block.
+function objectOf(kind) {
+  const { level } = world();
+  const p = level.skateObjects.placements.find((x) => x.block === "ponce" && x.kind === kind);
+  if (!p) throw new Error(`ponce-camera: the Ponce block has no ${kind}`);
+  return p.id;
+}
+export const RAIL = objectOf("rail");
+export const RAMP = objectOf("ramp");
 const BALANCE = GRIND.balanceDrift / GRIND.balanceCorrect;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -42,13 +53,14 @@ export function features() {
 }
 
 // The line of a ride: the entry point of the object and the travel direction.
-function lineOf(object) {
+// `flip` enters a rail at its other end.
+function lineOf(object, flip = false) {
   const { level, skaterEnv } = world();
   const p = level.skateObjects.placements.find((x) => x.id === object);
   if (p.kind === "ramp") return { entry: [p.position[0], p.position[2]], dir: [-Math.sin(p.yaw), -Math.cos(p.yaw)], ramp: true };
   const g = skaterEnv.grindables.find((x) => x.feature === object);
-  const a = g.points[0];
-  const b = g.points[g.points.length - 1];
+  const a = flip ? g.points[g.points.length - 1] : g.points[0];
+  const b = flip ? g.points[0] : g.points[g.points.length - 1];
   const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
   return { entry: [a[0], a[2]], dir: [(b[0] - a[0]) / len, (b[2] - a[2]) / len], ramp: false };
 }
@@ -67,11 +79,42 @@ export const CASE_NAMES = Object.keys(CASES);
 // snapped, air }: `shot` is the tick of the picture, with the object 5 m
 // ahead; `end` is the skater at the end.
 export function cameraRide(name) {
-  const { level, env, skaterEnv } = world();
   const k = CASES[name];
-  const { entry, dir, ramp } = lineOf(k.object);
+  if (k.object !== RAIL) return planRide(name, k, false, k.back);
+  const { flip, back } = railLine();
+  const ride = planRide(name, k, flip, Math.min(k.back, back));
+  if (ride.shot < 0) throw new Error(`ponce-camera: the ${name} ride gets no picture tick`);
+  return ride;
+}
+
+const RUN_UPS = [15, 14, 13, 12, 11, 10, 9, 8];
+let line = null;
+// The line of the rail rides: the longest run-up, from either end, where the
+// approach ride snaps and each rail ride gets its picture, all with no bonk.
+function railLine() {
+  if (line) return line;
+  const rail = Object.entries(CASES).filter(([, k]) => k.object === RAIL);
+  for (const back of RUN_UPS) {
+    for (const flip of [false, true]) {
+      const approach = planRide("approach", CASES.approach, flip, back);
+      if (!approach.snapped || approach.stats.bonks > 0) continue;
+      if (rail.every(([n, k]) => {
+        const r = planRide(n, k, flip, Math.min(k.back, back));
+        return r.shot > 0 && r.stats.bonks === 0;
+      })) {
+        line = { flip, back };
+        return line;
+      }
+    }
+  }
+  throw new Error(`ponce-camera: no clear line to ${RAIL} from ${RUN_UPS[0]} m to ${RUN_UPS[RUN_UPS.length - 1]} m`);
+}
+
+function planRide(name, k, flip, back) {
+  const { level, env, skaterEnv } = world();
+  const { entry, dir, ramp } = lineOf(k.object, flip);
   const side = k.side ?? 0;
-  const from = [entry[0] - dir[0] * k.back - dir[1] * side, entry[1] - dir[1] * k.back + dir[0] * side];
+  const from = [entry[0] - dir[0] * back - dir[1] * side, entry[1] - dir[1] * back + dir[0] * side];
   const start = { position: [from[0], env.sampleGround(from[0], from[1]).height, from[1]], yaw: yawFromHeading(dir[0], dir[1]) + (k.turn ?? 0) };
   let s = createSkater(level, start);
   const inputs = [];

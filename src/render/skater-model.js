@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import { attachFace } from "./skater-face.js";
-import { attachNia } from "./nia.js";
+import { alignNiaClips, attachNia } from "./nia.js";
 
 // The shipped skater models. Vite bundles each GLB as an asset.
 export const SKATER_MODELS = {
@@ -116,6 +116,7 @@ export function parseSkaterGltf(name = "nia", bytes = null, url = SKATER_MODELS[
   loader.setDRACOLoader(getDracoLoader());
   const promise = (async () => {
     const gltf = bytes ? await loader.parseAsync(await bytes, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
+    if (name === "nia") alignNiaClips(gltf.animations);
     return { gltf, pristine: cloneSkinned(gltf.scene) };
   })();
   parsed.set(key, promise);

@@ -1,6 +1,20 @@
 import { EYES, MOUTHS } from "./face-anim.js";
 import { wheelSampler } from "./wheel-support.js";
 
+// The desktop export starts every track at Blender frame 1. Three.js holds
+// the first pose until that key, adding a frame to every loop. Normalize once
+// at parse time so the player, viewer and clones all use the authored span.
+export function alignNiaClips(animations) {
+  const firstFrame = Math.fround(1 / 30);
+  const tracks = animations.flatMap((clip) => clip.tracks);
+  if (!tracks.every((track) => track.times[0] === firstFrame)) return;
+  for (const track of tracks) {
+    // GLTFLoader shares time arrays, even between clips. Shift each once.
+    if (track.times[0] === firstFrame) track.shift(-firstFrame);
+  }
+  for (const clip of animations) clip.resetDuration();
+}
+
 // Give the lids their own shading as the blink morph closes. Exported normals
 // belong to the open-eye sculpt, which otherwise catches light inside the fold.
 function shadeLids(material, closure) {

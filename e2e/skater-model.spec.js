@@ -17,7 +17,14 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
     const phone = await loadSkaterModel("nia", fetchSkaterModel("nia", null, { small: true }));
     const second = await cloneSkaterModel("nia", npcBytes, { lod1: true });
     const triangles = (m) => m.skinnedMeshes.reduce((sum, part) => sum + part.geometry.index.count / 3, 0);
+    const durations = Object.fromEntries(phone.animations.map((clip) => [clip.name, clip.duration]));
+    // A held first frame makes the groove fall behind on each repeat.
+    const mistimed = hero.animations.filter((clip) =>
+      !clip.tracks.every((track) => track.times[0] === 0) ||
+      Math.abs(clip.duration - (durations[clip.name] ?? Infinity)) >= 1e-6
+    );
     return {
+      mistimed: mistimed.map((clip) => clip.name),
       triangles: [first, hero, phone, second].map(triangles),
       far: first.lod1Mesh?.skeleton === first.skinnedMesh.skeleton,
       shared: first.skinnedMesh.geometry === second.skinnedMesh.geometry,
@@ -25,7 +32,7 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
       modeled: Boolean(hero.garment && hero.face && !phone.garment && phone.face),
     };
   });
-  expect(result).toEqual({ triangles: [23472, 196206, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
+  expect(result).toEqual({ mistimed: [], triangles: [23472, 196206, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
 });
 
 for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {

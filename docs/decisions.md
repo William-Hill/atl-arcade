@@ -4114,6 +4114,8 @@ The desktop player and skater viewer use the reviewed Nia export in `assets/skat
 
 The phone keeps Nia's compact 1024 px model, earlier motion and painted expressions. NPCs use the compact wardrobe and matching far LOD. Cache parses by download or URL so a prior NPC load cannot determine the player's mesh. The detailed model exceeds the compact goals of 20,000 triangles and 3 MB. Physical device profiling and an optimized art pass remain open.
 
+The desktop export starts all tracks at frame 1. Three.js held that pose for an extra frame per loop, putting Idle and Coast one beat behind after 24 repeats. Shift the shared start time to zero when parsing and recalculate clip lengths. This preserves the reviewed GLB and restores the original timing across all 32 clips.
+
 The renderer maps existing face states to shape keys, blends the jacket hem and corrects wheel support after foot IK. An expanded static outline crossed the moving eyes and mouth in the toon look, so morphing parts use the toon ramp and rim alone. All 32 clips passed the Blender joint gate. A scripted Eastside ride with reduced traffic and crowds measured a maximum support error below 1 mm across 298 rolling frames. Real skaters still need to judge the grips and revised poses. Check the Countess bind-pose reference's distribution terms before release.
 
 [Repeatable character workflow](characters/playable-skater-workflow.md)

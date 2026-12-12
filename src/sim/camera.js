@@ -17,7 +17,7 @@
 
 import { CAMERA, SKATE } from "./skate/constants.js";
 import { heading } from "./skate/controller.js";
-import { TREE_SPECIES, isTreeKind, treeKindFor } from "../level/geo/trees.js";
+import { TREE_SPECIES, TREE_TRUNK_RADIUS, isTreeKind, treeKindFor } from "../level/geo/trees.js";
 import { CANOPY_FIT } from "./canopy-fit.js";
 
 export const NO_LOOK = Object.freeze({ yaw: 0, pitch: 0 });
@@ -246,9 +246,8 @@ export function orbitAbout(point, center, angle) {
 // its `grow` scale and crown offset) and the Blender GLB tree of the pbr look
 // (assets/trees). scripts/canopy-fit.mjs makes the table with fitCrown().
 // The ellipsoid is round about the trunk, so the placement yaw does not
-// change it. The size is times the placement scale. A pivot inside a volume
-// ignores that volume: the camera cannot help there, and a hit at 0 would
-// put the camera on the skater.
+// change it. The size is times the placement scale. A pivot inside a
+// crown skips the crown entry but can still hit the trunk.
 
 
 // The species and variant of a tree placement, as the render picks them.
@@ -316,8 +315,10 @@ export function treeVolume(p) {
   const reach = fit.reach * s;
   const half = fit.h * s;
   const center = y + fit.y * s;
-  // A leaning trunk (the crape myrtle) gets a wider cylinder.
-  const trunkR = (sp.trunk.radius + sp.trunk.lean * sp.trunk.height * 0.5) * s;
+  // Keep the skater's silhouette clear when the orbit swings past the bark.
+  // The GLB trunks can be wider than the procedural ones at shoulder height.
+  const leaning = sp.trunk.radius + sp.trunk.lean * sp.trunk.height * 0.5;
+  const trunkR = Math.max(leaning, TREE_TRUNK_RADIUS[species][variant]) * s + SKATE.bodyRadius;
   return {
     crown: { center: [p.x, center, p.z], radii: [reach, half, reach] },
     trunk: { x: p.x, z: p.z, r: trunkR, y0: y, y1: center },
@@ -398,8 +399,8 @@ function trunkEntry(t, o, d) {
 const RAY_DIR = [0, 0, 0];
 
 // Pure: the distance from `from` toward `to` to the first canopy volume on
-// the segment, or Infinity. Like the wall ray's hit distance. A volume
-// that holds `from` is skipped.
+// the segment, or Infinity. Starting under a low crown still leaves its
+// trunk between the camera and the skater.
 export function canopyDistance(from, to, volumes) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
@@ -414,7 +415,7 @@ export function canopyDistance(from, to, volumes) {
   let best = Infinity;
   for (let i = 0; i < volumes.length; i += 1) {
     const v = volumes[i];
-    if (insideVolume(v, from)) continue;
+    if (insideTrunk(v.trunk, from)) continue;
     const t = Math.min(crownEntry(v.crown, from, u), trunkEntry(v.trunk, from, u));
     if (t < best) best = t;
   }

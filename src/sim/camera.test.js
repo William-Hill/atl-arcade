@@ -262,7 +262,7 @@ describe("player look", () => {
 
 // #230: the follow camera went inside a tree canopy and hid the skater.
 import { canopyDistance, canopyVolumes, createCanopyIndex, fitCrown, insideVolume, treeVolume } from "./camera.js";
-import { TREE_SPECIES, TREE_VARIANTS, treeKindFor, treeTemplate } from "../level/geo/trees.js";
+import { TREE_SPECIES, TREE_VARIANTS, treeKindFor, treeTemplate, treeTrunkRadius } from "../level/geo/trees.js";
 import { CANOPY_FIT } from "./canopy-fit.js";
 
 // A tree placement at x on the line z = 0 that gets `variant` of `species`.
@@ -299,6 +299,7 @@ describe("tree canopy", () => {
     expect(v.crown.center[1]).toBeCloseTo(1 + fit.y * 1.2, 9);
     expect(v.crown.radii).toEqual([fit.reach * 1.2, fit.h * 1.2, fit.reach * 1.2]);
     expect(v.trunk.y0).toBe(1);
+    expect(v.trunk.r).toBeGreaterThanOrEqual(treeTrunkRadius(p) + SKATE.bodyRadius);
     expect(treeVolume({ kind: "bench", x: 0, y: 0, z: 0 })).toBe(null);
     expect(canopyVolumes([{ kind: "bench", x: 0, y: 0, z: 0 }, { kind: "tree_tall", x: 1, y: 0, z: 1 }])).toHaveLength(1);
   });
@@ -311,8 +312,10 @@ describe("tree canopy", () => {
     expect(canopyDistance([0, 3, 0], [-2, 3, 0], v)).toBe(Infinity);
     // Low ray: the trunk blocks it.
     expect(canopyDistance([0, 1, 0], [-10, 1, 0], v)).toBeCloseTo(4.7, 9);
-    // A pivot inside the crown ignores it.
+    // A pivot inside the trunk skips that tree.
     expect(canopyDistance([-5, 3, 0], [-10, 3, 0], v)).toBe(Infinity);
+    // Under low branches the trunk still blocks the camera.
+    expect(canopyDistance([-4, 2.5, 0], [-10, 2.5, 0], v)).toBeCloseTo(0.7, 9);
   });
 
   it("moves the camera out of a canopy between the skater and the camera, with the skater in view", () => {

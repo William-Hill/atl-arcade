@@ -1,6 +1,54 @@
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { treeTrunkRadius } from "../src/level/geo/trees.js";
+import { SKATE } from "../src/sim/skate/constants.js";
+
+test("Eastside follow camera clears the grove pine and keeps its heading after a slow Mute", async ({ page }, testInfo) => {
+  test.setTimeout(180000);
+  await page.goto("/?level=beltline-eastside&skater=nia&quality=high&look=pbr&run=free");
+  await page.waitForFunction(() => window.__atl?.ready && __atl.level.props?.loaded && __atl.skaterModel.loaded, null, { timeout: 90000 });
+
+  // Stop next to the pine from the Game Studio ride. Its trunk must clear
+  // the skater's width along the sightline, even after the camera settles.
+  const pine = { x: 349.54, z: -67.75, kind: "tree_tall", species: "pine", scale: 1.3 };
+  const grove = await page.evaluate(async () => {
+    __atl.capture.hold(15);
+    __atl.resetSkater([348.25, 24.24, -67.28], -2.96213);
+    await __atl.capture.step(30);
+    return { feet: __atl.skater.position, camera: __atl.cameraPosition };
+  });
+  await page.screenshot({ path: testInfo.outputPath("grove.png") });
+  const [x, , z] = grove.feet;
+  const dx = grove.camera[0] - x;
+  const dz = grove.camera[2] - z;
+  const distance = Math.hypot(dx, dz);
+  expect(distance).toBeGreaterThan(3);
+  const clearance = Math.abs(dx * (pine.z - z) - dz * (pine.x - x)) / distance;
+  expect.soft(clearance).toBeGreaterThan(treeTrunkRadius(pine) + SKATE.bodyRadius);
+
+  const yaw = -2.97442;
+  const result = await page.evaluate(async (yaw) => {
+    __atl.runScript([
+      { frames: 11, input: { push: true } }, { frames: 1, input: { jump: true } },
+      { frames: 5 }, { frames: 18, input: { style1: true } }, { frames: 155 },
+    ], { position: [297.6, 21.8, -58.6], yaw });
+    const clips = new Set();
+    let alignment = 1;
+    for (let i = 0; i < 50; i++) {
+      await __atl.capture.step();
+      clips.add(__atl.skaterModel.clip);
+      alignment = Math.min(alignment, Math.cos(__atl.skater.yaw - yaw), Math.cos(__atl.cameraState.yaw - yaw));
+    }
+    return { clips: [...clips], alignment, speed: __atl.skater.speed, camera: __atl.cameraPosition, feet: __atl.skater.position };
+  }, yaw);
+  await page.screenshot({ path: testInfo.outputPath("mute-stop.png") });
+  expect(result.clips).toContain("air_mute");
+  expect(result.speed).toBeLessThan(SKATE.stopSpeed);
+  expect(result.alignment).toBeGreaterThan(0.99);
+  const behind = (result.feet[0] - result.camera[0]) * Math.cos(yaw) - (result.feet[2] - result.camera[2]) * Math.sin(yaw);
+  expect(behind).toBeGreaterThan(3);
+});
 
 test("desktop Nia rides the Eastside with a moving hem and planted wheels through turns", async ({ page }) => {
   test.setTimeout(240000);

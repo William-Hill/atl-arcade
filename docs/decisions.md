@@ -4119,3 +4119,9 @@ The desktop export starts all tracks at frame 1. Three.js held that pose for an 
 The renderer maps existing face states to shape keys, blends the jacket hem and corrects wheel support after foot IK. An expanded static outline crossed the moving eyes and mouth in the toon look, so morphing parts use the toon ramp and rim alone. All 32 clips passed the Blender joint gate. A scripted Eastside ride with reduced traffic and crowds measured a maximum support error below 1 mm across 298 rolling frames. Real skaters still need to judge the grips and revised poses. Check the Countess bind-pose reference's distribution terms before release.
 
 [Repeatable character workflow](characters/playable-skater-workflow.md)
+
+## 2026-12-12 — Eastside follow camera and frame pacing
+
+The Game Studio ride exposed two problems that affect both skaters. For camera clearance, use the wider of the leaning procedural trunk and the measured bark radius, plus the skater's body radius. A pivot under low branches can still see a trunk between it and the camera. On gentle grades, friction holds a stopped skater until gravity along the slope exceeds rolling resistance. This prevents a 180° turn after a slow landing while allowing rollback on ramps.
+
+In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.

@@ -33,9 +33,12 @@ describe("#337 beats and points per dance", () => {
     for (const name of Object.keys(EXPECTED)) expect(danceNamed(name)?.name, name).toBe(name);
   });
 
-  it("ATL Rydin pays 75 points per beat and plays the Sit Spin clip until dance_atlrydin exists", () => {
+  it("ATL Rydin pays 75 points per beat and selects the stride for both Marcus control schemes", () => {
     expect(ATL_RYDIN.points / ATL_RYDIN.beats).toBe(75);
-    expect(ATL_RYDIN).toMatchObject({ clip: "dance_sitspin", futureClip: "dance_atlrydin" });
+    const stride = danceFor("style2", "marcus", "u");
+    expect(stride).toEqual({ ...ATL_RYDIN, clip: "dance_atlrydin" });
+    expect(danceNamed("ATL Rydin", "marcus")).toBe(stride);
+    expect(ATL_RYDIN.clip).toBe("dance_sitspin");
     expect(danceFor("style2", "nia", "u")).toBe(ATL_RYDIN);
   });
 

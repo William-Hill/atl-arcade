@@ -216,6 +216,7 @@ describe("dances on the SPIN button", () => {
   it.each([
     ["dance_crisscross", 0],
     ["dance_smoothquad", 0],
+    ["dance_atlrydin", 0],
     ["dance_spin", Math.PI],
     ["dance_sitspin", Math.PI],
   ])("%s adds the correct rotation halfway through the move", (clip, turn) => {

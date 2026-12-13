@@ -42,7 +42,7 @@ it("bends each boot with its shin even when the feet use different bind axes", (
 });
 
 it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i Hz", (fps) => {
-  const names = ["HemDrop", "Blink.L", "Smile.L", "Jaw", "LipLift", "RLGrin", "RLCheer"];
+  const names = ["HemDrop", "Blink.L", "Smile.L", "Jaw", "LipLift", "RLGrin", "RLCheer", "RLFocus", "Concern", "Purse"];
   const mesh = {
     material: { name: "test" },
     morphTargetDictionary: Object.fromEntries(names.map((name, i) => [name, i])),
@@ -84,6 +84,23 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
   expect(weight("Jaw")).toBeLessThan(0.45);
   expect(weight("RLGrin")).toBeGreaterThan(weight("RLCheer"));
 
+  advance("coast", 0.39);
+  expect(weight("Smile.L")).toBeGreaterThan(cruising + 0.18);
+  advance("coast", 1);
+  expect(weight("Smile.L")).toBeCloseTo(cruising);
+  for (let i = 0; i < Math.round(0.15 * fps); i++) {
+    state = stepFace(state, "coast", 1 / fps, true);
+    face.set(state.eyes, state.mouth, 1 / fps, state);
+  }
+  expect(weight("RLFocus")).toBeGreaterThan(0.4);
+  advance("jump", 0.17);
+  expect(weight("RLFocus")).toBeGreaterThan(0.55);
+  advance("land_stumble", 0.21);
+  expect(weight("Blink.L")).toBeGreaterThan(0.65);
+  expect(weight("Concern")).toBeGreaterThan(0.43);
+  expect(weight("Purse")).toBeGreaterThan(0.4);
+  advance("coast", 0.6);
+  expect(weight("Concern")).toBeCloseTo(0);
   face.set("happy", "open");
   expect(weight("Jaw")).toBeCloseTo(0.67);
   expect(weight("RLCheer")).toBe(1);

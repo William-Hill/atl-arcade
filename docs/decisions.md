@@ -4332,3 +4332,9 @@ Ease Nia’s mesh onto the rail over up to 120 ms of simulation time. Shorten th
 Start the desktop dance action as soon as the controller selects it. While Push still contributes to the pose, keep the stroke moving for half a beat when the left skate is lower and 0.45 beats when the right is lower. This gives the right skate time to take weight before Nia leads with the left. Enter Cross Step three authored frames into its opening and The Prep nine frames in. Keep Smooth Quad at frame zero. Held repeats run continuously across scoring windows.
 
 Join Smooth Quad across its wrap with a twelve-frame cubic Hermite segment matching the adjacent tangents. Normalize the interpolated rotations and copy the wrap key to both ends. In the shared renderer, ignore prop tops above the ankle or wheel probe so a skate reaching into a padded tree collider leaves the other skate supporting the body.
+
+## 2026-12-13 — Carry Marcus’s weight through dance entries and rail balance
+
+Store two Unreal Full Body IK poses per entry on the hips of both Marcus player rigs. From Push or Coast, select the lower skate and use proximity to the hips for near ties. Start the dance clock immediately and ease through the pose over 260 ms. Apply rail drift in the view with a hip shift, upper-body counter-rotation and a two-bone solve back to each stance’s ankle targets. The simulation owns the balance meter and scoring.
+
+Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls forward for eight beats and 600 points. Nia uses her Sit Spin clip. The stride follows the rink brief and awaits local skater review. Use the existing MetaHuman take to time Marcus’s brow, lids and smile through the face controller. See the [rebuild and review steps](characters/marcus-portrait.md#support-changes-atl-rydin-and-reactions).

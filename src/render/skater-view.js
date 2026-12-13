@@ -1,16 +1,21 @@
 import * as THREE from "three";
 import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
+import { ATL_RYDIN, danceNamed } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, beatLength, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
+import { createMarcusMotion } from "./marcus-motion.js";
 import { createFxRig } from "./anim-fx-rig.js";
 
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
 const danceMotion = new Map(STYLE.moves.flatMap((move) => move.dances.map((dance) => [dance.clip, move.anim])));
+
+const marcusRide = danceNamed(ATL_RYDIN.name, "marcus").clip;
+danceMotion.set(marcusRide, "groove");
 
 // The scale of the procedural layers (#291) from the page: `?animfx=0` turns
 // them off, and `prefers-reduced-motion` makes them smaller.
@@ -87,6 +92,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   let ikOn = footIk;
   let ground = sampleGround;
   let legs = null;
+  let marcus = null;
   let ikWeight = 0;
   let ikMs = 0;
   let ikPlan = null;
@@ -125,9 +131,24 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     }
   }
 
+  // Switching skaters keeps the current move and its scoring clock. Resolve
+  // the pose and body rotation together against the newly attached rig.
+  function danceForModel(state) {
+    const { style } = state;
+    if (!style || !model) return state;
+    let clip = style.clip;
+    if (style.name === ATL_RYDIN.name || clip === marcusRide) {
+      clip = actions.has(marcusRide) ? marcusRide : ATL_RYDIN.clip;
+    } else if (!actions.has(clip)) {
+      clip = DANCE_CLIPS[0];
+    }
+    return clip === style.clip ? state : { ...state, style: { ...style, clip } };
+  }
+
   function enter(name, fade) {
     const next = actions.get(name);
     if (!next) return;
+    fade = marcus?.begin(blend?.target, name, fade) ?? fade;
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
     // keeps its time. A one-time clip (a jump, a landing) always starts
@@ -203,7 +224,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   }
 
   function restoreBones() {
-    for (const s of saved) {
+    // A transition and terrain IK can both save the same bone.
+    for (let i = saved.length - 1; i >= 0; i--) {
+      const s = saved[i];
       s.bone.position.copy(s.position);
       s.bone.quaternion.copy(s.quaternion);
     }
@@ -287,7 +310,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const difference = Math.abs(left - right);
     if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
       let planted = 0;
-      for (const clip of ["idle", "coast", "carve_left", "carve_right"]) planted += blend.weights[clip] ?? 0;
+      for (const clip of ["idle", "coast", "carve_left", "carve_right", marcusRide]) planted += blend.weights[clip] ?? 0;
       const correction = difference * Math.min(1, planted);
       if (correction > 0) {
         const high = left > right ? legs.left : legs.right;
@@ -449,6 +472,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         legs = { hips: byName(names.hips), left: side("left"), right: side("right") };
         legs.all = [legs.hips, ...["left", "right"].flatMap((k) => [legs[k].upLeg, legs[k].leg, legs[k].foot])];
       }
+      marcus = createMarcusMotion(group, legs, saveBone, moveAnkle);
       anim = createAnimState();
       faceState = createFaceState();
       current = null;
@@ -483,7 +507,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       ikPlan = null;
       model?.contacts?.(null);
       model?.controls?.reset();
-      anim = respawnAnim(state);
+      anim = respawnAnim(danceForModel(state));
       facing = anim.facing;
       pivot.rotation.y = facing;
       if (!mixer) return;
@@ -492,6 +516,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       blend = null;
       current = null;
       enter(anim.clip, 0);
+      // A model swap can land partway through a dance. Resume on its
+      // scoring beat, wrapping shorter clips such as Nia's Sit Spin.
+      if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
+        current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
+      }
       applyWeights();
       applyLean();
       mixer.update(0);
@@ -500,6 +529,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // beat: optional { time, bpm } from the game beat clock. Without it the
     // view counts its own time at the default BPM.
     sync(state, dt = 1 / 60, beat = null) {
+      state = danceForModel(state);
       placePlayer(state);
       let spin = 0;
       let rock = 0;
@@ -529,7 +559,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
-      group.rotation.set(grindLean(state) + rollFor(lean), state.yaw + spin, rock, "YXZ");
+      const bank = marcus && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
+      group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
         const previousLand = blend.weights.land ?? 0;
         blend = stepBlend(blend, dt * mixer.timeScale);
@@ -552,6 +583,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (!frozen) fx = stepFx(fx, { clip: anim.clip, clock, bpm, yawRate: anim.yawRate, spin: spinRate, omega, up: rig.up, scale: fxLevel }, fdt);
           rig.apply(fx);
         }
+        marcus?.transfer(blend);
         const ikReady = ikOn && legs && ground;
         ikWeight = ikReady ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
         if (ikReady) {
@@ -560,6 +592,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) settleWheels(state);
           ikMs = performance.now() - t0;
         }
+        marcus?.balance(state, blend);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);
         if (!frozen && model.controls) {
@@ -568,7 +601,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           model.controls.gaze?.step(anim.yawRate, state.speed, dt);
         }
         if (model.face) {
-          faceState = stepFace(faceState, anim.clip, dt);
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);
         }

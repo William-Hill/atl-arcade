@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
+import { ATL_RYDIN, danceNamed } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { CLIPS, DANCE_CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
@@ -13,7 +14,8 @@ import { createFxRig } from "./anim-fx-rig.js";
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
 const danceMotion = new Map(STYLE.moves.flatMap((move) => move.dances.map((dance) => [dance.clip, move.anim])));
 
-danceMotion.set("dance_atlrydin", "groove");
+const marcusRide = danceNamed(ATL_RYDIN.name, "marcus").clip;
+danceMotion.set(marcusRide, "groove");
 
 // The scale of the procedural layers (#291) from the page: `?animfx=0` turns
 // them off, and `prefers-reduced-motion` makes them smaller.
@@ -127,6 +129,20 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
       group.position.y += 0.4 * remaining * (1 - remaining);
     }
+  }
+
+  // Switching skaters keeps the current move and its scoring clock. Resolve
+  // the pose and body rotation together against the newly attached rig.
+  function danceForModel(state) {
+    const { style } = state;
+    if (!style || !model) return state;
+    let clip = style.clip;
+    if (style.name === ATL_RYDIN.name || clip === marcusRide) {
+      clip = actions.has(marcusRide) ? marcusRide : ATL_RYDIN.clip;
+    } else if (!actions.has(clip)) {
+      clip = DANCE_CLIPS[0];
+    }
+    return clip === style.clip ? state : { ...state, style: { ...style, clip } };
   }
 
   function enter(name, fade) {
@@ -278,7 +294,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const difference = Math.abs(left - right);
     if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
       let planted = 0;
-      for (const clip of ["idle", "coast", "carve_left", "carve_right", "dance_atlrydin"]) planted += blend.weights[clip] ?? 0;
+      for (const clip of ["idle", "coast", "carve_left", "carve_right", marcusRide]) planted += blend.weights[clip] ?? 0;
       const correction = difference * Math.min(1, planted);
       if (correction > 0) {
         const high = left > right ? legs.left : legs.right;
@@ -475,7 +491,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       ikPlan = null;
       model?.contacts?.(null);
       model?.controls?.reset();
-      anim = respawnAnim(state);
+      anim = respawnAnim(danceForModel(state));
       facing = anim.facing;
       pivot.rotation.y = facing;
       if (!mixer) return;
@@ -492,6 +508,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // beat: optional { time, bpm } from the game beat clock. Without it the
     // view counts its own time at the default BPM.
     sync(state, dt = 1 / 60, beat = null) {
+      state = danceForModel(state);
       placePlayer(state);
       let spin = 0;
       let rock = 0;

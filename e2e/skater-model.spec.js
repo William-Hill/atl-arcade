@@ -183,6 +183,30 @@ test("automatic quality downloads compact Marcus on a two-core desktop", async (
   expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
 });
 
+test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const poses = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const { danceNamed } = await import("/src/sim/skate/tricks.js");
+    const view = createSkaterView();
+    const poses = [];
+    for (const [from, to] of [["marcus", "nia"], ["nia", "marcus"]]) {
+      const style = { ...danceNamed("ATL Rydin", from), anim: "spin", time: 2.4, duration: 4.8 };
+      const rolling = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], tick: 1, style };
+      view.attachModel(await loadSkaterModel(to));
+      view.respawn(rolling);
+      view.sync(rolling);
+      poses.push([view.clip, view.weights[view.clip], view.group.rotation.y, style.clip]);
+    }
+    return poses;
+  });
+  expect(poses).toEqual([
+    ["dance_sitspin", 1, Math.PI, "dance_atlrydin"],
+    ["dance_atlrydin", 1, 0, "dance_sitspin"],
+  ]);
+});
+
 test("both Marcus player rigs transfer weight into dances and balance over the rail", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
   const results = await page.evaluate(async () => {

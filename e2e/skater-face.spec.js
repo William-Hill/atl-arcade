@@ -49,6 +49,33 @@ test(`Nia's ${small ? "phone decals" : "modeled expressions"} change the eyes an
 });
 }
 
+test("Nia's neck has no bright band where the PBR materials meet", async ({ page }) => {
+  const errors = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(String(err)));
+  await page.goto("/skater.html?skater=nia&view=face&look=pbr");
+  await page.waitForFunction(() => window.__skater?.ready);
+  const [above, below] = await page.evaluate(() => {
+    window.__skater.setFace("open", "neutral");
+    const gl = document.querySelector("canvas").getContext("webgl2");
+    // Two small patches left of the chin in the 1280 x 720 portrait.
+    // Average the green channel to smooth out pores. WebGL starts at the bottom.
+    function patch(y) {
+      const pixels = new Uint8Array(7 * 3 * 4);
+      gl.readPixels(594, gl.drawingBufferHeight - y - 3, 7, 3, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let sum = 0;
+      for (let i = 1; i < pixels.length; i += 4) sum += pixels[i];
+      return sum / 21;
+    }
+    return [patch(489), patch(495)];
+  });
+  expect(errors).toEqual([]);
+  expect(below).toBeGreaterThan(70);
+  expect(Math.abs(above - below)).toBeLessThan(6);
+});
+
 test("in the game Nia smiles while she stands and blinks", async ({ page }) => {
   await page.goto("/?level=greybox&mute=1");
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.skaterModel.loaded, null, { timeout: 30000 });

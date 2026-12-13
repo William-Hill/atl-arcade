@@ -4298,3 +4298,7 @@ Use the same virtual-globe coordinates for the iris color and its emissive fill.
 ## 2026-12-13 — Follow Nia’s expression shapes in close-up
 
 Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
+
+## 2026-12-13 — Carry Nia’s skin texture across the neckline
+
+Sample pigment and pore relief in the desktop player’s bind pose so the face, untextured neck strip and chest share one pattern across their separate UVs. Match the neck’s specular response at the join. Use the body atlas’s warm skin tones to keep the effect off the tank and joggers. Fade the smallest features first as the camera pulls back. In shade, use a cool fill on skin, a sky reflection on the cornea and the braids’ own texture to separate the rows. Review the neck in the PBR viewer, then check the portrait under a moving key light and in Eastside shade.

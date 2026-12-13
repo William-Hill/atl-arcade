@@ -145,7 +145,7 @@ it("supports a wheel on its rim as it rolls onto a raised path", () => {
 it("eases the rail snap over simulation ticks and clears the offset on respawn", () => {
   const view = createSkaterView();
   const model = fakeModel();
-  model.controls = { railEntryTime: 0.12, reset() {}, advanceJacket() {} };
+  model.name = "nia";
   view.attachModel(model);
   view.sync({ ...spawn(0), position: [0, 0, 0] });
   const rail = (tick) => ({
@@ -157,8 +157,8 @@ it("eases the rail snap over simulation ticks and clears the offset on respawn",
   const first = view.group.position.clone();
   view.sync(rail(1), 0);
   expect(view.group.position).toEqual(first);
-  view.sync(rail(8));
-  expect(view.group.position.toArray()).toEqual(rail(8).position);
+  view.sync(rail(9));
+  expect(view.group.position.toArray()).toEqual(rail(9).position);
   // Catch the snap even when two simulation steps share a render.
   view.respawn({ ...spawn(0), position: [0, 0, 0] });
   view.sync(rail(2), 2 / 60);
@@ -172,10 +172,12 @@ it("eases the rail snap over simulation ticks and clears the offset on respawn",
   expect(view.group.position.toArray()).toEqual(spawn(0).position);
 });
 
-it.each([1, -1])("reaches the rail before a short grind ends in direction %i", (direction) => {
+it.each([
+  ["nia", 1], ["nia", -1], ["marcus", 1], ["marcus", -1],
+])("%s reaches the rail before a short grind ends in direction %i", (name, direction) => {
   const view = createSkaterView({ grindables: [{ id: "bar", total: 3 }] });
   const model = fakeModel();
-  model.controls = { railEntryTime: 0.12, reset() {}, advanceJacket() {} };
+  model.name = name;
   view.attachModel(model);
   view.sync({ ...spawn(0), position: [0, 0, 0] });
   for (let tick = 1; tick <= 3; tick++) {
@@ -185,15 +187,43 @@ it.each([1, -1])("reaches the rail before a short grind ends in direction %i", (
     view.sync({
       ...spawn(0), tick, state: "grind", speed: 8, velocity: [direction * 8, 0, 0], position,
       grind: { id: "bar", s, direction, time: (tick - 1) / 60, balance: 0 },
-    });
-    if (tick === 3) expect(view.group.position.toArray()).toEqual(position);
+    }, 0);
+    if (tick === 3) {
+      expect(view.group.position.toArray()).toEqual(position);
+      expect(view.weights.grind_frontside).toBe(1);
+    }
   }
 });
 
-it("unfolds a hop on descent and starts the landing action at contact", () => {
+it.each(["nia", "marcus"])("%s carries an interrupted snap into a hop and resets on respawn", (name) => {
+  const view = createSkaterView();
+  const model = fakeModel();
+  model.name = name;
+  view.attachModel(model);
+  view.respawn({ ...spawn(0), position: [0, 0, 0] });
+  const approach = { ...spawn(0), speed: 6, tick: 1, position: [0.1, 0.3, 1], velocity: [6, 0, 0] };
+  view.sync({ ...approach, state: "grind", grind: { time: 0, balance: 0 } }, 0);
+  const hop = { ...approach, state: "air", airFrom: "grind", tick: 2, velocity: [6, 4, 0] };
+  view.sync(hop);
+  expect(view.clip).toBe("jump");
+  expect(view.group.position.z).toBeGreaterThan(0);
+  expect(view.group.position.z).toBeLessThan(0.25);
+  view.sync({ ...hop, tick: 12 });
+  expect(view.group.position.toArray()).toEqual(hop.position);
+  view.respawn(spawn(0));
+  view.sync(hop);
+  expect(view.group.position.toArray()).toEqual(hop.position);
+});
+
+it.each([
+  ["nia", "clean", "land"],
+  ["nia", "stumble", "land_stumble"],
+  ["marcus", "clean", "land"],
+  ["marcus", "stumble", "land_stumble"],
+])("%s prepares on descent and starts the %s landing on impact", (name, result, clip) => {
   const view = createSkaterView({ footIk: true, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
   const model = fakeModel();
-  model.controls = { landingLead: 0.16, reset() {}, advanceJacket() {} };
+  model.name = name;
   const land = model.animations.find((clip) => clip.name === "land");
   land.tracks.push(new THREE.NumberKeyframeTrack(".position[z]", [0, 1], [0, 1]));
   view.attachModel(model);
@@ -207,9 +237,18 @@ it("unfolds a hop on descent and starts the landing action at contact", () => {
     expect(model.root.position.z).toBe(0);
   }
   expect(view.weights.land).toBeGreaterThan(0.8);
-  view.sync({ ...spawn(0), position: [0, 0, 0], speed: 4 });
-  expect(view.clip).toBe("land");
-  expect(model.root.position.z).toBeGreaterThan(0);
+  const impact = { ...spawn(0), position: [0, 0, 0], speed: 4, landing: { result } };
+  view.sync(impact);
+  expect(view.clip).toBe(clip);
+  expect(view.weights[clip]).toBeGreaterThan(0);
+  if (clip === "land_stumble") expect(view.weights.land).toBeGreaterThan(0.7);
+  else expect(model.root.position.z).toBeGreaterThan(0);
+  view.sync(impact, 0.1);
+  expect(view.weights[clip]).toBeCloseTo(1);
+  view.sync(air);
+  expect(view.clip).toBe("jump");
+  view.respawn(impact);
+  expect(view.weights).toEqual({ coast: 1 });
 });
 
 describe("dances on the SPIN button", () => {

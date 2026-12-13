@@ -4354,3 +4354,9 @@ Measure each shin in its boot’s bind axes after foot placement for both deskto
 Project each planted skate’s travel along its own forward axis. Divide by the 29 mm wheel radius to turn the print on all four wheels together. Use signed riding speed on first contact and let the bearings coast during lifts, jumps and grinds. Nia’s circular print and Marcus’s wrapped print each use their own shader. The rigid wheel vertices still drive the terrain probes.
 
 At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.
+
+## 2026-12-13 — Balance over the skate plate on a grind (#585)
+
+Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
+
+Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.

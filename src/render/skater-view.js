@@ -9,6 +9,7 @@ import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight 
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
 import { compactSkateHeight, createMarcusMotion } from "./marcus-motion.js";
+import { createRailMotion, railTiming } from "./rail-motion.js";
 import { createFxRig } from "./anim-fx-rig.js";
 
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
@@ -93,6 +94,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   let ground = sampleGround;
   let legs = null;
   let marcus = null;
+  let railMotion = null;
+  let timing = null;
+  let rail = null;
   let skateHeight = null;
   let ikWeight = 0;
   let ikMs = 0;
@@ -102,34 +106,39 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   const saved = [];
   const railOffset = new THREE.Vector3();
   let railEntry = 0;
+  let snapTick = 0;
 
-  // The controller snaps up to 1.2 m onto the rail in a single tick.
-  // Carry the mesh through the approach and settle over the grind pose.
+  function beginRailEntry(state, dt) {
+    const { grind } = state;
+    const { approach } = railTiming(model.name, state.trick?.clip);
+    // After a long pause the old mesh may be nowhere near the rail.
+    if (dt >= approach) return 0;
+    railOffset.copy(group.position).addScaledVector(_v.fromArray(state.velocity), dt);
+    railOffset.sub(_v.fromArray(state.position));
+    snapTick = state.tick - Math.round(grind.time / FIXED_DT);
+    if (!rail || !(state.speed > 0)) return approach;
+    const ahead = grind.direction > 0 ? rail.total - grind.s : grind.s;
+    return Math.min(approach, grind.time + ahead / state.speed);
+  }
+
+  // Carry the approach through an immediate hop. The offset belongs to
+  // the snap tick, so repeated renders and hit stop cannot extend it.
   function placePlayer(state) {
-    const duration = model?.controls?.railEntryTime;
-    const grind = state.grind;
-    const dt = (state.tick - anim.prevTick) * FIXED_DT;
-    if (!duration || state.state !== "grind" || !grind || anim.prevTick === null || !Number.isFinite(dt) || dt < 0 || dt >= duration) {
-      group.position.fromArray(state.position);
+    const { grind } = state;
+    if (timing && state.state === "grind" && grind) {
+      if (rail?.id !== grind.id) rail = grindables.find((g) => g.id === grind.id);
+      const dt = (state.tick - anim.prevTick) * FIXED_DT;
+      if (anim.prevTick !== null && grind.time < dt) railEntry = beginRailEntry(state, dt);
+    } else if (state.state !== "air" || (state.airFrom !== "grind" && state.airFrom !== "fall")) {
       railEntry = 0;
-      return;
-    }
-    if (grind.time < dt) {
-      railOffset.copy(group.position);
-      railOffset.addScaledVector(_v.fromArray(state.velocity), dt);
-      railOffset.sub(_v.fromArray(state.position));
-      // A late snap may leave only a few ticks before the end pop.
-      const rail = grindables.find((g) => g.id === grind.id);
-      const ahead = rail ? (grind.direction > 0 ? rail.total - grind.s : grind.s) : Infinity;
-      railEntry = Math.min(duration, grind.time + ahead / state.speed);
     }
     group.position.fromArray(state.position);
-    if (railEntry > 0) {
-      // Count the snap tick too, so the final grind tick is on the rail.
-      const remaining = Math.max(0, 1 - (grind.time + FIXED_DT) / railEntry);
-      group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
-      group.position.y += 0.4 * remaining * (1 - remaining);
-    }
+    if (!railEntry) return;
+    const elapsed = (state.tick - snapTick + 1) * FIXED_DT;
+    if (!(elapsed > 0 && elapsed < railEntry)) return;
+    const remaining = 1 - elapsed / railEntry;
+    group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
+    group.position.y += 0.4 * remaining * (1 - remaining);
   }
 
   // Switching skaters keeps the current move and its scoring clock. Resolve
@@ -149,6 +158,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   function enter(name, fade) {
     const next = actions.get(name);
     if (!next) return;
+    if (timing && fade > 0) {
+      if (name === "jump" && blend?.target.startsWith("grind_")) {
+        fade = railTiming(model.name, blend.target).pop;
+      }
+      if (name === "land_stumble" && blend?.weights.land) fade = timing.stumble;
+      if (name.startsWith("grind_")) fade = railEntry || railTiming(model.name, name).approach;
+    }
     fade = marcus?.begin(blend?.target, name, fade) ?? fade;
     // The outgoing push can still be moving through a brief coast. Ease
     // that stroke into the rolling stride before the first recovery beat.
@@ -185,13 +201,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // Ease the tucked skates toward the first landing pose on descent.
   // Keep the action paused until enter() starts the actual impact.
   function prepareLanding(state, dt, previous) {
-    const lead = model.controls?.landingLead;
+    const lead = timing?.descent;
     const land = actions.get("land");
-    if (!lead || !land || !ground || !ikOn || anim.clip !== "jump" || state.state !== "air") return;
+    if (!lead || !land || !ground || anim.clip !== "jump" || state.state !== "air") return;
     const fallSpeed = -state.velocity?.[1];
     if (!(fallSpeed > 0) || blend.weights.land > 0) return;
     const [x, y, z] = state.position;
-    const floor = ground(x, z, y);
+    const floor = skateGround(x, z, y);
     const height = floor ? Math.max(0, y - floor.height) : Infinity;
     const remaining = (Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height) - fallSpeed) / SKATE.gravity;
     const target = THREE.MathUtils.smoothstep(lead - remaining, 0, lead);
@@ -306,7 +322,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // controller floor and ease the correction out on other moves.
   function settleCompactRoll(state) {
     const { push = 0, coast = 0, [marcusRide]: ride = 0 } = blend.weights;
-    const rolling = push + coast + ride;
+    const landing = (blend.weights.land ?? 0) + (blend.weights.land_stumble ?? 0);
+    const rolling = push + coast + ride + landing;
     if (!rolling) return;
     const gap = skateHeight() - state.position[1];
     if (Math.abs(gap) < 0.16) group.position.y += (0.0005 - gap) * rolling;
@@ -494,7 +511,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         legs.all = [legs.hips, ...["left", "right"].flatMap((k) => [legs[k].upLeg, legs[k].leg, legs[k].foot])];
       }
       marcus = createMarcusMotion(group, legs, saveBone, moveAnkle);
-      skateHeight = marcus && !model.controls ? compactSkateHeight(model.skinnedMeshes) : null;
+      timing = railTiming(model.name);
+      railMotion = createRailMotion(group, model, legs, saveBone, moveAnkle);
+      railEntry = 0;
+      skateHeight = railMotion && !model.controls ? compactSkateHeight(model.skinnedMeshes) : null;
       anim = createAnimState();
       faceState = createFaceState();
       current = null;
@@ -522,6 +542,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // not carry over.
     respawn(state) {
       railEntry = 0;
+      rail = null;
+      railMotion?.reset();
       group.position.set(state.position[0], state.position[1], state.position[2]);
       group.rotation.set(0, state.yaw, 0, "YXZ");
       lean = 0;
@@ -534,6 +556,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       pivot.rotation.y = facing;
       if (!mixer) return;
       restoreBones();
+      rig?.restore();
+      rig?.reset();
+      fx = createFxState();
+      prevTurn = null;
       ikWeight = 0;
       blend = null;
       current = null;
@@ -581,11 +607,17 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
-      const bank = marcus && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
+      const bank = railMotion && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
       group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
         const previousLand = blend.weights.land ?? 0;
-        blend = stepBlend(blend, dt * mixer.timeScale);
+        // The sim can keep moving through cosmetic hit stop. Reach
+        // the stance with the mesh even on a two-tick rail.
+        let blendDt = dt * mixer.timeScale;
+        if (railEntry && state.state === "grind" && blend.t < railEntry && !frozen) {
+          blendDt = Math.max(0, (state.tick - snapTick + 1) * FIXED_DT - blend.t);
+        }
+        blend = stepBlend(blend, blendDt);
         prepareLanding(state, dt * mixer.timeScale, previousLand);
         applyWeights();
         applyLean();
@@ -608,7 +640,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         marcus?.transfer(blend);
         const ikReady = ikOn && legs && ground;
         let wheelClearance;
-        ikWeight = ikReady ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
+        ikWeight = ikReady && state.state !== "grind" ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
         if (ikReady) {
           const t0 = performance.now();
           if (ikWeight > 0) applyFootIk(state);
@@ -616,7 +648,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           ikMs = performance.now() - t0;
         }
         if (skateHeight && ground && state.state === "rolling") settleCompactRoll(state);
-        marcus?.balance(state, blend);
+        railMotion?.balance(state, blend, rail);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);
         if (!frozen && model.controls) {

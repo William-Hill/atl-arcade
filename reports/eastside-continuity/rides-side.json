@@ -1,6 +1,6 @@
 {
   "issue": 477,
-  "date": "2026-12-13T20:43:49.428Z",
+  "date": "2026-12-13T20:48:12.522Z",
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "viewport": {
     "width": 960,
@@ -5230,6 +5230,137 @@
             230.53,
             23,
             -296.54
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "seam-zone-3-zone-4": {
+      "seam": "zone 3 / zone 4",
+      "z": 195,
+      "trailMeters": 1227,
+      "near": "Freedom Parkway",
+      "planned": {
+        "meters": 100.7,
+        "ticks": 1189,
+        "end": [
+          307.67835029868957,
+          25.343254485938505,
+          167.94680242373158
+        ],
+        "offTrack": 4.4
+      },
+      "end": [
+        307.67835029868957,
+        25.343254485938505,
+        167.94680242373158
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 237,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.455,
+      "minClearanceAt": {
+        "at": [
+          287.4,
+          25.9,
+          211.9
+        ],
+        "meters": 1247,
+        "near": "North Highland area",
+        "tick": 25614
+      },
+      "minScreenHeight": 0.196,
+      "minScreenHeightAt": {
+        "at": [
+          301,
+          25.5,
+          185.9
+        ],
+        "meters": 1217,
+        "near": "Freedom Parkway",
+        "tick": 26014
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            308,
+            25.3,
+            167
+          ],
+          "meters": 1197,
+          "near": "Freedom Parkway",
+          "tick": 25034,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 50,
+          "file": "seam-zone-3-zone-4-turn.jpg",
+          "skater": [
+            307.28,
+            25.35,
+            169.1
           ],
           "loading": []
         }

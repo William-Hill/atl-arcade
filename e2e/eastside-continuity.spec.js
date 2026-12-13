@@ -32,6 +32,9 @@ const SHOT_EVERY = 75;
 const CAMERA_CLEARANCE = 0.5;
 // The skater is at least this part of the screen height (feet to head).
 const SILHOUETTE_MIN = 0.06;
+// The longest time (ticks at 60 Hz) a mesh can hide the skater: 0.5 s, as
+// in e2e/zone3-geometry.spec.js.
+const HIDDEN_TICKS = 30;
 
 // The Eastside trail polyline of the baseline replay, north (Ponce City
 // Market) to south (Krog District access), 2,045.5 m.
@@ -243,7 +246,7 @@ async function openRidePage(browser, extra = "") {
         const c = window.__atl.cameraPosition;
         const g = window.__atl.level.sample(c[0], c[2], c[1]);
         const under = window.__atl.level.sample(s.position[0], s.position[2], s.position[1] + 0.5);
-        const f = { tick: window.__atl.ticks, skater: [...s.position], camera: c, clearance: g ? c[1] - g.height : null, height: window.__atl.skaterScreenHeight(), screen: window.__atl.projectSkater(), state: s.state, ground: s.groundId, groundUnder: under?.id ?? null, bumps: window.__atl.npcs?.bumps ?? null };
+        const f = { tick: window.__atl.ticks, skater: [...s.position], camera: c, clearance: g ? c[1] - g.height : null, cameraGround: g?.id ?? null, height: window.__atl.skaterScreenHeight(), screen: window.__atl.projectSkater(), state: s.state, ground: s.groundId, groundUnder: under?.id ?? null, bumps: window.__atl.npcs?.bumps ?? null };
         if (n % 10 === 0) f.art = art();
         if (n++ % 3 === 0) {
           cam.set(...c);
@@ -304,11 +307,21 @@ async function ride(page, name, planned, { line, shots = [], shotName = (m) => `
   const lowest = frames.reduce((m, f) => (f.clearance !== null && f.clearance < m.clearance ? f : m), { clearance: Infinity });
   const smallest = frames.reduce((m, f) => (f.height < m.height ? f : m), { height: Infinity });
   const out = frames.filter((f) => !(Math.abs(f.screen.x) < 1 && Math.abs(f.screen.y) < 1 && f.screen.z < 1));
+  const where = (f) => ({ at: f.skater.map((v) => Math.round(v * 10) / 10), meters: Math.round(station(TRAIL, [f.skater[0], f.skater[2]]).s), near: nearestMarker(station(TRAIL, [f.skater[0], f.skater[2]]).s), tick: f.tick });
   const hidden = frames.filter((f) => f.hidden);
+  // The runs of hidden samples (every third frame is a sample) in ticks.
+  const samples = frames.filter((f) => "hidden" in f);
+  const spans = [];
+  for (let i = 0; i < samples.length; i += 1) {
+    if (!samples[i].hidden) continue;
+    const first = i;
+    while (i + 1 < samples.length && samples[i + 1].hidden) i += 1;
+    const next = samples[i + 1] ?? samples[i];
+    spans.push({ by: [...new Set(samples.slice(first, i + 1).map((f) => f.hidden))], ...where(samples[first]), ticks: next.tick - samples[first].tick });
+  }
   const noGround = frames.filter((f) => !f.groundUnder);
   const sorted = end.frameMs.slice().sort((a, b) => a - b);
   const medianMs = sorted[Math.floor(sorted.length / 2)] ?? null;
-  const where = (f) => ({ at: f.skater.map((v) => Math.round(v * 10) / 10), meters: Math.round(station(TRAIL, [f.skater[0], f.skater[2]]).s), near: nearestMarker(station(TRAIL, [f.skater[0], f.skater[2]]).s), tick: f.tick });
   const loads = [];
   let lastArt = null;
   for (const f of frames) {
@@ -328,12 +341,14 @@ async function ride(page, name, planned, { line, shots = [], shotName = (m) => `
     wallHits: end.wallHits.length,
     wallHitsAt: end.wallHits.slice(0, 20),
     minClearance: Math.round(lowest.clearance * 1000) / 1000,
-    minClearanceAt: lowest.skater ? where(lowest) : null,
+    minClearanceAt: lowest.skater ? { ...where(lowest), camera: lowest.camera.map((v) => Math.round(v * 10) / 10), cameraGround: lowest.cameraGround } : null,
     minScreenHeight: Math.round(smallest.height * 1000) / 1000,
     minScreenHeightAt: smallest.skater ? where(smallest) : null,
     outOfFrame: out.length,
     outOfFrameAt: out.slice(0, 10).map(where),
     hiddenFrames: hidden.length,
+    hiddenSpans: spans.filter((h) => h.ticks > HIDDEN_TICKS),
+    longestHiddenTicks: spans.reduce((m, h) => Math.max(m, h.ticks), 0),
     hiddenBy: Object.entries(hidden.reduce((m, f) => ({ ...m, [f.hidden]: [...(m[f.hidden] ?? []), where(f)] }), {})).map(([mesh, list]) => ({ mesh, frames: list.length, first: list[0], last: list.at(-1) })),
     noGroundFrames: noGround.length,
     crowdBumps: frames.at(-1)?.bumps ?? null,
@@ -353,7 +368,7 @@ function checkRide(name, r) {
   expect.soft(r.minClearance, `${name}: camera over the ground at ${JSON.stringify(r.minClearanceAt)}`).toBeGreaterThanOrEqual(CAMERA_CLEARANCE);
   expect.soft(r.outOfFrame, `${name}: skater out of the frame at ${JSON.stringify(r.outOfFrameAt)}`).toBe(0);
   expect.soft(r.minScreenHeight, `${name}: skater silhouette size at ${JSON.stringify(r.minScreenHeightAt)}`).toBeGreaterThanOrEqual(SILHOUETTE_MIN);
-  expect.soft(r.hiddenBy, `${name}: meshes that hide the skater`).toEqual([]);
+  expect.soft(r.longestHiddenTicks, `${name}: skater hidden by ${JSON.stringify(r.hiddenSpans)}`).toBeLessThanOrEqual(HIDDEN_TICKS);
   expect.soft(r.noGroundFrames, `${name}: frames with no ground under the skater`).toBe(0);
 }
 

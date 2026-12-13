@@ -71,7 +71,14 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",
+  "candidate_sha256": "860e6c0c27842a7e394a4db0dfed289f9ab8f319a923d741d1561e150c50a7fd",
+  "smooth_quad": {
+    "input_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",
+    "tool": "Python 3.13 close_loop.py",
+    "prompt": "Join the 21 discontinuous tracks between keys 143 and 6 with cubic Hermite curves. Use the adjacent one-frame tangents, align quaternion signs, normalize rotations and duplicate key zero at key 149.",
+    "credits": "Skate ATL original Nia dance_smoothquad",
+    "date": "2026-12-13"
+  },
   "mesh_materials": [
     "Warm cream rib cotton and forest joggers",
     "Nia — continuous body skin and band",
@@ -165,7 +172,8 @@
       "coast",
       "carve_left",
       "carve_right",
-      "land"
+      "land",
+      "dance_smoothquad"
     ],
     "portrait_strands": 5820,
     "source_fields": {

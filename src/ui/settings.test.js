@@ -45,7 +45,7 @@ describe("normalizeSettings", () => {
   });
 
   it("keeps good values and clamps the walker count", () => {
-    expect(normalizeSettings({ quality: "phone", look: "pbr", peds: 50, shadows: false, ink: false, bloom: false, reduceMotion: true })).toEqual({ quality: "phone", look: "pbr", peds: 50, shadows: false, ink: false, bloom: false, reduceMotion: true });
+    expect(normalizeSettings({ quality: "phone", look: "pbr", peds: 50, shadows: false, ink: false, bloom: false, reduceMotion: true })).toEqual({ quality: "phone", look: "pbr", peds: 50, shadows: false, ink: false, bloom: false, reduceMotion: true, fxTime: "smooth" });
     expect(normalizeSettings({ peds: "999" }).peds).toBe(400);
     expect(normalizeSettings({ peds: -3 }).peds).toBe(0);
     expect(normalizeSettings({ peds: "0" }).peds).toBe(0);
@@ -183,5 +183,37 @@ describe("the reduced-motion option (#97)", () => {
   it("is a live setting, not a reload setting", () => {
     expect(sourcesOf(new URLSearchParams(""), normalizeSettings({ reduceMotion: true })).reduceMotion).toBe("saved");
     expect(reloadKeys(effectiveSettings(DEFAULT_SETTINGS, "high"), effectiveSettings({ ...DEFAULT_SETTINGS, reduceMotion: true }, "high"))).toEqual([]);
+  });
+});
+
+describe("the saved effect time (#502)", () => {
+  const storage = () => {
+    const map = new Map();
+    return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)) };
+  };
+
+  it("keeps only smooth and stepped; the default is smooth", () => {
+    expect(DEFAULT_SETTINGS.fxTime).toBe("smooth");
+    expect(normalizeSettings(null).fxTime).toBe("smooth");
+    expect(normalizeSettings({ fxTime: "stepped" }).fxTime).toBe("stepped");
+    expect(normalizeSettings({ fxTime: "smooth" }).fxTime).toBe("smooth");
+    for (const bad of ["STEPPED", "twos", "", 12, true, null, ["stepped"], { mode: "stepped" }]) expect(normalizeSettings({ fxTime: bad }).fxTime).toBe("smooth");
+  });
+
+  it("a saved stepped time comes back from storage, and a menu save keeps it", () => {
+    const s = storage();
+    s.setItem(SETTINGS_KEY, JSON.stringify({ fxTime: "stepped" }));
+    const saved = readSettings(s);
+    expect(saved.fxTime).toBe("stepped");
+    // The menu starts from choiceFrom() and saves its state.
+    const choice = choiceFrom(new URLSearchParams("quality=low"), saved);
+    expect(writeSettings(s, { ...choice, ink: false })).toBe(true);
+    expect(readSettings(s)).toMatchObject({ fxTime: "stepped", ink: false });
+  });
+
+  it("a saved value that is not a mode reads as smooth", () => {
+    const s = storage();
+    s.setItem(SETTINGS_KEY, JSON.stringify({ fxTime: "fast" }));
+    expect(readSettings(s).fxTime).toBe("smooth");
   });
 });

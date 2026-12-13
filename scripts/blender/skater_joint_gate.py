@@ -37,7 +37,7 @@ import skater_joint_limits as anatomy  # noqa: E402
 FPS = 30
 P = joint_gate.PREFIX
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SKATERS = {"nia": "assets/skaters/nia/skater.glb", "marcus": "assets/skaters/marcus/skater.glb"}
+SKATERS = {"nia": "assets/skaters/nia/hero/skater.glb", "marcus": "assets/skaters/marcus/skater.glb"}
 
 
 def load(src):

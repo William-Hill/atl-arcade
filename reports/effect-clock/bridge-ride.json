@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-09T23:07:28.487Z",
+  "start": {
+    "x": -214.9,
+    "z": 772.84,
+    "yaw": 1.5525
+  },
+  "ride": [
+    {
+      "keys": [
+        "W"
+      ],
+      "frames": 10
+    },
+    {
+      "keys": [
+        "F"
+      ],
+      "frames": 24
+    },
+    {
+      "keys": [
+        "W"
+      ],
+      "frames": 6
+    },
+    {
+      "keys": [
+        "W",
+        "Space"
+      ],
+      "frames": 1
+    },
+    {
+      "keys": [
+        "W"
+      ],
+      "frames": 10
+    },
+    {
+      "keys": [
+        "W",
+        "Space"
+      ],
+      "frames": 1
+    },
+    {
+      "keys": [],
+      "frames": 12
+    }
+  ],
+  "same": true,
+  "smooth": {
+    "ticks": 325,
+    "falls": [
+      184
+    ],
+    "bails": [
+      184
+    ],
+    "snaps": [
+      56,
+      129
+    ],
+    "lands": [
+      113,
+      191,
+      236,
+      291
+    ],
+    "moves": [
+      "104:Ledge Grind",
+      "129:Manual",
+      "236:Hop",
+      "291:Hop"
+    ],
+    "banks": [],
+    "score": 82,
+    "clock": {
+      "mode": "smooth",
+      "stops": 2
+    }
+  },
+  "stepped": {
+    "ticks": 325,
+    "falls": [
+      184
+    ],
+    "bails": [
+      184
+    ],
+    "snaps": [
+      56,
+      129
+    ],
+    "lands": [
+      113,
+      191,
+      236,
+      291
+    ],
+    "moves": [
+      "104:Ledge Grind",
+      "129:Manual",
+      "236:Hop",
+      "291:Hop"
+    ],
+    "banks": [],
+    "score": 131,
+    "clock": {
+      "mode": "stepped",
+      "stops": 2
+    }
+  },
+  "nofx": {
+    "ticks": 325,
+    "falls": [
+      184
+    ],
+    "bails": [
+      184
+    ],
+    "snaps": [
+      56,
+      129
+    ],
+    "lands": [
+      113,
+      191,
+      236,
+      291
+    ],
+    "moves": [
+      "104:Ledge Grind",
+      "129:Manual",
+      "236:Hop",
+      "291:Hop"
+    ],
+    "banks": [],
+    "score": 82,
+    "clock": {
+      "mode": "smooth",
+      "stops": 0
+    }
+  }
+}

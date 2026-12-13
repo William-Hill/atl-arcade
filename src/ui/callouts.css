@@ -20,35 +20,35 @@
 #callout[hidden] { display: none; }
 #callout .co-card { transform-origin: 50% 60%; will-change: transform, opacity; }
 #callout .co-text {
-  font: italic 900 clamp(48px, 9vw, 112px) / 1 system-ui, "Arial Black", sans-serif;
+  font: italic var(--ui-weight-black) var(--ui-display) / 1 var(--ui-font-display);
   letter-spacing: 0.02em;
-  color: var(--co-fill, #f3f3f7);
-  -webkit-text-stroke: 0.1em #0b0b12;
+  color: var(--co-fill);
+  -webkit-text-stroke: 0.1em var(--ui-ink);
   paint-order: stroke fill;
-  text-shadow: 0.06em 0.07em 0 #0b0b12, 0.1em 0.12em 0 var(--co-glow, #ff5fb2);
+  text-shadow: 0.06em 0.07em 0 var(--ui-ink), 0.1em 0.12em 0 var(--co-glow);
   overflow-wrap: anywhere;
 }
 #callout .co-sub {
   margin-top: 6px;
-  font: italic 900 clamp(24px, 3.6vw, 44px) / 1.1 system-ui, "Arial Black", sans-serif;
+  font: italic var(--ui-weight-black) var(--ui-display-sub) / 1.1 var(--ui-font-display);
   letter-spacing: 0.04em;
-  color: #f3f3f7;
-  -webkit-text-stroke: 0.12em #0b0b12;
+  color: var(--ui-text);
+  -webkit-text-stroke: 0.12em var(--ui-ink);
   paint-order: stroke fill;
-  text-shadow: 0.06em 0.07em 0 #0b0b12;
+  text-shadow: 0.06em 0.07em 0 var(--ui-ink);
 }
 #callout .co-sub[hidden] { display: none; }
 
 /* The tones. Each fill keeps a 4.5:1 or more contrast with the ink outline. */
-#callout[data-tone="count"] { --co-fill: #f3f3f7; --co-glow: #5fd4ff; }
+#callout[data-tone="count"] { --co-fill: var(--ui-paper); --co-glow: var(--ui-cyan); }
 #callout[data-tone="count"] .co-text { font-size: clamp(72px, 14vw, 160px); }
-#callout[data-tone="go"] { --co-fill: #ffd166; --co-glow: #ff5fb2; }
-#callout[data-tone="claim"] { --co-fill: #7cf2c8; --co-glow: #c9962e; }
-#callout[data-tone="combo"] { --co-fill: #ff80c4; --co-glow: #5fd4ff; }
-#callout[data-tone="end"] { --co-fill: #f3f3f7; --co-glow: #ff5fb2; }
-#callout[data-tone="gold"] { --co-fill: #ffd166; --co-glow: #c9962e; }
-#callout[data-tone="silver"] { --co-fill: #dfe3f0; --co-glow: #7d86a8; }
-#callout[data-tone="bronze"] { --co-fill: #f0a868; --co-glow: #8a4f24; }
+#callout[data-tone="go"] { --co-fill: var(--ui-gold); --co-glow: var(--ui-pink); }
+#callout[data-tone="claim"] { --co-fill: var(--ui-mint); --co-glow: var(--card-gold); }
+#callout[data-tone="combo"] { --co-fill: var(--ui-pink-text); --co-glow: var(--ui-cyan); }
+#callout[data-tone="end"] { --co-fill: var(--ui-paper); --co-glow: var(--ui-pink); }
+#callout[data-tone="gold"] { --co-fill: var(--ui-gold); --co-glow: var(--card-gold); }
+#callout[data-tone="silver"] { --co-fill: var(--ui-silver); --co-glow: var(--ui-silver-deep); }
+#callout[data-tone="bronze"] { --co-fill: var(--ui-bronze); --co-glow: var(--ui-bronze-deep); }
 #callout[data-tone="gold"] .co-text,
 #callout[data-tone="silver"] .co-text,
 #callout[data-tone="bronze"] .co-text { font-size: clamp(64px, 12vw, 144px); }
@@ -62,16 +62,16 @@ body.callout-end #results .results-card { opacity: 0; transition: none; }
    bottom). */
 @media (max-width: 600px) and (orientation: portrait) {
   #callout { top: 56vh; width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
-  #callout .co-text { font-size: clamp(40px, 12vw, 64px); }
-  #callout[data-tone="count"] .co-text { font-size: 96px; }
-  #callout .co-sub { font-size: 26px; }
+  #callout .co-text { font-size: var(--ui-display-phone); }
+  #callout[data-tone="count"] .co-text { font-size: var(--ui-display-count); }
+  #callout .co-sub { font-size: var(--ui-text-3xl); }
 }
 
 /* A phone in landscape: between the HUD column and the buttons, as the
    banner (262 px on each side). */
 @media (max-height: 500px) {
   #callout { top: 56vh; width: max(260px, calc(100vw - 2 * (262px + env(safe-area-inset-right)))); min-width: 0; }
-  #callout .co-text { font-size: 40px; }
-  #callout[data-tone="count"] .co-text { font-size: 72px; }
-  #callout .co-sub { font-size: 22px; margin-top: 2px; }
+  #callout .co-text { font-size: var(--ui-display-short); }
+  #callout[data-tone="count"] .co-text { font-size: var(--ui-display-short-count); }
+  #callout .co-sub { font-size: var(--ui-text-2xl); margin-top: 2px; }
 }

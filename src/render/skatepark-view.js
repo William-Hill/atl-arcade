@@ -84,11 +84,15 @@ function toonRamp() {
 
 // `after` (a promise) holds the downloads back until the first frame (#190).
 // `low` takes the coarse LOD of a feature that has one (the phone and low tiers).
-export function createSkateparkView(skatepark, { look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM } = {}) {
+// `shared` is the `material` promise of a different view with the same look
+// (#518): this view uses that material, so it loads no trim texture. When
+// that view is not there or fails, this view loads its own trim sheet.
+// The result has `material`: a promise of the material of this view.
+export function createSkateparkView(skatepark, { look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM, shared = null } = {}) {
   const group = new THREE.Group();
   group.name = `skatepark-${skatepark.id}`;
   const files = [...new Set(skatepark.placements.map((p) => p.file))];
-  const stats = { id: skatepark.id, placed: skatepark.placements.length, files: files.length, loaded: false, drawCalls: 0, triangles: 0, error: null };
+  const stats = { id: skatepark.id, placed: skatepark.placements.length, files: files.length, loaded: false, drawCalls: 0, triangles: 0, sharedMaterial: false, error: null };
   // Every file has its own copy of the one material, and the park keeps the
   // material of its first file. So only the first file loads the trim
   // sheet (the color map alone in the toon look); the other files get the
@@ -100,14 +104,16 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
   };
   const first = loaderFor(look === "pbr" ? ["color", "normal", "orm"] : ["color"]);
   const rest = loaderFor([]);
+  let material = null;
   const ready = (async () => {
     await after;
+    const given = shared ? await Promise.resolve(shared).catch(() => null) : null;
     const scenes = new Map(
       await Promise.all(
         files.map(async (file, i) => {
           const url = skateFeatureUrl(file, urls);
           if (!url) throw new Error(`skatepark: no file for ${file}`);
-          return [file, (await (i === 0 ? first : rest).loadAsync(url)).scene];
+          return [file, (await (i === 0 && !given ? first : rest).loadAsync(url)).scene];
         }),
       ),
     );
@@ -126,13 +132,21 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
     const indexed = parts.every((g) => g.index);
     const geometry = mergeGeometries(indexed ? parts : parts.map((g) => (g.index ? g.toNonIndexed() : g)));
     for (const g of parts) g.dispose();
+    if (given) {
+      // The materials of the files have the blank pixel only: none stays.
+      spare.add(source);
+      source = given;
+      stats.sharedMaterial = true;
+    }
     // GLTFLoader makes a material and its textures for each file: one set stays.
     for (const mat of spare) {
       for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) if (mat[k] && mat[k] !== source[k]) mat[k].dispose();
       mat.dispose();
     }
-    let material = source;
-    if (look === "pbr") {
+    material = source;
+    if (given) {
+      // The other view made this material for the look.
+    } else if (look === "pbr") {
       material.envMapIntensity = ENV_LIGHT.props;
     } else {
       material = litMaterial(look, { map: source.map }, { gradientMap: toonRamp() });
@@ -151,5 +165,5 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
     stats.error = String(err);
     throw err;
   });
-  return { group, ready, stats };
+  return { group, ready, stats, material: ready.then(() => material, () => null) };
 }

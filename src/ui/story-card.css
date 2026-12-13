@@ -11,9 +11,9 @@
 
 #fullmap .fullmap-card.is-story,
 #story-view .fullmap-card.is-story {
-  --story-paper: #f5ecd7;
-  --story-ink: #0b0b12;
-  --story-band: #f0c060;
+  --story-paper: var(--card-paper);
+  --story-ink: var(--ui-ink);
+  --story-band: var(--card-band);
   --story-w: min(340px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc((100dvh - 120px) * 0.75));
   width: var(--story-w);
   height: auto;
@@ -23,11 +23,11 @@
   gap: 0;
   overflow: hidden;
   border: 3px solid var(--story-ink);
-  border-radius: 14px;
+  border-radius: var(--ui-radius-lg);
   background: var(--story-paper);
   color: var(--story-ink);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
-  font: 14px/1.35 system-ui, sans-serif;
+  box-shadow: 0 6px 22px var(--ui-shade);
+  font: var(--ui-text-md)/1.35 var(--ui-font);
 }
 #fullmap .fullmap-card.is-story { bottom: calc(12px + env(safe-area-inset-bottom)); }
 
@@ -45,22 +45,22 @@
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-kind[hidden] { display: none; }
 /* The `short` line restates a fact, so the card shows only the facts. */
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-short { display: none; }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.15; color: var(--story-ink); }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 1; color: var(--story-ink); }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-title { margin: 0; font-size: var(--ui-text-xl); font-weight: var(--ui-weight-heavy); line-height: 1.15; color: var(--story-ink); }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-kind { font-size: var(--ui-text-xs); font-weight: var(--ui-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; opacity: 1; color: var(--story-ink); }
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-close {
   flex: none;
   width: 36px;
   height: 36px;
   border: 2px solid var(--story-ink);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.55);
+  border-radius: var(--ui-radius);
+  background: var(--ui-fill-on-light);
   color: var(--story-ink);
-  font: 800 20px/1 system-ui, sans-serif;
+  font: var(--ui-weight-heavy) var(--ui-text-2xl)/1 var(--ui-font);
   cursor: pointer;
 }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-close:focus-visible { outline: 3px solid var(--story-ink); outline-offset: 2px; }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-close:focus-visible { outline: var(--ui-focus-ring-on-light); outline-offset: var(--ui-focus-offset); box-shadow: none; }
 
-.story-card-art { margin: 0; flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 3px solid var(--story-ink); background: #b6dbf2; }
+.story-card-art { margin: 0; flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 3px solid var(--story-ink); background: var(--card-sky); }
 .story-card-art[hidden], .story-card-stamp[hidden] { display: none; }
 .story-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* The plain panel (a Found or an Unknown spot) has no art and no stamp. */
@@ -72,11 +72,12 @@
   top: 64px;
   z-index: 1;
   padding: 2px 10px;
-  border: 3px solid #a3135f;
-  border-radius: 6px;
-  background: rgba(245, 236, 215, 0.92);
-  color: #a3135f;
-  font: 900 20px/1.1 system-ui, sans-serif;
+  border: 3px solid var(--card-stamp);
+  border-radius: var(--ui-radius-sm);
+  /* Opaque paper: the stamp pink is 6.6:1 on it, over any picture (#259). */
+  background: var(--card-paper);
+  color: var(--card-stamp);
+  font: var(--ui-weight-black) var(--ui-text-2xl)/1.1 var(--ui-font);
   letter-spacing: 0.12em;
   transform: rotate(-8deg);
   pointer-events: none;
@@ -84,10 +85,10 @@
 
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-body { flex: 1; min-height: 0; padding: 8px 12px 10px; overflow-y: auto; overscroll-behavior: contain; }
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-facts { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-fact { font-weight: 600; }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source { display: block; font-size: 12px; opacity: 1; color: #3b3a36; }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source a { color: #1d4f91; text-decoration: underline; }
-:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source a:focus-visible { outline: 2px solid var(--story-ink); outline-offset: 2px; }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-fact { font-weight: var(--ui-weight-medium); }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source { display: block; font-size: var(--ui-text-xs); opacity: 1; color: var(--card-muted); }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source a { color: var(--card-link); text-decoration: underline; }
+:is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-source a:focus-visible { outline: var(--ui-focus-ring-on-light); outline-offset: var(--ui-focus-offset); box-shadow: none; }
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-foot { flex: none; padding: 6px 12px 10px; }
 :is(#fullmap, #story-view) .fullmap-card.is-story .fullmap-card-foot:empty { display: none; }
 
@@ -98,7 +99,7 @@
   border-color: transparent;
   background:
     linear-gradient(var(--story-paper), var(--story-paper)) padding-box,
-    linear-gradient(115deg, #b8860b, #fff3b0 20%, #c9962e 35%, #e0f7ff 50%, #d4a5ff 65%, #fff3b0 80%, #b8860b) border-box;
+    linear-gradient(115deg, var(--card-foil-1), var(--card-foil-2) 20%, var(--card-gold) 35%, var(--card-foil-3) 50%, var(--card-foil-4) 65%, var(--card-foil-2) 80%, var(--card-foil-1)) border-box;
   background-size: 100% 100%, 300% 300%;
   animation: story-foil 3.2s linear infinite;
 }
@@ -142,7 +143,7 @@
   align-items: center;
   justify-content: center;
   padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-  background: rgba(11, 11, 18, 0.7);
+  background: var(--ui-pill);
 }
 #story-view[hidden] { display: none; }
 #story-view .fullmap-card { position: relative; display: flex; flex-direction: column; }
@@ -155,11 +156,11 @@
    it is long. Each card is a 44 px or larger touch target. */
 .results-spots { margin: 0 0 14px; }
 .results-spots[hidden] { display: none; }
-.results-spots-title { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+.results-spots-title { margin: 0 0 6px; font-size: var(--ui-text-md); font-weight: var(--ui-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
 .results-spot-row { list-style: none; margin: 0; padding: 2px 2px 6px; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .results-spot-row li { flex: none; scroll-snap-align: start; }
 .results-spot {
-  --story-band: #f0c060;
+  --story-band: var(--card-band);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -167,19 +168,18 @@
   aspect-ratio: 3 / 4;
   padding: 0;
   overflow: hidden;
-  border: 2px solid #0b0b12;
-  border-radius: 8px;
-  background: #f5ecd7;
-  color: #0b0b12;
-  font: 700 12px/1.2 system-ui, sans-serif;
+  border: 2px solid var(--ui-ink);
+  border-radius: var(--ui-radius);
+  background: var(--card-paper);
+  color: var(--ui-ink);
+  font: var(--ui-weight-bold) var(--ui-text-xs)/1.2 var(--ui-font);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
 }
-.results-spot::before { content: ""; flex: none; height: 8px; background: var(--story-band); border-bottom: 2px solid #0b0b12; }
-.results-spot[data-foil="1"] { border-color: #c9962e; box-shadow: 0 0 0 2px #fff3b0; }
-.results-spot:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
-.results-spot-art { flex: none; aspect-ratio: 16 / 9; background: #b6dbf2; border-bottom: 2px solid #0b0b12; }
+.results-spot::before { content: ""; flex: none; height: 8px; background: var(--story-band); border-bottom: 2px solid var(--ui-ink); }
+.results-spot[data-foil="1"] { border-color: var(--card-gold); box-shadow: 0 0 0 2px var(--card-foil-2); }
+.results-spot-art { flex: none; aspect-ratio: 16 / 9; background: var(--card-sky); border-bottom: 2px solid var(--ui-ink); }
 .results-spot-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .results-spot-name { flex: 1; padding: 4px 6px; overflow: hidden; }
 .results-spot-stamp {
@@ -187,17 +187,18 @@
   right: 4px;
   top: 14px;
   padding: 0 4px;
-  border: 2px solid #a3135f;
-  border-radius: 4px;
-  background: rgba(245, 236, 215, 0.92);
-  color: #a3135f;
-  font: 900 11px/1.2 system-ui, sans-serif;
+  border: 2px solid var(--card-stamp);
+  border-radius: var(--ui-radius-xs);
+  /* Opaque paper: the stamp pink is 6.6:1 on it, over any picture (#259). */
+  background: var(--card-paper);
+  color: var(--card-stamp);
+  font: var(--ui-weight-black) var(--ui-text-2xs)/1.2 var(--ui-font);
   letter-spacing: 0.08em;
   transform: rotate(-8deg);
 }
 @media (max-width: 600px), (max-height: 500px) {
   .results-spots { margin-bottom: 8px; }
-  .results-spot { width: 76px; font-size: 11px; }
+  .results-spot { width: 76px; font-size: var(--ui-text-2xs); }
 }
 
 /* A closed card stays hidden: the grid rule of a short screen above has the

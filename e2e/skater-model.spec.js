@@ -298,6 +298,92 @@ test("Marcus eases out of Push and keeps his shoulders relaxed through ATL Rydin
   }
 });
 
+test("Marcus enters all 13 dances off either skate and carries a spin through takeoff", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const samples = await page.evaluate(async () => {
+    const { ONE_BUTTON_SETS } = await import("/src/input/one-button.js");
+    const { danceNamed } = await import("/src/sim/skate/tricks.js");
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const { compactSkateHeight } = await import("/src/render/marcus-motion.js");
+    const samples = [];
+    const dt = 1 / 30;
+    for (const small of [false, true]) {
+      const model = await loadSkaterModel("marcus", null, { small });
+      const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+      view.attachModel(model);
+      const height = small && compactSkateHeight(model.skinnedMeshes);
+      const bones = model.skinnedMesh.skeleton.bones.filter((b) => /(Left|Right)(Hand|Leg|Foot)$/.test(b.name));
+      const pose = () => bones.map((b) => view.group.worldToLocal(b.getWorldPosition(b.position.clone())));
+      const rolling = { state: "rolling", position: [0, 0, 0], yaw: 0, tick: 1, speed: 9 };
+      for (const { name } of ONE_BUTTON_SETS.marcus) {
+        const dance = danceNamed(name, "marcus");
+        const style = (i) => ({ ...dance, time: i * dt, duration: dance.beats * 0.6 });
+        // Settled Coast, then two opposite phases of Push.
+        for (const frames of [0, 20, 37]) {
+          const source = { ...rolling, pushing: frames > 0 };
+          view.respawn(source);
+          view.resetFx();
+          for (let i = 0; i < (frames || 18); i++) view.sync(source, dt);
+          let last = pose();
+          if (frames) {
+            const footY = (side) => last[bones.findIndex((b) => b.name.endsWith(side + "Foot"))].y;
+            if ((footY("Left") < footY("Right")) !== (frames === 20)) throw Error("Unexpected Push support");
+          }
+          const peak = { Hand: 0, Leg: 0, Foot: 0 };
+          let gap = 0;
+          let first;
+          for (let i = 0; i < 18; i++) {
+            view.sync({ ...rolling, style: style(i) }, dt);
+            if (!i) first = view.weights[dance.clip];
+            const next = pose();
+            next.forEach((p, j) => {
+              const part = bones[j].name.match(/(Hand|Leg|Foot)$/)[0];
+              peak[part] = Math.max(peak[part], p.distanceTo(last[j]));
+            });
+            last = next;
+            if (small) gap = Math.max(gap, Math.abs(height()));
+          }
+          samples.push({ name, frames, small, first, peak, gap, turn: view.group.rotation.y });
+        }
+      }
+      // Drop the input while the supporting skate is still anchored.
+      const push = { ...rolling, pushing: true };
+      view.respawn(push);
+      view.resetFx();
+      for (let i = 0; i < 34; i++) view.sync(push, dt);
+      for (let i = 0; i < 5; i++) {
+        view.sync({ ...rolling, style: { clip: "dance_sitspin", time: i * dt, duration: 0.6 } }, dt);
+      }
+      const before = pose();
+      view.sync(rolling, dt);
+      pose().forEach((p, j) => {
+        if (bones[j].name.endsWith("Foot") && p.distanceTo(before[j]) > 0.12) throw Error("Ankle snapped on release");
+      });
+      const spin = { ...rolling, style: { clip: "dance_spin", time: 0.3, duration: 0.6 } };
+      view.respawn(spin);
+      view.sync(spin, dt);
+      const air = { ...rolling, state: "air", velocity: [9, 3, 0] };
+      view.sync(air, dt);
+      if (view.clip !== "jump" || Math.abs(view.group.rotation.y - Math.PI) > 0.36) throw Error("Spin cut at takeoff");
+      for (let i = 0; i < 9; i++) view.sync(air, dt);
+      if (Math.abs(view.group.rotation.y) > 1e-5) throw Error("Spin did not settle");
+    }
+    return samples;
+  });
+  expect(samples).toHaveLength(2 * 13 * 3);
+  for (const { name, frames, small, first, peak, gap, turn } of samples) {
+    const entry = JSON.stringify({ name, frames, small });
+    expect(first, entry).toBeGreaterThan(0);
+    expect(peak.Hand, entry).toBeLessThan(0.2);
+    expect(peak.Leg, entry).toBeLessThan(0.09);
+    expect(peak.Foot, entry).toBeLessThan(0.18);
+    expect(gap, entry).toBeLessThan(0.002);
+    const spinning = name === "Toe Spin" || name === "Sit Spin";
+    expect(turn, entry).toBeCloseTo(spinning ? 17 * Math.PI / 9 : 0);
+  }
+});
+
 test("both Marcus player rigs transfer weight into dances and balance over the rail", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
   const results = await page.evaluate(async () => {

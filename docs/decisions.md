@@ -4344,3 +4344,9 @@ Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls f
 Give the stride its own upper-arm goals in Unreal Full Body IK. The hand targets alone lifted the clavicles as much as 42° above the line perpendicular to the spine, even though each joint passed the rotation checks. Check shoulder span and slope on both playable rigs through all eight beats.
 
 Start the stride on input. Ease the outgoing Push at half rate over 0.8 beats, including any Push still fading into Coast. Use half a beat from a settled Coast. On compact Marcus, cache rigid skate points in foot space at load time. While rolling, adjust the rendered height against the controller floor in proportion to the Push, Coast and ATL Rydin weights.
+
+## 2026-12-13 — Carry the supporting skate through Marcus’s dance set (#591)
+
+Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
+
+Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).

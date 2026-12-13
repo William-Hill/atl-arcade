@@ -37,8 +37,17 @@
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
     "source": "Marcus-Entry.zip / Marcus-Entry/Ride.blend",
-    "sha256": "7092bf1017af9b9cdde833c125637b44b4038579cb8c4c927d914eef55bc1d6e",
-    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,844,956 bytes, 199947 triangles close, 79702 in chase, 65 joints and 36 clips.",
+    "sha256": "5e69109e64931d9e7dae068a1d146ecd836abf86a5eb144c37eca80f7be425ec",
+    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,844,932 bytes, 199947 triangles close, 79702 in chase, 65 joints and 36 clips.",
+    "danceTransfers": {
+      "date": "2026-12-13",
+      "tool": "Three.js and glTF Transform 4.5.1, scripts/assets/marcus-dances.mjs",
+      "prompt": "Keep the low one-skate seat in Sit Spin and share Marcus's revised dance loops across both players.",
+      "credits": "Devin motion edit on the existing Marcus rig, zero generation credits.",
+      "input_revision": "ca112524528a326cf1560981fa71313f0b37484e",
+      "desktop_input_sha256": "7092bf1017af9b9cdde833c125637b44b4038579cb8c4c927d914eef55bc1d6e",
+      "compact_input_sha256": "2ef7bde75537cb00d2f18b1695d45caaa4a456e3e3205616a24d9b5b984a65fb"
+    },
     "scope": "The compact player also has the stride and support poses. NPC and distance models use the earlier pipeline below.",
     "input_sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
     "poly_hammer": {
@@ -161,12 +170,12 @@
       "compact": {
         "file": "skater-1024.glb",
         "input_sha256": "0ea795bc31428f4751cf31ff52814c36e3a15882878890000982c4e8ca313dd6",
-        "sha256": "2ef7bde75537cb00d2f18b1695d45caaa4a456e3e3205616a24d9b5b984a65fb",
-        "bytes": 2782132,
+        "sha256": "79bbbaaabde96aec6b191069dabbc0440f69d56e3b7870b593307aa2f1d846f1",
+        "bytes": 2748524,
         "joints": 65,
         "clips": 36
       },
-      "rebuild": "In a scratch copy of Marcus-Entry move Content/MarcusRide.uasset aside and run bash replay.sh, or use bash replay.sh --cached with the included solve. Compare review/*.glb to the player files. See docs/characters/marcus-portrait.md.",
+      "rebuild": "In a scratch copy of Marcus-Entry move Content/MarcusRide.uasset aside and run bash replay.sh, or use bash replay.sh --cached with the included solve. Match review/*.glb to the danceTransfers input hashes. Finish both players with node scripts/assets/marcus-dances.mjs. See docs/characters/marcus-portrait.md.",
       "reference": "DJ Yoga, Skate Towne stills https://www.youtube.com/watch?v=oAk30CzZ1TE and docs/characters/atl-dance-references.md. Interpretation pending local skater review.",
       "study": {
         "tool": "Aura 1.4.4 Character Motion v2.0",
@@ -939,19 +948,19 @@
   "tripo_credits_before": 3085,
   "tripo_credits_after": 2970,
   "file": "assets/skaters/marcus/skater.glb",
-  "triangles": 39074,
-  "file_size_bytes": 3625524,
+  "triangles": 199947,
+  "file_size_bytes": 9844932,
   "five_views": "assets/skaters/marcus/views/ (front, back, left, right, three-quarter), made by e2e/skater-model.spec.js",
   "contact_sheets": "assets/skaters/marcus/clips/<clip>.png, made by e2e/skater-anim.spec.js",
   "concept_art_credits": "6 Autosprite credits (see docs/characters/concept/marcus/provenance.json)",
-  "animations": 35,
+  "animations": 36,
   "phone_variant": {
     "file": "assets/skaters/marcus/skater-1024.glb",
-    "file_size_bytes": 2752916,
+    "file_size_bytes": 2748524,
     "base_color": "1024x1024 WebP",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
   },
-  "current_build": {
+  "forward_v2_build": {
     "date": "2026-11-05",
     "triangles": 39074,
     "joints": 65,

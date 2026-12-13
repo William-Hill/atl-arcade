@@ -1,6 +1,7 @@
 import { INMAN_CURVE_TOWNHOMES } from "./inman-curve-route.js";
 import { LADYBIRD_BUILDING } from "./inman-south-route.js";
 import { INMAN_WAY_TOWNHOMES } from "./inman-way-route.js";
+import { MARIPOSA_POOL_STRUCTURE } from "./montag-route.js";
 
 // Zone 6 of the Eastside parallel build plan: the Inman Village and Lake
 // Avenue east blocks. The band is the same as Zone 5, on the east side.
@@ -9,6 +10,7 @@ export const ZONE_6_BAND = { north: 470, south: 760, west: -50 };
 // The buildings that the Zone 6 art replaces, by mapped feature ID.
 export const ZONE6_VILLAGE_BUILDINGS = [INMAN_WAY_TOWNHOMES, INMAN_CURVE_TOWNHOMES];
 export const ZONE6_LADYBIRD_BUILDINGS = [LADYBIRD_BUILDING];
+export const ZONE6_MARIPOSA_BUILDINGS = [MARIPOSA_POOL_STRUCTURE];
 
 // One owner for each feature on a zone line. A way that crosses a line and
 // is not in `neighbors` belongs to Zone 6 up to the line.
@@ -26,14 +28,30 @@ export const ZONE_6_OWNERSHIP = {
 
 const inZone = ([x, z]) => x > ZONE_6_BAND.west && z > ZONE_6_BAND.north && z < ZONE_6_BAND.south;
 
+// The Lake Avenue and West Ashland Avenue sign. Its first corner spot was on
+// the Lake Avenue curb ramp (w742982443), in the line of a skater who rolls
+// up from the crossing. This spot is 2.5 m farther along the sidewalk.
+const LAKE_ASHLAND = "101.8,723.8";
+const LAKE_ASHLAND_SIGN = [112.15, 723.59];
+
 // A parked car stood on the mapped Lake Avenue crossing at Hale Street
 // (w1384831587) and closed its curb ramps. Mark each mapped crossing that
 // has a point in the zone, so the parking pass keeps it clear. This includes
-// the three Ashland Avenue crossings on the Zone 7 line.
+// the three Ashland Avenue crossings on the Zone 7 line. A crossing that
+// another pass already marked stays as it is; the level is the same object
+// when nothing changes.
 export function withEastsideZone6(level) {
-  if (!level.crossings?.length || level.crossings.some(({ keepClear }) => keepClear)) return level;
+  let changed = false;
+  const crossings = (level.crossings ?? []).map(crossing => {
+    if (crossing.keepClear || !crossing.points.some(inZone)) return crossing;
+    changed = true;
+    return { ...crossing, keepClear: true };
+  });
+  const signed = Boolean(level.streetSignAnchors?.[LAKE_ASHLAND]);
+  if (!changed && signed) return level;
   return {
     ...level,
-    crossings: level.crossings.map(crossing => crossing.points.some(inZone) ? { ...crossing, keepClear: true } : crossing),
+    ...(changed && { crossings }),
+    streetSignAnchors: signed ? level.streetSignAnchors : { ...level.streetSignAnchors, [LAKE_ASHLAND]: LAKE_ASHLAND_SIGN },
   };
 }

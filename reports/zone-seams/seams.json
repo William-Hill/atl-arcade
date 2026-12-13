@@ -1,10 +1,11 @@
 {
+  "renderer": "ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)",
   "held": [
     "/assets/landmarks/eastside-zone3/corridor.glb",
     "/assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
   ],
   "collision": {
-    "colliders": 268,
+    "colliders": 271,
     "samples": 15,
     "same": true
   },
@@ -33,24 +34,6 @@
       "factor": 0,
       "units": 0
     },
-    "Eastside zone 3/freedom/Trail_Freedom_contraction_joints": {
-      "decal": "under",
-      "offset": true,
-      "factor": 0,
-      "units": 2
-    },
-    "Eastside zone 3/freedom/Trail_Freedom_gravel_apron": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside zone 3/freedom/Trail_Freedom_scored_concrete": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
     "Eastside zone 3/south-join/Park_path_concrete002": {
       "decal": null,
       "offset": false,
@@ -74,6 +57,24 @@
       "offset": true,
       "factor": 0,
       "units": 2
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_contraction_joints": {
+      "decal": "under",
+      "offset": true,
+      "factor": 0,
+      "units": 2
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_gravel_apron": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside zone 3/freedom/Trail_Freedom_scored_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
     },
     "Eastside zone 3/corridor/Park_path_concrete": {
       "decal": null,
@@ -243,42 +244,6 @@
       "factor": 0,
       "units": 0
     },
-    "Eastside Zone 2 gateway/Trail_Angier_brushed_pale_concrete": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_control_joints": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_ochre_tactile_panels": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_warm_white_crossing": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
-    "Eastside Zone 2 east/Trail_Angier_brushed_pale_concrete": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 east/Trail_Angier_control_joints": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
     "Eastside Zone 2 legacy-factory/Trail_Angier_Bank": {
       "decal": null,
       "offset": false,
@@ -344,47 +309,99 @@
       "offset": false,
       "factor": 0,
       "units": 0
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_brushed_pale_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_control_joints": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_ochre_tactile_panels": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_warm_white_crossing": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 east/Trail_Angier_brushed_pale_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 east/Trail_Angier_control_joints": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
     }
   },
   "flips": {
     "north-approach": {
       "before": {
-        "artGroundPixels": 133767,
-        "changed": 10406
+        "artGroundPixels": 66320,
+        "groundFlips": 493,
+        "decalPixels": 201,
+        "decalFlips": 136
       },
       "after": {
-        "artGroundPixels": 133767,
-        "changed": 7691
+        "artGroundPixels": 66316,
+        "groundFlips": 477,
+        "decalPixels": 150,
+        "decalFlips": 114
       }
     },
     "south-approach": {
       "before": {
-        "artGroundPixels": 187530,
-        "changed": 4557
+        "artGroundPixels": 174182,
+        "groundFlips": 745,
+        "decalPixels": 4514,
+        "decalFlips": 453
       },
       "after": {
-        "artGroundPixels": 187530,
-        "changed": 4151
+        "artGroundPixels": 174182,
+        "groundFlips": 749,
+        "decalPixels": 4446,
+        "decalFlips": 436
       }
     },
     "south-landing": {
       "before": {
-        "artGroundPixels": 157726,
-        "changed": 4694
+        "artGroundPixels": 141668,
+        "groundFlips": 350,
+        "decalPixels": 2108,
+        "decalFlips": 528
       },
       "after": {
-        "artGroundPixels": 157726,
-        "changed": 2960
+        "artGroundPixels": 141668,
+        "groundFlips": 350,
+        "decalPixels": 1961,
+        "decalFlips": 520
       }
     },
     "landing-overhead": {
       "before": {
-        "artGroundPixels": 28914,
-        "changed": 2136
+        "artGroundPixels": 28669,
+        "groundFlips": 772,
+        "decalPixels": 3108,
+        "decalFlips": 970
       },
       "after": {
-        "artGroundPixels": 28914,
-        "changed": 1368
+        "artGroundPixels": 28675,
+        "groundFlips": 390,
+        "decalPixels": 1073,
+        "decalFlips": 349
       }
     }
   },
@@ -392,5 +409,93 @@
     "on": true,
     "meshes": 720,
     "hidden": 527
+  },
+  "ride": [
+    {
+      "meters": 0,
+      "artGroundPixels": 66316,
+      "groundFlips": 383,
+      "decalPixels": 17,
+      "decalFlips": 6
+    },
+    {
+      "meters": 4,
+      "artGroundPixels": 171154,
+      "groundFlips": 613,
+      "decalPixels": 24,
+      "decalFlips": 10
+    },
+    {
+      "meters": 8,
+      "artGroundPixels": 253407,
+      "groundFlips": 523,
+      "decalPixels": 43,
+      "decalFlips": 20
+    },
+    {
+      "meters": 12,
+      "artGroundPixels": 141565,
+      "groundFlips": 422,
+      "decalPixels": 177,
+      "decalFlips": 55
+    },
+    {
+      "meters": 16,
+      "artGroundPixels": 124289,
+      "groundFlips": 758,
+      "decalPixels": 592,
+      "decalFlips": 39
+    },
+    {
+      "meters": 20,
+      "artGroundPixels": 207659,
+      "groundFlips": 371,
+      "decalPixels": 64,
+      "decalFlips": 19
+    },
+    {
+      "meters": 24,
+      "artGroundPixels": 166213,
+      "groundFlips": 236,
+      "decalPixels": 161,
+      "decalFlips": 64
+    }
+  ],
+  "groundOverArt": {
+    "Trail_Angier_Porous_Shoulder": {
+      "points": 25,
+      "under": 24,
+      "minMm": -8,
+      "medianMm": 172,
+      "maxMm": 230
+    },
+    "Trail_Angier_Concrete": {
+      "points": 96,
+      "under": 96,
+      "minMm": 0,
+      "medianMm": 192,
+      "maxMm": 272
+    },
+    "Trail_Angier_Bank": {
+      "points": 350,
+      "under": 325,
+      "minMm": -419,
+      "medianMm": 207,
+      "maxMm": 915
+    },
+    "Trail_Zone3_brushed_concrete": {
+      "points": 199,
+      "under": 0,
+      "minMm": -33,
+      "medianMm": -24,
+      "maxMm": -16
+    },
+    "Trail_Angier_brushed_pale_concrete": {
+      "points": 188,
+      "under": 17,
+      "minMm": -12,
+      "medianMm": -12,
+      "maxMm": 8100
+    }
   }
 }

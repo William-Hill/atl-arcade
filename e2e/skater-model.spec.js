@@ -44,8 +44,10 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   });
   page.on("pageerror", (err) => errors.push(String(err)));
   const cdn = [];
+  const coils = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
+    if (url.pathname.endsWith("/marcus/coils.bin")) coils.push(url.pathname);
     if (url.protocol.startsWith("http") && url.hostname !== "localhost") cdn.push(req.url());
   });
 
@@ -69,6 +71,15 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
     await page.screenshot({ path: test.info().outputPath(`${name}-${view}.png`) });
   }
 
+  expect(coils).toEqual([]);
+  if (name === "marcus") {
+    const response = page.waitForResponse("**/marcus/coils.bin");
+    await page.evaluate(() => window.__skater.setView("face"));
+    const samples = await response;
+    expect(await samples.body()).toHaveLength(16000 * 9 * 2);
+    expect(coils).toHaveLength(1);
+  }
+
   expect(cdn, `requests off localhost: ${cdn.join(" | ")}`).toEqual([]);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
@@ -78,6 +89,9 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
   test.setTimeout(180000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && msg.text().includes("WebGLProgram")) errors.push(msg.text());
+  });
   await page.goto("/?level=beltline-eastside&skater=nia&skaters=1&look=toon&quality=high&mute=1");
   await page.waitForFunction(() => {
     const skaters = window.__atl?.skaters;

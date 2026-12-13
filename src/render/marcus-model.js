@@ -9,7 +9,7 @@ export function marcusControls(meshes) {
   if (!meshes.some((m) => m.morphTargetDictionary?.HemDrop !== undefined)) return null;
   const setWeight = bindShapes(meshes);
   const gaze = attachMarcusPortrait(meshes);
-  const portrait = meshes.find(m => m.material.name.startsWith("Marcus portrait"));
+  const portrait = meshes.find((m) => m.material.name.startsWith("Marcus portrait"));
   if (portrait && gaze) prepareCurls(portrait);
   const values = new Map();
   const face = {
@@ -59,5 +59,34 @@ export function marcusControls(meshes) {
   };
 
   const wheels = meshes.find((m) => m.material.name === "Skates - teal urethane");
-  return playerControls(face, setWeight, wheels, gaze);
+  const controls = playerControls(face, setWeight, wheels, gaze);
+  if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels);
+  return controls;
+}
+
+// The mirrored UVs run once around each wheel. Rotate the sidewall print
+// without moving the contact vertices used by wheelProbe and foot IK.
+function wheelMotion(wheels) {
+  const turns = { value: 0 };
+  const material = wheels.material.clone();
+  wheels.material = material;
+  material.customProgramCacheKey = () => "tempo-wheel-print";
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uWheelTurns = turns;
+    shader.vertexShader =
+      "uniform float uWheelTurns;\n" +
+      shader.vertexShader.replace(
+        "#include <uv_vertex>",
+        `#include <uv_vertex>
+        // Each ankle is 218 mm from the centre in Marcus's bind pose.
+        float axle = sign(position.x - sign(position.x) * .218);
+        vMapUv.x += axle * uWheelTurns;`,
+      );
+  };
+  // World diameter after scaling the player to his dossier height.
+  const circumference = Math.PI * 0.058;
+  return (state, dt) => {
+    const distance = (state.backward ? -1 : 1) * state.speed * dt;
+    turns.value = (turns.value + distance / circumference) % 1;
+  };
 }

@@ -482,6 +482,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         }
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
+          model.controls.rollWheels?.(state, dt);
           model.controls.gaze?.step(anim.yawRate, state.speed, dt);
         }
         if (model.face) {

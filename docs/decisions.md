@@ -4389,3 +4389,9 @@ Use the desktop dance loops on both players. On compact, include dance and manua
 Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
 
 Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.
+
+## 2026-12-13 — Keep both Marcus push cycles on the same supporting foot (#592)
+
+The renderer splits the existing Push weight between two aligned 44-frame performances. Smooth the mix from 3 to 9 m/s and advance a single clock at 0.76–1.08×. Keep the half-speed exit into dances. Let the stroke run through the 340 ms fade into a glide, hold its phase once both pushes reach zero weight and resume from there. Respawn starts a fresh cycle.
+
+For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whole player through a push and apply the additive lean in proportion to Coast. Keep wheel settling active through a carve on compact and allow the extra lift needed during a banked release. The [stride measurements](characters/marcus-portrait.md#relaxed-push-and-power-stroke) include both players and 44 release timings.

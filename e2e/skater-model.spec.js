@@ -242,7 +242,7 @@ test("Marcus changes cadence and resumes the same stroke after a glide", async (
         const push = { ...roll, speed };
         view.respawn(push);
         let first;
-        let raised = false;
+        let raised = true; // Skip any recovery already underway at respawn.
         for (let i = 0; i < 125; i++) {
           step(push);
           const up = height(foot) - height(right) > 0.04;

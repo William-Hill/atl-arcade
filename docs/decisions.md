@@ -4270,3 +4270,5 @@ Bake two MeshTailor simulations into the existing jacket controls so speed and l
 Use separate Highland meshes for the center saw cut and the recessed joints. The loader assigns the forward depth offset to the center cut and the rearward offset to the joints. The height audit found 2,702 center-cut samples above the pavement and 3,723 joint samples below it, with none on the opposite side. It found no pavement beneath 11 other triangle centers.
 
 Use 20-bit Draco position quantization when repacking the north and Ponce approaches and the Irwin crossing. The 14-bit positions moved millimeter-scale details across the pavement. The bridge joints now follow the exported deck triangles, and the Irwin plates clear the crossing table and sidewalk landings. All 4,864 north samples, all 1,276 Ponce samples, and all six Irwin samples are above their pavement. [Decal measurements](../reports/zone-seams/decal-gaps.json)
+
+The north and Ponce approach files increase by 67,280 and 41,940 bytes. The Irwin file increases by 395,252 bytes. Highland decreases by 15,432 bytes. The largest file is 1.89 MB.

@@ -1512,6 +1512,11 @@ function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, fro
   return counts;
 }
 
+function withOwners(packed, m) {
+  if (m.owners) packed.owners = m.owners;
+  return packed;
+}
+
 function packMesh(m) {
   const out = { positions: Float32Array.from(m.positions), indices: Uint32Array.from(m.indices), colors: Float32Array.from(m.colors), facade: Float32Array.from(m.facade) };
   if (m.normals) out.normals = Float32Array.from(m.normals);
@@ -1696,20 +1701,28 @@ export function facadeKit(level, fronts = frontEdges(level), boards = null, hous
     if (!dm) depthTiles.set(dkey, (dm = emptyMesh(true)));
     const front = fronts.get(b.id) ?? houses.get(b.id) ?? null;
     const mural = murals.get(b.id) ?? null;
+    const v0 = m.positions.length / 3;
+    const d0 = dm.positions.length / 3;
+    const k0 = boards ? boards.length : 0;
     const c = buildingKit(m, b, buildingSpan(level, b), dm, mural, front, level, boards, glb?.get(b.id) ?? null);
+    // The building of each sign board (the build-in moves its name decal).
+    if (boards) for (let k = k0; k < boards.length; k += 1) boards[k].id = b.id;
     if (muralFrames && mural) c.muralFrame = muralFrame(m, mural, STYLES[STYLE_INDEX[chooseStyle(b, level)]]);
     for (const k of Object.keys(counts)) counts[k] += c[k] ?? 0;
+    // The vertex range of each building (the build-in, src/render/build-in.js).
+    if (m.positions.length / 3 > v0) (m.owners ??= []).push([b.id, v0, m.positions.length / 3]);
+    if (dm.positions.length / 3 > d0) (dm.owners ??= []).push([b.id, d0, dm.positions.length / 3]);
   }
   const out = [...tiles.entries()]
     .filter(([, m]) => m.indices.length)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([tile, m]) => ({ tile, mesh: packMesh(m) }));
+    .map(([tile, m]) => ({ tile, mesh: withOwners(packMesh(m), m) }));
   const depthOut = [...depthTiles.entries()]
     .filter(([, m]) => m.indices.length)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
     .map(([tile, m]) => {
       const [i, j] = tile.split(",").map(Number);
-      return { tile, center: [(i + 0.5) * DEPTH_TILE, (j + 0.5) * DEPTH_TILE], mesh: packMesh(m) };
+      return { tile, center: [(i + 0.5) * DEPTH_TILE, (j + 0.5) * DEPTH_TILE], mesh: withOwners(packMesh(m), m) };
     });
   return { tiles: out, depthTiles: depthOut, counts };
 }

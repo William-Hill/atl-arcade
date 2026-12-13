@@ -4298,3 +4298,26 @@ Use the same virtual-globe coordinates for the iris color and its emissive fill.
 ## 2026-12-13 — Follow Nia’s expression shapes in close-up
 
 Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
+
+## 2026-12-13 — The beltline and NPC skater specs run the default pbr look (#519)
+
+The review findings of PR #525 that stayed open: the specs forced `?look=toon`, so the default look (pbr since #497) had no browser coverage, and the draw call cap of the fixed view went from 120 to 185 with evidence from another look, tier and GPU.
+
+Measurement: `main` `1517d59c`, this repository's Playwright config (headless Chromium, SwiftShader), 4 CPU cores, load average under 2.5. Fixed view of `e2e/beltline.spec.js` (`view=fixed&landmarkload=all`), 1280 x 720, after the landmarks and the street kit loaded.
+
+| Tier / look | Draw calls | Frames in 10 s |
+|---|---|---|
+| low / toon | 93 | 57 to 58 |
+| low / pbr | 120 | 9 |
+| high / toon (`?quality=high`) | 322 | 6 |
+| high / pbr (`?quality=high`) | 235 | 3 |
+
+With `?skaters=1` in the pbr look, 900 simulation ticks took 234 s (about 25 s in toon). The simulation steps only on drawn frames.
+
+Decisions:
+- `e2e/beltline.spec.js`: with no `look` option, `open()` loads the page with no `?look` flag and checks that `__atl.look` is `pbr`. The collider, landmark and draw call test runs in both looks. The sampler, the 7 views of the real block, the bench and the attribution tests run in the default look. The 3 `runScript()` rides stay in toon: a 600-frame script in pbr takes about 11 minutes in SwiftShader, and the controller does not depend on the look. The file timeout is 120 s.
+- The draw call test sets `?quality=low`, so the tier does not depend on the GPU (on the low tier the governor is off). The caps are about 10 % over the measured run: pbr 132 (measured 120), toon 120 (measured 93; the cap from before #525). The test no longer reads `docs/perf/budget.json`, because those caps are for the end of a 15 s ride (`scripts/perf.mjs`), not for this view.
+- `e2e/npc-skaters.spec.js`: a new test loads the NPC skaters in the default look and checks 1 draw call for each drawn NPC skater, a clip, and the two models in different outfits. The two 15 s ride tests stay in toon (2 draw calls for each skater). The two `?skaters` flag tests run in the default look.
+- The stored screenshots under `e2e/__screenshots__/` do not change in this PR: the owner chose the cloud T4 for them.
+
+Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.

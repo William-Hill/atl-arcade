@@ -4256,3 +4256,9 @@ When a geodata level loads, its buildings land one by one, the nearest to the sp
 - Landmark models, props, and shop signs do not take part yet.
 
 Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.
+
+## 2026-12-12 · Ralph McGill north approach height (#484)
+
+Rebuild the bridge art from the current Eastside Trail terrain. The old Angier concrete lies a median of 192 mm below the geodata ground, which shows as a gray wedge. The rebuilt concrete is a median of 19 mm above the ground and clears it at all 96 points on the 1 m sample grid. The rebuilt bank and porous shoulder clear the ground at all 375 sample points. Matched views on the Tesla T4 show the approach pavement where the wedge was.
+
+The same 272 collision shapes and the same surface, height, and normal at 15 sample points apply with either GLB. The compressed asset is 3,091,684 bytes, down from 3,150,808 bytes. The [asset provenance](../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json) has the rebuild command and credits.

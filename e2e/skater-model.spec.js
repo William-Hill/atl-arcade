@@ -234,6 +234,9 @@ test("Marcus changes cadence and resumes the same stroke after a glide", async (
       const knees = bones.filter((b) => /(?:Left|Right)Leg$/.test(b.name));
       const foot = bones.find((b) => b.name.endsWith("LeftFoot"));
       const right = bones.find((b) => b.name.endsWith("RightFoot"));
+      const fingers = bones.filter((b) => b.name.endsWith("HandIndex2"));
+      const rest = fingers.map((b) => b.quaternion.clone());
+      const curl = () => fingers.map((b, i) => rest[i].angleTo(b.quaternion.clone().normalize()));
       const roll = { state: "rolling", yaw: 0, position: [0, 0, 0], speed: 3, pushing: true };
       const step = (state) => view.sync(state, 1 / 30);
       const height = (bone) => bone.getWorldPosition(bone.position.clone()).y;
@@ -254,7 +257,9 @@ test("Marcus changes cadence and resumes the same stroke after a glide", async (
         }
       }
       const slowCycle = cycle(3);
+      const slowCurl = curl();
       const fastCycle = cycle(9);
+      const fastCurl = curl();
       view.respawn(roll);
       const start = view.weights.push_relaxed;
       let gap = 0;
@@ -283,7 +288,7 @@ test("Marcus changes cadence and resumes the same stroke after a glide", async (
       view.respawn(push);
       for (let i = 0; i < 41; i++) step(push);
       const continuous = height(foot);
-      results.push({ start, fast, slowCycle, fastCycle, gap, peak, resumed, continuous });
+      results.push({ start, fast, slowCycle, fastCycle, slowCurl, fastCurl, gap, peak, resumed, continuous });
     }
     return results;
   });
@@ -292,6 +297,11 @@ test("Marcus changes cadence and resumes the same stroke after a glide", async (
     expect(run.fast).toBe(1);
     expect(Math.abs(run.slowCycle - 58)).toBeLessThanOrEqual(1);
     expect(Math.abs(run.fastCycle - 41)).toBeLessThanOrEqual(1);
+    // Both index fingers hold the original 28° curl throughout each take.
+    for (const angles of [run.slowCurl, run.fastCurl]) {
+      expect(angles).toHaveLength(2);
+      for (const angle of angles) expect(angle * 180 / Math.PI).toBeCloseTo(28, 1);
+    }
     expect(run.gap).toBeLessThan(0.002);
     expect(run.peak).toBeLessThan(0.09);
     expect(run.resumed).toBeCloseTo(run.continuous, 2);

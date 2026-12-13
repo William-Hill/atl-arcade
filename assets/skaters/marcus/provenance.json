@@ -37,13 +37,13 @@
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
     "source": "Marcus-Entry.zip / Marcus-Entry/Ride.blend",
-    "sha256": "4d1472e3b4f3c3b3f70fcf4537f2a46d11788a99d63c8415c9dcd030d81df4a9",
-    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,813,088 bytes, 199947 triangles close, 79702 in chase, 65 joints and 37 clips.",
+    "sha256": "669e5184a1988edfb7dbf85f2ae88f81ac13f1eed9bd7de9339f6a6d1d68b322",
+    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,823,472 bytes, 199947 triangles close, 79702 in chase, 65 joints and 37 clips.",
     "pushCycles": {
       "date": "2026-12-13",
       "tool": "Three.js, glTF Transform 4.5.1 and the two-bone solver in scripts/assets/marcus-strides.mjs",
       "prompt": "Give Marcus a shorter relaxed push and a lower power stroke. Guide the rolling skates along their paths and share the support phase across speeds on desktop and compact.",
-      "credits": "Devin, original key and IK edits using the existing Unreal Push and Coast solves. Zero generation credits.",
+      "credits": "Devin, original key and IK edits using the existing Unreal Push and Coast solves, including the held finger curls. Zero generation credits.",
       "input_revision": "3c5cc49bfef6001ab9329e3a8867ad7a759efc74",
       "desktop_input_sha256": "5e69109e64931d9e7dae068a1d146ecd836abf86a5eb144c37eca80f7be425ec",
       "compact_input_sha256": "79bbbaaabde96aec6b191069dabbc0440f69d56e3b7870b593307aa2f1d846f1"
@@ -179,8 +179,8 @@
       "compact": {
         "file": "skater-1024.glb",
         "input_sha256": "0ea795bc31428f4751cf31ff52814c36e3a15882878890000982c4e8ca313dd6",
-        "sha256": "19cc5c526f6df8c9e8afcd67634055b6779d5599d3484521e49e171c8381e37c",
-        "bytes": 2732796,
+        "sha256": "eb5378d48ff01f7946625e5954dd49685f7ad3b538cc170ed8e3dcdc9265a110",
+        "bytes": 2738952,
         "joints": 65,
         "clips": 37
       },
@@ -958,14 +958,14 @@
   "tripo_credits_after": 2970,
   "file": "assets/skaters/marcus/skater.glb",
   "triangles": 199947,
-  "file_size_bytes": 9813088,
+  "file_size_bytes": 9823472,
   "five_views": "assets/skaters/marcus/views/ (front, back, left, right, three-quarter), made by e2e/skater-model.spec.js",
   "contact_sheets": "assets/skaters/marcus/clips/<clip>.png, made by e2e/skater-anim.spec.js",
   "concept_art_credits": "6 Autosprite credits (see docs/characters/concept/marcus/provenance.json)",
   "animations": 37,
   "phone_variant": {
     "file": "assets/skaters/marcus/skater-1024.glb",
-    "file_size_bytes": 2732796,
+    "file_size_bytes": 2738952,
     "base_color": "1024x1024 WebP",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
   },

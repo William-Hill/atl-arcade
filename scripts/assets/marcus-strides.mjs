@@ -93,10 +93,12 @@ const nodes = new Map();
 const tracks = [];
 for (const channel of clip("push").listChannels()) {
   const source = channel.getSampler().getOutput();
-  if (source.getCount() === 2) continue;
-  if (source.getCount() !== cycle + 1) throw Error("Unexpected Push source");
   const node = channel.getTargetNode();
   const path = channel.getTargetPath();
+  // Two-key rotations include the held finger curls. Let graft-clips
+  // discard only rotations matching the rest pose.
+  if (source.getCount() === 2 && path !== "rotation") continue;
+  if (source.getCount() !== 2 && source.getCount() !== cycle + 1) throw Error("Unexpected Push source");
   if (!nodes.has(node)) {
     nodes.set(node, output.createNode(node.getName()).setTranslation(node.getTranslation())
       .setRotation(node.getRotation()).setScale(node.getScale()));
@@ -112,7 +114,7 @@ for (const stride of [relaxed, power]) {
     // The shoulder and hand keys come from the Unreal rolling solve.
     // Ease them toward Coast for a smaller arm swing on a relaxed push.
     for (const { node, path, source, neutral } of tracks) {
-      const value = source.getElement(frame % cycle, []);
+      const value = source.getElement(source.getCount() === 2 ? 0 : frame % cycle, []);
       if (path === "translation") {
         value[0] *= stride.sway;
         value[1] += stride.height;
@@ -142,7 +144,7 @@ try {
     const player = readGlb(file);
     if (restDifference(player, readGlb(clips)) > 1e-3) throw Error("Unexpected rest pose");
     const encoded = join(temp, "packed.glb");
-    execFileSync(process.execPath, ["scripts/assets/graft-clips.mjs", file, clips, encoded]);
+    execFileSync(process.execPath, ["scripts/assets/graft-clips.mjs", file, clips, encoded, "--prune-rest"]);
     return splice(player, readGlb(encoded));
   });
   writeGlb(desktop, players[0]);

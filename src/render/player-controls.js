@@ -47,7 +47,7 @@ export function playerControls(face, setWeight, wheels, gaze = null) {
 // Number the four wheels on each skate by their bind-pose quadrant.
 // On each frame, sample the terrain once per wheel at its lowest point
 // along the local ground normal. The wheels are rigidly bound to the feet.
-function wheelProbe(wheels) {
+export function wheelQuadrants(wheels) {
   const { position, skinIndex } = wheels.geometry.attributes;
   const point = wheels.position.clone();
   const centers = [point.clone().setScalar(0), point.clone().setScalar(0)];
@@ -59,10 +59,15 @@ function wheelProbe(wheels) {
     return side;
   });
   centers.forEach((center, i) => center.divideScalar(counts[i]));
-  const wheelIds = sides.map((side, i) => {
+  return sides.map((side, i) => {
     point.fromBufferAttribute(position, i).sub(centers[side]);
     return 4 * side + (point.x > 0 ? 2 : 0) + (point.z > 0 ? 1 : 0);
   });
+}
+
+function wheelProbe(wheels) {
+  const wheelIds = wheelQuadrants(wheels);
+  const point = wheels.position.clone();
   const supports = Array.from({ length: 8 }, () => point.clone());
   const low = new Float64Array(8);
   return (ground, normal) => {

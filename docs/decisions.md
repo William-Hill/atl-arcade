@@ -3868,6 +3868,25 @@ The move also changes one more prop of 8081: the spot that the sign left is now 
 - Frames of 83 ms are still there in 4 of 5 runs. The prewarm does not remove them; their cause (the GLB decode, or the city that the jump shows) is not found.
 - Headless Chromium draws at 60 Hz, so the median is 16.7 ms in every run.
 
+### December 9, 2026 · Mariposa Lofts stream as a fifth zone 6 package (#514)
+Before, the Mariposa Lofts art (`assets/landmarks/montag-access/montag-access-pbr.glb`, 3.3 MB, 22 textures) showed only in the dev trial `?montag=after`. That file covers x 69 to 168 m and z 386 to 573 m, and it also has the trail slabs, the trail shoulders and the Montag access spur. Zone 4 (`south-trail.glb`) already draws those, and the zone 6 `village` and `mid` packages draw the ground south of z = 470 m. The owner chose a new package with that ground cut out, streamed by zone 6.
+
+`scripts/zones/eastside-zone-6/bake.py` now builds `assets/landmarks/eastside-zone-6/mariposa.glb` (`-- assets/landmarks/eastside-zone-6 mariposa` rebuilds only this package). It uses the builders of the Montag pass (`scripts/blender/montag-access.py`, `scripts/montag-access-geometry.mjs`) and keeps:
+- the two street walls of Mariposa Lofts and the pool house (`w270469210`, which the package replaces when it is ready);
+- the trail edge fence, the planted verge with grass and ground cover;
+- the Montag Circle asphalt, sidewalk and curb ramps near the trail (z under 458 m, so zone 6 does not draw them).
+
+It leaves out the trail slabs, the seam, the saw cuts, the shoulders, the access spur, and the trail trees; the trees stay the tree props of the level, as in the other zone 6 packages.
+
+The level building stands on its highest ground (`buildingSpan`), so its roof is at 47.97 m, 20.9 m over the low corner of the street walls. The trial art stopped at 16.86 m over the low corner, and the facade kit of the level building showed over it. In the package (`mariposa(..., parapet=True)`), the brick and the bays go up to the stucco band under that roof. The trial file is not changed.
+
+The package is 2.29 MB with 18 textures, under the 10 MB limit; 1 texture (87 KB) is also in another zone 6 package. Zone 6 starts the load 80 m from its box. On the T4 at high/pbr (`scripts/perf.mjs --gpu` with ANGLE Vulkan), the spawn still downloads 4.88 MB before the first frame (cap 5.0 MB), and the package does not load in the 15 s ride. T4 screenshots (ANGLE Vulkan) of the normal level, with and without the package, are in the pull request.
+
+Not done: the level trees along the walls stand 2.4 to 3.1 m from the wall line, so some crowns touch the balconies, as they touch the level building.
+
+### December 9, 2026 · The zone 6 packages keep their own copies of shared textures (#514)
+With `mariposa.glb`, the 5 zone 6 packages are 5.71 MB. 10 textures are in more than one package (2 to 4 copies each): 8 normal and roughness maps of the shared PBR kit, and the `Trail_Zone6 cast sidewalk` and `Trail_Zone6 neutral asphalt` color maps. The extra copies are 612,801 bytes, about 11 % of the zone 6 art. The owner chose to keep them. A skater downloads them only near zone 6, after the first frame, so the 5.0 MB first-frame cap does not change (4.88 MB on the T4 at high/pbr). Separate texture files or a shared texture package would remove the copies, but each package would then need another download before it can show. Measure again when a package is added or the kit changes.
+
 ### December 9, 2026 · WCAG 2.1 AA check and the accessible text page (#259)
 
 Add an automated WCAG 2.1 AA check, `e2e/a11y.spec.js`. It runs axe-core 4.14.1 (`@axe-core/playwright` 4.14.1, a dev dependency) with the rule tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa` on these screens, on a 1280 x 720 desktop and on a 390 x 844 touch phone: the start screen, the settings menu (with the reset confirm and "What is new" on the desktop), the map, the Guide tab, a story card on the map, the plain card of a Found spot, a fact card, the results screen, and a story card on the results screen. It also runs on the text page. The result is 0 violations of any impact on each screen.

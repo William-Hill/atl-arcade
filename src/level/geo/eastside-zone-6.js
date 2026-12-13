@@ -1,6 +1,7 @@
 import { INMAN_CURVE_TOWNHOMES } from "./inman-curve-route.js";
 import { LADYBIRD_BUILDING } from "./inman-south-route.js";
 import { INMAN_WAY_TOWNHOMES } from "./inman-way-route.js";
+import { MARIPOSA_POOL_STRUCTURE } from "./montag-route.js";
 
 // Zone 6 of the Eastside parallel build plan: the Inman Village and Lake
 // Avenue east blocks. The band is the same as Zone 5, on the east side.
@@ -9,6 +10,7 @@ export const ZONE_6_BAND = { north: 470, south: 760, west: -50 };
 // The buildings that the Zone 6 art replaces, by mapped feature ID.
 export const ZONE6_VILLAGE_BUILDINGS = [INMAN_WAY_TOWNHOMES, INMAN_CURVE_TOWNHOMES];
 export const ZONE6_LADYBIRD_BUILDINGS = [LADYBIRD_BUILDING];
+export const ZONE6_MARIPOSA_BUILDINGS = [MARIPOSA_POOL_STRUCTURE];
 
 // One owner for each feature on a zone line. A way that crosses a line and
 // is not in `neighbors` belongs to Zone 6 up to the line.

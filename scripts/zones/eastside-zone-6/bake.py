@@ -7,9 +7,12 @@
 import json
 import math
 import sys
+from random import Random
 from pathlib import Path
 from runpy import run_path
 from subprocess import check_output
+
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = Path(__file__).resolve().parent
@@ -19,6 +22,7 @@ OUT = ROOT / "assets/landmarks/eastside-zone-6"
 curve = run_path(str(ROOT / "scripts/blender/inman-curve.py"))
 way = run_path(str(ROOT / "scripts/blender/inman-way.py"))
 ladybird = run_path(str(ROOT / "scripts/blender/inman-south.py"))
+montag = curve["montag"]
 kit = curve["kit"]
 scan = curve["scan"]
 material = kit["material"]
@@ -75,18 +79,59 @@ def grove(meshes):
     kit["tint_surface"](meshes, timber, data["deckSurface"], grain=1.52, variation=0.14)
 
 
+def mariposa(meshes):
+    # The Montag Circle frontage of the Montag trial pass, less the ground that
+    # zone 4 draws: the trail slabs, its shoulders and the access spur. The
+    # mapped trees stay the props of the level.
+    data = json.loads(check_output(["node", "scripts/montag-access-geometry.mjs"], cwd=ROOT))
+    tint = kit["tint_surface"]
+    sidewalk = scan("Trail_Montag sidewalk PBR", "concrete", "C1BEB3", 0.59, 0.57)
+    asphalt = scan("Trail_Montag unmarked asphalt PBR", "asphalt", "77746D", 0.86, 0.69)
+    bank = scan("Trail_Montag planted bank PBR", "grass", "758150", 0.81, 0.47)
+    kit["surface_alpha"](bank)
+    for piece in data["streets"]:
+        tint(meshes, asphalt, piece, grain=0.66, variation=0.10)
+    for piece in [*data["sidewalks"], *data["ramps"]]:
+        tint(meshes, sidewalk, piece, grain=0.94, variation=0.10)
+    for piece in data["verge"]:
+        tint(meshes, bank, piece, grain=0.62, variation=0.24)
+    montag["fence"](meshes, data)
+    montag["mariposa"](meshes, data, parapet=True)
+    montag["pool_structure"](meshes, data)
+    rng = Random(1831)
+    twig = material("Landscape_Tree_Montag branch PBR", "76674E", 0.86)
+    grass = [material(f"Trail_Montag blades {i}", color, 0.91, emission=0.03)
+             for i, color in enumerate(("566B3A", "6C8247", "899451", "4F6438"))]
+    seed = material("Trail_Montag seed bunches", "B19E61", 0.91, emission=0.043)
+    kit["blade_drifts"](meshes, data["grass"], grass, seed)
+    shrub = [material(f"Trail_Montag groundcover {i}", color, 0.86, emission=0.032)
+             for i, color in enumerate(("51673A", "677C40", "7B8849"))]
+    for x, y, z, size in data["shrubs"]:
+        root = Vector((x, y, z))
+        for i in range(4):
+            angle = i * 2.39996 + x
+            crown = root + Vector((math.cos(angle) * 0.38, rng.uniform(0.24, 0.71), math.sin(angle) * 0.38)) * size
+            kit["tapered_branch"](meshes, twig, root, crown, 0.016, 0.004)
+            kit["leaf_spray"](meshes, crown, 0.24 * size, 0.18 * size, shrub, rng, count=13)
+
+
 def main():
-    # An argument can send the assets to a scratch directory for review.
+    # An argument can send the assets to a scratch directory for review. More
+    # arguments name the packages to rebuild, for example `-- out mariposa`.
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     destination = Path(args[0]).resolve() if args else OUT
     data = node(SOURCE / "geometry.mjs")
     files = {"village": "inman-village", "mid": "lake-avenue-mid", "east": "lake-avenue-east",
-             "ladybird": "ladybird-grove"}
+             "ladybird": "ladybird-grove", "mariposa": "mariposa"}
     for name, file in files.items():
+        if args[1:] and name not in args[1:]:
+            continue
         kit["clear_objects"]()
         meshes = kit["Meshes"]()
         if name == "ladybird":
             grove(meshes)
+        elif name == "mariposa":
+            mariposa(meshes)
         else:
             pavement(meshes, data[name])
         if name == "village":

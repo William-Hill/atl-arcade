@@ -35,7 +35,7 @@ const MAX_TURN_STEP = 0.5;
 //   `sampleGround(x, z, y)`, the level ground sampler.
 // - fxScale: the scale of the procedural layers (#291). The default reads
 //   the page.
-export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, fxScale: fxLevel = pageFxScale() } = {}) {
+export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale() } = {}) {
   const group = new THREE.Group();
   group.name = "skater";
   const bodyLength = SKATER_BODY.height - 2 * SKATER_BODY.radius;
@@ -100,23 +100,26 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // Carry the mesh through the approach and settle over the grind pose.
   function placePlayer(state) {
     const duration = model?.controls?.railEntryTime;
-    const ticks = state.tick - anim.prevTick;
-    if (!duration || anim.prevTick === null || !Number.isFinite(ticks) || ticks < 0) {
+    const grind = state.grind;
+    const dt = (state.tick - anim.prevTick) * FIXED_DT;
+    if (!duration || state.state !== "grind" || !grind || anim.prevTick === null || !Number.isFinite(dt) || dt < 0 || dt >= duration) {
       group.position.fromArray(state.position);
       railEntry = 0;
       return;
     }
-    const dt = ticks * FIXED_DT;
-    if (state.state === "grind" && state.grind?.time < dt && dt < duration) {
+    if (grind.time < dt) {
       railOffset.copy(group.position);
       railOffset.addScaledVector(_v.fromArray(state.velocity), dt);
       railOffset.sub(_v.fromArray(state.position));
-      railEntry = duration;
+      // A late snap may leave only a few ticks before the end pop.
+      const rail = grindables.find((g) => g.id === grind.id);
+      const ahead = rail ? (grind.direction > 0 ? rail.total - grind.s : grind.s) : Infinity;
+      railEntry = Math.min(duration, grind.time + ahead / state.speed);
     }
     group.position.fromArray(state.position);
     if (railEntry > 0) {
-      railEntry = Math.max(0, railEntry - dt);
-      const remaining = railEntry / duration;
+      // Count the snap tick too, so the final grind tick is on the rail.
+      const remaining = Math.max(0, 1 - (grind.time + FIXED_DT) / railEntry);
       group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
       group.position.y += 0.4 * remaining * (1 - remaining);
     }

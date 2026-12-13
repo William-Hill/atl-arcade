@@ -113,8 +113,31 @@ it("eases the rail snap over simulation ticks and clears the offset on respawn",
   view.respawn({ ...spawn(0), position: [0, 0, 0] });
   view.sync(rail(2), 2 / 60);
   expect(view.group.position.x).toBeLessThan(0.5);
+  const jump = { ...spawn(0), tick: 3, state: "air", position: [1.3, 0.3, 0], velocity: [6, 4, 0] };
+  view.sync(jump);
+  expect(view.group.position.toArray()).toEqual(jump.position);
+  view.respawn({ ...spawn(0), position: [0, 0, 0] });
+  view.sync(rail(1));
   view.respawn(spawn(0));
   expect(view.group.position.toArray()).toEqual(spawn(0).position);
+});
+
+it.each([1, -1])("reaches the rail before a short grind ends in direction %i", (direction) => {
+  const view = createSkaterView({ grindables: [{ id: "bar", total: 3 }] });
+  const model = fakeModel();
+  model.controls = { railEntryTime: 0.12, reset() {}, advanceJacket() {} };
+  view.attachModel(model);
+  view.sync({ ...spawn(0), position: [0, 0, 0] });
+  for (let tick = 1; tick <= 3; tick++) {
+    const distance = (tick - 1) * 8 / 60;
+    const s = direction > 0 ? 2.7 + distance : 0.3 - distance;
+    const position = [direction * distance, 0.3, 0.8];
+    view.sync({
+      ...spawn(0), tick, state: "grind", speed: 8, velocity: [direction * 8, 0, 0], position,
+      grind: { id: "bar", s, direction, time: (tick - 1) / 60, balance: 0 },
+    });
+    if (tick === 3) expect(view.group.position.toArray()).toEqual(position);
+  }
 });
 
 it("unfolds a hop on descent and starts the landing action at contact", () => {

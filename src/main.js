@@ -738,7 +738,12 @@ const factCardSpots = () => facts.cards.map((c) => ({ id: c.id, position: c.posi
 // and on a phone (the same check as the small skater model), to keep the
 // frame time; ?footik=1 turns it on and ?footik=0 turns it off.
 const footIkOn = params.get("footik") === "1" || (params.get("footik") !== "0" && quality !== "phone" && !smallSkater);
-const skaterView = createSkaterView({ footIk: footIkOn, sampleGround: (x, z, y) => env.sampleGround(x, z, y), lean: params.get("lean") !== "0" });
+const skaterView = createSkaterView({
+  footIk: footIkOn,
+  sampleGround: (x, z, y) => env.sampleGround(x, z, y),
+  grindables: skaterEnv.grindables,
+  lean: params.get("lean") !== "0",
+});
 scene.add(skaterView.group);
 // The isometric map bake shows the city only.
 if (params.get("view") === "iso") skaterView.group.visible = false;

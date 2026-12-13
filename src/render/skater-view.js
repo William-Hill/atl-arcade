@@ -614,17 +614,22 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
-      if (marcus) spin = marcus.turn(spin, dt * timeScale, beatLength(bpm));
+      // Count only new rail ticks, even through cosmetic hit stop.
+      // A touch flick can start a fresh blend several ticks after entry.
+      const enteringRail = railEntry && state.state === "grind" && !frozen;
+      const blendDt = enteringRail
+        ? (state.tick - Math.max(previousTick, snapTick - 1)) * FIXED_DT
+        : dt * timeScale;
+      if (marcus) {
+        // Finish an interrupted spin by plate contact, when the body
+        // and rail must share the same forward axis.
+        const halfTurn = beatLength(bpm) / 2;
+        spin = marcus.turn(spin, blendDt, enteringRail ? Math.min(halfTurn, railEntry) : halfTurn);
+      }
       const bank = railMotion && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
       group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
         const previousLand = blend.weights.land ?? 0;
-        // Count only new rail ticks, even through cosmetic hit stop.
-        // A touch flick can start a fresh blend several ticks after entry.
-        let blendDt = dt * mixer.timeScale;
-        if (railEntry && state.state === "grind" && blend.t < blend.fade && !frozen) {
-          blendDt = (state.tick - Math.max(previousTick, snapTick - 1)) * FIXED_DT;
-        }
         blend = stepBlend(blend, blendDt);
         prepareLanding(state, dt * mixer.timeScale, previousLand);
         applyWeights();

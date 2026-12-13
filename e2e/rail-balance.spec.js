@@ -6,7 +6,7 @@ for (const name of ["nia", "marcus"]) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/skater.html?skater=" + name);
-    const { rows, landings, flicks } = await page.evaluate(async (name) => {
+    const { rows, landings, flicks, spins } = await page.evaluate(async (name) => {
       const { loadSkaterModel } = await import("/src/render/skater-model.js");
       const { createSkaterView } = await import("/src/render/skater-view.js");
       const { GRIND_CLIPS } = await import("/src/render/skater-anim.js");
@@ -14,6 +14,7 @@ for (const name of ["nia", "marcus"]) {
       const rows = [];
       const landings = [];
       const flicks = [];
+      const spins = [];
       const floor = () => ({ height: 0, normal: [0, 1, 0] });
       for (const small of [false, true]) {
         const model = await loadSkaterModel(name, null, { small });
@@ -34,6 +35,24 @@ for (const name of ["nia", "marcus"]) {
           } else if (name === "nia") plate.set(left ? 0.136 : -0.136, 0.04, 0.035);
           else plate.set(left ? 0.218 : -0.218, 0.059, 0.031);
           plate.applyMatrix4(bindMatrix).applyMatrix4(skeleton.boneInverses[skeleton.bones.indexOf(foot)]);
+          if (name === "marcus" && clip === "grind_frontside") {
+            const spin = {
+              state: "rolling", position: [0, 0, 0], velocity: [6, 0, 0], yaw: 0, tick: 0, speed: 6,
+              style: { clip: "dance_spin", time: 0.3, duration: 0.6 },
+            };
+            view.respawn(spin);
+            view.sync(spin);
+            const start = view.group.rotation.y;
+            for (let tick = 1; tick <= 8; tick++) {
+              view.sync({
+                ...spin, style: null, tick, state: "grind", position: [tick / 10, 0, 0],
+                grind: { id: rail.id, balance: 0, time: (tick - 1) / 60, s: tick / 10, direction: 1 },
+                trick: { clip },
+              }, tick <= 2 ? 0 : 1 / 60);
+            }
+            const point = foot.localToWorld(plate.clone());
+            spins.push({ small, start, yaw: view.group.rotation.y, error: Math.hypot(point.y, point.z) });
+          }
           const pose = (balance) => {
             const state = {
               state: "grind", position: [0, 0, 0], yaw: 0, tick: 60, speed: 6, velocity: [6, 0, 0],
@@ -99,7 +118,7 @@ for (const name of ["nia", "marcus"]) {
           landings.push({ result, small, prepared, gap, clip, recovery });
         }
       }
-      return { rows, landings, flicks };
+      return { rows, landings, flicks, spins };
     }, name);
     expect(rows).toHaveLength(20);
     for (const row of rows) {
@@ -108,6 +127,11 @@ for (const name of ["nia", "marcus"]) {
       expect(row.hand).toBeGreaterThan(0.01);
       expect(row.drift).toBeLessThan(0.002);
       expect(row.error, JSON.stringify(row)).toBeLessThan(0.002);
+    }
+    for (const spin of spins) {
+      expect(spin.start).toBeCloseTo(Math.PI);
+      expect(spin.error, JSON.stringify(spin)).toBeLessThan(0.002);
+      expect(spin.yaw).toBeCloseTo(0);
     }
     for (const flick of flicks) {
       expect(flick.displacement, JSON.stringify(flick)).toBeLessThan(0.04);

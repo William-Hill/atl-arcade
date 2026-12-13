@@ -49,10 +49,10 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
   // If a jump or manual cuts a spin, settle along the shorter arc at
   // the original turn rate. A full turn and a held repeat stay on beat.
   let lastSpin = 0;
-  function turn(spin, dt, beat) {
+  function turn(spin, dt, halfTurn) {
     if (!spin && lastSpin) {
       const end = lastSpin < Math.PI ? 0 : 2 * Math.PI;
-      spin = stepFacing(lastSpin, end, dt, beat / 2);
+      spin = stepFacing(lastSpin, end, dt, halfTurn);
       if (spin === end) spin = 0;
     }
     lastSpin = spin;

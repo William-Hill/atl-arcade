@@ -71,11 +71,12 @@ export function wrapModel(model, name = null) {
 
 // Starts the download of a skater GLB at once (#74), so that it runs in
 // parallel with the level load. loadSkaterModel() takes the promise.
-// `onProgress(loaded, total)` reports the bytes.
-export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) {
+// `onProgress(loaded, total)` reports the bytes. `variant.priority` is the
+// fetch priority hint ("high", "low" or "auto"; #561).
+export function fetchSkaterModel(name = "nia", onProgress = null, { priority = "auto", ...variant } = {}) {
   const url = skaterModelUrl(name, variant);
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
-  return fetch(url).then(async (res) => {
+  return fetch(url, { priority }).then(async (res) => {
     if (!res.ok) throw new Error(`Skater model ${name}: HTTP ${res.status}`);
     const total = Number(res.headers.get("content-length")) || 0;
     if (!onProgress || !res.body) return res.arrayBuffer();

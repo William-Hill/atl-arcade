@@ -5,6 +5,7 @@ import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
 import { createSkaterView } from "./render/skater-view.js";
 import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
+import { skaterFetchPlan, startSkaterFetch } from "./render/skater-load-order.js";
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
@@ -172,15 +173,18 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
-// A failed download is reported where the model loads, not here.
-skaterBytes?.catch(() => {});
 // What is not near the spawn loads after the first frame (#187, #190): the
 // NPC-only skater model, the car GLBs, the Meshy people and props, the
 // landmark GLBs, and the GLB tree batch (its impostor bake takes 1 to 2 s
 // on a software GPU).
 let firstFrameDone;
 const firstFrame = new Promise((resolve) => (firstFrameDone = resolve));
+// The detailed desktop skater starts at the first frame, before the other
+// late loads (#561, src/render/skater-load-order.js). ?skaterfetch=now|first-frame overrides.
+const skaterFetch = skaterFetchPlan({ small: smallSkater, param: params.get("skaterfetch") });
+const skaterBytes = skaterName !== "capsule" ? startSkaterFetch(skaterFetch, firstFrame, () => fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater, priority: "high" })) : null;
+// A failed download is reported where the model loads, not here.
+skaterBytes?.catch(() => {});
 let eastsideArtCanLoad = false;
 firstFrame.then(() => { eastsideArtCanLoad = true; });
 // ?level=beltline-eastside (default, alias: beltline) or ?level=greybox (the debug level).
@@ -2751,6 +2755,8 @@ window.__atl = {
     },
     // True when the 1024 px phone variant loaded.
     small: smallSkater,
+    // When the player's skater download started: "now" or "first-frame" (#561).
+    fetchPlan: skaterFetch,
     get loaded() {
       return skaterModel.loaded;
     },

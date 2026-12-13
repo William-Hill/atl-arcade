@@ -119,31 +119,26 @@ function shadeSkin(material, closure) {
       float footprint = max(length(dFdx(mm)), length(dFdy(mm)));
       float fine = 1.-smoothstep(.3,1.6,footprint);
       float detail = complexion*fine;
-      float relief = 0.;
-      float variation = 0.;
-      if (detail > 0.) {
-        // Broad changes in undertone, smaller pigment clusters and shallow
-        // pits. Fade out the smallest features first as pixels get larger.
-        float undertone = skinNoise(mm*.086);
-        float mottling = skinNoise(mm*.42);
-        float grain = skinNoise(mm*1.75);
-        float pits = smoothstep(.18,.46,grain);
-        float poreCoverage = 1.-smoothstep(.24,.65,footprint);
-        float pores = (grain-.75*pits)*poreCoverage;
-        relief = .075*pores+.056*mottling;
-        variation = .19*mottling+.15*pores-.24*pits*poreCoverage;
-        diffuseColor.rgb *= 1.+detail*(variation+undertone*vec3(.105,.16,.20));
+      // Broad changes in undertone, smaller pigment clusters and shallow
+      // pits. Fade out the smallest features first as pixels get larger.
+      float undertone = skinNoise(mm*.086);
+      float mottling = skinNoise(mm*.42);
+      float grain = skinNoise(mm*1.75);
+      float pits = smoothstep(.18,.46,grain);
+      float pores = grain-.75*pits;
+      float poreCoverage = 1.-smoothstep(.24,.65,footprint);
+      float variation = .19*mottling+(.15*pores-.24*pits)*poreCoverage;
+      diffuseColor.rgb *= 1.+detail*(variation+undertone*vec3(.105,.16,.20));
 
-        // A shallow ridge on each clavicle converges on the hollow at
-        // the base of the neck. Only the front of the upper chest is exposed.
-        float x = abs(mm.x);
-        float chest = smoothstep(-12.,9.,mm.z)*(1.-smoothstep(66.,96.,x));
-        float hollow = 1.-smoothstep(0.,1.,length((mm.xy-vec2(0.,1384.))/vec2(14.,12.)));
-        float crest = 1373.+.22*x+2.*sin(.073*x);
-        float bone = smoothstep(3.,16.,x)*(1.-smoothstep(0.,11.,abs(mm.y-crest)));
-        relief += chest*(1.6*bone-1.3*hollow);
-        diffuseColor.rgb *= 1.+detail*chest*(.095*bone-.21*hollow);
-      }
+      // A shallow ridge on each clavicle converges on the hollow at
+      // the base of the neck. Only the front of the upper chest is exposed.
+      float x = abs(mm.x);
+      float chest = smoothstep(-12.,9.,mm.z)*(1.-smoothstep(66.,96.,x));
+      float hollow = 1.-smoothstep(0.,1.,length((mm.xy-vec2(0.,1384.))/vec2(14.,12.)));
+      float crest = 1373.+.22*x+2.*sin(.073*x);
+      float bone = smoothstep(3.,16.,x)*(1.-smoothstep(0.,11.,abs(mm.y-crest)));
+      float relief = .056*mottling+chest*(1.6*bone-1.3*hollow);
+      diffuseColor.rgb *= 1.+detail*chest*(.095*bone-.21*hollow);
     `).replace("#include <normal_fragment_maps>", `
       #include <normal_fragment_maps>
       // Perturb along the deformed surface, so the pore relief turns with
@@ -153,7 +148,11 @@ function shadeSkin(material, closure) {
       vec3 across = cross(dy,normal);
       vec3 along = cross(normal,dx);
       float area = dot(dx,across);
-      vec3 slope = dFdx(relief)*across+dFdy(relief)*along;
+      // Differentiate the two raw heights before fading. The footprint
+      // already contains derivatives, which GLSL cannot differentiate again.
+      vec2 heights = vec2(relief,.075*pores);
+      vec2 coverage = vec2(1.,poreCoverage);
+      vec3 slope = dot(dFdx(heights),coverage)*across+dot(dFdy(heights),coverage)*along;
       normal = normalize(normal-detail*sign(area)*slope/max(.001,abs(area)));
       #ifdef STANDARD
         roughnessFactor = clamp(roughnessFactor+detail*(.44*variation-.027),.04,1.);

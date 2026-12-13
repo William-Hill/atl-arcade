@@ -1,14 +1,14 @@
 import * as THREE from "three";
 
 // Soft key, cool fill and a narrower back edge for the portrait viewer.
-export function lightMarcusPortrait(model, scene, renderer, sun) {
+export function lightPortrait(model, scene, renderer, sun, height) {
   scene.background.set(0x363d41);
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.03;
   sun.color.set(0xfff1df);
   sun.intensity = 2.75;
   sun.position.set(1.1, 0.98, 0.91);
-  sun.target.position.set(0, 1.8, 0);
+  sun.target.position.set(0, height, 0);
   sun.position.add(sun.target.position);
   scene.add(sun.target);
   const bounds = sun.shadow.camera;

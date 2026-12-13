@@ -1,4 +1,4 @@
-import { lightMarcusPortrait } from "./marcus-light.js";
+import { lightPortrait } from "./marcus-light.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "../render/renderer.js";
@@ -192,9 +192,11 @@ try {
     pbrSkater(model);
   }
   scene.add(model.root);
-  if (name === "marcus" && model.controls?.gaze && params.get("look") !== "pbr") lightMarcusPortrait(model, scene, renderer, sun);
   // The model stands at the dossier height: the face moves with the scale.
   FACE_TARGET.y = (model.face?.height ?? FACE_Y) * modelScale(bodyFor(name));
+  if (model.controls?.gaze && params.get("look") !== "pbr") {
+    lightPortrait(model, scene, renderer, sun, FACE_TARGET.y);
+  }
   clips = model.animations;
   modelRoot = model.root;
   face = model.face;

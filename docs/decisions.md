@@ -4383,3 +4383,9 @@ Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T
 Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
 
 Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).
+
+## 2026-12-13 — Balance over the skate plate on a grind (#585)
+
+Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
+
+Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.

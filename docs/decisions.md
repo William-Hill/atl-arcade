@@ -3853,7 +3853,7 @@ The old count (the art ground pixels that change when the camera moves by 1 mm) 
 The new count:
 
 - The page holds still: the skater is hidden and the sky gets a fixed time.
-- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This mask change came after the T4 run: the T4 numbers below come from the earlier mask, and the new mask was not measured on the T4.
 - Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
 - A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
 

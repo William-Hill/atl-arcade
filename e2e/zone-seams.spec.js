@@ -191,26 +191,33 @@ async function openLevel(page, extra = "") {
         return false;
       },
       // Hides the pavement and the decals of the art ("ground"), only the
-      // decals ("decal"), or nothing (null). Plants and rails stay.
-      hideGround(what) {
+      // decals ("decal"), or nothing (null). With `geodata`, it also hides
+      // the geodata ground (the surface tiles). Plants and rails stay.
+      hideGround(what, geodata = false) {
         scene.traverse((o) => {
-          if (!o.isMesh || !/Eastside/.test(label(o))) return;
+          if (!o.isMesh) return;
+          const geo = /^(surface|markings)-/.test(o.name);
           const decal = Boolean(o.userData.groundDecal);
-          if (!decal && !isPavement(o.name)) return;
-          if (what === null) {
-            if (o.userData.seamsVisible !== undefined) o.visible = o.userData.seamsVisible;
+          if (!geo && !(/Eastside/.test(label(o)) && (decal || isPavement(o.name)))) return;
+          const hide = geo ? geodata : what === "ground" || (what === "decal" && decal);
+          if (hide) {
+            o.userData.seamsVisible ??= o.visible;
+            o.visible = false;
+          } else if (o.userData.seamsVisible !== undefined) {
+            o.visible = o.userData.seamsVisible;
             delete o.userData.seamsVisible;
-            return;
           }
-          o.userData.seamsVisible ??= o.visible;
-          o.visible = what === "decal" && !decal ? o.userData.seamsVisible : false;
         });
       },
       // Stops all that moves with no camera move: the skater (and her
-      // shadow) and the cloud clock of the sky.
+      // shadow) and the cloud clock of the sky. The shadow pass shows the
+      // skater's shadow stand-in (a skinned mesh) for each shadow map, so
+      // the skinned meshes also stop casting.
       still() {
         scene.traverse((o) => {
-          if (o.isSkinnedMesh) o.visible = false;
+          if (!o.isSkinnedMesh) return;
+          o.visible = false;
+          o.castShadow = false;
         });
         const sky = window.__atl.sky;
         if (sky && !sky.seamsStill) {
@@ -278,10 +285,12 @@ const png = async (page) => (await page.screenshot({ type: "png", timeout: 18000
 // only thin edges change. A pair of faces at one depth gives patches,
 // because the winner changes with each move.
 //
-// At each of the three camera places, three shots: all, the art ground
-// hidden, the decals hidden. A pixel is art ground when it changes with the
-// ground hidden, in all three places (so a leaf or a post that moves in
-// front of the ground is not counted).
+// At each of the three camera places, four shots: all, the decals hidden,
+// the geodata ground hidden, and the geodata ground and the art ground
+// hidden. A pixel is art ground when the last two shots differ, in all three
+// places (so a leaf or a post that moves in front of the ground is not
+// counted). With the geodata ground hidden, the mask does not change when
+// the geodata ground wins the depth test in a frame, so that flicker counts.
 //   groundFlips: art ground pixels whose brightness changes by more than 20.
 //   decalPixels: art ground pixels where a decal shows in a place.
 //   decalFlips: decal pixels where the decal shows in some places only.
@@ -289,13 +298,13 @@ async function flicker(page, shot) {
   const places = [];
   for (const nudge of [0, 0.0008, 0.0016]) {
     const shots = [];
-    for (const hide of [null, "ground", "decal"]) {
-      await page.evaluate(async ([s, d, h]) => {
-        window.__seams.hideGround(h);
+    for (const [hide, geodata] of [[null, false], ["decal", false], [null, true], ["ground", true]]) {
+      await page.evaluate(async ([s, d, h, g]) => {
+        window.__seams.hideGround(h, g);
         const { cam, look } = window.__seams.pose(s);
         window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
         await window.__seams.frames(4);
-      }, [shot, nudge, hide]);
+      }, [shot, nudge, hide, geodata]);
       await page.waitForTimeout(300);
       shots.push(await png(page));
     }
@@ -316,7 +325,7 @@ async function flicker(page, shot) {
     const differ = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24;
     const out = { artGroundPixels: 0, groundFlips: 0, decalPixels: 0, decalFlips: 0 };
     for (let i = 0; i < frames[0][0].length; i += 4) {
-      if (!frames.every(([all, noGround]) => differ(all, noGround, i))) continue;
+      if (!frames.every(([, , noGeo, noGeoNoGround]) => differ(noGeo, noGeoNoGround, i))) continue;
       out.artGroundPixels += 1;
       let low = 255;
       let high = 0;
@@ -326,7 +335,7 @@ async function flicker(page, shot) {
         high = Math.max(high, l);
       }
       if (high - low > 20) out.groundFlips += 1;
-      const decal = frames.map(([all, , noDecal]) => differ(all, noDecal, i));
+      const decal = frames.map(([all, noDecal]) => differ(all, noDecal, i));
       if (decal.some(Boolean)) {
         out.decalPixels += 1;
         if (!decal.every(Boolean)) out.decalFlips += 1;
@@ -480,7 +489,9 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
     await waitForArt(page, ["ralph-mcgill", "corridor"]);
     const flips = await flicker(page, shot);
     report.ride.push({ meters, ...flips });
+    expect(flips.artGroundPixels, `ride ${meters} m: the art ground is in the view`).toBeGreaterThan(20000);
     expect(flips.decalFlips, `ride ${meters} m: decal pixels that flicker`).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.decal);
+    expect(flips.groundFlips, `ride ${meters} m: art ground pixels that flicker`).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.ground);
   }
 
   // 6. The geodata ground over the art at the north approach (the gray

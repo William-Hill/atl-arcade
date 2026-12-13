@@ -29,9 +29,9 @@ Checks that passed ([seams.json](seams.json)):
 
 ### Stability of the surface
 
-The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes three shots: all, the art pavement and decals hidden, and only the decals hidden. The skater is hidden and the cloud clock of the sky is stopped, so nothing moves but the camera.
+The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes four shots: all, only the decals hidden, the geodata ground hidden, and the geodata ground and the art pavement and decals hidden. The skater is hidden and the cloud clock of the sky is stopped, so nothing moves but the camera.
 
-- Art ground pixels: the pixels that change when the pavement and decals are hidden, at all three places.
+- Art ground pixels: the pixels that change when the pavement and decals are hidden, at all three places. The mask uses two more shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This change came after the T4 run: the tables below come from the earlier mask (all and art ground hidden, geodata ground shown).
 - Ground flips: art ground pixels whose brightness changes by more than 20 levels.
 - Decal flips: art ground pixels where a decal shows at some places and not at others.
 

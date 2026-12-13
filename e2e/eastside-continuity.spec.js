@@ -216,15 +216,19 @@ async function openRidePage(browser, extra = "") {
     sidePaths.sort((p, q) => p.station - q.station);
 
     const shown = (o) => {
+      if ([o.material].flat().every((m) => m?.visible === false)) return false;
       for (let p = o; p; p = p.parent) if (!p.visible) return false;
       return true;
     };
     // The frame monitor: one record per drawn frame.
     function watch() {
       const scene = window.__atl.scene;
+      // The occluders: the drawn meshes, not the skater. The batched and
+      // instanced meshes (trees, props, building modules, the crowd) are
+      // included: their raycast skips the hidden instances.
       const occluders = [];
       scene.traverse((o) => {
-        if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.geometry?.attributes?.position) occluders.push(o);
+        if (o.isMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position) occluders.push(o);
       });
       const ray = new THREE.Raycaster();
       const cam = new THREE.Vector3();

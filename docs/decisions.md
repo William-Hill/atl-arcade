@@ -4113,3 +4113,16 @@ Not verified: no person played, so there is no data on how the new cadence feels
 Use the reviewed Marcus model for the full-size player. The 6,827,812-byte GLB has 197,867 triangles across 14 material primitives, a 65-joint skin and 35 clips. Cap this player at 200,000 triangles in the asset checks, counting every primitive. His face and jacket use the exported shape keys, and the final wheel contact pass runs in the render layer with foot IK.
 
 Keep the 39,074-triangle body for phones and NPCs. The phone GLB stays below 3 MB, and the existing distant mesh matches the NPC body. Cache by variant so a previously loaded NPC cannot supply the player during a character switch. The compact variants retain the earlier art and animation. The reviewed player exceeds the original 20,000-triangle target. Physical phone performance and real-skater review remain open.
+
+## 2026-12-12: The build-in on level load (MANIFEST method)
+
+When a geodata level loads, its buildings land one by one, the nearest to the spawn first. Each building drops 18 m and grows from 15% to its full size in 0.7 s. The first landing is at 0.9 s and the last at 4.1 s. A counter at the top center shows the landed buildings (Eastside: 1,042).
+
+- The geometry does not change. Each building and mural vertex gets one `buildIn` attribute (the building base and the landing second), and the vertex shader moves it from one time uniform. After the last landing the shader does nothing, so the final frame is the same as without the build-in.
+- The building of each vertex comes from the source: `mergeMeshes()` keeps owner ranges, and `buildGeoMeshes()` and `facadeKit()` write them. All parts of one building grow about one base, so the facade kit stays on its building. The GLB facade kit parts of a building stay hidden until that building lands.
+- It is on for players. It is off in an automated browser, in an art trial, and with a fixed camera. `?buildin=1` turns it on and `?buildin=0` turns it off. `__atl.holdBuildIn(seconds)` holds the clock for a test. The clock starts when the load screen goes away.
+- An opening camera flies down in one smooth move from 150 m back and 110 m up to the follow camera, from 1.0 s to 4.6 s. A key, a click, or a touch makes the flight 0.8 s. It runs only when the page starts in the game: the intro and the title screen (#301) keep their own camera.
+- During the flight, a cone around the line from the camera to the skater dissolves the props (a dither cut, 14 m wide at the camera and 2.5 m at the skater). The cut also goes on the GTAO normal pass, and it fades out in 0.8 s after the flight. Without it, the tree canopy hid the skater.
+- Landmark models, props, and shop signs do not take part yet.
+
+Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.

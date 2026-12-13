@@ -117,6 +117,10 @@ import { factsMode, fixtureFacts } from "./facts/client.js";
 import { LEVEL_FACTS } from "./facts/level-facts.js";
 import { createFactCardsView } from "./render/fact-cards-view.js";
 import { createFactPopup } from "./ui/fact-popup.js";
+import { buildInMode, landedCount } from "./render/build-in.js";
+import { createBuildInCounter, shortLevelName } from "./ui/build-in-counter.js";
+import { introAt, introCutStrength, introStart, introWeight } from "./render/intro-camera.js";
+import { patchSightCut } from "./render/sight-cut.js";
 import { NO_PERF, createFrameCost } from "./perf/frame-cost.js";
 import { createDrawSplit } from "./perf/draw-split.js";
 import { createShadowPass } from "./render/shadow-pass.js";
@@ -470,7 +474,13 @@ bakeEnvironment?.();
 // far plane of the tier, and the iso map bake does not show them. The low
 // tier has no cards (they cost about 10% of the SwiftShader frame, in thick
 // fog); ?farTrees=1 turns them on there.
-const levelView = geo ? createGeoView(level, geoMeshes, { lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+// The build-in (src/render/build-in.js): the buildings land one by one from
+// the spawn out. ?buildin=0 turns it off, ?buildin=1 on. It is off in an
+// automated browser, in an art trial, and with a fixed camera, unless
+// ?buildin=1 asks for it.
+const buildInOn = geo && buildInMode(params.get("buildin"), { webdriver: Boolean(navigator.webdriver) }) === "on"
+  && (params.get("buildin") === "1" || (!trialKey && (params.get("view") ?? "follow") === "follow" && !params.get("cam") && !params.get("lab")));
+const levelView = geo ? createGeoView(level, geoMeshes, { buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -919,6 +929,11 @@ if (view === "orbit") {
 // (docs/art-loop/reports/brick-loft-r0-judge.md).
 const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
+// The sight cut of the build-in camera also goes on the AO normal pass.
+if (post?.gtao && levelView.sightCut) {
+  patchSightCut(post.gtao.normalMaterial, levelView.sightCut);
+  post.gtao.normalMaterial.needsUpdate = true;
+}
 const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;
 // Photo mode's tilt-shift blur (src/render/tilt-shift.js): on the full
 // chain only, and off in play.
@@ -1746,7 +1761,9 @@ function frame(now) {
     const fresh = events.slice(camFxEvent);
     camFxEvent = events.length;
     follow.update(skater, dt, lookInput ? mapLook(lookInput.sample(), dt) : null, fresh, { reduced: camFxReduced() });
+    if (intro && !intro.done) applyIntro();
   }
+  if (intro && !intro.cutOff) updateSightCut();
   if (screenFlash) screenFlash.set(paused || !follow ? 0 : follow.fx.flash);
   // Landmark discovery (#219): the goal line, the banner, the rings and the
   // chimes read the landmark state. While the game is paused nothing moves.
@@ -1822,6 +1839,17 @@ function frame(now) {
     // blob stays on the road, not on the deck.
     const g = env.sampleGround(skater.position[0], skater.position[2], skater.position[1]);
     blob.position.set(skater.position[0], (g ? g.height : 0) + 0.02, skater.position[2]);
+  }
+  if (buildIn && !buildIn.finished) {
+    // The clock starts when the load screen goes away.
+    if (buildIn.start === null && !loaderUp) buildIn.start = now;
+    const t = buildIn.fixed ?? (buildIn.start === null ? 0 : (now - buildIn.start) / 1000);
+    levelView.buildIn.set(t);
+    buildIn.counter.update(landedCount(levelView.buildIn.lands, t), t);
+    if (buildIn.counter.done && levelView.buildIn.done && (!intro || intro.cutOff)) {
+      buildIn.finished = true;
+      setTimeout(() => buildIn.counter.remove(), 1000);
+    }
   }
   if (levelView.update) {
     const replacedBuildings = artTrial?.baseBuildingVisible
@@ -1906,6 +1934,49 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+const buildIn = levelView.buildIn
+  ? { start: null, finished: false, fixed: null, counter: createBuildInCounter({ name: shortLevelName(level.title ?? level.name), total: levelView.buildIn.total }) }
+  : null;
+
+// The opening camera of the build-in (src/render/intro-camera.js): it flies
+// down from high over the city to the follow camera in one smooth move. The
+// props on its line to the skater dissolve (src/render/sight-cut.js). It
+// reads the build-in clock. The intro and the title screen (#301) have
+// their own camera, so it runs only when the page starts in the game.
+const intro = buildIn && view === "follow" && frontPlan.start === "play" ? { done: false, doneAt: null, skipAt: null, cutOff: false, start: null, followQ: new THREE.Quaternion() } : null;
+function applyIntro() {
+  const t = levelView.buildIn.time.value;
+  const w = introWeight(t, intro.skipAt);
+  if (w >= 1) {
+    intro.done = true;
+    intro.doneAt = t;
+    return;
+  }
+  const followPos = camera.position.toArray();
+  intro.followQ.copy(camera.quaternion);
+  if (!intro.start) intro.start = introStart(skater.position, followPos);
+  const pose = introAt(intro.start, followPos, skater.position, w);
+  camera.position.fromArray(pose.position);
+  camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+  if (pose.settle > 0) camera.quaternion.slerp(intro.followQ, pose.settle);
+}
+function updateSightCut() {
+  const cut = levelView.sightCut;
+  const strength = introCutStrength(levelView.buildIn.time.value, intro.doneAt);
+  if (cut) {
+    cut.uCutStrength.value = strength;
+    cut.uCutTarget.value = [skater.position[0], skater.position[1] + 1, skater.position[2]];
+  }
+  if (strength <= 0) intro.cutOff = true;
+}
+if (intro) {
+  // A key, a click, or a touch makes the camera fly down fast.
+  const skip = () => {
+    if (intro.skipAt === null && !intro.done) intro.skipAt = levelView.buildIn.time.value;
+  };
+  for (const type of ["keydown", "pointerdown", "touchstart"]) window.addEventListener(type, skip, { once: true, passive: true });
+}
+
 requestAnimationFrame(frame);
 
 // Read by the Playwright tests.
@@ -1986,6 +2057,16 @@ window.__atl = {
   },
   shell: "skate-atl",
   ready: true,
+  // The build-in: null when it is off.
+  get buildIn() {
+    if (!buildIn) return null;
+    const t = levelView.buildIn.time.value;
+    return { total: levelView.buildIn.total, landed: landedCount(levelView.buildIn.lands, t), seconds: t, end: levelView.buildIn.end, meshes: levelView.buildIn.meshes, finished: buildIn.finished, intro: intro ? { weight: introWeight(t, intro.skipAt), done: intro.done, skipped: intro.skipAt !== null, cut: levelView.sightCut ? levelView.sightCut.uCutStrength.value : null } : null };
+  },
+  // Holds the build-in clock at `seconds` (a test or a screenshot); null lets it run.
+  holdBuildIn(seconds) {
+    if (buildIn) buildIn.fixed = seconds;
+  },
   quality,
   look,
   // The lab building (?lab=building), for the lab spec and the judge.

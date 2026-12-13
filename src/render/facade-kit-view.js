@@ -143,7 +143,7 @@ export function createFacadeKitView(nodes, buildings, { depthDistance = 120, lod
     }
     const boards = names ? names.ids.slice(boardIndex, boardIndex + b.boards.length) : [];
     boardIndex += b.boards.length;
-    view.push({ center: b.center, radius: b.radius, tile: b.tile ?? null, items, boards, state: 0, triangles: 0, shown: 0 });
+    view.push({ id: b.id, center: b.center, radius: b.radius, tile: b.tile ?? null, items, boards, state: 0, triangles: 0, shown: 0 });
   }
   if (names) for (const id of names.ids) names.mesh.setVisibleAt(id, false);
   // State of a building: 0 hidden, 1 far (far geometry, no trim), 2 far with
@@ -175,7 +175,9 @@ export function createFacadeKitView(nodes, buildings, { depthDistance = 120, lod
   return {
     root,
     info,
-    update(cameraPosition) {
+    // `shows(id)`: false keeps the parts of building `id` hidden (the
+    // build-in, src/render/build-in.js, before the building lands).
+    update(cameraPosition, shows = null) {
       let near = 0;
       let lod1 = 0;
       for (const t of view) {
@@ -185,7 +187,7 @@ export function createFacadeKitView(nodes, buildings, { depthDistance = 120, lod
         // building's far wall, whose depth tile is out of range anyway).
         const shownTile = t.tile !== null && Math.hypot(t.tile[0] - cameraPosition.x, t.tile[1] - cameraPosition.z) < depthDistance;
         const d = Math.max(0, Math.hypot(t.center[0] - cameraPosition.x, t.center[1] - cameraPosition.z) - t.radius);
-        const state = shownTile ? stateAt(Math.min(d, depthDistance - 1e-6)) : stateAt(d);
+        const state = shows && !shows(t.id) ? 0 : shownTile ? stateAt(Math.min(d, depthDistance - 1e-6)) : stateAt(d);
         if (state !== t.state) apply(t, state);
         if (state !== 0) near += 1;
         if (state === 1 || state === 2) lod1 += 1;

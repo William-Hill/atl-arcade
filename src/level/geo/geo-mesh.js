@@ -590,6 +590,8 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
   const mine = shard ? (item) => shardOf(tileOf(...firstPoint(item)), shard.count) === shard.index : () => true;
   function add(material, item, mesh) {
     const [x, z] = firstPoint(item);
+    // The owner of a building or a mural part (the build-in, src/render/build-in.js).
+    if ((material === "building" || material === "mural") && item.id !== undefined) mesh.ownerId = item.id;
     const key = `${material}|${tileOf(x, z)}`;
     let list = parts.get(key);
     if (!list) parts.set(key, (list = []));
@@ -749,7 +751,7 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       if (replaceableBuildingIds.includes(m.id)) {
         replaceableStructures.push({ material: "mural", tile: m.id, mesh: mergeMeshes([muralMesh(m)]), replacedByOverlay: "building" });
       } else {
-        add("mural", { points: [m.a] }, muralMesh(m));
+        add("mural", { points: [m.a], id: m.id }, muralMesh(m));
       }
     }
   } else {

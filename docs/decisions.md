@@ -3868,6 +3868,25 @@ The move also changes one more prop of 8081: the spot that the sign left is now 
 - Frames of 83 ms are still there in 4 of 5 runs. The prewarm does not remove them; their cause (the GLB decode, or the city that the jump shows) is not found.
 - Headless Chromium draws at 60 Hz, so the median is 16.7 ms in every run.
 
+### December 9, 2026 · The 55 FPS gate on a hardware GPU (#157)
+
+`npm run playtest:beltline -- --gpu` passes the 55 FPS gate on the cloud Tesla T4 (ANGLE, Vulkan), on the high tier with the pbr look. This is the first run of the gate on a hardware GPU.
+
+| Run | Median FPS | Average FPS | p5 FPS | Frames |
+| --- | ---: | ---: | ---: | ---: |
+| 16:58 | 59.9 | 51.6 | 29.9 | 2100 |
+| 16:59 | 59.9 | 51.5 | 30.0 | 2103 |
+| 17:00 | 59.9 | 52.0 | 30.0 | 2104 |
+
+The load average was 0.16 at the start. There were no console errors. Reports: `reports/playtest-beltline-eastside-2026-12-09-*.json`.
+
+The new `--gpu` flag of `scripts/playtest.mjs` starts Chromium with the hardware GPU flags of `reports/gpu-preflight/README.md`. Without it, the harness uses SwiftShader as before. Each session now records the renderer string, the quality tier and the look, so a report shows which GPU made it.
+
+Limits of this result:
+
+- Headless Chromium draws at most 60 frames a second, so 59.9 is the cap. The run does not show how much time is left in each frame.
+- The p5 of 30 FPS means that at least 5 % of the frames took 33 ms, two display frames. The average of 52 FPS comes from those frames. This run does not find their cause.
+- A cloud GPU is not a phone. The phone tier needs a physical phone.
 ### December 9, 2026 · Mariposa Lofts stream as a fifth zone 6 package (#514)
 Before, the Mariposa Lofts art (`assets/landmarks/montag-access/montag-access-pbr.glb`, 3.3 MB, 22 textures) showed only in the dev trial `?montag=after`. That file covers x 69 to 168 m and z 386 to 573 m, and it also has the trail slabs, the trail shoulders and the Montag access spur. Zone 4 (`south-trail.glb`) already draws those, and the zone 6 `village` and `mid` packages draw the ground south of z = 470 m. The owner chose a new package with that ground cut out, streamed by zone 6.
 

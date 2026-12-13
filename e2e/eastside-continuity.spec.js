@@ -390,16 +390,20 @@ test.describe("production build", () => {
       await cdp.send("Network.enable");
       await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
       const files = new Map();
-      let inFlight = 0;
+      // Open requests by id. A redirect keeps its id. data: and blob: URLs
+      // do not go on the network.
+      const pending = new Map();
+      const stalled = [];
       let lastNet = Date.now();
       let stop = "start";
-      cdp.on("Network.requestWillBeSent", () => {
-        inFlight += 1;
+      cdp.on("Network.requestWillBeSent", (e) => {
+        if (/^(data|blob):/.test(e.request.url)) return;
+        pending.set(e.requestId, { url: e.request.url, since: Date.now() });
         lastNet = Date.now();
       });
       cdp.on("Network.responseReceived", (e) => files.set(e.requestId, { url: e.response.url, status: e.response.status, stop }));
       const done = (e, failed) => {
-        inFlight = Math.max(0, inFlight - 1);
+        if (!pending.delete(e.requestId)) return;
         lastNet = Date.now();
         const f = files.get(e.requestId);
         if (f) {
@@ -416,9 +420,20 @@ test.describe("production build", () => {
       log(`production page ready ${JSON.stringify(quality)}`);
       const settle = async () => {
         await page.waitForFunction(() => ["zone2", "zone3", "zone4", "zone5", "zone6", "zone7"].every((z) => !Object.values(window.__atl.level[z] ?? {}).includes("loading")), null, { timeout: 600000, polling: 500 });
+        // A request open for 60 s is a stream or a hung request: record it
+        // and do not wait for it.
         const t0 = Date.now();
-        while (inFlight > 0 || Date.now() - lastNet < 2500) {
-          if (Date.now() - t0 > 600000) throw new Error(`network did not settle at ${stop}`);
+        for (;;) {
+          const now = Date.now();
+          for (const [id, r] of pending) {
+            if (now - r.since > 60000) {
+              stalled.push({ url: r.url, stop });
+              log(`stalled request at ${stop}: ${r.url}`);
+              pending.delete(id);
+            }
+          }
+          if (pending.size === 0 && now - lastNet >= 2500) break;
+          if (now - t0 > 600000) throw new Error(`network did not settle at ${stop}: ${[...pending.values()].map((r) => r.url).join(", ")}`);
           await page.waitForTimeout(250);
         }
       };
@@ -458,6 +473,7 @@ test.describe("production build", () => {
         byType,
         files: list.sort((a, b) => b.bytes - a.bytes).map((f) => ({ file: new URL(f.url).pathname, MB: Math.round((f.bytes / 1e6) * 1000) / 1000, firstAt: f.stop })),
         stops: byStop,
+        stalled,
         errors,
       };
       save("transfer", result);

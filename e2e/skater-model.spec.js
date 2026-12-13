@@ -86,7 +86,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
     const response = page.waitForResponse("**/marcus/coils.bin");
     await page.evaluate(() => window.__skater.setView("face"));
     const samples = await response;
-    expect(await samples.body()).toHaveLength(16000 * 9 * 2);
+    expect(await samples.body()).toHaveLength(16000 * (6 + 8 * 3));
     expect(coils).toHaveLength(1);
   }
 

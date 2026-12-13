@@ -4279,6 +4279,18 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
 
+## 2026-12-12 — Bake Marcus's weight transfer and close-up curls
+
+Round the jacket over the existing collarbone joints and preserve the broad frame. Use AnyHair flow to orient the crown tufts offline and bake their shading into the desktop texture. Load the lit strands only for close cameras. Solve Push, Coast and both carves around the existing skate paths in Blender to preserve the 65-joint player rig and clip timing. Drive the face from the game's turn and expression state so pauses and held poses follow the same clock. See the [rebuild and review steps](characters/marcus-portrait.md#crown-skating-and-facial-timing).
+
+## 2026-12-13 — The lead picks the side that a tree leaves clear (#474)
+
+After #550, the trunk volume of a tree is the bark radius plus the skater body radius. On the Ponce desktop approach, a tree beside the line refused the lead to the rack rail from 4.4 m. The lead then went to 0, and the skater covered the rail (`e2e/ponce-camera.spec.js` desktop: 0.875, target 0.9). Near the rail, the lead on that side needs a camera ray through the real bark, so a thinner pad does not help.
+
+- For a rail dead ahead with no side yet, the follow camera now tests the lead at 3 points nearer the rail, on each side. It takes the side where the lead is clear at more points. On a tie, the old default stays.
+- The tree clearance of #550, the wall and fence checks, the 90% target, and reduced motion do not change.
+- Browser, lead variant, desktop: approach 0.875 → 1.000, reverse 0.867 → 1.000, other rides the same. The phone tier passes before and after (approach 1.000).
+
 ## 2026-12-13 — Keep Nia’s eye fill aligned with gaze
 
 Use the same virtual-globe coordinates for the iris color and its emissive fill. The stationary fill left a second iris edge visible when the gaze moved. Keep the socket shadow fixed to the lids. Bake cap depth, facial shading normals and regional pigment into the desktop model to soften the nose highlight while retaining the original cheek and jaw positions. Use the matched viewer light and Eastside daylight to review the result.

@@ -10,11 +10,16 @@ export function skaterGaze(movement) {
   ];
   let elapsed = 0;
   let focus = 0;
+  let cheerLift = 0;
   return {
     reset() {
       elapsed = 0;
       focus = 0;
+      cheerLift = 0;
       movement.value.fill(0);
+    },
+    setCheerLift(mm) {
+      cheerLift = mm;
     },
     step(yawRate, speed, dt) {
       if (!(dt > 0)) return;
@@ -25,7 +30,7 @@ export function skaterGaze(movement) {
       focus += (Math.abs(turn) * down - focus) * (1 - Math.exp(-dt / 0.108));
       const aim = movement.value;
       aim[0] += ((2.6 * turn + x) * 0.001 - aim[0]) * (1 - Math.exp(-dt / 0.046));
-      aim[1] += ((0.47 * down + y) * 0.001 - aim[1]) * (1 - Math.exp(-dt / 0.067));
+      aim[1] += ((0.47 * down + y - cheerLift) * 0.001 - aim[1]) * (1 - Math.exp(-dt / 0.067));
     },
     get focus() {
       return focus;

@@ -5,6 +5,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
+import { prepareMarcusDetail } from "./marcus-detail.js";
 import { marcusControls } from "./marcus-model.js";
 import { attachFace } from "./skater-face.js";
 import { alignNiaClips, attachNia } from "./nia.js";
@@ -230,7 +231,7 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
 // the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null, { small = false } = {}) {
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false } = {}) {
   const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
@@ -239,14 +240,15 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   const skinnedMeshes = skinnedMeshesOf(scene);
   const skinnedMesh = skinnedMeshes[0];
   if (!skinnedMesh) throw new Error(`Skater model ${name} has no skinned mesh`);
+  const updateDetail = chase && name === "marcus" && !small ? await prepareMarcusDetail(gltf, skinnedMeshes) : null;
   // The face decals are a bonus: if one fails to load, keep the model with
   // its painted face rather than drop to the capsule.
-  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes);
+  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes, chase);
   let face = null;
   try {
     face = controls?.face ?? (await attachFace(skinnedMeshes, name));
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }
-  return { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls };
+  return { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
 }

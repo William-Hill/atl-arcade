@@ -1,12 +1,21 @@
 import * as THREE from "three";
-import { SKATER_BODY } from "../sim/skate/constants.js";
+import { FIXED_DT } from "../sim/fixed-step.js";
+import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
+import { ATL_RYDIN, danceNamed } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
+import { createMarcusMotion } from "./marcus-motion.js";
 import { createFxRig } from "./anim-fx-rig.js";
+
+// The SPIN button also selects grooves. Use the clip's move for body rotation.
+const danceMotion = new Map(STYLE.moves.flatMap((move) => move.dances.map((dance) => [dance.clip, move.anim])));
+
+const marcusRide = danceNamed(ATL_RYDIN.name, "marcus").clip;
+danceMotion.set(marcusRide, "groove");
 
 // The scale of the procedural layers (#291) from the page: `?animfx=0` turns
 // them off, and `prefers-reduced-motion` makes them smaller.
@@ -31,7 +40,7 @@ const MAX_TURN_STEP = 0.5;
 //   `sampleGround(x, z, y)`, the level ground sampler.
 // - fxScale: the scale of the procedural layers (#291). The default reads
 //   the page.
-export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, fxScale: fxLevel = pageFxScale() } = {}) {
+export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale() } = {}) {
   const group = new THREE.Group();
   group.name = "skater";
   const bodyLength = SKATER_BODY.height - 2 * SKATER_BODY.radius;
@@ -83,16 +92,63 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   let ikOn = footIk;
   let ground = sampleGround;
   let legs = null;
+  let marcus = null;
   let ikWeight = 0;
   let ikMs = 0;
   let ikPlan = null;
   // The bone values before the IK of the last frame. They go back before
   // the next mixer update, so a bone with no clip track does not drift.
   const saved = [];
+  const railOffset = new THREE.Vector3();
+  let railEntry = 0;
+
+  // The controller snaps up to 1.2 m onto the rail in a single tick.
+  // Carry the mesh through the approach and settle over the grind pose.
+  function placePlayer(state) {
+    const duration = model?.controls?.railEntryTime;
+    const grind = state.grind;
+    const dt = (state.tick - anim.prevTick) * FIXED_DT;
+    if (!duration || state.state !== "grind" || !grind || anim.prevTick === null || !Number.isFinite(dt) || dt < 0 || dt >= duration) {
+      group.position.fromArray(state.position);
+      railEntry = 0;
+      return;
+    }
+    if (grind.time < dt) {
+      railOffset.copy(group.position);
+      railOffset.addScaledVector(_v.fromArray(state.velocity), dt);
+      railOffset.sub(_v.fromArray(state.position));
+      // A late snap may leave only a few ticks before the end pop.
+      const rail = grindables.find((g) => g.id === grind.id);
+      const ahead = rail ? (grind.direction > 0 ? rail.total - grind.s : grind.s) : Infinity;
+      railEntry = Math.min(duration, grind.time + ahead / state.speed);
+    }
+    group.position.fromArray(state.position);
+    if (railEntry > 0) {
+      // Count the snap tick too, so the final grind tick is on the rail.
+      const remaining = Math.max(0, 1 - (grind.time + FIXED_DT) / railEntry);
+      group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
+      group.position.y += 0.4 * remaining * (1 - remaining);
+    }
+  }
+
+  // Switching skaters keeps the current move and its scoring clock. Resolve
+  // the pose and body rotation together against the newly attached rig.
+  function danceForModel(state) {
+    const { style } = state;
+    if (!style || !model) return state;
+    let clip = style.clip;
+    if (style.name === ATL_RYDIN.name || clip === marcusRide) {
+      clip = actions.has(marcusRide) ? marcusRide : ATL_RYDIN.clip;
+    } else if (!actions.has(clip)) {
+      clip = DANCE_CLIPS[0];
+    }
+    return clip === style.clip ? state : { ...state, style: { ...style, clip } };
+  }
 
   function enter(name, fade) {
     const next = actions.get(name);
     if (!next) return;
+    fade = marcus?.begin(blend?.target, name, fade) ?? fade;
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
     // keeps its time. A one-time clip (a jump, a landing) always starts
@@ -104,11 +160,43 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         next.time = beatPhase(clock, next.getClip().duration, bpm);
       } else if (CLIPS[name]?.tempo) {
         next.timeScale = grooveRate(bpm);
+        // A short coast can start while the dance button resolves. Carry
+        // the moving push through the blend while it still has weight.
+        const offset = model.controls?.pushDanceOffsets?.[name];
+        if (offset !== undefined && blend?.weights.push > 0 && legs) {
+          const leftLoaded = legs.left.foot.getWorldPosition(_a).y <= legs.right.foot.getWorldPosition(_b).y;
+          // Give the right skate time to come down before the left leads.
+          fade = beatLength(bpm) * (leftLoaded ? 0.5 : 0.45);
+          next.time = offset;
+        }
       }
     }
     if (!next.isScheduled()) next.play();
     blend = blend ? startBlend(blend, name, fade) : createBlend(name);
     current = next;
+  }
+
+  // Ease the tucked skates toward the first landing pose on descent.
+  // Keep the action paused until enter() starts the actual impact.
+  function prepareLanding(state, dt, previous) {
+    const lead = model.controls?.landingLead;
+    const land = actions.get("land");
+    if (!lead || !land || !ground || !ikOn || anim.clip !== "jump" || state.state !== "air") return;
+    const fallSpeed = -state.velocity?.[1];
+    if (!(fallSpeed > 0) || blend.weights.land > 0) return;
+    const [x, y, z] = state.position;
+    const floor = ground(x, z, y);
+    const height = floor ? Math.max(0, y - floor.height) : Infinity;
+    const remaining = (Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height) - fallSpeed) / SKATE.gravity;
+    const target = THREE.MathUtils.smoothstep(lead - remaining, 0, lead);
+    // Bound the rate across changes of surface, e.g. leaving a ledge.
+    const step = 1.5 * dt / lead;
+    const weight = THREE.MathUtils.clamp(target, previous - step, previous + step);
+    if (!weight) return;
+    land.time = 0;
+    land.paused = true;
+    for (const name in blend.weights) blend.weights[name] *= 1 - weight;
+    blend.weights.land = weight;
   }
 
   function applyWeights() {
@@ -136,7 +224,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   }
 
   function restoreBones() {
-    for (const s of saved) {
+    // A transition and terrain IK can both save the same bone.
+    for (let i = saved.length - 1; i >= 0; i--) {
+      const s = saved[i];
       s.bone.position.copy(s.position);
       s.bone.quaternion.copy(s.quaternion);
     }
@@ -198,6 +288,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return extension;
   }
 
+  // A free skate can reach inside a tree's padded collider. The sampler
+  // returns its top even above the probe, hiding the supporting wheel.
+  function skateGround(x, z, probeY) {
+    const hit = ground(x, z, probeY);
+    return hit && hit.height > probeY && hit.id?.startsWith("prop:") ? null : hit;
+  }
+
   // After clip blending, lean and ankle tilt, place the lowest wheel
   // just above the ground. Only a two-foot glide brings both skates down.
   function settleWheels(state) {
@@ -206,14 +303,14 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const floor = ground(x, z, y + 0.3);
     if (!floor) return;
     group.updateMatrixWorld(true);
-    const [left, right] = model.controls.wheelGaps(ground, floor.normal ?? [0, 1, 0]);
+    const [left, right] = model.controls.wheelGaps(skateGround, floor.normal ?? [0, 1, 0]);
     const gap = Math.min(left, right);
     if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return;
     let lower = 0;
     const difference = Math.abs(left - right);
     if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
       let planted = 0;
-      for (const clip of ["idle", "coast", "carve_left", "carve_right"]) planted += blend.weights[clip] ?? 0;
+      for (const clip of ["idle", "coast", "carve_left", "carve_right", marcusRide]) planted += blend.weights[clip] ?? 0;
       const correction = difference * Math.min(1, planted);
       if (correction > 0) {
         const high = left > right ? legs.left : legs.right;
@@ -234,7 +331,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       const l = legs[side];
       feet[side] = { ankle: pos(l.foot), toe: l.toe ? pos(l.toe) : null };
     }
-    const plan = planFeet({ rootY: state.position[1], feet, sample: ground, weight: ikWeight });
+    const plan = planFeet({ rootY: state.position[1], feet, sample: skateGround, weight: ikWeight });
     for (const b of legs.all) saveBone(b);
     if (plan.pelvis) {
       legs.hips.getWorldPosition(_v);
@@ -375,6 +472,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         legs = { hips: byName(names.hips), left: side("left"), right: side("right") };
         legs.all = [legs.hips, ...["left", "right"].flatMap((k) => [legs[k].upLeg, legs[k].leg, legs[k].foot])];
       }
+      marcus = createMarcusMotion(group, legs, saveBone, moveAnkle);
       anim = createAnimState();
       faceState = createFaceState();
       current = null;
@@ -401,13 +499,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // The face (a cheer, a blink) and the foot IK plan of the old run do
     // not carry over.
     respawn(state) {
+      railEntry = 0;
       group.position.set(state.position[0], state.position[1], state.position[2]);
       group.rotation.set(0, state.yaw, 0, "YXZ");
       lean = 0;
       faceState = createFaceState();
       ikPlan = null;
+      model?.contacts?.(null);
       model?.controls?.reset();
-      anim = respawnAnim(state);
+      anim = respawnAnim(danceForModel(state));
       facing = anim.facing;
       pivot.rotation.y = facing;
       if (!mixer) return;
@@ -416,22 +516,30 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       blend = null;
       current = null;
       enter(anim.clip, 0);
+      // A model swap can land partway through a dance. Resume on its
+      // scoring beat, wrapping shorter clips such as Nia's Sit Spin.
+      if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
+        current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
+      }
       applyWeights();
       applyLean();
       mixer.update(0);
+      model.controls?.flexBoots?.();
     },
     // beat: optional { time, bpm } from the game beat clock. Without it the
     // view counts its own time at the default BPM.
     sync(state, dt = 1 / 60, beat = null) {
-      group.position.set(state.position[0], state.position[1], state.position[2]);
+      state = danceForModel(state);
+      placePlayer(state);
       let spin = 0;
       let rock = 0;
       // Style moves: "spin" turns the body once. The capsule rocks for "tilt";
       // the model dances instead.
       if (state.style) {
         const p = Math.min(state.style.time / state.style.duration, 1);
-        if (state.style.anim === "tilt" && !model) rock = Math.sin(p * Math.PI * 4) * 0.45;
-        else if (state.style.anim === "spin") spin = p * Math.PI * 2;
+        const motion = danceMotion.get(state.style.clip) ?? state.style.anim;
+        if (motion === "tilt" && !model) rock = Math.sin(p * Math.PI * 4) * 0.45;
+        else if (motion === "spin") spin = p * Math.PI * 2;
       }
       if (mixer) {
         if (beat && Number.isFinite(beat.time)) {
@@ -451,9 +559,12 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
-      group.rotation.set(grindLean(state) + rollFor(lean), state.yaw + spin, rock, "YXZ");
+      const bank = marcus && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
+      group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
+        const previousLand = blend.weights.land ?? 0;
         blend = stepBlend(blend, dt * mixer.timeScale);
+        prepareLanding(state, dt * mixer.timeScale, previousLand);
         applyWeights();
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
@@ -472,6 +583,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (!frozen) fx = stepFx(fx, { clip: anim.clip, clock, bpm, yawRate: anim.yawRate, spin: spinRate, omega, up: rig.up, scale: fxLevel }, fdt);
           rig.apply(fx);
         }
+        marcus?.transfer(blend);
         const ikReady = ikOn && legs && ground;
         ikWeight = ikReady ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
         if (ikReady) {
@@ -480,13 +592,16 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) settleWheels(state);
           ikMs = performance.now() - t0;
         }
+        marcus?.balance(state, blend);
+        model.controls?.flexBoots?.();
+        model.contacts?.(state.state === "grind" ? null : ground);
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
           model.controls.rollWheels?.(state, dt);
           model.controls.gaze?.step(anim.yawRate, state.speed, dt);
         }
         if (model.face) {
-          faceState = stepFace(faceState, anim.clip, dt);
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);
         }

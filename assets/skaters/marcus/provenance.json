@@ -1,16 +1,19 @@
 {
   "desktopPlayer": {
     "file": "skater.glb",
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "tool": [
       "Devin image generation",
       "Tripo H3.5 via API",
       "Blender 5.3.0",
       "Epic OpenRigLogic",
       "NumPy, SciPy, libigl and Pillow",
-      "AnyHair native groom solver (ABI 101)"
+      "AnyHair native groom solver (ABI 101)",
+      "Unreal Engine 5.9.0 (CL 61469031), Control Rig, Full Body IK (PBIK), MetaHuman Animator",
+      "meshoptimizer 1.3.0 simplifyWithAttributes"
     ],
     "prompt": {
+      "dances": "Calm the fast gestures across Marcus’s full dance set and make the steps readable at game speed.",
       "note": "Descriptive reconstruction of the design briefs. Tripo was image-conditioned. See the input images and exact request settings.",
       "body": "Original Marcus Reid, tall lean 28-year-old Black Atlanta jam skater, straight-on T-pose. Short teal nylon track jacket with white stripes, white tee, navy knee-length shorts, white guards, teal bands, black high-top quad skates. Neutral white background. No logos.",
       "head": "Realistic game-character head study of Marcus from the supplied concept. Aligned front, left profile and back. Brown skin, high-top curls with temple and nape fade, neatly trimmed beard. Neutral expression, even lighting.",
@@ -19,7 +22,11 @@
       "portrait": "Try a MetaHuman wrap for Marcus while maintaining his approved likeness. Push the visual result toward photorealism.",
       "gear": "Bring Marcus's clothing and skates up to the portrait's level while keeping the game playable. Use the saved cloth tools.",
       "collar": "Fix the clipping around the collar. Widen the base of the neck where it tapers into the shirt.",
-      "performance": "Keep the shoulders broad and give them a natural slope. Group the high-top curls, transfer weight over the rolling skate and time the eyes, cheeks and jaw through turns, landings and cheers."
+      "performance": "Keep the shoulders broad and give them a natural slope. Group the high-top curls, transfer weight over the rolling skate and time the eyes, cheeks and jaw through turns, landings and cheers.",
+      "ankles": "Smooth the knee and ankle bend and let the upper boot move with the shin while keeping the wheels rigid.",
+      "unreal": "Make the knee bend, arm drive, gliding rhythm and bank through both turns visible from the follow camera. Preserve the skate paths and use MetaHuman Animator timing for the cheer.",
+      "tempo": "Lead turns with the head, distinguish clean landings from stumbles and crease fabric with the pose. Keep the approved high tops and reduce drawing cost at follow distance.",
+      "ride": "Carry the loaded skate into Cross Step, Jam Step and The Prep. Give Marcus an eight-beat ATL Rydin stride, full-body rail balance and reactions to tricks, rough landings and clean runs."
     },
     "credits": "William-Hill/atl-arcade original character, concept, animation and game. Workflow, scripts and checks adapted from the supplied Nia study. 65 Tripo credits per job, 130 total. Image-generation billing unknown. Motion revision by Devin in Blender. All generation costs belong to review 1. Additional Tripo credits 0. Expression and skating revision by Devin. No additional generation. Original Tempo crest, procedural eyes, hair samples and expressions by Devin. Facial corrections derived from the referenced DNA test poses. Procedural fabric and skate materials by Devin. Sidewall lettering uses Inter by Rasmus Andersson (SIL OFL 1.1).",
     "source_revision": "18d9f5538f85a0ab84fdc372d59ddf2807c2562a",
@@ -28,10 +35,10 @@
       "head": "69b8fe7e-d313-44bc-afc2-7b24267ca734",
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
-    "source": "Marcus-Performance.zip / Marcus-Performance/Marcus.blend",
-    "sha256": "609e7906020c10300dd704758fcdcbbe4bbeffe2cd24c42ffee8b1e8d0c81cc1",
-    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. 199947 triangles, 65 joints and 35 clips.",
-    "scope": "The compact phone, NPC and distance models use the earlier pipeline documented below.",
+    "source": "Marcus-Ride.zip / Marcus-Ride/Ride.blend",
+    "sha256": "363c7de7729f7d6e15360060bde70cb0309f6d95fc8bf6751cf7c245229a8919",
+    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,844,956 bytes, 199947 triangles close, 79702 in chase, 65 joints and 36 clips.",
+    "scope": "The compact player also has the stride and support poses. NPC and distance models use the earlier pipeline below.",
     "input_sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
     "poly_hammer": {
       "source": "https://github.com/poly-hammer/character-dna-addon/tree/61442a8941cde376daf8d4c82c91bef3bbc1254d/tests/test_files",
@@ -94,6 +101,82 @@
         "seed": 519201,
         "use": "Extract flow from the crown above 1.699 m. Orient 1,081 groups with the nearest solved strand segment. Fit coils with NumPy seed 48791 and bake tuft shading onto the portrait atlas."
       }
+    },
+    "dances": {
+      "input_revision": "0fb0aca84cdc37ac82b255573ddb6093d284a83a",
+      "input_asset_sha256": "220ef92c0faf1bad98100eb2ea905adff6037b038928542da49fe656edf63e67",
+      "input_master_sha256": "e140ff26c7057fc18d072ee3d3a4cbe3a6ac597c73201a8e5e5ee8717b85d0b0",
+      "master_sha256": "a7aa400bcdefa7b2c19e5f45d71e845ff9380c183075e4b4eafa1459e834bd03",
+      "solve_sha256": "4d6960429049abf0a02fb5f5e91e7f2ca61892d8525752165deca39dde490b0f",
+      "polished_sha256": "f64e197fccb9a872e0098f8b62a9ff1f6fbc6671491b233c8896e07352d6c8e9",
+      "reference": "docs/characters/atl-dance-references.md",
+      "motion": "Use UE 5.9 Control Rig and Full Body IK for the arms on Drumline Count, Jam Step, Jam Groove, Bankhead Bounce and The Prep. Smooth all twelve loops in parent space, solve the clap and restore skate support before baking the NLA tracks.",
+      "credits": "Marcus choreography and sources as credited below. Unreal targets, motion conditioning and Blender bake by Devin. No additional generation credits."
+    },
+    "unreal": {
+      "input_revision": "e556c7177edab126882bbd31488b9e224df0f1ab",
+      "input_asset_sha256": "609e7906020c10300dd704758fcdcbbe4bbeffe2cd24c42ffee8b1e8d0c81cc1",
+      "master_sha256": "e140ff26c7057fc18d072ee3d3a4cbe3a6ac597c73201a8e5e5ee8717b85d0b0",
+      "solve_sha256": "d1a6b13730f45bc4552124d0ac782dd3be1fcf6181751e183ff9d1550f45853a",
+      "polished_sha256": "13c1a8e2e0e3252ebee3852946a6972500c53ccaf6d5096a49523cc0f472d502",
+      "ankles": "Filter knee direction and axial shin twist around each loop. Ease the skate toward the shin when lifted. Drive four Blender correctives from the final leg pose in Three.js for lateral and forward bend of each upper boot and calf.",
+      "credits": "Control Rig targets, Blender transfer and cheer retiming by Devin. Epic Games UE 5.9 MetaHuman Animator test sequence used offline as a timing reference. Zero additional generation credits.",
+      "motion": "Pin Hips to the shifted input. Sit back and lower them by up to 57 mm in Push and raise them through each crossover. Keep both foot goals, use position strengths of 0.86 for Spine2 and 0.82 for the hands. Run 100 iterations with 20 sub-iterations. Blend the local rotations toward the input by 86% on Spine, 38% on Spine1 and 65% on each shoulder, then bake push, coast, carve_left and carve_right onto the original skin.",
+      "face": {
+        "source": "Engine/Plugins/MetaHuman/MetaHumanAnimator/Content/TestData/Color",
+        "processing": "Mono footage, 100 frames at 30 Hz via DirectX 12. Normalize jawOpen and bilateral means of mouthUpperLipRaise, eyeCheekRaise and eyeLookUp separately. Map to the existing cheer in 0.1 s steps.",
+        "zero_based_frames": [
+          30,
+          34,
+          38,
+          42,
+          45,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          54,
+          57
+        ]
+      },
+      "tempo": {
+        "approved_sha256": "e7d5e056e9e0a161e3ab648cb8508707bf0fc8c2600e94ae2789d0beb940076d",
+        "samples_sha256": "56372e68b31987861e0c682e188d63a2959d7abdc92504b6c7f745b76d040570",
+        "motion": "Solve 223 poses across the four rolling clips, land and land_stumble. Phase the carve neck lead ahead of the chest. In the two landings vary the height and hand targets for a short catch and an off-centre recovery.",
+        "fabric": "Blender folds.py sculpts a maximum 8 mm at the elbows and 6 mm above the knees. Drive four sparse shapes from local joint bend after blending and foot IK.",
+        "finish": "pack.py generates two 512px WebP roughness masks from the garment and leather base colors with procedural grain and scuff strokes, NumPy seed 65.",
+        "chase": "lod.mjs simplifies the decoded indices with normal and UV weights and retains seams. pack.py embeds three index accessors under extras.chaseIndices. The player shares vertex data across both distances.",
+        "credits": "Devin, original motion edits, corrective shapes, masks and index sets. Zero additional generation credits."
+      }
+    },
+    "ride": {
+      "input_revision": "bd0d780c05e64ab166a734371c6e74eab8716e02",
+      "input_asset_sha256": "dd1c5cd44d893db7fe442ebba2e5bc10b21e681b789859172cc8bb76471d4b1c",
+      "input_master_sha256": "a7aa400bcdefa7b2c19e5f45d71e845ff9380c183075e4b4eafa1459e834bd03",
+      "master_sha256": "5de3863a7e824fb6a85d07a21b38d8fb497d7ffa4ba346bf8c191ae501a844ad",
+      "solve_sha256": "5dda0ab8ce69dd38ef28469f0227de828a9bed99ed8dba11c596e3fa997b691a",
+      "compact": {
+        "file": "skater-1024.glb",
+        "input_sha256": "0ea795bc31428f4751cf31ff52814c36e3a15882878890000982c4e8ca313dd6",
+        "sha256": "956c702b643c0eb4677ac3e383eae3b585c406f9228f04462124ea998f0bc724",
+        "bytes": 2782132,
+        "joints": 65,
+        "clips": 36
+      },
+      "rebuild": "In a scratch copy of Marcus-Ride move Content/MarcusRide.uasset aside and run bash replay.sh, or use bash replay.sh --cached with the included solve. Compare review/*.glb to the player files. See docs/characters/marcus-portrait.md.",
+      "reference": "DJ Yoga, Skate Towne stills https://www.youtube.com/watch?v=oAk30CzZ1TE and docs/characters/atl-dance-references.md. Interpretation pending local skater review.",
+      "study": {
+        "tool": "Aura 1.4.4 Character Motion v2.0",
+        "prompt": "Roller skater gliding forward in a low crouch, knees bent, chest lifted, head level, arms bent at the elbows. 1) On beat one the right skate pushes diagonally out and back while the weight stays carried on the gliding left skate. 2) Recovers onto two skates. 3) On beat three the left skate pushes diagonally out and back, weight carried on the gliding right skate. 4) Recovers onto two skates. 5) Beat five repeats the right skate push. 6) Recovers. 7) Beat seven repeats the left skate push. 8) Recovers into the starting crouch. Calm shoulder rolls, elbows stay bent, arms swing opposite the pushing leg. Feet stay low to the floor. No spin and no jump.",
+        "id": "mg2HPM8EBZzS",
+        "date": "2026-12-13T20:52:11Z",
+        "use": "Mannequin study only. Rebuilt the movement in Control Rig from explicit goals to keep the skates rolling."
+      },
+      "motion": "UE 5.9 PBIK with hip input, feet, chest and hand goals. Bake the six entry poses into Hips extras and store every third sample of the 193-frame stride including the repeated endpoint. Three.js applies the rail correction with two-bone IK.",
+      "face": "Retimed from the existing MetaHuman Animator source under unreal.face. Normalize bilateral browDown frames 15-39 every third frame, eyeSquintInner 47-65 and mouthCornerPull 53-69 every second frame.",
+      "credits": "Original Marcus performance by Devin. One Aura motion study, approximately USD 0.16 on the account meter. No additional character generation."
     }
   },
   "runtimeOptimization": {

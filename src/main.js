@@ -2294,6 +2294,11 @@ window.__atl = {
   },
   physics: {
     colliderCount: physics.colliderCount,
+    // The colliders in the Rapier world now (#475). colliderCount is the count
+    // at the start; a test reads this one to see a change.
+    get liveColliderCount() {
+      return physics.world.colliders.len();
+    },
     collidersById: Object.fromEntries([...physics.colliders].map(([id, list]) => [id, list.length])),
   },
   debug: {

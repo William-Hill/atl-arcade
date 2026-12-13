@@ -78,7 +78,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
     const { APPROACH_RETRY } = await import("/src/render/approach-loader.js");
     Object.assign(APPROACH_RETRY, retry);
   }, RETRY);
-  const collidersBefore = await page.evaluate(() => window.__atl.physics.colliderCount);
+  const collidersBefore = await page.evaluate(() => window.__atl.physics.liveColliderCount);
   expect(await page.evaluate(() => window.__atl.level.zone3["ralph-mcgill"])).toBe("idle");
 
   const env = createLevelEnv(LEVEL);
@@ -90,7 +90,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   const started = Date.now();
   await page.evaluate(({ script, start }) => {
     const atl = window.__atl;
-    const out = { frames: 0, noGround: 0, minGap: Infinity, maxGap: -Infinity, states: {}, falls: 0, zone3: [], track: [] };
+    const out = { frames: 0, noGround: 0, minGap: Infinity, maxGap: -Infinity, states: {}, falls: 0, zone3: [], track: [], colliders: [] };
     let running = true;
     let last = "";
     const sample = () => {
@@ -99,6 +99,8 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
       const [x, y, z] = s.position;
       const ground = atl.level.sample(x, z, y + 1);
       out.frames += 1;
+      const colliders = atl.physics.liveColliderCount;
+      if (!out.colliders.includes(colliders)) out.colliders.push(colliders);
       out.states[s.state] = (out.states[s.state] ?? 0) + 1;
       if (s.justFell || s.respawned) out.falls += 1;
       if (!ground) out.noGround += 1;
@@ -149,7 +151,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
       for (let p = o; p; p = p.parent) if (!p.visible) return;
       shown += 1;
     });
-    return { zone3: atl.level.zone3, colliders: atl.physics.colliderCount, bridges, shown, bridgeAttempts };
+    return { zone3: atl.level.zone3, colliders: atl.physics.liveColliderCount, bridges, shown, bridgeAttempts };
   });
   const report = { rideSeconds, ride: { ...ride, track: undefined }, after, requests, warnings: log.warnings.filter((w) => /zone 3/.test(w)).map((w) => w.split("\n")[0]), errors: log.errors };
   writeFileSync(testInfo.outputPath("approach-load.json"), `${JSON.stringify(report, null, 2)}\n`);
@@ -165,7 +167,8 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   const offTrail = Math.max(...ride.track.map(([x, z]) => projectOnLine(trail, x, z).d));
   expect(offTrail).toBeLessThan(3);
   expect(Math.hypot(ride.end.position[0] - plan.state.position[0], ride.end.position[2] - plan.state.position[2])).toBeLessThan(6);
-  // The colliders do not change with the art.
+  // The colliders do not change with the art: the live count on each frame.
+  expect(ride.colliders).toEqual([collidersBefore]);
   expect(after.colliders).toBe(collidersBefore);
 
   // The blocked package: the loader tried each attempt of the policy and then

@@ -192,7 +192,9 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
     const view = createSkaterView();
     const poses = [];
     for (const [from, to] of [["marcus", "nia"], ["nia", "marcus"]]) {
-      const style = { ...danceNamed("ATL Rydin", from), anim: "spin", time: 2.4, duration: 4.8 };
+      const style = { ...danceNamed("ATL Rydin"), anim: "spin", time: 2.4, duration: 4.8 };
+      // Replay a pre-stride Nia move across a player swap.
+      if (from === "nia") style.clip = "dance_sitspin";
       const rolling = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], tick: 1, style };
       const model = await loadSkaterModel(to);
       view.attachModel(model);
@@ -212,11 +214,95 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
     return poses;
   });
   expect(poses.map((pose) => pose.halfway)).toEqual([
-    ["dance_sitspin", 1, Math.PI, "dance_atlrydin"],
+    ["dance_atlrydin", 1, 0, "dance_atlrydin"],
     ["dance_atlrydin", 1, 0, "dance_sitspin"],
   ]);
   for (const pose of poses) expect(pose.gap).toBeLessThan(1e-5);
 });
+
+for (const name of ["nia", "marcus"]) {
+  test(`${name} rolls through both bars of ATL Rydin and repeats at 100 BPM`, async ({ page }) => {
+    await page.goto("/skater.html?skater=" + name);
+    const results = await page.evaluate(async (name) => {
+      const { loadSkaterModel } = await import("/src/render/skater-model.js");
+      const { createSkaterView } = await import("/src/render/skater-view.js");
+      const { danceFor } = await import("/src/sim/skate/tricks.js");
+      const results = [];
+      for (const small of [false, true]) {
+        const model = await loadSkaterModel(name, null, { small });
+        const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+        view.attachModel(model);
+        const roll = { state: "rolling", speed: 6, yaw: 0, position: [0, 0, 0], tick: 0 };
+        const style = { ...danceFor("style2", name, "u"), anim: "spin", duration: 4.8 };
+        const bones = model.skinnedMesh.skeleton.bones;
+        const point = (part) => bones.find((b) => b.name.endsWith(part)).getWorldPosition(view.group.position.clone());
+        // Measure the rigid skate hull on compact and the urethane on desktop.
+        const samples = [];
+        for (const mesh of model.skinnedMeshes) {
+          if (!small && !mesh.material.name.includes("urethane")) continue;
+          const { skinIndex, skinWeight } = mesh.geometry.attributes;
+          for (let i = 0; i < skinIndex.count; i++) {
+            const bone = mesh.skeleton.bones[skinIndex.getX(i)].name;
+            if (bone.endsWith("Foot") && skinWeight.getX(i) === 1) {
+              samples.push([mesh, i, bone.includes("Left") ? 0 : 1]);
+            }
+          }
+        }
+        const dt = 1 / 30;
+        const push = { ...roll, pushing: true };
+        view.respawn(push);
+        for (let i = 0; i < 21; i++) view.sync(push, dt);
+        const pose = () => ["LeftFoot", "RightFoot", "LeftHand", "RightHand"].map(point);
+        let last = pose();
+        let peak = 0;
+        let support = 0;
+        let clearance = 0;
+        let spin = 0;
+        const accents = [];
+        const p = view.group.position.clone();
+        for (let frame = 1; frame <= 2 * 144 + 15; frame++) {
+          const riding = frame <= 288;
+          const time = ((frame - 1) % 144) * dt;
+          view.sync({ ...roll, tick: frame * 2, style: riding ? { ...style, time } : null }, dt);
+          const next = pose();
+          peak = Math.max(peak, ...next.map((v, i) => v.distanceTo(last[i])));
+          last = next;
+          spin = Math.max(spin, Math.abs(view.group.rotation.y));
+          if (!riding) continue;
+          if (frame % 36 === 18) {
+            const hips = point("Hips");
+            const left = next[0].x - next[1].x;
+            const weight = Math.abs(hips.z - next[1].z) - Math.abs(hips.z - next[0].z);
+            accents.push({ left, weight });
+          }
+          view.group.updateMatrixWorld(true);
+          const gaps = [Infinity, Infinity];
+          for (const [mesh, index, side] of samples) {
+            mesh.getVertexPosition(index, p).applyMatrix4(mesh.matrixWorld);
+            gaps[side] = Math.min(gaps[side], p.y);
+          }
+          support = Math.max(support, Math.abs(Math.min(...gaps)));
+          if (frame >= 18) clearance = Math.max(clearance, ...gaps);
+        }
+        results.push({ small, peak, spin, support, clearance, accents, exit: view.clip });
+      }
+      return results;
+    }, name);
+    for (const result of results) {
+      const label = JSON.stringify(result);
+      expect(result.support, label).toBeLessThan(0.002);
+      expect(result.clearance, label).toBeLessThan(0.005);
+      expect(result.peak, label).toBeLessThan(0.15);
+      expect(result.spin, label).toBe(0);
+      expect(result.exit).toBe("coast");
+      for (const [i, { left, weight }] of result.accents.entries()) {
+        const lead = (i % 2 === 0) === (name === "nia") ? 1 : -1;
+        expect(lead * left, label).toBeGreaterThan(0.19);
+        expect(lead * weight, label).toBeGreaterThan(0.2);
+      }
+    }
+  });
+}
 
 test("Marcus eases out of Push and keeps his shoulders relaxed through ATL Rydin", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");

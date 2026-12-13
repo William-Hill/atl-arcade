@@ -1,4 +1,27 @@
 {
+  "atlRydin": {
+    "date": "2026-12-13",
+    "tool": "Node.js, Three.js, scripts/assets/atl-rydin.mjs",
+    "prompt": "Give Nia a left-led glide and Marcus a right-led stride on shared eight-beat accents.",
+    "credits": "Devin animation edit of the original Skate ATL players. No generation credits.",
+    "reference": "USA Roller Sports Culture Roll and DJ Yoga's Skate Towne stills. See docs/characters/atl-dance-references.md, section 1. Footwork pending Atlanta skater review.",
+    "input_revision": "f3742da683bdc7165a6309c158c38d4aa576d62f",
+    "method": "Open each arm nine degrees for thigh clearance. Solve each skate from Coast with two-bone IK. Key the weight shifts, shoulder roll, head and arm counter-swing in 96 intervals over 6.4 source seconds with a repeated endpoint.",
+    "players": {
+      "skater.glb": {
+        "input_sha256": "f2b6a9e60f0071d1cf6b047c3b27c542bf588ea114aee58485c359a2f595c9be",
+        "sha256": "a274b772534764cc2db2aca2d45f4299c21993889b7f190cb1af5bf8cb22a136",
+        "bytes": 2545588,
+        "clips": 33
+      },
+      "skater-1024.glb": {
+        "input_sha256": "5738bbeb4ba10b724e0008b93dd6bf097267b6dd9d651600ece6f2b293b86cc4",
+        "sha256": "d73b84ea6cad4af6dfc9dfbe37284600412cc7488830c822cb77f781a079d272",
+        "bytes": 2095632,
+        "clips": 33
+      }
+    }
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

@@ -1,4 +1,27 @@
 {
+  "atlRydin": {
+    "date": "2026-12-13",
+    "tool": "Node.js, Three.js, scripts/assets/atl-rydin.mjs",
+    "prompt": "Give Nia a left-led glide and Marcus a right-led stride on shared eight-beat accents.",
+    "credits": "Devin animation edit of the original Skate ATL players. No generation credits.",
+    "reference": "USA Roller Sports Culture Roll and DJ Yoga's Skate Towne stills. See docs/characters/atl-dance-references.md, section 1. Footwork pending Atlanta skater review.",
+    "input_revision": "f3742da683bdc7165a6309c158c38d4aa576d62f",
+    "method": "Rotate all 21 channels of the Unreal solve forward by 16 of 64 intervals. Repeat the new first key at the end.",
+    "players": {
+      "skater.glb": {
+        "input_sha256": "5e69109e64931d9e7dae068a1d146ecd836abf86a5eb144c37eca80f7be425ec",
+        "sha256": "e3b1cba8b919f99ecf7839220b12dfe7f9f2d87dc46ceaaf44f3460ced1422ff",
+        "bytes": 9844932,
+        "clips": 36
+      },
+      "skater-1024.glb": {
+        "input_sha256": "79bbbaaabde96aec6b191069dabbc0440f69d56e3b7870b593307aa2f1d846f1",
+        "sha256": "a852bbaab32b271ca390d5f1d176513504898eb7bb033801582178b54988c7b3",
+        "bytes": 2748524,
+        "clips": 36
+      }
+    }
+  },
   "desktopPlayer": {
     "file": "skater.glb",
     "date": "2026-12-13",
@@ -37,7 +60,7 @@
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
     "source": "Marcus-Entry.zip / Marcus-Entry/Ride.blend",
-    "sha256": "5e69109e64931d9e7dae068a1d146ecd836abf86a5eb144c37eca80f7be425ec",
+    "sha256": "e3b1cba8b919f99ecf7839220b12dfe7f9f2d87dc46ceaaf44f3460ced1422ff",
     "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,844,932 bytes, 199947 triangles close, 79702 in chase, 65 joints and 36 clips.",
     "danceTransfers": {
       "date": "2026-12-13",
@@ -170,7 +193,7 @@
       "compact": {
         "file": "skater-1024.glb",
         "input_sha256": "0ea795bc31428f4751cf31ff52814c36e3a15882878890000982c4e8ca313dd6",
-        "sha256": "79bbbaaabde96aec6b191069dabbc0440f69d56e3b7870b593307aa2f1d846f1",
+        "sha256": "a852bbaab32b271ca390d5f1d176513504898eb7bb033801582178b54988c7b3",
         "bytes": 2748524,
         "joints": 65,
         "clips": 36

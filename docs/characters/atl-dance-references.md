@@ -33,7 +33,7 @@ Hold: Whoop Rico. The dance exists, but we found no description of its body mech
 
 Other sources describe ATL style as "swaggy, ryding" with leg crosses, claps, and stomps on the beat, and say skaters often skate backward to hip-hop and Southern rap. Sources: https://chat.skool.com/rollerskate/skate-styles-2?p=c964faa3 and https://www.rollaskateclub.com/rolla-blog/rolling-in-rhythm-black-culture-and-the-heart-of-skate
 
-**Not verified.** No source gives the foot pattern. The spec below is a stride-based interpretation.
+**Choreography and credit (#586).** The game uses an original stride interpretation. Stills from [DJ Yoga’s Skate Towne footage](https://www.youtube.com/watch?v=oAk30CzZ1TE) informed the soft knees, staggered skates, upright chest and relaxed hands. The timed steps below follow the game’s beat sheet. Atlanta rink skaters still need to review the foot pattern and timing before release ([#116](https://github.com/William-Hill/atl-arcade/issues/116)).
 
 **Animator spec (2 bars, rolling forward).**
 - Base: knees bent about 30 degrees, Hips low, Spine1 leans forward about 10 degrees, chest up.
@@ -49,6 +49,14 @@ Other sources describe ATL style as "swaggy, ryding" with leg crosses, claps, an
 **Skates.** Native skate move. The root moves forward. Use it as the default "cruise with style" loop.
 
 **Content.** No flag.
+
+### Playable variations and rebuild
+
+Nia carries the first push on her left skate. Her hips travel across the gliding foot, the shoulders follow a fraction of a beat later and the second bar sinks a little deeper. Marcus carries the first push on his right skate. His wider stance and sharper arm accents come from the [Marcus-Entry Unreal solve](marcus-portrait.md#atl-rydin-shoulder-and-entry-check). Both reach maximum extension on counts 1, 3, 5 and 7. On the even counts both skates roll back underneath the hips.
+
+In a scratch checkout, use the five input GLBs from `f3742da6` listed under `atlRydin` in the adjacent provenance files. Run `node scripts/assets/atl-rydin.mjs` from the project root with the project dependencies installed. The script uses Nia’s Coast pose on each skeleton and solves the legs at twelve intervals per beat. It shifts Marcus’s original loop by two beats. Both clips close on the opening key. Check the resulting SHA-256 values against the provenance entries.
+
+Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds and that holding the input carries the recovery into the next push. Compare both lead feet at 0.6 seconds and again at 1.8 seconds. On one-button controls the ninth ground tap selects the stride and the tenth selects Sit Spin.
 
 ## 2. The Prep (rink)
 

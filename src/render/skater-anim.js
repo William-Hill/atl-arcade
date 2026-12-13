@@ -53,8 +53,8 @@ export const CLIPS = {
   dance_smoothquad: { tempo: true },
   dance_spin: { tempo: true },
   dance_sitspin: { tempo: true },
+  dance_atlrydin: { tempo: true },
   // Marcus only: the clips are in his GLB alone.
-  dance_atlrydin: { tempo: true, skaters: ["marcus"] },
   dance_jamgroove: { tempo: true, skaters: ["marcus"] },
   dance_drumline: { tempo: true, skaters: ["marcus"] },
   dance_jamstep: { tempo: true, skaters: ["marcus"] },

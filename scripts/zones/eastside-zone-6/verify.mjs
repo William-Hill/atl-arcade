@@ -22,7 +22,7 @@ const out = resolve(process.env.ATL_ZONE6_EVIDENCE ?? "reports/eastside-zone-6")
 const dev = process.env.ATL_ZONE6_DEV_URL ?? "http://127.0.0.1:5174/";
 const viewport = { width: 1280, height: 720 };
 const flags = "level=beltline&run=free&quality=high&mute=1&facts=offline&governor=0&npcseed=1&carseed=1";
-const files = { "inman-village": "village", "ladybird-grove": "ladybird", "lake-avenue-mid": "mid", "lake-avenue-east": "east" };
+const files = { "inman-village": "village", "ladybird-grove": "ladybird", "lake-avenue-mid": "mid", "lake-avenue-east": "east", mariposa: "mariposa" };
 const packages = Object.values(files);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--use-angle=metal"] });
@@ -35,7 +35,7 @@ async function open(server, query = "", configure) {
     if (/Eastside Zone 6/.test(message.text()) && ["error", "warning"].includes(message.type())) errors.push(message.text());
   });
   page.on("response", response => {
-    const match = /\/(?:eastside-zone-6\/)?(inman-village|ladybird-grove|lake-avenue-mid|lake-avenue-east)(?:-[\w]+)?\.glb(?:\?|$)/.exec(response.url());
+    const match = /\/(?:eastside-zone-6\/)?(inman-village|ladybird-grove|lake-avenue-mid|lake-avenue-east|mariposa)(?:-[\w]+)?\.glb(?:\?|$)/.exec(response.url());
     if (!match || response.request().resourceType() !== "fetch") return;
     const item = { id: files[match[1]], file: match[1], status: response.status(), path: new URL(response.url()).pathname };
     delivered.push(item);

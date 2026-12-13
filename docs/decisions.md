@@ -4344,3 +4344,13 @@ Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls f
 Give the stride its own upper-arm goals in Unreal Full Body IK. The hand targets alone lifted the clavicles as much as 42° above the line perpendicular to the spine, even though each joint passed the rotation checks. Check shoulder span and slope on both playable rigs through all eight beats.
 
 Start the stride on input. Ease the outgoing Push at half rate over 0.8 beats, including any Push still fading into Coast. Use half a beat from a settled Coast. On compact Marcus, cache rigid skate points in foot space at load time. While rolling, adjust the rendered height against the controller floor in proportion to the Push, Coast and ATL Rydin weights.
+
+## 2026-12-13 — Flex Nia’s boot cuffs and gather her joggers (#584)
+
+Measure each shin in its boot’s bind axes after foot placement for both desktop skaters. Use signed pitch and side tilt for the high tops. For Nia, use the magnitude of that tilt to stack the joggers above the boot and the knee bend to gather fabric behind the pad. Carry the matching normal deltas through chase geometry compaction. The shapes fade out at the pad webbing, the Tuck Knee grip and the rigid skate hardware. The upper eyelets share a material with the wheel hubs, so only the upper vertices receive cuff deltas. The compact rigs use their existing skinning.
+
+## 2026-12-13 — Roll each skate from the final foot pose
+
+Project each planted skate’s travel along its own forward axis. Divide by the 29 mm wheel radius to turn the print on all four wheels together. Use signed riding speed on first contact and let the bearings coast during lifts, jumps and grinds. Nia’s circular print and Marcus’s wrapped print each use their own shader. The rigid wheel vertices still drive the terrain probes.
+
+At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.

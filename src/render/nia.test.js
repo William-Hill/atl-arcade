@@ -1,4 +1,4 @@
-import { MeshStandardMaterial } from "three";
+import { Bone, Float32BufferAttribute, Matrix4, MeshStandardMaterial, Skeleton, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { wheelMotion } from "./nia-detail.js";
@@ -55,20 +55,82 @@ it.each([30, 60, 120])("Nia follows the turn, landing and cheer at %i Hz", (fps)
   expect(mesh.visible).toBe(false);
 });
 
-it("rolls the wheel print by signed travel and keeps each skater independent", () => {
-  function wheel() {
-    const material = new MeshStandardMaterial();
-    const roll = wheelMotion(material);
-    const shader = { uniforms: {}, vertexShader: "#include <uv_vertex>" };
-    material.onBeforeCompile(shader);
-    return { roll, angle: shader.uniforms.wheelAngle };
-  }
-  const player = wheel();
-  const other = wheel();
-  const quarterTurn = Math.PI * 0.029 / 2;
-  player.roll({ speed: 3 }, quarterTurn / 3);
-  expect(player.angle.value).toBeCloseTo(Math.PI / 2);
-  expect(other.angle.value).toBe(0);
-  player.roll({ speed: 3, backward: true }, quarterTurn / 3);
-  expect(player.angle.value).toBeCloseTo(0);
+function wheelRig() {
+  const material = new MeshStandardMaterial();
+  const left = new Bone();
+  const right = new Bone();
+  left.name = "LeftFoot";
+  right.name = "RightFoot";
+  const motion = wheelMotion({
+    material, position: new Vector3(), bindMatrix: new Matrix4(), skeleton: new Skeleton([left, right]),
+    geometry: { attributes: {
+      position: new Float32BufferAttribute([0.1, 0, 0, -0.1, 0, 0], 3),
+      skinIndex: new Float32BufferAttribute([0, 1], 1),
+    } },
+  });
+  const shader = { uniforms: {}, vertexShader: "#include <uv_vertex>" };
+  material.onBeforeCompile(shader);
+  return { left, right, ...motion, angles: shader.uniforms.wheelAngles.value };
+}
+
+it("rolls each skate by signed travel along its own axis and ignores sideways slip", () => {
+  const { left, right, advance, angles } = wheelRig();
+  const other = wheelRig();
+  const rolling = { state: "rolling", speed: 3 };
+  const dt = Math.PI * 0.029 / 2 / rolling.speed;
+  advance(rolling, dt);
+  expect(angles[0]).toBeCloseTo(Math.PI / 2);
+  left.position.z -= rolling.speed * dt;
+  right.position.x += 0.1;
+  advance(rolling, dt);
+  expect(angles[0]).toBeCloseTo(0);
+  expect(angles[1]).toBeCloseTo(Math.PI / 2);
+  expect(other.angles).toEqual([0, 0]);
+});
+
+it("ignores the lifted foot's swing without IK and lets both skates coast on a rail", () => {
+  const { left, right, advance, angles } = wheelRig();
+  const rolling = { state: "rolling", speed: 2 };
+  advance(rolling, 0.01);
+  const start = angles[0];
+  left.position.set(0, 0.1, -0.4);
+  right.position.z = 0.02;
+  advance(rolling, 0.01);
+  const coast = angles[0] - start;
+  expect(coast).toBeGreaterThan(0);
+  expect(coast).toBeLessThan(start);
+  expect(angles[1]).toBeCloseTo(2 * start);
+  const entry = angles.slice();
+  left.position.z = 0.2;
+  right.position.z = -0.3;
+  advance({ state: "grind", speed: 8 }, 0.01);
+  expect(angles[0] - entry[0]).toBeLessThan(coast);
+  expect(angles[1] - entry[1]).toBeCloseTo(coast);
+});
+
+it("coasts on lift and in the air, then picks up backward travel on landing", () => {
+  const { left, advance, angles, reset } = wheelRig();
+  const rolling = { state: "rolling", speed: 2 };
+  advance(rolling, 0.01);
+  const start = angles[0];
+  left.position.z = -0.2;
+  advance(rolling, 0.01, [0.1, 0]);
+  expect(angles[0]).toBeGreaterThan(start);
+  expect(angles[0]).toBeLessThan(2 * start);
+  expect(angles[1]).toBe(start);
+  const lifted = angles[0];
+  advance({ state: "air", speed: 0 }, 0.01);
+  expect(angles[0]).toBeGreaterThan(lifted);
+  const airborne = angles[0];
+  advance({ ...rolling, backward: true }, 0.01);
+  expect(angles[0]).toBeCloseTo(airborne - start);
+  const stopped = angles.slice();
+  left.position.z += 0.02;
+  advance({ ...rolling, speed: 0 }, 0.01);
+  advance(rolling, 0);
+  expect(angles).toEqual(stopped);
+  reset();
+  expect(angles).toEqual([0, 0]);
+  advance(rolling, 0.01);
+  expect(angles).toEqual([start, start]);
 });

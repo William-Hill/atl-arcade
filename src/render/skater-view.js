@@ -318,17 +318,18 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     if (state.state !== "rolling" && state.state !== "air") return;
     const [x, y, z] = state.position;
     const floor = ground(x, z, y + 0.3);
-    if (!floor) return;
+    if (!floor) return [Infinity, Infinity];
     group.updateMatrixWorld(true);
     const [left, right] = model.controls.wheelGaps(skateGround, floor.normal ?? [0, 1, 0]);
     const gap = Math.min(left, right);
-    if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return;
+    if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return [left, right];
     let lower = 0;
     const difference = Math.abs(left - right);
+    let correction = 0;
     if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
       let planted = 0;
       for (const clip of ["idle", "coast", "carve_left", "carve_right", marcusRide]) planted += blend.weights[clip] ?? 0;
-      const correction = difference * Math.min(1, planted);
+      correction = difference * Math.min(1, planted);
       if (correction > 0) {
         const high = left > right ? legs.left : legs.right;
         const low = left > right ? legs.right : legs.left;
@@ -339,6 +340,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     }
     group.position.y += 0.0005 - gap - lower;
+    // Remaining clearance above the support skate after the glide correction.
+    const clearance = difference - correction;
+    return left > right ? [clearance, 0] : [0, clearance];
   }
 
   function applyFootIk(state) {
@@ -603,11 +607,12 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         }
         marcus?.transfer(blend);
         const ikReady = ikOn && legs && ground;
+        let wheelClearance;
         ikWeight = ikReady ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
         if (ikReady) {
           const t0 = performance.now();
           if (ikWeight > 0) applyFootIk(state);
-          if (model.controls?.wheelGaps && !frozen) settleWheels(state);
+          if (model.controls?.wheelGaps && !frozen) wheelClearance = settleWheels(state);
           ikMs = performance.now() - t0;
         }
         if (skateHeight && ground && state.state === "rolling") settleCompactRoll(state);
@@ -616,7 +621,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         model.contacts?.(state.state === "grind" ? null : ground);
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
-          model.controls.rollWheels?.(state, dt);
+          model.controls.rollWheels?.(state, dt, wheelClearance);
           model.controls.gaze?.step(anim.yawRate, state.speed, dt);
         }
         if (model.face) {

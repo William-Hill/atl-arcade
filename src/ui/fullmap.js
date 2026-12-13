@@ -26,6 +26,7 @@
 // the image plane (src/level/geo/iso-map.js). The icons, the names, and the
 // skater are projected into the map space of the layer.
 
+import { onCanvasTokens } from "./canvas-tokens.js";
 import { COLORS, drawArrow, drawIcon, drawMapBase } from "./minimap.js";
 import { ICON_SIZE, createIconSource, looksOf, mapSummary, namePlace, newlyClaimed, pulseAt, rectsOverlap, spotPanel } from "./landmark-icons.js";
 import { createGuide, createSpotCard } from "./landmark-guide.js";
@@ -35,8 +36,6 @@ import { mapFrame } from "./minimap-math.js";
 import { FULLMAP, baseTransform, clampView, fitView, isoBounds, isoLevelFor, labelFits, nearestIcon, panBy, screenToWorld, streetLabelSpots, visibleTiles, worldToScreen, zoomAt } from "./fullmap-math.js";
 import { isoBasis, isoProject, isoUnproject } from "../level/geo/iso-map.js";
 
-// The sky color of the baked isometric map, around the level.
-const ISO_BACKGROUND = "#cde4f6";
 
 function el(tag, className, parent, text) {
   const e = document.createElement(tag);
@@ -169,6 +168,11 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   }
   parent.appendChild(root);
   const ctx = canvas.getContext("2d");
+  // A theme change: a new base image with the new colors, and a redraw.
+  const stopTokens = onCanvasTokens(() => {
+    if (base) base = drawMapBase(level, frame);
+    dirty = true;
+  });
 
   function size() {
     return { w: canvas.clientWidth, h: canvas.clientHeight, dpr: Math.min(2, window.devicePixelRatio || 1) };
@@ -508,7 +512,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     const { w, h, dpr } = fit();
     const view = state.view;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = state.layer === "iso" ? ISO_BACKGROUND : COLORS.ground;
+    ctx.fillStyle = state.layer === "iso" ? COLORS.sky : COLORS.ground;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (state.layer === "iso") {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -535,7 +539,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
 
     // The street names, longest street first, with no overlap.
     const placed = [];
-    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.font = `600 12px ${COLORS.font}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
@@ -572,7 +576,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     const time = performance.now();
     // A spot name does not cover a street name either.
     const names = [...placed];
-    ctx.font = "700 13px system-ui, sans-serif";
+    ctx.font = `700 13px ${COLORS.font}`;
     for (const icon of source.icons) {
       const gy = groundAt(icon.x, icon.z);
       const [ix, iy] = screenOf(icon.x, gy, icon.z);
@@ -601,7 +605,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
           ctx.strokeStyle = COLORS.ink;
           ctx.lineWidth = 3.5;
           ctx.strokeText(icon.name, place.x, iy);
-          ctx.fillStyle = icon.spot ? COLORS.paper : "#7ef0a0";
+          ctx.fillStyle = icon.spot ? COLORS.paper : COLORS.tree;
           ctx.fillText(icon.name, place.x, iy);
         }
       }
@@ -697,6 +701,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     dispose() {
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("keyup", onKeyUp, true);
+      stopTokens();
       root.remove();
     },
   };

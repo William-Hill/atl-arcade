@@ -24,6 +24,27 @@ function strip(x0, z0, x1, z1, { castShadow = false } = {}) {
 const shown = (mesh, cam) => mesh.layers.test(cam.layers);
 
 describe("ground cull", () => {
+  it("seats wheels on visible concrete while preserving the collision sample and overhead decks", () => {
+    const cull = createGroundCull();
+    const art = new THREE.Group();
+    const concrete = strip(0, 0, 0, 10);
+    concrete.name = "Trail_Freedom_scored_concrete";
+    concrete.position.y = 0.03;
+    const bridge = concrete.clone();
+    bridge.position.y = 3;
+    art.add(concrete, bridge);
+    cull.add(art);
+    const ground = Object.freeze({ id: "trail", height: 0, normal: [0, 1, 0] });
+    expect(cull.skateGround(ground, 0, 5).height).toBeCloseTo(0.03);
+    expect(cull.skateGround(ground, 3, 5)).toBe(ground);
+    concrete.visible = false;
+    expect(cull.skateGround(ground, 0, 5)).toBe(ground);
+    concrete.visible = true;
+    art.visible = false;
+    expect(cull.skateGround(ground, 0, 5)).toBe(ground);
+    expect(cull.skateGround(null, 0, 5)).toBeNull();
+  });
+
   it("hides a long strip that the sphere test of the renderer keeps", () => {
     // The strip runs 300 m along x, 40 m behind the camera. Its sphere
     // (radius 150 m) holds the camera; its box is behind the view.

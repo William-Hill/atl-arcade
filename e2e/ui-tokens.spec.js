@@ -118,6 +118,7 @@ test("the maps and the spot icons draw with the tokens, and again after a theme 
 
   // A theme change: 2 tokens get new values on the root.
   const themes0 = await page.evaluate(() => window.__atl.minimap.state.themes);
+  const draws0 = await page.evaluate(() => window.__atl.fullmap.state.draws);
   await page.evaluate(() => {
     document.documentElement.style.setProperty("--ui-map-bg", "#ff0000");
     document.documentElement.style.setProperty("--ui-icon-unknown", "#00ff00");
@@ -126,24 +127,18 @@ test("the maps and the spot icons draw with the tokens, and again after a theme 
   // The legend icon of an Unknown spot has the new fill at once.
   expect(await pixelsOf(page, legendIcon, GREEN)).toBeGreaterThan(20);
   // The full map draws its base again with the new ground.
-  const draws = await page.evaluate(() => window.__atl.fullmap.state.draws);
-  await page.waitForFunction((d) => window.__atl.fullmap.state.draws > d, draws);
+  await page.waitForFunction((d) => window.__atl.fullmap.state.draws > d, draws0);
   expect(await pixelsOf(page, "#fullmap canvas.fullmap-canvas", RED)).toBeGreaterThan(1000);
   await page.evaluate(() => window.__atl.fullmap.close());
   // The minimap draws again with the new ground on the next frame.
-  await page.waitForFunction(() => {
-    const c = document.querySelector("#minimap canvas");
-    const d = c.getContext("2d").getImageData(1, 1, 1, 1).data;
-    return d[0] === 255 && d[1] === 0 && d[2] === 0;
-  }, null, { timeout: 30000 });
+  const count = (rgb) => pixelsOf(page, "#minimap canvas", rgb);
+  await expect.poll(() => count(RED), { timeout: 30000 }).toBeGreaterThan(100);
+  expect(await count([0x1d, 0x20, 0x33])).toBe(0);
 
   // Back to the sheet values: the old ground again.
   await page.evaluate(() => document.documentElement.removeAttribute("style"));
-  await page.waitForFunction(() => {
-    const c = document.querySelector("#minimap canvas");
-    const d = c.getContext("2d").getImageData(1, 1, 1, 1).data;
-    return d[0] === 0x1d && d[1] === 0x20 && d[2] === 0x33;
-  }, null, { timeout: 30000 });
+  await expect.poll(() => count([0x1d, 0x20, 0x33]), { timeout: 30000 }).toBeGreaterThan(100);
+  expect(await count(RED)).toBe(0);
   expect(errors, errors.join(" | ")).toEqual([]);
 });
 

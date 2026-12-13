@@ -329,12 +329,15 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
         const target = { distance: next.distance, angle: wrapAngle(current.yaw + next.bearing - state.yaw), y: next.point[1] - current.position[1] };
         // The side of the skater for the feature: the side of the middle of
         // the feature, so a rail at an angle does not cross behind her. For
-        // a rail dead ahead, the side in use.
+        // a rail dead ahead, the side where the lead now shows it: a lead
+        // from the last feature does not cross behind her, where her body
+        // covers the rail.
         const f = next.feature;
         const mx = (f.a[0] + f.b[0]) / 2 - current.position[0];
         const mz = (f.a[2] + f.b[2]) / 2 - current.position[2];
         const mid = sideAngle(Math.hypot(mx, mz), wrapAngle(yawFromHeading(mx, mz) - state.yaw), range);
-        const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : leadSide };
+        const shownNow = Math.abs(lead) > 1e-3 ? Math.sign(sideAngle(target.distance, target.angle - lead, range)) : 0;
+        const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : shownNow || leadSide };
         want = leadTarget(target, view);
         // The lead does not go where a wall, the fence or a tree blocks the
         // camera: try the other side of the skater, then no lead.

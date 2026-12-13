@@ -2,9 +2,11 @@
 // planned in the pure simulation with the level, env and skater constants of
 // the page.
 //
-// The place is the walk curb of the first Ponce block (a concrete ledge, 3 m
-// long, 0.5 m wide, 0.4 m high). The planner reads its two grind edges from
-// the level, so a new placement gives new rides with no edit here.
+// The place is a low ledge of the first Ponce block with two parallel grind
+// edges (the walk curb when the block has one, else a path ledge or the dock
+// ledge). The planner reads the placements and the grind edges from the
+// level and takes the first ledge where the plan of the spec holds (curb()),
+// so a new placement gives new rides with no edit here.
 //
 // Coyote ride: the skater starts on the top of the curb, pushes down its
 // length and rolls off the low end (an "edge" air). The jump press comes n
@@ -18,6 +20,7 @@
 // up again.
 
 import { simTricks } from "../src/input/trick-constants.js";
+import { SKATE } from "../src/sim/skate/constants.js";
 import { yawFromHeading } from "../src/sim/skate/controller.js";
 import { createSkater, stepSkater } from "../src/sim/skate/skater.js";
 import { world as baseWorld } from "./skate-objects-ride.js";
@@ -36,11 +39,18 @@ export function world() {
   return made;
 }
 
-// The curb: its id, its center line from the high end to the low end, and the side normal.
-export function curb() {
-  const { level, env, skaterEnv } = world();
-  const p = level.skateObjects.placements.find((x) => x.rule === "walk-curb" && x.block === "ponce");
-  const edges = skaterEnv.grindables.filter((g) => g.feature === p.id);
+// The geometry of a ledge with two parallel edges: its id, its center line
+// from the high end to the low end, and the side normal. Null for a feature
+// that does not have exactly two parallel edges of the same length.
+function ledgeOf(p) {
+  const { env, skaterEnv } = world();
+  const edges = skaterEnv.grindables.filter((g) => g.feature === p.id && g.points.length === 2);
+  if (edges.length !== 2) return null;
+  const vec = (e) => [e.points[1][0] - e.points[0][0], e.points[1][2] - e.points[0][2]];
+  const [u, v] = [vec(edges[0]), vec(edges[1])];
+  const lu = Math.hypot(u[0], u[1]);
+  const lv = Math.hypot(v[0], v[1]);
+  if (Math.abs(lu - lv) > 0.05 || (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < 0.99) return null;
   const mid = (i) => [(edges[0].points[i][0] + edges[1].points[i][0]) / 2, (edges[0].points[i][2] + edges[1].points[i][2]) / 2];
   let a = mid(0);
   let b = mid(1);
@@ -52,7 +62,47 @@ export function curb() {
     [a, b] = [b, a];
     dir = [-dir[0], -dir[1]];
   }
-  return { id: p.id, a, b, dir, side: [-dir[1], dir[0]], len, top: edges[0].points[0][1], drop: drop(b, 1, dir) };
+  return { id: p.id, rule: p.rule, a, b, dir, side: [-dir[1], dir[0]], len, top: edges[0].points[0][1], drop: drop(b, 1, dir) };
+}
+
+// The last accepted press tick of each window (as the spec counts them).
+const LAST_COYOTE = Math.round(SKATE.coyoteTime * 60) + 1;
+const LAST_BUFFER = Math.round(SKATE.jumpBuffer * 60) - 1;
+
+// True when the plan of the spec holds on ledge `c`: the roll off is an edge
+// air, the fall is shorter than the two windows, the last press of each
+// window is accepted and the next is not, and the walk beside it has a clear
+// hop lane.
+function planHolds(c) {
+  if (!(c.drop > SKATE.dropThreshold)) return false;
+  try {
+    const plain = coyoteRideOn(c, null);
+    if (plain.leave < 0 || plain.want.airFrom !== "edge" || plain.want.jumps.length !== 0 || plain.want.other.length !== 0) return false;
+    if (!(plain.fall <= LAST_COYOTE + LAST_BUFFER)) return false;
+    if (JSON.stringify(coyoteRideOn(c, LAST_COYOTE).want.jumps) !== JSON.stringify([plain.leave + LAST_COYOTE])) return false;
+    if (JSON.stringify(coyoteRideOn(c, LAST_COYOTE + 1).want.jumps) !== JSON.stringify([plain.leave + plain.fall + 1])) return false;
+    if (bufferRideOn(c, LAST_BUFFER).want.jumps.length !== 2) return false;
+    if (bufferRideOn(c, LAST_BUFFER + 1).want.jumps.length !== 1) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let chosen = null;
+// The ledge of the rides: the first ledge of the Ponce block, walk curbs
+// first, where the plan holds.
+export function curb() {
+  if (chosen) return chosen;
+  const { level } = world();
+  const ledges = level.skateObjects.placements
+    .filter((x) => x.block === "ponce" && x.kind === "ledge")
+    .sort((x, y) => (y.rule === "walk-curb") - (x.rule === "walk-curb"))
+    .map(ledgeOf)
+    .filter(Boolean);
+  chosen = ledges.find(planHolds) ?? null;
+  if (!chosen) throw new Error(`jump-windows: no ledge of the Ponce block holds the plan (tried ${ledges.map((c) => c.id).join(", ") || "none"})`);
+  return chosen;
 }
 
 function compress(inputs) {
@@ -94,7 +144,10 @@ const startOn = (x, z, dir) => {
 // The coyote ride. `after` is the ticks from the leave tick to the press
 // (null: no press). `hold` is the ticks with the key down.
 export function coyoteRide(after, hold = 2) {
-  const c = curb();
+  return coyoteRideOn(curb(), after, hold);
+}
+
+function coyoteRideOn(c, after, hold = 2) {
   const start = startOn(c.a[0] + c.dir[0] * 0.3, c.a[1] + c.dir[1] * 0.3, c.dir);
   const base = play(start, (t) => ({ push: t <= PUSH }), 200);
   const press = after == null ? -1 : base.leave + after;
@@ -110,7 +163,10 @@ export function coyoteRide(after, hold = 2) {
 // The buffer ride. `before` is the ticks from the press to the landing tick
 // (null: no press). `hold` is the ticks with the key down.
 export function bufferRide(before, hold = 2) {
-  const c = curb();
+  return bufferRideOn(curb(), before, hold);
+}
+
+function bufferRideOn(c, before, hold = 2) {
   // The walk, 1.5 m to the side of the curb where the ground has no step.
   const side = [-1, 1].map((sign) => [c.a[0] + c.side[0] * 1.5 * sign, c.a[1] + c.side[1] * 1.5 * sign]);
   const scripted = (t) => ({ ...(t <= PUSH ? { push: true } : {}), ...(t === HOP || t === HOP + 1 ? { jump: true } : {}) });

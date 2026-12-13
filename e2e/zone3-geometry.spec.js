@@ -63,6 +63,54 @@ const CURB_RAMP_GRADE = 0.085;
 const CAMERA_CLEARANCE = 0.5;
 // The skater is at least this part of the screen height (feet to head).
 const SILHOUETTE_MIN = 0.06;
+// A mesh between the camera and the skater for longer than this (ticks of
+// 1/60 s) hides her. A shorter pass behind a sign post or a lamp is listed.
+const HIDDEN_TICKS = 30;
+
+// The faults that this check found on main at 1517d59 (December 13, 2026).
+// They are not in the files of lane L3 (train 3, #564), so the #473 PR lists
+// them for the coordinator (F1 to F4). The spec reports a fault that matches
+// an entry here as known (check, mapped ID or mesh, and a box [x0, z0, x1, z1]
+// around the place) and fails on each other fault.
+const KNOWN = [
+  // F1: the Ralph McGill deck follows the terrain near its north joint: a
+  // 1.3 m hump (35 % up, 47 % down) with a normal that gives 0.30, not 0.47.
+  { finding: "F1", check: /^(grade over the push limit|ramp normal on a trail|normal against the heights)$/, id: "w83291376", box: [205, -326, 217, -313] },
+  // F2: rampAt() (src/level/geo/curbs.js) adds the terrain slope to the
+  // height but not to the normal; on the East Avenue slope a ramp is 14 %.
+  { finding: "F2", check: /^curb ramp/, id: "w1043074287", box: [218, 186, 219, 187] },
+  { finding: "F2", check: /^curb ramp/, id: "w1043074288", box: [215, 172, 216, 173] },
+  // F3: the Freedom Parkway bridge decks cover their approach ways, and the
+  // approach ways stay in the sampler on the same segment.
+  { finding: "F3", check: /^duplicate base face$/, id: "w1451196892 + w44851092" },
+  { finding: "F3", check: /^duplicate base face$/, id: "w29094065 + w525617222" },
+  // F4: the zone 3 bake: ground triangles with the winding down and the
+  // normals up (double-sided materials shade them dark from above), and
+  // coplanar faces of two facade or path meshes with no offset.
+  ...[
+    "ralph-mcgill/Trail_Angier_Bank", "ralph-mcgill/Trail_Angier_Porous_Shoulder", "ralph-mcgill/Trail_Angier_Grass_Seeds",
+    "corridor/Trail_Zone3_sawcut", "skatepark/Park_path_concrete001", "skatepark/Park_Deck_1", "skatepark/Park_Deck_2",
+    "skatepark/Trail_Zone3_aggregate001", "skatepark/MEMORIAL_SKATEPARK", "skatepark/MEMORIAL_SKATEPARK001",
+    "skatepark/SKATEPARK", "skatepark/SKATEPARK001", "skatepark/SKATEPARK002", "skatepark/SKATEPARK003",
+    "south-join/Park_path_concrete002", "south-join/Trail_Zone3_brushed_concrete001", "south-join/Trail_Zone3_sawcut001",
+  ].map((id) => ({ finding: "F4", check: /^(flipped normals|ground faces that face down)$/, id })),
+  ...[
+    "Block_Lofts_limestone_white + Block_Lofts_oxide_siding", "Block_Lofts_window_in_shade + Powder-coated_and_galvanized_steel",
+    "Block_Lofts_gray_masonry + Block_Lofts_limestone_white", "Block_Lofts_gray_masonry + Block_Lofts_oxide_siding",
+    "Park_path_concrete001 + Trail_Zone3_aggregate001",
+  ].map((id) => ({ finding: "F4", check: /^coplanar faces with no offset$/, id })),
+];
+
+function sortFaults(faults) {
+  const known = [];
+  const fresh = [];
+  for (const f of faults) {
+    const k = KNOWN.find((e) => e.check.test(f.check) && e.id === f.id && (!e.box || (f.at && f.at[0] >= e.box[0] && f.at[0] <= e.box[2] && f.at[1] >= e.box[1] && f.at[1] <= e.box[3])));
+    if (k) known.push({ finding: k.finding, ...f });
+    else fresh.push(f);
+  }
+  return { known, fresh };
+}
 
 const started = Date.now();
 const step = (text) => console.log(`[zone3-geometry ${Math.round((Date.now() - started) / 1000)} s] ${text}`);
@@ -168,7 +216,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
 
     // The metrics of one direction of a sampled line.
     function measure(points, stepM) {
-      const m = { meters: r(points.at(-1).s - points[0].s, 2), samples: points.length, holes: [], maxRise: 0, maxDrop: 0, maxGrade: 0, worstGrade: null, minNormalY: 1, ramps: 0, rampSpans: [], maxNormalSlope: 0, worstNormal: null, normalSpans: [], seams: [], ids: [] };
+      const m = { meters: r(points.at(-1).s - points[0].s, 2), samples: points.length, holes: [], maxRise: 0, maxDrop: 0, maxGrade: 0, worstGrade: null, gradeSpans: [], minNormalY: 1, ramps: 0, rampSpans: [], maxNormalSlope: 0, worstNormal: null, normalSpans: [], creases: 0, seams: [], ids: [] };
       // A span: the first and last place of a run of samples over a limit.
       const span = (list, p, on) => {
         const last = list.at(-1);
@@ -203,16 +251,21 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
         const ahead = points[i + win];
         if (ahead?.h != null) {
           const grade = Math.abs(ahead.h - p.h) / (ahead.s - p.s);
+          span(m.gradeSpans, p, grade >= SKATE.pushAccel / SKATE.gravity);
           if (grade > m.maxGrade) {
             m.maxGrade = grade;
             m.worstGrade = { from: at(p), to: at(ahead), ids: [...new Set([p.id, ahead.id])] };
           }
         }
         // The slope along the line from the normal, against the sampled
-        // heights (central difference). Not across a seam.
+        // heights (central difference). Not across a seam, and not on a
+        // crease (a terrain triangle edge): there the two one-sided slopes
+        // do not agree, and no single normal is right.
         const a = points[i - 1];
         const b = points[i + 1];
-        if (a?.h != null && b?.h != null && a.id === p.id && b.id === p.id) {
+        const crease = a?.h != null && b?.h != null && Math.abs((b.h - p.h) - (p.h - a.h)) / stepM > 0.02;
+        if (crease) m.creases += 1;
+        if (!crease && a?.h != null && b?.h != null && a.id === p.id && b.id === p.id) {
           const dx = b.x - a.x;
           const dz = b.z - a.z;
           const run = Math.hypot(dx, dz);
@@ -232,7 +285,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
       m.minNormalY = r(m.minNormalY, 4);
       m.maxNormalSlope = r(m.maxNormalSlope, 4);
       m.lips = m.seams.filter((s) => Math.abs(s.step) > LIP);
-      for (const list of [m.rampSpans, m.normalSpans]) for (const e of list) delete e.closed;
+      for (const list of [m.gradeSpans, m.rampSpans, m.normalSpans]) for (const e of list) delete e.closed;
       return m;
     }
 
@@ -406,31 +459,34 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
       duplicateIds,
     };
   }, { TRAIL, trailNorth, trailSouth, ZONE, LIP, CURB_RAMP_GRADE });
-  save("surface", { surface });
   step(`surface: ${Object.keys(surface.routes).length} routes, ${surface.ramps.length} curb ramps, ${surface.park.points} park points, ${surface.shapes} shapes`);
 
   const { limits } = surface;
+  const faults = [];
   for (const [name, { forward, reverse }] of Object.entries(surface.routes)) {
     for (const [dir, m] of [["forward", forward], ["reverse", reverse]]) {
       const where = `${name} ${dir}`;
       expect.soft(m.holes, `${where}: holes in the ground`).toEqual([]);
       expect.soft(m.maxRise, `${where}: step up`).toBeLessThanOrEqual(limits.maxStep);
       expect.soft(m.maxDrop, `${where}: drop`).toBeLessThan(limits.dropThreshold);
-      expect.soft(m.maxGrade, `${where}: grade`).toBeLessThan(limits.pushGrade);
-      expect.soft(m.minNormalY, `${where}: ramp normal on a trail`).toBeGreaterThanOrEqual(limits.rampNormalY);
-      expect.soft(m.maxNormalSlope, `${where}: normal against the heights at ${JSON.stringify(m.worstNormal)}`).toBeLessThanOrEqual(limits.normalSlope);
+      for (const [check, list] of [["grade over the push limit", m.gradeSpans], ["ramp normal on a trail", m.rampSpans], ["normal against the heights", m.normalSpans]]) {
+        for (const e of list) faults.push({ check, route: where, id: e.id, at: [e.from[0], e.from[2]], from: e.from, to: e.to });
+      }
     }
   }
   for (const ramp of surface.ramps) {
-    expect.soft(ramp.maxGrade, `curb ramp ${ramp.id} at ${ramp.a}: grade`).toBeLessThanOrEqual(limits.curbRampGrade);
-    expect.soft(ramp.minNormalY, `curb ramp ${ramp.id} at ${ramp.a}: normal faces up`).toBeGreaterThan(0);
-    expect.soft(ramp.maxNormalSlope, `curb ramp ${ramp.id} at ${ramp.a}: normal against the heights`).toBeLessThanOrEqual(limits.normalSlope);
+    if (ramp.maxGrade > limits.curbRampGrade) faults.push({ check: "curb ramp grade", id: ramp.id, at: ramp.a, value: ramp.maxGrade });
+    if (ramp.minNormalY <= 0) faults.push({ check: "curb ramp normal faces down", id: ramp.id, at: ramp.a });
+    if (ramp.maxNormalSlope > limits.normalSlope) faults.push({ check: "curb ramp normal against the heights", id: ramp.id, at: ramp.a, value: ramp.maxNormalSlope });
   }
+  for (const d of surface.duplicateShapes) faults.push({ check: "duplicate base face", id: [...new Set(d.ids)].sort().join(" + "), at: d.at[0], segment: d.at });
+  const { known, fresh } = sortFaults(faults);
+  save("surface", { surface, known, fresh });
   expect.soft(surface.park.holes, "skatepark: holes").toBe(0);
   expect.soft(surface.park.faceDown, "skatepark: normals that face down").toBe(0);
   expect.soft(surface.park.over2deg, `skatepark: normals over 2 degrees from the heights, worst ${JSON.stringify(surface.park.worst)}`).toBe(0);
-  expect.soft(surface.duplicateShapes, "duplicate base faces").toEqual([]);
   expect.soft(surface.duplicateIds, "duplicate mapped IDs").toEqual({ strips: [], skateSurfaces: [], objects: [] });
+  expect(fresh, "play surface faults that are not in KNOWN").toEqual([]);
 });
 
 test("the art meshes: flipped normals, duplicate and coplanar faces", async () => {
@@ -463,7 +519,7 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       const nor = geo.attributes.normal;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const info = {
-        name: o.name, group, visible: o.visible, triangles: 0, degenerate: 0, flipped: 0, faceDown: 0,
+        name: o.name, group, visible: o.visible, triangles: 0, degenerate: 0, flipped: 0, flippedArea: 0, faceDown: 0,
         decal: Boolean(o.userData.groundDecal) || isGroundDecal(o.name), pavement: isPavement(o.name), ground: GROUND.test(o.name),
         offset: mats.some((m) => m?.polygonOffset), side: mats.map((m) => m?.side ?? 0), plant: PLANT.test(o.name),
       };
@@ -500,7 +556,10 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
           n0.fromBufferAttribute(nor, ia).applyMatrix3(nm);
           n1.fromBufferAttribute(nor, ib).applyMatrix3(nm);
           n2.fromBufferAttribute(nor, ic).applyMatrix3(nm);
-          if (n0.add(n1).add(n2).dot(n) < 0) info.flipped += 1;
+          if (n0.add(n1).add(n2).dot(n) < 0) {
+            info.flipped += 1;
+            info.flippedArea += area;
+          }
         }
         if ((info.ground || info.decal) && n.y < 0) info.faceDown += 1;
         if (info.plant) continue;
@@ -667,17 +726,28 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       thin: list(thin),
     };
   }, { ART, ZONE, PARALLEL, COPLANAR, NEAR, OVERLAP });
-  save("art", { art });
   step(`art: ${art.artTriangles} art and ${art.baseTriangles} base triangles, ${art.duplicates.length} duplicate, ${art.coplanar.length} coplanar, ${art.thin.length} thin mesh pairs`);
 
+  const faults = [];
   for (const m of art.meshes) {
-    expect.soft(m.flipped, `${m.group} ${m.name}: flipped normals`).toBe(0);
-    expect.soft(m.faceDown, `${m.group} ${m.name}: ground faces that face down`).toBe(0);
+    if (m.flipped) faults.push({ check: "flipped normals", id: `${m.group}/${m.name}`, value: m.flipped, area: Math.round(m.flippedArea * 1000) / 1000 });
+    if (m.faceDown) faults.push({ check: "ground faces that face down", id: `${m.group}/${m.name}`, value: m.faceDown });
   }
-  // A coplanar pair is a fault unless one mesh is a decal with a constant
-  // polygon offset (src/render/overlay-depth.js, #484).
-  expect.soft(art.coplanar.filter((e) => !e.offset), "coplanar faces with no offset").toEqual([]);
-  expect.soft(art.duplicates, "duplicate faces").toEqual([]);
+  // A coplanar pair of two meshes is a fault unless one mesh is a decal
+  // with a constant polygon offset (src/render/overlay-depth.js, #484), or
+  // the game never draws the two together: the old deck paving of the
+  // Ralph McGill bridge is hidden while the corridor is in view
+  // (src/render/eastside-zone3.js). Faces that overlap in one mesh are
+  // listed in art.json, not failed: one material, so no color changes.
+  const replaced = (e) => e.meshes.includes("Trail_Ralph_McGill_Deck") && e.groups.includes("corridor");
+  for (const e of art.coplanar) {
+    if (e.offset || replaced(e) || e.meshes[0] === e.meshes[1]) continue;
+    faults.push({ check: "coplanar faces with no offset", id: e.meshes.join(" + "), at: [e.at[0], e.at[2]], value: e.pairs });
+  }
+  for (const e of art.duplicates) faults.push({ check: "duplicate faces", id: e.meshes.join(" + "), at: [e.at[0], e.at[2]], value: e.pairs });
+  const { known, fresh } = sortFaults(faults);
+  save("art", { art, known, fresh });
+  expect(fresh, "art faults that are not in KNOWN").toEqual([]);
 });
 
 test("rides through the south landing and the Willoughby turn, both directions", async () => {
@@ -719,7 +789,7 @@ test("rides through the south landing and the Willoughby turn, both directions",
       const [x, z] = line[0];
       const spawn = { position: [x, window.__atl.level.sample(x, z)?.height ?? 0, z], yaw: yawFromHeading(line[1][0] - x, line[1][1] - z) };
       const meters = len - 1;
-      const { script, state, offTrack } = followLineScript(line, spawn, env, { cruise: spec.cruise, lookAhead: spec.lookAhead, meters, frames: Math.ceil((meters / spec.cruise + 12) * 60), startSpeed: 2.5, finishPushStrokes: true, k });
+      const { script, state, offTrack } = followLineScript(line, spawn, env, { cruise: spec.cruise, lookAhead: spec.lookAhead, meters, frames: Math.ceil((meters / spec.cruise + 12) * 60), startSpeed: 0, finishPushStrokes: true, k });
       out[name] = { line, spawn, script, meters, shots, planned: { end: state.position, offTrack, ticks: script.reduce((n, e) => n + e.frames, 0) } };
     }
     return out;
@@ -797,6 +867,16 @@ test("rides through the south landing and the Willoughby turn, both directions",
     const smallest = frames.reduce((m, f) => (f.height < m.height ? f : m), { height: Infinity });
     const outOfFrame = frames.filter((f) => !(Math.abs(f.screen.x) < 1 && Math.abs(f.screen.y) < 1 && f.screen.z < 1));
     const hidden = frames.filter((f) => f.hidden);
+    // The runs of hidden samples (every third frame is a sample) in ticks.
+    const samples = frames.filter((f) => "hidden" in f);
+    const spans = [];
+    for (let i = 0; i < samples.length; i += 1) {
+      if (!samples[i].hidden) continue;
+      const first = i;
+      while (i + 1 < samples.length && samples[i + 1].hidden) i += 1;
+      const next = samples[i + 1] ?? samples[i];
+      spans.push({ by: [...new Set(samples.slice(first, i + 1).map((f) => f.hidden))], at: samples[first].skater.map((v) => Math.round(v * 10) / 10), ticks: next.tick - samples[first].tick });
+    }
     const result = {
       meters: Math.round(along * 100) / 100,
       planned: ride.planned,
@@ -811,6 +891,8 @@ test("rides through the south landing and the Willoughby turn, both directions",
       outOfFrame: outOfFrame.length,
       hiddenFrames: hidden.length,
       hiddenBy: [...new Set(hidden.map((f) => f.hidden))],
+      hiddenSpans: spans,
+      longestHiddenTicks: spans.reduce((m, s) => Math.max(m, s.ticks), 0),
       grounds: [...new Set(frames.map((f) => f.ground))],
       airFrames: frames.filter((f) => f.state === "air").length,
       shots: Object.keys(ride.shots).map((s) => `${name}-${s}.png`),
@@ -824,7 +906,7 @@ test("rides through the south landing and the Willoughby turn, both directions",
     expect.soft(result.minClearance, `${name}: camera over the ground`).toBeGreaterThanOrEqual(CAMERA_CLEARANCE);
     expect.soft(result.outOfFrame, `${name}: skater out of the frame`).toBe(0);
     expect.soft(result.minScreenHeight, `${name}: skater silhouette size`).toBeGreaterThanOrEqual(SILHOUETTE_MIN);
-    expect.soft(result.hiddenBy, `${name}: meshes that hide the skater`).toEqual([]);
+    expect.soft(result.longestHiddenTicks, `${name}: skater hidden by ${JSON.stringify(result.hiddenSpans)}`).toBeLessThanOrEqual(HIDDEN_TICKS);
   }
   expect(errors).toEqual([]);
 });

@@ -82,7 +82,10 @@ test("desktop Nia rides the Eastside with a moving hem and planted wheels throug
       });
       const wheels = meshes.find((m) => m.material.name.includes("honey urethane"));
       const jacket = meshes.find((m) => m.material.name.startsWith("Peach nylon"));
-      const hem = ["HemDrop", "HemTrail"].map((key) => jacket.morphTargetInfluences[jacket.morphTargetDictionary[key]]);
+      const weight = (key) => jacket.morphTargetInfluences[jacket.morphTargetDictionary[key]];
+      const hem = ["HemDrop", "HemTrail"].map(weight);
+      const sleeves = ["Sleeve.L", "Sleeve.R"].map(weight);
+      const wheelShapes = wheels.morphTargetInfluences.length;
       // Check all wheel vertices against the level, independently of the
       // eight support points selected by the runtime.
       const p = wheels.position.clone();
@@ -95,7 +98,7 @@ test("desktop Nia rides the Eastside with a moving hem and planted wheels throug
         if (ground) gaps[side] = Math.min(gaps[side], p.y - ground.height);
       }
       const { clip, weights } = __atl.skaterModel;
-      return { clip, weight: weights[clip], gaps, hem, state: __atl.skater.state };
+      return { clip, weight: weights[clip], gaps, hem, sleeves, wheelShapes, state: __atl.skater.state };
     }));
     if (i === 65) await page.screenshot({ path: test.info().outputPath("push.png") });
   }
@@ -106,6 +109,14 @@ test("desktop Nia rides the Eastside with a moving hem and planted wheels throug
   ]));
   expect(samples.every(({ hem: [drop, trail] }) => drop >= 0 && trail >= 0 && drop + trail <= 1)).toBe(true);
   expect(Math.max(...samples.map((s) => s.hem[1]))).toBeGreaterThan(0.15);
+  expect(samples.every((s) => s.wheelShapes === 0)).toBe(true);
+  for (const side of [0, 1]) {
+    const folds = samples.map((s) => s.sleeves[side]);
+    expect(Math.min(...folds)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...folds)).toBeLessThanOrEqual(1);
+    expect(Math.max(...folds) - Math.min(...folds)).toBeGreaterThan(0.1);
+  }
+  expect(samples.some(({ sleeves: [l, r] }) => Math.abs(l - r) > 0.1)).toBe(true);
   const rolling = samples.filter((s) => s.state === "rolling");
   const glides = rolling.filter((s) => ["idle", "coast", "carve_left", "carve_right"].includes(s.clip) && s.weight === 1);
   expect(glides.length).toBeGreaterThan(50);

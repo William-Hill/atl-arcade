@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { SKATER_BODY, STYLE } from "../sim/skate/constants.js";
+import { FIXED_DT } from "../sim/fixed-step.js";
+import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
@@ -92,6 +93,34 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // The bone values before the IK of the last frame. They go back before
   // the next mixer update, so a bone with no clip track does not drift.
   const saved = [];
+  const railOffset = new THREE.Vector3();
+  let railEntry = 0;
+
+  // The controller snaps up to 1.2 m onto the rail in a single tick.
+  // Carry the mesh through the approach and settle over the grind pose.
+  function placePlayer(state) {
+    const duration = model?.controls?.railEntryTime;
+    const ticks = state.tick - anim.prevTick;
+    if (!duration || anim.prevTick === null || !Number.isFinite(ticks) || ticks < 0) {
+      group.position.fromArray(state.position);
+      railEntry = 0;
+      return;
+    }
+    const dt = ticks * FIXED_DT;
+    if (state.state === "grind" && state.grind?.time < dt && dt < duration) {
+      railOffset.copy(group.position);
+      railOffset.addScaledVector(_v.fromArray(state.velocity), dt);
+      railOffset.sub(_v.fromArray(state.position));
+      railEntry = duration;
+    }
+    group.position.fromArray(state.position);
+    if (railEntry > 0) {
+      railEntry = Math.max(0, railEntry - dt);
+      const remaining = railEntry / duration;
+      group.position.addScaledVector(railOffset, THREE.MathUtils.smoothstep(remaining, 0, 1));
+      group.position.y += 0.4 * remaining * (1 - remaining);
+    }
+  }
 
   function enter(name, fade) {
     const next = actions.get(name);
@@ -112,6 +141,29 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     if (!next.isScheduled()) next.play();
     blend = blend ? startBlend(blend, name, fade) : createBlend(name);
     current = next;
+  }
+
+  // Ease the tucked skates toward the first landing pose on descent.
+  // Keep the action paused until enter() starts the actual impact.
+  function prepareLanding(state, dt, previous) {
+    const lead = model.controls?.landingLead;
+    const land = actions.get("land");
+    if (!lead || !land || !ground || !ikOn || anim.clip !== "jump" || state.state !== "air") return;
+    const fallSpeed = -state.velocity?.[1];
+    if (!(fallSpeed > 0) || blend.weights.land > 0) return;
+    const [x, y, z] = state.position;
+    const floor = ground(x, z, y);
+    const height = floor ? Math.max(0, y - floor.height) : Infinity;
+    const remaining = (Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height) - fallSpeed) / SKATE.gravity;
+    const target = THREE.MathUtils.smoothstep(lead - remaining, 0, lead);
+    // Bound the rate across changes of surface, e.g. leaving a ledge.
+    const step = 1.5 * dt / lead;
+    const weight = THREE.MathUtils.clamp(target, previous - step, previous + step);
+    if (!weight) return;
+    land.time = 0;
+    land.paused = true;
+    for (const name in blend.weights) blend.weights[name] *= 1 - weight;
+    blend.weights.land = weight;
   }
 
   function applyWeights() {
@@ -404,6 +456,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // The face (a cheer, a blink) and the foot IK plan of the old run do
     // not carry over.
     respawn(state) {
+      railEntry = 0;
       group.position.set(state.position[0], state.position[1], state.position[2]);
       group.rotation.set(0, state.yaw, 0, "YXZ");
       lean = 0;
@@ -428,7 +481,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // beat: optional { time, bpm } from the game beat clock. Without it the
     // view counts its own time at the default BPM.
     sync(state, dt = 1 / 60, beat = null) {
-      group.position.set(state.position[0], state.position[1], state.position[2]);
+      placePlayer(state);
       let spin = 0;
       let rock = 0;
       // Style moves: "spin" turns the body once. The capsule rocks for "tilt";
@@ -459,7 +512,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
       group.rotation.set(grindLean(state) + rollFor(lean), state.yaw + spin, rock, "YXZ");
       if (mixer) {
+        const previousLand = blend.weights.land ?? 0;
         blend = stepBlend(blend, dt * mixer.timeScale);
+        prepareLanding(state, dt * mixer.timeScale, previousLand);
         applyWeights();
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);

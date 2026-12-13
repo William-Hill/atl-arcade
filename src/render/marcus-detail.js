@@ -1,30 +1,5 @@
 import { BufferAttribute, BufferGeometry, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from "three";
-import { wheelQuadrants } from "./player-controls.js";
-
-// Blender gives every material all 26 shapes. Three allocates a full
-// floating-point texture layer for each, even on the rigid parts. Keep
-// only nonempty layers on the player, sharing the original vertex data.
-function playerGeometry(mesh) {
-  const source = mesh.geometry;
-  const geometry = new BufferGeometry();
-  geometry.attributes = { ...source.attributes };
-  geometry.setIndex(source.index);
-  geometry.morphTargetsRelative = source.morphTargetsRelative;
-  const positions = [];
-  const dictionary = {};
-  for (const [name, index] of Object.entries(mesh.morphTargetDictionary)) {
-    const delta = source.morphAttributes.position[index];
-    if (delta.array.some((value) => value !== 0)) {
-      dictionary[name] = positions.length;
-      positions.push(delta);
-    }
-  }
-  if (positions.length) geometry.morphAttributes.position = positions;
-  mesh.morphTargetDictionary = dictionary;
-  mesh.morphTargetInfluences = new Array(positions.length).fill(0);
-  mesh.geometry = geometry;
-  return geometry;
-}
+import { playerGeometry, wheelQuadrants } from "./player-controls.js";
 
 // The extra accessors index the same Draco vertices, UVs, weights and
 // correctives. Swap only the index buffer before all passes, including

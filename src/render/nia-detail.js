@@ -91,7 +91,7 @@ function addPortrait(group, face) {
       );
       part.onBeforeRender = () => {
         for (const [target, source] of bindings) {
-          part.morphTargetInfluences[target] = face.morphTargetInfluences[source];
+          part.morphTargetInfluences[target] = face.morphTargetInfluences[source] ?? 0;
         }
       };
     });

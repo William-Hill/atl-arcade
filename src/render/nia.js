@@ -2,7 +2,7 @@ import { MathUtils } from "three";
 import { skaterGaze } from "./skater-gaze.js";
 import { eyeFinish, portraitFibers, wheelMotion } from "./nia-detail.js";
 import { EYES, FACE, MOUTHS } from "./face-anim.js";
-import { bindShapes, playerControls } from "./player-controls.js";
+import { bindShapes, fabricMotion, playerControls, playerGeometry } from "./player-controls.js";
 
 // The desktop export starts every track at Blender frame 1. Three.js holds
 // the first pose until that key, adding a frame to every loop. Normalize once
@@ -223,13 +223,18 @@ function skinAndHair(meshes, closure, movement) {
 
 const BLINK = { open: 0.21, closed: 1, half: 0.57, happy: 0.32 };
 
-export function attachNia(meshes) {
+export function attachNia(meshes, chase = false) {
   if (!meshes.some((m) => m.morphTargetDictionary?.["Blink.L"] !== undefined)) return null;
   const closure = { value: 0 };
   const movement = { value: [0, 0] };
   const fixation = { value: [0, 0] };
   const gaze = skaterGaze(fixation);
   skinAndHair(meshes, closure, movement);
+  if (chase) {
+    for (const mesh of meshes) {
+      if (mesh.morphTargetDictionary) playerGeometry(mesh);
+    }
+  }
   const values = new Map();
   function approach(name, goal, dt, seconds) {
     const previous = values.get(name) ?? goal;
@@ -291,6 +296,14 @@ export function attachNia(meshes) {
   };
   if (face.meshes.length) portraitFibers(face.meshes[0]);
   const controls = playerControls(face, setWeight, wheels, gaze);
+  // Seconds before contact to unfold from the tucked hop.
+  controls.landingLead = 0.16;
+  controls.railEntryTime = 0.12;
   if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels.material);
+  // The same post-IK hook drives Marcus's cuffs and joint-driven folds.
+  const jacket = meshes.find((m) => m.morphTargetDictionary?.["Sleeve.L"] !== undefined);
+  // Nia wears the sleeves pushed up. They gather from 10 to 51 degrees
+  // off the bind axis, covering her smaller bends during a push or carve.
+  if (jacket) controls.flexBoots = fabricMotion(meshes, setWeight, 0.985, 0.635);
   return controls;
 }

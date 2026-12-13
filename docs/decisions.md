@@ -4299,6 +4299,18 @@ Use the same virtual-globe coordinates for the iris color and its emissive fill.
 
 Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
 
+## 2026-12-13 — Solve Marcus's skating offline in Unreal
+
+Use UE 5.9 Control Rig and Full Body IK to bring the hips closer to the supporting skate and let the shoulders follow through the existing jacket weights. The first pass was hard to see from behind, so Marcus now dips deeper before pushing and reaches farther into turns. Distribute the bend up his back to keep the hem clear of his thighs. Bake four loops to the 65-joint GLB so the Three.js mixer can blend them with the other 31 clips and apply terrain IK. Use MetaHuman Animator's bundled test footage for the timing of one mouth opening, mapped to Marcus's cheer. The game clock drives the face, with turn focus and landing recovery still hand-timed. See the [rebuild and checks](characters/marcus-portrait.md#unreal-skating-and-metahuman-cheer).
+
+## 2026-12-13 — Let Marcus's high tops bend with his shins
+
+A rigid cuff exaggerated the bend above the skate, and the knees twisted abruptly during crossovers. Smooth the knee plane and shin twist in the four rolling loops and let the lifted skate follow the shin. Drive the leather and calf together from the final ankle rotation so blended poses and uneven ground get the same response. The sole and wheels stay rigid for the terrain probes. See [knee tracking and boot flex](characters/marcus-portrait.md#knee-tracking-and-boot-flex).
+
+## 2026-12-13 — Scale Marcus's detail to the follow camera
+
+Marcus leads each carve with his head and uses separate clean and off-balance landing poses. Drive sleeve and shorts folds with the final joint bend and place one soft shadow under each wheel in a single draw. The follow camera switches to 79,702 triangles using alternate indices over the same skinned vertices. The first simplification crossed UV seams and lightened his curls. Preserve those seams and spend more of the chase budget on his head. See [turns, landings and chase detail](characters/marcus-portrait.md#turn-lead-landing-recovery-and-chase-detail).
+
 ## 2026-12-13 — Carry Nia’s skin texture across the neckline
 
 Sample pigment and pore relief in the desktop player’s bind pose so the face, untextured neck strip and chest share one pattern across their separate UVs. Match the neck’s specular response at the join. Use the body atlas’s warm skin tones to keep the effect off the tank and joggers. Fade the smallest features first as the camera pulls back. In shade, use a cool fill on skin, a sky reflection on the cornea and the braids’ own texture to separate the rows. Review the neck in the PBR viewer, then check the portrait under a moving key light and in Eastside shade.

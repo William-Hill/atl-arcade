@@ -4264,3 +4264,9 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-12 · Separate the Highland saw cuts from the recessed joints (#484)
+
+Use separate Highland meshes for the center saw cut and the recessed joints. The loader assigns the forward depth offset to the center cut and the rearward offset to the joints. The height audit found 2,702 center-cut samples above the pavement and 3,723 joint samples below it, with none on the opposite side. It found no pavement beneath 11 other triangle centers.
+
+Use 20-bit Draco position quantization when repacking the north and Ponce approaches and the Irwin crossing. The 14-bit positions moved millimeter-scale details across the pavement. The bridge joints now follow the exported deck triangles, and the Irwin plates clear the crossing table and sidewalk landings. All 4,864 north samples, all 1,276 Ponce samples, and all six Irwin samples are above their pavement. [Decal measurements](../reports/zone-seams/decal-gaps.json)

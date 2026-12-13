@@ -93,7 +93,8 @@ for (let i = -3; i <= 3; i++) {
   shapes.paint.push(ribbon(s - 0.17, s + 0.17, -half + 0.19, half - 0.19, level.surfaces.trail + 0.041));
 }
 for (const s of [roadS - 4.81, roadS + 4.79]) {
-  shapes.tactile.push(ribbon(s - 0.24, s + 0.24, -1.6, 1.6, level.surfaces.trail + 0.044));
+  // Both the crossing table and its sidewalk landings are under the plates.
+  shapes.tactile.push(ribbon(s - 0.24, s + 0.24, -1.6, 1.6, level.surfaces.trail + 0.054));
 }
 
 // On Krog the marked footway ways give the road line and the sidewalk ends.

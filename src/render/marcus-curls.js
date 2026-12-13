@@ -4,7 +4,7 @@ const radius = 1.85;
 let geometry;
 
 // The chase camera stays outside this range. Only close-ups need to
-// download the curl roots and expand them into line segments.
+// download the baked curls and expand them into line segments.
 export function prepareCurls(mesh) {
   const { skeleton } = mesh;
   const index = skeleton.bones.findIndex((b) => b.name.endsWith("Head"));
@@ -23,8 +23,10 @@ export function prepareCurls(mesh) {
     geometry ??= buildCurls(bind);
     geometry
       .then((geo) => {
-        const stroke = new THREE.LineBasicMaterial({
+        const stroke = new THREE.MeshPhongMaterial({
           vertexColors: true,
+          specular: 0x101010,
+          shininess: 21,
           transparent: true,
           opacity: 0.48,
           depthWrite: false,
@@ -47,46 +49,43 @@ async function buildCurls(bind) {
   const url = new URL("../../assets/skaters/marcus/coils.bin", import.meta.url);
   const response = await fetch(url);
   if (!response.ok) throw new Error("Crown samples HTTP " + response.status);
-  const data = new Int16Array(await response.arrayBuffer());
-  if (data.length !== 16000 * 9) throw new Error("Unexpected crown sample count");
-  // Each Blender sample stores a root relative to the crown, the
-  // surface normal and a tangent as three signed 16-bit triples.
-  const count = data.length / 9;
+  const data = new DataView(await response.arrayBuffer());
+  const count = 16000;
   const segments = 8;
+  // A glTF-space root (3 little-endian int16s) and 8 signed XYZ offsets.
+  // All points are relative to the root so quantization never accumulates.
+  const stride = 6 + segments * 3;
+  if (data.byteLength !== count * stride) throw new Error("Unexpected curl data length");
   const vertices = new Float32Array(count * (segments + 1) * 3);
   const colors = new Float32Array(vertices.length);
+  const normals = new Int8Array(vertices.length);
   const edges = new Uint32Array(count * segments * 2);
   const root = new THREE.Vector3();
-  const u = new THREE.Vector3();
-  const n = new THREE.Vector3();
-  const v = new THREE.Vector3();
   const point = new THREE.Vector3();
-  function read(i, target) {
-    return target.set(data[i], data[i + 2], -data[i + 1]).divideScalar(32767);
-  }
-  let state = 721;
-  const random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
+  const normal = new THREE.Vector3();
+  const center = new THREE.Vector3(0, 1.69, -0.015);
   for (let i = 0; i < count; i++) {
-    read(i * 9, root).divideScalar(6);
-    root.y += 1.74;
-    read(i * 9 + 3, n);
-    read(i * 9 + 6, u);
-    v.crossVectors(n, u);
-    const sweep = 4.5 + random() * 5;
-    const size = 0.00064 + 0.00068 * random();
-    const sheen = (0.003 + 0.027 * random() ** 4) * (0.75 + 0.45 * n.y);
+    const offset = i * stride;
+    root.set(
+      data.getInt16(offset, true) / 200000,
+      1.74 + data.getInt16(offset + 2, true) / 200000,
+      data.getInt16(offset + 4, true) / 200000,
+    );
+    // Approximate the crown as a dome. Bend its normals along each curl
+    // so nearby strands catch the same light as the head turns.
     for (let j = 0; j <= segments; j++) {
-      const t = j / segments;
-      const a = t * sweep;
       const k = i * (segments + 1) + j;
-      point
-        .copy(root)
-        .addScaledVector(n, size * t * (8 - 4.2 * t))
-        .addScaledVector(u, size * 1.16 * (Math.cos(a) - 1))
-        .addScaledVector(v, size * 1.16 * Math.sin(a))
-        .applyMatrix4(bind)
-        .toArray(vertices, 3 * k);
-      const c = sheen * (0.7 + 0.7 * t);
+      point.copy(root);
+      if (j > 0) {
+        const p = offset + 6 + (j - 1) * 3;
+        point.x += data.getInt8(p) / 10000;
+        point.y += data.getInt8(p + 1) / 10000;
+        point.z += data.getInt8(p + 2) / 10000;
+      }
+      normal.subVectors(point, root).multiplyScalar(9).add(root).sub(center);
+      normal.transformDirection(bind).multiplyScalar(127).round().toArray(normals, 3 * k);
+      point.applyMatrix4(bind).toArray(vertices, 3 * k);
+      const c = 0.008 * (0.42 + j / segments);
       colors[3 * k] = c;
       colors[3 * k + 1] = 0.79 * c;
       colors[3 * k + 2] = 0.72 * c;
@@ -99,6 +98,7 @@ async function buildCurls(bind) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(normals, 3, true));
   geo.setIndex(new THREE.BufferAttribute(edges, 1));
   return geo;
 }

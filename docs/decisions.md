@@ -4355,4 +4355,4 @@ Reasons:
 - The repository is public, so hosted minutes cost no money. The cost is time: a long job on each push gives late results and blocks no merge that the coordinator does not already check.
 - The specs that need frames time out on a slow or busy machine, so a hosted suite would give fails that are not faults.
 
-Proposal, not done (needs the owner): a hosted job that runs on `workflow_dispatch` and once a night on `main`, with a short SwiftShader set of specs (target under 20 min, for example `e2e/beltline.spec.js` and `e2e/npc-skaters.spec.js`, 8.6 min in SwiftShader). It would catch a broken load or a broken spec between trains. Cost: 0 USD (public repository), about 20 runner minutes a night.
+Rejected by the owner (2026-12-13): a hosted job on `workflow_dispatch` and once a night on `main`, with a short SwiftShader set of specs (`e2e/beltline.spec.js` and `e2e/npc-skaters.spec.js`, 8.6 min in SwiftShader, 0 USD on a public repository). The owner chose the cloud T4 runs only.

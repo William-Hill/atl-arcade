@@ -480,7 +480,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) settleWheels(state);
           ikMs = performance.now() - t0;
         }
-        if (!frozen) model.controls?.advanceJacket(state, dt);
+        if (!frozen && model.controls) {
+          model.controls.advanceJacket(state, dt);
+          model.controls.gaze?.step(anim.yawRate, state.speed, dt);
+        }
         if (model.face) {
           faceState = stepFace(faceState, anim.clip, dt);
           const f = heldFace ?? faceState;

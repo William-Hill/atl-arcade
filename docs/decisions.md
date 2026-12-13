@@ -4133,3 +4133,7 @@ The Game Studio ride exposed two problems that affect both skaters. For camera c
 Inside the camera clearance margin, test the measured bark so the camera can swing to a clear side. A crowd skater can now stop at the braking gap before reaching contact range. When the lane is blocked and both the speed limit and actual speed fall below 0.3 m/s, start the existing one-second turnaround timer. Let the skater finish that turn before timing another.
 
 In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.
+
+## 2026-12-12 — Marcus portrait and facial performance
+
+Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).

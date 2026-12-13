@@ -740,6 +740,8 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       const aw = awningsFor(b, style, isStreet);
       const geometry = aw.indices.length ? [body, span.base ? liftMesh(aw, () => span.base) : aw] : [body];
       if (replaceableBuildingIds.includes(b.id)) {
+        // The owner of the fallback body (the build-in, src/render/build-in.js).
+        for (const part of geometry) part.ownerId = b.id;
         replaceableStructures.push({ material: "building", tile: b.id, mesh: mergeMeshes(geometry), replacedByOverlay: "building" });
       } else {
         const bucket = claimed.has(b.id) ? "claimed" : "building";
@@ -749,7 +751,9 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
     for (const m of murals) {
       if (!mine({ points: [m.a] })) continue;
       if (replaceableBuildingIds.includes(m.id)) {
-        replaceableStructures.push({ material: "mural", tile: m.id, mesh: mergeMeshes([muralMesh(m)]), replacedByOverlay: "building" });
+        const wall = muralMesh(m);
+        wall.ownerId = m.id;
+        replaceableStructures.push({ material: "mural", tile: m.id, mesh: mergeMeshes([wall]), replacedByOverlay: "building" });
       } else {
         add("mural", { points: [m.a], id: m.id }, muralMesh(m));
       }

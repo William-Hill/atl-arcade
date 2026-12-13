@@ -1703,7 +1703,10 @@ export function facadeKit(level, fronts = frontEdges(level), boards = null, hous
     const mural = murals.get(b.id) ?? null;
     const v0 = m.positions.length / 3;
     const d0 = dm.positions.length / 3;
+    const k0 = boards ? boards.length : 0;
     const c = buildingKit(m, b, buildingSpan(level, b), dm, mural, front, level, boards, glb?.get(b.id) ?? null);
+    // The building of each sign board (the build-in moves its name decal).
+    if (boards) for (let k = k0; k < boards.length; k += 1) boards[k].id = b.id;
     if (muralFrames && mural) c.muralFrame = muralFrame(m, mural, STYLES[STYLE_INDEX[chooseStyle(b, level)]]);
     for (const k of Object.keys(counts)) counts[k] += c[k] ?? 0;
     // The vertex range of each building (the build-in, src/render/build-in.js).

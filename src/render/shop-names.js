@@ -135,6 +135,13 @@ export function shopNamesMesh(boards, level, look = "toon") {
   if (!quads.length) return null;
   const mesh = decalMesh(quads, rows, namesMaterial(look, tex));
   mesh.frustumCulled = false;
+  // The building of each wall decal (4 vertices a quad, in board order), for
+  // the build-in (build-in.js). The trail names after them have no owner.
+  const owners = [];
+  boards.forEach((b, i) => {
+    if (b.id !== undefined) owners.push([b.id, i * 4, i * 4 + 4]);
+  });
+  if (owners.length) mesh.geometry.userData.owners = owners;
   return mesh;
 }
 

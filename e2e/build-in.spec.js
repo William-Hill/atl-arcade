@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // The build-in (src/render/build-in.js): the buildings land one by one when
 // the level loads, with a counter. It is off in an automated browser, so
-// ?buildin=1 turns it on here.
+// ?buildin=1 turns it on here. ?buildinhold=<seconds> holds its clock from
+// the first frame, so a slow load does not finish the flight first.
 
 async function load(page, query) {
   await page.goto(`/?level=beltline-eastside&mute=1${query}`);
@@ -16,9 +17,7 @@ test("is off in an automated browser", async ({ page }) => {
 });
 
 test("counts every building, then goes away", async ({ page }) => {
-  await load(page, "&buildin=1");
-  await page.evaluate(() => window.__atl.holdBuildIn(0));
-  await page.waitForFunction(() => window.__atl.buildIn.seconds === 0);
+  await load(page, "&buildin=1&buildinhold=0");
   const start = await page.evaluate(() => window.__atl.buildIn);
   expect(start.landed).toBe(0);
   expect(start.total).toBeGreaterThan(1000);
@@ -55,9 +54,7 @@ test("counts every building, then goes away", async ({ page }) => {
 });
 
 test("a key makes the opening camera fly down fast", async ({ page }) => {
-  await load(page, "&buildin=1");
-  await page.evaluate(() => window.__atl.holdBuildIn(2));
-  await page.waitForFunction(() => window.__atl.buildIn.seconds === 2);
+  await load(page, "&buildin=1&buildinhold=2");
   expect((await page.evaluate(() => window.__atl.buildIn.intro)).done).toBe(false);
   await page.keyboard.press("KeyW");
   await page.waitForFunction(() => window.__atl.buildIn.intro.skipped);
@@ -65,4 +62,12 @@ test("a key makes the opening camera fly down fast", async ({ page }) => {
   await page.waitForFunction(() => window.__atl.buildIn.intro.done);
   // The buildings keep landing on their own clock.
   expect((await page.evaluate(() => window.__atl.buildIn)).landed).toBeLessThan(1042);
+});
+
+test("reduced motion: the buildings land, but the camera does not fly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await load(page, "&buildin=1&buildinhold=2");
+  const state = await page.evaluate(() => window.__atl.buildIn);
+  expect(state.seconds).toBe(2);
+  expect(state.intro).toBeNull();
 });

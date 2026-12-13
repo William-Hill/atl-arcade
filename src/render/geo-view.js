@@ -1195,9 +1195,11 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   }
   const facadeDepth = { tiles: depthTiles.length, near: 0, nearTriangles: 0 };
   // The shop name boards from the OSM shop and amenity tags (issue #135).
-  const buildInState = buildInTime ? setUpBuildIn(root, [materials.building, muralMap].filter(Boolean), buildInTime, level, buildIn.origin) : null;
   const signs = kit ? createShopSigns(signList, (params) => litMaterial(look, params, { gradientMap, roughness: 0.7, envLight: ENV_LIGHT.props }), { hot: look === "pbr" }) : null;
   if (signs) root.add(signs.group);
+  // The shop signs and the name decals on the walls drop with their buildings.
+  const attachments = [names, ...(signs?.group.children ?? [])].filter((o) => o?.isMesh && o.geometry.userData.owners);
+  const buildInState = buildInTime ? setUpBuildIn(root, [materials.building, muralMap].filter(Boolean), buildInTime, level, buildIn.origin, attachments) : null;
 
   // The box view test of the ground tiles, the markings, the murals and the
   // depth tiles (#490, ground-cull.js). They cast no shadow.
@@ -1358,14 +1360,17 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
 
 // Gives each building and mural mesh its buildIn attribute, and the shadow
 // caster the same motion. `buildMaterials`: the building and the mural
-// materials. Returns { total, lands, end, meshes, time, done, landed(id),
-// set(seconds) }.
-function setUpBuildIn(root, buildMaterials, time, level, origin) {
+// materials. `attachments`: meshes with their own material and owner
+// ranges (the shop signs), which move about the base of their building.
+// Returns { total, lands, end, meshes, time, done, landed(id), set(seconds) }.
+function setUpBuildIn(root, buildMaterials, time, level, origin, attachments = []) {
   const schedule = buildInSchedule(level.buildings ?? [], origin);
   const ours = (o) => o.isMesh && buildMaterials.includes(o.material);
   const targets = root.children.filter((o) => ours(o) && o.geometry.userData.owners);
   const bases = ownerBases(targets.map((o) => ({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners })));
   const depth = patchBuildIn(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), time);
+  // The culling of each moved mesh, put back after the last landing.
+  const culled = [...targets, ...attachments].map((o) => [o, o.frustumCulled]);
   for (const o of targets) {
     const attr = buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt);
     o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(attr, 4));
@@ -1378,6 +1383,12 @@ function setUpBuildIn(root, buildMaterials, time, level, origin) {
     if (!ours(o) || o.geometry.attributes.buildIn) continue;
     o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array }, bases, schedule.landAt), 4));
   }
+  for (const o of attachments) {
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt), 4));
+    patchBuildIn(o.material, time);
+    if (o.castShadow) o.customDepthMaterial = depth;
+  }
+  for (const o of attachments) o.frustumCulled = false;
   return {
     total: schedule.total,
     lands: schedule.lands,
@@ -1395,7 +1406,7 @@ function setUpBuildIn(root, buildMaterials, time, level, origin) {
     set(seconds) {
       time.value = seconds;
       // After the last landing every building is at its place again.
-      if (seconds > schedule.end) for (const o of targets) o.frustumCulled = true;
+      if (seconds > schedule.end) for (const [o, on] of culled) o.frustumCulled = on;
     },
   };
 }

@@ -83,7 +83,15 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
         offset.setScalar(0);
         // The wheels can straddle a narrow rail. On a broad ledge
         // keep the authored wheel height instead.
-        if (rail?.kind === "rail" && rail.radius <= 0.03 && acrossBar(blend.target, i === lead)) {
+        // Release a skate with the outgoing stance when a late flick
+        // changes which boots cross the bar.
+        let support = 0;
+        if (rail?.kind === "rail" && rail.radius <= 0.03) {
+          for (const clip of GRIND_CLIPS) {
+            if (acrossBar(clip, i === lead)) support += blend.weights[clip] ?? 0;
+          }
+        }
+        if (support) {
           offset.copy(anchors[i]).applyMatrix4(foot.matrixWorld);
           root.worldToLocal(offset);
           // Leave the along-rail stride intact. Fade the correction in
@@ -94,7 +102,7 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
             if (horizontal > 0) offset.y -= offset.x * velocity[1] / horizontal;
           }
           offset.x = 0;
-          offset.multiplyScalar(-MathUtils.smoothstep(weight, 0.5, 1));
+          offset.multiplyScalar(-MathUtils.smoothstep(weight, 0.5, 1) * (support / weight));
         }
       }
       root.worldToLocal(a).addScaledVector(offset, weight);

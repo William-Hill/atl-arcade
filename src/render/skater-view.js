@@ -163,7 +163,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         fade = railTiming(model.name, blend.target).pop;
       }
       if (name === "land_stumble" && blend?.weights.land) fade = timing.stumble;
-      if (name.startsWith("grind_")) fade = railEntry || railTiming(model.name, name).approach;
+      if (name.startsWith("grind_") && !blend?.target.startsWith("grind_")) {
+        fade = railEntry || railTiming(model.name, name).approach;
+      }
     }
     fade = marcus?.begin(blend?.target, name, fade) ?? fade;
     // The outgoing push can still be moving through a brief coast. Ease
@@ -578,6 +580,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // view counts its own time at the default BPM.
     sync(state, dt = 1 / 60, beat = null) {
       state = danceForModel(state);
+      const previousTick = anim.prevTick;
       placePlayer(state);
       let spin = 0;
       let rock = 0;
@@ -611,11 +614,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
         const previousLand = blend.weights.land ?? 0;
-        // The sim can keep moving through cosmetic hit stop. Reach
-        // the stance with the mesh even on a two-tick rail.
+        // Count only new rail ticks, even through cosmetic hit stop.
+        // A touch flick can start a fresh blend several ticks after entry.
         let blendDt = dt * mixer.timeScale;
-        if (railEntry && state.state === "grind" && blend.t < railEntry && !frozen) {
-          blendDt = Math.max(0, (state.tick - snapTick + 1) * FIXED_DT - blend.t);
+        if (railEntry && state.state === "grind" && blend.t < blend.fade && !frozen) {
+          blendDt = (state.tick - Math.max(previousTick, snapTick - 1)) * FIXED_DT;
         }
         blend = stepBlend(blend, blendDt);
         prepareLanding(state, dt * mixer.timeScale, previousLand);

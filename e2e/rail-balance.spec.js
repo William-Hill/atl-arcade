@@ -6,13 +6,14 @@ for (const name of ["nia", "marcus"]) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/skater.html?skater=" + name);
-    const { rows, landings } = await page.evaluate(async (name) => {
+    const { rows, landings, flicks } = await page.evaluate(async (name) => {
       const { loadSkaterModel } = await import("/src/render/skater-model.js");
       const { createSkaterView } = await import("/src/render/skater-view.js");
       const { GRIND_CLIPS } = await import("/src/render/skater-anim.js");
       const { compactSkateHeight } = await import("/src/render/marcus-motion.js");
       const rows = [];
       const landings = [];
+      const flicks = [];
       const floor = () => ({ height: 0, normal: [0, 1, 0] });
       for (const small of [false, true]) {
         const model = await loadSkaterModel(name, null, { small });
@@ -56,6 +57,21 @@ for (const name of ["nia", "marcus"]) {
             });
           }
         }
+        // The touch stance resolves eight ticks after the Frontside snap.
+        // Compare the lifting ankle relative to the moving skater.
+        const ankle = name === "nia" ? "RightFoot" : "LeftFoot";
+        const approach = { state: "air", position: [0, 0, 0], velocity: [6, 0, 0], yaw: 0, speed: 6, tick: 0 };
+        view.respawn(approach);
+        let before;
+        for (let tick = 1; tick <= 9; tick++) {
+          view.sync({
+            ...approach, tick, state: "grind", position: [tick / 10, 0, 0],
+            grind: { id: rail.id, balance: 0, time: (tick - 1) / 60, s: tick / 10, direction: 1 },
+            trick: { clip: tick < 9 ? "grind_frontside" : "grind_makio" },
+          });
+          if (tick === 8) before = position(ankle).sub(view.group.position);
+        }
+        flicks.push({ small, displacement: position(ankle).sub(view.group.position).distanceTo(before) });
         const compactHeight = small ? compactSkateHeight(model.skinnedMeshes) : null;
         for (const result of ["clean", "stumble"]) {
           const air = {
@@ -83,7 +99,7 @@ for (const name of ["nia", "marcus"]) {
           landings.push({ result, small, prepared, gap, clip, recovery });
         }
       }
-      return { rows, landings };
+      return { rows, landings, flicks };
     }, name);
     expect(rows).toHaveLength(20);
     for (const row of rows) {
@@ -92,6 +108,9 @@ for (const name of ["nia", "marcus"]) {
       expect(row.hand).toBeGreaterThan(0.01);
       expect(row.drift).toBeLessThan(0.002);
       expect(row.error, JSON.stringify(row)).toBeLessThan(0.002);
+    }
+    for (const flick of flicks) {
+      expect(flick.displacement, JSON.stringify(flick)).toBeLessThan(0.04);
     }
     expect(landings).toHaveLength(4);
     for (const landing of landings) {

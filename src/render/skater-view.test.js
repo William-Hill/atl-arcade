@@ -195,6 +195,26 @@ it.each([
   }
 });
 
+it.each(["nia", "marcus"])("%s fades a late touch flick from the current rail pose", (name) => {
+  const view = createSkaterView();
+  const model = fakeModel();
+  model.name = name;
+  view.attachModel(model);
+  view.respawn(spawn(0));
+  const rail = (tick) => ({
+    ...spawn(0), tick, state: "grind", speed: 6, velocity: [6, 0, 0],
+    grind: { time: (tick - 1) / 60, balance: 0 },
+    trick: { clip: tick < 9 ? "grind_frontside" : "grind_makio" },
+  });
+  for (let tick = 1; tick <= 9; tick++) view.sync(rail(tick));
+  expect(view.clip).toBe("grind_makio");
+  expect(view.weights.grind_makio).toBeGreaterThan(0);
+  expect(view.weights.grind_makio).toBeLessThan(0.1);
+  expect(view.weights.grind_frontside).toBeGreaterThan(0.9);
+  for (let tick = 10; tick <= 19; tick++) view.sync(rail(tick));
+  expect(view.weights).toEqual({ grind_makio: 1 });
+});
+
 it.each(["nia", "marcus"])("%s carries an interrupted snap into a hop and resets on respawn", (name) => {
   const view = createSkaterView();
   const model = fakeModel();

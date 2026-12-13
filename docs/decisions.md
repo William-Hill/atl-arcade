@@ -4377,3 +4377,9 @@ Decisions:
 - The stored screenshots under `e2e/__screenshots__/` do not change in this PR: the owner chose the cloud T4 for them.
 
 Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.
+
+## 2026-12-13 — Carry the supporting skate through Marcus’s dance set (#591)
+
+Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
+
+Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).

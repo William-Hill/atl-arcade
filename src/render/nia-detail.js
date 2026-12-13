@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, LOD, Group, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { wheelTravel } from "./player-controls.js";
 
 // Keep the aperture on its original blink morph. Only the iris turns.
 export function eyeFinish(material, movement) {
@@ -38,6 +39,10 @@ export function eyeFinish(material, movement) {
         // Let the corneal reflection dominate the underlying material gloss.
         outgoingLight -= .65*(reflectedLight.directSpecular + reflectedLight.indirectSpecular);
         outgoingLight *= (1.-.83*lid)*(1.-.52*rim)*mix(vec3(1.),vec3(.48,.28,.27),corner);
+        // The sky is still visible in the curved cornea under the bridge.
+        vec3 reflected = reflect(-normalize(vViewPosition),normalize(cornea));
+        float sky = smoothstep(.22,.72,dot(reflected,viewMatrix[1].xyz));
+        outgoingLight += vec3(.032,.043,.058)*sky*(1.-corner)*(1.-lid);
         #if NUM_DIR_LIGHTS > 0
           vec3 halfLight = normalize(directionalLights[0].direction + normalize(vViewPosition));
           float highlight = max(0., dot(normalize(cornea), halfLight));
@@ -49,23 +54,22 @@ export function eyeFinish(material, movement) {
 
 // The sidewalls are mirrored in the GLB. Rotate the sample coordinates
 // about each hub so the ink moves toward local -Z at ground contact.
-export function wheelMotion(material) {
-  const angle = { value: 0 };
+export function wheelMotion(wheels) {
+  const { material } = wheels;
+  const angles = [0, 0];
   material.customProgramCacheKey = () => "nia-wheel";
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.wheelAngle = angle;
-    shader.vertexShader = "uniform float wheelAngle;\n" +
+    shader.uniforms.wheelAngles = { value: angles };
+    shader.vertexShader = "uniform vec2 wheelAngles;\n" +
       shader.vertexShader.replace("#include <uv_vertex>", `
         #include <uv_vertex>
+        float wheelAngle = position.x > 0. ? wheelAngles.x : wheelAngles.y;
         float c = cos(wheelAngle);
         float s = sign(position.x) * sin(wheelAngle);
         vMapUv = vec2(.5) + mat2(c, s, -s, c) * (vMapUv - .5);
       `);
   };
-  return (state, dt) => {
-    const distance = (state.backward ? -1 : 1) * state.speed * dt;
-    angle.value = (angle.value + distance / 0.029) % (2 * Math.PI);
-  };
+  return wheelTravel(wheels, angles);
 }
 
 const range = 1.85;
@@ -87,7 +91,7 @@ function addPortrait(group, face) {
       );
       part.onBeforeRender = () => {
         for (const [target, source] of bindings) {
-          part.morphTargetInfluences[target] = face.morphTargetInfluences[source];
+          part.morphTargetInfluences[target] = face.morphTargetInfluences[source] ?? 0;
         }
       };
     });

@@ -17,6 +17,9 @@ export const FACE = {
     ["half", 0.05],
   ],
   cheerTime: 1.2, // s of the cheer face after a banked combo
+  focusTime: 0.24,
+  winceTime: 0.36,
+  grinTime: 0.62,
   landSmile: 0.7, // s of the smile after a landing
 };
 
@@ -57,7 +60,7 @@ function blinkGap(seed) {
 
 export function createFaceState(seed = 1) {
   const r = blinkGap(seed >>> 0);
-  return { seed: r.seed, untilBlink: r.gap, blinkTime: -1, cheer: 0, smile: 0, clip: null, eyes: "open", mouth: "neutral" };
+  return { seed: r.seed, untilBlink: r.gap, blinkTime: -1, cheer: 0, smile: 0, pendingTrick: false, focus: 0, wince: 0, grin: 0, clip: null, eyes: "open", mouth: "neutral" };
 }
 
 // Starts the cheer face (a banked combo).
@@ -75,9 +78,18 @@ function blinkEyes(t) {
 const BLINK_LENGTH = FACE.blink.reduce((n, [, d]) => n + d, 0);
 
 // One frame. `clip` is the body clip that plays now.
-export function stepFace(prev, clip, dt) {
+export function stepFace(prev, clip, dt, pendingTrick = false) {
   const next = { ...prev, cheer: Math.max(0, prev.cheer - dt), smile: Math.max(0, prev.smile - dt) };
   if (clip === "land" && prev.clip !== "land") next.smile = FACE.landSmile;
+  // A pending directional press and the takeoff precede a dance or grab.
+  // The reaction fades through the transition without delaying the trick.
+  next.focus = Math.max(0, prev.focus - dt);
+  next.pendingTrick = pendingTrick;
+  if ((pendingTrick && !prev.pendingTrick) || (clip === "jump" && prev.clip !== clip)) next.focus = FACE.focusTime;
+  next.wince = clip === "land_stumble" ? (prev.clip === clip ? Math.max(0, prev.wince - dt) : FACE.winceTime) : 0;
+  // Let the banked smile linger after the open-mouth cheer.
+  next.grin = prev.cheer > 0 && next.cheer === 0 ? FACE.grinTime : Math.max(0, prev.grin - dt);
+  if (clip === "bail" || clip === "land_stumble" || next.cheer > 0) next.grin = 0;
   next.clip = clip;
 
   let face = moodFor(clip);

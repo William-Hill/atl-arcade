@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
+import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
 import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
@@ -737,7 +738,12 @@ const factCardSpots = () => facts.cards.map((c) => ({ id: c.id, position: c.posi
 // and on a phone (the same check as the small skater model), to keep the
 // frame time; ?footik=1 turns it on and ?footik=0 turns it off.
 const footIkOn = params.get("footik") === "1" || (params.get("footik") !== "0" && quality !== "phone" && !smallSkater);
-const skaterView = createSkaterView({ footIk: footIkOn, sampleGround: (x, z, y) => env.sampleGround(x, z, y), lean: params.get("lean") !== "0" });
+const skaterView = createSkaterView({
+  footIk: footIkOn,
+  sampleGround: (x, z, y) => groundCull.skateGround(env.sampleGround(x, z, y), x, z),
+  grindables: skaterEnv.grindables,
+  lean: params.get("lean") !== "0",
+});
 scene.add(skaterView.group);
 // The isometric map bake shows the city only.
 if (params.get("view") === "iso") skaterView.group.visible = false;
@@ -798,10 +804,11 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes, { small: smallSkater }).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { small: smallSkater, chase: true }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);
+      if (loaded.controls?.wheelGaps && tier.shadows) loaded.contacts = skateContacts(loaded);
       return loaded;
     });
     p.catch(() => skaterLoads.delete(name));
@@ -982,6 +989,8 @@ function labelPostPasses() {
 }
 labelPostPasses();
 function draw() {
+  const player = skaterView.model;
+  player?.updateDetail?.(camera, player.root);
   renderer.info.reset();
   drawSplit?.begin();
   if (post) post.render();

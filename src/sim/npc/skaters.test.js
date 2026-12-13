@@ -6,7 +6,7 @@ import { createSkaterEnv } from "../skate/skater.js";
 import { createSkateState, stepSkate } from "../skate/controller.js";
 import { BEAT } from "../skate/constants.js";
 import { chainStrips, followLineScript, pointAt } from "../../playtest/trail-script.js";
-import { BELTLINE_SKATERS, GREYBOX_SKATERS, PILOT, beatPhase, createNpcSkaters, projectNear, skaterObstacles, stepNpcSkaters } from "./skaters.js";
+import { BELTLINE_SKATERS, GREYBOX_SKATERS, PILOT, beatPhase, createNpcSkaters, pilotInput, projectNear, skaterObstacles, stepNpcSkaters } from "./skaters.js";
 import { createPath } from "./path.js";
 import { createCrowd, stepCrowd } from "./crowd.js";
 
@@ -92,6 +92,20 @@ describe("NPC skaters", () => {
     st.npcs.forEach(expectClean);
     // Two skater bodies are 0.3 m in radius: 0.6 m is a contact.
     expect(minGap).toBeGreaterThan(0.8);
+  });
+
+  it("turns around for a blocked lane ahead but rides away from one behind", () => {
+    const spec = { ...GREYBOX_SKATERS[1], dir: 1 };
+    const [start] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;
+    const [x, , z] = start.skater.position;
+    const blocked = (along) => [-0.75, 0.75].map((side) => ({ x: x + along, z: z + side, r: 0.4 }));
+    const waiting = { ...start, held: PILOT.giveUp };
+    const behind = pilotInput(waiting, DT, { obstacles: blocked(-1) });
+    expect(behind.npc.dir).toBe(1);
+    expect(behind.input.push).toBe(true);
+    const ahead = pilotInput(waiting, DT, { obstacles: blocked(PILOT.stopGap) });
+    expect(ahead.npc.dir).toBe(-1);
+    expect(ahead.npc.escaping).toBe(true);
   });
 
   it("rides 60 s through the seeded BeltLine crowd, with no fall, no bonk, and no contact", () => {

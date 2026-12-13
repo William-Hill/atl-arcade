@@ -3,7 +3,7 @@ import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { marcusControls } from "./marcus-model.js";
 
 it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i Hz", (fps) => {
-  const names = ["HemDrop", "Blink.L", "Smile.L", "Jaw", "RLGrin", "RLCheer"];
+  const names = ["HemDrop", "Blink.L", "Smile.L", "Jaw", "LipLift", "RLGrin", "RLCheer"];
   const mesh = {
     material: { name: "test" },
     morphTargetDictionary: Object.fromEntries(names.map((name, i) => [name, i])),
@@ -35,7 +35,17 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
   expect(weight("Jaw")).toBeLessThan(0.25);
   advance("coast", 0.45);
   expect(weight("Jaw")).toBeGreaterThan(0.6);
-  advance("coast", 0.65);
+  const midCheerLip = weight("LipLift");
+  const midCheerLid = weight("Blink.L");
+  advance("coast", 0.4);
+  expect(weight("Jaw")).toBeLessThan(0.56);
+  expect(weight("LipLift")).toBeGreaterThan(midCheerLip);
+  advance("coast", 0.25);
+  expect(weight("Blink.L")).toBeGreaterThan(midCheerLid + 0.03);
   expect(weight("Jaw")).toBeLessThan(0.45);
   expect(weight("RLGrin")).toBeGreaterThan(weight("RLCheer"));
+
+  face.set("happy", "open");
+  expect(weight("Jaw")).toBeCloseTo(0.67);
+  expect(weight("RLCheer")).toBe(1);
 });

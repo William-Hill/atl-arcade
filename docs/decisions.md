@@ -4282,3 +4282,7 @@ After #550, the trunk volume of a tree is the bark radius plus the skater body r
 - For a rail dead ahead with no side yet, the follow camera now tests the lead at 3 points nearer the rail, on each side. It takes the side where the lead is clear at more points. On a tie, the old default stays.
 - The tree clearance of #550, the wall and fence checks, the 90% target, and reduced motion do not change.
 - Browser, lead variant, desktop: approach 0.875 → 1.000, reverse 0.867 → 1.000, other rides the same. The phone tier passes before and after (approach 1.000).
+
+## 2026-12-13 — Solve Marcus's skating offline in Unreal
+
+Use UE 5.9 Control Rig and Full Body IK to bring the hips closer to the supporting skate and let the shoulders follow through the existing jacket weights. Bake four loops to the 65-joint GLB so the Three.js mixer can blend them with the other 31 clips and apply terrain IK. Use MetaHuman Animator's bundled test footage for the timing of one mouth opening, mapped to Marcus's cheer. The game clock drives the face, with turn focus and landing recovery still hand-timed. See the [rebuild and checks](characters/marcus-portrait.md#unreal-skating-and-metahuman-cheer).

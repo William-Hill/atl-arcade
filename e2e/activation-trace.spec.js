@@ -52,19 +52,34 @@ async function approach(page) {
   await page.waitForFunction(() => Object.values(window.__atl.level.zone3).every((s) => s !== "loading"), null, { timeout: 300000, polling: 250 });
   return page.evaluate(async ({ script, start, pkg, stateId }) => {
     const atl = window.__atl;
-    const { activationTrace } = await import("/src/render/activation-trace.js");
-    const collidersBefore = atl.physics.colliderCount;
+    const { activationTrace, attachedRecord } = await import("/src/render/activation-trace.js");
+    const collidersBefore = atl.physics.liveColliderCount;
     const frames = [];
+    // The main-thread gap probe: a message loop that runs between the tasks
+    // of the page. A gap is the time from one message to the next, so it
+    // holds each task in between: a frame, or the continuation of a stage.
+    const gaps = [];
+    const channel = new MessageChannel();
+    let last = performance.now();
+    channel.port1.onmessage = () => {
+      const now = performance.now();
+      // Only the gaps of 2 ms and more: the loop itself turns in microseconds.
+      if (now - last >= 2) gaps.push([last, now - last]);
+      last = now;
+      if (running) channel.port2.postMessage(0);
+    };
     let running = true;
+    channel.port2.postMessage(0);
     let prev = null;
     const sample = (ts) => {
       if (!running) return;
       const s = atl.skater;
       const [x, y, z] = s.position;
       const ground = atl.level.sample(x, z, y + 1);
-      const record = activationTrace.get(pkg);
-      const fetched = record?.stages.fetch?.end != null;
-      const attached = record?.stages.attach?.end != null;
+      const snapshot = activationTrace.snapshot();
+      const record = attachedRecord(snapshot, pkg)?.stages ?? snapshot[pkg];
+      const fetched = record?.fetch?.end != null;
+      const attached = record?.attach?.end != null;
       frames.push({
         ms: prev === null ? null : ts - prev,
         ts,
@@ -73,7 +88,7 @@ async function approach(page) {
         ground: Boolean(ground),
         gap: ground ? y - ground.height : null,
         rolling: s.state === "rolling",
-        colliders: atl.physics.colliderCount,
+        colliders: atl.physics.liveColliderCount,
       });
       prev = ts;
       requestAnimationFrame(sample);
@@ -81,10 +96,13 @@ async function approach(page) {
     requestAnimationFrame(sample);
     const end = await atl.runScript(script, start);
     running = false;
+    const winner = attachedRecord(activationTrace.snapshot(), pkg);
     return {
       frames,
+      gaps,
       collidersBefore,
-      stages: activationTrace.snapshot()[pkg] ?? null,
+      attempt: winner?.key ?? null,
+      stages: winner?.stages ?? null,
       end: { position: end.position, state: end.state },
       state: atl.level.zone3[stateId],
     };
@@ -113,6 +131,7 @@ test("#489: the bridge activation by stage, over repeated approaches", async ({ 
     const partial = run.frames.filter((f) => f.partial);
     runs.push({
       approach: i + 1,
+      attempt: run.attempt,
       stages: run.stages,
       frames: {
         base: baseStats,
@@ -120,6 +139,11 @@ test("#489: the bridge activation by stage, over repeated approaches", async ({ 
         // A hitch: a frame of the activation that is longer than the base p95.
         hitchesOverBaseP95: activation.filter((f) => f.ms > baseStats.p95Ms).map((f) => Math.round(f.ms)),
         all: await stats(page, frames.map((f) => f.ms), 1000 / 60),
+        // The main-thread gaps that end inside each stage, against the base.
+        gaps: Object.fromEntries(await Promise.all([["base", { start: 0, end: start }], ...STAGE_NAMES.map((stage) => [stage, run.stages?.[stage]])].map(async ([name, s]) => {
+          const inside = s ? run.gaps.filter(([t, ms]) => t + ms >= s.start && t + ms <= s.end + 1).map(([, ms]) => ms) : [];
+          return [name, { ...(await stats(page, inside, BLOCK_BUDGET_MS)), overBlockBudget: inside.filter((ms) => ms > BLOCK_BUDGET_MS).length }];
+        }))),
         // The frames that end inside each stage (its wall time).
         byStage: Object.fromEntries(await Promise.all(STAGE_NAMES.map(async (stage) => {
           const s = run.stages?.[stage];

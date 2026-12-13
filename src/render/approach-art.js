@@ -3,7 +3,7 @@
 // states, the timeout and the retry are in approach-loader.js (pure).
 import { FileLoader, LoaderUtils } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { activationTrace } from "./activation-trace.js";
+import { activationTrace, traceKey } from "./activation-trace.js";
 import { attemptUrl } from "./approach-loader.js";
 import { getDracoLoader } from "./skater-model.js";
 
@@ -21,7 +21,8 @@ export function traceId(href) {
 export async function loadApproachArt(href, info) {
   loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
   files ??= new FileLoader().setResponseType("arraybuffer");
-  const id = traceId(href);
+  // One trace record for each attempt: a retry can run next to a stalled attempt.
+  const id = traceKey(traceId(href), info.attempt);
   activationTrace.start(id, "fetch");
   const data = await files.loadAsync(attemptUrl(href, info), () => info.alive?.());
   info.fetched?.();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STAGES, createActivationTrace, frameStats, percentile, stagesOverBudget } from "./activation-trace.js";
+import { STAGES, attachedRecord, createActivationTrace, frameStats, percentile, stagesOverBudget, traceKey } from "./activation-trace.js";
 
 function clock() {
   const c = { t: 0 };
@@ -92,5 +92,38 @@ describe("frame statistics", () => {
       { id: "bridge", stage: "compile", blockMs: 40 },
       { id: "park", stage: "decode", blockMs: 12 },
     ]);
+  });
+});
+
+describe("attempts", () => {
+  it("names a retry apart from the first attempt", () => {
+    expect(traceKey("bridge")).toBe("bridge");
+    expect(traceKey("bridge", 1)).toBe("bridge");
+    expect(traceKey("bridge", 3)).toBe("bridge#3");
+  });
+
+  it("finds the attempt that went into the scene", () => {
+    const { c, now } = clock();
+    const trace = createActivationTrace({ now });
+    // The first attempt stalls; the retry arrives and is attached.
+    trace.start(traceKey("bridge", 1), "fetch");
+    c.t = 5000;
+    trace.start(traceKey("bridge", 2), "fetch");
+    c.t = 5400;
+    trace.end(traceKey("bridge", 2), "fetch");
+    for (const stage of ["decode", "upload", "compile", "attach"]) {
+      trace.start(traceKey("bridge", 2), stage);
+      c.t += 100;
+      trace.end(traceKey("bridge", 2), stage);
+    }
+    // The first attempt arrives late; it is freed, not attached.
+    trace.end(traceKey("bridge", 1), "fetch");
+    trace.start(traceKey("park", 1), "fetch");
+    const found = attachedRecord(trace.snapshot(), "bridge");
+    expect(found.key).toBe("bridge#2");
+    expect(found.stages.fetch.wallMs).toBe(400);
+    expect(trace.snapshot().bridge.fetch.wallMs).toBe(5800);
+    expect(attachedRecord(trace.snapshot(), "park")).toBe(null);
+    expect(attachedRecord(trace.snapshot(), "bri")).toBe(null);
   });
 });

@@ -11,10 +11,31 @@
 // they do not change while a package is only partly active.
 //
 // For each stage the trace keeps the wall time (start to end, other frames
-// run in between) and the longest block of the main thread in one call (the
-// part that can make one frame late).
+// run in between) and the longest synchronous call of the stage (blockMs).
+// A stage can also run work in later promise continuations (the decode
+// builds its meshes after the Draco worker replies). That work is not in
+// blockMs; the main-thread gap probe of e2e/activation-trace.spec.js
+// measures it by stage window.
+//
+// Each attempt of a package has its own record (traceKey): a retry after a
+// stall can run next to the first attempt, and the two must not mix.
 
 export const STAGES = ["fetch", "decode", "upload", "compile", "attach"];
+
+// The record name of an attempt: the package for the first attempt, and
+// "<package>#<attempt>" for a retry.
+export function traceKey(id, attempt = 1) {
+  return attempt > 1 ? `${id}#${attempt}` : id;
+}
+
+// The record of the attempt of a package that went into the scene (the one
+// with an attach), or null. snapshot: the result of trace.snapshot().
+export function attachedRecord(snapshot, id) {
+  for (const [key, stages] of Object.entries(snapshot)) {
+    if ((key === id || key.startsWith(`${id}#`)) && stages.attach?.end != null) return { key, stages };
+  }
+  return null;
+}
 
 export function createActivationTrace({ now = () => performance.now() } = {}) {
   const packages = new Map();

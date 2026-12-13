@@ -32,7 +32,7 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
       modeled: Boolean(hero.controls?.wheelGaps && hero.face && !phone.controls && phone.face),
     };
   });
-  expect(result).toEqual({ mistimed: [], triangles: [23472, 196206, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
+  expect(result).toEqual({ mistimed: [], triangles: [23472, 172904, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
 });
 
 for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {
@@ -45,8 +45,12 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   page.on("pageerror", (err) => errors.push(String(err)));
   const cdn = [];
   const coils = [];
+  const roots = [];
+  const portraits = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
+    if (url.pathname.endsWith("/nia/hero/roots.bin")) roots.push(url.pathname);
+    if (url.pathname.endsWith("/nia/hero/portrait.glb")) portraits.push(url.pathname);
     if (url.pathname.endsWith("/marcus/coils.bin")) coils.push(url.pathname);
     if (url.protocol.startsWith("http") && url.hostname !== "localhost") cdn.push(req.url());
   });
@@ -59,7 +63,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
   expect(info.bones).toBe(65);
-  expect(info.triangles).toBe(name === "nia" ? 196206 : 199947);
+  expect(info.triangles).toBe(name === "nia" ? 172904 : 199947);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
@@ -69,6 +73,18 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
     await page.evaluate((v) => window.__skater.setView(v), view);
     await page.waitForTimeout(100);
     await page.screenshot({ path: test.info().outputPath(`${name}-${view}.png`) });
+  }
+
+  expect(roots).toEqual([]);
+  expect(portraits).toEqual([]);
+  if (name === "nia") {
+    const response = page.waitForResponse("**/nia/hero/roots.bin");
+    const portrait = page.waitForResponse("**/nia/hero/portrait.glb");
+    await page.evaluate(() => window.__skater.setView("face"));
+    expect(await (await response).body()).toHaveLength(5820 * 8 * 3 * 2);
+    expect(roots).toHaveLength(1);
+    expect((await portrait).ok()).toBe(true);
+    expect(portraits).toHaveLength(1);
   }
 
   expect(coils).toEqual([]);

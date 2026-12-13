@@ -4263,6 +4263,14 @@ When a geodata level loads, its buildings land one by one, the nearest to the sp
 
 Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.
 
+## 2026-12-13 — Nia's portrait and rolling motion
+
+Keep the fitted cornrows, left-foot lead, corrected lids and 32-clip set from the desktop Nia release. Fit corrective expression offsets to her existing sculpt and share the gaze calculation with Marcus. Bake the garment response and four rolling clips offline. Rotate wheel artwork in the shader so the contact mesh stays stable. The detailed player has 196,206 triangles and an 8,274,896-byte GLB, below the repository's 10 MB file limit. Load an additional 279,360 bytes of head-bound fibers only at portrait distance. Phones and NPCs use the compact family. [Rebuild and validation workflow](characters/playable-skater-workflow.md#8-polish-an-approved-player)
+
+## 2026-12-13 — Bake Nia's MetaHuman performance and skating offline
+
+Use Unreal Sequencer to sample Nia V3's facial motion and Unreal two-bone IK to solve Push, Coast, both carves and Land around the existing boot paths. Transfer the results to the fitted face and 65-joint rig so Three.js can play the 32 clips directly. Share portrait lighting between Nia and Marcus to judge eye and skin changes under consistent exposure. The desktop GLB now uses 172,904 triangles and 7,718,852 bytes. The populated ride still has long frames, and the standard High/PBR route exceeds the geometry, heap and download caps. [Authoring and validation](characters/playable-skater-workflow.md#9-bake-an-unreal-performance-into-the-desktop-player)
+
 ## 2026-12-12 — Marcus portrait and facial performance
 
 Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).
@@ -4282,6 +4290,14 @@ After #550, the trunk volume of a tree is the bark radius plus the skater body r
 - For a rail dead ahead with no side yet, the follow camera now tests the lead at 3 points nearer the rail, on each side. It takes the side where the lead is clear at more points. On a tie, the old default stays.
 - The tree clearance of #550, the wall and fence checks, the 90% target, and reduced motion do not change.
 - Browser, lead variant, desktop: approach 0.875 → 1.000, reverse 0.867 → 1.000, other rides the same. The phone tier passes before and after (approach 1.000).
+
+## 2026-12-13 — Keep Nia’s eye fill aligned with gaze
+
+Use the same virtual-globe coordinates for the iris color and its emissive fill. The stationary fill left a second iris edge visible when the gaze moved. Keep the socket shadow fixed to the lids. Bake cap depth, facial shading normals and regional pigment into the desktop model to soften the nose highlight while retaining the original cheek and jaw positions. Use the matched viewer light and Eastside daylight to review the result.
+
+## 2026-12-13 — Follow Nia’s expression shapes in close-up
+
+Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
 
 ## 2026-12-13 — Solve Marcus's skating offline in Unreal
 

@@ -21,11 +21,15 @@ test(`Nia's ${small ? "phone decals" : "modeled expressions"} change the eyes an
   await page.waitForFunction(() => window.__skater && (window.__skater.ready || window.__skater.error), null, { timeout: 30000 });
   expect(await page.evaluate(() => window.__skater.error)).toBeNull();
   expect(await page.evaluate(() => window.__skater.info.face)).toBe(true);
-  expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 196206);
+  expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 172904);
 
   // The eyes and the mouth in the 1280 x 720 close-up.
-  const eyes = { x: 440, y: 230, width: 400, height: 110 };
-  const mouth = { x: 520, y: 400, width: 240, height: 110 };
+  const eyes = small
+    ? { x: 440, y: 230, width: 400, height: 110 }
+    : { x: 525, y: 325, width: 230, height: 65 };
+  const mouth = small
+    ? { x: 520, y: 400, width: 240, height: 110 }
+    : { x: 550, y: 425, width: 180, height: 75 };
   const shots = {};
   for (const [e, m] of FACES) {
     await page.evaluate(([a, b]) => window.__skater.setFace(a, b), [e, m]);
@@ -91,12 +95,17 @@ test("in the game the toon skater keeps the modeled face", async ({ page }) => {
     await __atl.capture.step(12);
     __atl.skaterModel.freezePose(true);
   });
+  // Both close-up downloads must settle before comparing held poses.
+  await page.waitForFunction(() =>
+    __atl.scene.getObjectByName("Nia root fibers") && __atl.scene.getObjectByName("Nia portrait")
+  );
   // Compare brow to chin. The bun above the face showed single-level
   // color changes between frames with the same expression.
   const faceRegion = { x: 450, y: 360, width: 350, height: 200 };
   const states = [
     ["open", "neutral"],
     ["closed", "smile"],
+    ["happy", "smile"],
     ["happy", "open"],
     ["open", "neutral"],
   ];
@@ -105,9 +114,21 @@ test("in the game the toon skater keeps the modeled face", async ({ page }) => {
     const face = await page.evaluate(async ([eyes, mouth]) => {
       __atl.skaterModel.holdFace(eyes, mouth);
       await __atl.capture.step();
-      return __atl.skaterModel.face;
+      const portrait = __atl.scene.getObjectByName("Nia portrait");
+      const lashes = portrait.getObjectByName("Lashes_L");
+      const blink = lashes.morphTargetInfluences[lashes.morphTargetDictionary["Blink.L"]];
+      const rimLift = ["L", "R"].map((side) => {
+        const rim = portrait.getObjectByName("Wet_rim_" + side);
+        return rim.morphTargetInfluences[rim.morphTargetDictionary["Smile." + side]];
+      });
+      return { ...__atl.skaterModel.face, blink, rimLift };
     }, [e, m]);
-    expect(face).toEqual({ eyes: e, mouth: m });
+    expect(face).toMatchObject({ eyes: e, mouth: m });
+    expect(face.blink).toBeCloseTo({ open: 0.21, closed: 1, happy: 0.32 }[e]);
+    if (e === "happy" && m === "smile") {
+      expect(face.rimLift[0]).toBeCloseTo(0.74);
+      expect(face.rimLift[1]).toBeCloseTo(0.74 * 0.92);
+    }
     const name = shots[`${e}-${m}`] ? `${e}-${m}-again` : `${e}-${m}`;
     await page.screenshot({ path: test.info().outputPath(`game-${name}.png`) });
     shots[name] = await page.screenshot({ clip: faceRegion });
@@ -117,9 +138,17 @@ test("in the game the toon skater keeps the modeled face", async ({ page }) => {
     window.__atl.skaterModel.freezePose(false);
     window.__atl.capture.release();
   });
+  // The portrait detail follows the head and drops out at gameplay distance.
+  await page.waitForFunction(() => __atl.scene.getObjectByName("Nia close details")?.visible);
+  await page.evaluate(() => {
+    const [x, y, z] = __atl.skater.position;
+    __atl.setFixedCamera(x + 4, y + 1.6, z, x, y + 1.6, z);
+  });
+  await page.waitForFunction(() => __atl.scene.getObjectByName("Nia close details")?.visible === false);
   // The control: the same state gives the same pixels.
   expect(shots["open-neutral-again"].equals(shots["open-neutral"])).toBe(true);
   expect(shots["closed-smile"].equals(shots["open-neutral"])).toBe(false);
+  expect(shots["happy-smile"].equals(shots["happy-open"])).toBe(false);
   expect(shots["happy-open"].equals(shots["closed-smile"])).toBe(false);
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });

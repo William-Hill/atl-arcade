@@ -1,4 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
+import { DANCE_CLIPS, stepFacing } from "./skater-anim.js";
 
 // The compact rig has rigid wheels but no terrain IK or separate wheel
 // material. Cache the rigid vertices in foot space once on model load.
@@ -33,8 +34,8 @@ export function compactSkateHeight(meshes) {
   };
 }
 
-// The Marcus player rigs carry two local Control Rig poses per transition
-// on the pelvis. Pick the lower skate, breaking near ties by hip position.
+// Marcus carries the authored entry poses on the pelvis. For all dances,
+// pick the lower skate, breaking near ties by hip position.
 export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
   const entries = legs?.hips.userData.danceEntries;
   if (!entries) return null;
@@ -45,42 +46,76 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
   const anchor = new Vector3();
   let entry = null;
 
-  function begin(from, to, fade) {
+  // If a jump or manual cuts a spin, settle along the shorter arc at
+  // the original turn rate. A full turn and a held repeat stay on beat.
+  let lastSpin = 0;
+  function turn(spin, dt, beat) {
+    if (!spin && lastSpin) {
+      const end = lastSpin < Math.PI ? 0 : 2 * Math.PI;
+      spin = stepFacing(lastSpin, end, dt, beat / 2);
+      if (spin === end) spin = 0;
+    }
+    lastSpin = spin;
+    return spin;
+  }
+
+  function begin(blend, to, fade, beat) {
+    if (!blend) {
+      entry = null;
+      lastSpin = 0;
+      return fade;
+    }
+    const from = blend.target;
+    // A quick release can interrupt the transfer halfway through. Let
+    // the ankle finish easing out on its own clock while the torso exits.
+    if (DANCE_CLIPS.includes(from) && (to === "coast" || to === "push")) return beat * 0.7;
     entry = null;
-    const pair = entries[to];
-    if (!pair || (from !== "push" && from !== "coast")) return fade;
+    if (!DANCE_CLIPS.includes(to)) {
+      // Keep the takeoff on its own clock, including at slow tempos.
+      return DANCE_CLIPS.includes(from) && to === "jump" ? 0.24 : fade;
+    }
+    if (from !== "push" && from !== "coast" && !DANCE_CLIPS.includes(from)) return fade;
+
     left.foot.getWorldPosition(a);
     right.foot.getWorldPosition(b);
     hips.getWorldPosition(pelvis);
     const useLeft = Math.abs(a.y - b.y) > 0.02 ? a.y < b.y : a.distanceToSquared(pelvis) < b.distanceToSquared(pelvis);
-    const pose = pair[useLeft ? 0 : 1];
+    const pose = entries[to]?.[useLeft ? 0 : 1];
     root.worldToLocal(anchor.copy(useLeft ? a : b));
-    entry = {
-      support: useLeft ? left : right,
-      position: new Vector3().fromArray(pose.position),
-      joints: legs.all.map((bone) => {
+    // Sit Spin needs the second half of its single beat for the low seat.
+    const duration = beat * (to === "dance_sitspin" ? 0.55 : 0.8);
+    entry = { support: useLeft ? left : right, duration, elapsed: 0 };
+    // The three authored moves also pass through a Control Rig pose.
+    if (pose) {
+      entry.position = new Vector3().fromArray(pose.position);
+      entry.joints = legs.all.map((bone) => {
         const name = bone.name.replace(/^mixamorig[:_]?/, "");
         return [bone, new Quaternion().fromArray(pose[name]).normalize()];
-      }),
-    };
-    return 0.26;
+      });
+    }
+    return duration;
   }
 
-  function transfer(blend) {
+  function transfer(dt) {
     if (!entry) return;
-    if (blend.t >= blend.fade) {
+    entry.elapsed += dt;
+    if (entry.elapsed >= entry.duration) {
       entry = null;
       return;
     }
-    const t = blend.t / blend.fade;
+    const t = entry.elapsed / entry.duration;
     // The dance clock is already running. Pass through the loaded pose
     // halfway into the fade and release the rolling skate into the step.
-    const weight = 0.62 * Math.sin(Math.PI * t) ** 2;
-    for (const [bone, target] of entry.joints) {
-      saveBone(bone);
-      bone.quaternion.slerp(target, weight);
+    if (entry.joints) {
+      const weight = 0.62 * Math.sin(Math.PI * t) ** 2;
+      for (const bone of legs.all) saveBone(bone);
+      for (const [bone, target] of entry.joints) bone.quaternion.slerp(target, weight);
+      hips.position.lerp(entry.position, weight);
+    } else {
+      saveBone(entry.support.upLeg);
+      saveBone(entry.support.leg);
+      saveBone(entry.support.foot);
     }
-    hips.position.lerp(entry.position, weight);
     entry.support.foot.getWorldPosition(a);
     b.copy(anchor);
     root.localToWorld(b);
@@ -88,5 +123,5 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     moveAnkle(entry.support, a.toArray());
   }
 
-  return { begin, transfer };
+  return { begin, transfer, turn };
 }

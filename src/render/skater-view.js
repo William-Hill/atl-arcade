@@ -3,7 +3,7 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN, danceNamed } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
@@ -167,12 +167,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         fade = railEntry || railTiming(model.name, name).approach;
       }
     }
-    fade = marcus?.begin(blend?.target, name, fade) ?? fade;
-    // The outgoing push can still be moving through a brief coast. Ease
-    // that stroke into the rolling stride before the first recovery beat.
-    if (name === marcusRide && (blend?.target === "push" || blend?.target === "coast")) {
-      fade = beatLength(bpm) * (blend.weights.push ? 0.8 : 0.5);
-    }
+    if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
     // keeps its time. A one-time clip (a jump, a landing) always starts
@@ -229,7 +224,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (w > 0) {
         if (!a.isScheduled()) a.play();
         a.enabled = true;
-        if (name === "push") a.timeScale = blend.target === marcusRide ? 0.5 : 1;
+        if (name === "push") a.timeScale = marcus && danceMotion.has(blend.target) ? 0.5 : 1;
         a.setEffectiveWeight(w);
       } else if (a.isScheduled()) a.stop();
     }
@@ -320,15 +315,24 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return hit && hit.height > probeY && hit.id?.startsWith("prop:") ? null : hit;
   }
 
+  // The swinging leg passes up to 23 cm through the floor while blending
+  // into the low seat. Allow the extra lift only during Marcus's Sit Spin.
+  function canSettle(gap) {
+    const lift = marcus && blend.weights.dance_sitspin ? 0.3 : 0.16;
+    return gap > -lift && gap < 0.16;
+  }
+
   // The compact rig skips terrain IK. Carry its lowest wheel along the
   // controller floor and ease the correction out on other moves.
   function settleCompactRoll(state) {
-    const { push = 0, coast = 0, [marcusRide]: ride = 0 } = blend.weights;
-    const landing = (blend.weights.land ?? 0) + (blend.weights.land_stumble ?? 0);
-    const rolling = push + coast + ride + landing;
+    let rolling = 0;
+    for (const clip in blend.weights) {
+      const clipGroup = groupOf(clip);
+      if (clipGroup === "roll" || clipGroup === "land" || danceMotion.has(clip)) rolling += blend.weights[clip];
+    }
     if (!rolling) return;
     const gap = skateHeight() - state.position[1];
-    if (Math.abs(gap) < 0.16) group.position.y += (0.0005 - gap) * rolling;
+    if (canSettle(gap)) group.position.y += (0.0005 - gap) * rolling;
   }
 
   // After clip blending, lean and ankle tilt, place the lowest wheel
@@ -341,7 +345,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     group.updateMatrixWorld(true);
     const [left, right] = model.controls.wheelGaps(skateGround, floor.normal ?? [0, 1, 0]);
     const gap = Math.min(left, right);
-    if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return [left, right];
+    if (!canSettle(gap) || (state.state === "air" && gap >= 0)) return [left, right];
     let lower = 0;
     const difference = Math.abs(left - right);
     let correction = 0;
@@ -610,6 +614,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);
+      if (marcus) spin = marcus.turn(spin, dt * timeScale, beatLength(bpm));
       const bank = railMotion && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
       group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {
@@ -640,7 +645,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (!frozen) fx = stepFx(fx, { clip: anim.clip, clock, bpm, yawRate: anim.yawRate, spin: spinRate, omega, up: rig.up, scale: fxLevel }, fdt);
           rig.apply(fx);
         }
-        marcus?.transfer(blend);
+        marcus?.transfer(dt * timeScale);
         const ikReady = ikOn && legs && ground;
         let wheelClearance;
         ikWeight = ikReady && state.state !== "grind" ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;

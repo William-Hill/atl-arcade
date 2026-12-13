@@ -4298,3 +4298,12 @@ Use the same virtual-globe coordinates for the iris color and its emissive fill.
 ## 2026-12-13 — Follow Nia’s expression shapes in close-up
 
 Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
+
+## 2026-12-13 — The crowd reads Nia's motion and clears her line (#483)
+
+On the 3 m west Freedom connector, the crowd overlapped Nia 3 to 5 times in each pass, and the NPC skaters braked hard in front of her on the Eastside Trail.
+
+- Each walk line (sidewalk or path) gets the width of its own strips, at most 3.5 m. Before, every walk line got the width of the narrowest path of the level (1.8 m). Walkers keep right at a quarter of the width, at least 0.45 m.
+- The crowd gives way when Nia's line will come within the two radii plus 0.4 m in the next 3 s (or within 9 m for a slow approach). The NPC goes to the side of its line away from her line and keeps that side until she has passed. It crosses her line only when it can get there first. It does not slow down for a Nia who has passed. The rule is `src/sim/npc/give-way.js`. The crowd and the NPC skaters read her motion from her last position, so `src/main.js` does not change.
+- An NPC skater sees a moving Nia at the point where she will meet it. It steers clear early and does not brake for her. A Nia who stands still is an obstacle at her position, as before.
+- Evidence: 3 seeds, 2 lines, both directions. Overlaps 23 → 0, NPC skater brakes near Nia 36 → 12, stuck turns 1 → 0. [Report](../reports/crowd-line-483/README.md)

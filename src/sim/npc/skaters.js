@@ -12,7 +12,9 @@
 //
 // The NPCs are not obstacles for the player: the player controller never
 // sees them, so an NPC can never end the player's combo. The NPCs steer
-// around the player, around each other, and around the crowd.
+// around the player, around each other, and around the crowd. A moving
+// player is seen where she will meet the NPC, so the NPC clears her line
+// early and does not brake for her (#483).
 
 import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
 import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
@@ -20,9 +22,11 @@ import { createSkater, stepSkater } from "../skate/skater.js";
 import { FLAT_GROUND, yawFromHeading } from "../skate/controller.js";
 import { GRIND } from "../skate/constants.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
+import { GIVE_WAY, closestApproach, niaMotion } from "./give-way.js";
 
 export const PILOT = {
   lookAhead: 6, // m ahead on the route for the steer target.
+  dodgeAhead: 2.5, // m ahead for the steer target while a moving player comes at the NPC's line.
   gain: 2.2, // steer per radian of heading error.
   turnError: 0.6, // rad of heading error above which the NPC slows for a turn.
   turnSpeed: 2.4, // m/s for a turn-around.
@@ -41,6 +45,10 @@ export const PILOT = {
   endClear: 12, // m from a window end needed to start a trick.
   trickSpeed: 3, // m/s needed to start a jump or a dance.
   grindHold: 0.3, // s the grind button stays down after the grind window.
+  playerLook: 3, // s ahead that the NPC reads the motion of a moving player.
+  playerMoving: 1, // m/s above which the player is a moving player.
+  playerRadius: 0.45, // m, the player circle for the NPC.
+  playerNear: 3, // m: a moving player whose closest approach stays wider than this is no obstacle.
   // Far-step (#189): an NPC skater this far (m) from the camera and the
   // player steps every `stride` ticks (src/sim/far-step.js). Past the draw
   // distance of the high tier (NPC_DRAW in src/render/npc-skaters-view.js).
@@ -227,8 +235,10 @@ function offsetAt(path, s, x, z) {
 }
 
 // The obstacles in the way, in the route frame. `obstacles` is a list of
-// { x, z, r, player, yields }. The player gets a wider berth than the
-// others. The NPC does not stop for an obstacle that yields. Each obstacle goes onto the route by its own projection, so
+// { x, z, r, player, yields, steer }. The player gets a wider berth than the
+// others. The NPC does not stop for an obstacle that yields, and it only
+// steers around an obstacle with `steer` (it does not slow down for it).
+// Each obstacle goes onto the route by its own projection, so
 // a curve in the trail does not move it. Returns the NPC offset from the
 // route center line (+ is right of +s) and a list of { along, offset, reach }.
 function obstaclesAhead(npc, obstacles, k) {
@@ -244,7 +254,7 @@ function obstaclesAhead(npc, obstacles, k) {
     const offset = offsetAt(path, so, o.x, o.z);
     const reach = (o.r ?? 0.4) + (o.player ? k.clearance : k.passClearance);
     if (Math.abs(offset) > npc.route.halfWidth + k.sideRoom + reach) continue;
-    list.push({ along, offset, reach, yields: Boolean(o.yields) });
+    list.push({ along, offset, reach, yields: Boolean(o.yields), steer: Boolean(o.steer) });
   }
   return { here, list };
 }
@@ -297,13 +307,18 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
 
   // The lane: keep right, and pass the obstacles on a side with room.
   const maxOff = route.halfWidth + k.sideRoom - 0.4;
+  let dodge = false;
   const lane = dir * route.lane;
   let want = lane;
   let speedCap = Infinity;
   const { here, list } = obstaclesAhead(n, obstacles, k);
   if (!list.length) n.pass = null;
   if (list.length) {
-    const fit = clearLane(list, lane, here, maxOff, npc.pass ?? null);
+    // The line of a moving player is a wish: when the crowd leaves no lane
+    // clear of it, the NPC takes a lane clear of the rest and does not stop.
+    let fit = clearLane(list, lane, here, maxOff, npc.pass ?? null);
+    const firm = list.filter((o) => !o.steer);
+    if (fit === null && firm.length < list.length) fit = firm.length ? clearLane(firm, lane, here, maxOff, npc.pass ?? null) : lane;
     n.pass = fit;
     let held = null;
     const heldSpeed = 0.3;
@@ -312,7 +327,7 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
       // Obstacles beside or behind us constrain the lane, but only one
       // ahead can force a stop or start a turnaround at the braking gap.
       let block = null;
-      for (const o of list) {
+      for (const o of firm) {
         if (o.along > 0 && (!block || o.along < block.along)) block = o;
       }
       if (block) {
@@ -327,6 +342,11 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     // step aside. At contact range it stops.
     for (const o of list) {
       if (o.along <= 0 || Math.abs(here - o.offset) >= o.reach) continue;
+      // A moving player on the course: steer out sharply, do not brake.
+      if (o.steer) {
+        dodge = true;
+        continue;
+      }
       const stop = o.along < k.contact && !o.yields;
       if (stop) held = o;
       speedCap = Math.min(speedCap, stop ? 0 : Math.max(k.crawl, (o.along - k.stopGap) * 0.8));
@@ -349,7 +369,8 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
   const step = k.lateralSpeed * dt;
   n.offset = clamp(n.offset + clamp(want - n.offset, -step, step), -maxOff, maxOff);
 
-  const [px, pz] = pathOffsetPoint(path, clamp(n.s + dir * k.lookAhead, 0, path.length), n.offset);
+  const ahead = dodge ? k.dodgeAhead : k.lookAhead;
+  const [px, pz] = pathOffsetPoint(path, clamp(n.s + dir * ahead, 0, path.length), n.offset);
   const err = wrap(yawFromHeading(px - sk.position[0], pz - sk.position[2]) - sk.yaw);
   const input = {};
   if (sk.state === "rolling") {
@@ -403,6 +424,23 @@ export function beatPhase(beat) {
   return b - Math.floor(b);
 }
 
+// The player as an obstacle for one NPC skater. `motion` is from
+// niaMotion() (src/sim/npc/give-way.js). A player who stands still is an
+// obstacle at her position. A moving player is a `steer` obstacle at the
+// point where she will be when she is closest to the NPC (at most
+// PILOT.playerLook s ahead): the NPC steers clear of that point early and
+// does not brake for her, head-on or when she comes from behind. A moving
+// player who does not come within PILOT.playerNear m is no obstacle (null).
+export function playerObstacle(npc, motion, k = PILOT) {
+  if (Math.hypot(motion.vx, motion.vz) <= k.playerMoving) return { x: motion.x, z: motion.z, r: k.playerRadius, player: true };
+  const [x, , z] = npc.skater.position;
+  const [vx, , vz] = npc.skater.velocity;
+  const look = { ...GIVE_WAY, horizon: k.playerLook, maxLook: k.playerLook, reach: 0 };
+  const { t, gap } = closestApproach({ x, z, fx: vx, fz: vz, speed: 1 }, motion, look);
+  if (gap > k.playerNear) return null;
+  return { x: motion.x + motion.vx * t, z: motion.z + motion.vz * t, r: k.playerRadius, player: true, steer: true };
+}
+
 // The NPC skaters as obstacles for the crowd (stepCrowd `others`).
 export function skaterObstacles(state) {
   return state.npcs.map((n) => ({ x: n.skater.position[0], z: n.skater.position[2], radius: 0.4, vx: n.skater.velocity[0], vz: n.skater.velocity[2] }));
@@ -430,11 +468,13 @@ function npcEnv(skaterEnv, model) {
   return e;
 }
 
+// The state keeps the player position of the last step (state.player), so
+// the NPCs read her motion with no change to the callers.
 export function stepNpcSkaters(state, dt, env = FLAT_GROUND, skaterEnv = { grindables: [] }, { player = null, crowd = [], beat = null, focus = null } = {}) {
   const viewers = focus ? [focus] : [];
   if (focus && player) viewers.push([player[0], player[2]]);
+  const motion = niaMotion(state.player ?? null, player, dt);
   const base = [];
-  if (player) base.push({ x: player[0], z: player[2], r: 0.45, player: true });
   // A skater held still by the crowd turns around after PILOT.giveUp s, so
   // the crowd and the skaters cannot block each other for good.
   for (const c of crowd) base.push({ x: c.x, z: c.z, r: c.radius ?? 0.4 });
@@ -443,6 +483,8 @@ export function stepNpcSkaters(state, dt, env = FLAT_GROUND, skaterEnv = { grind
     if (!stepsOnTick(state.tick, i, stride)) return npc;
     const h = dt * stride;
     const obstacles = base.slice();
+    const near = motion ? playerObstacle(npc, motion) : null;
+    if (near) obstacles.push(near);
     state.npcs.forEach((o, j) => {
       // Two NPC skaters that meet head-on must not both stop: an NPC
       // stops only for an NPC before it in the list. It steps around the rest.
@@ -461,5 +503,5 @@ export function stepNpcSkaters(state, dt, env = FLAT_GROUND, skaterEnv = { grind
     n.input = input;
     return n;
   });
-  return { npcs, tick: state.tick + 1, time: state.time + dt };
+  return { npcs, tick: state.tick + 1, time: state.time + dt, player: motion ? { x: motion.x, z: motion.z } : null };
 }

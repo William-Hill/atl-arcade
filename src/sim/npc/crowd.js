@@ -5,13 +5,16 @@
 // Each NPC rides a center line from the level (the trail or a sidewalk) at
 // an arc length `s` and a side offset. A positive offset is on the right of
 // the +s direction. NPCs keep right, pass slower NPCs in the middle, and
-// give way to Nia. A move that would overlap another NPC does not happen,
+// give way to Nia: they read her motion and clear her line before she
+// arrives (src/sim/npc/give-way.js, #483). A move that would overlap another
+// NPC does not happen,
 // so NPCs never overlap. Nia bumps them softly: they step aside and wobble,
 // and they never fall. The crowd does not change Nia's motion.
 
 import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
 import { createPath, pathOffsetPoint, pathTangent } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
+import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
 
 // radius: the circle that must not overlap (m). speed: the cruise speed
 // (m/s). lane: the keep-right offset from the center line (m).
@@ -27,8 +30,9 @@ export const NPC_TYPES = {
 export const CROWD = {
   // Nia's contact radius (m), the same as the skater capsule.
   niaRadius: 0.35,
-  // NPCs give way when Nia is closer than this (m).
-  giveWayDistance: 9,
+  // NPCs give way when Nia is closer than this (m) and her line comes near
+  // them. A fast Nia is seen earlier: GIVE_WAY in src/sim/npc/give-way.js.
+  giveWayDistance: GIVE_WAY.reach,
   // NPCs look this far ahead for a slower NPC (m).
   lookAhead: 12,
   accel: 2.5,
@@ -54,6 +58,10 @@ export const DEFAULT_MIX = {
   sidewalk: { lines: 4, perLine: 3, types: ["walker", "jogger"] },
 };
 
+// The walk lines (sidewalks and paths): the widest lane room (m) and the
+// keep-right lane (m) on the narrowest walk.
+export const WALK = { maxWidth: 3.5, minLane: 0.45 };
+
 // A small seeded random generator (mulberry32).
 export function seededRandom(seed) {
   let a = seed >>> 0;
@@ -70,8 +78,25 @@ function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
 }
 
+const pointKey = (p) => `${p[0]},${p[1]}`;
+
+// The paved width of a chain of strips (src/playtest/trail-script.js
+// chainStrips): the narrowest strip of the kind with both ends on the chain.
+// A chain with no such strip gets `fallback`.
+export function chainWidth(strips, kind, points, fallback) {
+  const keys = new Set(points.map(pointKey));
+  let width = Infinity;
+  for (const s of strips) {
+    if (s.kind !== kind || !s.points.length) continue;
+    if (keys.has(pointKey(s.points[0])) && keys.has(pointKey(s.points[s.points.length - 1]))) width = Math.min(width, s.width);
+  }
+  return Number.isFinite(width) ? width : fallback;
+}
+
 // The lines NPCs use: the longest trail chain, and the sidewalk and park
-// path chains nearest to the spawn (longer than 80 m).
+// path chains nearest to the spawn (longer than 80 m). Each walk line gets
+// the width of its own strips (#483), so a 3 m connector has room for Nia
+// and a walker side by side.
 export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, near = 200 } = {}) {
   const lines = [];
   const trailWidth = level.strips.find((s) => s.kind === "trail")?.width ?? 4.3;
@@ -80,17 +105,19 @@ export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, 
   const [sx, , sz] = level.spawn.position;
   const walks = [];
   for (const kind of ["sidewalk", "path"]) {
-    // The narrowest strip of the kind sets the lane room.
-    const width = Math.min(...level.strips.filter((s) => s.kind === kind).map((s) => s.width), 2);
+    // The narrowest strip of the kind is the width of a chain with no strip of its own.
+    const narrowest = Math.min(...level.strips.filter((s) => s.kind === kind).map((s) => s.width), 2);
     for (const points of chainStrips(level.strips, kind)) {
       const path = createPath(points);
       const d = projectOnLine(points, sx, sz).d;
-      if (path.length > 80 && d < near) walks.push({ kind, path, d, width });
+      if (path.length > 80 && d < near) walks.push({ kind, path, d, width: Math.min(chainWidth(level.strips, kind, points, narrowest), WALK.maxWidth) });
     }
   }
   walks.sort((a, b) => a.d - b.d);
   for (const l of walks.slice(0, sidewalkLines)) {
-    lines.push({ kind: l.kind, path: l.path, halfWidth: l.width / 2, lane: 0.45, passLane: 0.45, height: level.surfaces?.[l.kind] ?? 0 });
+    // Keep right at a quarter of the width: the other half is free for Nia.
+    const lane = Math.max(WALK.minLane, l.width / 4);
+    lines.push({ kind: l.kind, path: l.path, halfWidth: l.width / 2, lane, passLane: lane, height: level.surfaces?.[l.kind] ?? 0 });
   }
   return lines;
 }
@@ -153,6 +180,7 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
           vz: 0,
           bump: 0,
           stuck: 0,
+          yieldSide: 0,
           phase: rand() * Math.PI * 2,
         },
         lines,
@@ -191,7 +219,9 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
   return { lines, npcs, tick: 0, bumps: 0 };
 }
 
-// Steps the crowd by dt. `nia` is Nia's position [x, y, z] (or null).
+// Steps the crowd by dt. `nia` is Nia's position [x, y, z] (or null). The
+// crowd keeps her position of the last step (crowd.nia), so it reads her
+// motion with no change to the callers.
 // The NPCs move in order and each move checks the NPCs that moved before
 // it, so no two NPCs overlap after a step. `others` is an optional list of
 // { x, z, radius, vx, vz }: the NPC skaters (#134). The crowd sees them in
@@ -209,6 +239,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
   let bumps = crowd.bumps;
   const nx = nia ? nia[0] : 0;
   const nz = nia ? nia[2] : 0;
+  const motion = niaMotion(crowd.nia ?? null, nia, full);
 
   for (let i = 0; i < list.length; i += 1) {
     const n = list[i];
@@ -245,17 +276,14 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     if (blocked && !oncoming) target = n.dir * line.passLane;
     if (oncoming) target = n.dir * maxOff;
 
-    // Give way to Nia: step to the side away from her and slow down.
-    let niaOffset = null;
-    if (nia) {
-      const dx = nx - n.x;
-      const dz = nz - n.z;
-      const d = Math.hypot(dx, dz);
-      if (d < CROWD.giveWayDistance) {
-        niaOffset = n.offset + n.dir * (dx * rx + dz * rz);
-        target = niaOffset >= n.offset ? -maxOff : maxOff;
-        want = Math.min(want, n.cruise * 0.6);
-      }
+    // Give way to Nia: when her line comes near, step to the side away from
+    // it and slow down. This comes after the pass, so an NPC does not pass
+    // into her line.
+    const plan = giveWay(n, motion, { maxOff, niaRadius: CROWD.niaRadius, lateralSpeed: CROWD.lateralSpeed });
+    n.yieldSide = plan ? plan.side : 0;
+    if (plan) {
+      target = plan.target;
+      want = Math.min(want, plan.want);
     }
     target = clamp(target, -maxOff, maxOff);
 
@@ -289,8 +317,9 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     if (!moved) n.speed = 0;
     n.vx = (n.x - ox) / dt;
     n.vz = (n.z - oz) / dt;
+    // An NPC that waits for Nia is not stuck: it does not turn around.
     const progressed = Math.hypot(n.vx, n.vz) > 0.05;
-    n.stuck = progressed ? 0 : n.stuck + dt;
+    n.stuck = progressed || plan ? 0 : n.stuck + dt;
     if (n.stuck > CROWD.stuckTime) {
       Object.assign(n, place({ ...n, dir: -n.dir }, lines));
       n.stuck = 0;
@@ -315,7 +344,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     n.lean = (n.bump / CROWD.bumpTime) * CROWD.maxLean;
     n.phase += dt * (1 + n.speed * 2);
   }
-  return { lines, npcs: list, tick: crowd.tick + 1, bumps };
+  return { lines, npcs: list, tick: crowd.tick + 1, bumps, nia: motion ? { x: motion.x, z: motion.z } : null };
 }
 
 // The smallest gap between two NPC circles (m). Negative means an overlap.

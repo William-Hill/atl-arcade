@@ -1,0 +1,493 @@
+{
+  "issue": 477,
+  "date": "2026-12-13T18:36:13.097Z",
+  "held": [
+    "/assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+    "/assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+    "/assets/landmarks/bridge-ponce/bridge-ponce.glb",
+    "/assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+    "/assets/landmarks/eastside-zone-1/north-approaches.glb",
+    "/assets/landmarks/eastside-zone-1/ponce-approaches.glb",
+    "/assets/landmarks/eastside-zone-2/east.glb",
+    "/assets/landmarks/eastside-zone-2/gateway.glb",
+    "/assets/landmarks/eastside-zone-2/legacy-factory.glb",
+    "/assets/landmarks/eastside-zone-5/dobbs.glb",
+    "/assets/landmarks/eastside-zone-6/inman-village.glb",
+    "/assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+    "/assets/landmarks/eastside-zone-6/mariposa.glb",
+    "/assets/landmarks/eastside-zone3/corridor.glb",
+    "/assets/landmarks/eastside-zone3/skatepark.glb",
+    "/assets/landmarks/eastside-zone3/south-join.glb",
+    "/assets/landmarks/eastside-zone4/freedom-west.glb",
+    "/assets/landmarks/eastside-zone4/highland-landings.glb",
+    "/assets/landmarks/eastside-zone4/south-trail.glb",
+    "/assets/landmarks/freedom-spawn/freedom-spawn.glb",
+    "/assets/landmarks/mcgruder/mcgruder-pbr.glb",
+    "/assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+    "/assets/landmarks/ponce-city-market/ponce-city-market.glb",
+    "/assets/landmarks/ponce-trial/ponce-trail.glb",
+    "/assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
+    "/assets/landmarks/studioplex/studioplex.glb",
+    "/assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+    "/assets/landmarks/zone7/irwin-krog.glb"
+  ],
+  "places": {
+    "ponce": {
+      "held": {
+        "ground": "w83291378",
+        "skater": [
+          -108.48567089878145,
+          14.019954101663599,
+          -879.9999844186777
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "idle",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "idle",
+            "east": "idle"
+          },
+          "zone3": {
+            "ralph-mcgill": "idle",
+            "corridor": "loading",
+            "skatepark": "loading",
+            "freedom": "loading",
+            "arboretum": "idle",
+            "south-join": "loading"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "idle",
+            "south-trail": "idle",
+            "freedom-west": "idle"
+          },
+          "zone5": {
+            "dobbs": "idle",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "idle",
+            "ladybird": "idle",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "idle"
+          },
+          "zone7": {
+            "mcgruder": "idle",
+            "irwin-krog": "idle",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      },
+      "loaded": {
+        "ground": "w83291378",
+        "skater": [
+          -108.0229603385991,
+          13.969639366326742,
+          -879.9994812718131
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "ready",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "ready",
+            "east": "ready"
+          },
+          "zone3": {
+            "ralph-mcgill": "ready",
+            "corridor": "ready",
+            "skatepark": "ready",
+            "freedom": "ready",
+            "arboretum": "idle",
+            "south-join": "ready"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "ready",
+            "south-trail": "ready",
+            "freedom-west": "ready"
+          },
+          "zone5": {
+            "dobbs": "ready",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "ready",
+            "ladybird": "ready",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "ready"
+          },
+          "zone7": {
+            "mcgruder": "ready",
+            "irwin-krog": "ready",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      }
+    },
+    "ralph-landing": {
+      "held": {
+        "ground": "w83291377",
+        "skater": [
+          244.02154999877985,
+          22.91238332070599,
+          -279.00011184974346
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "loading",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "loading",
+            "east": "loading"
+          },
+          "zone3": {
+            "ralph-mcgill": "loading",
+            "corridor": "loading",
+            "skatepark": "loading",
+            "freedom": "loading",
+            "arboretum": "idle",
+            "south-join": "loading"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "idle",
+            "south-trail": "idle",
+            "freedom-west": "idle"
+          },
+          "zone5": {
+            "dobbs": "idle",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "idle",
+            "ladybird": "idle",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "idle"
+          },
+          "zone7": {
+            "mcgruder": "idle",
+            "irwin-krog": "idle",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      },
+      "loaded": {
+        "ground": "w83291377",
+        "skater": [
+          244.03052916493812,
+          22.91089199079468,
+          -279.00015845380324
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "ready",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "ready",
+            "east": "ready"
+          },
+          "zone3": {
+            "ralph-mcgill": "ready",
+            "corridor": "ready",
+            "skatepark": "ready",
+            "freedom": "ready",
+            "arboretum": "idle",
+            "south-join": "ready"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "ready",
+            "south-trail": "ready",
+            "freedom-west": "ready"
+          },
+          "zone5": {
+            "dobbs": "ready",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "ready",
+            "ladybird": "ready",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "ready"
+          },
+          "zone7": {
+            "mcgruder": "ready",
+            "irwin-krog": "ready",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      }
+    },
+    "inman-curve": {
+      "held": {
+        "ground": "w334597487",
+        "skater": [
+          26,
+          40.06959356188774,
+          520
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "loading",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "loading",
+            "east": "loading"
+          },
+          "zone3": {
+            "ralph-mcgill": "loading",
+            "corridor": "loading",
+            "skatepark": "loading",
+            "freedom": "loading",
+            "arboretum": "idle",
+            "south-join": "loading"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "loading",
+            "south-trail": "loading",
+            "freedom-west": "loading"
+          },
+          "zone5": {
+            "dobbs": "loading",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "loading",
+            "ladybird": "loading",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "loading"
+          },
+          "zone7": {
+            "mcgruder": "idle",
+            "irwin-krog": "idle",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      },
+      "loaded": {
+        "ground": "w334597487",
+        "skater": [
+          26,
+          40.06959356188774,
+          520
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "ready",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "ready",
+            "east": "ready"
+          },
+          "zone3": {
+            "ralph-mcgill": "ready",
+            "corridor": "ready",
+            "skatepark": "ready",
+            "freedom": "ready",
+            "arboretum": "idle",
+            "south-join": "ready"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "ready",
+            "south-trail": "ready",
+            "freedom-west": "ready"
+          },
+          "zone5": {
+            "dobbs": "ready",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "ready",
+            "ladybird": "ready",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "ready"
+          },
+          "zone7": {
+            "mcgruder": "ready",
+            "irwin-krog": "ready",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      }
+    },
+    "krog": {
+      "held": {
+        "ground": "w1043756762",
+        "skater": [
+          -158.5,
+          34.108525314331054,
+          838
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "loading",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "loading",
+            "east": "loading"
+          },
+          "zone3": {
+            "ralph-mcgill": "loading",
+            "corridor": "loading",
+            "skatepark": "loading",
+            "freedom": "loading",
+            "arboretum": "idle",
+            "south-join": "loading"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "loading",
+            "south-trail": "loading",
+            "freedom-west": "loading"
+          },
+          "zone5": {
+            "dobbs": "loading",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "loading",
+            "ladybird": "loading",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "loading"
+          },
+          "zone7": {
+            "mcgruder": "loading",
+            "irwin-krog": "loading",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      },
+      "loaded": {
+        "ground": "w1043756762",
+        "skater": [
+          -158.5,
+          34.108525314331054,
+          838
+        ],
+        "falls": 0,
+        "art": {
+          "zone2": {
+            "legacy-angier": "idle",
+            "legacy-junction": "idle",
+            "legacy-common-ground": "idle",
+            "legacy-factory": "ready",
+            "west": "idle",
+            "park": "idle",
+            "gateway": "ready",
+            "east": "ready"
+          },
+          "zone3": {
+            "ralph-mcgill": "ready",
+            "corridor": "ready",
+            "skatepark": "ready",
+            "freedom": "ready",
+            "arboretum": "idle",
+            "south-join": "ready"
+          },
+          "zone4": {
+            "bernina": "idle",
+            "steel": "idle",
+            "painted-park": "idle",
+            "highland": "idle",
+            "landings": "ready",
+            "south-trail": "ready",
+            "freedom-west": "ready"
+          },
+          "zone5": {
+            "dobbs": "ready",
+            "west": "idle"
+          },
+          "zone6": {
+            "village": "ready",
+            "ladybird": "ready",
+            "mid": "idle",
+            "east": "idle",
+            "mariposa": "ready"
+          },
+          "zone7": {
+            "mcgruder": "ready",
+            "irwin-krog": "ready",
+            "west": "idle",
+            "east": "idle"
+          }
+        },
+        "surfaceMeshes": 130
+      }
+    }
+  },
+  "errors": []
+}

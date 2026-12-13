@@ -4355,13 +4355,6 @@ Project each planted skate’s travel along its own forward axis. Divide by the 
 
 At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.
 
-<<<<<<< HEAD
-## 2026-12-13 — Balance over the skate plate on a grind (#585)
-
-Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
-
-Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.
-=======
 ## 2026-12-13 — The beltline and NPC skater specs run the default pbr look (#519)
 
 The review findings of PR #525 that stayed open: the specs forced `?look=toon`, so the default look (pbr since #497) had no browser coverage, and the draw call cap of the fixed view went from 120 to 185 with evidence from another look, tier and GPU.
@@ -4384,4 +4377,9 @@ Decisions:
 - The stored screenshots under `e2e/__screenshots__/` do not change in this PR: the owner chose the cloud T4 for them.
 
 Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.
->>>>>>> origin/main
+
+## 2026-12-13 — Balance over the skate plate on a grind (#585)
+
+Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
+
+Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.

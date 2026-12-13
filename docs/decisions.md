@@ -4264,3 +4264,9 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-12 · Optional held keys and beat retiming for Nia (#505)
+
+Keep linear interpolation as the default. For experiments, `skater_reclip.py --on-twos` keys every second source frame and holds each pose. It also keys the last frame. For a single clip, `--beat HIT_FRAME TIME_SECONDS` moves the source pose to a time measured from the start of the clip. It scales the time on each side of the hit and keeps the total duration. With held keys, it adds the hit pose when it falls between the regular keys.
+
+Both versions of `air_liukang` (0.8 s) and `manual` (1.0 s) pass the joint gate. The held `air_liukang` export also retains its 0.8 s duration with source frame 11 moved to 0.467 s. Chromium on the Tesla T4 recorded both timing variants in the viewer and at the game camera. Two independent scores on the blinded clips are pending. Keep the current game clips until there is a reviewed result.

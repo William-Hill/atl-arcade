@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { lap, objectRide, world } from "./skate-objects-ride.js";
+import { BEDS_OUT, OUT, faults } from "../scripts/place-skate-objects.mjs";
 
 // #14 (M1-04): the skate objects on the mapped features of the first Ponce
 // block. The page shows each object, the scripted lap grinds 3 or more of
@@ -10,7 +12,9 @@ import { lap, objectRide, world } from "./skate-objects-ride.js";
 // from its run-up, and one of each grind of the lap.
 
 const JPEG = 85;
-const shot = (name) => `e2e/__screenshots__/skate-objects-${name}.jpg`;
+// SKATE_OBJECTS_SHOTS: a different directory for the pictures, for a run
+// that must not change the stored ones (a run on a software GPU, #518).
+const shot = (name) => `${process.env.SKATE_OBJECTS_SHOTS ?? "e2e/__screenshots__"}/skate-objects-${name}.jpg`;
 
 function collectErrors(page) {
   const errors = [];
@@ -80,6 +84,13 @@ test("the first Ponce block has 6 grindable objects and a ramp on mapped feature
   test.setTimeout(2700000);
   await page.setViewportSize({ width: 960, height: 540 });
   const errors = collectErrors(page);
+  // The trim textures of the skate features: each file loads one time (#518).
+  const trim = [];
+  // The dev server also serves each URL import as a small script (`?import&url`): that is not a texture load.
+  page.on("request", (r) => {
+    const m = /skate_trim_[a-z]+/.exec(r.url());
+    if (m && r.resourceType() !== "script") trim.push(m[0]);
+  });
   await open(page, "quality=high&look=pbr");
   const { level } = world();
   const placed = level.skateObjects.placements;
@@ -89,12 +100,17 @@ test("the first Ponce block has 6 grindable objects and a ramp on mapped feature
   expect(info.objects.view.error).toBeNull();
   expect(info.objects.view.loaded).toBe(true);
   expect(info.objects.view.drawCalls).toBe(1);
+  // The objects use the material of the skatepark view: 3 trim textures for the two views.
+  expect(info.objects.view.sharedMaterial).toBe(true);
+  expect(trim.toSorted()).toEqual(["skate_trim_color", "skate_trim_normal", "skate_trim_orm"]);
   expect(info.objects.placements.map((p) => [p.id, p.position, p.yaw])).toEqual(placed.map((p) => [p.id, p.position, p.yaw]));
   expect(info.objects.placements.filter((p) => p.kind !== "ramp").length).toBeGreaterThanOrEqual(6);
   expect(info.objects.placements.filter((p) => p.kind === "ramp").length).toBeGreaterThanOrEqual(1);
   for (const p of info.objects.placements) expect(p.source).toMatch(/^[nw]\d+$/);
   expect(info.grindables["rail:object"]).toBeGreaterThanOrEqual(1);
   expect(info.grindables["ledge:object"]).toBeGreaterThanOrEqual(5);
+  // No object stands in a planting bed of the trail art (#518).
+  expect(faults(JSON.parse(readFileSync(OUT, "utf8")), JSON.parse(readFileSync(BEDS_OUT, "utf8")))).toEqual([]);
 
   // The lap: the page grinds the same objects as the pure simulation and
   // ends at the same place. A picture at each grind.

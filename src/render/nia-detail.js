@@ -38,6 +38,10 @@ export function eyeFinish(material, movement) {
         // Let the corneal reflection dominate the underlying material gloss.
         outgoingLight -= .65*(reflectedLight.directSpecular + reflectedLight.indirectSpecular);
         outgoingLight *= (1.-.83*lid)*(1.-.52*rim)*mix(vec3(1.),vec3(.48,.28,.27),corner);
+        // The sky is still visible in the curved cornea under the bridge.
+        vec3 reflected = reflect(-normalize(vViewPosition),normalize(cornea));
+        float sky = smoothstep(.22,.72,dot(reflected,viewMatrix[1].xyz));
+        outgoingLight += vec3(.032,.043,.058)*sky*(1.-corner)*(1.-lid);
         #if NUM_DIR_LIGHTS > 0
           vec3 halfLight = normalize(directionalLights[0].direction + normalize(vViewPosition));
           float highlight = max(0., dot(normalize(cornea), halfLight));

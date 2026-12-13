@@ -4310,3 +4310,7 @@ A rigid cuff exaggerated the bend above the skate, and the knees twisted abruptl
 ## 2026-12-13 — Scale Marcus's detail to the follow camera
 
 Marcus leads each carve with his head and uses separate clean and off-balance landing poses. Drive sleeve and shorts folds with the final joint bend and place one soft shadow under each wheel in a single draw. The follow camera switches to 79,702 triangles using alternate indices over the same skinned vertices. The first simplification crossed UV seams and lightened his curls. Preserve those seams and spend more of the chase budget on his head. See [turns, landings and chase detail](characters/marcus-portrait.md#turn-lead-landing-recovery-and-chase-detail).
+
+## 2026-12-13 — Carry Nia’s skin texture across the neckline
+
+Sample pigment and pore relief in the desktop player’s bind pose so the face, untextured neck strip and chest share one pattern across their separate UVs. Match the neck’s specular response at the join. Use the body atlas’s warm skin tones to keep the effect off the tank and joggers. Fade the smallest features first as the camera pulls back. In shade, use a cool fill on skin, a sky reflection on the cornea and the braids’ own texture to separate the rows. Review the neck in the PBR viewer, then check the portrait under a moving key light and in Eastside shade.

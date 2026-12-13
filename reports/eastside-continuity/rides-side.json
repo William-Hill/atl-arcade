@@ -1,0 +1,1850 @@
+{
+  "issue": 477,
+  "date": "2026-12-13T19:41:33.005Z",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "query": "level=beltline&skater=nia&quality=low&governor=0&run=free&mute=1",
+  "rides": {
+    "side-w431795702": {
+      "id": "w431795702",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 18,
+      "near": "Ponce City Market",
+      "length": 18,
+      "out": 18,
+      "planned": {
+        "meters": 57.49,
+        "ticks": 838,
+        "end": [
+          -105.01766377087151,
+          14.008881904569709,
+          -865.6580993698792
+        ],
+        "offTrack": 3.88
+      },
+      "end": [
+        -105.01766377087151,
+        14.008881904569709,
+        -865.6580993698792
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 167,
+      "medianFps": 1.1,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.079,
+      "minClearanceAt": {
+        "at": [
+          -122.8,
+          13.9,
+          -876.9
+        ],
+        "meters": 14,
+        "near": "Ponce City Market",
+        "tick": 664
+      },
+      "minScreenHeight": 0.196,
+      "minScreenHeightAt": {
+        "at": [
+          -117.2,
+          14,
+          -874.5
+        ],
+        "meters": 18,
+        "near": "Ponce City Market",
+        "tick": 454
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291378",
+        "w431795702",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -109.9,
+            13.5,
+            -888.1
+          ],
+          "meters": 6,
+          "near": "Ponce City Market",
+          "tick": 179,
+          "art": {
+            "zone2": {
+              "legacy-angier": "idle",
+              "legacy-junction": "idle",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "idle",
+              "gateway": "idle",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "loading",
+              "arboretum": "idle",
+              "south-join": "loading"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -109.6,
+            13.7,
+            -886.7
+          ],
+          "meters": 7,
+          "near": "Ponce City Market",
+          "tick": 229,
+          "art": {
+            "zone2": {
+              "legacy-angier": "idle",
+              "legacy-junction": "idle",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "idle",
+              "gateway": "idle",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 30,
+          "file": "side-w431795702-turn.jpg",
+          "skater": [
+            -116.18,
+            14.01,
+            -874.67
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w310394974": {
+      "id": "w310394974",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 74,
+      "near": "Ponce City Market",
+      "length": 51,
+      "out": 40,
+      "planned": {
+        "meters": 101.08,
+        "ticks": 1196,
+        "end": [
+          -92.37260947276415,
+          13.556151322520225,
+          -811.4804246980084
+        ],
+        "offTrack": 4.19
+      },
+      "end": [
+        -92.37260947276415,
+        13.556151322520225,
+        -811.4804246980084
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 239,
+      "medianFps": 0.9,
+      "wallHits": 23,
+      "wallHitsAt": [
+        [
+          -73.07774890996201,
+          13.667147435344631,
+          -815.9990206339645
+        ],
+        [
+          -73.18422577102677,
+          13.70251840845769,
+          -815.5754383501043
+        ],
+        [
+          -73.35806607304377,
+          13.73761007881474,
+          -815.2018669476632
+        ],
+        [
+          -73.58258122965486,
+          13.77107050339179,
+          -814.8858625531127
+        ],
+        [
+          -73.8409312551714,
+          13.802125382217557,
+          -814.6267704285059
+        ],
+        [
+          -74.13777042008026,
+          13.833120228212524,
+          -814.3948555819999
+        ],
+        [
+          -74.49750426524659,
+          13.867235712556026,
+          -814.1621755422865
+        ],
+        [
+          -74.92370701925408,
+          13.905025647111625,
+          -813.9234030354016
+        ],
+        [
+          -75.38715157079382,
+          13.944516675097875,
+          -813.6862367861809
+        ],
+        [
+          -75.84309544877843,
+          13.982652291965756,
+          -813.4629618140208
+        ],
+        [
+          -76.27725686760512,
+          14.018816223794488,
+          -813.2524558202115
+        ],
+        [
+          -76.6884525417725,
+          14.053223398312282,
+          -813.0508926560774
+        ],
+        [
+          -77.07641221548565,
+          14.088125119081278,
+          -812.857161354702
+        ],
+        [
+          -74.56363682048196,
+          13.562018002160832,
+          -819.7764799053415
+        ],
+        [
+          -79.56439039482582,
+          13.278526935995327,
+          -825.8075414929914
+        ],
+        [
+          -80.04144799809012,
+          13.25698832010226,
+          -825.8838636581366
+        ],
+        [
+          -80.51537612529364,
+          13.248375383284099,
+          -825.9007210407972
+        ],
+        [
+          -80.97344869642673,
+          13.260160683599349,
+          -825.8740413859141
+        ],
+        [
+          -81.41133308193615,
+          13.271820391266177,
+          -825.8170329258585
+        ],
+        [
+          -81.829028275147,
+          13.283216750903218,
+          -825.74071403576
+        ]
+      ],
+      "minClearance": -54.793,
+      "minClearanceAt": {
+        "at": [
+          -80.5,
+          13.2,
+          -825.9
+        ],
+        "meters": 73,
+        "near": "Ponce City Market",
+        "tick": 1949
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          -73,
+          13.7,
+          -815.7
+        ],
+        "meters": 86,
+        "near": "Ponce City Market",
+        "tick": 1809
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 17,
+      "hiddenBy": [
+        {
+          "mesh": "725_Deck_Board_2",
+          "frames": 3,
+          "first": {
+            "at": [
+              -83.6,
+              13.3,
+              -825.2
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 1304
+          },
+          "last": {
+            "at": [
+              -78,
+              13.4,
+              -824.7
+            ],
+            "meters": 75,
+            "near": "Ponce City Market",
+            "tick": 1919
+          }
+        },
+        {
+          "mesh": "725_Deck_Board_1",
+          "frames": 5,
+          "first": {
+            "at": [
+              -82.1,
+              13.3,
+              -825.6
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 1319
+          },
+          "last": {
+            "at": [
+              -84.2,
+              13.4,
+              -825.1
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 1994
+          }
+        },
+        {
+          "mesh": "725_Cast_Concrete",
+          "frames": 2,
+          "first": {
+            "at": [
+              -73.2,
+              13.7,
+              -815.6
+            ],
+            "meters": 86,
+            "near": "Ponce City Market",
+            "tick": 1484
+          },
+          "last": {
+            "at": [
+              -72.7,
+              13.6,
+              -816.3
+            ],
+            "meters": 85,
+            "near": "Ponce City Market",
+            "tick": 1814
+          }
+        },
+        {
+          "mesh": "725_Storefront_Glass_1",
+          "frames": 2,
+          "first": {
+            "at": [
+              -73.8,
+              13.8,
+              -814.6
+            ],
+            "meters": 87,
+            "near": "Ponce City Market",
+            "tick": 1499
+          },
+          "last": {
+            "at": [
+              -75.3,
+              13.6,
+              -820.7
+            ],
+            "meters": 81,
+            "near": "Ponce City Market",
+            "tick": 1874
+          }
+        },
+        {
+          "mesh": "725_Dark_Bronze_Frames",
+          "frames": 4,
+          "first": {
+            "at": [
+              -74.6,
+              13.6,
+              -819.8
+            ],
+            "meters": 82,
+            "near": "Ponce City Market",
+            "tick": 1859
+          },
+          "last": {
+            "at": [
+              -87.2,
+              13.4,
+              -824.3
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 2024
+          }
+        },
+        {
+          "mesh": "725_Storefront_Glass_2",
+          "frames": 1,
+          "first": {
+            "at": [
+              -81.8,
+              13.3,
+              -825.7
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 1964
+          },
+          "last": {
+            "at": [
+              -81.8,
+              13.3,
+              -825.7
+            ],
+            "meters": 73,
+            "near": "Ponce City Market",
+            "tick": 1964
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291378",
+        "w310394974",
+        "w1118174884",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -97.9,
+            13.1,
+            -833.8
+          ],
+          "meters": 62,
+          "near": "Ponce City Market",
+          "tick": 1034,
+          "art": {
+            "zone2": {
+              "legacy-angier": "idle",
+              "legacy-junction": "idle",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "idle",
+              "gateway": "idle",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w310394974-turn.jpg",
+          "skater": [
+            -89.07,
+            13.37,
+            -823.66
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1396654845": {
+      "id": "w1396654845",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 229,
+      "near": "North Avenue",
+      "length": 18,
+      "out": 17,
+      "planned": {
+        "meters": 58.6,
+        "ticks": 736,
+        "end": [
+          -40.56659937300116,
+          14.57508150106638,
+          -669.0858749534622
+        ],
+        "offTrack": 4.37
+      },
+      "end": [
+        -40.56659937300116,
+        14.57508150106638,
+        -669.0858749534622
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 147,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.416,
+      "minClearanceAt": {
+        "at": [
+          -60.2,
+          12.9,
+          -670.9
+        ],
+        "meters": 230,
+        "near": "North Avenue",
+        "tick": 2589
+      },
+      "minScreenHeight": 0.197,
+      "minScreenHeightAt": {
+        "at": [
+          -55.9,
+          13.8,
+          -674.5
+        ],
+        "meters": 228,
+        "near": "North Avenue",
+        "tick": 2504
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w741961707",
+        "w1396654845",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -51.9,
+            14.8,
+            -688.6
+          ],
+          "meters": 217,
+          "near": "North Avenue",
+          "tick": 2249,
+          "art": {
+            "zone2": {
+              "legacy-angier": "loading",
+              "legacy-junction": "idle",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "loading",
+              "gateway": "loading",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -49.1,
+            14.4,
+            -686.2
+          ],
+          "meters": 220,
+          "near": "North Avenue",
+          "tick": 2299,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "idle",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 29,
+          "file": "side-w1396654845-turn.jpg",
+          "skater": [
+            -49,
+            14.36,
+            -677.25
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1396654848": {
+      "id": "w1396654848",
+      "kind": "path",
+      "name": null,
+      "trailMeters": 310,
+      "near": "Angier Springs",
+      "length": 24,
+      "out": 23,
+      "planned": {
+        "meters": 69.95,
+        "ticks": 851,
+        "end": [
+          -3.099054123126876,
+          16.4027428903852,
+          -596.580867679223
+        ],
+        "offTrack": 4.54
+      },
+      "end": [
+        -3.099054123126876,
+        16.4027428903852,
+        -596.580867679223
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 170,
+      "medianFps": 0.8,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.394,
+      "minClearanceAt": {
+        "at": [
+          -24.8,
+          15.9,
+          -592.7
+        ],
+        "meters": 314,
+        "near": "Angier Springs",
+        "tick": 3369
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          -24.4,
+          16,
+          -593
+        ],
+        "meters": 314,
+        "near": "Angier Springs",
+        "tick": 3364
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w1396654848",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -14.5,
+            16.1,
+            -616.5
+          ],
+          "meters": 298,
+          "near": "Angier Springs",
+          "tick": 3004,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "loading",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -13.2,
+            16.1,
+            -614.3
+          ],
+          "meters": 301,
+          "near": "Angier Springs",
+          "tick": 3054,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "idle",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 35,
+          "file": "side-w1396654848-turn.jpg",
+          "skater": [
+            -15.42,
+            16.29,
+            -602.44
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1353860784": {
+      "id": "w1353860784",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 411,
+      "near": "Angier Springs",
+      "length": 20,
+      "out": 19,
+      "planned": {
+        "meters": 63.02,
+        "ticks": 777,
+        "end": [
+          51.86693459050296,
+          18.01021846188038,
+          -512.1758941850387
+        ],
+        "offTrack": 4.62
+      },
+      "end": [
+        51.86693459050296,
+        18.01021846188038,
+        -512.1758941850387
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 155,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.911,
+      "minClearanceAt": {
+        "at": [
+          44.1,
+          17.8,
+          -520.1
+        ],
+        "meters": 411,
+        "near": "Angier Springs",
+        "tick": 4034
+      },
+      "minScreenHeight": 0.193,
+      "minScreenHeightAt": {
+        "at": [
+          30.6,
+          17,
+          -512.4
+        ],
+        "meters": 410,
+        "near": "Angier Springs",
+        "tick": 4194
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w1353860784",
+        "w1376878302",
+        "w187955939"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            39,
+            17.6,
+            -531.1
+          ],
+          "meters": 399,
+          "near": "Angier Springs",
+          "tick": 3874,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "loading",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            40.4,
+            17.6,
+            -528.8
+          ],
+          "meters": 402,
+          "near": "Angier Springs",
+          "tick": 3924,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 31,
+          "file": "side-w1353860784-turn.jpg",
+          "skater": [
+            40.9,
+            17.66,
+            -518.17
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w184819885": {
+      "id": "w184819885",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 411,
+      "near": "Angier Springs",
+      "length": 17,
+      "out": 17,
+      "planned": {
+        "meters": 57.07,
+        "ticks": 719,
+        "end": [
+          51.92749129648774,
+          18.013802623577753,
+          -512.0989919442953
+        ],
+        "offTrack": 4.17
+      },
+      "end": [
+        51.92749129648774,
+        18.013802623577753,
+        -512.0989919442953
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 143,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.304,
+      "minClearanceAt": {
+        "at": [
+          52,
+          18,
+          -524.9
+        ],
+        "meters": 412,
+        "near": "Angier Springs",
+        "tick": 5194
+      },
+      "minScreenHeight": 0.193,
+      "minScreenHeightAt": {
+        "at": [
+          53,
+          18.1,
+          -525.4
+        ],
+        "meters": 412,
+        "near": "Angier Springs",
+        "tick": 5184
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w184819885",
+        "w9273319",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            39,
+            17.6,
+            -531.1
+          ],
+          "meters": 399,
+          "near": "Angier Springs",
+          "tick": 4669,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "idle",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 29,
+          "file": "side-w184819885-turn.jpg",
+          "skater": [
+            51.28,
+            17.93,
+            -524.3
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1229184080": {
+      "id": "w1229184080",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 474,
+      "near": "Angier Springs",
+      "length": 19,
+      "out": 18,
+      "planned": {
+        "meters": 60.94,
+        "ticks": 780,
+        "end": [
+          90.08160979663171,
+          18.81355833268279,
+          -461.66270363147254
+        ],
+        "offTrack": 4.69
+      },
+      "end": [
+        90.08160979663171,
+        18.81355833268279,
+        -461.66270363147254
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 156,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.312,
+      "minClearanceAt": {
+        "at": [
+          75.1,
+          17.9,
+          -454.8
+        ],
+        "meters": 481,
+        "near": "Angier Springs",
+        "tick": 5739
+      },
+      "minScreenHeight": 0.197,
+      "minScreenHeightAt": {
+        "at": [
+          75.5,
+          17.9,
+          -455.1
+        ],
+        "meters": 481,
+        "near": "Angier Springs",
+        "tick": 5734
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w1229184080",
+        "w1229184081",
+        "w187955939"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            75.7,
+            18.6,
+            -479.5
+          ],
+          "meters": 463,
+          "near": "Angier Springs",
+          "tick": 5404,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "loading",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            77.1,
+            18.6,
+            -477.6
+          ],
+          "meters": 465,
+          "near": "Angier Springs",
+          "tick": 5454,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "idle"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            82.2,
+            18.6,
+            -470.2
+          ],
+          "meters": 474,
+          "near": "Angier Springs",
+          "tick": 5554,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "loading"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            80.7,
+            18.5,
+            -465.4
+          ],
+          "meters": 477,
+          "near": "Angier Springs",
+          "tick": 5604,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 30,
+          "file": "side-w1229184080-turn.jpg",
+          "skater": [
+            80.96,
+            18.51,
+            -465.83
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1229184082": {
+      "id": "w1229184082",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 506,
+      "near": "Angier Springs",
+      "length": 33,
+      "out": 33,
+      "planned": {
+        "meters": 88.45,
+        "ticks": 1116,
+        "end": [
+          110.73677287331458,
+          19.29349084351779,
+          -437.6374035902276
+        ],
+        "offTrack": 4.19
+      },
+      "end": [
+        110.73677287331458,
+        19.29349084351779,
+        -437.6374035902276
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 223,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.137,
+      "minClearanceAt": {
+        "at": [
+          90.6,
+          18.2,
+          -440.8
+        ],
+        "meters": 502,
+        "near": "Angier Springs",
+        "tick": 6509
+      },
+      "minScreenHeight": 0.197,
+      "minScreenHeightAt": {
+        "at": [
+          105.5,
+          19.1,
+          -443.8
+        ],
+        "meters": 509,
+        "near": "Angier Springs",
+        "tick": 7229
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83294499",
+        "w1229184082",
+        "w187955939"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            95.8,
+            19,
+            -455
+          ],
+          "meters": 494,
+          "near": "Angier Springs",
+          "tick": 6204,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "idle",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            102.7,
+            19.1,
+            -446.2
+          ],
+          "meters": 505,
+          "near": "Angier Springs",
+          "tick": 6354,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "loading",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            95.1,
+            18.6,
+            -442.5
+          ],
+          "meters": 503,
+          "near": "Angier Springs",
+          "tick": 6454,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 45,
+          "file": "side-w1229184082-turn.jpg",
+          "skater": [
+            96.29,
+            18.78,
+            -442.95
+          ],
+          "loading": [
+            "zone3:ralph-mcgill"
+          ]
+        }
+      ]
+    }
+  },
+  "errors": []
+}

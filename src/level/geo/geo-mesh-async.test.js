@@ -10,9 +10,11 @@ import { createLevelEnv } from "../ground.js";
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
 const FAR = { terrainStep: 2, surfacesOnly: true };
 
-// The bytes of a mesh list, to compare two builds.
+// The bytes of a mesh list, to compare two builds. A plain array (the owner
+// ranges of the build-in) compares as JSON.
 function bytesOf(list) {
-  return list.map(({ material, tile, mesh }) => [material, tile, Object.keys(mesh).sort().map((k) => [k, mesh[k].constructor.name, Buffer.from(mesh[k].buffer, mesh[k].byteOffset, mesh[k].byteLength).toString("base64")])]);
+  const bytes = (v) => (ArrayBuffer.isView(v) ? Buffer.from(v.buffer, v.byteOffset, v.byteLength).toString("base64") : JSON.stringify(v));
+  return list.map(({ material, tile, mesh }) => [material, tile, Object.keys(mesh).sort().map((k) => [k, mesh[k].constructor.name, bytes(mesh[k])])]);
 }
 
 // A fake worker: runs the job in this thread, with a structured clone of

@@ -229,7 +229,9 @@ export function stripMesh(points, width, top, { bottom = 0, curb = false, color 
 }
 
 // Joins meshes into one. Colors and the facade attribute are kept only
-// when every part has them.
+// when every part has them. The owner ranges (`owners`: [id, first vertex,
+// end vertex]) of the parts are kept and moved to the merged vertex
+// numbers; a part with an `ownerId` becomes one range.
 export function mergeMeshes(meshes) {
   const withColors = meshes.length > 0 && meshes.every((x) => x.colors);
   const withFacade = meshes.length > 0 && meshes.every((x) => x.facade);
@@ -247,7 +249,11 @@ export function mergeMeshes(meshes) {
   const uvs = withUvs ? new Float32Array(vertexCount * 2) : null;
   let vo = 0;
   let io = 0;
+  const owners = [];
   for (const x of meshes) {
+    const count = x.positions.length / 3;
+    if (x.owners) for (const [id, a, b] of x.owners) owners.push([id, a + vo, b + vo]);
+    else if (x.ownerId !== undefined && count) owners.push([x.ownerId, vo, vo + count]);
     positions.set(x.positions, vo * 3);
     if (colors) colors.set(x.colors, vo * 3);
     if (facade) facade.set(x.facade, vo * 4);
@@ -260,6 +266,7 @@ export function mergeMeshes(meshes) {
   if (colors) out.colors = colors;
   if (facade) out.facade = facade;
   if (uvs) out.uvs = uvs;
+  if (owners.length) out.owners = owners;
   return out;
 }
 

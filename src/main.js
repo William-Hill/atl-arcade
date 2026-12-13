@@ -8,7 +8,7 @@ import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/sk
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
-import { createFollowCamera } from "./render/follow-camera.js";
+import { createFollowCamera, skateFeatures } from "./render/follow-camera.js";
 import { createScreenFlash } from "./ui/screen-flash.js";
 import { advance, createStepper } from "./sim/fixed-step.js";
 import { createSkaterEnv, oneButtonContext } from "./sim/skate/skater.js";
@@ -61,7 +61,7 @@ import { createEastsideZone5Art, ZONE5_REPLACEMENTS } from "./render/eastside-zo
 import { createEastsideZone6Art, ZONE6_REPLACEMENTS } from "./render/eastside-zone-6.js";
 import { HIGHLAND_BRIDGE_IDS } from "./level/geo/highland-bridge-route.js";
 import { claimLandmarkModels } from "./level/geo/landmarks.js";
-import { QUALITY, isPhone, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
+import { QUALITY, pixelRatioFor, qualityFor, readDevice, rendererName } from "./render/quality.js";
 import { leafCutFor } from "./render/leaf-cut.js";
 import { setPostToggles } from "./render/post-toggles.js";
 import { choiceFrom, paramFor, readSettings, reloadHref, safeStorage, sourcesOf, writeSettings } from "./ui/settings.js";
@@ -165,10 +165,9 @@ const numParam = (name) => (params.has(name) && Number.isFinite(Number(params.ge
 const physicsReady = initPhysics();
 const skaterName = resolveSkater(params.get("skater"));
 const loader = createLoader(document.getElementById("loader"), { skater: skaterName !== "capsule" });
-// A phone gets the skater with a 1024 px base color (#74). The tier is not
-// known yet (it needs the WebGL renderer), so this uses the same device test
-// as the phone tier. ?quality=phone forces it, and ?quality=high keeps 2048 px.
-const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && isPhone(deviceFacts));
+// Start before WebGL is available. Use the phone tier's device rules,
+// including low-core CPUs, unless the player forces full detail.
+const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
 // A failed download is reported where the model loads, not here.
 skaterBytes?.catch(() => {});
@@ -540,8 +539,9 @@ if (skateparkView) {
 }
 // The skate objects on mapped features (#14): the same feature models at the
 // placements of level.skateObjects, one more draw call. ?skateobjects=0 hides
-// the models (the ground and the grind edges stay).
-const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows }) : null;
+// the models (the ground and the grind edges stay). The two views share one
+// material, so the trim textures load one time (#518).
+const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows, shared: skateparkView?.material }) : null;
 if (skateObjectsView) {
   scene.add(skateObjectsView.group);
   skateObjectsView.ready.catch((err) => console.error(err));
@@ -732,9 +732,7 @@ scene.add(skaterView.group);
 if (params.get("view") === "iso") skaterView.group.visible = false;
 
 // NPC skaters (#134): other skaters on the trail, on the same controller as
-// the player. On by default on a geodata level; ?skaters=0 turns them off,
-// and ?skaters=1 turns them on for the greybox. Each skater GLB is parsed
-// once: the player and the NPCs share the parse.
+// the player.
 // The NPC skaters reuse the Nia and Marcus models, so they are off by default:
 // other copies of the playable skaters must not ride the trail. ?skaters=1
 // turns them on (for the NPC tests and later NPC work).
@@ -743,25 +741,27 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. Use the smaller NPC
-// textures for a skater the player has not selected.
-const npcBytes = (model) => {
-  if (model === skaterName) return skaterBytes;
+// it does not slow the player's skater and the level. NPCs need compact
+// geometry to match their far LOD. A phone Nia already has this geometry.
+function loadNpcSkater(model, options) {
+  if (model === skaterName && model === "nia" && smallSkater) {
+    return cloneSkaterModel(model, skaterBytes, { ...options, small: true });
+  }
   if (!npcByteCache.has(model)) {
     const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
     // A failed download is reported where the model loads, not here.
     bytes.catch(() => {});
     npcByteCache.set(model, bytes);
   }
-  return npcByteCache.get(model);
-};
+  return cloneSkaterModel(model, npcByteCache.get(model), { ...options, npc: true });
+}
 const viewCull = createViewCull();
 let groundCullOn = params.get("groundcull") !== "0";
 // Far NPC skaters use the LOD1 model (#280); ?npclod=0 keeps the full model.
 // ?npcmax=, ?npcdist=, ?npclod1=, and ?npcfull= change the draw limits of the tier.
 const npcDraw = { ...(NPC_DRAW[quality] ?? NPC_DRAW.low) };
 for (const [param, key] of [["npcmax", "max"], ["npcdist", "distance"], ["npclod1", "lod1From"], ["npcfull", "full"]]) if (numParam(param) !== undefined) npcDraw[key] = numParam(param);
-const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: (model, opts) => cloneSkaterModel(model, npcBytes(model), opts), toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
+const npcSkatersView = npcSkaters ? createNpcSkatersView(npcSkaters, { load: loadNpcSkater, toon: params.get("toon") !== "0", draw: npcDraw, lod: params.get("npclod") !== "0", look }) : null;
 if (npcSkatersView) scene.add(npcSkatersView.group);
 
 // A blob shadow under the skater for a level with no shadow map.
@@ -787,7 +787,7 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { small: smallSkater }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);
@@ -920,6 +920,15 @@ if (view === "orbit") {
 const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
 const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;
+// These groups load near spawn but their first visible draw can come much
+// later. Warm their PBR programs before the rider reaches the first sign,
+// skate feature and bridge fence. All sign tiles share one material.
+if (prepareTrailArt && quality === "high") {
+  if (streetSigns?.count) firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
+  for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
+    if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
+  }
+}
 // Photo mode's tilt-shift blur (src/render/tilt-shift.js): on the full
 // chain only, and off in play.
 let tiltShift = post && post.kind === "full" ? addTiltShift(post, camera, renderer) : null;
@@ -934,7 +943,7 @@ const pbrLook = geo && look === "pbr" && params.get("pbrgrade") !== "0" ? create
 // Comic effects (#113, src/render/effects/): speed lines, impact frames and
 // bursts from the controller flags. Emissive overlays: no material or grade
 // change. Off on the low tier, with prefers-reduced-motion, and with ?fx=0.
-const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0" });
+const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") || savedSettings.fxTime });
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
@@ -1378,6 +1387,8 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   callouts?.clear();
   events.length = 0;
   camFxEvent = 0;
+  // Old sparks and ribbons do not stay at the old place (review of #516).
+  effects.clear();
   // The model faces the new heading at once, also while the render is
   // paused (#231).
   skaterView.respawn(skater);
@@ -1402,7 +1413,7 @@ function runScript(entries, { position, yaw } = {}) {
 // Mouse drag on the canvas and the right stick turn the follow camera.
 let lookInput = null;
 if (view === "follow") {
-  follow = createFollowCamera(camera, { RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }) });
+  follow = createFollowCamera(camera, { RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
   lookInput = createLookInput({ element: renderer.domElement });
 }
 
@@ -1726,7 +1737,8 @@ function frame(now) {
   }
 
   perf.begin("views");
-  skaterView.sync(skater, paused || hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
+  // The pose also holds for the cosmetic hit stop (#502). The sim and the camera go on.
+  skaterView.sync(skater, paused || hitStopLeft > 0 || effects.hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
   if (photo.isOpen) {
     photo.update(Math.min(elapsed, 0.1));
   } else if (controls) {
@@ -2780,6 +2792,10 @@ window.__atl = {
   projectSkater,
   get cameraState() {
     return follow ? follow.state : null;
+  },
+  // The next skate feature of the follow camera and its lead (#474).
+  get cameraFeature() {
+    return follow ? follow.feature : null;
   },
   get cameraLook() {
     return follow ? { ...follow.look } : null;

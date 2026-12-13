@@ -241,7 +241,16 @@ function incline(grade) {
   return { sampleGround: (x) => ({ height: grade * x, normal: [-grade / l, 1 / l, 0], id: "incline" }) };
 }
 
-describe("push from rest on a slope", () => {
+describe("stopping and pushing from rest on a slope", () => {
+  it.each([0.005, -0.005])("settles after a slow jump on grade %s without reversing or creeping", (grade) => {
+    const env = incline(grade);
+    const { states, state } = runScript(roll(1), [{ frames: 1, input: { jump: true } }, { frames: 180 }], { env, trace: true });
+    expect(states.some((s) => s.justLanded)).toBe(true);
+    expect(states.every((s) => Math.cos(s.yaw) > 0.99)).toBe(true);
+    expect(state.speed).toBe(0);
+    expect(state.position).toEqual(states.at(-60).position);
+  });
+
   it("rides forward up a 1.1% grade with no flip", () => {
     const env = incline(0.011);
     const { states } = runScript(createSkateState({ position: [0, 0, 0], yaw: 0 }), [{ frames: 120, input: { push: true } }], { env, trace: true });

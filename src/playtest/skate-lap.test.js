@@ -67,7 +67,11 @@ describe("the scripted lap of the first Ponce block", () => {
   it("takes the grind edges from the level, not from the planner", () => {
     const block = { ...BLOCKS[0], ...blockLine(level, BLOCKS[0]) };
     const edges = lapEdges(block, skaterEnv.grindables);
-    expect(edges.length).toBe(level.skateObjects.placements.filter((p) => p.kind !== "ramp").length);
+    // Each grind object along the trail has an edge. A seat wall at a path (#518) can be across the trail.
+    const grindable = level.skateObjects.placements.filter((p) => p.kind !== "ramp");
+    expect(edges.length).toBeGreaterThanOrEqual(grindable.filter((p) => p.rule !== "path-ledge").length);
+    expect(edges.length).toBeLessThanOrEqual(grindable.length);
+    for (const e of edges) expect(grindable.some((p) => p.id === e.object), e.object).toBe(true);
     for (const e of edges) expect(e.sb).toBeGreaterThan(e.sa);
     const { guide, edges: onLap } = lapGuide(block, edges, { env, kindOf: groundKinds(level) });
     expect(onLap.length).toBe(sim.grinds.length);

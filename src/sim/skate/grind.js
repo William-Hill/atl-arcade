@@ -38,6 +38,11 @@ export function findSnap(grindables, skater, k = GRIND) {
     if (dy < -k.snapBelow || dy > k.snapAbove) continue;
     const along = h[0] * near.tangent[0] + h[1] * near.tangent[1] + h[2] * near.tangent[2];
     if (Math.abs(along) < k.minAlongDot) continue;
+    // The edge left ahead of the skater (#478). A snap at the far end of an
+    // edge gives a grind of no length, and with GRIND held it repeats after
+    // each resnapCooldown. An edge with less than minAhead m ahead is skipped.
+    const ahead = along >= 0 ? g.total - near.s : near.s;
+    if (ahead < k.minAhead) continue;
     const distance = Math.hypot(horizontal, dy);
     if (!best || distance < best.distance) {
       best = { grindable: g, s: near.s, direction: along >= 0 ? 1 : -1, distance };

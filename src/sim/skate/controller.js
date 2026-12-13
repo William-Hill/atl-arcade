@@ -97,7 +97,12 @@ export function stepSkate(prev, input = {}, dt, env = FLAT_GROUND, k = SKATE) {
   s.jumpHeld = Boolean(input.jump);
   s.jumpBuffer = jumpEdge ? k.jumpBuffer : Math.max(0, (prev.jumpBuffer ?? 0) - dt);
   const wantsJump = s.jumpBuffer > 0;
-  s.pushCooldown = Math.max(0, prev.pushCooldown - dt);
+  // The stroke clock runs only while the push button is held (#480). A press
+  // goes on with the stroke where the last press stopped, so the thrust
+  // depends only on the held time: one short press for each stroke moves her.
+  // Before, the clock also ran after a release, so each short press got only
+  // the start of a stroke, where the half sine gives almost no thrust.
+  s.pushCooldown = input.push ? Math.max(0, prev.pushCooldown - dt) : prev.pushCooldown;
 
   if (s.state === "rolling") {
     stepRolling(s, { steer, push: Boolean(input.push), brake: Boolean(input.brake), jump: wantsJump }, dt, env, k);
@@ -177,8 +182,11 @@ function stepRolling(s, input, dt, env, k) {
   // Slope: gravity along the surface tangent.
   const n = s.groundNormal;
   let t = surfaceTangent(s.yaw, n);
-  s.speed -= k.gravity * t[1] * dt;
-  if (s.speed < 0 && pushFromRest && k.gravity * t[1] < k.pushAccel) {
+  const slopeAccel = k.gravity * t[1];
+  // Once friction stops the wheels, a grade too gentle to overcome it
+  // cannot restart them or flip the heading (and the follow camera).
+  if (s.speed !== 0 || Math.abs(slopeAccel) > drag) s.speed -= slopeAccel * dt;
+  if (s.speed < 0 && pushFromRest && slopeAccel < k.pushAccel) {
     // A push from rest up a grade that the mean push can climb: she stands
     // on this tick, and the stroke moves her forward on the next ticks. On
     // a grade steeper than that, or after she moved (a real stall), she
@@ -235,6 +243,7 @@ function stepRolling(s, input, dt, env, k) {
 
   if (!g) {
     // Nothing under the feet: fall with the current velocity.
+    if (popUp) t = lipTangent(s, env, nx, ny, nz, t, k);
     s.velocity = [t[0] * s.speed, popUp ? t[1] * s.speed : Math.min(t[1] * s.speed, 0), t[2] * s.speed];
     s.state = "air";
     s.airTime = 0;
@@ -261,6 +270,7 @@ function stepRolling(s, input, dt, env, k) {
 
   if (rise < -k.dropThreshold) {
     // The ground fell away: roll off the edge into the air.
+    if (popUp) t = lipTangent(s, env, nx, ny, nz, t, k);
     s.velocity = [t[0] * s.speed, popUp ? t[1] * s.speed : Math.min(t[1] * s.speed, 0), t[2] * s.speed];
     s.state = "air";
     s.airTime = 0;
@@ -274,6 +284,33 @@ function stepRolling(s, input, dt, env, k) {
   s.groundNormal = [...g.normal];
   s.groundId = g.id;
   s.velocity = [t[0] * s.speed, t[1] * s.speed, t[2] * s.speed];
+}
+
+// The launch direction off the end of a ramp (#471): the surface tangent at
+// the lip. The tangent `t` is from the ground sample of the last tick, up to
+// one step before the lip. On a curved kicker the face is steeper at the
+// lip, so the launch speed went up and down with the place of the last
+// sample (at 12 m/s on the 0.45 m kicker: 6.3 m/s to 7.2 m/s upward). A
+// bisection along the step finds the last point on the ramp face, and its
+// normal gives the tangent. It runs only on the tick of the launch.
+const LIP_STEPS = 8; // bisection steps: the lip to 1 / 256 of the step.
+function lipTangent(s, env, nx, ny, nz, t, k) {
+  const [x, y, z] = s.position;
+  let lo = 0;
+  let hi = 1;
+  let normal = null;
+  for (let i = 0; i < LIP_STEPS; i += 1) {
+    const mid = (lo + hi) / 2;
+    const py = y + (ny - y) * mid;
+    const p = env.sampleGround(x + (nx - x) * mid, z + (nz - z) * mid, py);
+    if (p && p.normal[1] < k.rampNormalY && Math.abs(p.height - py) <= k.dropThreshold) {
+      lo = mid;
+      normal = p.normal;
+    } else hi = mid;
+  }
+  if (!normal) return t;
+  const lip = surfaceTangent(s.yaw, normal);
+  return lip[1] > 0 ? lip : t;
 }
 
 // The position where the skater leaves the ground at (x, y, z): pushed out of

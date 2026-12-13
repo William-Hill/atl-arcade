@@ -23,7 +23,9 @@ export const LOOK_NAMES = ["toon", "pbr"];
 export const PED_CHOICES = [0, 25, 50, 120, 200];
 // `reduceMotion` (#97): "auto" follows prefers-reduced-motion; true or
 // false is the player's choice.
-export const DEFAULT_SETTINGS = { quality: "auto", look: "auto", peds: "auto", shadows: "auto", ink: true, bloom: true, reduceMotion: "auto" };
+// `fxTime` (#502): the effect time, "smooth" or "stepped". It has no row in
+// the menu; the URL flag ?fxtime wins over the saved value.
+export const DEFAULT_SETTINGS = { quality: "auto", look: "auto", peds: "auto", shadows: "auto", ink: true, bloom: true, reduceMotion: "auto", fxTime: "smooth" };
 // The settings that need a reload, and the URL flag of each.
 export const RELOAD_KEYS = ["quality", "look", "peds", "shadows"];
 export const URL_FLAGS = { quality: "quality", look: "look", peds: "peds" };
@@ -41,6 +43,7 @@ export function normalizeSettings(raw) {
     ink: typeof r.ink === "boolean" ? r.ink : true,
     bloom: typeof r.bloom === "boolean" ? r.bloom : true,
     reduceMotion: typeof r.reduceMotion === "boolean" ? r.reduceMotion : "auto",
+    fxTime: r.fxTime === "stepped" ? "stepped" : "smooth",
   };
 }
 

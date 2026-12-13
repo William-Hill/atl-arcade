@@ -59,7 +59,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
   expect(info.bones).toBe(65);
-  expect(info.triangles).toBe(name === "nia" ? 196206 : 199471);
+  expect(info.triangles).toBe(name === "nia" ? 196206 : 199869);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);

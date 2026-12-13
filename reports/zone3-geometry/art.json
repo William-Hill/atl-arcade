@@ -1,6 +1,6 @@
 {
   "issue": 473,
-  "date": "2026-12-13T17:44:14.194Z",
+  "date": "2026-12-13T18:58:52.343Z",
   "viewport": {
     "width": 960,
     "height": 540
@@ -1752,9 +1752,9 @@
         "offset": false,
         "decal": false,
         "at": [
-          216,
-          22.119,
-          -9.01
+          216.08,
+          22.159,
+          -8.99
         ]
       },
       {
@@ -1804,7 +1804,7 @@
         "decal": false,
         "at": [
           321.95,
-          24.434,
+          24.451,
           -128.99
         ]
       },
@@ -2938,9 +2938,9 @@
         "offset": false,
         "decal": false,
         "at": [
-          231.36,
-          22.461,
-          -5.61
+          232.24,
+          22.601,
+          -5.93
         ],
         "mappedId": "zone3:skatepark:lawn-walk"
       },
@@ -2957,9 +2957,9 @@
         "offset": false,
         "decal": false,
         "at": [
-          231.36,
-          22.461,
-          -5.61
+          232.24,
+          22.601,
+          -5.93
         ],
         "mappedId": "zone3:skatepark:lawn-walk"
       },

@@ -53,7 +53,7 @@ Limits: step up at most `maxStep` (0.25 m), drop under `dropThreshold` (0.30 m),
 
 ## 2. Art meshes and the geodata ground
 
-Packages: `ralph-mcgill` (41 meshes), `corridor` (15), `skatepark` (21), `south-join` (9). 103,049 art triangles and 93,706 geodata ground triangles near them.
+Packages: `ralph-mcgill` (41 meshes), `corridor` (15), `skatepark` (21), `south-join` (9). 103,049 art triangles and 93,706 geodata ground triangles near them. The spec puts the triangles in a 1 m grid. The cells of each triangle grow by 6 mm, so two faces that are closer than 6 mm across a cell boundary are compared.
 
 - Duplicate faces (the same three corners to 1 mm): none.
 - Coplanar faces of two meshes (planes parallel, gap under 1 mm, overlap over 5 mm):
@@ -103,7 +103,7 @@ The spec plans each ride with the real controller on the live sampler (`followLi
 | `turn-in-from-north` | 53.98 | 0 | 0 | 0 | 2.62 m | 0.195 | 0 | 0 | 0 |
 | `turn-out-to-north` | 53.94 | 0 | 0 | 0 | 2.61 m | 0.194 | 0 | 0 | 0 |
 
-Limits: the camera is 0.5 m or more over the ground under it, the skater is 6 % or more of the screen height, and no mesh is between the camera and her chest for more than 30 ticks. The spec casts the occlusion ray every third frame against all drawn meshes.
+Limits: the camera is 0.5 m or more over the ground under it, the skater is 6 % or more of the screen height, and no mesh is between the camera and her chest for more than 30 ticks. The spec casts the occlusion ray every third frame against all drawn meshes, which include the batched and instanced meshes (trees, props and building modules).
 
 Captures (960 × 540):
 

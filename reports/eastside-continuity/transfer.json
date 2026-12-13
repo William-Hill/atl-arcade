@@ -1,0 +1,1350 @@
+{
+  "issue": 477,
+  "date": "2026-12-13T18:21:30.332Z",
+  "build": "dist (vite build), served by vite preview with gzip",
+  "page": {
+    "quality": "low",
+    "look": "pbr",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "budgetMB": 25,
+  "transferMB": 54.961,
+  "transferMiB": 52.415,
+  "requests": 144,
+  "failed": [],
+  "byType": {
+    "other": 0.002,
+    "js": 1.058,
+    "css": 0.01,
+    "svg": 0.003,
+    "wasm": 1.241,
+    "glb": 50.541,
+    "jpg": 0.843,
+    "webp": 0.982,
+    "bin": 0.28
+  },
+  "files": [
+    {
+      "file": "/assets/skater-BokFF7sM.glb",
+      "MB": 7.707,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ponce-trail-SAqmbEs3.glb",
+      "MB": 5.23,
+      "firstAt": "trail 0 m"
+    },
+    {
+      "file": "/assets/ralph-mcgill-bridge-Cyzt_FT9.glb",
+      "MB": 3.151,
+      "firstAt": "trail 550 m"
+    },
+    {
+      "file": "/assets/mariposa-C8SbS6A_.glb",
+      "MB": 2.292,
+      "firstAt": "trail 1400 m"
+    },
+    {
+      "file": "/assets/inman-village-B9PH7Aow.glb",
+      "MB": 2.084,
+      "firstAt": "trail 1450 m"
+    },
+    {
+      "file": "/assets/freedom-spawn-wIyihUHZ.glb",
+      "MB": 1.864,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/painted-park-pbr-D7OTltve.glb",
+      "MB": 1.754,
+      "firstAt": "trail 1200 m"
+    },
+    {
+      "file": "/assets/freedom-south-pbr-FywIw7eb.glb",
+      "MB": 1.662,
+      "firstAt": "trail 1050 m"
+    },
+    {
+      "file": "/assets/mcgruder-pbr-DAxBPckC.glb",
+      "MB": 1.597,
+      "firstAt": "trail 1750 m"
+    },
+    {
+      "file": "/assets/irwin-krog-CjLEnGDS.glb",
+      "MB": 1.498,
+      "firstAt": "trail 1800 m"
+    },
+    {
+      "file": "/assets/dobbs-CNpPyoMn.glb",
+      "MB": 1.456,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/highland-steel-pbr-ydW4mU9x.glb",
+      "MB": 1.366,
+      "firstAt": "trail 1150 m"
+    },
+    {
+      "file": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+      "MB": 1.177,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/legacy-angier-BKU0x2Cp.glb",
+      "MB": 1.102,
+      "firstAt": "trail 250 m"
+    },
+    {
+      "file": "/assets/legacy-factory-CnYf2qs9.glb",
+      "MB": 1.092,
+      "firstAt": "trail 500 m"
+    },
+    {
+      "file": "/assets/legacy-junction-DlCI7Hcg.glb",
+      "MB": 1.071,
+      "firstAt": "trail 300 m"
+    },
+    {
+      "file": "/assets/legacy-common-ground-BUwLeqvw.glb",
+      "MB": 0.96,
+      "firstAt": "trail 400 m"
+    },
+    {
+      "file": "/assets/highland-current-UjLvyA3f.glb",
+      "MB": 0.939,
+      "firstAt": "trail 1300 m"
+    },
+    {
+      "file": "/assets/vehicles_lod-BE1gXgF8.glb",
+      "MB": 0.778,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/north-approaches-CrglhfMG.glb",
+      "MB": 0.686,
+      "firstAt": "trail 0 m"
+    },
+    {
+      "file": "/assets/mural-atlas-CtIctWYb.webp",
+      "MB": 0.66,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ladybird-grove-ClbO8HWW.glb",
+      "MB": 0.657,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/bernina-south-SxePIst9.glb",
+      "MB": 0.631,
+      "firstAt": "trail 1150 m"
+    },
+    {
+      "file": "/assets/park-BfWbp9sc.glb",
+      "MB": 0.625,
+      "firstAt": "trail 150 m"
+    },
+    {
+      "file": "/assets/portrait-dzuaZQFh.glb",
+      "MB": 0.625,
+      "firstAt": "side path w1396654862"
+    },
+    {
+      "file": "/assets/east-ClN8O_7p.glb",
+      "MB": 0.621,
+      "firstAt": "trail 500 m"
+    },
+    {
+      "file": "/assets/corridor-CItZruc3.glb",
+      "MB": 0.599,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ponce-approaches-Bo0FRyM7.glb",
+      "MB": 0.583,
+      "firstAt": "trail 0 m"
+    },
+    {
+      "file": "/assets/ponce-city-market-D093VQas.glb",
+      "MB": 0.51,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skatepark-C12tVVRh.glb",
+      "MB": 0.425,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/main-DTrGDfYp.js",
+      "MB": 0.374,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/west-blocks-D0KiEeTC.glb",
+      "MB": 0.352,
+      "firstAt": "side path w1386521193"
+    },
+    {
+      "file": "/assets/gateway-DyPRdJwG.glb",
+      "MB": 0.342,
+      "firstAt": "trail 150 m"
+    },
+    {
+      "file": "/assets/lake-avenue-mid-DzucJ6bD.glb",
+      "MB": 0.334,
+      "firstAt": "trail 1500 m"
+    },
+    {
+      "file": "/assets/south-join-CZiU3FxR.glb",
+      "MB": 0.314,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/telephone-factory-lofts-CERsImqr.glb",
+      "MB": 0.306,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/roots-DOaRzXrA.bin",
+      "MB": 0.28,
+      "firstAt": "side path w1396654862"
+    },
+    {
+      "file": "/assets/south-trail-SD-1X2dZ.glb",
+      "MB": 0.275,
+      "firstAt": "trail 1400 m"
+    },
+    {
+      "file": "/assets/highland-landings-BzM8NMBn.glb",
+      "MB": 0.261,
+      "firstAt": "trail 1150 m"
+    },
+    {
+      "file": "/assets/studioplex-BteTaU7W.glb",
+      "MB": 0.26,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/new-realm-brewing-DtbtyIcW.glb",
+      "MB": 0.244,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/city_bike-D-sClH5p.glb",
+      "MB": 0.237,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/box_truck-rlktim2L.glb",
+      "MB": 0.223,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skate_trim_normal-CuO8s4f4.jpg",
+      "MB": 0.215,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/magnolia-DLSxodB6.glb",
+      "MB": 0.203,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/taxi-BRpWIBj9.glb",
+      "MB": 0.202,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/oak-BqKxyhcO.glb",
+      "MB": 0.2,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/van-CvooQYwU.glb",
+      "MB": 0.183,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bus-Rcc8zsrC.glb",
+      "MB": 0.183,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/sedan-C_GEG-y2.glb",
+      "MB": 0.182,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/street-DbOGjA0p.glb",
+      "MB": 0.18,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/street-kit-CEVzTpPi.glb",
+      "MB": 0.176,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/albedo-512-CVkYzdCy.webp",
+      "MB": 0.176,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/dogwood-bAl_mhrW.glb",
+      "MB": 0.175,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/myrtle-BeI4adI5.glb",
+      "MB": 0.171,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/hatchback-BR_S1dSF.glb",
+      "MB": 0.164,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skate_trim_color-DbAZlesM.jpg",
+      "MB": 0.162,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/pickup-u2_Y0CVX.glb",
+      "MB": 0.162,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/level-DS4ui9VW.js",
+      "MB": 0.157,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/orm-512-DdVlRKVR.webp",
+      "MB": 0.146,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/drinking_fountain-fJffefrf.glb",
+      "MB": 0.146,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/west-sidewalks-epR_Zhap.glb",
+      "MB": 0.145,
+      "firstAt": "side path w1386521193"
+    },
+    {
+      "file": "/assets/food_cart-ORA-njsd.glb",
+      "MB": 0.138,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/pine-DsyQCneN.glb",
+      "MB": 0.136,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/e_scooter-DLKGHIs4.glb",
+      "MB": 0.127,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/sculpture_ribbon-CmaZmN7b.glb",
+      "MB": 0.123,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/picnic_table-DB9GnjIv.glb",
+      "MB": 0.109,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/three.core-CVy_Bt7O.js",
+      "MB": 0.1,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ledge_planter-Cz7vd93c.glb",
+      "MB": 0.1,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ledge_planter-Cz7vd93c.glb",
+      "MB": 0.1,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bike_dock-7gVh7EsC.glb",
+      "MB": 0.1,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/toon-Dc68LYBd.js",
+      "MB": 0.095,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/patio_umbrella-DxRH0H_H.glb",
+      "MB": 0.094,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/freedom-west-Ca0Yih43.glb",
+      "MB": 0.093,
+      "firstAt": "trail 1500 m"
+    },
+    {
+      "file": "/assets/normal-D4GkI7qp.jpg",
+      "MB": 0.087,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/krog-street-market-front-D5o4CyQn.js",
+      "MB": 0.084,
+      "firstAt": "trail 1550 m"
+    },
+    {
+      "file": "/assets/bridge-freedom-parkway-DoYPFtES.glb",
+      "MB": 0.071,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+      "MB": 0.064,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/color-BtNklngQ.jpg",
+      "MB": 0.063,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/color-BV2rtnvG.jpg",
+      "MB": 0.054,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/mural-roughness-DD_SFCYm.jpg",
+      "MB": 0.046,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/normal-CYUCL9bN.jpg",
+      "MB": 0.046,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/sites-DbZ0lCcz.js",
+      "MB": 0.041,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bridge-north-ave-BgJsj2sY.glb",
+      "MB": 0.039,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/rough-DRyqwfIO.jpg",
+      "MB": 0.037,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/rough-BXNYb3II.jpg",
+      "MB": 0.037,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/bridge-ralph-mcgill-CsdmIq88.glb",
+      "MB": 0.036,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bridge-ponce-JSUkFFcb.glb",
+      "MB": 0.036,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ground-CS5xtaob.js",
+      "MB": 0.034,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skater-model-d5agBWNv.js",
+      "MB": 0.032,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/normal-Ixg8iKIY.jpg",
+      "MB": 0.032,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/painted_wooden_bench-CHJUVtri.glb",
+      "MB": 0.031,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/canopy-1cYdyB7n.js",
+      "MB": 0.028,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/color-BuU1_ljC.jpg",
+      "MB": 0.028,
+      "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/skate_trim_orm-BF0XH5X_.jpg",
+      "MB": 0.019,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/rough-E-6uzbhF.jpg",
+      "MB": 0.017,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bollard-CpV2BZKX.glb",
+      "MB": 0.013,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+      "MB": 0.012,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/main-Dd9E9dOb.css",
+      "MB": 0.01,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/geo-ground-xIoWfaYt.js",
+      "MB": 0.01,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/polygon-clipping.umd-1gY3_54w.js",
+      "MB": 0.009,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/trees-LRf-Kxcl.js",
+      "MB": 0.008,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/highland-bridge-route-2nmkofJe.js",
+      "MB": 0.008,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/landmarks-p2vBVw-H.js",
+      "MB": 0.006,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/renderer-DU-AJPQ7.js",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/extrude-A8zeKvKL.js",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/ramp_quarter-CCZyZ-gi.glb",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/trail-script-BFxBLRbV.js",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bench_trail-aRtx1exp.glb",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/terrain-D1r89cXw.js",
+      "MB": 0.005,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/features-DlyzSIhB.js",
+      "MB": 0.004,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/bridges-Dd5BEuZf.js",
+      "MB": 0.003,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/historic-districts-BZe07URH.js",
+      "MB": 0.003,
+      "firstAt": "start"
+    },
+    {
+      "file": "/brand/loader-art.svg",
+      "MB": 0.003,
+      "firstAt": "start"
+    },
+    {
+      "file": "/",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-2-DWuwUMsO.js",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/overlay-depth-idoitXI_.js",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skate-objects-DNehMfQU.js",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/constants-DVyGWqL-.js",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/park-24zGpLE0.js",
+      "MB": 0.002,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/streets-CviwE77d.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/skatepark-DB7GBMfA.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/zone7-view-B9NGS2pd.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/RoomEnvironment-BC0Mq_S6.js",
+      "MB": 0.001,
+      "firstAt": "trail 1550 m"
+    },
+    {
+      "file": "/assets/zone7-DGmVqrFH.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/placements-B1qgsQIu.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-6-BQNeqTje.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/inman-junction-EuiGj0K_.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-1-BbaDUDv5.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/mcgruder-access-BfuiE33r.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/inman-south-paving-CTcYIrVR.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/beltline-eastside-DARaoZtw.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/rolldown-runtime-XKyaHtl9.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-5-DlRHI20r.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/facts-bGIMEI3D.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/dobbs-access-qcbY63ib.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/facade-rules-0tjBs7z4.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/zone7-VQur7LjY.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-2-CiFeEUjN.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-6-CW30_GKy.js",
+      "MB": 0.001,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/eastside-zone-1-DQfHbWOc.js",
+      "MB": 0,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/streets-CVB33AXR.js",
+      "MB": 0,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/dobbs-access-sXptYfNi.js",
+      "MB": 0,
+      "firstAt": "start"
+    },
+    {
+      "file": "/assets/RoomEnvironment-DHS0y444.js",
+      "MB": 0,
+      "firstAt": "trail 1550 m"
+    }
+  ],
+  "stops": [
+    {
+      "stop": "trail 0 m",
+      "at": [
+        -111.1,
+        -894
+      ],
+      "newMB": 6.499,
+      "totalMB": 27.437
+    },
+    {
+      "stop": "trail 50 m",
+      "at": [
+        -100.4,
+        -845.1
+      ],
+      "newMB": 0,
+      "totalMB": 27.437
+    },
+    {
+      "stop": "trail 100 m",
+      "at": [
+        -87.5,
+        -796.9
+      ],
+      "newMB": 0,
+      "totalMB": 27.437
+    },
+    {
+      "stop": "trail 150 m",
+      "at": [
+        -70.2,
+        -750
+      ],
+      "newMB": 0.967,
+      "totalMB": 28.404
+    },
+    {
+      "stop": "trail 200 m",
+      "at": [
+        -60.7,
+        -702.1
+      ],
+      "newMB": 0,
+      "totalMB": 28.404
+    },
+    {
+      "stop": "trail 250 m",
+      "at": [
+        -36.4,
+        -659.6
+      ],
+      "newMB": 1.102,
+      "totalMB": 29.506
+    },
+    {
+      "stop": "trail 300 m",
+      "at": [
+        -13.7,
+        -615.1
+      ],
+      "newMB": 1.071,
+      "totalMB": 30.577
+    },
+    {
+      "stop": "trail 350 m",
+      "at": [
+        12.4,
+        -572.5
+      ],
+      "newMB": 0,
+      "totalMB": 30.577
+    },
+    {
+      "stop": "trail 400 m",
+      "at": [
+        39.4,
+        -530.4
+      ],
+      "newMB": 0.96,
+      "totalMB": 31.536
+    },
+    {
+      "stop": "trail 450 m",
+      "at": [
+        68.3,
+        -489.6
+      ],
+      "newMB": 0,
+      "totalMB": 31.536
+    },
+    {
+      "stop": "trail 500 m",
+      "at": [
+        99.6,
+        -450.6
+      ],
+      "newMB": 1.713,
+      "totalMB": 33.249
+    },
+    {
+      "stop": "trail 550 m",
+      "at": [
+        132.1,
+        -412.7
+      ],
+      "newMB": 3.151,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 600 m",
+      "at": [
+        164.2,
+        -374.3
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 650 m",
+      "at": [
+        196.8,
+        -336.4
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 700 m",
+      "at": [
+        229.1,
+        -298.3
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 750 m",
+      "at": [
+        260.3,
+        -259.2
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 800 m",
+      "at": [
+        287.9,
+        -217.6
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 850 m",
+      "at": [
+        309.5,
+        -172.5
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 900 m",
+      "at": [
+        324.5,
+        -124.9
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 950 m",
+      "at": [
+        334.6,
+        -75.9
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 1000 m",
+      "at": [
+        338.2,
+        -26.1
+      ],
+      "newMB": 0,
+      "totalMB": 36.4
+    },
+    {
+      "stop": "trail 1050 m",
+      "at": [
+        335.8,
+        23.7
+      ],
+      "newMB": 1.662,
+      "totalMB": 38.062
+    },
+    {
+      "stop": "trail 1100 m",
+      "at": [
+        333.8,
+        73.5
+      ],
+      "newMB": 0,
+      "totalMB": 38.062
+    },
+    {
+      "stop": "trail 1150 m",
+      "at": [
+        322.3,
+        122.1
+      ],
+      "newMB": 2.259,
+      "totalMB": 40.321
+    },
+    {
+      "stop": "trail 1200 m",
+      "at": [
+        307.1,
+        169.8
+      ],
+      "newMB": 1.754,
+      "totalMB": 42.075
+    },
+    {
+      "stop": "trail 1250 m",
+      "at": [
+        286.9,
+        215.4
+      ],
+      "newMB": 0,
+      "totalMB": 42.075
+    },
+    {
+      "stop": "trail 1300 m",
+      "at": [
+        261,
+        258.2
+      ],
+      "newMB": 0.939,
+      "totalMB": 43.013
+    },
+    {
+      "stop": "trail 1350 m",
+      "at": [
+        231.3,
+        298.4
+      ],
+      "newMB": 0,
+      "totalMB": 43.013
+    },
+    {
+      "stop": "trail 1400 m",
+      "at": [
+        198,
+        335.6
+      ],
+      "newMB": 2.568,
+      "totalMB": 45.581
+    },
+    {
+      "stop": "trail 1450 m",
+      "at": [
+        161.9,
+        370.1
+      ],
+      "newMB": 2.084,
+      "totalMB": 47.665
+    },
+    {
+      "stop": "trail 1500 m",
+      "at": [
+        125.5,
+        404.3
+      ],
+      "newMB": 0.428,
+      "totalMB": 48.093
+    },
+    {
+      "stop": "trail 1550 m",
+      "at": [
+        86.3,
+        435.4
+      ],
+      "newMB": 0.086,
+      "totalMB": 48.178
+    },
+    {
+      "stop": "trail 1600 m",
+      "at": [
+        47.3,
+        466.7
+      ],
+      "newMB": 2.287,
+      "totalMB": 50.465
+    },
+    {
+      "stop": "trail 1650 m",
+      "at": [
+        9.1,
+        499
+      ],
+      "newMB": 0,
+      "totalMB": 50.465
+    },
+    {
+      "stop": "trail 1700 m",
+      "at": [
+        -26.1,
+        534.3
+      ],
+      "newMB": 0,
+      "totalMB": 50.465
+    },
+    {
+      "stop": "trail 1750 m",
+      "at": [
+        -57.8,
+        572.9
+      ],
+      "newMB": 1.597,
+      "totalMB": 52.063
+    },
+    {
+      "stop": "trail 1800 m",
+      "at": [
+        -85.4,
+        614.6
+      ],
+      "newMB": 1.498,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "trail 1850 m",
+      "at": [
+        -108.3,
+        659
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "trail 1900 m",
+      "at": [
+        -128,
+        704.9
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "trail 1950 m",
+      "at": [
+        -141.9,
+        752.9
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "trail 2000 m",
+      "at": [
+        -152.3,
+        801.8
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "trail end",
+      "at": [
+        -160,
+        846.7
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "side path w1229184080",
+      "at": [
+        74.8,
+        -453.4
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "side path w1229184082",
+      "at": [
+        78.2,
+        -427.5
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "side path w1353860784",
+      "at": [
+        28.2,
+        -511
+      ],
+      "newMB": 0,
+      "totalMB": 53.561
+    },
+    {
+      "stop": "side path w1386521193",
+      "at": [
+        -216.5,
+        791.7
+      ],
+      "newMB": 0.496,
+      "totalMB": 54.057
+    },
+    {
+      "stop": "side path w1396654845",
+      "at": [
+        -61.5,
+        -672.2
+      ],
+      "newMB": 0,
+      "totalMB": 54.057
+    },
+    {
+      "stop": "side path w1396654848",
+      "at": [
+        -26.6,
+        -591.7
+      ],
+      "newMB": 0,
+      "totalMB": 54.057
+    },
+    {
+      "stop": "side path w1396654850",
+      "at": [
+        311.6,
+        -122.4
+      ],
+      "newMB": 0,
+      "totalMB": 54.057
+    },
+    {
+      "stop": "side path w1396654862",
+      "at": [
+        -173.7,
+        821.9
+      ],
+      "newMB": 0.904,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w1431135523",
+      "at": [
+        277.4,
+        172.2
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w1431135524",
+      "at": [
+        310.1,
+        161
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w1431135526",
+      "at": [
+        231.7,
+        -112.1
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w184819885",
+      "at": [
+        60.5,
+        -529.6
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w186813134",
+      "at": [
+        205,
+        57.1
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w186814447",
+      "at": [
+        355.7,
+        75.8
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w186814448",
+      "at": [
+        355.7,
+        75.8
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w217602874",
+      "at": [
+        -96.4,
+        589
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w217602876",
+      "at": [
+        -141.4,
+        693.9
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w310394974",
+      "at": [
+        -90.5,
+        -805.1
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w431795702",
+      "at": [
+        -124.9,
+        -875.1
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w554592639",
+      "at": [
+        55.5,
+        426.5
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w638347089",
+      "at": [
+        -215.3,
+        803.9
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w742982441",
+      "at": [
+        -92.2,
+        792.6
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    },
+    {
+      "stop": "side path w742982444",
+      "at": [
+        -99.6,
+        807.8
+      ],
+      "newMB": 0,
+      "totalMB": 54.961
+    }
+  ],
+  "stalled": [
+    {
+      "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
+      "stop": "start"
+    },
+    {
+      "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
+      "stop": "start"
+    },
+    {
+      "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
+      "stop": "start"
+    }
+  ],
+  "errors": []
+}

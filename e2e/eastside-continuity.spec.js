@@ -455,6 +455,14 @@ test.describe("production build", () => {
         byStop.push({ stop: s.name, at: s.at.map((v) => Math.round(v * 10) / 10), newMB: Math.round(((after - before) / 1e6) * 1000) / 1000, totalMB: Math.round((after / 1e6) * 1000) / 1000 });
         if (after > before) log(`${s.name}: +${((after - before) / 1e6).toFixed(2)} MB, ${(after / 1e6).toFixed(2)} MB in all`);
       }
+      // The page session does not get the end of a worker script request.
+      // Add the gzip size of each stalled file of dist/ as an estimate.
+      for (const r of stalled) {
+        const file = resolve(dist, `.${decodeURIComponent(new URL(r.url).pathname)}`);
+        if (!file.startsWith(`${dist}${sep}`) || !existsSync(file)) continue;
+        r.estimatedBytes = gzipSync(readFileSync(file)).length;
+        files.set(`stalled-${files.size}`, { url: r.url, status: 200, stop: r.stop, bytes: r.estimatedBytes, estimated: true });
+      }
       const list = [...files.values()].filter((f) => f.bytes != null && !f.url.startsWith("data:"));
       const bytes = list.reduce((n, f) => n + f.bytes, 0);
       const byType = {};
@@ -471,7 +479,7 @@ test.describe("production build", () => {
         requests: list.length,
         failed: [...files.values()].filter((f) => f.failed || f.status >= 400).map((f) => ({ url: f.url, status: f.status, failed: f.failed ?? null })),
         byType,
-        files: list.sort((a, b) => b.bytes - a.bytes).map((f) => ({ file: new URL(f.url).pathname, MB: Math.round((f.bytes / 1e6) * 1000) / 1000, firstAt: f.stop })),
+        files: list.sort((a, b) => b.bytes - a.bytes).map((f) => ({ file: new URL(f.url).pathname, MB: Math.round((f.bytes / 1e6) * 1000) / 1000, firstAt: f.stop, ...(f.estimated ? { estimated: true } : {}) })),
         stops: byStop,
         stalled,
         errors,

@@ -44,8 +44,10 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   });
   page.on("pageerror", (err) => errors.push(String(err)));
   const cdn = [];
+  const coils = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
+    if (url.pathname.endsWith("/marcus/coils.bin")) coils.push(url.pathname);
     if (url.protocol.startsWith("http") && url.hostname !== "localhost") cdn.push(req.url());
   });
 
@@ -57,7 +59,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
   expect(info.bones).toBe(65);
-  expect(info.triangles).toBe(name === "nia" ? 196206 : 197867);
+  expect(info.triangles).toBe(name === "nia" ? 196206 : 199947);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
@@ -69,6 +71,15 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
     await page.screenshot({ path: test.info().outputPath(`${name}-${view}.png`) });
   }
 
+  expect(coils).toEqual([]);
+  if (name === "marcus") {
+    const response = page.waitForResponse("**/marcus/coils.bin");
+    await page.evaluate(() => window.__skater.setView("face"));
+    const samples = await response;
+    expect(await samples.body()).toHaveLength(16000 * 9 * 2);
+    expect(coils).toHaveLength(1);
+  }
+
   expect(cdn, `requests off localhost: ${cdn.join(" | ")}`).toEqual([]);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
@@ -78,6 +89,9 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
   test.setTimeout(180000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && msg.text().includes("WebGLProgram")) errors.push(msg.text());
+  });
   await page.goto("/?level=beltline-eastside&skater=nia&skaters=1&look=toon&quality=high&mute=1");
   await page.waitForFunction(() => {
     const skaters = window.__atl?.skaters;
@@ -97,7 +111,7 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
       atl.skaterModel.holdFace(eyes, mouth);
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
-      return [peak("Blink.L"), peak("Smile.R"), peak("Jaw")];
+      return [peak("Blink.L"), peak("Smile.R"), peak("Jaw"), peak("RLCheer")];
     }
     return [await pose("closed", "neutral"), await pose("happy", "open")];
   });
@@ -105,6 +119,8 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
   expect(weights[1][0]).toBeLessThan(0.2);
   expect(weights[1][1]).toBeGreaterThan(weights[0][1]);
   expect(weights[1][2]).toBeGreaterThan(0.5);
+  expect(weights[0][3]).toBe(0);
+  expect(weights[1][3]).toBe(1);
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +130,7 @@ test("automatic quality downloads compact Marcus on a two-core desktop", async (
   const models = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith("/assets/skaters/marcus/") && path.endsWith(".glb")) models.push(path);
+    if (path.startsWith("/assets/skaters/marcus/") && /\.(glb|bin)$/.test(path)) models.push(path);
   });
   await page.goto("/?level=beltline&skater=marcus&skaters=0&look=toon&mute=1");
   await page.waitForFunction(() => window.__atl?.skaterModel.loaded);

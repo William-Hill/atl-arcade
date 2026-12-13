@@ -4257,6 +4257,14 @@ When a geodata level loads, its buildings land one by one, the nearest to the sp
 
 Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.
 
+## 2026-12-12 — Marcus portrait and facial performance
+
+Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).
+
+## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
+
+Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
 ## 2026-12-12 · Ralph McGill north approach height (#484)
 
 Rebuild the bridge art from the current Eastside Trail terrain. The old Angier concrete lies a median of 192 mm below the geodata ground, which shows as a gray wedge. The rebuilt concrete is a median of 19 mm above the ground and clears it at all 96 points on the 1 m sample grid. The rebuilt bank and porous shoulder clear the ground at all 375 sample points. Matched views on the Tesla T4 show the approach pavement where the wedge was.

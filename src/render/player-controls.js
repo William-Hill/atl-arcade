@@ -1,4 +1,4 @@
-// glTF gives every material all 14 targets, even when the deltas are zero.
+// glTF gives every material every target, even when the deltas are zero.
 // Bind each control only to the parts it actually deforms.
 export function bindShapes(meshes) {
   const bindings = new Map();
@@ -16,9 +16,10 @@ export function bindShapes(meshes) {
 }
 
 // Both desktop players have two baked hem poses and eight rigid wheels.
-export function playerControls(face, setWeight, wheels) {
+export function playerControls(face, setWeight, wheels, gaze = null) {
   let trail, drop, lastSpeed;
   function reset() {
+    gaze?.reset();
     face.set("open", "neutral");
     trail = 0;
     drop = 0.65;
@@ -40,7 +41,7 @@ export function playerControls(face, setWeight, wheels) {
   }
 
   reset();
-  return { face, reset, advanceJacket, wheelGaps: wheels ? wheelProbe(wheels) : null };
+  return { face, gaze, reset, advanceJacket, wheelGaps: wheels ? wheelProbe(wheels) : null };
 }
 
 // Number the four wheels on each skate by their bind-pose quadrant.

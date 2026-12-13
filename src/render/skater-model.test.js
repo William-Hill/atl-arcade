@@ -59,7 +59,7 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
 it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
   const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
   const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
-  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater\.glb$/);
+  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater-transfer\.glb$/);
   expect(statSync(hero).size).toBeLessThan(10_000_000);
   expect(createHash("sha256").update(readFileSync(hero)).digest("hex")).toBe(origin.candidate_sha256);
   const model = readGlbJson(hero);
@@ -72,6 +72,29 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   expect(origin.controls).toHaveLength(14);
   expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
 });
+
+for (const [name, folder, source, runtime, compression, origin] of [
+  ["desktop Nia", "nia/hero", "skater.glb", SKATER_MODELS.nia, "EXT_meshopt_compression", ["transfer_packaging"]],
+  ["desktop Marcus", "marcus", "skater.glb", SKATER_MODELS.marcus, "EXT_meshopt_compression", ["desktopPlayer", "transfer_packaging"]],
+]) {
+  it(`serves the current packed ${name} GLB with matching geometry and clip counts`, () => {
+    const input = new URL(`../../assets/skaters/${folder}/${source}`, import.meta.url);
+    const provenance = JSON.parse(readFileSync(new URL("provenance.json", input), "utf8"));
+    const variant = origin.reduce((record, key) => record[key], provenance);
+    const url = new URL(runtime);
+    const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+    const original = readGlbJson(input);
+    const packed = readGlbJson(url);
+    expect(url.href).toBe(new URL(variant.file, input).href);
+    // A new authoring export must be repacked with scripts/assets/pack-skater-transfer.mjs.
+    expect(hash(input)).toBe(variant.input_sha256);
+    expect(hash(url)).toBe(variant.sha256);
+    expect(statSync(url).size).toBeLessThan(statSync(input).size);
+    expect(packed.extensionsRequired).toEqual(expect.arrayContaining(["EXT_texture_webp", compression]));
+    expect(tris(packed)).toBe(tris(original));
+    expect(packed.animations.map((clip) => clip.name).sort()).toEqual(original.animations.map((clip) => clip.name).sort());
+  });
+}
 
 // The 1024 px phone variant (#74): compact geometry, same rig and clip names.
 describe.each(Object.keys(SKATERS))("the %s phone GLB", (name) => {

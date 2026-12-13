@@ -37,7 +37,7 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
 
 for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {
 
-test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ page }) => {
+test(`the packed ${name} GLB loads skinned with no console errors`, async ({ page }) => {
   const errors = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
@@ -128,12 +128,15 @@ test("automatic quality downloads compact Marcus on a two-core desktop", async (
   test.setTimeout(90000);
   await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }));
   const models = [];
+  const meshopt = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
     if (path.startsWith("/assets/skaters/marcus/") && /\.(glb|bin)$/.test(path)) models.push(path);
+    if (path.includes("meshopt_decoder")) meshopt.push(path);
   });
   await page.goto("/?level=beltline&skater=marcus&skaters=0&look=toon&mute=1");
   await page.waitForFunction(() => window.__atl?.skaterModel.loaded);
   expect(models).toEqual(["/assets/skaters/marcus/skater-1024.glb"]);
+  expect(meshopt).toEqual([]);
   expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
 });

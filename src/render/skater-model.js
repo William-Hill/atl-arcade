@@ -11,8 +11,8 @@ import { alignNiaClips, attachNia } from "./nia.js";
 
 // The shipped skater models. Vite bundles each GLB as an asset.
 export const SKATER_MODELS = {
-  nia: new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url).href,
-  marcus: new URL("../../assets/skaters/marcus/skater.glb", import.meta.url).href,
+  nia: new URL("../../assets/skaters/nia/hero/skater-transfer.glb", import.meta.url).href,
+  marcus: new URL("../../assets/skaters/marcus/skater-transfer.glb", import.meta.url).href,
 };
 
 // Phone models (#74) keep the compact body and the same skeleton and clip names.
@@ -106,6 +106,16 @@ export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) 
 const parsedDownloads = new WeakMap();
 const parsedUrls = new Map();
 
+// Only load the extra decoder for GLBs that use Meshopt. The compact and
+// NPC models still use Draco.
+const meshoptDecoder = {
+  supported: typeof WebAssembly === "object",
+  async decodeGltfBufferAsync(...args) {
+    const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
+    return MeshoptDecoder.decodeGltfBufferAsync(...args);
+  },
+};
+
 // Parses a skater GLB once. Returns a promise of { gltf, pristine }.
 // `bytes` is an optional promise from fetchSkaterModel().
 export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
@@ -116,6 +126,7 @@ export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
   if (parsed.has(key)) return parsed.get(key);
   const loader = new GLTFLoader();
   loader.setDRACOLoader(getDracoLoader());
+  loader.setMeshoptDecoder(meshoptDecoder);
   const promise = (async () => {
     const gltf = bytes ? await loader.parseAsync(await bytes, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
     if (name === "nia") alignNiaClips(gltf.animations);

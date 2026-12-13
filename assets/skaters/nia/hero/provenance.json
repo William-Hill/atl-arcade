@@ -72,6 +72,15 @@
     }
   },
   "candidate_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
+  "transfer_packaging": {
+    "issue": 561,
+    "date": "2026-12-13",
+    "file": "skater-transfer.glb",
+    "input_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
+    "sha256": "a13424ddbfd14fe975dd98959c5f9c6763a043e7972eaee295b46a46f2b2b8c0",
+    "tool": "glTF Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.5",
+    "settings": "Meshopt high with 14-bit positions. Braids and roots base color in 1536 px WebP at quality 78."
+  },
   "mesh_materials": [
     "Warm cream rib cotton and forest joggers",
     "Nia — continuous body skin and band",

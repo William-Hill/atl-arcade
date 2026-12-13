@@ -194,17 +194,28 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
     for (const [from, to] of [["marcus", "nia"], ["nia", "marcus"]]) {
       const style = { ...danceNamed("ATL Rydin", from), anim: "spin", time: 2.4, duration: 4.8 };
       const rolling = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], tick: 1, style };
-      view.attachModel(await loadSkaterModel(to));
+      const model = await loadSkaterModel(to);
+      view.attachModel(model);
       view.respawn(rolling);
       view.sync(rolling);
-      poses.push([view.clip, view.weights[view.clip], view.group.rotation.y, style.clip]);
+      const halfway = [view.clip, view.weights[view.clip], view.group.rotation.y, style.clip];
+      // Between beats five and six, the new rig must be partway through
+      // the stride even though it has just been attached.
+      view.respawn({ ...rolling, style: { ...style, time: 2.7 } });
+      const clip = model.animations.find((c) => c.name === view.clip);
+      const hips = model.skinnedMesh.skeleton.bones.find((b) => b.name.endsWith("Hips"));
+      const track = clip.tracks.find((t) => t.name === hips.name + ".position");
+      const expected = track.createInterpolant().evaluate(3.6 % clip.duration);
+      const gap = hips.position.distanceTo(hips.position.clone().fromArray(expected));
+      poses.push({ halfway, gap });
     }
     return poses;
   });
-  expect(poses).toEqual([
+  expect(poses.map((pose) => pose.halfway)).toEqual([
     ["dance_sitspin", 1, Math.PI, "dance_atlrydin"],
     ["dance_atlrydin", 1, 0, "dance_sitspin"],
   ]);
+  for (const pose of poses) expect(pose.gap).toBeLessThan(1e-5);
 });
 
 test("both Marcus player rigs transfer weight into dances and balance over the rail", async ({ page }) => {

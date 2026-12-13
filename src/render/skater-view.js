@@ -516,6 +516,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       blend = null;
       current = null;
       enter(anim.clip, 0);
+      // A model swap can land partway through a dance. Resume on its
+      // scoring beat, wrapping shorter clips such as Nia's Sit Spin.
+      if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
+        current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
+      }
       applyWeights();
       applyLean();
       mixer.update(0);

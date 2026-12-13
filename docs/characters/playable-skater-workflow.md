@@ -56,7 +56,7 @@ Keep the 65-joint order, names, bind matrices, clip names and lengths. Normalize
 
 ## 6. Export and verify the actual game
 
-Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's Unreal-assisted desktop player has 172,904 triangles and 7,718,852 bytes, within the desktop targets of 200,000 triangles and 10 MB. Portraits load 279,360 additional bytes for braid fibers. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
+Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's Unreal-assisted desktop player has 172,904 triangles and 7,707,072 bytes, within the desktop targets of 200,000 triangles and 10 MB. Portraits load 279,360 additional bytes for braid fibers. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
 
 Use explicit player, phone, NPC and far-LOD paths. Keep the compact family available while optimizing a replacement. Verify matching LOD joint order, NPC colors, character switches and both load orders. Test the normal Vite loader without file replacement, request interception or shader injection. Compare the browser response hash with the export record.
 
@@ -113,7 +113,11 @@ In Blender, subtract the neutral sample, convert centimeters to millimeters and 
 
 Compare both players in the portrait viewer with the same lens, exposure and lights anchored at each face height. Check the game separately under neighborhood light. For Nia, set the open lid weight to 0.21. Center the brown iris textures under those lids. Keep corner occlusion and lid shadow fixed to the socket as the iris moves.
 
-High-pass a cheek patch from Nia V3's LOD1 normal and SRMF textures, mirror the patches for tiling and combine them with the original normal and a 512 px roughness map. Register the frontal color study to the head UVs by projecting triangles from the held neutral view. Remove broad lighting, exclude the eyes and clamp the residual before adding local brow, lip and nose variation. Sample fine grain in bind space and fade it with pixel footprint. Approximate skin scattering with a warm directional wrap in the browser. Keep braid groove shading in the atlas and reduce hidden braid geometry before export.
+High-pass a cheek patch from Nia V3's LOD1 normal and SRMF textures, mirror the patches for tiling and combine them with the original normal and a 512 px roughness map. Register the frontal color study to the head UVs by projecting triangles from the held neutral view. Separate broad pigment from fine detail. Mask the eyes, reduce the nose-tip glint and bound the residual before adding brow and lip detail. Sample fine grain in bind space and fade it with pixel footprint. Approximate skin scattering with a warm directional wrap in the browser. Keep braid groove shading in the atlas and reduce hidden braid geometry before export.
+
+Check the neutral face with unlit color, plain clay and normal visualization. A highlight in unlit color belongs to the atlas. A ridge that persists in clay calls for checking the normals. In Blender, use `surface_fit.py` to average nearby head normals with less smoothing near the lids and lips. Offset the eye surfaces in depth across the basis and every blink shape. Inspect both corners from either side at rest, half blink and full closure.
+
+For the desktop eyes, project the live aperture onto a 15 mm virtual globe and rotate its sampling axes with gaze. Apply the resulting UVs to both color and emissive maps. Leaving the emissive texture in its original coordinates produces a second iris edge on turns. Anchor the lid shadow to the socket and calculate the reflection from the light and view directions. Check a held gaze, a moving turn and a cheer in the viewer and under Eastside light.
 
 ### Motion, export and checks
 

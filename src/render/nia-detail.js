@@ -13,23 +13,34 @@ export function eyeFinish(material, movement) {
       vec2 mm = transformed.xy * 1000. - center;
       // Keep the shadow of the lids fixed to the socket as the iris turns.
       socket = mm;
-      vec2 aim = fixation * vec2(1000., -1000.);
-      float depth = sqrt(max(0., 1.-dot(mm,mm)/196.));
-      vec2 slide = (transformed.xy-position.xy)*1000. - depth*aim;
-      // Center the irises under the relaxed lids with slight convergence.
-      slide += vec2(.83*sign(position.x), -.46);
-      vMapUv = clamp(vMapUv + slide/vec2(55.766,-27.883), .002, .998);
-      cornea = normalMatrix * mat3(skinMatrix) * vec3(mm-.28*aim+vec2(.83*sign(position.x),.56), 6.6);
+      // Project the iris onto a virtual globe using the live aperture position.
+      const float radius = 15.; // Millimeters
+      vec2 irisCenter = mm + vec2(.92*sign(position.x), -.14);
+      vec2 xy = irisCenter / radius;
+      vec3 globe = vec3(xy, sqrt(max(.01, 1.-dot(xy,xy))));
+      vec3 aim = normalize(vec3(fixation * vec2(1000., -1000.) / radius,1.));
+      vec3 right = normalize(cross(vec3(0.,1.,0.),aim));
+      vec3 up = cross(aim,right);
+      vec2 iris = vec2(dot(globe,right),-dot(globe,up)) * radius;
+      vMapUv = clamp(.5 + iris / vec2(57.6,28.), .002, .998);
+      // Keep the ambient iris fill registered to the moving color map.
+      #ifdef USE_EMISSIVEMAP
+        vEmissiveMapUv = vMapUv;
+      #endif
+      cornea = normalMatrix * mat3(skinMatrix) * vec3(irisCenter - 4.*aim.xy + vec2(-.94,.85), 8.);
     `);
     shader.fragmentShader = "varying vec3 cornea; varying vec2 socket;\n" +
       shader.fragmentShader.replace("#include <opaque_fragment>", `
-        float corner = smoothstep(8.,16.,abs(socket.x));
-        float lid = smoothstep(-2.1,3.2,socket.y+.016*socket.x*socket.x);
-        outgoingLight *= (1.-.66*lid)*mix(vec3(1.),vec3(.39,.24,.2),corner);
+        float corner = smoothstep(4.7,13.1,abs(socket.x));
+        float lid = smoothstep(-1.9,4.5,socket.y+.024*socket.x*socket.x);
+        float rim = 1.-smoothstep(-4.9,-3.2,socket.y-.01*socket.x*socket.x);
+        // Let the corneal reflection dominate the underlying material gloss.
+        outgoingLight -= .65*(reflectedLight.directSpecular + reflectedLight.indirectSpecular);
+        outgoingLight *= (1.-.83*lid)*(1.-.52*rim)*mix(vec3(1.),vec3(.48,.28,.27),corner);
         #if NUM_DIR_LIGHTS > 0
           vec3 halfLight = normalize(directionalLights[0].direction + normalize(vViewPosition));
           float highlight = max(0., dot(normalize(cornea), halfLight));
-          outgoingLight += directionalLights[0].color * (.3*pow(highlight,380.) + .015*pow(highlight,45.))*(1.-corner);
+          outgoingLight += directionalLights[0].color * (.38*pow(highlight,510.) + .023*pow(highlight,48.))*(1.-corner);
         #endif
         #include <opaque_fragment>`);
   };

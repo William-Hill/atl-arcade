@@ -34,6 +34,12 @@ function shadeLids(material, closure) {
         float wrap = max(0., (lightAngle+.35)/1.35) - max(0.,lightAngle);
         outgoingLight += diffuseColor.rgb * vec3(.42,.18,.12)*smoothstep(1440.,1480.,lidPoint.y)*wrap*directionalLights[0].color;
       #endif
+      // Taper the sheen along the sides of the nose and brows.
+      float faceShade = smoothstep(38.,59.,mm.z);
+      float socket = (1.-smoothstep(.4,1.,length((mm.xy-vec2(2.+sign(mm.x)*33.,1544.))/vec2(25.,14.))))*faceShade;
+      float ridge = smoothstep(4.,12.,abs(mm.x-2.))*(1.-smoothstep(19.,33.,abs(mm.x-2.)));
+      float side = ridge*(1.-smoothstep(11.,28.,abs(mm.y-1519.)))*faceShade;
+      outgoingLight -= reflectedLight.directSpecular * (.1+.42*max(socket,side));
       float u = abs(lidPoint.x - 2.0) - 33.0;
       float v = lidPoint.y - (1538.7 + 0.11*u + 0.011*u*u);
       float close = smoothstep(0.45, 1.0, lidClosure) * smoothstep(30.0, 50.0, lidPoint.z);
@@ -42,6 +48,12 @@ function shadeLids(material, closure) {
       vec3 lid = vec3(0.13,0.043,0.021) * (0.36 + min(1.0, length(outgoingLight)));
       float lash = 1.0 - smoothstep(0.25,1.36,abs(v));
       outgoingLight = mix(outgoingLight, lid * (1.0 - 0.91 * lash), fold);
+      // Trace the wet edge and crease just below the moving lid.
+      float arc = v-.34+.02*u;
+      float crease = 1.-smoothstep(.18,1.48,abs(arc+3.1));
+      float lowerRim = 1.-smoothstep(.05,.7,abs(arc));
+      outgoingLight *= 1.-socket*(1.-close)*(.32*crease+.35*(1.-smoothstep(0.,1.2,abs(arc+1.))));
+      outgoingLight += vec3(.077,.048,.040)*(1.-smoothstep(3.,11.,abs(u)))*lowerRim*socket*(1.-close);
       float waterline = (1.0-smoothstep(0.1,1.3,abs(v+0.7))) *
                         (1.0-smoothstep(10.0,17.0,abs(u))) * smoothstep(30.0,50.0,lidPoint.z);
       outgoingLight = mix(outgoingLight, min(outgoingLight,vec3(.18,.068,.038)),waterline);
@@ -68,19 +80,20 @@ function shadeLids(material, closure) {
       float grain = fine * marbling(planar*3.1);
       float complexion = smoothstep(.018,.085,diffuseColor.r);
       float flecks = smoothstep(.28,.46,marbling(planar*1.55));
-      float variation = fine*(grain*.135 + .11*marbling(planar*.51) - .19*flecks);
+      float variation = fine*(grain*.125 + .13*marbling(planar*.51) - .218*flecks);
       diffuseColor.rgb *= 1.+complexion*variation;
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
-      float nose = 1.-smoothstep(8.,19.,length(mm.xy-vec2(3.,1518.)));
+      float nose = 1.-smoothstep(.42,1.1,length((mm.xy-vec2(3.,1514.))/vec2(16.,24.)));
+      float brow = smoothstep(1548.,1560.,mm.y)*(1.-smoothstep(1572.,1582.,mm.y));
       // The baked cheek sample supplies pore roughness. Keep the T-zone
       // smoother and fade to a stable average at skating distance.
       float lip = 1.-smoothstep(.66,1.1,length((mm.xy-vec2(2.,1476.))/vec2(29.,13.)));
-      roughnessFactor = mix(.64, roughnessFactor-.085+variation*.25-.025*nose-.055*lip, fine*complexion);
+      roughnessFactor = mix(.64, roughnessFactor-.123+variation*.28-.026*nose-.075*lip+.145*brow, fine*complexion);
     `).replace("#include <normal_fragment_maps>", `
       #include <normal_fragment_maps>
       vec3 pores = vec3(grain,marbling(planar*2.52+31.),marbling(planar*3.64+21.));
-      normal = normalize(normal+fine*complexion*pores*.155);
+      normal = normalize(normal+fine*complexion*pores*.145);
     `);
   };
   material.customProgramCacheKey = () => "skater-face-nia-eyelids";
@@ -122,8 +135,18 @@ function skinAndHair(meshes, closure, movement) {
     }
     if (material.name.startsWith("Nia matching dark brown")) eyeFinish(material, movement);
     if (material.name.startsWith("Ivory enamel")) {
-      // Fill the enamel in the shadow of the upper lip.
-      material.emissive.copy(material.color).multiplyScalar(.22);
+      // Fill the enamel in the shadow of the upper lip and darken the corners.
+      material.emissive.copy(material.color).multiplyScalar(.19);
+      material.customProgramCacheKey = () => "nia-enamel";
+      material.onBeforeCompile = (shader) => {
+        shader.vertexShader = "varying float enamelX;\n" + shader.vertexShader.replace(
+          "#include <begin_vertex>", "#include <begin_vertex>\nenamelX = position.x * 1000.;"
+        );
+        shader.fragmentShader = "varying float enamelX;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
+          float sides = smoothstep(5.,21.,abs(enamelX-2.));
+          outgoingLight *= 1. - .7*sides;
+          #include <opaque_fragment>`);
+      };
     }
     if (body) shadeBody(material);
     if (material.name.startsWith("Nia skin baked")) shadeLids(material, closure);

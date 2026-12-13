@@ -4278,3 +4278,7 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-13 — Keep Nia’s eye fill aligned with gaze
+
+Use the same virtual-globe coordinates for the iris color and its emissive fill. The stationary fill left a second iris edge visible when the gaze moved. Keep the socket shadow fixed to the lids. Bake cap depth, facial shading normals and regional pigment into the desktop model to soften the nose highlight while retaining the original cheek and jaw positions. Use the matched viewer light and Eastside daylight to review the result.

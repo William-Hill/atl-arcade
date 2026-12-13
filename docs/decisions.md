@@ -4378,6 +4378,12 @@ Decisions:
 
 Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.
 
+## 2026-12-13 — Carry the supporting skate through Marcus’s dance set (#591)
+
+Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
+
+Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).
+
 ## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
 
 The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).

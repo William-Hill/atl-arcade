@@ -49,7 +49,7 @@ export function writeGlb(path, { json, bin }) {
   fs.writeFileSync(path, Buffer.concat([header, h1, text, h2, binChunk]));
 }
 
-function accessorBytes({ json, bin }, index) {
+export function accessorBytes({ json, bin }, index) {
   const acc = json.accessors[index];
   const bv = json.bufferViews[acc.bufferView];
   const elem = COMP_SIZE[acc.componentType] * COMP_COUNT[acc.type];

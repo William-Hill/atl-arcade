@@ -242,7 +242,7 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   const updateDetail = chase && name === "marcus" && !small ? await prepareMarcusDetail(gltf, skinnedMeshes) : null;
   // The face decals are a bonus: if one fails to load, keep the model with
   // its painted face rather than drop to the capsule.
-  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes);
+  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes, chase);
   let face = null;
   try {
     face = controls?.face ?? (await attachFace(skinnedMeshes, name));

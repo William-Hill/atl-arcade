@@ -4320,3 +4320,9 @@ Sample pigment and pore relief in the desktop player’s bind pose so the face, 
 Keep the 100 BPM clock and existing scoring windows. Spread Marcus’s fastest gestures across more of each beat and close all 12 desktop dance loops in the offline bake. At game tempo, peak wrist speed in Swag Surf fell from 14.29 to 4.58 m/s and in Walk It Out from 10.12 to 2.69 m/s. See the [dance workflow](characters/marcus-portrait.md#dance-rhythm-at-100-bpm).
 
 Both players can select Cross Step and Smooth Quad with the Spin button. Use the clip’s entry in the move table to decide body rotation so the footwork stays visible. Toe Spin and Sit Spin turn once, including when Sit Spin stands in for ATL Rydin.
+
+## 2026-12-13 — Smooth Nia’s weight transfer and gather the bomber at each elbow
+
+Filter the support signal across each loop before solving the legs in Unreal, with one frame of anticipation. Preserve each skate’s keyed path and let the chest and neck settle after the hips. Bake the result into Push, Coast, both carves and Land. In Three.js, measure each forearm against its bind axis after pose mixing and IK. The pushed-up sleeves compress over a smaller range of bend than Marcus’s. Keep the spring-driven hem independent. Vary roughness over the peach nylon folds and drop empty morph layers on each chase mesh to limit GPU allocations.
+
+Ease Nia’s mesh onto the rail over up to 120 ms of simulation time. Shorten that interval to fit the remaining rail and clear the offset on exit. During the last 160 ms of a descending hop, blend toward the first landing pose based on the height above the sampled floor and fall speed. Start playback of Land at touchdown. At path edges, check the rim of each wheel that crosses surfaces so a raised edge can support the skate before the wheel center crosses it.

@@ -2,7 +2,7 @@ import { prepareCurls } from "./marcus-curls.js";
 import { attachMarcusPortrait } from "./marcus-portrait.js";
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { EYES, FACE, MOUTHS } from "./face-anim.js";
-import { bindShapes, playerControls } from "./player-controls.js";
+import { bindShapes, fabricMotion, playerControls } from "./player-controls.js";
 
 // Normalized MetaHuman Animator samples retimed to one banked combo.
 // The jaw peaks first, then the upper lip, then the cheeks on release.
@@ -97,7 +97,7 @@ export function marcusControls(meshes) {
   if (cuff) {
     const boots = bootMotion(cuff.skeleton, setWeight);
     const folds = meshes.some((m) => m.morphTargetDictionary?.["Sleeve.L"] !== undefined)
-      ? fabricMotion(cuff.skeleton, setWeight)
+      ? fabricMotion(meshes, setWeight)
       : null;
     controls.flexBoots = () => {
       boots();
@@ -105,29 +105,6 @@ export function marcusControls(meshes) {
     };
   }
   return controls;
-}
-
-// Project each joint's local Y onto its rest axis. A twist about
-// the limb does not compress the sleeve or the shorts.
-function fabricMotion({ bones, boneInverses }, setWeight) {
-  const joints = [];
-  for (const side of ["Left", "Right"]) {
-    for (const [part, shape] of [["ForeArm", "Sleeve"], ["Leg", "Shorts"]]) {
-      const index = bones.findIndex((bone) => bone.name.endsWith(side + part));
-      const bone = bones[index];
-      const rest = new Vector3(0, 1, 0)
-        .transformDirection(boneInverses[index].clone().invert())
-        .transformDirection(boneInverses[bones.indexOf(bone.parent)]);
-      joints.push({ bone, rest, key: shape + "." + side[0] });
-    }
-  }
-  const axis = new Vector3();
-  return () => {
-    for (const { bone, rest, key } of joints) {
-      axis.set(0, 1, 0).applyQuaternion(bone.quaternion);
-      setWeight(key, MathUtils.clamp((0.94 - axis.dot(rest)) / 0.92, 0, 1));
-    }
-  };
 }
 
 // The high top and lower calf share a bend below the rig's ankle pivot.

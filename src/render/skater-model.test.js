@@ -69,7 +69,8 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
   expect(joints(model)).toEqual(joints(compact));
   expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
-  expect(origin.controls).toHaveLength(18);
+  expect(origin.controls).toHaveLength(20);
+  expect(origin.controls).toEqual(expect.arrayContaining(["HemDrop", "HemTrail", "Sleeve.L", "Sleeve.R"]));
   expect(origin.controls).toEqual(expect.arrayContaining(["RLHalf", "RLGrin", "RLCheer", "RLFocus"]));
   expect(model.animations.map((a) => a.name).sort()).toEqual(compact.animations.map((a) => a.name).sort());
   const fibers = readFileSync(new URL("roots.bin", hero));

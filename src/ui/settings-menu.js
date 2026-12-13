@@ -4,8 +4,8 @@
 // A native <dialog> opened with showModal(): the browser keeps the focus in
 // it, Escape closes it, and the page behind it is inert. The game stops while
 // it is open. Each change saves at once. The ink and the bloom apply at
-// once, and so does the reduced motion (#97); the tier, the look, the
-// walkers and the shadows need a reload, and
+// once, and so do the reduced motion (#97) and the effect time (#502); the
+// tier, the look, the walkers and the shadows need a reload, and
 // the menu says so and offers a "Reload now" button.
 
 import { PED_CHOICES, TIERS, applicableKeys, effectiveReducedMotion, effectiveSettings, liveToggles, normalizeSettings, reduceMotionChoice, reloadKeys, tierPeds } from "./settings.js";
@@ -18,6 +18,14 @@ const TIER_TEXT = {
   high: ["High", "Shadows, soft light, bloom, longer view."],
 };
 const LOOK_TEXT = { toon: "Toon (cel shading)", pbr: "PBR (realistic light)" };
+// The effect time (#502): the sparks, the trails and the comic effects.
+export const FX_TIME_TEXT = {
+  legend: "Effect time",
+  smooth: ["Smooth", "Effects move on each frame."],
+  stepped: ["Stepped", "Effects hold each picture for 1/12 s, as in a cartoon."],
+  url: "The page address set this. The address wins after a reload.",
+  reduced: "Reduce motion is on, so the effects stay smooth.",
+};
 // "Reset progress" (#220, GDD Edge Cases E-5 and E-8).
 export const PROGRESS_TEXT = {
   legend: "Progress",
@@ -128,13 +136,14 @@ function option(parent, { type, name, value, id, title, hint }) {
 // did not keep it, else null. canOpen(): false while photo mode or the
 // full map is open. onChange(open). deviceMotion(): the
 // prefers-reduced-motion media query now (#97). onMotion(settings) applies
-// the reduced-motion choice at once. `progress` (#220), when given, adds
+// the reduced-motion choice at once. onFxTime(settings) applies the effect
+// time (settings.fxTime, #502) at once. `progress` (#220), when given, adds
 // "Reset progress": { saved() is false when the landmark progress does not
 // reach the browser storage, onReset() clears it after the confirm }.
 // `version` (#453), when given, adds the version button: the newest released
 // version of src/content/changelog.js. It opens "What is new"; loadWhatsNew()
 // loads that dialog (src/ui/whats-new.js) on the first open.
-export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
+export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, onFxTime = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
   if (!document.getElementById("settings-menu-style")) el("style", document.head, { id: "settings-menu-style", textContent: STYLE });
 
   let state = normalizeSettings(choice);
@@ -187,6 +196,13 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     // pulse motion and the comic effects. The sounds stay.
     reduceMotion: option(fxSet, { type: "checkbox", name: "reduce-motion", value: "on", id: "settings-reduce-motion", title: "Reduce motion", hint: "Applies at once." }),
   };
+
+  // The effect time (#502): smooth or stepped. It applies at once.
+  const fxTimeSet = el("fieldset", dialog, { id: "settings-fx-time" });
+  el("legend", fxTimeSet, { textContent: FX_TIME_TEXT.legend });
+  const fxTimeInputs = {};
+  for (const mode of ["smooth", "stepped"]) fxTimeInputs[mode] = option(fxTimeSet, { type: "radio", name: "settings-fx-time", value: mode, id: `settings-fx-time-${mode}`, title: FX_TIME_TEXT[mode][0], hint: FX_TIME_TEXT[mode][1] }).input;
+  const fxTimeNote = el("p", fxTimeSet, { className: "settings-note", id: "settings-fx-time-note" });
 
   // Controls (#328): a button that opens the Controls screen
   // (src/ui/remap-screen.js): the remap, One-button tricks, Relaxed timing.
@@ -317,6 +333,9 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
 
     fx.shadows.input.checked = next.shadows;
     const device = deviceMotion();
+    for (const [k, input] of Object.entries(fxTimeInputs)) input.checked = state.fxTime === k;
+    fxTimeNote.textContent = [sources.fxTime === "url" ? FX_TIME_TEXT.url : "", effectiveReducedMotion(state.reduceMotion, device) ? FX_TIME_TEXT.reduced : ""].filter(Boolean).join(" ");
+    fxTimeNote.hidden = !fxTimeNote.textContent;
     fx.reduceMotion.input.checked = effectiveReducedMotion(state.reduceMotion, device);
     fx.reduceMotion.small.textContent = `No camera shake, wider view, beat pulse motion or comic effects. Sounds stay. ${state.reduceMotion === "auto" ? `Follows your device (${device ? "on" : "off"}).` : "Your choice."} Applies at once.`;
     // The live toggles need the matching pass in the running chain.
@@ -349,6 +368,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     stored = saved;
     if (key === "ink" || key === "bloom") onLive(state);
     if (key === "reduceMotion") onMotion(state);
+    if (key === "fxTime") onFxTime(state);
     show();
     const note = saved ? "Saved." : "Your browser does not keep settings, so this lasts for this page only.";
     const list = blocked.map((k) => KEY_TEXT[k]).join(", ");
@@ -383,6 +403,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     const def = effectiveSettings({ ...state, shadows: "auto" }, autoQuality).shadows;
     change({ shadows: fx.shadows.input.checked === def ? "auto" : fx.shadows.input.checked }, "shadows");
   });
+  for (const [k, input] of Object.entries(fxTimeInputs)) input.addEventListener("change", () => input.checked && change({ fxTime: k }, "fxTime"));
   fx.reduceMotion.input.addEventListener("change", () => change({ reduceMotion: reduceMotionChoice(fx.reduceMotion.input.checked, deviceMotion()) }, "reduceMotion"));
   for (const key of ["ink", "bloom"]) fx[key].input.addEventListener("change", () => change({ [key]: fx[key].input.checked }, key));
 

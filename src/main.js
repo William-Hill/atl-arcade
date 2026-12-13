@@ -1509,6 +1509,8 @@ const settingsMenu = createSettingsMenu({
   onSave: (s) => writeSettings(settingsStorage, s),
   onLive: (s) => setPostToggles(post, s),
   onMotion: (s) => effects.setReducedMotion(motionChoice(s)),
+  // The effect time row (#502, #302): smooth or stepped, at once.
+  onFxTime: (s) => effects.setTime(s.fxTime),
   deviceMotion: () => effects.deviceReducedMotion,
   reload: (keys, carry) => window.location.assign(reloadHref(window.location.href, keys, carry)),
   canOpen: () => !photo.isOpen && !fullmap?.isOpen,

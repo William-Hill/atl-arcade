@@ -33,17 +33,18 @@ export function minimapIconSize(css) {
   return Math.max(ICON_SIZE.minimapMin, Math.round(css * ICON_SIZE.minimapShare));
 }
 
-export const ICON_COLORS = { ink: "#0b0b12", paper: "#f3f3f7", white: "#ffffff", gray: "#6f7488", gold: "#ffd166" };
-
 // The 4 looks of the GDD icon table. `line` is the outline width as a share
 // of the icon size. The state reads by shape and mark, not by color only:
 // a dashed circle with "?", a circle with a thick outline and the kind
 // glyph, a circle with the glyph and a check mark, a square with an arrow.
+// `fill`, `stroke` and `markColor` are keys of the style tokens
+// (src/ui/canvas-tokens.js, #302), not colors: the canvas part reads the
+// token values of the page.
 export const ICON_STYLES = {
-  unknown: { shape: "circle", fill: ICON_COLORS.gray, stroke: ICON_COLORS.paper, line: 0.08, dashed: true, mark: "?", markColor: ICON_COLORS.paper, check: false },
-  found: { shape: "circle", fill: ICON_COLORS.white, stroke: ICON_COLORS.ink, line: 0.12, dashed: false, mark: "glyph", markColor: ICON_COLORS.ink, check: false },
-  claimed: { shape: "circle", fill: ICON_COLORS.gold, stroke: ICON_COLORS.ink, line: 0.08, dashed: false, mark: "glyph", markColor: ICON_COLORS.ink, check: true },
-  edge: { shape: "square", fill: ICON_COLORS.white, stroke: ICON_COLORS.ink, line: 0.1, dashed: false, mark: "arrow", markColor: ICON_COLORS.ink, check: false },
+  unknown: { shape: "circle", fill: "unknown", stroke: "paper", line: 0.08, dashed: true, mark: "?", markColor: "paper", check: false },
+  found: { shape: "circle", fill: "white", stroke: "ink", line: 0.12, dashed: false, mark: "glyph", markColor: "ink", check: false },
+  claimed: { shape: "circle", fill: "gold", stroke: "ink", line: 0.08, dashed: false, mark: "glyph", markColor: "ink", check: true },
+  edge: { shape: "square", fill: "white", stroke: "ink", line: 0.1, dashed: false, mark: "arrow", markColor: "ink", check: false },
 };
 
 // The look of a spot. An edge marker stops at Found, and then it is the

@@ -4,7 +4,8 @@
 // the Guide tab all draw with drawSpotIcon(), so an icon looks the same in
 // every place and in both looks (the maps are 2D, not part of the 3D scene).
 
-import { CHECK, GLYPH, ICON_COLORS, ICON_STYLES, glyphStrokes } from "./landmark-icons.js";
+import { canvasTokens, onCanvasTokens } from "./canvas-tokens.js";
+import { CHECK, GLYPH, ICON_STYLES, glyphStrokes } from "./landmark-icons.js";
 
 function strokeLines(ctx, lines, scale) {
   ctx.beginPath();
@@ -23,12 +24,14 @@ function strokeLines(ctx, lines, scale) {
 // pulseAt() or null.
 export function drawSpotIcon(ctx, icon, x, y, size, { angle = 0, pulse = null } = {}) {
   const style = ICON_STYLES[icon.look] ?? ICON_STYLES.unknown;
+  // The colors are the style tokens of the page (#302).
+  const colors = canvasTokens();
   ctx.save();
   ctx.translate(x, y);
   if (pulse) {
     ctx.save();
     ctx.globalAlpha = pulse.ring.alpha;
-    ctx.strokeStyle = ICON_COLORS.gold;
+    ctx.strokeStyle = colors.gold;
     ctx.lineWidth = size * 0.1;
     ctx.beginPath();
     ctx.arc(0, 0, size * pulse.ring.r, 0, Math.PI * 2);
@@ -43,9 +46,9 @@ export function drawSpotIcon(ctx, icon, x, y, size, { angle = 0, pulse = null } 
   ctx.beginPath();
   if (style.shape === "square") ctx.rect(-r, -r, r * 2, r * 2);
   else ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = style.fill;
+  ctx.fillStyle = colors[style.fill];
   ctx.fill();
-  ctx.strokeStyle = style.stroke;
+  ctx.strokeStyle = colors[style.stroke];
   ctx.lineWidth = line;
   if (style.dashed) {
     // 8 dashes around the circle, with butt ends so the gaps stay open.
@@ -58,15 +61,15 @@ export function drawSpotIcon(ctx, icon, x, y, size, { angle = 0, pulse = null } 
   ctx.lineCap = "round";
 
   if (style.mark === "?") {
-    ctx.fillStyle = style.markColor;
-    ctx.font = `800 ${Math.max(8, Math.round(size * 0.62))}px system-ui, sans-serif`;
+    ctx.fillStyle = colors[style.markColor];
+    ctx.font = `800 ${Math.max(8, Math.round(size * 0.62))}px ${colors.font}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("?", 0, size * 0.04);
   } else {
     ctx.save();
     if (style.mark === "arrow") ctx.rotate(angle);
-    ctx.strokeStyle = style.markColor;
+    ctx.strokeStyle = colors[style.markColor];
     ctx.lineWidth = Math.max(1, GLYPH.line * size);
     strokeLines(ctx, glyphStrokes(style.mark === "arrow" ? "edge" : icon.kind), GLYPH.box * size);
     ctx.restore();
@@ -74,21 +77,43 @@ export function drawSpotIcon(ctx, icon, x, y, size, { angle = 0, pulse = null } 
 
   if (style.check) {
     ctx.translate(CHECK.at[0] * size, CHECK.at[1] * size);
-    ctx.fillStyle = ICON_COLORS.ink;
+    ctx.fillStyle = colors.ink;
     ctx.beginPath();
     ctx.arc(0, 0, CHECK.r * size, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = ICON_COLORS.white;
+    ctx.strokeStyle = colors.white;
     ctx.lineWidth = Math.max(1, CHECK.line * size);
     strokeLines(ctx, [CHECK.mark], size);
   }
   ctx.restore();
 }
 
+// Draws the icon of a small icon canvas (iconCanvas()) from its data.
+function paintIconCanvas(c) {
+  const dpr = Number(c.dataset.dpr);
+  const size = Number(c.dataset.size);
+  const box = Math.ceil(size * 1.25);
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, box, box);
+  drawSpotIcon(ctx, { kind: c.dataset.kind, look: c.dataset.look }, box / 2, box / 2, size);
+}
+
+// A theme change draws each small icon on the page again.
+let repaintOnTheme = false;
+function watchTheme() {
+  if (repaintOnTheme) return;
+  repaintOnTheme = true;
+  onCanvasTokens(() => {
+    for (const c of document.querySelectorAll("canvas.spot-icon")) paintIconCanvas(c);
+  });
+}
+
 // A small canvas with one icon, for the legend and the Guide tab rows.
 // `size` is in CSS pixels. The canvas is decoration (aria-hidden): the text
 // beside it says the state.
 export function iconCanvas(icon, size = 24) {
+  watchTheme();
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
   // Room for the check mark, which goes past the circle.
   const box = Math.ceil(size * 1.25);
@@ -99,8 +124,7 @@ export function iconCanvas(icon, size = 24) {
   c.style.width = `${box}px`;
   c.style.height = `${box}px`;
   c.setAttribute("aria-hidden", "true");
-  const ctx = c.getContext("2d");
-  ctx.scale(dpr, dpr);
-  drawSpotIcon(ctx, icon, box / 2, box / 2, size);
+  Object.assign(c.dataset, { kind: icon.kind ?? "", look: icon.look ?? "", size: String(size), dpr: String(dpr) });
+  paintIconCanvas(c);
   return c;
 }

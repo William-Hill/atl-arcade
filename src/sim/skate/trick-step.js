@@ -344,7 +344,7 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
   const startObDance = (st) => {
     const button = st.button === "style2" ? "style2" : "style1";
     const move = STYLE.moves[BUTTONS.indexOf(button)];
-    const d = danceNamed(st.name) ?? danceFor(button, skaterEnv.skater, st.dir ?? "n");
+    const d = danceNamed(st.name, skaterEnv.skater) ?? danceFor(button, skaterEnv.skater, st.dir ?? "n");
     style = { id: move.id, button: BUTTONS.indexOf(button), name: d.name, clip: d.clip, dir: st.dir ?? "n", time: 0, duration: styleDuration(d, skaterEnv.bpm), points: d.points, anim: move.anim, held: false };
   };
   const obDance = ob && ob.start && ob.start.kind === "dance" ? ob.start : null;

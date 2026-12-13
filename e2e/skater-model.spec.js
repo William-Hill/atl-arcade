@@ -182,3 +182,48 @@ test("automatic quality downloads compact Marcus on a two-core desktop", async (
   expect(models).toEqual(["/assets/skaters/marcus/skater-1024.glb"]);
   expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
 });
+
+test("both Marcus player rigs transfer weight into dances and balance over the rail", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const results = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const results = [];
+    for (const small of [false, true]) {
+      const model = await loadSkaterModel("marcus", null, { small });
+      const view = createSkaterView({ fxScale: 0 });
+      view.attachModel(model);
+      const rolling = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], tick: 1 };
+      const entries = [];
+      for (const clip of ["dance_crisscross", "dance_prep", "dance_jamstep"]) {
+        view.respawn(rolling);
+        view.sync({ ...rolling, style: { clip, time: 0.1, duration: 1.2 } }, 0.1);
+        entries.push(view.weights[clip]);
+      }
+      const position = (name) => {
+        const bone = model.skinnedMesh.skeleton.bones.find((b) => b.name.endsWith(name));
+        return bone.getWorldPosition(bone.position.clone());
+      };
+      const grind = (balance) => {
+        const state = { ...rolling, state: "grind", grind: { balance, time: 1 } };
+        view.respawn(state);
+        view.sync(state);
+        return ["Hips", "LeftFoot", "RightFoot"].map(position);
+      };
+      const centered = grind(0);
+      const drift = grind(0.9).map((p, i) => p.distanceTo(centered[i]));
+      const ride = model.animations.find((c) => c.name === "dance_atlrydin");
+      results.push({ entries, drift, duration: ride.duration });
+    }
+    return results;
+  });
+  for (const { entries, drift, duration } of results) {
+    expect(duration).toBeCloseTo(6.4);
+    for (const weight of entries) {
+      expect(weight).toBeGreaterThan(0);
+      expect(weight).toBeLessThan(1);
+    }
+    expect(drift[0]).toBeGreaterThan(0.07);
+    expect(Math.max(...drift.slice(1))).toBeLessThan(0.002);
+  }
+});

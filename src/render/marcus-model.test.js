@@ -1,6 +1,45 @@
 import { expect, it } from "vitest";
+import { Bone, Skeleton, Vector3 } from "three";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { marcusControls } from "./marcus-model.js";
+
+it("bends each boot with its shin even when the feet use different bind axes", () => {
+  const bones = [];
+  for (const [side, sign] of [["Left", 1], ["Right", -1]]) {
+    const shin = new Bone();
+    const foot = new Bone();
+    foot.name = side + "Foot";
+    shin.add(foot);
+    shin.rotation.z = sign * 0.2;
+    foot.rotation.y = sign * 0.7;
+    shin.updateMatrixWorld(true);
+    bones.push(shin, foot);
+  }
+  const mesh = {
+    skeleton: new Skeleton(bones),
+    material: { name: "Skates - black leather" },
+    morphTargetDictionary: { HemDrop: 0, "CuffPitch.L": 1, "CuffSide.L": 2, "CuffPitch.R": 3, "CuffSide.R": 4 },
+    morphTargetInfluences: [],
+    geometry: { morphAttributes: { position: Array.from({ length: 5 }, () => ({ array: [1, 0, 0] })) } },
+  };
+  const controls = marcusControls([mesh]);
+  controls.flexBoots();
+  for (const value of mesh.morphTargetInfluences.slice(1)) expect(value).toBeCloseTo(0);
+
+  // Hold the left boot flat while its shin leans forward. Roll the right
+  // boot outwards relative to its shin. Both movements are in bind space.
+  const [leftShin, leftFoot, , rightFoot] = bones;
+  const leftBind = leftShin.quaternion.clone().multiply(leftFoot.quaternion);
+  leftShin.rotateOnWorldAxis(new Vector3(1, 0, 0), Math.PI / 6);
+  leftFoot.quaternion.copy(leftShin.quaternion).invert().multiply(leftBind);
+  rightFoot.rotateOnWorldAxis(new Vector3(0, 0, 1), -Math.PI / 6);
+  controls.flexBoots();
+  const [, pitchL, sideL, pitchR, sideR] = mesh.morphTargetInfluences;
+  expect(pitchL).toBeCloseTo(-0.5);
+  expect(sideL).toBeCloseTo(0);
+  expect(pitchR).toBeCloseTo(0);
+  expect(sideR).toBeCloseTo(-0.5);
+});
 
 it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i Hz", (fps) => {
   const names = ["HemDrop", "Blink.L", "Smile.L", "Jaw", "LipLift", "RLGrin", "RLCheer"];

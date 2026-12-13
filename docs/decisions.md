@@ -4286,3 +4286,7 @@ After #550, the trunk volume of a tree is the bark radius plus the skater body r
 ## 2026-12-13 — Solve Marcus's skating offline in Unreal
 
 Use UE 5.9 Control Rig and Full Body IK to bring the hips closer to the supporting skate and let the shoulders follow through the existing jacket weights. The first pass was hard to see from behind, so Marcus now dips deeper before pushing and reaches farther into turns. Distribute the bend up his back to keep the hem clear of his thighs. Bake four loops to the 65-joint GLB so the Three.js mixer can blend them with the other 31 clips and apply terrain IK. Use MetaHuman Animator's bundled test footage for the timing of one mouth opening, mapped to Marcus's cheer. The game clock drives the face, with turn focus and landing recovery still hand-timed. See the [rebuild and checks](characters/marcus-portrait.md#unreal-skating-and-metahuman-cheer).
+
+## 2026-12-13 — Let Marcus's high tops bend with his shins
+
+A rigid cuff exaggerated the bend above the skate, and the knees twisted abruptly during crossovers. Smooth the knee plane and shin twist in the four rolling loops and let the lifted skate follow the shin. Drive the leather and calf together from the final ankle rotation so blended poses and uneven ground get the same response. The sole and wheels stay rigid for the terrain probes. See [knee tracking and boot flex](characters/marcus-portrait.md#knee-tracking-and-boot-flex).

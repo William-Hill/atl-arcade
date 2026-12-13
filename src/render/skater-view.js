@@ -419,6 +419,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       applyWeights();
       applyLean();
       mixer.update(0);
+      model.controls?.flexBoots?.();
     },
     // beat: optional { time, bpm } from the game beat clock. Without it the
     // view counts its own time at the default BPM.
@@ -480,6 +481,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) settleWheels(state);
           ikMs = performance.now() - t0;
         }
+        model.controls?.flexBoots?.();
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
           model.controls.rollWheels?.(state, dt);

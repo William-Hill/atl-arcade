@@ -1,6 +1,6 @@
 import { prepareCurls } from "./marcus-curls.js";
 import { attachMarcusPortrait } from "./marcus-portrait.js";
-import { MathUtils } from "three";
+import { MathUtils, Quaternion, Vector3 } from "three";
 import { EYES, FACE, MOUTHS } from "./face-anim.js";
 import { bindShapes, playerControls } from "./player-controls.js";
 
@@ -93,7 +93,38 @@ export function marcusControls(meshes) {
   const wheels = meshes.find((m) => m.material.name === "Skates - teal urethane");
   const controls = playerControls(face, setWeight, wheels, gaze);
   if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels);
+  const cuff = meshes.find((m) => m.morphTargetDictionary?.["CuffPitch.L"] !== undefined);
+  if (cuff) controls.flexBoots = bootMotion(cuff.skeleton, setWeight);
   return controls;
+}
+
+// The high top and lower calf share a bend below the rig's ankle pivot.
+// Measure shin tilt in the boot's bind axes after mixing and terrain IK.
+// Both bones inherit the same world rotation, so only the local foot
+// quaternion changes each frame. The tread and wheels have zero deltas.
+function bootMotion({ bones, boneInverses }, setWeight) {
+  const boots = ["Left", "Right"].map((side) => {
+    const index = bones.findIndex((bone) => bone.name.endsWith(side + "Foot"));
+    const foot = bones[index];
+    const shinIndex = bones.indexOf(foot.parent);
+    return {
+      foot,
+      up: new Vector3(0, 1, 0).transformDirection(boneInverses[shinIndex]),
+      bind: new Quaternion().setFromRotationMatrix(boneInverses[index]).invert(),
+      pitch: "CuffPitch." + side[0],
+      lateral: "CuffSide." + side[0],
+    };
+  });
+  const inverse = new Quaternion();
+  const tilt = new Vector3();
+  return () => {
+    for (const boot of boots) {
+      inverse.copy(boot.foot.quaternion).invert();
+      tilt.copy(boot.up).applyQuaternion(inverse).applyQuaternion(boot.bind);
+      setWeight(boot.pitch, -tilt.z);
+      setWeight(boot.lateral, tilt.x);
+    }
+  };
 }
 
 // The mirrored UVs run once around each wheel. Rotate the sidewall print

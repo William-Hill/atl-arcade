@@ -90,6 +90,7 @@ window.addEventListener("resize", () => {
 
 let paused = false;
 let mixer = null;
+let flexBoots;
 let clips = [];
 let face = null;
 
@@ -126,6 +127,7 @@ function sheet(name, cols = 6, view = "three-quarter", times = null) {
   for (let i = 0; i < cols; i += 1) {
     action.time = times ? times[i] : (clip.duration * i) / (cols - 1);
     mixer.update(0);
+    flexBoots?.();
     renderer.setViewport(i * w, 0, w, size.y);
     renderer.setScissor(i * w, 0, w, size.y);
     renderer.render(scene, camera);
@@ -151,6 +153,7 @@ function lowest(name, times) {
   return times.map((t) => {
     action.time = t;
     mixer.update(0);
+    flexBoots?.();
     modelRoot.updateMatrixWorld(true);
     let min = Infinity;
     for (const mesh of meshes) {
@@ -197,6 +200,7 @@ try {
   FACE_TARGET.y = (model.face?.height ?? FACE_Y) * modelScale(bodyFor(name));
   clips = model.animations;
   modelRoot = model.root;
+  flexBoots = model.controls?.flexBoots;
   face = model.face;
   if (face && params.get("face")) {
     const [eyes, mouth] = params.get("face").split(",");

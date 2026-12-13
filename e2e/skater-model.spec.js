@@ -218,6 +218,86 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
   for (const pose of poses) expect(pose.gap).toBeLessThan(1e-5);
 });
 
+test("Marcus changes cadence and resumes the same stroke after a glide", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const runs = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const { compactSkateHeight } = await import("/src/render/marcus-motion.js");
+    const results = [];
+    for (const small of [false, true]) {
+      const model = await loadSkaterModel("marcus", null, { small });
+      const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+      view.attachModel(model);
+      const lowest = compactSkateHeight(model.skinnedMeshes);
+      const bones = model.skinnedMesh.skeleton.bones;
+      const knees = bones.filter((b) => /(?:Left|Right)Leg$/.test(b.name));
+      const foot = bones.find((b) => b.name.endsWith("LeftFoot"));
+      const right = bones.find((b) => b.name.endsWith("RightFoot"));
+      const roll = { state: "rolling", yaw: 0, position: [0, 0, 0], speed: 3, pushing: true };
+      const step = (state) => view.sync(state, 1 / 30);
+      const height = (bone) => bone.getWorldPosition(bone.position.clone()).y;
+      // Count frames between successive recoveries of the same skate.
+      function cycle(speed) {
+        const push = { ...roll, speed };
+        view.respawn(push);
+        let first;
+        let raised = false;
+        for (let i = 0; i < 125; i++) {
+          step(push);
+          const up = height(foot) - height(right) > 0.04;
+          if (up && !raised) {
+            if (first !== undefined) return i - first;
+            first = i;
+          }
+          raised = up;
+        }
+      }
+      const slowCycle = cycle(3);
+      const fastCycle = cycle(9);
+      view.respawn(roll);
+      const start = view.weights.push_relaxed;
+      let gap = 0;
+      let peak = 0;
+      let previous;
+      let fast;
+      for (let i = 0; i < 156; i++) {
+        roll.speed = Math.min(9, 3 + i * 0.17);
+        if (i >= 60) roll.yaw += 0.048 * Math.sin(i * 0.08);
+        roll.pushing = i < 60 || i % 52 < 35;
+        step(roll);
+        if (i === 59) fast = view.weights.push;
+        gap = Math.max(gap, Math.abs(lowest()));
+        const pose = knees.map((k) => view.group.worldToLocal(k.getWorldPosition(k.position.clone())));
+        if (previous) peak = Math.max(peak, ...pose.map((p, j) => p.distanceTo(previous[j])));
+        previous = pose;
+      }
+      // At 9 m/s, 20 pushing frames and 10 fading frames carry the
+      // left foot into recovery. A reset would leave it on the floor.
+      const push = { ...roll, yaw: 0, pushing: true };
+      view.respawn(push);
+      for (let i = 0; i < 20; i++) step(push);
+      for (let i = 0; i < 30; i++) step({ ...push, pushing: false });
+      for (let i = 0; i < 11; i++) step(push);
+      const resumed = height(foot);
+      view.respawn(push);
+      for (let i = 0; i < 41; i++) step(push);
+      const continuous = height(foot);
+      results.push({ start, fast, slowCycle, fastCycle, gap, peak, resumed, continuous });
+    }
+    return results;
+  });
+  for (const run of runs) {
+    expect(run.start).toBe(1);
+    expect(run.fast).toBe(1);
+    expect(Math.abs(run.slowCycle - 58)).toBeLessThanOrEqual(1);
+    expect(Math.abs(run.fastCycle - 41)).toBeLessThanOrEqual(1);
+    expect(run.gap).toBeLessThan(0.002);
+    expect(run.peak).toBeLessThan(0.09);
+    expect(run.resumed).toBeCloseTo(run.continuous, 2);
+  }
+});
+
 test("Marcus eases out of Push and keeps his shoulders relaxed through ATL Rydin", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
   const { peaks, shoulders } = await page.evaluate(async () => {

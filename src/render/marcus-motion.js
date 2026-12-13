@@ -75,6 +75,9 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     // the ankle finish easing out on its own clock while the torso exits.
     if (DANCE_CLIPS.includes(from) && (to === "coast" || to === "push")) return beat * 0.7;
     entry = null;
+    // Let the trailing skate finish the drive through a banked glide too.
+    const gliding = (clip) => clip === "coast" || clip === "carve_left" || clip === "carve_right";
+    if ((from === "push" && gliding(to)) || (gliding(from) && to === "push")) return 0.34;
     if (!DANCE_CLIPS.includes(to)) {
       // Keep the takeoff on its own clock, including at slow tempos.
       return DANCE_CLIPS.includes(from) && to === "jump" ? 0.24 : fade;

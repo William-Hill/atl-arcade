@@ -17,7 +17,7 @@ export function createEastsideZone5Art(scene, { showProps }) {
   const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
   const chunks = packages.map(chunk => ({ ...chunk, state: "idle" }));
 
-  function update({ x, z }) {
+  function update({ x, z }, prepare) {
     for (const chunk of chunks) {
       if (chunk.state !== "idle") continue;
       const [west, east, north, south] = chunk.bounds;
@@ -25,7 +25,7 @@ export function createEastsideZone5Art(scene, { showProps }) {
       if (distance > chunk.prefetch) continue;
 
       chunk.state = "loading";
-      loader.loadAsync(chunk.url.href).then(({ scene: model }) => {
+      loader.loadAsync(chunk.url.href).then(async ({ scene: model }) => {
         model.name = "Eastside Zone 5 " + chunk.id;
         model.traverse(object => {
           if (!object.isMesh) return;
@@ -34,6 +34,7 @@ export function createEastsideZone5Art(scene, { showProps }) {
           object.receiveShadow = true;
         });
         applyDecalDepth(model);
+        await prepare?.(model);
         scene.add(model);
         groundCull.add(model);
         chunk.state = "ready";

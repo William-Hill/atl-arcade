@@ -63,6 +63,23 @@ describe("ground cull", () => {
     expect(cull.info.hidden).toBe(0);
   });
 
+  it("keeps a moving mesh (the build-in) shown until it stops", () => {
+    const behind = strip(-150, 40, 150, 40);
+    behind.userData.moving = true;
+    const scene = new THREE.Scene();
+    scene.add(behind);
+    const view = createViewCull();
+    const cull = createGroundCull();
+    cull.add(scene);
+    const cam = camera();
+    view.update(cam);
+    cull.update(view);
+    expect(shown(behind, cam)).toBe(true);
+    delete behind.userData.moving;
+    cull.update(view);
+    expect(shown(behind, cam)).toBe(false);
+  });
+
   it("does not register a shadow caster", () => {
     const wall = strip(-150, 40, 150, 40, { castShadow: true });
     const scene = new THREE.Scene();

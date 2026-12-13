@@ -68,7 +68,9 @@ async function play(page, ride, path) {
         r.running = false;
         return {
           end: { state: end.state, position: end.position, stats: end.stats, speed: end.speed, combo: end.combo },
-          events: atl.events.map((e) => ({ ...e })),
+          // The page can step a few ticks after the script ends and before
+          // this callback runs; those events are not part of the ride.
+          events: atl.events.filter((e) => e.tick === undefined || e.tick <= end.tick).map((e) => ({ ...e })),
           camera: atl.recorder.stop(),
           feature: r.feature,
         };

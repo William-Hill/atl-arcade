@@ -182,8 +182,11 @@ function stepRolling(s, input, dt, env, k) {
   // Slope: gravity along the surface tangent.
   const n = s.groundNormal;
   let t = surfaceTangent(s.yaw, n);
-  s.speed -= k.gravity * t[1] * dt;
-  if (s.speed < 0 && pushFromRest && k.gravity * t[1] < k.pushAccel) {
+  const slopeAccel = k.gravity * t[1];
+  // Once friction stops the wheels, a grade too gentle to overcome it
+  // cannot restart them or flip the heading (and the follow camera).
+  if (s.speed !== 0 || Math.abs(slopeAccel) > drag) s.speed -= slopeAccel * dt;
+  if (s.speed < 0 && pushFromRest && slopeAccel < k.pushAccel) {
     // A push from rest up a grade that the mean push can climb: she stands
     // on this tick, and the stroke moves her forward on the next ticks. On
     // a grade steeper than that, or after she moved (a real stall), she

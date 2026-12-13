@@ -7,10 +7,11 @@ import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapp
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import { marcusControls } from "./marcus-model.js";
 import { attachFace } from "./skater-face.js";
+import { alignNiaClips, attachNia } from "./nia.js";
 
 // The shipped skater models. Vite bundles each GLB as an asset.
 export const SKATER_MODELS = {
-  nia: new URL("../../assets/skaters/nia/skater.glb", import.meta.url).href,
+  nia: new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url).href,
   marcus: new URL("../../assets/skaters/marcus/skater.glb", import.meta.url).href,
 };
 
@@ -20,7 +21,7 @@ export const SKATER_MODELS_SMALL = {
   marcus: new URL("../../assets/skaters/marcus/skater-1024.glb", import.meta.url).href,
 };
 
-// The compact Marcus geometry also matches his far NPC mesh.
+// NPCs use the compact rig and textures with the matching far LOD.
 const SKATER_MODELS_NPC = {
   nia: new URL("../../assets/skaters/nia/skater-npc.glb", import.meta.url).href,
   marcus: new URL("../../assets/skaters/marcus/skater-npc.glb", import.meta.url).href,
@@ -98,27 +99,31 @@ export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) 
   });
 }
 
-// Cache by asset URL so a compact NPC cannot become the player on a swap.
-// `pristine` is a clone of the scene, made before the player
+// Share one parse per download (#134). The same character can have both
+// NPC and player downloads. `pristine` is a clone made before the player
 // model changes its materials, so an NPC clone starts from the GLB as it
 // is. The clones share the geometry, the textures, and the clips.
-const parsed = new Map();
+const parsedDownloads = new WeakMap();
+const parsedUrls = new Map();
 
 // Parses a skater GLB once. Returns a promise of { gltf, pristine }.
 // `bytes` is an optional promise from fetchSkaterModel().
 export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
   const url = skaterModelUrl(name, variant);
-  if (parsed.has(url)) return parsed.get(url);
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
+  const parsed = bytes ? parsedDownloads : parsedUrls;
+  const key = bytes ?? url;
+  if (parsed.has(key)) return parsed.get(key);
   const loader = new GLTFLoader();
   loader.setDRACOLoader(getDracoLoader());
   const promise = (async () => {
     const gltf = bytes ? await loader.parseAsync(await bytes, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
+    if (name === "nia") alignNiaClips(gltf.animations);
     return { gltf, pristine: cloneSkinned(gltf.scene) };
   })();
-  parsed.set(url, promise);
+  parsed.set(key, promise);
   // A failed parse may try again later.
-  promise.catch(() => parsed.delete(url));
+  promise.catch(() => parsed.delete(key));
   return promise;
 }
 
@@ -235,7 +240,7 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   if (!skinnedMesh) throw new Error(`Skater model ${name} has no skinned mesh`);
   // The face decals are a bonus: if one fails to load, keep the model with
   // its painted face rather than drop to the capsule.
-  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : null;
+  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes);
   let face = null;
   try {
     face = controls?.face ?? (await attachFace(skinnedMeshes, name));

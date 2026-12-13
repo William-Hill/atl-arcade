@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Face decal states in the close-up view. The screenshots are the review evidence.
+// The detailed player has modeled expressions. The phone uses decals.
 const FACES = [
   ["open", "neutral"],
   ["half", "neutral"],
@@ -10,16 +10,18 @@ const FACES = [
   ["open", "open"],
 ];
 
-test("the face decals change the eyes and the mouth", async ({ page }) => {
+for (const small of [false, true]) {
+test(`Nia's ${small ? "phone decals" : "modeled expressions"} change the eyes and mouth`, async ({ page }) => {
   const errors = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
   page.on("pageerror", (err) => errors.push(String(err)));
-  await page.goto("/skater.html?skater=nia&view=face");
+  await page.goto(`/skater.html?skater=nia&view=face&small=${Number(small)}`);
   await page.waitForFunction(() => window.__skater && (window.__skater.ready || window.__skater.error), null, { timeout: 30000 });
   expect(await page.evaluate(() => window.__skater.error)).toBeNull();
   expect(await page.evaluate(() => window.__skater.info.face)).toBe(true);
+  expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 196206);
 
   // The eyes and the mouth in the 1280 x 720 close-up.
   const eyes = { x: 440, y: 230, width: 400, height: 110 };
@@ -28,7 +30,7 @@ test("the face decals change the eyes and the mouth", async ({ page }) => {
   for (const [e, m] of FACES) {
     await page.evaluate(([a, b]) => window.__skater.setFace(a, b), [e, m]);
     await page.waitForTimeout(150);
-    await page.screenshot({ path: `assets/skaters/nia/face/views/${e}-${m}.png` });
+    await page.screenshot({ path: test.info().outputPath(`${e}-${m}.png`) });
     shots[`${e}-${m}`] = { eyes: await page.screenshot({ clip: eyes }), mouth: await page.screenshot({ clip: mouth }) };
   }
   expect(shots["closed-smile"].eyes.equals(shots["open-neutral"].eyes)).toBe(false);
@@ -41,6 +43,7 @@ test("the face decals change the eyes and the mouth", async ({ page }) => {
   await expect(page.evaluate(() => window.__skater.setFace("wink", "smile"))).rejects.toThrow(/Unknown eye state/);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
+}
 
 test("in the game Nia smiles while she stands and blinks", async ({ page }) => {
   await page.goto("/?level=greybox&mute=1");
@@ -60,16 +63,16 @@ test("in the game Nia smiles while she stands and blinks", async ({ page }) => {
   expect(eyes.has("closed") || eyes.has("half")).toBe(true);
 });
 
-// The toon material (?toon=1, the default) must keep the face decal (#60).
+// The toon material must keep the eyelid shader without an opaque hull across the face.
 // A fixed camera looks at Nia's face. Each held face state must change the
 // pixels of the head.
-test("in the game the toon skater keeps the face decal", async ({ page }) => {
+test("in the game the toon skater keeps the modeled face", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
-  await page.goto("/?level=greybox&skater=nia&mute=1&view=fixed");
+  await page.goto("/?level=greybox&skater=nia&capture=1&view=fixed");
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.skaterModel.loaded, null, { timeout: 30000 });
   const key = await page.evaluate(() => window.__atl.skaterModel.materialKey);
-  expect(key).toContain("skater-face");
+  expect(key).toContain("skater-face-nia-eyelids");
   expect(key).toContain("skater-toon-rim");
 
   // The model faces the yaw direction: +x at yaw 0, so forward is (cos, -sin).
@@ -79,12 +82,18 @@ test("in the game the toon skater keeps the face decal", async ({ page }) => {
     const yaw = a.skaterRotation.y;
     const fx = Math.cos(yaw);
     const fz = -Math.sin(yaw);
-    const h = y + 1.44;
+    const h = y + 1.6;
     a.setFixedCamera(x + fx * 0.55, h, z + fz * 0.55, x, h, z);
   });
   // The idle clip moves the head. Stop it, so that only the face changes.
-  await page.evaluate(() => window.__atl.skaterModel.freezePose(true));
-  const head = { x: 440, y: 160, width: 400, height: 400 };
+  await page.evaluate(async () => {
+    __atl.capture.hold(30);
+    await __atl.capture.step(12);
+    __atl.skaterModel.freezePose(true);
+  });
+  // Compare brow to chin. The bun above the face showed single-level
+  // color changes between frames with the same expression.
+  const faceRegion = { x: 450, y: 360, width: 350, height: 200 };
   const states = [
     ["open", "neutral"],
     ["closed", "smile"],
@@ -93,19 +102,20 @@ test("in the game the toon skater keeps the face decal", async ({ page }) => {
   ];
   const shots = {};
   for (const [e, m] of states) {
-    await page.evaluate(([a, b]) => window.__atl.skaterModel.holdFace(a, b), [e, m]);
-    await page.waitForFunction(([a, b]) => {
-      const f = window.__atl.skaterModel.face;
-      return f && f.eyes === a && f.mouth === b;
+    const face = await page.evaluate(async ([eyes, mouth]) => {
+      __atl.skaterModel.holdFace(eyes, mouth);
+      await __atl.capture.step();
+      return __atl.skaterModel.face;
     }, [e, m]);
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: `reports/toon-face/game-${e}-${m}.png` });
+    expect(face).toEqual({ eyes: e, mouth: m });
     const name = shots[`${e}-${m}`] ? `${e}-${m}-again` : `${e}-${m}`;
-    shots[name] = await page.screenshot({ clip: head });
+    await page.screenshot({ path: test.info().outputPath(`game-${name}.png`) });
+    shots[name] = await page.screenshot({ clip: faceRegion });
   }
   await page.evaluate(() => {
     window.__atl.skaterModel.holdFace();
     window.__atl.skaterModel.freezePose(false);
+    window.__atl.capture.release();
   });
   // The control: the same state gives the same pixels.
   expect(shots["open-neutral-again"].equals(shots["open-neutral"])).toBe(true);

@@ -7,6 +7,34 @@ import { SKATER_BODIES, SKATE_STACK } from "../src/sim/skate/body.js";
 // plus the skate (src/sim/skate/body.js), +-3 cm.
 const SKATERS = Object.fromEntries(Object.entries(SKATER_BODIES).map(([n, b]) => [n, [b.height + SKATE_STACK - 0.03, b.height + SKATE_STACK + 0.03]]));
 
+test("an NPC download cannot replace either player variant of Nia", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const result = await page.evaluate(async () => {
+    const { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } = await import("/src/render/skater-model.js");
+    const npcBytes = fetchSkaterModel("nia", null, { npc: true });
+    const first = await cloneSkaterModel("nia", npcBytes, { lod1: true });
+    const hero = await loadSkaterModel("nia", fetchSkaterModel("nia"));
+    const phone = await loadSkaterModel("nia", fetchSkaterModel("nia", null, { small: true }));
+    const second = await cloneSkaterModel("nia", npcBytes, { lod1: true });
+    const triangles = (m) => m.skinnedMeshes.reduce((sum, part) => sum + part.geometry.index.count / 3, 0);
+    const durations = Object.fromEntries(phone.animations.map((clip) => [clip.name, clip.duration]));
+    // A held first frame makes the groove fall behind on each repeat.
+    const mistimed = hero.animations.filter((clip) =>
+      !clip.tracks.every((track) => track.times[0] === 0) ||
+      Math.abs(clip.duration - (durations[clip.name] ?? Infinity)) >= 1e-6
+    );
+    return {
+      mistimed: mistimed.map((clip) => clip.name),
+      triangles: [first, hero, phone, second].map(triangles),
+      far: first.lod1Mesh?.skeleton === first.skinnedMesh.skeleton,
+      shared: first.skinnedMesh.geometry === second.skinnedMesh.geometry,
+      independent: first.skinnedMesh.skeleton !== second.skinnedMesh.skeleton,
+      modeled: Boolean(hero.controls?.wheelGaps && hero.face && !phone.controls && phone.face),
+    };
+  });
+  expect(result).toEqual({ mistimed: [], triangles: [23472, 196206, 23472, 23472], far: true, shared: true, independent: true, modeled: true });
+});
+
 for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {
 
 test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ page }) => {
@@ -29,7 +57,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.error).toBeNull();
   expect(info.skinned).toBe(true);
   expect(info.bones).toBe(65);
-  expect(info.triangles).toBeLessThan(name === "marcus" ? 200000 : 25000);
+  expect(info.triangles).toBe(name === "nia" ? 196206 : 197867);
   // The dossier height, wheels on the ground, centered on the origin.
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
@@ -38,9 +66,7 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   for (const view of VIEWS) {
     await page.evaluate((v) => window.__skater.setView(v), view);
     await page.waitForTimeout(100);
-    // Test evidence goes to e2e/__screenshots__/. The committed review views in
-    // assets/skaters/<name>/views/ change only when someone copies them on purpose.
-    await page.screenshot({ path: `e2e/__screenshots__/${name}-${view}.png` });
+    await page.screenshot({ path: test.info().outputPath(`${name}-${view}.png`) });
   }
 
   expect(cdn, `requests off localhost: ${cdn.join(" | ")}`).toEqual([]);

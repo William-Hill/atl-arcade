@@ -741,11 +741,11 @@ let npcSkaters = skatersOn ? createNpcSkaters(level, { env, avoid: crowd ? crowd
 // One download for each model: the NPCs of one model share the bytes.
 const npcByteCache = new Map();
 // A model that only the NPCs use downloads after the first frame (#187), so
-// it does not slow the player's skater and the level. Marcus NPCs always
-// use compact geometry so their LOD1 fits and a player swap stays independent.
+// it does not slow the player's skater and the level. NPCs need compact
+// geometry to match their far LOD. A phone Nia already has this geometry.
 function loadNpcSkater(model, options) {
-  if (model === skaterName && model !== "marcus") {
-    return cloneSkaterModel(model, skaterBytes, { ...options, small: smallSkater });
+  if (model === skaterName && model === "nia" && smallSkater) {
+    return cloneSkaterModel(model, skaterBytes, { ...options, small: true });
   }
   if (!npcByteCache.has(model)) {
     const bytes = firstFrame.then(() => fetchSkaterModel(model, null, { npc: true }));
@@ -920,6 +920,15 @@ if (view === "orbit") {
 const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
 const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;
+// These groups load near spawn but their first visible draw can come much
+// later. Warm their PBR programs before the rider reaches the first sign,
+// skate feature and bridge fence. All sign tiles share one material.
+if (prepareTrailArt && quality === "high") {
+  if (streetSigns?.count) firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
+  for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
+    if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
+  }
+}
 // Photo mode's tilt-shift blur (src/render/tilt-shift.js): on the full
 // chain only, and off in play.
 let tiltShift = post && post.kind === "full" ? addTiltShift(post, camera, renderer) : null;

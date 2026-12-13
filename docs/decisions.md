@@ -4354,3 +4354,26 @@ Measure each shin in its boot’s bind axes after foot placement for both deskto
 Project each planted skate’s travel along its own forward axis. Divide by the 29 mm wheel radius to turn the print on all four wheels together. Use signed riding speed on first contact and let the bearings coast during lifts, jumps and grinds. Nia’s circular print and Marcus’s wrapped print each use their own shader. The rigid wheel vertices still drive the terrain probes.
 
 At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.
+
+## 2026-12-13 — The beltline and NPC skater specs run the default pbr look (#519)
+
+The review findings of PR #525 that stayed open: the specs forced `?look=toon`, so the default look (pbr since #497) had no browser coverage, and the draw call cap of the fixed view went from 120 to 185 with evidence from another look, tier and GPU.
+
+Measurement: `main` `1517d59c`, this repository's Playwright config (headless Chromium, SwiftShader), 4 CPU cores, load average under 2.5. Fixed view of `e2e/beltline.spec.js` (`view=fixed&landmarkload=all`), 1280 x 720, after the landmarks and the street kit loaded.
+
+| Tier / look | Draw calls | Frames in 10 s |
+|---|---|---|
+| low / toon | 93 | 57 to 58 |
+| low / pbr | 120 | 9 |
+| high / toon (`?quality=high`) | 322 | 6 |
+| high / pbr (`?quality=high`) | 235 | 3 |
+
+With `?skaters=1` in the pbr look, 900 simulation ticks took 234 s (about 25 s in toon). The simulation steps only on drawn frames.
+
+Decisions:
+- `e2e/beltline.spec.js`: with no `look` option, `open()` loads the page with no `?look` flag and checks that `__atl.look` is `pbr`. The collider, landmark and draw call test runs in both looks. The sampler, the 7 views of the real block, the bench and the attribution tests run in the default look. The 3 `runScript()` rides stay in toon: a 600-frame script in pbr takes about 11 minutes in SwiftShader, and the controller does not depend on the look. The file timeout is 120 s.
+- The draw call test sets `?quality=low`, so the tier does not depend on the GPU (on the low tier the governor is off). The caps are about 10 % over the measured run: pbr 132 (measured 120), toon 120 (measured 93; the cap from before #525). The test no longer reads `docs/perf/budget.json`, because those caps are for the end of a 15 s ride (`scripts/perf.mjs`), not for this view.
+- `e2e/npc-skaters.spec.js`: a new test loads the NPC skaters in the default look and checks 1 draw call for each drawn NPC skater, a clip, and the two models in different outfits. The two 15 s ride tests stay in toon (2 draw calls for each skater). The two `?skaters` flag tests run in the default look.
+- The stored screenshots under `e2e/__screenshots__/` do not change in this PR: the owner chose the cloud T4 for them.
+
+Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.

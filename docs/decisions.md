@@ -4314,3 +4314,9 @@ Marcus leads each carve with his head and uses separate clean and off-balance la
 ## 2026-12-13 — Carry Nia’s skin texture across the neckline
 
 Sample pigment and pore relief in the desktop player’s bind pose so the face, untextured neck strip and chest share one pattern across their separate UVs. Match the neck’s specular response at the join. Use the body atlas’s warm skin tones to keep the effect off the tank and joggers. Fade the smallest features first as the camera pulls back. In shade, use a cool fill on skin, a sky reflection on the cornea and the braids’ own texture to separate the rows. Review the neck in the PBR viewer, then check the portrait under a moving key light and in Eastside shade.
+
+## 2026-12-13 — Keep the steps readable at game tempo
+
+Keep the 100 BPM clock and existing scoring windows. Spread Marcus’s fastest gestures across more of each beat and close all 12 desktop dance loops in the offline bake. At game tempo, peak wrist speed in Swag Surf fell from 14.29 to 4.58 m/s and in Walk It Out from 10.12 to 2.69 m/s. See the [dance workflow](characters/marcus-portrait.md#dance-rhythm-at-100-bpm).
+
+Both players can select Cross Step and Smooth Quad with the Spin button. Use the clip’s entry in the move table to decide body rotation so the footwork stays visible. Toe Spin and Sit Spin turn once, including when Sit Spin stands in for ATL Rydin.

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { SKATER_BODY } from "../sim/skate/constants.js";
+import { SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
@@ -7,6 +7,9 @@ import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight 
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
 import { createFxRig } from "./anim-fx-rig.js";
+
+// The SPIN button also selects grooves. Use the clip's move for body rotation.
+const danceMotion = new Map(STYLE.moves.flatMap((move) => move.dances.map((dance) => [dance.clip, move.anim])));
 
 // The scale of the procedural layers (#291) from the page: `?animfx=0` turns
 // them off, and `prefers-reduced-motion` makes them smaller.
@@ -432,8 +435,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       // the model dances instead.
       if (state.style) {
         const p = Math.min(state.style.time / state.style.duration, 1);
-        if (state.style.anim === "tilt" && !model) rock = Math.sin(p * Math.PI * 4) * 0.45;
-        else if (state.style.anim === "spin") spin = p * Math.PI * 2;
+        const motion = danceMotion.get(state.style.clip) ?? state.style.anim;
+        if (motion === "tilt" && !model) rock = Math.sin(p * Math.PI * 4) * 0.45;
+        else if (motion === "spin") spin = p * Math.PI * 2;
       }
       if (mixer) {
         if (beat && Number.isFinite(beat.time)) {

@@ -94,3 +94,11 @@ Extract **Marcus-Ride** from the [review session](https://app.devin.ai/sessions/
 2. Inspect the result on MarcusRig in Ride.blend. Unmute one NLA track. The entry tracks hold left and right support at frames 0 and 1. The stride has 192 intervals and a repeated endpoint. The packer reads the same solve directly, storing the lower-body entries on Hips and sampling the stride every third frame. This keeps both original skins and all prior animation buffers intact.
 3. At 100 BPM, verify that 6.4 seconds of source time play in 4.8 seconds. On each foot, compare Push to Cross Step to Coast and check knee and ankle travel relative to the root. Measure individual wheel gaps after terrain IK. For each grind compare both ankles to an identical frame at zero balance while sweeping drift in both directions.
 4. Run `python reactions.py` to reproduce the brow, squint and mouth corner timing from the MetaHuman Animator curves. Use the portrait viewer to check gaze, focus, wince and grin at normal and half speed. Verify the real input path with a jump, a grab held through touchdown and a banked combo.
+
+## ATL Rydin shoulder and entry check
+
+Use **Marcus-Entry** in the same review session for the revised stride. Rebuild with the Ride procedure above. In the stride rig, set clavicle rotation stiffness to 0.55 and guide both upper arms as the hips sway. Lower the hand targets and narrow the reach. The other three dance entries use the original rig.
+
+Measure the playable skeleton after blending. Use Spine to Neck for the torso axis and Shoulder to Arm for the clavicle. The signed angle above the plane perpendicular to that axis is the arcsine of the two unit vectors’ dot product. Measure joint span from LeftArm to RightArm. On the desktop player, Idle spans 48.5 cm and slopes down 7–9°. ATL Rydin went from 37.0–45.4 cm and 9–42° upward to 47.8–48.0 cm and 2–17° downward. These are pose measurements for this character.
+
+For the transition, sample the hands, knees and ankles relative to the player root at 30 Hz. Sweep both support feet at 3 and 9 m/s, a Coast entry and a return to Coast. Sample the lowest wheel against the floor separately in world space. Compare the matching BeltLine frames in the follow camera and check the active clip time through a player swap.

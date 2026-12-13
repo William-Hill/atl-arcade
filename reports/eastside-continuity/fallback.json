@@ -1,6 +1,6 @@
 {
   "issue": 477,
-  "date": "2026-12-13T18:36:13.097Z",
+  "date": "2026-12-13T18:40:14.531Z",
   "held": [
     "/assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
     "/assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
@@ -12,18 +12,18 @@
     "/assets/landmarks/eastside-zone-2/gateway.glb",
     "/assets/landmarks/eastside-zone-2/legacy-factory.glb",
     "/assets/landmarks/eastside-zone-5/dobbs.glb",
-    "/assets/landmarks/eastside-zone-6/inman-village.glb",
-    "/assets/landmarks/eastside-zone-6/ladybird-grove.glb",
     "/assets/landmarks/eastside-zone-6/mariposa.glb",
     "/assets/landmarks/eastside-zone3/corridor.glb",
     "/assets/landmarks/eastside-zone3/skatepark.glb",
     "/assets/landmarks/eastside-zone3/south-join.glb",
-    "/assets/landmarks/eastside-zone4/freedom-west.glb",
+    "/assets/landmarks/eastside-zone4/highland-current.glb",
     "/assets/landmarks/eastside-zone4/highland-landings.glb",
     "/assets/landmarks/eastside-zone4/south-trail.glb",
     "/assets/landmarks/freedom-spawn/freedom-spawn.glb",
+    "/assets/landmarks/highland-steel/highland-steel-pbr.glb",
     "/assets/landmarks/mcgruder/mcgruder-pbr.glb",
     "/assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+    "/assets/landmarks/painted-park/painted-park-pbr.glb",
     "/assets/landmarks/ponce-city-market/ponce-city-market.glb",
     "/assets/landmarks/ponce-trial/ponce-trail.glb",
     "/assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
@@ -36,9 +36,9 @@
       "held": {
         "ground": "w83291378",
         "skater": [
-          -108.48567089878145,
-          14.019954101663599,
-          -879.9999844186777
+          -109.04224622600051,
+          14.038584295334427,
+          -884.1897249345623
         ],
         "falls": 0,
         "art": {
@@ -92,9 +92,9 @@
       "loaded": {
         "ground": "w83291378",
         "skater": [
-          -108.0229603385991,
-          13.969639366326742,
-          -879.9994812718131
+          -108.70491530148048,
+          14.001903230217884,
+          -884.1893581242674
         ],
         "falls": 0,
         "art": {
@@ -118,20 +118,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "ready",
+            "painted-park": "ready",
+            "highland": "ready",
             "landings": "ready",
             "south-trail": "ready",
-            "freedom-west": "ready"
+            "freedom-west": "idle"
           },
           "zone5": {
             "dobbs": "ready",
             "west": "idle"
           },
           "zone6": {
-            "village": "ready",
-            "ladybird": "ready",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "ready"
@@ -148,11 +148,11 @@
     },
     "ralph-landing": {
       "held": {
-        "ground": "w83291377",
+        "ground": "w83291376",
         "skater": [
-          244.02154999877985,
-          22.91238332070599,
-          -279.00011184974346
+          235.25000000000003,
+          22.928300313934106,
+          -290.98
         ],
         "falls": 0,
         "art": {
@@ -204,11 +204,11 @@
         "surfaceMeshes": 130
       },
       "loaded": {
-        "ground": "w83291377",
+        "ground": "w83291376",
         "skater": [
-          244.03052916493812,
-          22.91089199079468,
-          -279.00015845380324
+          235.25000000000003,
+          22.928300313934106,
+          -290.98
         ],
         "falls": 0,
         "art": {
@@ -232,20 +232,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "ready",
+            "painted-park": "ready",
+            "highland": "ready",
             "landings": "ready",
             "south-trail": "ready",
-            "freedom-west": "ready"
+            "freedom-west": "idle"
           },
           "zone5": {
             "dobbs": "ready",
             "west": "idle"
           },
           "zone6": {
-            "village": "ready",
-            "ladybird": "ready",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "ready"
@@ -260,13 +260,13 @@
         "surfaceMeshes": 130
       }
     },
-    "inman-curve": {
+    "north-highland": {
       "held": {
-        "ground": "w334597487",
+        "ground": "w83291377",
         "skater": [
-          26,
-          40.06959356188774,
-          520
+          172.77036737923416,
+          27.81179540965872,
+          359.7754366604542
         ],
         "falls": 0,
         "art": {
@@ -290,20 +290,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "loading",
+            "painted-park": "loading",
+            "highland": "loading",
             "landings": "loading",
             "south-trail": "loading",
-            "freedom-west": "loading"
+            "freedom-west": "idle"
           },
           "zone5": {
-            "dobbs": "loading",
+            "dobbs": "idle",
             "west": "idle"
           },
           "zone6": {
-            "village": "loading",
-            "ladybird": "loading",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "loading"
@@ -318,11 +318,11 @@
         "surfaceMeshes": 130
       },
       "loaded": {
-        "ground": "w334597487",
+        "ground": "w83291377",
         "skater": [
-          26,
-          40.06959356188774,
-          520
+          172.77036737923416,
+          27.81179540965872,
+          359.7754366604542
         ],
         "falls": 0,
         "art": {
@@ -346,20 +346,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "ready",
+            "painted-park": "ready",
+            "highland": "ready",
             "landings": "ready",
             "south-trail": "ready",
-            "freedom-west": "ready"
+            "freedom-west": "idle"
           },
           "zone5": {
             "dobbs": "ready",
             "west": "idle"
           },
           "zone6": {
-            "village": "ready",
-            "ladybird": "ready",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "ready"
@@ -378,9 +378,9 @@
       "held": {
         "ground": "w1043756762",
         "skater": [
-          -158.5,
-          34.108525314331054,
-          838
+          -159.17278055292874,
+          34.150977738943006,
+          841.7405919627762
         ],
         "falls": 0,
         "art": {
@@ -404,20 +404,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "loading",
+            "painted-park": "loading",
+            "highland": "loading",
             "landings": "loading",
             "south-trail": "loading",
-            "freedom-west": "loading"
+            "freedom-west": "idle"
           },
           "zone5": {
             "dobbs": "loading",
             "west": "idle"
           },
           "zone6": {
-            "village": "loading",
-            "ladybird": "loading",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "loading"
@@ -434,9 +434,9 @@
       "loaded": {
         "ground": "w1043756762",
         "skater": [
-          -158.5,
-          34.108525314331054,
-          838
+          -159.17278055292874,
+          34.150977738943006,
+          841.7405919627762
         ],
         "falls": 0,
         "art": {
@@ -460,20 +460,20 @@
           },
           "zone4": {
             "bernina": "idle",
-            "steel": "idle",
-            "painted-park": "idle",
-            "highland": "idle",
+            "steel": "ready",
+            "painted-park": "ready",
+            "highland": "ready",
             "landings": "ready",
             "south-trail": "ready",
-            "freedom-west": "ready"
+            "freedom-west": "idle"
           },
           "zone5": {
             "dobbs": "ready",
             "west": "idle"
           },
           "zone6": {
-            "village": "ready",
-            "ladybird": "ready",
+            "village": "idle",
+            "ladybird": "idle",
             "mid": "idle",
             "east": "idle",
             "mariposa": "ready"

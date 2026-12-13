@@ -4384,6 +4384,12 @@ Start the dance on input and ease out of Push, Coast or another dance over 0.8 b
 
 Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).
 
+## 2026-12-13 — Balance over the skate plate on a grind (#585)
+
+Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
+
+Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.
+
 ## 2026-12-13 — The Playwright dev server does not reload the page during a run (#562)
 
 Cause of the fail of `e2e/jump-windows.spec.js` in the train 2 run of the 7 specs (`page.evaluate: Execution context was destroyed`, at `e2e/jump-windows.spec.js:89`): Vite reloaded the page. `playwright.config.js` started the normal dev server, which watches the checkout and sends a full page reload when a module of the page changes. The app has no HMR boundaries, so any change to a module of the page reloads it. The run took 43.4 min in the same checkout as the work on PR #549, which had two merges of `main` (`b32801c8`, `3c7357f9`) that changed `src/main.js` and 17 more modules. The run logs of that session are not kept, so the change that started it is not known. On `main` `1517d59c` an edit of `src/render/look-down.js` 75 s into the spec gives the same fail at the same line, and the dev server writes `[vite] (client) page reload src/render/look-down.js`.

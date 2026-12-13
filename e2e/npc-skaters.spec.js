@@ -19,12 +19,43 @@ function collectErrors(page) {
   return errors;
 }
 
-async function open(page, query) {
-  // look=toon: in SwiftShader the pbr look (the default since #497) is too
-  // slow for 15 s of game time in the time limit (#519).
-  await page.goto(`/?level=beltline-eastside&mute=1&look=toon&${query}`);
+// The look of the game when the address has no ?look flag: pbr on the
+// Eastside on every tier since #497 (lookFor() in src/render/look.js).
+const DEFAULT_LOOK = "pbr";
+
+// The tests that ride 15 s of game time use the toon look. The simulation
+// steps only on drawn frames, and in SwiftShader (the config of this
+// repository) the pbr look draws about 1 frame a second: 900 ticks took
+// 234 s in pbr and about 25 s in toon on 2026-12-13 (#519). The test "in the
+// default look" below covers pbr.
+const RIDE_LOOK = "toon";
+
+// Opens the block. With no `look` the page runs the default look of the
+// game, and the test checks that it does.
+async function open(page, query, { look = RIDE_LOOK } = {}) {
+  await page.goto(`/?level=beltline-eastside&mute=1${look ? `&look=${look}` : ""}&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
+  expect(await page.evaluate(() => window.__atl.look)).toBe(look ?? DEFAULT_LOOK);
 }
+
+// Puts the camera 6 m to the side of the NPC skater nearest the spawn, and
+// reads that skater and the draw calls of the NPC skaters near the camera.
+async function closeView(page) {
+  return page.evaluate(async () => {
+    const list = window.__atl.skaters.list;
+    const spawn = window.__atl.level.spawn.position;
+    const n = list.reduce((a, b) => (Math.hypot(b.position[0] - spawn[0], b.position[2] - spawn[2]) < Math.hypot(a.position[0] - spawn[0], a.position[2] - spawn[2]) ? b : a));
+    const [x, y, z] = n.position;
+    window.__atl.setFixedCamera(x + 5, y + 2.4, z + 3, x, y + 0.9, z);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const now = window.__atl.skaters.list.find((m) => m.id === n.id);
+    return { id: n.id, visible: now.visible, clip: now.clip, drawn: window.__atl.skaters.drawn, drawCalls: window.__atl.skaters.drawCalls, look: window.__atl.look };
+  });
+}
+
+// For each NPC skater near the camera: one draw call in the pbr look (no ink
+// hull), two in the toon look (the skin and the ink hull).
+const CALLS_PER_SKATER = { pbr: 1, toon: 2 };
 
 async function waitForSkaters(page) {
   await page.waitForFunction(() => window.__atl.skaters && window.__atl.skaters.loaded + window.__atl.skaters.failed === window.__atl.skaters.count, null, { timeout: 90000 });
@@ -59,21 +90,10 @@ test("NPC skaters ride the trail in other outfits and do tricks, with no fall an
   expect(dances, "dances").toBeGreaterThanOrEqual(2);
 
   // A close view of the nearest NPC skater, from 6 m to its side.
-  const shot = await page.evaluate(async () => {
-    const list = window.__atl.skaters.list;
-    const spawn = window.__atl.level.spawn.position;
-    const n = list.reduce((a, b) => (Math.hypot(b.position[0] - spawn[0], b.position[2] - spawn[2]) < Math.hypot(a.position[0] - spawn[0], a.position[2] - spawn[2]) ? b : a));
-    const [x, y, z] = n.position;
-    window.__atl.setFixedCamera(x + 5, y + 2.4, z + 3, x, y + 0.9, z);
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const now = window.__atl.skaters.list.find((m) => m.id === n.id);
-    return { id: n.id, visible: now.visible, clip: now.clip, drawn: window.__atl.skaters.drawn, drawCalls: window.__atl.skaters.drawCalls, look: window.__atl.look };
-  });
+  const shot = await closeView(page);
   expect(shot.visible, `${shot.id} visible`).toBe(true);
   expect(shot.clip, `${shot.id} plays a clip`).toBeTruthy();
-  // For each NPC skater near the camera: in the toon look two draw calls (the
-  // skin and the ink hull), in the pbr look (the default since #497) one (#519).
-  expect(shot.drawCalls).toBe(shot.drawn * (shot.look === "pbr" ? 1 : 2));
+  expect(shot.drawCalls).toBe(shot.drawn * CALLS_PER_SKATER.toon);
   await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters.png" });
   // The nearest Marcus NPC, in its outfit.
   const marcus = await page.evaluate(async () => {
@@ -87,6 +107,27 @@ test("NPC skaters ride the trail in other outfits and do tricks, with no fall an
   });
   expect(marcus).toBe(true);
   await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters-marcus.png" });
+  expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
+test("NPC skaters load in the default look (pbr) with one draw call each and play a clip", async ({ page }) => {
+  // The load waits up to 60 s and 90 s, and each frame takes about 1 s in SwiftShader.
+  test.setTimeout(240000);
+  const errors = collectErrors(page);
+  await open(page, "view=fixed&skaters=1", { look: null });
+  await waitForSkaters(page);
+  const start = await page.evaluate(() => ({ count: window.__atl.skaters.count, failed: window.__atl.skaters.failed, list: window.__atl.skaters.list }));
+  expect(start.count).toBeGreaterThanOrEqual(4);
+  expect(start.failed).toBe(0);
+  expect(new Set(start.list.map((n) => n.model))).toEqual(new Set(["nia", "marcus"]));
+  expect(new Set(start.list.map((n) => n.outfit)).size).toBe(start.count);
+  const shot = await closeView(page);
+  expect(shot.look).toBe(DEFAULT_LOOK);
+  expect(shot.visible, `${shot.id} visible`).toBe(true);
+  expect(shot.clip, `${shot.id} plays a clip`).toBeTruthy();
+  expect(shot.drawn).toBeGreaterThan(0);
+  expect(shot.drawCalls).toBe(shot.drawn * CALLS_PER_SKATER[DEFAULT_LOOK]);
+  await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters-pbr.png" });
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
@@ -112,11 +153,13 @@ test("the NPC skaters never change the player's ride or combo", async ({ page })
 });
 
 test("?skaters=0 turns the NPC skaters off", async ({ page }) => {
-  await open(page, "view=fixed&skater=capsule&skaters=0");
+  test.setTimeout(90000);
+  await open(page, "view=fixed&skater=capsule&skaters=0", { look: null });
   expect(await page.evaluate(() => window.__atl.skaters)).toBeNull();
 });
 
 test("the NPC skaters are off by default: no other Nia or Marcus on the trail", async ({ page }) => {
-  await open(page, "view=fixed&skater=capsule");
+  test.setTimeout(90000);
+  await open(page, "view=fixed&skater=capsule", { look: null });
   expect(await page.evaluate(() => window.__atl.skaters)).toBeNull();
 });

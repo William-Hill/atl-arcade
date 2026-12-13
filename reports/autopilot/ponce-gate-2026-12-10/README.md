@@ -2,14 +2,20 @@
 
 Build: `main` at `18d9f553` (all 11 train 2 pull requests merged). Branch `gate/t2-ponce` adds only this folder, the page
 script `reports/autopilot/ponce-gate-page.mjs`, the prompt `reports/autopilot/ponce-gate-2026-12-10-prompt.txt` and the
-decision entry. No game code changed.
+decision entry. After the first verdict (FIX FIRST) the branch also fixes the 2 failed specs and the phone lead of the
+#474 camera. Section 4 lists these changes. One game file changed: `src/render/follow-camera.js`.
 
 Player: Autopilot (the agent with the Jev decision model), keyboard only. No person played. The physical phone, the
 15-minute session with sound and the local skater are pending human coverage.
 
-## Verdict: FIX FIRST
+## Verdict: PROCEED (first verdict: FIX FIRST)
 
-The game loop works for the agent: it grinded on its first GRIND press after 3.4 s to 3.8 s and banked a 3-link combo
+The first verdict was FIX FIRST, because 2 train 2 browser specs failed on merged `main` (section 1). This branch fixes
+them (section 4). With the fixes, the 7 train 2 specs pass: 12 of 12 tests. The Autopilot evidence (section 3) meets the
+hypothesis on a small sample. Thus the verdict is PROCEED, when this branch merges. The open risks and the pending human
+coverage stay open (section 3, "Pending human coverage").
+
+The first verdict text follows. The game loop works for the agent: it grinded on its first GRIND press after 3.4 s to 3.8 s and banked a 3-link combo
 after 5.32 s. Every GRIND press of the agent snapped (14 of 14). But 2 train 2 browser specs fail on merged `main`, because
 the #518 placement (`a25180dc`) merged after #472 and #474 and moved their objects. Thus 2 acceptance cases of #468 (the curb
 late jump and the camera approach with a carve) cannot run on `main`. Fix the 2 specs first, then run them again.
@@ -86,6 +92,8 @@ Three distinct grindables on one lap (#14): `e2e/skate-objects.spec.js` passes o
 | Approach with a carve (camera) | `e2e/ponce-camera.spec.js`, `carve` | **Fail on `main`**: no picture tick. |
 | Real touch entry in Playwright | not run in this gate | Not verified. |
 
+After the fixes of section 4, the curb late jump, the jump buffer and the camera carve case pass on `main`.
+
 ## 3. Autopilot as the player (#470)
 
 Setup: the dev server (`npm run dev -- --port 5191`), the page script
@@ -149,6 +157,101 @@ read (`run1-endlog.json`). The page script now keeps one segment for each page l
   `e2e/effect-clock.spec.js` (the same falls, movement and event ticks), which passes on `main`.
 - The cost of runs 2 and 3 (Jev decisions only) is not in their logs.
 
+## 4. The fixes on this branch (after the first verdict)
+
+Commits on `gate/t2-ponce` after `3b3f3486`:
+
+| Commit | Change |
+|---|---|
+| `fba0a27f` | `e2e/jump-windows-ride.js` and `e2e/ponce-camera-rides.js` find their objects from the level data. |
+| `56d74b6d` | Review fixes of PR #549: the page log and the harness edges file. No game change. |
+| `3208b634` | Game code: the phone lead of the #474 camera (`src/render/follow-camera.js`) and a Vitest test. |
+| `30193673` | `e2e/ponce-camera.spec.js` keeps only the ride events up to the tick of the script end. |
+
+### The ride files (`fba0a27f`)
+
+- **jump-windows.** The ride takes the first Ponce `ledge` placement (the walk-curb rule first) whose plan meets the
+  spec checks: 2 parallel two-point edges of the same length, and the coyote and buffer cases in the pure simulation. On
+  `main` it takes `path-ledge:w431795702` (drop 0.400 m, leave tick 57, fall 12 ticks, buffer land tick 76). On the old
+  placement it takes `walk-curb:w1118174884`, the curb of the stored evidence.
+- **ponce-camera.** The rail rides take the first Ponce `rail` placement and the longest run-up (15 m to 8 m) from
+  either end where the approach snaps and each rail ride gets its picture with 0 bonks. On `main` this is 12 m from the
+  north end of `rack-rail:n10226559258`. On the old placement it is the original 15 m line.
+
+### The phone lead (`3208b634`, game code)
+
+Cause. With the ride files fixed, the phone tier failed one check: the lead showed the rack rail in 0.644 of the
+approach frames, under the target of 0.9. On the new line the skater rolls past `park-planter:w187954728:1` first. The
+lead for the planter is about 0.31 rad to one side. The rack rail then becomes the next feature, dead ahead. The middle of
+the rail gave no side (under 0.03 rad), so the camera used the side of the planter. On the tall screen that side puts the
+lead on the other side of the skater. The lead then crossed behind her at the rate limit (0.7 rad/s), and her body
+covered the rail from 6.5 m to 4.6 m, for about 20 frames.
+
+Change. For a feature dead ahead, the camera now uses the side where the current lead shows the feature. The rate limit,
+the smoothing, the frame-rate independent step, the reduced motion path (0 lead) and the wall and fence checks do not
+change. The new Vitest test rides past a planter at each side to a rail dead ahead, on a wide and a tall screen. It
+fails on the old code (0.70 of the approach clear) and passes on the new code.
+
+Before and after, deterministic replay (`fix-lead-replay-main.txt`, `fix-lead-replay-old-placement.txt`). The replay
+steps the pure simulation and the follow camera at 1/60 s with the spec rides and window rules, with no wall rays. It
+compares the old and the new camera code. Share of approach-window frames with the feature clear (lead variant):
+
+| Ride | `main` desktop old | `main` desktop new | `main` phone old | `main` phone new | old placement, all |
+|---|---|---|---|---|---|
+| approach | 1.000 | 1.000 | 0.683 | **1.000** | equal |
+| carve | 0.854 | 0.854 | 0.813 | 0.813 | equal |
+| ramp | 1.000 | 1.000 | 1.000 | 1.000 | equal |
+| slowTurn | 1.000 | 1.000 | 0.954 | 0.954 | equal |
+| reverse | 1.000 | 1.000 | 0.683 | **1.000** | equal |
+| turnBack | 0.880 | 0.880 | 0.496 | 0.496 | equal |
+
+The change acts only on the phone `approach` and `reverse` rides of the `main` line. On the old placement every ride of
+both tiers gives the same number with the old and the new code. The base and reduced variants do not change (0 lead).
+
+Before and after, browser spec on `main` (`fix-camera-metrics-*.json` before, `fix-lead-metrics-*.json` after). The
+browser counts real frames, so the window sizes and the shares change from run to run by a few frames:
+
+| Ride | desktop lead before | desktop lead after | phone lead before | phone lead after |
+|---|---|---|---|---|
+| approach | 1 | 1 | 0.644 | **1** |
+| carve | 0.917 | 0.917 | 0.8 | 0.815 |
+| ramp | 1 | 1 | 1 | 1 |
+| slowTurn | 1 | 1 | 0.965 | 0.969 |
+| reverse | 1 | 1 | 0.643 | **1** |
+| turnBack | 0.929 | 0.926 | 0.512 | 0.495 |
+
+The phone turnBack moves by under 1 frame of its window; the deterministic replay gives the same value for both codes.
+The maximum lead after the fix is 0.408 rad (limit 0.42). `fix-lead-phone-approach.jpg` is the phone picture with the lead.
+
+The old placement in the browser, one run with each code (lead variant, old code then new code). Desktop: approach 1
+and 1, carve 0.647 and 0.7, ramp, slowTurn, reverse and turnBack 1 and 1. Phone: approach 0.952 and 0.984, carve 0.803
+and 0.825, ramp 1 and 1, slowTurn 0.935 and 0.965, reverse 0.966 and 1, turnBack 0.654 and 0.559. The phone turnBack
+drop is browser noise, not the change: the base variant, which has no lead, also moved from 0.387 to 0.291 between the 2
+runs, and the deterministic replay gives 0.590 for both codes. In both runs the desktop `ramp` ride failed the event
+check; `30193673` fixes that race (next part).
+
+### The spec event race (`30193673`)
+
+The first run of the 7 specs after the camera fix had 10 passes and 2 fails: `ponce-camera` desktop and phone, both at
+the `ramp` ride, where the lead variant had a `bank@268` event and the base variant did not. `runScript` resolves at the
+script end (tick 265), but the spec read `atl.events` later, after the page ran more fixed steps. The same fail came
+with the old camera code. The spec now keeps only the events up to the tick of the script end.
+
+### The spec results after the fixes
+
+| Spec (ticket) | Result |
+|---|---|
+| `e2e/event-order.spec.js` (#479) | Pass (7-spec run, 33.1 min) |
+| `e2e/contacts.spec.js` (#471) | Pass (7-spec run) |
+| `e2e/jump-windows.spec.js` (#472) | Pass (7-spec run) |
+| `e2e/ponce-camera.spec.js` (#474) | Pass, 2 of 2 (run again after `30193673`, 11.1 min). In the 7-spec run before `30193673`: fail, 2 of 2, at the `ramp` event check. |
+| `e2e/landing-reads.spec.js` (#481) | Pass, 2 of 2 (7-spec run) |
+| `e2e/effect-clock.spec.js` (#502) | Pass, 4 of 4 (7-spec run) |
+| `e2e/skate-objects.spec.js` (#518, #14) | Pass (7-spec run, 10.3 min) |
+
+Vitest: 3079 of 3079 pass (226 files). The 7 specs did not run again together after `30193673`; only the changed
+`ponce-camera` spec ran again.
+
 ## Pending human coverage (#470)
 
 - A touch pass on a physical phone.
@@ -166,6 +269,9 @@ read (`run1-endlog.json`). The page script now keeps one segment for each page l
 | `run2-decisions.txt`, `run3-decisions.txt` | The Jev decisions of the replays. |
 | `run1-*.jpg`, `run2-*.jpg`, `run3-*.jpg`, `run1-first-combo.mp4` | Pictures and a 14 s clip (640 px, 24 fps) of run 1. |
 | `line-approach.jpg`, `line-landing.jpg`, `line-banked.jpg` | The `event-order` line on `main`, from this gate's spec run. |
+| `fix-camera-metrics-desktop.json`, `fix-camera-metrics-phone.json`, `fix-camera-phone-approach-base-lead.jpg` | The camera spec on `main` with the ride fix, before the lead fix. |
+| `fix-lead-metrics-desktop.json`, `fix-lead-metrics-phone.json`, `fix-lead-phone-approach.jpg` | The camera spec on `main` after the lead fix. |
+| `fix-lead-replay-main.txt`, `fix-lead-replay-old-placement.txt` | The deterministic replay of the 6 rides: old and new camera code, both tiers. |
 
 Note on the page logs. The old harness wrote `run2-page.json` and `run3-page.json`. Its `metrics()` did not count a slow
 span that was still open at the last sample. Thus the `slowSpans` of these files do not show the open stops: run 2 from

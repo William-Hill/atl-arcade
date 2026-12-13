@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { READOUT, createFrameReadout, readoutDue, readoutPush, readoutStats, readoutText } from "./frame-readout.js";
+import { READOUT, createFrameReadout, loadStats, loadText, readoutDue, readoutPush, readoutStats, readoutText } from "./frame-readout.js";
 
 function feed(r, ms, n) {
   for (let i = 0; i < n; i += 1) readoutPush(r, ms);
@@ -52,5 +52,27 @@ describe("frame readout", () => {
     expect(readoutDue(r)).toBe(false);
     feed(r, 16, 30);
     expect(readoutDue(r)).toBe(true);
+  });
+});
+
+describe("load lines (#469)", () => {
+  it("waits for the first frame", () => {
+    expect(loadText(loadStats([{ startTime: 0, transferSize: 900, encodedBodySize: 800 }], null))).toEqual(["first frame: wait"]);
+  });
+  it("counts only the files that started before the first frame", () => {
+    const entries = [
+      { startTime: 0, transferSize: 6000, encodedBodySize: 5759 },
+      { startTime: 120, transferSize: 2500000, encodedBodySize: 2499000 },
+      { startTime: 900, transferSize: 0, encodedBodySize: 1000000 }, // from the cache
+      { startTime: 8600, transferSize: 3000000, encodedBodySize: 3000000 }, // after the first frame
+    ];
+    const s = loadStats(entries, 8521.4);
+    expect(s).toEqual({ firstFrameMs: 8521.4, files: 3, netBytes: 2506000, bodyBytes: 3504759 });
+    const lines = loadText(s);
+    expect(lines).toEqual(["first frame 8.52 s · 3 files", "2.51 MB net · 3.50 MB body"]);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(34);
+  });
+  it("reads a missing size as 0", () => {
+    expect(loadStats([{ startTime: 0 }], 10)).toEqual({ firstFrameMs: 10, files: 1, netBytes: 0, bodyBytes: 0 });
   });
 });

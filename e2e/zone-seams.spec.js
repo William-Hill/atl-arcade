@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // #484 and #490: the join of the geodata level and the streamed Ralph McGill
@@ -7,9 +7,8 @@ import { expect, test } from "@playwright/test";
 //
 // The spec holds the two art files of the bridge (a delayed load), so it
 // sees the fallback and the swap in one page. It writes its captures and its
-// numbers to reports/zone-seams/.
+// numbers to the Playwright output directory.
 
-const OUT = "reports/zone-seams";
 const QUERY = "level=beltline&skater=nia&quality=high&governor=0&run=free&mute=1&view=fixed&npcs=0&peds=0&cars=0&skaters=0&wind=0";
 const RALPH_BRIDGE = "w83291376";
 // Only the two GLB files. A card image has the same name as the bridge
@@ -45,8 +44,8 @@ const SAMPLES = [
 
 // The flicker limits on a hardware GPU, as a part of the art ground pixels
 // in the view. steepGain: the most decal flicker at the steep view with the
-// offset, as a part of the flicker without it. Measured on a Tesla T4: at
-// most 1.2 % decal and 1.4 % ground flicker, and a steep gain of 0.36.
+// offset, as a part of the flicker without it. See reports/zone-seams for
+// the measurements on a Tesla T4.
 const LIMITS = { decal: 0.02, ground: 0.025, steepGain: 0.6 };
 // The ride: the camera places along the north approach view, in meters.
 const RIDE = [0, 4, 8, 12, 16, 20, 24];
@@ -113,6 +112,7 @@ async function openLevel(page, extra = "") {
       return { cam, look };
     };
     const boxes = new WeakMap();
+    const shadowLights = [];
     window.__seams = {
       frames,
       pose,
@@ -226,6 +226,20 @@ async function openLevel(page, extra = "") {
           sky.seamsStill = true;
         }
       },
+      // Shadow-map changes can look like a decal flip in paired captures.
+      // Keep the lighting, but disable shadow casting while measuring depth.
+      depthShadows(on) {
+        if (on) {
+          for (const light of shadowLights.splice(0)) light.castShadow = true;
+          return;
+        }
+        scene.traverse((o) => {
+          if (o.isLight && o.castShadow) {
+            shadowLights.push(o);
+            o.castShadow = false;
+          }
+        });
+      },
       // Turns the depth offset of the decals off (as before #484) or on.
       decalDepth(on) {
         scene.traverse((o) => {
@@ -275,7 +289,7 @@ async function waitForArt(page, names, state = "ready") {
 async function capture(page, name) {
   step(`capture ${name}`);
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 88, timeout: 180000 });
+  await page.screenshot({ path: test.info().outputPath(`${name}.jpg`), type: "jpeg", quality: 88, timeout: 180000 });
 }
 
 const png = async (page) => (await page.screenshot({ type: "png", timeout: 180000 })).toString("base64");
@@ -296,21 +310,28 @@ const png = async (page) => (await page.screenshot({ type: "png", timeout: 18000
 //   decalFlips: decal pixels where the decal shows in some places only.
 async function flicker(page, shot) {
   const places = [];
-  for (const nudge of [0, 0.0008, 0.0016]) {
-    const shots = [];
-    for (const [hide, geodata] of [[null, false], ["decal", false], [null, true], ["ground", true]]) {
-      await page.evaluate(async ([s, d, h, g]) => {
-        window.__seams.hideGround(h, g);
-        const { cam, look } = window.__seams.pose(s);
-        window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
-        await window.__seams.frames(4);
-      }, [shot, nudge, hide, geodata]);
-      await page.waitForTimeout(300);
-      shots.push(await png(page));
+  await page.evaluate(() => window.__seams.depthShadows(false));
+  try {
+    for (const nudge of [0, 0.0008, 0.0016]) {
+      const shots = [];
+      for (const [hide, geodata] of [[null, false], ["decal", false], [null, true], ["ground", true]]) {
+        await page.evaluate(async ([s, d, h, g]) => {
+          window.__seams.hideGround(h, g);
+          const { cam, look } = window.__seams.pose(s);
+          window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
+          await window.__seams.frames(4);
+        }, [shot, nudge, hide, geodata]);
+        await page.waitForTimeout(300);
+        shots.push(await png(page));
+      }
+      places.push(shots);
     }
-    places.push(shots);
+  } finally {
+    await page.evaluate(() => {
+      window.__seams.hideGround(null);
+      window.__seams.depthShadows(true);
+    });
   }
-  await page.evaluate(() => window.__seams.hideGround(null));
   return page.evaluate(async (places) => {
     const read = async (data) => {
       const img = new Image();
@@ -361,8 +382,11 @@ async function groundOverArt(page, box) {
     };
     // The ground cull takes a mesh out of the view layer; the ray test needs it.
     const culled = [];
+    const ground = [];
     scene.traverse((o) => {
-      if (o.isMesh && o.layers.mask === 0) {
+      if (!o.isMesh || !shown(o) || !(/^surface-/.test(o.name) || isPavement(o.name))) return;
+      ground.push(o);
+      if (o.layers.mask === 0) {
         culled.push(o);
         o.layers.mask = 1;
       }
@@ -373,7 +397,7 @@ async function groundOverArt(page, box) {
     for (let z = north; z <= south; z += 1) {
       for (let x = west; x <= east; x += 1) {
         ray.set(new THREE.Vector3(x, 80, z), down);
-        const hits = ray.intersectObjects(scene.children, true).filter((h) => h.object.isMesh && shown(h.object));
+        const hits = ray.intersectObjects(ground, false);
         const geo = hits.find((h) => /^surface-/.test(h.object.name));
         if (!geo) continue;
         for (const h of hits) {
@@ -392,8 +416,6 @@ async function groundOverArt(page, box) {
     return out;
   }, box);
 }
-
-test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
 
 test("#484: the Ralph McGill join holds its surface and its collision through a delayed swap", async ({ page }) => {
   test.setTimeout(2700000);
@@ -500,7 +522,7 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
   report.groundOverArt = await groundOverArt(page, [190, 245, -340, -290]);
 
   expect(await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES)).toEqual(fallback);
-  writeFileSync(`${OUT}/seams.json`, `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(test.info().outputPath("seams.json"), `${JSON.stringify(report, null, 2)}\n`);
   expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
 });
 
@@ -585,6 +607,6 @@ test("#490: the view tests at the bridge, the connector and the look-back turn",
   // The view away from the bridge hides ground that the view of it shows.
   expect(report.turn[0].hidden).toBeGreaterThan(0);
 
-  writeFileSync(`${OUT}/culling.json`, `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(test.info().outputPath("culling.json"), `${JSON.stringify(report, null, 2)}\n`);
   expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
 });

@@ -10,6 +10,7 @@ import { meshopt } from "@gltf-transform/functions";
 import draco3d from "draco3dgltf";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
+import { Matrix4 } from "three";
 import { parseGlb, writeGlb } from "./glb-anim-dedup.js";
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
@@ -34,16 +35,12 @@ function webp(image, quality, size) {
   return encoder.webp({ quality, effort: 6, alphaQuality: 100 }).toBuffer();
 }
 
-// Meshopt moves the position dequantization into the skin's inverse binds.
-// The separate portrait and fibers are still in the original mesh space.
-function keepNiaPortraitBind(doc) {
-  const node = doc.getRoot().listNodes().find((node) => node.getSkin() && node.getMesh());
-  const skin = node.getSkin();
-  const head = skin.listJoints().findIndex((joint) => joint.getName().endsWith("Head"));
-  if (head < 0) throw new Error("Nia portrait has no head joint");
-  const portraitBindInverse = skin.getInverseBindMatrices().getElement(head, []);
-  const mesh = node.getMesh();
-  mesh.setExtras({ ...mesh.getExtras(), portraitBindInverse });
+// Meshopt folds one position transform into every inverse bind matrix.
+// Keep it available to restore metres for the game's bind-space effects.
+function firstInverseBind(doc) {
+  const skins = doc.getRoot().listSkins();
+  if (skins.length !== 1) throw new Error("Expected one skin in the authoring GLB");
+  return new Matrix4().fromArray(skins[0].getInverseBindMatrices().getElement(0, []));
 }
 
 const vertexId = "_TRANSFER_VERTEX_ID";
@@ -121,8 +118,11 @@ for (const [name, maps] of [
   const doc = await io.read(input);
   doc.getRoot().listExtensionsUsed().find((extension) => extension.extensionName === "KHR_draco_mesh_compression")?.dispose();
   const chase = trackChaseVertices(doc);
-  if (name === "nia/hero") keepNiaPortraitBind(doc);
+  const originalBind = firstInverseBind(doc);
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14 }));
+  const positionDecode = originalBind.invert().multiply(firstInverseBind(doc)).toArray();
+  const model = doc.getRoot();
+  model.setExtras({ ...model.getExtras(), positionDecode });
   stageChaseIndices(doc, chase);
   const textures = doc.getRoot().listTextures();
   for (const [name, size, quality] of maps) {

@@ -68,6 +68,18 @@ test(`the packed ${name} GLB loads skinned with no console errors`, async ({ pag
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
   expect(info.max[1] - info.min[1]).toBeLessThan(maxH);
+  // Face shaders and close-up attachments read bind positions before skinning.
+  const bindHeight = await page.evaluate(async (name) => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { skinnedMeshes } = await loadSkaterModel(name);
+    let top = 0;
+    for (const { geometry } of skinnedMeshes) {
+      const { position } = geometry.attributes;
+      for (let i = 0; i < position.count; i++) top = Math.max(top, position.getY(i));
+    }
+    return top;
+  }, name);
+  expect(bindHeight).toBeCloseTo(SKATER_BODIES[name].meshHeight, 1);
 
   for (const view of VIEWS) {
     await page.evaluate((v) => window.__skater.setView(v), view);

@@ -117,6 +117,48 @@ const meshoptDecoder = {
   },
 };
 
+// The packer puts the position decode in the inverse bind matrices. Put it
+// back on the geometry once, before sharing it across clones. The shaders
+// and close-up attachments use the same metre coordinates as the export.
+function restoreBindSpace({ scene, userData }) {
+  if (!userData.positionDecode) return;
+  const decode = new THREE.Matrix4().fromArray(userData.positionDecode);
+  const inverseDecode = decode.clone().invert();
+  const deltaDecode = new THREE.Matrix3().setFromMatrix4(decode);
+  const point = new THREE.Vector3();
+  function restore(attribute, relative) {
+    const output = new THREE.Float32BufferAttribute(attribute.count * 3, 3);
+    for (let i = 0; i < attribute.count; i++) {
+      point.fromBufferAttribute(attribute, i);
+      if (relative) point.applyMatrix3(deltaDecode);
+      else point.applyMatrix4(decode);
+      output.setXYZ(i, point.x, point.y, point.z);
+    }
+    return output;
+  }
+  const geometries = new Set();
+  const skeletons = new Set();
+  scene.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh) return;
+    const { geometry, skeleton } = mesh;
+    if (!geometries.has(geometry)) {
+      geometries.add(geometry);
+      geometry.setAttribute("position", restore(geometry.attributes.position, false));
+      if (geometry.morphAttributes.position) {
+        geometry.morphAttributes.position = geometry.morphAttributes.position.map(
+          (attribute) => restore(attribute, geometry.morphTargetsRelative)
+        );
+      }
+      geometry.boundingBox?.applyMatrix4(decode);
+      geometry.boundingSphere?.applyMatrix4(decode);
+    }
+    if (!skeletons.has(skeleton)) {
+      skeletons.add(skeleton);
+      for (const bind of skeleton.boneInverses) bind.multiply(inverseDecode);
+    }
+  });
+}
+
 // Parses a skater GLB once. Returns a promise of { gltf, pristine }.
 // `bytes` is an optional promise from fetchSkaterModel().
 export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
@@ -130,6 +172,7 @@ export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
   loader.setMeshoptDecoder(meshoptDecoder);
   const promise = (async () => {
     const gltf = bytes ? await loader.parseAsync(await bytes, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
+    restoreBindSpace(gltf);
     if (name === "nia") alignNiaClips(gltf.animations);
     return { gltf, pristine: cloneSkinned(gltf.scene) };
   })();

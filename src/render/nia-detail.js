@@ -133,9 +133,7 @@ export function portraitFibers(mesh) {
     cameraPoint.setFromMatrixPosition(camera.matrixWorld);
     if (point.distanceTo(cameraPoint) > range * camera.zoom) return;
     mesh.onBeforeRender = original;
-    const bind = skeleton.boneInverses[index].clone();
-    if (mesh.userData.portraitBindInverse) bind.fromArray(mesh.userData.portraitBindInverse);
-    bind.multiply(mesh.bindMatrix);
+    const bind = skeleton.boneInverses[index].clone().multiply(mesh.bindMatrix);
     const close = new Group();
     close.name = "Nia close details";
     close.applyMatrix4(bind);

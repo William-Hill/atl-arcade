@@ -4263,6 +4263,10 @@ When a geodata level loads, its buildings land one by one, the nearest to the sp
 
 Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.
 
+## 2026-12-13 — Nia's portrait and rolling motion
+
+Keep the fitted cornrows, left-foot lead, corrected lids and 32-clip set from the desktop Nia release. Fit corrective expression offsets to her existing sculpt and share the gaze calculation with Marcus. Bake the garment response and four rolling clips offline. Rotate wheel artwork in the shader so the contact mesh stays stable. The detailed player has 196,206 triangles and an 8,274,896-byte GLB, below the repository's 10 MB file limit. Load an additional 279,360 bytes of head-bound fibers only at portrait distance. Phones and NPCs use the compact family. [Rebuild and validation workflow](characters/playable-skater-workflow.md#8-polish-an-approved-player)
+
 ## 2026-12-12 — Marcus portrait and facial performance
 
 Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).

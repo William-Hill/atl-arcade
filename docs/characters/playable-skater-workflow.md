@@ -45,7 +45,7 @@ Pin the fitted bomber above its free hem. Run Blender Cloth with gravity and a s
 
 ## 5. Animate around contact
 
-Keep the 65-joint order, names, bind matrices, clip names and lengths. Normalize skin weights. Isolate one NLA track at 30 fps and compare exported channel times and values against the prior revision. Record which tracks were intentionally edited. For Nia, all 6,240 animation channels matched the arm-swing build after the portrait and outfit edits.
+Keep the 65-joint order, names, bind matrices, clip names and lengths. Normalize skin weights. Isolate one NLA track at 30 fps and compare exported channel times and values against the prior revision. Record which tracks were intentionally edited. The first desktop Nia preserved all 6,240 animation channels from the arm-swing build. Section 8 covers the later motion edits.
 
 - Alternate the shoulder with the pushing skate. Let the elbow open behind the hip and delay the wrist. Review front, profile, rear and follow camera at full and half speed. Nia's in-game Push elbow bend measured about 24–65° from straight. Choose the next skater's range from their motion reference. [Coaching guide, page 21](https://media.specialolympics.org/soi/files/sports/Roller_Skating/Teaching_Rollerskating_Skills.pdf#page=21) · [Dun Beezy's ATL Ryde lesson](https://www.youtube.com/watch?v=oUeLJ5qbyoc) · [Skate style references](skate-style-references.md)
 - Check both sides of every loop boundary and play beat-driven dances for two beats through the return to Coast. Marcus's Drumline and Jam Step needed specific repeat-boundary fixes.
@@ -56,7 +56,7 @@ Keep the 65-joint order, names, bind matrices, clip names and lengths. Normalize
 
 ## 6. Export and verify the actual game
 
-Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's detailed player has 196,206 triangles and 7,288,512 bytes. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
+Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's detailed player has 196,206 triangles and 8,274,896 bytes, within the desktop targets of 200,000 triangles and 10 MB. Portraits load 279,360 additional bytes for braid fibers. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
 
 Use explicit player, phone, NPC and far-LOD paths. Keep the compact family available while optimizing a replacement. Verify matching LOD joint order, NPC colors, character switches and both load orders. Test the normal Vite loader without file replacement, request interception or shader injection. Compare the browser response hash with the export record.
 
@@ -77,3 +77,26 @@ With `npm run dev`, compare `/skater.html?skater=nia&view=face` with `&small=1` 
 Archive the packed master, rebuild inputs, scripts and pinned versions, source manifest, GLBs, comparison images, gameplay video, per-clip reports and exact commands. Rebuild in a clean folder. Compare hashes or explain the specific differences. Test archive integrity, read back the embedded GLB digest and reject stale captures from earlier exports.
 
 Record the selected tiers and tradeoffs in `docs/decisions.md`. Include the matched comparison, measured gaps, outstanding warnings, device coverage and source rights status in the PR. Have real skaters review stance, grip, timing and revised trick poses before release. Nia's Countess bind-pose reference still requires a distribution-terms check.
+
+## 8. Polish an approved player
+
+Start with the packed fitted scene, the shipped GLB and the current render bindings. Record their hashes. Capture neutral, grin, cheer, half blink and full closure at matching front, three-quarter and profile angles. Use the same light and exposure for both revisions. Check the head against the neck and tank again in game. The [Marcus study](marcus-portrait.md) describes the template and solver setup. The following numbers are specific to Nia.
+
+### Facial motion and gaze
+
+1. Fit the head template with 58 paired landmarks in millimeters. Follow a thin-plate spline with six nearest-surface passes, smoothing displacements along mesh edges. Inspect distances by region. Nia's broad facial 95th percentile was 7.42 mm, so fade the transfer from full strength at 1 mm to zero at 3 mm. Preserve the approved neutral vertices.
+2. Interpolate the evaluated OpenRigLogic offsets with barycentric weights on each fitted triangle. Smooth the field, subtract the motion already present in the local smile, arch, jaw and lip lift, then apply a 57% blend capped at 3.5 mm. Mask the silhouette, lids, lips and interior. Nia's grin gains about 2 mm of cheek lift. Bake four residual shapes and a smaller brow contribution to the existing blinks.
+3. Calibrate each iris center on the eye surface. Correct UVs for lid deformation before projecting gaze onto a 14 mm globe. Shade a narrow highlight from the directional light. Check both eyes singly at the corners of the gaze range. Use bind coordinates for fine grain and roughness, fading detail as each pixel covers more skin. The Blender studio skin uses a 0.085 subsurface weight and 1.6 mm scale. The web material uses the shared skin fill, roughness and color variation.
+4. Share turn and speed inputs across skaters and give each face its own fixation state. Compress lids on landing, then lift the cheeks. Bring in the grin before the cheer jaw and release the jaw first. Test at 30, 60 and 120 Hz and hold each viewer expression without a clock. [Gaze](../../src/render/skater-gaze.js) · [Timing tests](../../src/render/nia.test.js)
+
+### Clothing, grooming and hardware
+
+- Use AC9 panel islands and the OmniFabric gap mask to place stitching and pad the UV gutters. Pin the upper bomber, sleeves and zipper edges on the MeshTailor proxy. Run 24 steps of 1/60 second under gravity and again under backward acceleration. Limit the added displacement to 6 mm before mixing at up to 55% into the free portion of each existing hem shape. The raw solve overextended the hem. Lower the shoulder ridge by up to 9 mm across the basis and both shapes. Move up to 36% of the upper chest influence to the same-side clavicle and normalize the strongest four weights.
+- Follow the approved cornrow and nape guides. Enhance baked groove contrast, then average across each ribbon and sample eight points along its length. Add two seeded strands per guide with anchored ends. Nia's fitted guides already follow the scalp. Use the AnyHair flow step in the Marcus study for a groom that needs new guide directions. Pack signed 16-bit XYZ offsets around 1.6 m at 180,000 units per meter. Check for a single 279,360-byte request inside 1.85 m, visibility on the moving head and removal from view when backing away.
+- Check leather, lace, welt, toe stop and sidewall UVs separately. Center the wheel artwork on each hub and mirror the horizontal axis across the two boots. Advance the print by signed distance divided by the 29 mm rolling radius. Verify each wheel at a quarter revolution. A mark at the ground moves to the rear going forward and to the front in reverse. Keep wheel geometry available to foot IK.
+
+### Preserve contact and rhythm
+
+Use the lower skate and double-contact windows to set the lateral shift. Nia leads left. Push shifts up to 21 mm and Coast up to 39 mm. Solve both legs at each key using the original ankle targets, segment lengths and projected knee poles. Compute the rest hinge from the hip-to-knee joint centers. The Blender thigh tail can point off that line. Twist about the solved thigh by up to four degrees in Push, compensate at the shin and restore the boot orientation. Delay shoulder and wrist motion behind the chest and check sleeve and hand clearance at the thigh.
+
+In the editable kit run `python rebuild.py --qa` with Blender 5.3 on PATH. Compare channels by clip, joint and property. Give restored samples independent buffer views where the exporter shared data. Nia retains 6,182 of 6,240 channels byte for byte. The 58 edits cover Push, Coast and both carves. Each carve's Spine1 rotation now uses 49 samples between the same two endpoints. Verify the browser's normalized start times and loop lengths against the compact rig. Review every repeat seam separately from the joint limits, including inherited motion such as Smooth Quad.

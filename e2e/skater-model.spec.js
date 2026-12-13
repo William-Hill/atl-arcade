@@ -45,8 +45,10 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   page.on("pageerror", (err) => errors.push(String(err)));
   const cdn = [];
   const coils = [];
+  const roots = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
+    if (url.pathname.endsWith("/nia/hero/roots.bin")) roots.push(url.pathname);
     if (url.pathname.endsWith("/marcus/coils.bin")) coils.push(url.pathname);
     if (url.protocol.startsWith("http") && url.hostname !== "localhost") cdn.push(req.url());
   });
@@ -69,6 +71,14 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
     await page.evaluate((v) => window.__skater.setView(v), view);
     await page.waitForTimeout(100);
     await page.screenshot({ path: test.info().outputPath(`${name}-${view}.png`) });
+  }
+
+  expect(roots).toEqual([]);
+  if (name === "nia") {
+    const response = page.waitForResponse("**/nia/hero/roots.bin");
+    await page.evaluate(() => window.__skater.setView("face"));
+    expect(await (await response).body()).toHaveLength(5820 * 8 * 3 * 2);
+    expect(roots).toHaveLength(1);
   }
 
   expect(coils).toEqual([]);

@@ -24,8 +24,12 @@ test(`Nia's ${small ? "phone decals" : "modeled expressions"} change the eyes an
   expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 196206);
 
   // The eyes and the mouth in the 1280 x 720 close-up.
-  const eyes = { x: 440, y: 230, width: 400, height: 110 };
-  const mouth = { x: 520, y: 400, width: 240, height: 110 };
+  const eyes = small
+    ? { x: 440, y: 230, width: 400, height: 110 }
+    : { x: 525, y: 325, width: 230, height: 65 };
+  const mouth = small
+    ? { x: 520, y: 400, width: 240, height: 110 }
+    : { x: 550, y: 425, width: 180, height: 75 };
   const shots = {};
   for (const [e, m] of FACES) {
     await page.evaluate(([a, b]) => window.__skater.setFace(a, b), [e, m]);
@@ -117,6 +121,13 @@ test("in the game the toon skater keeps the modeled face", async ({ page }) => {
     window.__atl.skaterModel.freezePose(false);
     window.__atl.capture.release();
   });
+  // The portrait detail follows the head and drops out at gameplay distance.
+  await page.waitForFunction(() => __atl.scene.getObjectByName("Nia root fibers")?.visible);
+  await page.evaluate(() => {
+    const [x, y, z] = __atl.skater.position;
+    __atl.setFixedCamera(x + 4, y + 1.6, z, x, y + 1.6, z);
+  });
+  await page.waitForFunction(() => __atl.scene.getObjectByName("Nia root fibers")?.visible === false);
   // The control: the same state gives the same pixels.
   expect(shots["open-neutral-again"].equals(shots["open-neutral"])).toBe(true);
   expect(shots["closed-smile"].equals(shots["open-neutral"])).toBe(false);

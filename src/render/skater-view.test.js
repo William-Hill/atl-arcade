@@ -76,6 +76,56 @@ function fakeModel() {
   return { root, animations, skinnedMesh, face };
 }
 
+it.each([
+  ["Left", 100, 0.30],
+  ["Right", 120, 0.225],
+])("carries the push off the %s skate into a dance and allows interruption", (side, bpm, fade) => {
+  const model = fakeModel();
+  const clip = "dance_crisscross";
+  model.controls = { pushDanceOffsets: { [clip]: 0.1 }, reset() {}, advanceJacket() {} };
+  model.root.getObjectByName(side + "Foot").position.y -= 0.05;
+  const dance = model.animations.find((a) => a.name === clip);
+  dance.tracks.push(new THREE.NumberKeyframeTrack(".position[z]", [0, 1], [0, 1]));
+  const view = createSkaterView({ fxScale: 0 });
+  view.attachModel(model);
+  const roll = { ...spawn(0), speed: 5 };
+  view.respawn({ ...roll, pushing: true });
+  // Releasing push during the direction window starts a brief coast.
+  view.sync({ ...roll, tick: 1 });
+  const style = { clip, time: 0, duration: 120 / bpm };
+  view.sync({ ...roll, style, tick: 2 }, 1 / 60, { time: 0, bpm });
+  expect(view.clip).toBe(clip);
+  expect(view.weights[clip]).toBeGreaterThan(0);
+  expect(view.weights.push).toBeGreaterThan(0.9);
+  view.sync({ ...roll, style, tick: 3 }, fade / 2 - 1 / 60);
+  expect(view.weights[clip]).toBeCloseTo(0.5);
+  expect(model.root.position.z).toBeCloseTo(0.5 * (0.1 + fade / 2 * 0.8 * bpm / 60));
+  view.sync({ ...roll, state: "air", tick: 4, airTime: 0.01 }, 0.1);
+  expect(view.weights).toEqual({ jump: 1 });
+  view.respawn({ ...roll, style });
+  expect(view.weights).toEqual({ [clip]: 1 });
+  expect(model.root.position.z).toBeCloseTo(0);
+});
+
+it("keeps the supporting wheel on the path when the free skate reaches a tree collider", () => {
+  const ground = (x) => x > 0 ? { id: "prop:tree_tall", height: 2 } : { id: "path", height: 0 };
+  const view = createSkaterView({ footIk: true, sampleGround: ground });
+  const model = fakeModel();
+  model.controls = {
+    reset() {},
+    advanceJacket() {},
+    wheelGaps(sample) {
+      expect(sample(0.1, 0, 0.3)).toBeNull();
+      expect(sample(0.1, 0, 2.3)).toEqual(ground(0.1));
+      return [Infinity, 0.025];
+    },
+  };
+  view.attachModel(model);
+  view.sync({ ...spawn(0), position: [0, 0, 0], speed: 5, pushing: true });
+  expect(view.footIk.plan.left.offset).toBe(0);
+  expect(view.group.position.y).toBeCloseTo(-0.0245, 5);
+});
+
 it("supports a wheel on its rim as it rolls onto a raised path", () => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute([

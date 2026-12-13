@@ -4327,6 +4327,12 @@ Filter the support signal across each loop before solving the legs in Unreal, wi
 
 Ease Nia’s mesh onto the rail over up to 120 ms of simulation time. Shorten that interval to fit the remaining rail and clear the offset on exit. During the last 160 ms of a descending hop, blend toward the first landing pose based on the height above the sampled floor and fall speed. Start playback of Land at touchdown. At path edges, check the rim of each wheel that crosses surfaces so a raised edge can support the skate before the wheel center crosses it.
 
+## 2026-12-13 — Carry Nia’s push through the first dance step (#583)
+
+Start the desktop dance action as soon as the controller selects it. While Push still contributes to the pose, keep the stroke moving for half a beat when the left skate is lower and 0.45 beats when the right is lower. This gives the right skate time to take weight before Nia leads with the left. Enter Cross Step three authored frames into its opening and The Prep nine frames in. Keep Smooth Quad at frame zero. Held repeats run continuously across scoring windows.
+
+Join Smooth Quad across its wrap with a twelve-frame cubic Hermite segment matching the adjacent tangents. Normalize the interpolated rotations and copy the wrap key to both ends. In the shared renderer, ignore prop tops above the ankle or wheel probe so a skate reaching into a padded tree collider leaves the other skate supporting the body.
+
 ## 2026-12-13 — Carry Marcus’s weight through dance entries and rail balance
 
 Store two Unreal Full Body IK poses per entry on the hips of both Marcus player rigs. From Push or Coast, select the lower skate and use proximity to the hips for near ties. Start the dance clock immediately and ease through the pose over 260 ms. Apply rail drift in the view with a hip shift, upper-body counter-rotation and a two-bone solve back to each stance’s ankle targets. The simulation owns the balance meter and scoring.

@@ -299,6 +299,9 @@ export function attachNia(meshes, chase = false) {
   // Seconds before contact to unfold from the tucked hop.
   controls.landingLead = 0.16;
   controls.railEntryTime = 0.12;
+  // Enter as the feet open, before the first left-led crossing. Offsets
+  // are in authored seconds (30 fps), independent of playback tempo.
+  controls.pushDanceOffsets = { dance_crisscross: 3 / 30, dance_prep: 9 / 30, dance_smoothquad: 0 };
   if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels.material);
   // The same post-IK hook drives Marcus's cuffs and joint-driven folds.
   const jacket = meshes.find((m) => m.morphTargetDictionary?.["Sleeve.L"] !== undefined);

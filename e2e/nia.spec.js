@@ -102,7 +102,45 @@ test("desktop Nia rides the Eastside with a moving hem and planted wheels throug
     }));
     if (i === 65) await page.screenshot({ path: test.info().outputPath("push.png") });
   }
-  await page.evaluate(() => __atl.capture.release());
+  // Hold Smooth Quad past three scoring windows and the 149-frame
+  // authored loop. The action should keep playing across each repeat.
+  const repeats = await page.evaluate(async () => {
+    __atl.runScript([
+      { frames: 20 }, { frames: 66, input: { push: true } },
+      { frames: 2, input: { style2: true, flick: { style2: "r" } } },
+      { frames: 240, input: { style2: true, push: true } },
+    ]);
+    await __atl.capture.step(44);
+    const entry = __atl.skaterModel.weights;
+    const times = [];
+    for (let i = 0; i < 3; i++) {
+      await __atl.capture.step(36);
+      times.push({ time: __atl.skater.style?.time, weight: __atl.skaterModel.weights.dance_smoothquad });
+    }
+    const model = __atl.scene.getObjectByName("skater-facing");
+    const ankles = ["LeftFoot", "RightFoot"].map((side) => model.getObjectByName("mixamorig" + side));
+    const pose = () => {
+      const origin = model.position.clone().fromArray(__atl.skater.position);
+      return ankles.map((ankle) => ankle.getWorldPosition(ankle.position.clone()).sub(origin));
+    };
+    let previous = pose();
+    let peak = 0;
+    for (let i = 0; i < 6; i++) {
+      await __atl.capture.step();
+      const next = pose();
+      peak = Math.max(peak, ...next.map((p, side) => p.distanceTo(previous[side])));
+      previous = next;
+    }
+    __atl.capture.release();
+    return { entry, times, peak };
+  });
+  expect(repeats.entry.push).toBeGreaterThan(0.9);
+  expect(repeats.entry.dance_smoothquad).toBeGreaterThan(0);
+  for (const { time, weight } of repeats.times) {
+    expect(time).toBeCloseTo(1 / 60);
+    expect(weight).toBe(1);
+  }
+  expect(repeats.peak).toBeLessThan(0.02);
   expect(errors).toEqual([]);
   expect([...new Set(samples.map((s) => s.clip))]).toEqual(expect.arrayContaining([
     "idle", "push", "coast", "carve_left", "carve_right", "land_stumble", "dance_crisscross",

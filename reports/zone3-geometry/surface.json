@@ -1,0 +1,1252 @@
+{
+  "issue": 473,
+  "date": "2026-12-13T18:58:52.343Z",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "query": "level=beltline&skater=nia&quality=low&governor=0&run=free&mute=1&npcs=0&peds=0&cars=0&skaters=0&wind=0",
+  "surface": {
+    "limits": {
+      "maxStep": 0.25,
+      "dropThreshold": 0.3,
+      "rampNormalY": 0.97,
+      "pushGrade": 0.4,
+      "launchNormalY": 0.15,
+      "normalSlope": 0.06,
+      "parkNormalDeg": 2,
+      "lip": 0.02,
+      "curbRampGrade": 0.085
+    },
+    "trailId": "w83291377",
+    "routes": {
+      "ralph-mcgill-south-landing": {
+        "forward": {
+          "meters": 154.5,
+          "samples": 619,
+          "holes": [],
+          "maxRise": 0.088,
+          "maxDrop": 0.117,
+          "maxGrade": 0.4691,
+          "worstGrade": {
+            "from": [
+              213.53,
+              22.876,
+              -316.63
+            ],
+            "to": [
+              214.17,
+              22.407,
+              -315.87
+            ],
+            "ids": [
+              "w83291376"
+            ]
+          },
+          "gradeSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                213.21,
+                23.081,
+                -317.02
+              ],
+              "to": [
+                213.85,
+                22.642,
+                -316.25
+              ],
+              "samples": 5
+            }
+          ],
+          "minNormalY": 0.9578,
+          "ramps": 20,
+          "rampSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                208.88,
+                21.959,
+                -322.2
+              ],
+              "to": [
+                210.64,
+                22.931,
+                -320.09
+              ],
+              "samples": 12
+            },
+            {
+              "id": "w83291376",
+              "from": [
+                213.37,
+                22.993,
+                -316.83
+              ],
+              "to": [
+                214.49,
+                22.172,
+                -315.48
+              ],
+              "samples": 8
+            }
+          ],
+          "maxNormalSlope": 0.1691,
+          "worstNormal": {
+            "at": [
+              214.01,
+              22.524,
+              -316.06
+            ],
+            "id": "w83291376",
+            "fromNormal": -0.3,
+            "fromHeights": -0.4691
+          },
+          "normalSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                213.53,
+                22.876,
+                -316.63
+              ],
+              "to": [
+                214.33,
+                22.29,
+                -315.67
+              ],
+              "samples": 6
+            }
+          ],
+          "creases": 42,
+          "seams": [
+            {
+              "at": [
+                206.48,
+                22.255,
+                -325.08
+              ],
+              "from": "w83294499",
+              "to": "w83291376",
+              "step": 0
+            },
+            {
+              "at": [
+                244.17,
+                22.91,
+                -279.69
+              ],
+              "from": "w83291376",
+              "to": "w83291377",
+              "step": -0.032
+            }
+          ],
+          "ids": [
+            "w83294499",
+            "w83291376",
+            "w83291377"
+          ],
+          "lips": [
+            {
+              "at": [
+                244.17,
+                22.91,
+                -279.69
+              ],
+              "from": "w83291376",
+              "to": "w83291377",
+              "step": -0.032
+            }
+          ]
+        },
+        "reverse": {
+          "meters": 154.5,
+          "samples": 619,
+          "holes": [],
+          "maxRise": 0.117,
+          "maxDrop": 0.088,
+          "maxGrade": 0.4691,
+          "worstGrade": {
+            "from": [
+              214.08,
+              22.47,
+              -315.97
+            ],
+            "to": [
+              213.44,
+              22.94,
+              -316.74
+            ],
+            "ids": [
+              "w83291376"
+            ]
+          },
+          "gradeSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                214.56,
+                22.154,
+                -315.39
+              ],
+              "to": [
+                213.92,
+                22.588,
+                -316.16
+              ],
+              "samples": 5
+            }
+          ],
+          "minNormalY": 0.9578,
+          "ramps": 19,
+          "rampSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                214.4,
+                22.236,
+                -315.59
+              ],
+              "to": [
+                213.28,
+                23.057,
+                -316.93
+              ],
+              "samples": 8
+            },
+            {
+              "id": "w83291376",
+              "from": [
+                210.56,
+                22.883,
+                -320.19
+              ],
+              "to": [
+                208.96,
+                21.999,
+                -322.11
+              ],
+              "samples": 11
+            }
+          ],
+          "maxNormalSlope": 0.1691,
+          "worstNormal": {
+            "at": [
+              213.6,
+              22.822,
+              -316.55
+            ],
+            "id": "w83291376",
+            "fromNormal": 0.3,
+            "fromHeights": 0.4691
+          },
+          "normalSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                214.24,
+                22.353,
+                -315.78
+              ],
+              "to": [
+                213.44,
+                22.94,
+                -316.74
+              ],
+              "samples": 6
+            }
+          ],
+          "creases": 48,
+          "seams": [
+            {
+              "at": [
+                243.93,
+                22.959,
+                -279.99
+              ],
+              "from": "w83291377",
+              "to": "w83291376",
+              "step": 0.032
+            },
+            {
+              "at": [
+                206.23,
+                22.254,
+                -325.37
+              ],
+              "from": "w83291376",
+              "to": "w83294499",
+              "step": 0
+            }
+          ],
+          "ids": [
+            "w83291377",
+            "w83291376",
+            "w83294499"
+          ],
+          "lips": [
+            {
+              "at": [
+                243.93,
+                22.959,
+                -279.99
+              ],
+              "from": "w83291377",
+              "to": "w83291376",
+              "step": 0.032
+            }
+          ]
+        }
+      },
+      "trail-at-willoughby-turn": {
+        "forward": {
+          "meters": 60,
+          "samples": 241,
+          "holes": [],
+          "maxRise": 0.007,
+          "maxDrop": 0.007,
+          "maxGrade": 0.0283,
+          "worstGrade": {
+            "from": [
+              317.14,
+              22.873,
+              -150.81
+            ],
+            "to": [
+              317.41,
+              22.845,
+              -149.85
+            ],
+            "ids": [
+              "w83291377"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9987,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0099,
+          "worstNormal": {
+            "at": [
+              317.69,
+              22.819,
+              -148.89
+            ],
+            "id": "w83291377",
+            "fromNormal": 0.0005,
+            "fromHeights": -0.0094
+          },
+          "normalSpans": [],
+          "creases": 5,
+          "seams": [],
+          "ids": [
+            "w83291377"
+          ],
+          "lips": []
+        },
+        "reverse": {
+          "meters": 60,
+          "samples": 241,
+          "holes": [],
+          "maxRise": 0.007,
+          "maxDrop": 0.007,
+          "maxGrade": 0.0283,
+          "worstGrade": {
+            "from": [
+              317.62,
+              22.823,
+              -149.13
+            ],
+            "to": [
+              317.34,
+              22.852,
+              -150.09
+            ],
+            "ids": [
+              "w83291377"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9987,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0099,
+          "worstNormal": {
+            "at": [
+              317.69,
+              22.819,
+              -148.89
+            ],
+            "id": "w83291377",
+            "fromNormal": -0.0005,
+            "fromHeights": 0.0094
+          },
+          "normalSpans": [],
+          "creases": 5,
+          "seams": [],
+          "ids": [
+            "w83291377"
+          ],
+          "lips": []
+        }
+      },
+      "willoughby-turn-mouth": {
+        "forward": {
+          "meters": 39.75,
+          "samples": 160,
+          "holes": [],
+          "maxRise": 0.007,
+          "maxDrop": 0.024,
+          "maxGrade": 0.0492,
+          "worstGrade": {
+            "from": [
+              323.11,
+              22.988,
+              -125.5
+            ],
+            "to": [
+              322.15,
+              22.938,
+              -125.24
+            ],
+            "ids": [
+              "w83291377",
+              "w1431135526"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9974,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0077,
+          "worstNormal": {
+            "at": [
+              323.35,
+              22.997,
+              -125.56
+            ],
+            "id": "w83291377",
+            "fromNormal": -0.0237,
+            "fromHeights": -0.0314
+          },
+          "normalSpans": [],
+          "creases": 10,
+          "seams": [
+            {
+              "at": [
+                322.15,
+                22.938,
+                -125.24
+              ],
+              "from": "w83291377",
+              "to": "w1431135526",
+              "step": -0.024
+            },
+            {
+              "at": [
+                312.49,
+                22.827,
+                -122.65
+              ],
+              "from": "w1431135526",
+              "to": "w1396654850",
+              "step": 0.002
+            },
+            {
+              "at": [
+                309.77,
+                22.883,
+                -122.27
+              ],
+              "from": "w1396654850",
+              "to": "w1431135526",
+              "step": 0.006
+            }
+          ],
+          "ids": [
+            "w83291377",
+            "w1431135526",
+            "w1396654850",
+            "w1431135526"
+          ],
+          "lips": [
+            {
+              "at": [
+                322.15,
+                22.938,
+                -125.24
+              ],
+              "from": "w83291377",
+              "to": "w1431135526",
+              "step": -0.024
+            }
+          ]
+        },
+        "reverse": {
+          "meters": 39.75,
+          "samples": 160,
+          "holes": [],
+          "maxRise": 0.024,
+          "maxDrop": 0.008,
+          "maxGrade": 0.0486,
+          "worstGrade": {
+            "from": [
+              305.44,
+              22.891,
+              -121.94
+            ],
+            "to": [
+              306.43,
+              22.94,
+              -122.01
+            ],
+            "ids": [
+              "w1431135526"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9974,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0086,
+          "worstNormal": {
+            "at": [
+              320.55,
+              22.818,
+              -138.94
+            ],
+            "id": "w83291377",
+            "fromNormal": 0.0149,
+            "fromHeights": 0.0064
+          },
+          "normalSpans": [],
+          "creases": 8,
+          "seams": [
+            {
+              "at": [
+                309.92,
+                22.88,
+                -122.28
+              ],
+              "from": "w1431135526",
+              "to": "w1396654850",
+              "step": -0.006
+            },
+            {
+              "at": [
+                312.63,
+                22.826,
+                -122.68
+              ],
+              "from": "w1396654850",
+              "to": "w1431135526",
+              "step": -0.002
+            },
+            {
+              "at": [
+                322.29,
+                22.961,
+                -125.28
+              ],
+              "from": "w1431135526",
+              "to": "w83291377",
+              "step": 0.024
+            }
+          ],
+          "ids": [
+            "w1431135526",
+            "w1396654850",
+            "w1431135526",
+            "w83291377"
+          ],
+          "lips": [
+            {
+              "at": [
+                322.29,
+                22.961,
+                -125.28
+              ],
+              "from": "w1431135526",
+              "to": "w83291377",
+              "step": 0.024
+            }
+          ]
+        }
+      },
+      "willoughby-access": {
+        "forward": {
+          "meters": 103.5,
+          "samples": 415,
+          "holes": [],
+          "maxRise": 0.008,
+          "maxDrop": 0.024,
+          "maxGrade": 0.0641,
+          "worstGrade": {
+            "from": [
+              242.57,
+              21.329,
+              -114.68
+            ],
+            "to": [
+              241.92,
+              21.265,
+              -113.93
+            ],
+            "ids": [
+              "w1431135526"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9974,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0084,
+          "worstNormal": {
+            "at": [
+              258.69,
+              22.284,
+              -131.04
+            ],
+            "id": "w1431135526",
+            "fromNormal": -0.0039,
+            "fromHeights": -0.0123
+          },
+          "normalSpans": [],
+          "creases": 13,
+          "seams": [
+            {
+              "at": [
+                322.15,
+                22.938,
+                -125.24
+              ],
+              "from": "w83291377",
+              "to": "w1431135526",
+              "step": -0.024
+            },
+            {
+              "at": [
+                312.49,
+                22.827,
+                -122.65
+              ],
+              "from": "w1431135526",
+              "to": "w1396654850",
+              "step": 0.002
+            },
+            {
+              "at": [
+                309.77,
+                22.883,
+                -122.27
+              ],
+              "from": "w1396654850",
+              "to": "w1431135526",
+              "step": 0.006
+            }
+          ],
+          "ids": [
+            "w83291377",
+            "w1431135526",
+            "w1396654850",
+            "w1431135526"
+          ],
+          "lips": [
+            {
+              "at": [
+                322.15,
+                22.938,
+                -125.24
+              ],
+              "from": "w83291377",
+              "to": "w1431135526",
+              "step": -0.024
+            }
+          ]
+        },
+        "reverse": {
+          "meters": 103.5,
+          "samples": 415,
+          "holes": [],
+          "maxRise": 0.024,
+          "maxDrop": 0.009,
+          "maxGrade": 0.0641,
+          "worstGrade": {
+            "from": [
+              242,
+              21.273,
+              -114.03
+            ],
+            "to": [
+              242.66,
+              21.337,
+              -114.78
+            ],
+            "ids": [
+              "w1431135526"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.9974,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.0099,
+          "worstNormal": {
+            "at": [
+              271.72,
+              22.661,
+              -129.77
+            ],
+            "id": "w1431135526",
+            "fromNormal": 0.0025,
+            "fromHeights": 0.0124
+          },
+          "normalSpans": [],
+          "creases": 10,
+          "seams": [
+            {
+              "at": [
+                309.9,
+                22.88,
+                -122.28
+              ],
+              "from": "w1431135526",
+              "to": "w1396654850",
+              "step": -0.006
+            },
+            {
+              "at": [
+                312.61,
+                22.826,
+                -122.68
+              ],
+              "from": "w1396654850",
+              "to": "w1431135526",
+              "step": -0.002
+            },
+            {
+              "at": [
+                322.27,
+                22.96,
+                -125.27
+              ],
+              "from": "w1431135526",
+              "to": "w83291377",
+              "step": 0.024
+            }
+          ],
+          "ids": [
+            "w1431135526",
+            "w1396654850",
+            "w1431135526",
+            "w83291377"
+          ],
+          "lips": [
+            {
+              "at": [
+                322.27,
+                22.96,
+                -125.27
+              ],
+              "from": "w1431135526",
+              "to": "w83291377",
+              "step": 0.024
+            }
+          ]
+        }
+      },
+      "field-walk": {
+        "forward": {
+          "meters": 162.25,
+          "samples": 650,
+          "holes": [],
+          "maxRise": 0.017,
+          "maxDrop": 0.015,
+          "maxGrade": 0.0661,
+          "worstGrade": {
+            "from": [
+              217.97,
+              20.452,
+              -12.91
+            ],
+            "to": [
+              217.9,
+              20.518,
+              -11.91
+            ],
+            "ids": [
+              "w182470299"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.995,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.008,
+          "worstNormal": {
+            "at": [
+              223.57,
+              19.867,
+              -92.96
+            ],
+            "id": "w182470299",
+            "fromNormal": -0.0265,
+            "fromHeights": -0.0185
+          },
+          "normalSpans": [],
+          "creases": 4,
+          "seams": [
+            {
+              "at": [
+                230.1,
+                20.662,
+                -111.43
+              ],
+              "from": "w1431135526",
+              "to": "w182470299",
+              "step": -0.012
+            }
+          ],
+          "ids": [
+            "w1431135526",
+            "w182470299"
+          ],
+          "lips": []
+        },
+        "reverse": {
+          "meters": 162.25,
+          "samples": 650,
+          "holes": [],
+          "maxRise": 0.015,
+          "maxDrop": 0.017,
+          "maxGrade": 0.0661,
+          "worstGrade": {
+            "from": [
+              217.89,
+              20.522,
+              -11.85
+            ],
+            "to": [
+              217.96,
+              20.456,
+              -12.85
+            ],
+            "ids": [
+              "w182470299"
+            ]
+          },
+          "gradeSpans": [],
+          "minNormalY": 0.995,
+          "ramps": 0,
+          "rampSpans": [],
+          "maxNormalSlope": 0.01,
+          "worstNormal": {
+            "at": [
+              217.96,
+              20.456,
+              -12.85
+            ],
+            "id": "w182470299",
+            "fromNormal": -0.0661,
+            "fromHeights": -0.0562
+          },
+          "normalSpans": [],
+          "creases": 2,
+          "seams": [
+            {
+              "at": [
+                230.51,
+                20.684,
+                -111.6
+              ],
+              "from": "w182470299",
+              "to": "w1431135526",
+              "step": 0.012
+            }
+          ],
+          "ids": [
+            "w182470299",
+            "w1431135526"
+          ],
+          "lips": []
+        }
+      }
+    },
+    "ramps": [
+      {
+        "id": "w1043074287",
+        "a": [
+          229.2,
+          184.07
+        ],
+        "run": 1.5,
+        "rise": -0.12,
+        "maxGrade": 0.0398,
+        "maxNormalSlope": 0.0402,
+        "minNormalY": 0.9968,
+        "samples": 29,
+        "offRamp": 0
+      },
+      {
+        "id": "w1043074287",
+        "a": [
+          218.52,
+          186.63
+        ],
+        "run": 1.5,
+        "rise": -0.12,
+        "maxGrade": 0.1397,
+        "maxNormalSlope": 0.0597,
+        "minNormalY": 0.9968,
+        "samples": 29,
+        "offRamp": 0
+      },
+      {
+        "id": "w1043074288",
+        "a": [
+          215.13,
+          172.7
+        ],
+        "run": 2,
+        "rise": -0.12,
+        "maxGrade": 0.0598,
+        "maxNormalSlope": 0.0825,
+        "minNormalY": 0.9982,
+        "samples": 39,
+        "offRamp": 0
+      },
+      {
+        "id": "w1043074288",
+        "a": [
+          225.71,
+          170.42
+        ],
+        "run": 2,
+        "rise": -0.12,
+        "maxGrade": 0.085,
+        "maxNormalSlope": 0.0595,
+        "minNormalY": 0.9982,
+        "samples": 39,
+        "offRamp": 0
+      },
+      {
+        "id": "zone3:east-avenue:crosswalk-return",
+        "a": [
+          228.6,
+          182.5
+        ],
+        "run": 1.5,
+        "rise": -0.12,
+        "maxGrade": 0.0332,
+        "maxNormalSlope": 0.0468,
+        "minNormalY": 0.9968,
+        "samples": 29,
+        "offRamp": 0
+      }
+    ],
+    "park": {
+      "points": 6983,
+      "creases": 44,
+      "minNormalY": 0.4042,
+      "maxAngleDeg": 1.42,
+      "worst": {
+        "at": [
+          287.8,
+          24.428,
+          -10.1
+        ],
+        "id": "zone3:skatepark:street-course",
+        "normal": [
+          -0.0112,
+          0.9999,
+          -0.0101
+        ],
+        "fromHeights": [
+          -0.0217,
+          0.9997,
+          0.0122
+        ]
+      },
+      "over2deg": 0,
+      "faceDown": 0,
+      "launch": 0,
+      "holes": 0
+    },
+    "shapes": 21252,
+    "duplicateShapes": [
+      {
+        "kind": "path",
+        "ids": [
+          "w1451196892",
+          "w44851092"
+        ],
+        "at": [
+          [
+            295.84,
+            74.21
+          ],
+          [
+            290.12,
+            76.65
+          ]
+        ],
+        "tops": [
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "kind": "street",
+        "ids": [
+          "w29094065",
+          "w525617222"
+        ],
+        "at": [
+          [
+            286.7,
+            69.02
+          ],
+          [
+            296.94,
+            64
+          ]
+        ],
+        "tops": [
+          0.03,
+          0.03
+        ]
+      }
+    ],
+    "slivers": {
+      "zone3:skatepark:street-course": 82,
+      "zone3:skatepark:practice-bowl": 62
+    },
+    "duplicateIds": {
+      "strips": [],
+      "skateSurfaces": [],
+      "objects": []
+    }
+  },
+  "known": [
+    {
+      "finding": "F1",
+      "check": "grade over the push limit",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.21,
+        -317.02
+      ],
+      "from": [
+        213.21,
+        23.081,
+        -317.02
+      ],
+      "to": [
+        213.85,
+        22.642,
+        -316.25
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        208.88,
+        -322.2
+      ],
+      "from": [
+        208.88,
+        21.959,
+        -322.2
+      ],
+      "to": [
+        210.64,
+        22.931,
+        -320.09
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.37,
+        -316.83
+      ],
+      "from": [
+        213.37,
+        22.993,
+        -316.83
+      ],
+      "to": [
+        214.49,
+        22.172,
+        -315.48
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "normal against the heights",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.53,
+        -316.63
+      ],
+      "from": [
+        213.53,
+        22.876,
+        -316.63
+      ],
+      "to": [
+        214.33,
+        22.29,
+        -315.67
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "grade over the push limit",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.56,
+        -315.39
+      ],
+      "from": [
+        214.56,
+        22.154,
+        -315.39
+      ],
+      "to": [
+        213.92,
+        22.588,
+        -316.16
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.4,
+        -315.59
+      ],
+      "from": [
+        214.4,
+        22.236,
+        -315.59
+      ],
+      "to": [
+        213.28,
+        23.057,
+        -316.93
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        210.56,
+        -320.19
+      ],
+      "from": [
+        210.56,
+        22.883,
+        -320.19
+      ],
+      "to": [
+        208.96,
+        21.999,
+        -322.11
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "normal against the heights",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.24,
+        -315.78
+      ],
+      "from": [
+        214.24,
+        22.353,
+        -315.78
+      ],
+      "to": [
+        213.44,
+        22.94,
+        -316.74
+      ]
+    },
+    {
+      "finding": "F2",
+      "check": "curb ramp grade",
+      "id": "w1043074287",
+      "at": [
+        218.52,
+        186.63
+      ],
+      "value": 0.1397
+    },
+    {
+      "finding": "F2",
+      "check": "curb ramp normal against the heights",
+      "id": "w1043074288",
+      "at": [
+        215.13,
+        172.7
+      ],
+      "value": 0.0825
+    },
+    {
+      "finding": "F3",
+      "check": "duplicate base face",
+      "id": "w1451196892 + w44851092",
+      "at": [
+        295.84,
+        74.21
+      ],
+      "segment": [
+        [
+          295.84,
+          74.21
+        ],
+        [
+          290.12,
+          76.65
+        ]
+      ]
+    },
+    {
+      "finding": "F3",
+      "check": "duplicate base face",
+      "id": "w29094065 + w525617222",
+      "at": [
+        286.7,
+        69.02
+      ],
+      "segment": [
+        [
+          286.7,
+          69.02
+        ],
+        [
+          296.94,
+          64
+        ]
+      ]
+    }
+  ],
+  "fresh": [],
+  "errors": []
+}

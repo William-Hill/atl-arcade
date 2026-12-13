@@ -1,6 +1,6 @@
 {
   "issue": 477,
-  "date": "2026-12-13T18:21:30.332Z",
+  "date": "2026-12-13T18:31:42.316Z",
   "build": "dist (vite build), served by vite preview with gzip",
   "page": {
     "quality": "low",
@@ -8,13 +8,13 @@
     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
   },
   "budgetMB": 25,
-  "transferMB": 54.961,
-  "transferMiB": 52.415,
-  "requests": 144,
+  "transferMB": 55.096,
+  "transferMiB": 52.544,
+  "requests": 147,
   "failed": [],
   "byType": {
     "other": 0.002,
-    "js": 1.058,
+    "js": 1.192,
     "css": 0.01,
     "svg": 0.003,
     "wasm": 1.241,
@@ -433,6 +433,24 @@
       "file": "/assets/normal-CYUCL9bN.jpg",
       "MB": 0.046,
       "firstAt": "trail 1600 m"
+    },
+    {
+      "file": "/assets/geo-mesh-worker-BWDM03SO.js",
+      "MB": 0.045,
+      "firstAt": "start",
+      "estimated": true
+    },
+    {
+      "file": "/assets/geo-mesh-worker-BWDM03SO.js",
+      "MB": 0.045,
+      "firstAt": "start",
+      "estimated": true
+    },
+    {
+      "file": "/assets/geo-mesh-worker-BWDM03SO.js",
+      "MB": 0.045,
+      "firstAt": "start",
+      "estimated": true
     },
     {
       "file": "/assets/sites-DbZ0lCcz.js",
@@ -1335,15 +1353,18 @@
   "stalled": [
     {
       "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
-      "stop": "start"
+      "stop": "start",
+      "estimatedBytes": 45049
     },
     {
       "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
-      "stop": "start"
+      "stop": "start",
+      "estimatedBytes": 45049
     },
     {
       "url": "http://localhost:5791/assets/geo-mesh-worker-BWDM03SO.js",
-      "stop": "start"
+      "stop": "start",
+      "estimatedBytes": 45049
     }
   ],
   "errors": []

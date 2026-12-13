@@ -20,7 +20,9 @@ function collectErrors(page) {
 }
 
 async function open(page, query) {
-  await page.goto(`/?level=beltline-eastside&mute=1&${query}`);
+  // look=toon: in SwiftShader the pbr look (the default since #497) is too
+  // slow for 15 s of game time in the time limit (#519).
+  await page.goto(`/?level=beltline-eastside&mute=1&look=toon&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
 }
 
@@ -65,12 +67,13 @@ test("NPC skaters ride the trail in other outfits and do tricks, with no fall an
     window.__atl.setFixedCamera(x + 5, y + 2.4, z + 3, x, y + 0.9, z);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const now = window.__atl.skaters.list.find((m) => m.id === n.id);
-    return { id: n.id, visible: now.visible, clip: now.clip, drawn: window.__atl.skaters.drawn, drawCalls: window.__atl.skaters.drawCalls };
+    return { id: n.id, visible: now.visible, clip: now.clip, drawn: window.__atl.skaters.drawn, drawCalls: window.__atl.skaters.drawCalls, look: window.__atl.look };
   });
   expect(shot.visible, `${shot.id} visible`).toBe(true);
   expect(shot.clip, `${shot.id} plays a clip`).toBeTruthy();
-  // Two draw calls for each NPC skater near the camera (the skin and the ink hull).
-  expect(shot.drawCalls).toBe(shot.drawn * 2);
+  // For each NPC skater near the camera: in the toon look two draw calls (the
+  // skin and the ink hull), in the pbr look (the default since #497) one (#519).
+  expect(shot.drawCalls).toBe(shot.drawn * (shot.look === "pbr" ? 1 : 2));
   await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters.png" });
   // The nearest Marcus NPC, in its outfit.
   const marcus = await page.evaluate(async () => {

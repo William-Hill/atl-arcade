@@ -3263,3 +3263,1010 @@ Design: `docs/ux/trick-hud.md` (PR #395). Rendering stays out of the sim: the te
 - A MetaHuman bake-down fits the browser high tier: 3.64 MB, 42,132 triangles, 79 bones, 4 weights per vertex, 52 ARKit morphs. The BeltLine high tier stayed at 60 FPS (vsync); with vsync off the frame went from 5.4 ms to 6.3 ms. The numbers come from a topology proxy (the conformed Crossroads Duke). Report: `docs/research/2026-11-27-metahuman-nia-spike.md`.
 - The raw Tripo Nia is not a conform target (clothes, skates, hair, T-pose). A conform needs a new bare A-pose source and an Epic sign-in. That is an owner decision; nothing is decided here.
 - MetaHuman characters can ship in a non-Unreal game with no royalty (Non-Engine Products). A developer above USD 1 million of annual gross revenue needs an Unreal Engine seat. No AI training on MetaHuman data. Source: https://www.metahuman.com/license.
+
+## 2026-11-27: Teach prompts for the trick input (#331)
+
+- The teach prompts (#76, `src/ui/teach-steps.js`) get 3 steps after the grind: "grab" (a grab with a direction), "stance" (a grind with a direction stance), and "link" (the manual link). The order is push, steer, jump, dance, grind, grab, stance, link, then the combo tip. The step count shows "N of 8".
+- Owner choice (2026-11-27): the link step ends with a grind, then a manual in the same combo, then an air straight out of the manual, from a JUMP or a kicker. A roll off an edge does not count. Reason: every ramp of the Eastside skatepark except the kicker has a grind edge, so a held GRIND snaps to it, and the street levels have few kickers.
+- One-button mode (R12.1): the 3 steps show TRICK only. Any grab and any snap count, because the game does not read the direction in this mode.
+- The stance and the link steps show the rail pin of the grind step.
+- The grind that finishes the grind step does not also finish the stance step, so the player sees the stance prompt first.
+- The saved value after all the steps is now "done-v2". A player with the old value "done" (the first 5 moves) sees only the 3 new steps. `?teach=<step>` starts at a step (for the tests).
+- Owner choice (2026-11-27): #331 closes when its code criteria are met. The review of the prompt words by real skaters goes to a new issue.
+- Perf (2026-11-27, `npm run perf:check` on this branch): the draw calls, triangles, geometries, textures, and heap are in the budget on every tier. `firstDownloadMB` is over the cap on low/pbr (4.95 > 4.8), phone/pbr (4.52 > 4.3), and high/pbr (5.16 > 5.0). This branch adds 2.2 KB of JavaScript (main bundle 1,254,381 bytes on `main`, 1,256,630 bytes here), so the overage was already on `main`. This PR does not change the caps. The teach steps add no draw call (plain DOM).
+
+## 2026-11-27: Building heights from the USGS 3DEP LiDAR
+
+Research: `docs/research/2026-11-27-lidar-heights-spike.md`.
+
+- The 2018 Georgia statewide LiDAR is a height source. The order in `buildingHeight()` (`scripts/build-block.mjs`) is now: `heights.json` override, OSM `height` tag, **LiDAR**, OSM `building:levels`, Overture, Overture floors, the type default.
+- The LiDAR goes before the levels tag, because a measured roof beats floors x 3.2 m. Example: 725 Ponce has 12 office floors, which the rule makes 39.4 m. The LiDAR measures 56 m.
+- The OSM `height` tag stays first, because a mapper measured it. Ponce City Market keeps its 50 m: the LiDAR p50 is 35 m and the p99 is 62 m (the tower), and one box cannot show both.
+- The roof points are class 6 points with one return. On houses under trees, 23% to 76% of the class 6 points had more than one return, which is canopy.
+- The height is p90 of the roof points over the ground when p90 − p50 ≤ 3 m, else p50. A record needs 50 roof points and 30 m².
+- The LiDAR height is capped by `OVERTURE_CAP` for the building type (12 m for a house), as Overture is. Dense canopy can still give one return. Such a height has the source `lidar-capped` and the confidence `low`. A `lidar` height has the confidence `high`.
+- The flights are from 2018. A newer building has no roof points or a construction site (Signal House reads 23 m). The `heights.json` overrides win for them. A year-built source is a follow-up.
+- Result on `beltline-eastside`: 697 `lidar` and 27 `lidar-capped` heights. The 14 `levels` heights are all replaced. Overture keeps 169 heights and 51 capped heights.
+- `scripts/lidar-heights.py` measures the footprints of the committed `level.json`. The heights do not change a footprint, so a rebuild with the new heights gives the same footprints.
+- `level.stats.buildingHeights` now lists only the sources in use.
+- Two tests that hold data counts changed: the street awning vertices (6,368 to 6,288, because some styles depend on the height), and the brick-loft lab test now names its building (`w270469054`), because the lab order changed.
+- Not done: the isometric full map (`assets/map/beltline-eastside/`) is a baked render. It still shows the old heights until `scripts/bake-iso-map.mjs` runs again.
+
+## 2026-11-28: Do not read more Overture building fields (#409)
+
+- Count in the BeltLine Eastside bbox, Overture 2026-10-21.0 (1,077 buildings): `class` 76.3%, `subtype` 76.9%, `roof_shape` 0.2%, `roof_material` 0.1%, `roof_color`, `facade_color` and `facade_material` 0%. Release 2026-11-18.0 gives the same counts. Table: `docs/research/2026-11-28-overture-building-fields.md`.
+- `class` is a copy of the OSM `building` tag (same on 1,013 of 1,014 OSM rows), and `build-block.mjs` already carries that tag as `type`. `subtype` adds data on 6 buildings only. Total new data: 7 buildings (0.6%).
+- Owner choice (2026-11-28): no field is read. `scripts/overture-heights.py` and `scripts/build-block.mjs` do not change. #409 closes with the research doc.
+
+## 2026-11-28 — The Victorian house style and the historic district mix (#407)
+
+- New style `victorian-house` (`src/level/geo/styles.js`), at the end of `STYLES`, so the shader index of each other style does not change. It is in `HOUSE_STYLES`. The kit (`src/level/geo/facade-kit.js`) gives it a steep hip roof with a front gable (`victorianRoof()`), an 8-sided corner turret on about half of the houses (`victorianTurret()`), and a wrap porch on turned posts (`victorianPorch()`). A craftsman or shotgun house keeps its kit with no change. Sources: `docs/research/2026-11-28-inman-park-victorian.md`.
+- The district boundaries come from the City of Atlanta "Historic District - Open Data" layer (`scripts/historic-districts.mjs`, `levels/beltline-eastside/historic-districts.json`). No license is stated; the game cites the City, as for the other City layers. `level.json` does not change: `withHistoricDistricts()` (`src/level/geo/historic-districts.js`) tags each building with `historicDistrict` at load time (`src/level/levels.js`).
+- The hook is small and separate, because #406 also edits `chooseStyle()`: `chooseStyle()` is now `districtStyleMix(b, baseStyle(b, level))`, and `baseStyle()` is the old body with no change. `districtStyleMix()` changes only a house pick (craftsman or shotgun) of a building in a district with a mix (`HISTORIC_MIX`). The tag is on the building, so the calls with no level (the porch fronts, the lab, the props) see the same mix.
+- Inman Park mix: 70 % Victorian, 22 % craftsman, 8 % shotgun. On the BeltLine level, 185 of the 265 Inman Park houses (70 %) are Victorian. The MLK Jr. Landmark District mix keeps more shotgun houses (50 %).
+- Triangle budget (kit triangles for each house, the BeltLine level, `src/level/geo/victorian.test.js`): craftsman mean 759 (median 730, max 2976); shotgun mean 1040 (median 816, max 3430); Victorian mean 1046 (median 1007, max 2319). Rule: each Victorian house stays under the largest current house, and the Victorian mean stays within 10 % of the larger current mean.
+- Known, not changed here: the anchor district mix in `baseStyle()` acts only when the level is given, so a few buildings get a different style with and without the level (for example, a roof with no porch). This was so before #407.
+
+## 2026-11-28: Building styles from the Fulton County structure footprints (#406)
+
+- Source: Fulton County GIS, "Structure Footprints" (`https://services1.arcgis.com/AQDHTHDrZzfsFsB5/arcgis/rest/services/Structure_Footprints/FeatureServer/0`). It has the year built, the stories, and the parcel land use code (LUC) for each structure. The layer states no license. Owner choice (2026-11-28): use it and cite "Fulton County GIS" in the level attribution, as for the City of Atlanta layers with no stated license. Research: `docs/research/2026-11-28-fulton-parcel-data.md`. Row in `docs/sources.md`.
+- Not used: the Fulton County "Tax Parcels" layer. It is CC BY-SA (share-alike, no version) and has no year built and no stories. Owner choice (2026-11-28): no CC BY-SA data in the ODbL `level.json`. The layer would add the land use of only 46 buildings.
+- Pipeline: `scripts/fulton-structures.mjs` writes `levels/beltline-eastside/raw/fulton-structures.json` (fetched once, 1,251 structures). `scripts/build-block.mjs` joins it with the pure `scripts/parcel-join.mjs` (point in polygon, both ways) and writes `parcel: { landUse, yearBuilt, stories }` on each joined building, and `stats.parcels`. The parcel id and the structure form stay in the raw file, to keep the first download small (`level.json` +3.7 KB gzip).
+- Coverage: 988 of 1,042 buildings join; 988 get a land use, 960 a year built, 814 a story count.
+- Style: `styleFromParcel(b, area)` in the new pure module `src/level/geo/parcel-style.js`. `chooseStyle()` calls it after the name, the OSM type, and the OSM material, and before the hash, with no other change, so #407 (the Victorian style) can merge next to it. Rules: a house before 1910 gets `shotgun-house` (a Victorian style can replace it after #407), other houses `craftsman-house`, a house parcel with 4 stories or 14 m gets `stucco-apartment`; townhouses `stucco-apartment`; apartments and condos by era (from 1990 `modern-apartment`); lofts, offices, warehouses, and industry before 1960 get the brick styles; retail `storefront`; churches `church`; parking decks `parking-deck`. A footprint under 40 m² keeps the size rule (`garage`). Vacant land and common areas give no style.
+- Hash-decided buildings (`scripts/style-coverage.mjs`, the style changes with the id): 191 before, 23 after.
+- The parcel style comes before the district mix: the mix is a guess, the parcel data is not.
+- The lab reference building changes: `w270469054` (brick-loft pick 0 of the art loop) is a 2014 condo in the county data, so it now gets `modern-apartment`. `LAB_KIND=brick-loft LAB_PICK=0` now shows another building. The tests that used it as a brick loft now use it with the brick-loft style given in the test.
+- Not changed: the OSM `building=house` buildings (764) keep `craftsman-house` from `BY_TYPE`, so their year built does not change their style yet. The story count is not used for the floor count (`floorCount()` uses the OSM levels).
+
+## 2026-11-28: Wall labels from Mapillary street images (#408)
+
+- **Status: decided.** The owner accepted the proposal on 2026-11-28 (PR #420). The owner treats Skate ATL as a commercial use under Mapillary terms section 12, so the section 12 safeguards apply.
+- Research: `docs/research/2026-11-27-mapillary-facade-labels.md` (Mapillary Terms of Use of 2024-02-15, CC BY-SA 4.0 legal code, CC FAQ; fetched 2026-11-28). Not legal advice; a lawyer has not read it.
+- Decision: an agent may read Mapillary images (CC BY-SA 4.0, Mapillary terms section 3) through the published API with a registered app (section 11), and record 4 labels for each street-facing building: wall material, main wall color, floor count, style. The labels are facts, so CC BY-SA most probably does not control them (legal code section 2(a)(2); CC FAQ, data). No pixel goes into the game.
+- Precaution for database rights (legal code section 4): the labels go in a separate file, `levels/beltline-eastside/facades.json`, under CC BY-SA 4.0. They do not go into the ODbL `level.json`. Share-alike does not apply to the game or its code (legal code section 3(b); CC FAQ, collections).
+- Attribution: the Mapillary logo and a link to `https://www.mapillary.com` (terms section 11), "Wall colors and materials: labels from Mapillary street images, CC BY-SA 4.0" in the credits and the level attribution, and for each building the image id, the image link, the creator username, and the capture date in `facades.json`. A new row in `docs/sources.md`.
+- People and cars: no image is stored in the repository; the cache is deleted after use; the label schema has no free-text field; an image with a face or plate that is not blurred is skipped and flagged to Mapillary (terms sections 5 and 6). No re-identification.
+- Commercial use (owner choice): the section 12 safeguards apply. The written process: no image file in the repository, no image in a log, the cache is deleted after the labels are made, and no attempt to unblur or re-identify.
+- Next step: the owner registers a Mapillary app and saves its client token for `graph.mapillary.com`. Then an agent counts the coverage of the BeltLine Eastside bbox before the 50-building pilot. The count was not done: the API returned "Invalid OAuth 2.0 Access Token" (code 190) with no token.
+- Not done: a lawyer has not read the research note.
+- Alternative: contribute the checked labels to OpenStreetMap as `building:colour` and `building:material` (terms section 13), after a review of the OSM automated edit rules.
+
+## 2026-11-28: The parcel year built for the OSM house types (#406 follow-up)
+
+- Before: an OSM `building=house`, `detached`, `semidetached_house`, or `terrace` got its style from `BY_TYPE` before the Fulton County data, so its year built did nothing.
+- Now: `houseEraStyle(b, area)` in `src/level/geo/parcel-style.js` runs for these types and in the parcel house rule. A house parcel (land use group "house") built before 1910 gets `victorian-house`, or `shotgun-house` when it has one story (or no story count) and a footprint of 120 m² (`SHOTGUN_AREA`) or less. From 1910 on, or with no year, the OSM type keeps its style: the kit has no house style newer than the craftsman house. A footprint under 40 m² is an outbuilding and keeps its style.
+- The historic district mix (#407) does not change a house that the year decides. Owner choice (2026-11-28): the mix still changes the houses built 1910 to 1944. The assessor years near 1910 to 1925 are often estimates for older houses.
+- Effect in the BeltLine Eastside level (with the historic districts, `chooseStyle(b, level)` before and after, 17 buildings change):
+  - Out of the districts: 4 craftsman houses built before 1910 become Victorian houses.
+  - In Inman Park, the pre-1910 houses now follow the year, not the mix: 6 craftsman and 3 shotgun houses become Victorian houses, 2 Victorian houses and 1 shotgun house become craftsman houses (outbuildings of 25 to 27 m² that keep the OSM type), and 1 Victorian house becomes a shotgun house (one story, 55 m²).
+  - Totals: victorian-house 155 to 165, craftsman-house 602 to 595, shotgun-house 32 to 29. The hash count does not change (23).
+- A Victorian house can now be out of a historic district, but only from the year built (the #407 test checks this).
+
+## 2026-11-28: Iso map re-bake after the LiDAR heights
+
+- `assets/map/beltline-eastside/` is baked again (153 tiles, Apple M4 Max GPU, `BAKE_GPU=1`), so the full map shows the LiDAR heights of #423 and the house styles of #406 (parcel year built). The provenance lists "USGS 3DEP LiDAR 2018 (heights)".
+- The bake query now has `skydome=0`, a new switch in `src/main.js` that hides only the sky dome. With the dome, the orthographic camera saw a different part of it from each tile, so each tile had its own sky color and the map showed seams. The sky still sets the light, the env map, and the fog color, as in the game. A first try with `sky=0` made the middle tile about 7% darker than the game (mean RGB 79/98/67 against 86/104/71); with `skydome=0` it is 85/104/71.
+- The bake query now has `districtgrade=0`, a new switch in `src/main.js`. The pbr look tints the grade by the district at the camera, so each tile had the grade of its district. With the switch, the trail grade applies everywhere. The game is not changed when the switch is absent.
+- The sky of the bake is now (205, 228, 246), the same in all 153 tiles. `ISO_BACKGROUND` in `src/ui/fullmap.js` and `BACKGROUND` in `scripts/iso-pyramid.py` are now `#cde4f6`, so the fill past the grid matches the tiles.
+- The ground still shows small steps at some tile edges (the edge-to-inside ratio of the pixel jumps is 1.15 on columns and 1.27 on rows; it was 1.08 and 1.25 before). This was there before the re-bake and is not fixed.
+- The new map is brighter than the 2026-11-06 bake, because the game look changed after that bake.
+
+## 2026-11-28 — No wall AC unit on a house porch wall
+
+- Problem: the GLB facade kit (`facadeKitPlacements()`, `src/level/geo/facade-kit-glb.js`) gave `facadePlacements()` only the shop fronts (`frontEdges()`). A house is not in that map, so its porch wall counted as a side wall, and a wall AC unit could go next to the porch door. On the BeltLine level, 329 of 3692 wall AC units were on a porch wall.
+- Fix: a house (a house style with the level) gets its porch wall from `houseFronts()` as its front, as `facadeKit()` does (`houseFront()`). The side wall of a Victorian wrap porch is a wrap wall. For a house style, the front changes only the AC rule: the random draws, the windows, and every other module stay the same (`src/level/geo/porch-ac.test.js`).
+- Result: 0 AC units on porch walls; 3363 wall AC units. Lab captures: `reports/lab/craftsman-house-98-pbr-porch-ac-before/` and `-after/`.
+
+## 2026-11-28 — chooseStyle() gives the same style with and without the level
+
+- Problem: the anchor district mix in `baseStyle()` (`src/level/geo/styles.js`) acted only when the caller gave the level. The mesh build gives the level. The porch fronts (`houseFronts()`), the lab, the props, the shop signs, and the aprons do not. On the BeltLine level, 16 of 1042 buildings got two different styles (for example, a house roof with no porch, or a porch front on an apartment).
+- Fix: `withStyleDistricts(level)` (pure, `styles.js`) writes `styleDistrict` on each building at load time (`src/level/levels.js`): the anchor district id, or null. `baseStyle()` reads the tag first, and uses the level only when the tag is not there. The style of the call with the level does not change, so the mesh build does not change.
+- Result: 0 buildings get two styles (`src/level/geo/style-districts.test.js`). Two shotgun houses get their porch (`w211061957`, `w973976329`), and one storefront (`w182544491`) gets its shop parts in every call. Lab captures: `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/`.
+- Known, not changed here: the wall module placement (`scripts/assets/facade-kit-placement.js`) can put an AC unit next to a house door on the porch.
+
+## 2026-11-28: No LiDAR height for a building from after the 2018 flights (#406 follow-up)
+
+- `buildingHeight()` (`scripts/build-block.mjs`) gets the Fulton County year built (#406). A building with a year built after `LIDAR_YEAR` (2018) skips the LiDAR and falls to the next source (the OSM levels tag, then Overture).
+- Reason: the points of such a building show the site before it. Iris O4W (2022) read 7.4 m and Fourth Ward Offices Tower Two (2023) read 4.71 m.
+- A building from 2018 keeps the LiDAR: 725 Ponce (2018) reads 56 m, so the flights saw the 2018 buildings.
+- `scripts/building-sources.mjs` now gives its level the Fulton County structures, and takes the year of each building from its joined parcel. The build with no source file joins each footprint before its height (`parcelIndex()` in `scripts/parcel-join.mjs`).
+- Result on `beltline-eastside`: 17 buildings move off LiDAR (`lidar` 697 to 681, `lidar-capped` 27 to 26). Overture gives 15 of them, capped Overture 1, and the type default 1. Iris O4W is now 9.9 m and Tower Two 10.9 m. Overture may also predate these buildings, so these two are probably still too low; a `heights.json` override with a source is the fix.
+- Not done: the isometric full map is not baked again for these 17 heights (all under 7 m of change, on small buildings). A re-bake also rewrites most tiles from frame noise, so it waits for a larger change.
+
+## 2026-11-28: The brick-loft lab reference moves to w211061298
+
+- Since #406, `w270469054` (the brick-loft lab building of art-loop rounds 0 to 3) gets `modern-apartment`: the Fulton County data shows a 2014 condo. `LAB_KIND=brick-loft LAB_PICK=0` now gives `w211061298`, a 1952 brick building (land use 106, 1 story in the county data, 9.2 m tall), with or without the historic districts.
+- The two level tests that named `w270469054` as the lab building now use `w211061298` with its own style (brick-loft): the front wall test in `src/level/geo/facade-kit.test.js` (front on open ground, a 46 m wall that faces north) and the roof props test in `src/level/geo/props.test.js` (a water tower and 5 roof units). The synthetic 27.1 m x 8.7 m test ring keeps the old shape.
+- `docs/art-loop/README.md` names the new reference. The judge reports of rounds 0 to 3 stay as they are: they are the history of the old building.
+
+## 2026-11-28: Height overrides for Iris O4W and the Fourth Ward office towers
+
+- The 2018 LiDAR predates these buildings, and Overture had them too low. `levels/beltline-eastside/heights.json` gets 3 overrides (stories x 3.2 m + 1 m, the rule of the file):
+  - Fourth Ward Offices Tower One (`w1139043888`): 11 stories, 36.2 m (was 23.16 m, Overture).
+  - Fourth Ward Offices Tower Two (`w1139043887`): 11 stories, 36.2 m (was 10.9 m, Overture).
+  - Iris O4W (`r15445924`): 6 stories, 20.2 m (was 9.9 m, Overture).
+- Sources for the towers: Metropolis (2024) calls the building "a 1.1 million-square-foot, 11-story commercial high rise"; Urbanize (2021) names "the first two 11-story office towers". Office floors are often taller than 3.2 m, so 36.2 m can be low.
+- Iris O4W: CBRE (2024) says only "mid-rise". The 6 stories come from listing sites in a web search; those pages refused a direct read. Owner choice (2026-11-28): use 6 stories with the confidence `low`.
+- `heights.json` entries can now carry `confidence`. `scripts/building-sources.mjs` uses it for an override height; with no value, an override stays `medium`.
+- The isometric full map is baked again (153 tiles), so it shows the three new heights. The sky is still one color in all tiles.
+
+## 2026-11-28: Landmark templates load by distance; the vsToon textureMB cap is 1.85x (#431)
+
+Owner decisions. The toon `jsMB` was 1.01 MB (cap 1.0) because both landmark templates (190 kB of gzip JS) loaded in every run, and both models stand past the camera far plane from the BeltLine Eastside spawn (941 m and 1075 m). A template now loads when the camera comes within the far plane + 150 m of its model; `?landmarkload=all` loads every template (tests and card art). The toon `jsMB` is now 0.81 MB. The change lowers the texture memory of both looks, but the toon run more, so the phone/pbr vsToon textureMB ratio went from 1.58x to 1.77x; the owner raised that cap from 1.65x to 1.85x. Details: `docs/perf/431/README.md`.
+
+## 2026-11-28: The pbr first download is under the caps again; no cap change (#413)
+
+The owner decided on 2026-11-27 to find the cause and not raise the caps. The cause was the skater GLB: the #313 and #329 clip passes gave each joint channel its own key-time accessor, and the JSON chunk grew from 236 kB to 681 kB (Nia). `scripts/assets/glb-anim-dedup.js` now makes the samplers with the same bytes share one accessor. It changes only the JSON chunk: every clip track, the mesh, and the textures are the same. `graft-clips.mjs` runs it after each graft. The landmark view (`createLandmarksView`) also waits for the first frame, as the landmark GLBs do (#190). `firstDownloadMB` is now 4.62 / 4.19 / 4.83 MB on low, phone, and high pbr (caps 4.8 / 4.3 / 5.0). The toon `jsMB` cap (1.01 MB against 1.0) also fails on `main`; #431 tracks it. Details: `docs/perf/413/README.md`.
+
+## 2026-11-29: Blind clip scorecard method and baseline (#451)
+
+- The trick, grind, manual and dance clips get a 10-point rubric (5 criteria, 0 to 2) in place of the combat rubric of the MengTo/Skills polish skill (MIT, pin `93b6c196`, used as text only). Effects and target reactions get no score.
+- Film: `scripts/skater-clip-frames.mjs` on a stepped clock, two views: `skater.html` (fixed) and the game play camera through the new test hook `__atl.skaterModel.filmClip`. The hook draws only while the render is paused; it changes no game behavior.
+- Judges: 2 fresh subagents for each set, neutral ids, the lower score kept, no rounding up. One old clip (Nia `air_mute` from `4082430`) is in every set; its range (1 point over 14 judges) is the judge spread.
+- Every fault is checked on the full-size frame. The "no spin" fault of Toe Spin and Sit Spin is false: the game turns the skater in code, and the film shows the clip only.
+- Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). Owner decision (2026-11-29): the bar is 5 of 10, the lower judge score. 26 clips are below it; each gets its own follow-up issue. The drafts are in `docs/characters/clip-scorecard/README.md`.
+- AI judges do not replace the review by real skaters, and cannot confirm that a dance is true to Atlanta (#22, #116).
+## 2026-11-29: Wet streets get puddles from a street depth map (#450)
+
+- In rain, the high tier of the pbr ground no longer has one wetness. Water collects in the gutters, in the wheel tracks, and in low spots. The raised aggregate stays out of the water and stays rougher. Standing water is darker, almost a mirror, and has a flat normal.
+- The gutters and the wheel tracks come from a new R8 map over the level: the depth from each texel into the street, to the nearest street edge (`src/render/wet-map.js`). It is baked from the street strips at the first rain only, so a dry load does not pay for it. On BeltLine Eastside it is about 1.9 MB of GPU memory at 1 m per texel. The low spots come from world noise in the shader.
+- Why a map and not a vertex attribute: the street joint disks overlap the street quads at each bend. A per-vertex value would differ between the two and flicker at a low angle. A world map gives one value at each point.
+- No new draw call, no new pass, no geometry change, and no physics change. With `uWet` at 0 the shader skips all the water work.
+- The phone and low tiers keep the uniform wetness. `?groundcuts=noPuddles` gives the uniform wetness on the high tier too (a before and after check in one build).
+## 2026-11-29: "What is new" and one version source (#453)
+
+- `src/content/changelog.js` is the one version source: one entry for each player release, newest first, with the version, date, title, player notes, source revision, and a pending mark. The version on screen is the newest released entry. `vite.config.js` reads it at build time into `__GAME_VERSION__`, so the first download holds only the version text.
+- The settings menu has an "About" group with a version button ("Version 0.9.0"). It opens "What is new", a native dialog over the settings, as the "Reset progress" confirm. `src/ui/whats-new.js` and the list load with a dynamic import on the first open (a 4.5 kB chunk, 2 kB gzip). The close button, Back, and Escape use one close path: the list closes, the settings stay open, and the focus goes back to the version button. O in the list does nothing.
+- A pending entry stays off the screen and does not give the version. Vitest checks unique versions, newest first, valid dates, non-empty notes, the banned words, no team words (issue numbers, commit ids, file names, code words), and that the shown version is the newest released entry.
+- Backfill: v0.9.0 only (released 2026-11-25, revision `d855dc03`, the commit the release notes tested). The notes say again, for the player, the game changes of the GitHub release notes; the pitch, deploy, and test items are left out. There were no older releases. "Zoom punch" is "a zoom": "punch" is a banned word.
+- Kept: the milestone versions (v0.9.0, v1.0.0, v1.1.0), with no patch bump for each deploy. The `package.json` version (0.0.1) does not change: the build does not use it. A release stays the owner's decision. The release steps are in `README.md`, "Release" (there was no release routine document before).
+## 2026-11-29 — Skin stretch and crush limits for all clips (#447)
+
+- Tool: `scripts/blender/skater_rig_audit.py --check-deformation` now selects regions by skin weight (shoulder, upper arm, forearm, hand, thigh, shin; each side). It checks every frame of every clip, reads the clip count from the file, and collects all failures before it stops. Math: `scripts/blender/skin_strain.py`, unit tests in `test_skin_strain.py`. `--self-test` passes the rest pose and fails a broken weight and a crushed shoulder.
+- Limits: p99 edge ratio (stretch) at most 2.0; p01 edge ratio (crush) at least 0.333. Source: MengTo/Skills game-dev-combat-animation rule 19 (MIT, pin `93b6c196a1c0511128a82be7d23ed25f0e7a1d6b`), used as text only. Marcus's shorts, boot cuffs, and ankles keep p99 at most 1.25, and leg twist at most 20 degrees (now `--marcus-parts`). The 105 degree arm raise limit is not used: the grabs and dances raise the arms.
+- Result on the shipped GLBs (Blender 5.2.4): Nia 29 of 32 clips and Marcus 35 of 35 clips are over a limit. The over-limit edges are at cloth creases; the renders show no clear tear. Report, frame images, and baselines: `docs/characters/skin-strain/`.
+- Exception (owner choice, 2026-11-29): the shipped values are the ceiling. With `--baseline`, a clip may reach its baseline worst p99 + 0.05 and p01 − 0.05, never less strict than the limits. A new clip or region gets the limits. Leg twist may reach the baseline + 1 degree. The limits stay the target for new or rebuilt clips. Two follow-up drafts (Nia, Marcus) are in the report; the owner chooses whether to file them.
+
+## 2026-12-01: Facade rule file: type, height, and use select the style (#318)
+
+- Each level can have `levels/<level>/facade-rules.json`. It has `rules` (a list) and `overrides` (an object by the level building id, the OSM id such as `w496236697`). The pure module is `src/level/geo/facade-rules.js` (Vitest `facade-rules.test.js`); the format is in its header comment.
+- Order: an override by id, then the first rule in file order whose `match` fits, then the old `chooseStyle()` (names, OSM type, material, parcel, size, district mix). The old logic is not changed and stays the default.
+- `match` has up to three fields, all of which must fit: `type` (an OSM building type or a list; `*` is any; a missing type is `yes`), `height` (`[min, max]` in metres, `min <= h < max`, `null` is open), and `use` (`none`, `shop`, `amenity`, `shop=<value>`, `amenity=<value>`, or a list). A rule gives `style` (a `STYLES` id), and may give `roof` (`gable` or `flat`) and `pitch` (degrees, 15 to 50, for a gable). An override gives the same fields with no `match`. `id` and `note` are free text.
+- The file is checked at load: an unknown key, style, roof, a pitch out of range, or a bad match throws, so a typo does not fall back to the default style without a word.
+- At load, `withFacadeRules()` puts the result on each picked building as `facadeRule`; `chooseStyle()`, `roofForm()`, and the new `roofPitch()` read it first. With an empty file the level object is returned as it is, so the level renders as before (Playwright `e2e/facade-rules.spec.js`, a screenshot diff against `main`).
+- The live BeltLine Eastside file is empty. `facade-rules.sample.json` is an example and the screenshot evidence: open the game with `?facaderules=sample`.
+- `scripts/building-sources.mjs` reads the live file: a building with no OSM material whose facade comes from a rule gets a `facade` fact with source `facade-rule` and confidence `low` (a game style, not a surveyed material).
+- For #435 (per-building style files for the hero streets): the override object is the place for a per-building entry, and new result fields (a kit or script) go next to `style`, `roof`, and `pitch` in the checked key list. #318 does not add them.
+- Ideas only from the Pocket City skill (MIT, April Zhu and Tolga Cohce): rules by building attributes with first match wins. No code is copied.
+- Update 2026-12-08: `withFacadeRules()` is the last step of the level load (`src/level/levels.js`), after the zone steps, so a rule matches the building types that the zones set.
+- Update 2026-12-08 (review of #465): the roof props respect the roof form. `hasGableRoof()` in `facade-kit.js` is the one check for the kit and for `roofProps()`: a building with a gable roof (from a rule, or from the OSM roof shape) gets no roof units and no water tower at the wall top. No building of the live level changes (1066 roof props before and after).
+- Update 2026-12-08: `e2e/facade-rules.spec.js` compares the default shots with a stored baseline from `main` on each run (`e2e/__screenshots__/facade-rules/<name>-default.webp`, lossless). The sample shots and the diffs are JPEG evidence. `FACADE_UPDATE=baseline` (in a checkout of `main`) and `FACADE_UPDATE=evidence` write them again. The baseline is from `main` at `b73dd0be`. The sky dome is off and the late art loads at once in the shots (`sky=0`, `lateload=0`), and a shot waits until 2 frames 2 s apart are the same: the clouds drift and the shadows settle late.
+- Update 2026-12-08 (after the merge of #515): `baseLevel()` in `scripts/place-skate-objects.mjs` has the facade rule step. A rule can change the bay of a storefront, and thus the planters on its sidewalk, so the placement of the skate objects must read the same props as the game. With the empty rule file, `skate-objects.json` does not change.
+
+## 2026-12-01 — The skater mesh stays out of trees, lamps, parked cars and walls (#286)
+
+On the city level the skater stopped with her body capsule (0.3 m) on the solid, but the skinned mesh reaches further, and most colliders were smaller than the rendered shapes. Measured with `scripts/collider-fit.mjs` (GLBs and the procedural low tier, 0.1 to 1.9 m over the base) and in the browser (`__atl.skaterModel.bodyPoints()`, a recorded ride):
+
+| Shape | Rendered radius / half width (m) | Old collider (m) |
+|---|---|---|
+| oak (variants 0/1/2) | 0.71 / 0.70 / 0.73 (GLB) | 0.35 |
+| pine | 0.65 / 0.65 / 0.65 (GLB) | 0.30 |
+| magnolia | 0.49 / 0.49 / 0.50 (GLB), 0.76 (procedural v2, low branch) | 0.30 |
+| myrtle (leaning trunks) | 0.58 / 0.59 / 0.59 (GLB), 1.01 / 1.01 / 0.93 (procedural) | 0.35 |
+| dogwood | 0.49 / 0.54 / 0.74 (GLB) | 0.35 |
+| street | 0.39 / 0.39 / 0.39 (GLB) | 0.35 |
+| lamp pole | 0.158 | 0.20 |
+| sedan / hatchback / pickup / van / taxi / box truck / bus, half width with mirrors | 0.98 / 0.98 / 1.17 / 1.26 / 1.11 / 1.33 / 1.54 | 0.90 / 0.875 / 1.0 / 1.2 / 0.975 / 1.25 / 1.275 |
+| skater mesh, side reach from the position (median / 95th pct / max) | Nia 0.44 / 0.71 / 0.74, Marcus 0.49 / 0.77 / 0.80 | capsule 0.3 |
+
+Decisions:
+- The body radius stays 0.3 m. A 0.45 m capsule broke the skatepark quarters and kickers, the bridge joints, the greybox stairs and the moving-car rules (the cars pinned her), so the capsule keeps its job in the grinds and ramps.
+- Instead the solids the skater meets head on are wider in her ground by `BODY_REACH_PAD` = 0.15 m (`src/sim/skate/constants.js`): body radius + pad = 0.45 m, the median side reach. The arm swing past that (to 0.8 m) is a moment of the push, not the rest pose against a solid.
+- A tree collider is its species variant trunk (`TREE_TRUNK_RADIUS`, the larger of the two tiers, so the low and high tier play the same) times the placement scale, plus the pad. A test keeps the procedural numbers in step with `trees.js`. The radius is the trunk only: see the 2026-12-08 update below.
+- A lamp is 0.2 m + the pad (the pole is 0.158 m).
+- Each building wall gets a skin of the pad + the facade relief (piers, sills: 0.16 m) as segment solids (`wallSkin()` in `geo-ground.js`).
+- A parked car is its model half width (`CAR_MODEL_HALF_WIDTH`, with the mirrors) + the pad, solid as a wall. A moving car uses the model half width with no pad and stays a soft wall: it never knocks her down, stops or pins her (#261).
+- Evidence: `e2e/city-clipping.spec.js` skates Nia and Marcus head on into a tree, a lamp, a parked car (side) and a wall near the spawn on the high tier. After the ride stops (speed under 1 m/s), it checks two things. First, the skater rests on the target she was aimed at: her distance to that collider is the body radius, within 0.08 m. Second, it reads every vertex of her skinned mesh once, in that final pose, between 0.1 and 1.9 m over the base of the shape. It checks these vertices against a proxy shape for each object, not against the object's rendered mesh: a circle of the measured trunk radius times the scale for the tree, a 0.158 m circle for the lamp pole, the model box (`CAR_MODEL_HALF_WIDTH` by the `CAR_SIZE` half length) for the car, and the footprint edge plus the 0.16 m facade relief for the wall. The deepest vertex, rounded to 1 mm, may be at most 0.01 m inside the circles or the wall band; any vertex inside the car box fails. The test does not check poses during the ride, angled or sliding contact, or the arm swing of a push.
+- The same runs on `main` before the fix: the mesh was 0.52 m (Nia) and 0.59 m (Marcus) inside the myrtle trunks and 0.17 m and 0.23 m inside the wall relief; the lamp and the car side were already clear head on (0 m). Shots: `reports/city-clipping-286/`.
+
+Update 2026-12-08 (review of #466):
+- The tree radius in the table is the widest bark from 0.1 to 1.9 m: the root flare, the lean of the myrtle trunks and the low branches. As a collider it made the skater stop on air beside a thin trunk: of 5498 trees the median collider was 0.92 m, the largest 1.48 m, and 1091 were over 1 m.
+- `TREE_TRUNK_RADIUS` is now the trunk in `TREE_TRUNK_BAND` = 0.3 to 1.0 m over the base (over the root flare, below the first branches). At scale 1: oak 0.53, pine 0.58 / 0.58 / 0.57, magnolia 0.35, myrtle 0.66 / 0.69 / 0.61, dogwood 0.19 / 0.21 / 0.2, street 0.27. On the level the median collider with the pad is at most 0.75 m and the largest is at most 1.05 m (tests in `trees.test.js` and `props.test.js`).
+- The cost: the root flare (to 0.73 m, oak GLB), a head-high branch (dogwood GLB variant 2, magnolia procedural variant 2) and the top of the leaning low tier myrtle trunks (to 1.01 m) are not solid. The mesh can touch them.
+- `CAR_MODEL_HALF_WIDTH` is correct for the vehicle GLBs of 2026-12-06: `scripts/collider-fit.mjs` gives the same half widths (0.984 / 0.978 / 1.168 / 1.255 / 1.111 / 1.326 / 1.541 m).
+- `parkedCars()` gets the padded ground. With the trunk radius the level has the same parked cars as `main`: 450 after #511 (454 before it). The wide tree colliders removed 2. A test in `parking.test.js` holds the count range.
+- The wall skin covers the center line of 22 strips. On 21 the covered part is the end of a strip at a wall (`w1409591701` ends at the wall of `w211747264`), or a stretch with 1.5 m or more of open width beside it (`w1118174884`, `w282324122`). Service street `w262895144` goes into the footprint of North Highland Steel (`r4314932`): on `main` its center line is inside the footprint from 10.04 m, and the skin moves the wall to 9.5 m. No route uses that way.
+- A parked car collider is 0.21 m wider on each side than the `CAR_SIZE` box (a van). The Zone 6 route `trailToEast` cut across Montag Circle 0.50 m from the box of a parked van and stopped there. The route now follows the mapped footpath `w334597491` to its node with the Montag sidewalk `w1384938389`, then the sidewalk. The parked car stays. `scripts/zones/routes.test.js` builds every Zone 5 and Zone 6 route on the ground with the parked cars.
+- Skate objects (#14, after the merge of #515): `createLevelEnv()` has a `reach` option. `scripts/place-skate-objects.mjs` uses `reach: false`, because the placement tests the footprint of a model against the props, not the skater. The tree colliders are the rendered trunks, so one trunk is wider than on `main`. The rules move `park-planter:w187954728:2` from 4.5 m to 5.5 m from the trail center line. `levels/beltline-eastside/skate-objects.json` is the new output. The scripted lap grinds the same 4 objects with no fall, no bonk, and no wall slide.
+
+## 2026-11-30 — Capture mode and portrait framing for social video
+
+Skate ATL appears as a short flash in vertical (9:16) social video for the Concept to Playable workshop. Main had the pieces (`?intro=`, `?date=`/`?time=`/`?weather=`, seeds, photo mode, `runScript`) but no clean, repeatable take: the HUD, touch hints, minimap and cards filled a 9:16 frame, and the frame clock ran on wall time, so a software GPU filmed a different, choppy ride.
+
+- `?capture=1` (`src/ui/capture.js`): hides the DOM game UI (the ODbL credit stays on screen), and sets `intro=0`, `teach=0`, `mute=1`, `date=10-15`, `governor=0`, `quality=high`, `pedrigs=24` when the URL leaves them out. `quality=high` keeps the PBR look on a software GPU, which would otherwise film the low toon tier. `pedrigs=24` gives the 24 nearest walkers a rig with a smooth walk clip (the high tier has 8, often behind the camera). The other walkers step through 8 baked poses per stride (`CROWD_FRAMES`, about 7 a second), which films as stop motion. On SwiftShader a 3 s 540x960 ride took 422 s with 24 rigs and 425 s with 8.
+- Held-clock stutter (`src/ui/capture.js`, `src/main.js`): the game steps the held clock by exactly `1 / fps` s, not by `now - last`. That difference rounds, and at 30 fps the 60 Hz sim ran 1 or 3 steps in about 1 frame in 100 instead of 2. The groove clips do not follow the beat clock while the held clock runs: the beat clock is on wall time, so the clips would jump between held frames. `npm run capture` writes `stepsPerFrame` (2 at 30 fps in every frame) to `run.json` and the skater and camera per frame to `motion.json`. Two cases run other counts, and `run.json` records them: a PERFECT hit stop (#338) slows the sim for its frames, and a frame with photo mode, the map or a menu open advances no sim time. A paused render (`__atl.renderPaused`) keeps the frame pending until it resumes.
+- `__atl.capture.hold(fps)` / `step(n)` / `release()`: a held clock. Each frame waits for a step and advances the game clock exactly 1/fps s, so takes repeat frame for frame on any GPU. The rate is 12 to 240 fps: under 12 a frame needs more than the stepper's 5-step catch-up cap. A new `hold()` resolves the waiters of the old one with null.
+- `npm run capture -- --shot intro|hero|ride` (`scripts/capture-clip.mjs`): films a shot frame by frame to PNG and MP4 (1080x1920 by default).
+- Portrait framing (`framingFor` in `src/sim/camera.js`, `CAMERA.portrait`): under an aspect of 0.8 the follow camera comes closer and lower and aims higher (distance 5.6 to 4.5 m, height 2.8 to 2.2 m, look-at 1.0 to 1.5 m), so the skater is bigger and sits in the lower half and the city ahead fills the top, not the trail under the camera. The field of view stays 60 degrees. This also applies to phone play in portrait.
+- Portrait values tuned again (2026-12-08): the first values (5.2 m, 2.3 m, 1.5 m) were set when the landscape distance was 6.5 m. Main changed the landscape distance to 5.6 m and the speed pullback to 0.17 (2026-12-03 entry). The portrait distance keeps the same ratio to the landscape distance (0.8), and the height drops to keep the same downward angle (about 9 degrees). On a 405x720 viewport the hips of the skater are at NDC y -0.26 at rest (-0.22 before) and -0.23 at speed. The first camera pose after a reset uses the tuning for the screen shape (`createFollowCamera`), so a tall screen does not start at the landscape pose.
+- Capture mode shows the photo panel, the full map and an open menu dialog (`src/shell.css`). Before, a key opened them and the capture rule kept them invisible but active. Their buttons stay hidden.
+
+## 2026-11-30 — Intro opens on the skater; title camera along the trail
+
+The first 3 s of a vertical cut must show the skater. The intro was a 16 m high flight 270 m from the spawn, so she never showed, and the title orbit framed the grass bank at the side of the trail.
+
+- Intro crane (`introPose` in `src/ui/intro.js`): the intro starts 5.2 m in front of the skater at her height, looking at her, and rises to the flight height in `INTRO.reveal` (2.5 s) while it pulls back along the trail at `INTRO.speed`. The look point moves 45 m past her, so she stays in the frame for the whole intro (9 s). On BeltLine Eastside she starts under the John Lewis Freedom Parkway bridge. `state.flight` still moves, so the flight e2e checks hold; a level without a skater keeps the plain flight.
+- Title camera (`INTRO.titleStart`, `titleHeight`, `titleLook`): the orbit starts 0.15 rad from her heading (was 0.6), at 1.4 m (was 1.8), looking at 1.1 m (was 1.05), so the trail behind her and the bridge fill the frame, not the bank. The trail is in a cut, so no skyline shows from the spawn.
+- `__atl.front.restart()`: the intro or the title screen again from its first frame. `npm run capture -- --shot intro` calls it after the load, because the page plays the intro while it loads.
+- Crowd walk poses (`?crowdframes=<n>`, `createPedModels({ crowdFrames })`): capture mode bakes 16 walk poses per stride for the walkers without a rig (the game keeps `CROWD_FRAMES` = 8), so a far walker steps about 14 poses a second, not 7. On SwiftShader (beltline-eastside, high tier) the bake went from 305 ms to 464 ms at load and the baked vertices from 1.22 M to 2.11 M (+73%); `__atl.pedModels` reports `crowdFrames`, `crowdVerts` and `crowdBakeMs`, and `npm run capture` writes them to `run.json`. 16 in the game waits for a measurement on a phone.
+- Wait for the skater model (2026-12-08, `frontHeld` in `src/ui/intro.js`): the intro and the title camera start 5.2 m from the skater, but the skater GLB arrived after the first frame. A browser run showed the capsule until intro time 2.0 s, then the change to the model. Now the load screen stays and the front clock does not run until the model is ready. A load error, `?skater=capsule`, or 6 s after the first frame (`INTRO.modelWait`) ends the wait. The first frame still starts the late loads. `__atl.front.held` gives the state.
+- `?crowdframes` accepts a whole number from 1 to 64 (`crowdFramesFor` in `src/render/ped-crowd.js`). Other values give the game count (8): zero poses would leave a moving walker with no pose.
+
+## 2026-12-03 — Ponce City Market Blender comparison
+
+The Vite dev game accepts `?level=beltline&ponce=before` or `?level=beltline&ponce=after`. Both start on the same 100 m section of the Eastside Trail facing south. The in-game buttons and V switch the art in place. Restart stretch returns the player to the comparison start. The panel displays the median FPS and 95th-percentile frame time of the last sample window.
+
+The Blender 5.2.4 bake places brick relief and multipane windows on the mapped east facade, rebuilds The Shed and timber approach from visual references, and drapes concrete slabs over the current terrain triangles. The GLB is 1,240,380 bytes with 57,354 triangles across 19 meshes. The approach dimensions and grade are approximate. Rapier and the skate controller use the original terrain and mapped paths. The asset is specific to the dev comparison and is omitted from the production build. [Bake script](../scripts/blender/ponce-trail.py), [asset provenance](../assets/landmarks/ponce-trial/provenance.json)
+
+The Playwright comparison drove two 100.3 m rides per variant per tier, in Before/After/After/Before order. It verified the live switch while pushing, the restart control, matching end positions within 1 cm, and 249 colliders in every ride. Chromium 153 on an M4 Max with ANGLE Metal held 59.9 median FPS in every run. Desktop high-tier p95 was 16.7 ms before and 16.7–16.8 ms after. Phone-tier p95 was 16.8 ms in both modes. Median draw calls went from 268 to 322 on high and 59 to 71 on phone. The phone viewport and render tier ran on the Mac, so physical-phone frame time and cold-load impact remain unmeasured. [Comparison image](../reports/ponce-trial/before-after.jpg), [raw runs](../reports/ponce-trial/performance.json), [Playwright benchmark](../scripts/ponce-trial-check.mjs)
+
+### Photo-referenced second pass
+
+Trail-level photographs and the 2012 permit plan establish the long porch parallel to the trail and the crosswise Trestle behind it. The revision models the orange truss, suspended red letters, concrete stairs, timber screens, and rails, along with the planted verge and scored concrete. Footway and level coordinates locate the entrance. Heights, dimensions, and planting positions are approximations. The art uses photo-matched colors and bundled CC0 material scans. The first-pass performance figures above describe its smaller asset. The revised GLB is 3,005,432 bytes with 87,814 triangles across 27 meshes. [Photo and plan references](../assets/landmarks/ponce-trial/provenance.json), [original ride](../reports/ponce-trial/ponce-skate-before-after.mp4), [photo-referenced comparison](../reports/ponce-trial/ponce-skate-photo-before-after.mp4)
+
+### 725 Ponce and the east trail edge
+
+The next Blender pass adds the 725 Ponce frontage across from The Shed. Photographs inform the pale concrete bays, blue-gray windows, dark canopy, timber grocery porch, outdoor steel stair, and rust-colored planters. The frontage overlays the game's generic facade and its procedural mural on the study variant. The mapped access loop guides the planting island and gaps in the trail-edge grasses. The copy uses approximate dimensions and the level's existing collision. The combined Draco GLB is 3,734,392 bytes with 133,326 triangles across 51 meshes. [Photo references and credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison uses the photo-referenced Shed pass on the left and the new combined pass on the right. Both sides replay the same 100.3 m line at the previous speed and share an identical camera turn toward 725 Ponce. Headless Chromium verified matching skater and camera positions across the 774 frames and 249 colliders in both runs. The 60 fps video is a fixed-timestep capture. [Side-by-side ride](../reports/ponce-trial/ponce-skate-725-ponce-comparison.mp4)
+
+### Landscaping and trail surfaces
+
+Trail-level Atlanta Beltline and Garey Gomez photographs informed the lawn by The Shed, the taller grasses and shrubs by 725 Ponce, and the concrete and gravel edges. The Blender bake follows the existing terrain triangles, uses subtle color changes between concrete pours, and blends the lawn into the underlying level. The dev comparison replaces 16 tree meshes at their existing trunk anchors in After and restores the original instances in Before. The tree forms and planting locations are visual estimates. The combined GLB is 6,166,956 bytes with 227,397 triangles across 62 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The recording pairs the previous Shed + 725 Ponce capture with the landscaping pass. Both rides cover 100.3 m with matching skater and camera positions at all 774 samples and 249 colliders. Chromium also verified the tree swap in both directions. [Landscaping comparison](../reports/ponce-trial/ponce-skate-landscaping-comparison.mp4)
+
+### Ford Factory trail frontage
+
+The Ford Factory pass follows the OpenStreetMap footprint and the recent exterior images in the property gallery. The trail wall gets red-brick piers, recessed factory sash, the shallow pale arch row and cornice, blue tile inserts, and the low shop awnings and stepped patios. The south return uses the light masonry visible in the aerial photograph. Window dimensions and patio grades are estimated from the photos. The terraces and facade are render geometry and the original level colliders continue to drive the skate run. The combined asset is 6,617,432 bytes with 262,537 triangles across 81 meshes. [Photo references](../assets/landmarks/ponce-trial/provenance.json)
+
+The recording compares the landscaping pass with the Ford Factory addition. The original camera movement, skater positions, and 249-collider count match across the same 774-frame, 100.3 m run. The Ford frontage is most visible on the left side of each view in the first five seconds. [Ford Factory comparison](../reports/ponce-trial/ponce-skate-ford-factory-comparison.mp4)
+
+### Signal House and the North Avenue bridge approach
+
+The next section adds the glass and metal Signal House frontage, patio with curved paver courses and planted tree circles, and galvanized rails with wire infill near North Avenue. The photo-referenced apron and lawn tie into the previous pass. The concrete trail uses the existing terrain triangles and the level's bridge deck sampler at the run-on joint. Patio and architectural dimensions are estimates, and the prior level colliders still drive skating. The combined GLB is 7,446,008 bytes with 303,509 triangles across 104 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The 75.1 m comparison starts at skating speed where the previous 100.3 m recording ended and stops at the bridge approach. Both scenes use the same ride and brief look toward Signal House. Chromium checks the skater and camera at all 566 captured frames. [Signal House comparison](../reports/ponce-trial/ponce-skate-signal-house-comparison.mp4)
+
+### North Avenue bridge and south landing
+
+The next pass refines the steel mesh and deck joints on the North Avenue bridge and carries scored concrete, lawn and planted shoulders through the south landing. The mapped Excelsior Mill paths remain open. Concrete retaining walls and a low weathering-steel garden edge follow the landscape photographs. The visible facades take their materials and proportions from photos of Excelsior Mill, 755 North, and the North & Line corner. The visual overlay uses the existing terrain and bridge deck sampler. Facade dimensions and planting are estimates. The combined GLB is 8,314,484 bytes with 362,652 triangles across 139 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison starts at the 175.4 m finish of the previous run and continues for another 75.0 m. Chromium compares camera and skater positions across 528 recorded frames with the existing 249 colliders. [South landing comparison](../reports/ponce-trial/ponce-skate-north-avenue-south-landing-comparison.mp4)
+
+### North & Line trail frontage
+
+The next 75.0 m carries the scored concrete south from the bridge landing and models the North & Line frontage, planted slope, terraced garden walls, and mapped side path. TSW and Smith Dalia photos guide the granite base, charcoal balconies, weathering-steel edges, and layered grasses and flowers. Eleven new tree meshes use the existing trunk anchors. The terrain and mapped paths guide the visual overlays. Facade dimensions, wall profiles, and planting are estimates. The combined Draco GLB is 9,484,820 bytes with 440,527 triangles across 148 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/provenance.json)
+
+The comparison begins at the 250.4 m finish of the south landing ride. Chromium matched the skater and camera poses at all 565 recorded frames and counted 249 colliders in both runs. The 60 fps video is a fixed-timestep capture. [North & Line comparison](../reports/ponce-trial/ponce-skate-north-line-comparison.mp4)
+
+### 755 North and the Angier Springs approach
+
+The next 75.0 m continues beside the planted banks below 755 North toward the Angier Springs access point. Trail photos guide the scored concrete, longitudinal center seam, dark porous shoulders, and low-profile fixtures. The building and landscape photos guide the two flanking facades and the prairie grasses, shrubs, and occasional golden blooms. The Blender art reuses 15 tree anchors and four light locations, and the game still uses the same terrain and collision. Details and plant positions are photographic estimates. The dev comparison loads the existing Ponce GLB and a 4,902,240-byte Angier GLB containing 138,954 triangles across 38 meshes. The two files stay below the per-file asset limit. [Photo references and material credits](../assets/landmarks/ponce-trial/angier/provenance.json)
+
+The 60 fps comparison begins at the 325.4 m finish of the North & Line ride and stops short of the access junction. Chromium matched all 564 skater and camera poses between passes, with 249 colliders in each. [Angier Springs approach comparison](../reports/ponce-trial/ponce-skate-angier-approach-comparison.mp4)
+
+### Angier Springs junction
+
+The next 75.0 m crosses the Angier Springs spur and continues to the next Fourth Ward access path. The Blender pass carries the scored concrete and porous shoulders through the junction, with breaks at the side paths. Atlanta Beltline photographs guide the park entrance's tactile strip, upper concrete deck, stair runnels, mesh railings, and glazed elevator tower. The adjacent facades use the office and brewery architecture photos. The park access structures are visual geometry, with estimated dimensions and the existing level colliders. The dev comparison loads the 4,564,480-byte junction GLB alongside the two earlier assets. The new file contains 136,900 triangles across 36 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/junction/provenance.json)
+
+The comparison starts at the 400.4 m finish of the previous ride. Chromium matched the skater and camera poses at all 564 frames, counted 249 colliders in both runs, and verified the in-game switch restored the original props. [Angier Springs junction comparison](../reports/ponce-trial/ponce-skate-angier-junction-comparison.mp4)
+
+### Common Ground and New Realm
+
+The next 75.0 m passes the brewery and the warehouse veranda. The ai3 and New Realm photos guide the timber canopy, raised lettering, divided windows, and layered patio with concrete stairs, dark rails, planters, and picnic tables. Draped concrete slabs continue the trail through the two mapped access paths. Architectural dimensions are estimated, with the same level collision in both passes. The new Draco GLB is 4,379,760 bytes with 115,463 triangles across 41 meshes. [Photo references and material credits](../assets/landmarks/ponce-trial/common-ground/provenance.json)
+
+The 60 fps comparison begins at the 475.4 m finish of the Angier Springs ride. Chromium matched all 564 frame poses and verified that the Before and After buttons swap the corresponding props. [Common Ground comparison](../reports/ponce-trial/ponce-skate-common-ground-comparison.mp4)
+
+### South Common Ground and Telephone Factory Lofts
+
+The following 75.0 m passes the south warehouse and reaches the Telephone Factory Lofts. Project photography and the factory aerial inform the dark steel warehouse canopy and divided glass, raised patio, buff brick factory walls, and long rows of steel sash. The Blender landscape follows the existing level grade and leaves room for both storefront approaches using the same walk geometry as the base view. Patio and facade dimensions are estimates. The Draco GLB is 4,635,056 bytes with 128,460 triangles across 38 meshes. [Photo and material credits](../assets/landmarks/ponce-trial/telephone-factory/provenance.json)
+
+The 60 fps comparison starts at the 550.4 m finish of the Common Ground ride and uses that pass as its baseline. Each 564-frame run uses the same scripted input, camera movement, and 249 colliders. [Telephone Factory comparison](../reports/ponce-trial/ponce-skate-telephone-factory-comparison.mp4)
+
+### Ralph McGill Boulevard bridge
+
+The next 75.0 m continues past the Telephone Factory stair tower and onto the Ralph McGill Boulevard bridge. Real bridge photographs guide the concrete deck joints, dark wire guardrails, steel girders, and the adjacent timber railroad span with its retained rails. The approach follows the existing terrain and bridge deck sampler. The comparison swaps the bridge structure in the renderer and uses the same merged collision meshes in both modes. Deck details, rail geometry, and plant placement are photographic estimates. The art repositions three visual props clear of the railroad deck. The Draco GLB is 4,301,528 bytes with 130,915 triangles across 41 meshes. [Photo and material credits](../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json)
+
+The 60 fps ride begins at the 625.4 m finish of the Telephone Factory replay and ends on the bridge. Chromium matched the camera and skater at all 565 frames and counted 249 colliders in each pass. [Ralph McGill bridge comparison](../reports/ponce-trial/ponce-skate-ralph-mcgill-bridge-comparison.mp4)
+
+## 2026-12-04 — Eastside Trail full-route baseline
+
+Use the continuous 2.05 km Ponce-to-Krog District access replay to review the Eastside level across location packages. The first package starts at the 700.5 m Ralph McGill replay finish, crosses the south landing at 709.5 m, and ends at the Willoughby Way turn at 899.0 m with a short connector lead-in. The northbound replay and the connector ride check how the environment reads off the southbound comparison line. The playable-block skate-object issue remains open because the Ponce camera stretch still lacks nearby grindables and the level has no authored ramp. Local Chromium figures establish the comparison baseline. Physical-phone measurements are pending. [Route, ride, and measurements](../reports/eastside-baseline/README.md) · [World roadmap](games/2026-12-03-skate-atl-world-roadmap.md)
+
+Use complete push strokes when planning new skate-camera replays. The original speed-threshold input caused 123 clip switches in the opening 13 seconds. Holding each stroke through its normal cadence reduced that to 26 at approximately the same distance. The option lives in the replay planner so older comparisons can reproduce their original routes. [Cadence comparison and replay evidence](../reports/eastside-baseline/README.md#nias-replay-cadence)
+
+### Freedom Parkway spawn art
+
+The trail-level Freedom Parkway photos establish the approach’s concrete joints, the repeating bridge girders and piers, and the Marketplace stalls and gravel apron on the west side. The Freedom Park Trail span and concrete surfaces follow the same existing deck and terrain heights. The comparison loads one 3.04 MB Draco GLB separately from the earlier Ponce art. Its dimensions and vegetation are approximate, with the base collision retained. Use `?level=beltline&freedom=after&skater=nia` for the dev comparison at the normal Eastside spawn. The paired 75.05 m ride begins at that spawn, turns the starting view south toward the bridges, and matches Nia’s complete push strokes and camera across 683 frames. [Photo references](../assets/landmarks/freedom-spawn/provenance.json) · [Ride and screenshots](../reports/freedom-spawn/README.md)
+
+### PBR default and the next 75 m toward Bernina Avenue
+
+The normal Eastside level now selects the tuned PBR sun, sky lighting, grade, and materials on all render tiers. Quality still controls shadows, post effects, and draw distances. Nia uses her native GLB PBR materials. The prior Freedom Parkway desktop comparison already used this PBR look. Its earlier emulated-phone run used the toon default in effect at the time.
+
+The continuation keeps the Freedom Parkway asset on both sides and adds a separate 3.06 MB Draco GLB for the next 75.03 m. Trees Atlanta’s Succession Hill photos guide the grass, thicket, and small trees. Mapped access paths, concrete joints, and shoulders follow the level’s terrain. The new scanned materials carry base color, normals, and roughness. The same 683 lead-in ticks bring Nia to the exact prior finish before the matched 622-frame skate-camera recording. [PBR comparison and evidence](../reports/freedom-south/README.md) · [Photo sources](../assets/landmarks/freedom-south/provenance.json)
+
+### Bernina Avenue access and PBR ambient occlusion
+
+The desktop PBR ambient-occlusion pass was darkening the pavement in a speckled halo around the moving skater. On matching Freedom Parkway frames the halo disappeared with ambient occlusion disabled and remained with just the ink pass disabled. Keep the PBR pass at a 0.85 m radius and 0.4 m depth thickness for tighter contact shading. The same 12-sample pass and directional shadows remain in place. The toon look keeps its wider occlusion profile.
+
+The Bernina access comparison continues the same ride through the mapped access at Elizabeth Street and past the Beech Circle area. Trees Atlanta and the Georgia Native Plant Society photos guide the woodland understory, pale pavement, granite edging, and central planting. The Blender GLB is 2.69 MB compressed and uses scanned PBR materials for the concrete, gravel, woodland ground, and granite. The circle dimensions, plant spacing, and wayfinding details are modeling estimates. The preview keeps the previous Freedom Parkway art loaded in both views and uses the existing collision. [Bernina ride and speck investigation](../reports/bernina-access/README.md) · [Photo and material credits](../assets/landmarks/bernina-access/provenance.json)
+
+### Nia’s planted-skate coast and the North Highland Steel approach
+
+The realistic PBR export on this branch used the earlier ATL Ryde coast. Its alternating drag step brought Nia’s ankles within 2 cm. Bring the planted stance from the v3 rink glide onto the realistic rig using the current leg IK. Keep a left-foot lead and a light weight shift with relaxed arms. The transfer replaces the coast in both shipped texture variants. The mesh, texture, and other clip payloads match the original files.
+
+The next 75.10 m starts at the exact previous Bernina finish and continues alongside North Highland Steel past the mapped spur. Use photos and aerial imagery for the red-orange brick bays, ribbed metal between them, dark balcony rails, and the planted trail banks. Preserve the level building footprint and terrain. The new 2.39 MB Draco GLB is loaded by the local comparison, with the earlier corridor art and collision shared by both modes. The same 624 frames use the repaired coast and completed push strokes in each run. [Ride and animation evidence](../reports/highland-steel/README.md)
+
+### Painted Park and the Inman Park Village street edges
+
+The next 75.04 m begins at the exact North Highland Steel finish and passes Painted Park. Owner-supplied trail photos and a ground-level photograph inform the arch, hedge, circular courtyard, gazebo and glazed frontage. Aerial photography and the existing map place the service lanes and paths. Use mapped street junction patches, sidewalk cuts and curb ramp grades for the visual pavement, with unmarked asphalt for the local access lanes. The main streets retain the markings in the existing street layout. The grade-separated Highland Avenue crossing is farther south at 135.8 m from the handoff and is outside this pass.
+
+Both art modes keep the same map and collision. Chromium checked eight positions on the trail, entrance footway, junction, roadway and sidewalks and skated along the access lane. The 60 fps comparison uses Nia’s restored coast and completed strokes on both sides. [Ride and street evidence](../reports/painted-park/README.md)
+
+### Highland Avenue overpass and skater framing
+
+The Highland Avenue comparison continues 75.07 m from the exact Painted Park handoff. The Eastside Trail runs underneath the north sidewalk at 48.8 m, the roadway at 60.7 m and the south sidewalk at 73.7 m. Use the mapped deck and approach profiles for the two sidewalks and the asphalt roadway. Keep the map’s lane markings and use the archived photographs to guide the exposed steel, concrete piers, masonry, outer parapets and light handrails. The underpass paint is original artwork. The local preview swaps the three bridge structures and hides canopy and lamps that intersect the span. [Replay and browser checks](../reports/highland-bridge/README.md)
+
+The player and NPC clones use the same full-scale rigs. Measured GLB heights are about 1.70 m for Nia and 1.78 m for Marcus. The adult walker mesh measures 1.71 m. For readability, shorten the follow-camera distance from 6.5 m to 5.6 m at rest and reduce speed pullback from 0.22 to 0.17 m per m/s. On the same replay, a 1.70 m standing reference fills a median 17.2% of picture height, up from 15.0%. Both sides of the art comparison use the revised framing.
+
+### Montag Circle access and relative scale
+
+Continue 75.12 m from the Highland Avenue finish along Montag Circle and Mariposa Lofts. Both comparison views load the Highland bridge pass. The new Blender art follows the mapped 4.30 m trail, 3 m access spur and apartment-side sidewalk. Carry the visual approach to the roadway edge, using asphalt where the access lies across the street. Base collision and playable grade stay consistent between the two views.
+
+The relative-scale audit checked characters against doors, a bench, lamps and nearby tree geometry. Keep the characters at their authored heights and use the closer chase camera. Check individual outliers against real site references. The map gave the small Mariposa poolside footprint a default 15 m apartment height. The new preview uses a 3.2 m single-story model estimated from aerial imagery. [Scale research](research/2026-12-04-skate-atl-relative-scale.md) · [PBR ride and street checks](../reports/montag-access/README.md)
+
+### Highland connector and Inman Way
+
+Keep Nia, Marcus and adult NPCs at their established world scale. Epic’s character and doorway guidelines provide comparison points for common props. On this stretch, follow the authored 2.10 m residential doors and 1.07 m trail rail tops, and keep the 4.30 m trail, 3 m connector, 8 m Inman Way centerline corridor and 2 m sidewalks tied to the playable map. Where the road and trail margins approach each other, keep the continuous trail paving and leave space clear of fences and foliage props.
+
+The next 75.03 m continues from the exact Mariposa finish and passes the Highland connector at 18.18 m. The Blender asset adds the low boardwalk, granite drainage and two stair flights from the real connector photo. The modeled stair surfaces follow the playable slope. Add brick stoops, white cornices and iron handrails to the Inman Way house using the local photographs and mapped footprint. Both comparison modes retain the prior corridor overlays and the same playable ground. [PBR comparison and browser checks](../reports/inman-way/README.md) · [Relative scale audit](research/2026-12-04-skate-atl-relative-scale.md)
+
+### Inman Lane junction and the Inman Village Curve
+
+Continue 75.05 m from the Inman Way finish. Use exterior photos and aerial imagery for the curved brick townhomes, cream cornices, courtyard planting and paved edges. Keep the trail 4.30 m wide and use the existing furniture placements. The photo-referenced Blender art uses a 3.29 MB Draco GLB in the comparison. [Photo and material credits](../assets/landmarks/inman-curve/provenance.json)
+
+Fit the road and sidewalk geometry together at the Inman Way and Inman Lane T-junction. The three approaches have estimated paved widths of 4.60, 5.20 and 4.65 m, with two continuous 1.50 m building-side sidewalks and two curb-ramped connections to the trail. Build crosswalks using the direction and width of each existing street arm. The BeltLine map, collision and Blender overlay share the corrected street layout, and both replay views use it. The overhead comparison shows the street correction directly. [Replay and junction checks](../reports/inman-curve/README.md)
+
+### Ladybird Grove approach south of the Inman Village Curve
+
+Continue 75.10 m from the exact Inman Village Curve finish, ending about 9 m short of the John Wesley Dobbs trail access. Aerial photography shows one continuous parking court with a planted island. Build that shape into the playable map, join its south driveway, and keep the 2 m sidewalk along the edge of the court and around the neighboring building. Use the observed parking-stripe directions and keep the trail clear of road paint. The two access paths remain on their mapped alignment. [Surface checks](../reports/inman-south/street-and-sidewalk-checks.json)
+
+Use Ladybird's photographs as reference for the PBR timber deck, screened frontage, yellow umbrellas and railings. Both views keep the corrected road and sidewalk geometry. The new look is the After view of the local comparison. [Asset provenance](../assets/landmarks/inman-south/provenance.json) · [Replay and browser checks](../reports/inman-south/README.md)
+
+### John Wesley Dobbs Avenue access and remodel coverage
+
+Continue 75.02 m from the Ladybird finish, crossing the pedestrian connection at 8.98 m. Keep both 3 m connector paths and the 4.30 m trail connected. Set the terminal avenue approach to 5.40 m and carry the 2 m sidewalk along the Cotton Docks frontage to the west footway. Build the PBR overlays from the same street and sidewalk plan as the playable level. The trail junction is a pedestrian crossing with no street zebra. The new art models the Cotton Docks brick frontage and green loading canopy, and Rathbun's steel patio canopy, brick fireplace and corrugated upper volume from photographs. [Replay and browser checks](../reports/dobbs/README.md)
+
+Count main-trail coverage along the 2.046 km Ponce-to-Krog baseline. After Dobbs, the photo-referenced spans total 1.526 km. The remaining trail is approximately 324 m between Ralph McGill and the Freedom Parkway spawn and 195 m farther south to Krog. For a separate full-map estimate, count each 10 × 10 m tile touched by a photo-referenced Blender triangle. Dobbs raises that footprint from 5.9% to 6.6% of the playable map. A touched tile can contain both remodeled and base art. [Full-map coverage](../reports/dobbs/whole-map-coverage.png) · [Measurement data](../reports/dobbs/whole-map-coverage.json)
+
+### December 5, 2026 · McGruder walk and Bicycle Barn
+
+Continue 75.09 m from the John Wesley Dobbs finish. The 3 m McGruder footway meets the trail at 43.29 m. Keep the west access drive, connect the Sampson sidewalk to the footway with a 1.65 m walk, and rebuild the paved court across the trail around its planted divider. The court connects to Krog Street via two driveways and remains separate from the BeltLine. The painted street crossings stay at Sampson and Krog, and the trail footway junction is unstriped. The parking envelope and sidewalk dimensions are photographic estimates.
+
+Use the photo-referenced Bicycle Barn roofs and gravel yard, the south Cotton Docks frontage, and the painted panels and windows of 130 Krog in the After view. Both replay views use the corrected playable surfaces. Chromium replayed the same 623 frames with the closer camera, restored coast, and completed push strokes. After this pass, about 444 m of the main Ponce-to-Krog route remain. [Replay and crossing evidence](../reports/mcgruder/README.md) · [Parallel build plan](games/2026-12-03-skate-atl-world-roadmap.md#parallel-build-plan--december-5-2026)
+
+### December 5, 2026 · North Avenue street-to-trail approach
+
+Use the mapped east connection from North Avenue through Ford Place to the secondary BeltLine bridge. Continue the sidewalk to both ends of the driveway crossing so the same curb ramps serve the visible paving and skate controller. Use the existing bridge sampler for the graded access walk and preserve the west span's original profile while smoothing the road beneath the bridges. Both comparison views use the corrected playable surfaces.
+
+The tuned PBR level loads the two portable zone assets near Ponce and retains the legacy landmark overlay. The new geometry follows the mapped widths and clips at `z = −670 m`. The original Ponce GLB continues into the next zone and its overlap stays on the integration handoff. [Source, playable route, and seam ownership](../reports/eastside-zone-1/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 1, 3 and 7
+
+Load the three geographic packages in the normal PBR level by proximity. Preserve the current skatepark challenge pad and clip the added photo-referenced skate surfaces around it. Rebake the authored meshes against the current terrain and keep the original-source ground scans available for Blender. The application continues to use the packed PBR textures. The same fixed-step Ponce-to-Krog ride matched camera and skater on 6,953 video frames. [Integrated browser and replay evidence](../reports/eastside-three-zones/README.md)
+
+### December 5, 2026 · Integrate Eastside zones 2, 4 and 5
+
+Build on the PBR level deployed by PR #497. The Angier package connects the mapped BeltLine Gateway approaches and North Angier crossing to the Historic Fourth Ward Park lower loop. It preserves the elevations of the pond bridges and the prior Ponce and Ralph McGill packages. The Freedom Park and Highland package fits the bridge structure to the playable deck, carries the marked crossings to the curb cuts, and keeps the Alaska stairs distinct from the at-grade approaches. The Dobbs and McGruder west package follows the mapped sidewalks, fits the east Sampson landing, and ties into the existing Bicycle Barn and Krog connection.
+
+Stream the photo-referenced models by proximity. Keep the procedural bridge structures and Cotton Docks buildings visible until their replacement assets have loaded. Use mapped structure IDs so the Highland and Ralph McGill replacements can load independently. In development, `eastside-wave2=before` leaves the deployed PBR art in view and omits the new zone overlays while keeping the integrated playable surfaces. The full Ponce-to-Krog capture compares the two compiled builds with the same fixed-step input and camera settings.
+
+[Angier references and source](../assets/landmarks/eastside-zone-2/provenance.json) · [Highland references and source](../assets/landmarks/eastside-zone4/provenance.json) · [Dobbs and McGruder references and source](../assets/landmarks/eastside-zone-5/provenance.json)
+
+### December 6, 2026 · High PBR frame pacing in populated scenes
+
+High PBR keeps its full post chain while frame pacing holds. A measurement window with at least 15% of frames taking 40 ms or longer now also steps down the existing resolution ladder. The final rung uses the one-pass PBR grade already used on phones. It drops the additional ambient occlusion geometry pass and bloom while retaining the PBR materials and lighting. The scene still runs buildings, crowds, pedestrians, cars and optional animated NPC skaters. Use frame-time tails as well as the median when checking populated rides.
+
+### December 6, 2026 · Triangle and transfer budgets for populated Eastside PBR
+
+High PBR reconstructs ambient-occlusion normals from the main scene depth. The full PBR grade, sun shadows, bloom and material maps stay in the render chain. The toon outline pass still uses its separate geometric normals. Use frustum-sized sections for the edge fence so unseen posts and their shadows leave the draw list. Use the coarse surface meshes past 190 m in the normal high Eastside PBR view. The detailed terrain, painted crossings and playable collision surfaces remain in the near view.
+
+Hold the photo-referenced Eastside model requests until the first rendered frame. Stream the Freedom South landscaping pack within 70 m. Repack the larger Blender models as Draco and WebP, locking the edges of static meshes during simplification. Use compact PBR textures for ground layers, traffic, walkers and the NPC skater model that differs from the selected player model. Keep the player's existing skater asset and keep the playable streets, prop placements, rigs and animations.
+
+The populated high-PBR spawn benchmark reached 1.01 million triangles, 20.62 MB transferred and 4.97 MB before the first frame, all within the existing triangle and transfer limits. The benchmark still exceeds the geometry-count and JS heap limits. Compare continuous route peaks and network bytes separately from the spawn caps.
+
+### December 8, 2026 · Ponce and Freedom Parkway frame pacing
+
+Reuse the pedestrian place and obstacle indexes and the traffic lane network across run resets. Each run still starts with fresh actor state and the same seeded population. Use a conservative model-root sphere that covers the shipped pedestrian animations. Convert it to each skinned mesh's local space to account for the rig's units. A newly assigned walker can enter the camera or shadow frustum without computing a bound from tens of thousands of skinned vertices during the draw.
+
+Prepare the streamed Ponce and Freedom Parkway art before swapping it into the scene. Spread texture uploads over multiple animation frames and start shader compilation against the live lighting with the appropriate output mode. Keep the procedural fallback visible while the replacement is prepared. The photo art, material maps and population limits are the same in both builds. Check the opening reset separately from the continuous populated laptop and phone replays.
+
+### December 8, 2026 · Eastside zone 6: Inman Village and Lake Avenue east blocks
+
+Zone 6 is the last zone of the parallel build plan: `z` from 470 m to 760 m, east of `x = -50 m` (#509). The normal PBR level now streams four Draco packages for it by proximity, 3.42 MB in total. No package loads at the normal spawn.
+
+The earlier trail passes for Inman Way, the Inman Village Curve and Ladybird Grove ran only in the development comparison. Zone 6 rebuilds their photo-referenced buildings with the same Blender builders and puts them in the normal level. The 131.6 m of main trail between the Zone 4 line and the Zone 5 line uses the Zone 5 concrete recipe, so the two sides match at `x = -50 m`. The streets, sidewalks and curb ramps of the east blocks use the shared scanned asphalt and concrete. The ordinary buildings of the east blocks keep the shared PBR facade kit.
+
+One owner for each feature on a zone line, by mapped feature ID. Zone 6 owns the Inman Way townhomes `w211062132`, the curve townhomes `w334597487` and Ladybird Grove `w211061638`. Ladybird Grove is west of `x = -50 m`, but Zone 5 did not replace it and the building stays whole. The Krog Street sidewalk `w742982447` stays with the McGruder package. Each street and sidewalk that crosses a line is split at the line.
+
+A parked car stood on the mapped Lake Avenue crossing at Hale Street (`w1384831587`) and closed its curb ramps. A level can now mark a mapped crossing `keepClear`, and the parking pass keeps a car 1.5 m clear of a marked crossing. Zone 6 marks its 12 mapped crossings. Each other parked car keeps its place, kind and color.
+
+In development, `?zone6=before` shows the level without the Zone 6 packages for a matched comparison. [Evidence and handoff](../reports/eastside-zone-6/README.md) · [Photo and material credits](../assets/landmarks/eastside-zone-6/provenance.json)
+
+## 2026-12-08: Joint limits and a gate for the skater clips in Blender (#504, #317)
+
+Why: the Cascadeur test of 2026-12-01 to 2026-12-03 moved the arms past their limits and had a 175 degree ankle flip in the push clip. The Blender physics pass had only the 13 Crossroads checks, and all shipped clips pass them.
+
+Decision:
+- One data file has the rotation limit of each joint: `scripts/blender/skater_joint_limits.json`. It has 18 profiles for the 65 joints of the Mixamo rig. Each profile and each value has a source or a reason. The 13 Crossroads values (`LIMITS`, `IMPOSSIBLE`) are in the same file; `skater_joint_limits.py` reads them from it.
+- The limit rule: normal range of motion (the AAOS table, as given in Norkin and White) plus 25%, rounded up to 5 degrees. A value over a limit is a FAIL. There is no WARN level for the new limits.
+- Exceptions, each with its reason in the file: the knee and the elbow are hinges (bend, hyperextension, and the angle off the hinge axis); ankle dorsiflexion uses the weight-bearing value (40 degrees, the lunge test), not the 20 degrees of the table; the knee pole angle of the rigs (23 to 24 degrees, #170) is added to the knee off-hinge limit and to the foot toe-out limit; the toe bone is in a rigid skate (30 degrees up, 10 degrees in the other directions); the end markers of the rig must stay at rest; the root has no limit.
+- The measure does not use the bone rolls: the rotation of a joint is read in the axes of the armature, relative to the rest pose, as a swing and a twist. The upper arm is read from the arm at the side of the body, not from the T-pose. A right joint is mirrored, so one profile applies to both sides. `scripts/blender/joint_gate.py` has the full text.
+- Ankle flip: the foot turns more than 45 degrees between 2 frames, relative to the shin (1350 degrees per second at 30 frames per second; the fastest ankle motion of an athlete is about 1000). Wheel flip: the foot bone or the toe bone turns more than 90 degrees between 2 frames in armature space. Ground: the lowest skate vertex is more than 5 mm below z = 0.
+- `npm run gate:skaters` runs the gate headless on all clips of Nia and Marcus and writes `docs/characters/joint-gate/` (`README.md`, `nia.json`, `marcus.json`). It exits with code 1 when a clip fails. Set `BLENDER` to the Blender program when `blender` is not on the path. `npm run gate:skaters:self-test` is the control.
+- `skater_physics_pass.py` runs the gate on each clip that it makes. When a clip fails, the run exits with code 1 and the GLB gets the name `<name>-physics.rejected.glb`, so the graft step does not find it. `graft-clips.mjs` did not change.
+- This change does not change a GLB. The clip fixes belong to #510.
+
+Result on `main` (Blender 5.2.5 LTS, 30 frames per second): 28 PASS and 39 FAIL of 67 clips (Nia 17 PASS and 15 FAIL of 32; Marcus 11 PASS and 24 FAIL of 35). No clip has a wheel flip. One clip has an ankle flip (Marcus `air_rocket`, 45.1 degrees). Four clips have a skate in the ground (`grind_soul` and `grind_unity` of both skaters, 10 to 24 mm). Most failures are the foot: dorsiflexion of more than 50 and up to 123 degrees in the jumps, the landings, the air tricks, and the bail, and a foot twist of up to 179 degrees in the Marcus air tricks and `dance_sitspin` (with a thigh twist of 178 degrees: the leg is turned one half turn and the foot turns it back). The report has the worst frame of each clip.
+
+Limits of this decision:
+- The ranges in the data file are the standard values of the AAOS table and of Neumann, written from memory. Nobody compared them with the books in this session. An owner or a physical therapist can correct a value in the one file.
+- A swing reading is exact for a motion in one plane and approximate for a mixed motion. The shoulder is the weakest reading.
+- The 25% margin and the two flip limits are choices. Before the knee pole angle went into the toe-out limit, 54 of 67 clips failed on a trait of the rig, not on a fault of a clip.
+- The rail of a grind is not in the clip, so the gate reads a skate on a rail against z = 0. #510 must decide: move the skates up in the 4 clips, or give the grinds a written exception.
+- A FAIL is a number. A person did not look at the failed frames.
+
+The follow-ups of #317 (review of #313), in `skater_physics_pass.py`:
+1. The wheel step is computed before the support polygon (`wheel_lift`). A dragging skate that the step puts on the ground is in the polygon, also when its sampled lowest point is above `CONTACT`.
+2. The `A_UP` bound is applied again to the vertical target after the recoil and the drive load. The report has the final vertical acceleration of the keyed clip (`vertical_final`); a value out of range prints a WARN and does not stop the run.
+3. `reach_ok` takes the leg lengths from the original matrices and the ankle positions from the targets. A frame that stays out of reach loses its hips shift, and then its wheel step; the report lists the frames (`reach`).
+4. `spine_check` measures the spine bend and twist of the final pose on every frame, before the keys, against `spine_bend_max_deg` and `spine_twist_max_deg`. A frame over a limit gets its source spine rotation back.
+5. Reports: `docs/characters/physics-pass/*-clip-probe-after.json` and `*-joint-limits.json` are new, from the shipped GLBs and the present code. `*-metrics-shipped.json` (new, `--measure`) has the metrics of the shipped `push`, `coast`, and carve clips. `*-metrics.json` (before and after of the run of 2026-11-21) is not regenerated: that needs a new pass on the clips from before the pass and a new graft, which is the work of #510.
+
+The pass ran in a scratch directory on both skaters with these changes, and the output was not grafted. In that run the new repair paths did nothing: the vertical target was in range, no frame was out of reach, and the spine was at 25 degrees or less. The paths have no test with a clip that needs them.
+
+### December 8, 2026 · Grind sparks, carve sparks and skate trails (#501)
+
+Add 3 skate effects to the effect layer, in the style of Jet Set Radio and Hi-Fi Rush. Grind sparks are quads stretched along their travel; they leave the contact skate backward along the rail. Carve sparks leave the wheels of the outer skate, outward. Skate trails are one flat ribbon behind each skate, in the district accent with a pale center line.
+
+Limits. Carve sparks need a bank angle of 0.9 rad or more and a speed of 6 m/s or more. The bank angle is `atan(speed × yaw rate / g)`, from two controller ticks. A full keyboard carve gets there at 5.2 m/s; a half stick carve at 10 m/s. Trails start at 8.5 m/s and stop under 7.5 m/s. Grind sparks need 2 m/s. Real skaters must review these values.
+
+Pool and budget (#492). The effects live in one pool of typed arrays (`src/render/effects/skate-fx.js`): 32 spark slots and 20 ribbon quads, made once. A spawn takes the oldest slot. A tick and a frame change the arrays in place and make no object. The instances draw in the burst mesh, as 2 new shapes, so the effects add no mesh and no draw call. The older bursts draw first; the skate instances take the room that is left in `FX.burst.max` (96), and the layer counts each instance that it cuts. The older burst list of `fx.js` (dust, wall sparks, stars, petals) keeps its copy-on-step design: #492 asks for a change there only when a profile shows a problem, and the stress run shows none.
+
+Tiers. Off on the low tier, with `prefers-reduced-motion`, and with `?fx=0`. The phone tier makes 24 grind sparks and 16 carve sparks per second and keeps 5 trail samples per skate. The high tier makes 60 and 40 per second and keeps 10.
+
+Emissive. The spark colors are 0.91 and 0.90 and the trail is 0.8, all under the 0.92 night bloom threshold. No skate effect blooms.
+
+The skate positions come from the controller state (a stance of 0.30 m on the ground, in line on a rail), not from the model bones. This keeps the module pure and keeps `src/main.js` out of the foot IK. The cost: a ribbon can start a few centimeters from a wheel in a wide pose.
+
+Size. The follow camera is about 8 m from the skater, so a real spark size does not show. A spark is a wedge 0.12 m wide and 0.3 to 0.8 m long; a ribbon is 0.17 m wide at the skate. The grind sparks fan up and to the side, because the camera looks along the rail.
+
+Positive light. The effects show speed and style. They do not show fire, smoke, damage, or a hazard, and no effect starts from a contact with a car or a person.
+
+Overdraw on the phone tier (#495), measured in headless Chromium (SwiftShader, 1280 × 720, device pixel ratio 1). A test hook draws each effect quad into an offscreen target with additive blending, with no depth test and no discard, and counts the fragments. The result is the upper limit of the transparent pixel work.
+
+| Effect alone | Phone: part of the screen | High: part of the screen |
+| --- | --- | --- |
+| Grind sparks | 0.32 % | 0.91 % |
+| Carve sparks | 0.25 % | 0.76 % |
+| Skate trails | 0.38 % | 0.90 % |
+| Speed lines | 0.25 % | 0.45 % |
+| Wall-slide sparks (#105) | 2.66 % | 3.81 % |
+| Landing dust (#105) | 5.08 % | 8.98 % |
+
+The 3 new effects together are 0.95 % of the screen on the phone tier (2.57 % on the high tier), so they get no further cap. The Playwright spec fails above 1.5 % on the phone tier. The highest cost is the landing dust of #105, then the wall-slide sparks; a cap of those effects stays with #495. [Overdraw data](../reports/fx/skate-fx-overdraw.json) · [Stress run data](../reports/fx/skate-fx-stress.json)
+
+Stress run (#492), phone tier: 40 rounds of every emitter made 384 grind sparks, 256 carve sparks and 640 trail samples. The most instances in one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next trigger used it again. With `prefers-reduced-motion` the same run made 0 particles. Each of the 80 frames took 50 ms or more with the effects and also without them (median 133 ms in both cases), so the software GPU of the test container sets the frame time, not the effects.
+
+### December 8, 2026 · Skate object placement on mapped features (#14)
+
+Place the skate objects of a block with a script and a set of rules. Each object is tied to one OpenStreetMap feature id. A bicycle parking node is a flat bar rail. Steps with a handrail are a round rail, and steps with no handrail are a ledge. A sidewalk by the trail is a curb ledge. A building wall that faces the trail is a dock ledge. A park along the trail gets one planter ledge for each 60 m. A footway mapped as a ramp is a kicker.
+
+A solver takes the first candidate position that has flat open ground, an 8 m run-up lane, an 8 m roll-out lane, and no contact with a trail, a path, a sidewalk, or a street. No person edits a position. A test fails when the output file is not the output of the rules. A rail at a bicycle parking node replaces the rack prop of that node.
+
+The first Ponce block has 6 grindable objects and 1 ramp. The scripted lap reads the grind edges from the level and grinds 4 of the objects. The objects use the existing skate feature models and one more draw call.
+
+The raw OpenStreetMap files do not have railings, planters, or loading docks. Thus the sidewalk, wall, and park rules use the nearest mapped feature class. No photo was compared with the object positions. The recorded input list of the December 4 baseline does not replay on the current ground at the Ponce start, with or without the objects. The route test plans the ride again on each ground. [Placement rules](skate-object-placement.md) · [Objects](../levels/beltline-eastside/skate-objects.json)
+
+### December 8, 2026 · Zone decal depth order and box view test (#484, #490)
+
+Set the depth order of the zone ground decals from their geometry. A decal is a joint, saw cut, scoring, crossing paint or tactile mesh of a zone model. The loader measures each decal against the pavement of its model when the model loads (`src/render/overlay-depth.js`). A decal with a median position below the pavement gets a constant polygon offset of +2 units, away from the camera. A decal above the pavement gets -2 units, toward the camera. The pavement, the geodata ground and all other meshes keep their depth. The collision does not use these materials, so the collision does not change.
+
+The cause: the camera has a near plane of 0.1 m and a 24-bit depth buffer. One depth step is approximately d² / (0.1 × 2²⁴) meters at a distance d. The saw cut and joint meshes of zones 3, 4, 5 and 7 are dark sheets that lie 5 mm to 11 mm below the pavement. At a steep or far view that gap is smaller than the depth steps that the interpolation of two different triangle sets needs, and the sheet shows through as dark specks that change with each camera move. `scripts/zones/decal-gaps.mjs` measures each decal in each package; the table is `reports/zone-seams/decal-gaps.json`.
+
+Rejected alternatives, each measured in the browser:
+
+- A slope-scaled offset (`polygonOffsetFactor`). The draped triangles of the decal and the pavement have different tilts. The slope term made the flicker at grazing views larger.
+- An offset on the pavement, or a rank offset for each layer (ground, pavement, decal). The art pavement lies only 15 mm to 30 mm above the geodata ground. At a distance the offset was larger than the true gap, and the geodata ground showed through the art.
+- A forward offset on all decals. The saw cut sheets cover an area near that of the slab. Pulled forward, they showed as large dark patches.
+- A larger near plane. It changes the close camera in tricks and wall rides. It is outside this area.
+
+The offset does not repair an art fault. Some sheets have a part of their triangles above the pavement (for example 2702 of 6425 for `Trail_Highland sawcuts`, 260 of 10052 for `Trail_Zone3 sawcut`). Those triangles show as dark marks at all distances. The repair is a new bake with the sheets fully below the slab, or with true groove geometry. `scripts/blender/` owns that work.
+
+The Ralph McGill swap logic did not change. The checks in `e2e/zone-seams.spec.js` show that it is correct: with the art files held back, the geodata bridge and trail stay in view; when the files arrive, the base bridge structure and the older deck paving go out of view in the frame that shows the art; 15 ground and collider samples are equal before, during and after the swap; a failed load keeps the geodata bridge.
+
+Add a box view test for static ground meshes (`src/render/ground-cull.js`). Three.js tests the bounding sphere of a mesh against the view. A long merged strip (a surface tile, a zone pavement run) has a sphere much larger than its box, so the renderer draws the strip when the camera looks away from it. The new test compares the world box of each mesh with the view of `view-cull.js` and sets the render layers of the mesh: mask 1 in the view, mask 0 out of the view. It registers only plain meshes that cast no shadow, because the shadow camera uses the same layers and a shadow caster out of the view can put a shadow into the view. It does not change `visible`, so the zone swap logic and the tests that read `visible` are not affected. `?groundcull=0` turns it off for a comparison.
+
+The audit for #490 found no bound that hides an object in the view at the Ralph McGill bridge, the connector, or through the look-back turn. The loose bounds were the long strips given above. The far tree batch and the shop name batch have `frustumCulled = false` by design; the far tree coverage belongs to #288. The numbers are in `reports/zone-seams/README.md`.
+
+Not verified: a hardware GPU and a phone. The depth step of a hardware GPU is the same for a 24-bit buffer, but the driver chooses the size of one polygon offset unit. The count of changed pixels from a 1 mm camera move is not a pass limit, because on the software GPU it changes by some hundreds from run to run.
+
+### December 9, 2026 · npm test runs on every pull request (#526)
+Before, the only workflow on a pull request was `deploy-vercel.yml` (the Vercel deploy and the `e2e-smoke/` checks), so a Vitest failure could reach `main`. The owner chose a separate workflow, `.github/workflows/test.yml`. It runs `npm ci` and `npm test` on Node 24 for each pull request and for each push to `main`. It needs no secrets. `deploy-vercel.yml` is not changed. Playwright is not in this workflow: the specs need a GPU or long SwiftShader timeouts (#519).
+
+### December 9, 2026 · A 30 s Vitest test limit (#529)
+
+Set `test.testTimeout` in `vite.config.js` to 30000 ms. The default is 5000 ms. On the GitHub runner of the `vitest` job (#526), more than 10 simulation tests take 2.5 s to 4.7 s, and one (the intersection test in `traffic.test.js`) took 5097 ms on PR #528 and failed with no code change. Their time depends on the speed of the machine, not on a fault. 30000 ms is the limit that the slowest tests already set for themselves. A test that hangs still fails.
+
+### December 9, 2026 · Zone 7 route crossingMarketSouth stops before the edge fence (#522)
+`scripts/zone7/routes.mjs` exited 1 on `main`. The last point of `crossingMarketSouth` was `[-95.16, 972.96]`, on the level bound. The edge fence (`src/level/edge-fence.js`) has its inner face 3 m inside the bound, at z 969.96, so the skater stopped at z 969.654, 2.1 m before the target. The route now ends at `[-95.54, 969.2]`. The plan reaches 241.78 m of its target, and the route still rides `w742982445` and `w742982435`, the two surfaces that `scripts/zone7/verify.mjs` asserts. The stored replay `reports/zone7/replay.json` did not change.
+
+### December 9, 2026 · Playwright specs that expect the toon look on the Eastside (#519)
+The cause of the 15 failures of #519 is not the load average of the Mac and not the GPU. Commit `a97d72a1` (#497, 2026-12-05) made the pbr look the default on the Eastside on every quality tier (before, only the high tier). In the pbr look, `claimLandmarkModels()` gives the Ponce City Market footprint to the Blender GLB: the tower template and its rooftop sign do not load. `__atl.level.landmarks` stays at `towers: 1, signs: 0, loading: 0, failed: 0, loaded: true`, so a wait for `towers >= 2` never ends. A measurement on the T4 (ANGLE Vulkan) and on SwiftShader gave the same counts for 124 s. In the pbr look, an NPC skater has no ink hull, so `skaters.drawCalls` is equal to `skaters.drawn`, not two times it.
+
+Corrections:
+- `e2e/beltline.spec.js` waits for `landmarks.loaded` and expects the counts of the look on the page (`__atl.look`): pbr 1 tower and 0 signs, toon 2 towers and 1 sign. Its draw call limit comes from `docs/perf/budget.json` for the tier and look on the page; the old fixed limit of 120 failed at 212 on the T4 in the pbr look (budget `high/pbr` 420).
+- `e2e/beltline.spec.js`, `e2e/npcs.spec.js`, `e2e/npc-skaters.spec.js`, `e2e/landmark-signs.spec.js`, and `e2e/landmark-load.spec.js` use `?look=toon`. In SwiftShader the pbr look draws about 1 frame a second, too slow for these tests. The two landmark specs also test the toon templates, their load distance (#431), and the Ponce City Market rooftop sign, which only the toon look has.
+- `e2e/npc-skaters.spec.js` expects 1 draw call for each drawn NPC skater in the pbr look and 2 in the toon look.
+- The runScript tests `e2e/beltline.spec.js` ("Nia skates north") and `e2e/npcs.spec.js:30`, and `e2e/landmark-load.spec.js`, get a 120 s test timeout. The page plays a 600-frame script at its frame rate after a load with 60 s waits, so the default 30 s is too short on a busy or software GPU. `e2e/npcs.spec.js:30` passed in 26.9 s on the idle T4 (load average under 4); on the Mac at a load average of 8 to 18 it timed out. That was a time-out from the load, not a fault.
+
+The Playwright config keeps SwiftShader. The T4 run used a local config with `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`; it is not committed.
+
+### December 9, 2026 · Coyote time and the jump buffer stay at 120 ms and 100 ms (#472)
+No behavior changed. `SKATE.coyoteTime` stays 0.12 s and `SKATE.jumpBuffer` stays 0.1 s. The measurement found no fault, and the two human playtests (#468, #470) did not run, so there is no evidence that a window is wrong.
+
+Measured limits at 60 simulation ticks a second (`src/sim/skate/jump-windows-472.test.js`, 19 tests):
+
+| Window | Constant | Accepted press | First refused press | One press, one jump |
+|---|---|---|---|---|
+| Coyote time | 0.12 s | tick 1 to tick 8 after the first air tick (17 ms to 133 ms) | tick 9 (150 ms) | Yes. A second press, a third press, and a held key give no second jump. |
+| Jump buffer | 0.1 s | 0 to 5 ticks before the landing tick (17 ms to 100 ms before the jump tick) | 6 ticks before (117 ms) | Yes. The jump clears the buffer. A held key and two presses give one jump. |
+
+- Coyote time applies only to a roll off an edge (`airFrom` "edge"). It does not apply after a jump, a ramp launch, or a grind exit. The jump has the full jump speed; the fall speed is not kept.
+- The coyote limit is 133 ms, not 120 ms, because the check reads the air time before the step adds to it, and 0.12 s is between tick 7 and tick 8.
+- The buffered jump is on the first ground tick after the landing tick. The limit of 100 ms is exact because `0.1 - 6 / 60` is 2e-17 in binary floating point, not 0. The values 0.05, 0.15, 0.2 and 0.25 s have the same property. The tune lane (#478, #480) must test the limit tick again if it changes the constant.
+
+Browser (`e2e/jump-windows.spec.js`, toon look, SwiftShader, `?hitstop=0`). The place is the walk curb of the first Ponce block (`walk-curb:w1118174884`, drop 0.40 m at its low end). The input device is the keyboard: Playwright sends Space key events to headless Chromium, and the page reads the real keyboard after a lead script.
+
+- Held clock at 60 frames a second, 10 rides: the jump ticks, the landing ticks, and the skater position of each tick (to 1e-6 m) are those of the pure simulation.
+- The fall from the curb is 12 ticks (200 ms). The two windows together cover 13 ticks, so no press in the fall is lost: tick 1 to 8 is a coyote jump in the air, and tick 9 to 12 is a buffered jump on the tick after the landing.
+- Held clock at 12 frames a second (5 ticks for each frame) and real time (median frame 67 ms to 83 ms): the page gives the ticks of the key events, and the pure simulation with those ticks gives the same jumps. A key held for 950 ms gives one jump.
+
+Evidence: `reports/jump-windows-472/timing.json` (the press tick, the press time, and the jump path of each ride), two clips at half speed (`coyote-accepted-half-speed.mp4`, `buffer-accepted-half-speed.mp4`), and `e2e/__screenshots__/jump-windows-*.jpg`. There are no before and after clips of a change, because nothing changed.
+
+Found, not changed (not in this lane): `src/input/input.js` reads the key state one time for each simulation tick. From a reading of the code, a key that goes down and up between two frames gives no input. At 60 frames a second that is a tap shorter than 17 ms. At 12 frames a second it is a tap shorter than 83 ms. This was not measured in the browser.
+
+Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
+
+### December 9, 2026 · Zone seam flicker limits on a hardware GPU (#484)
+
+Measure the #484 flicker on a hardware GPU and give it pass limits in `e2e/zone-seams.spec.js`. The run used a Tesla T4 through ANGLE on Vulkan (`reports/gpu-preflight/README.md`).
+
+The old count (the art ground pixels that change when the camera moves by 1 mm) was mostly not depth flicker. On the T4, a map of the changed pixels showed them on grass blade edges (the old mask took all `Trail_` meshes, plants too), on the idle skater, and on the cloud edges, because the cloud clock runs between shots. Most of the art pavement had no changed pixel.
+
+The new count:
+
+- The page holds still: the skater is hidden and the sky gets a fixed time.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This mask change came after the T4 run: the T4 numbers below come from the earlier mask, and the new mask was not measured on the T4.
+- Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
+- A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
+
+Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. The T4 gave at most 1.2 % decal and 1.4 % ground flips, and 0.36 at the steep view (970 to 349 pixels). The other views gave the same count with and without the offset: their remaining flips are thin saw cut lines and edges less than one pixel wide.
+
+On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
+
+The gray wedge at the north approach is not a depth fault. The spec samples the heights on a 1 m grid: the zone 2 `Trail_Angier_Concrete` lies a median 192 mm (at most 272 mm) under the geodata ground at all 96 points, so the geodata trail covers it. The zone 3 corridor concrete lies 16 mm to 33 mm above the geodata ground. No depth offset can repair a gap of that size. The repair is in the art (a new bake with the trail at the geodata height), so the spec records these heights with no pass limit, and #484 stays open for that work.
+### December 9, 2026 · The zone 6 keep-clear guard applies to each crossing (#514)
+
+`withEastsideZone6` skipped all marks when any crossing of the level already had `keepClear`. So a keep-clear mark from another zone would stop zone 6 from marking its own crossings, and parked cars could stand on them again. The guard now applies to each crossing: a crossing that is already marked, or that has no point in the zone, stays as it is. The function still returns the same level object when no crossing changes, so a second call does nothing. The new Vitest test marks one crossing outside the zone first; it fails on the old code.
+
+### December 9, 2026 · The Lake Avenue sign moves off the curb ramp (#514)
+
+The street sign at Lake Avenue NE and West Ashland Avenue NE (intersection 101.8, 723.8) took its first corner spot, (110.16, 725.1). That spot is on the cross ramp of the Lake Avenue sidewalk (w742982443), in the line of a skater who rolls up from the crossing. `withEastsideZone6` now gives the sign a `streetSignAnchors` spot at (112.15, 723.59): 2.5 m farther along the sidewalk, away from the intersection, with no curb ramp within 1 m of the pole. Zones 3 and 4 move signs the same way.
+
+The move also changes one more prop of 8081: the spot that the sign left is now free, so the prop pass puts a lamp at (111.84, 726.78) where a round tree stood at (113.81, 727.61). `node scripts/place-skate-objects.mjs --check` passes. A T4 screenshot from the crossing shows the sign beside the sidewalk, past the ramp.
+### December 9, 2026 · Zone 5 and zone 6 prepare their art before it shows (#514)
+
+`src/render/eastside-zone-5.js` and `src/render/eastside-zone-6.js` now give each loaded package to `prepareTrailArt` (`src/render/prepare-trail-art.js`, PR #500) before `scene.add`, as zones 1 and 3 do: one texture upload a frame, then `compileAsync`. Before, the first draw of `inman-village.glb` (40 materials, 25 textures) uploaded all its textures and linked its shaders in one frame.
+
+`scripts/zones/eastside-zone-6/boundary-frames.mjs --gpu` records the frames from a camera jump next to the Inman Village and Lake Avenue mid packages until both are ready, plus 2 s. Cloud T4, high tier, pbr look, 5 runs each, load average under 2.2:
+
+| | Frames over 50 ms (5 runs) | Worst frame | p99 of each run | Time to ready |
+| --- | ---: | ---: | --- | ---: |
+| Before | 11 | 100 ms | 50 to 83 ms | 289 to 468 ms |
+| After | 6 | 83 ms | 33 to 83 ms | 844 to 1066 ms |
+
+- The art now shows about 0.6 s later, after the uploads. The packages load 80 m to 105 m ahead of the view, so a skater does not see the delay.
+- Frames of 83 ms are still there in 4 of 5 runs. The prewarm does not remove them; their cause (the GLB decode, or the city that the jump shows) is not found.
+- Headless Chromium draws at 60 Hz, so the median is 16.7 ms in every run.
+
+### December 9, 2026 · The skate-object and city-clipping screenshots again, on the cloud T4 (#518)
+
+The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15 files) and `reports/city-clipping-286/` showed the old object positions. They now come from `main` `c66ded43` on the cloud Tesla T4, the machine that the owner chose for the stored screenshots. The load average was 1.7 at the start and 2.4 at the end. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed (3 tests).
+
+- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. At all 8 stops, the skater mesh has a depth of 0 cm inside the proxy shapes of the spec: a trunk or pole cylinder, the car body box, and the wall footprint, from 0.1 m to 1.9 m over the base. The proxies are not the rendered objects (the tree proxy has no root flare and no branches), so this result does not prove clearance from the rendered meshes. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
+- The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.
+### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
+
+The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.
+
+- Before the change, the T4 shot of `venkmans-street` changed by 5.5 % from the old baseline (limit 0.1 %). On SwiftShader at `main`, the test failed before the check: the facade kit GLB did not load in 120 s in 3 tries.
+- On the T4 with the new baseline, the empty rule file changes at most 0.004 % of a shot. The sample rule file changes 4.6 % (`venkmans-street`) to 51 % (`overline-mid`), about the same as before (`sample.json`).
+- To make the baseline again, run the spec on the T4 with `FACADE_UPDATE=baseline` and the hardware GPU flags of `reports/gpu-preflight/README.md`.
+### December 9, 2026 · The 55 FPS gate on a hardware GPU (#157)
+
+`npm run playtest:beltline -- --gpu` passes the 55 FPS gate on the cloud Tesla T4 (ANGLE, Vulkan), on the high tier with the pbr look. This is the first run of the gate on a hardware GPU.
+
+| Run | Median FPS | Average FPS | p5 FPS | Frames |
+| --- | ---: | ---: | ---: | ---: |
+| 16:58 | 59.9 | 51.6 | 29.9 | 2100 |
+| 16:59 | 59.9 | 51.5 | 30.0 | 2103 |
+| 17:00 | 59.9 | 52.0 | 30.0 | 2104 |
+
+The load average was 0.16 at the start. There were no console errors. Reports: `reports/playtest-beltline-eastside-2026-12-09-*.json`.
+
+The new `--gpu` flag of `scripts/playtest.mjs` starts Chromium with the hardware GPU flags of `reports/gpu-preflight/README.md`. Without it, the harness uses SwiftShader as before. Each session now records the renderer string, the quality tier and the look, so a report shows which GPU made it.
+
+Limits of this result:
+
+- Headless Chromium draws at most 60 frames a second, so 59.9 is the cap. The run does not show how much time is left in each frame.
+- The p5 of 30 FPS means that at least 5 % of the frames took 33 ms, two display frames. The average of 52 FPS comes from those frames. This run does not find their cause.
+- A cloud GPU is not a phone. The phone tier needs a physical phone.
+### December 9, 2026 · Mariposa Lofts stream as a fifth zone 6 package (#514)
+Before, the Mariposa Lofts art (`assets/landmarks/montag-access/montag-access-pbr.glb`, 3.3 MB, 22 textures) showed only in the dev trial `?montag=after`. That file covers x 69 to 168 m and z 386 to 573 m, and it also has the trail slabs, the trail shoulders and the Montag access spur. Zone 4 (`south-trail.glb`) already draws those, and the zone 6 `village` and `mid` packages draw the ground south of z = 470 m. The owner chose a new package with that ground cut out, streamed by zone 6.
+
+`scripts/zones/eastside-zone-6/bake.py` now builds `assets/landmarks/eastside-zone-6/mariposa.glb` (`-- assets/landmarks/eastside-zone-6 mariposa` rebuilds only this package). It uses the builders of the Montag pass (`scripts/blender/montag-access.py`, `scripts/montag-access-geometry.mjs`) and keeps:
+- the two street walls of Mariposa Lofts and the pool house (`w270469210`, which the package replaces when it is ready);
+- the trail edge fence, the planted verge with grass and ground cover;
+- the Montag Circle asphalt, sidewalk and curb ramps near the trail (z under 458 m, so zone 6 does not draw them).
+
+It leaves out the trail slabs, the seam, the saw cuts, the shoulders, the access spur, and the trail trees; the trees stay the tree props of the level, as in the other zone 6 packages.
+
+The level building stands on its highest ground (`buildingSpan`), so its roof is at 47.97 m, 20.9 m over the low corner of the street walls. The trial art stopped at 16.86 m over the low corner, and the facade kit of the level building showed over it. In the package (`mariposa(..., parapet=True)`), the brick and the bays go up to the stucco band under that roof. The trial file is not changed.
+
+The package is 2.29 MB with 18 textures, under the 10 MB limit; 1 texture (87 KB) is also in another zone 6 package. Zone 6 starts the load 80 m from its box. On the T4 at high/pbr (`scripts/perf.mjs --gpu` with ANGLE Vulkan), the spawn still downloads 4.88 MB before the first frame (cap 5.0 MB), and the package does not load in the 15 s ride. T4 screenshots (ANGLE Vulkan) of the normal level, with and without the package, are in the pull request.
+
+Not done: the level trees along the walls stand 2.4 to 3.1 m from the wall line, so some crowns touch the balconies, as they touch the level building.
+
+### December 9, 2026 · The zone 6 packages keep their own copies of shared textures (#514)
+With `mariposa.glb`, the 5 zone 6 packages are 5.71 MB. 10 textures are in more than one package (2 to 4 copies each): 8 normal and roughness maps of the shared PBR kit, and the `Trail_Zone6 cast sidewalk` and `Trail_Zone6 neutral asphalt` color maps. The extra copies are 612,801 bytes, about 11 % of the zone 6 art. The owner chose to keep them. A skater downloads them only near zone 6, after the first frame, so the 5.0 MB first-frame cap does not change (4.88 MB on the T4 at high/pbr). Separate texture files or a shared texture package would remove the copies, but each package would then need another download before it can show. Measure again when a package is added or the kit changes.
+
+### December 9, 2026 · WCAG 2.1 AA check and the accessible text page (#259)
+
+Add an automated WCAG 2.1 AA check, `e2e/a11y.spec.js`. It runs axe-core 4.14.1 (`@axe-core/playwright` 4.14.1, a dev dependency) with the rule tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa` on these screens, on a 1280 x 720 desktop and on a 390 x 844 touch phone: the start screen, the settings menu (with the reset confirm and "What is new" on the desktop), the map, the Guide tab, a story card on the map, the plain card of a Found spot, a fact card, the results screen, and a story card on the results screen. It also runs on the text page. The result is 0 violations of any impact on each screen.
+
+Add an accessible text page, `facts.html`. It holds the 3 fact cards and the 15 landmark story cards (65 facts) of the Eastside level, each with its source link. The page is static HTML with no script: `tools/vite/text-page.js` makes it from the level files when Vite serves or builds the page. It has no second copy of a fact. A fact card is `fixtureFacts()` on `levels/<level>/facts.json` and the recorded fixture, as in the game. A story card is the `card` list of `landmarks.json`. `src/ui/text-page.test.js` compares each text and each source on the page with those files. The start screen has a link to the page, "Facts and stories (text page)".
+
+Findings of the first run, and the correction of each:
+
+| Finding | Rule | Correction |
+|---|---|---|
+| The SETTINGS, PHOTO and TRICKS buttons had an `aria-label` that did not hold the text on the button | WCAG 2.5.3, axe `label-content-name-mismatch` (serious) | The name is the word on the button. The key letter is hidden from screen readers; `aria-keyshortcuts` and the title give it |
+| The same for the 2D or 3D button of the map, the Guide rows, the story card buttons of the results row, and the OK button of the turn hint | 2.5.3 | The label starts with the text on the button, or the name comes from the text and the action is the description |
+| The version button named a dialog that did not exist before its first open | axe `aria-valid-attr-value` (needs review) | `aria-controls` is set after the dialog loads |
+| The buttons of the start screen dropped the focus at once, so Tab did not show them | 2.1.1, 2.4.7 | A tap or a click drops the focus, as on the minimap. A Tab focus stays, and Enter or Space presses the button |
+| Tab left the open map and went to buttons that the map covers | 2.4.3 | Tab goes around the buttons of the map |
+| The PHOTO button and a scroll container (the settings dialog) had only the 1 px focus ring of the browser | 2.4.7 | A default ring of 3 px in `src/shell.css` for each item with no ring of its own |
+| "Press any key", the help text, the selected skater name and the key letters did not have 4.5:1 over a bright scene | 1.4.3 | Each text sits on the dark pill of the HUD. The pink text is `#ff80c4`. The pulse of "Press any key" moves a ring, not the opacity of the text |
+| The game input cancelled Space on a button of the start screen (Space is the jump), so Space did not open the settings | 2.1.1 | The start screen stops Enter and Space on its buttons and its link before the game input. The keyboard test presses Space on the Settings button |
+| The "NEW" stamp of a results card had a translucent background; over a dark picture it measured 4.08:1 in one run | 1.4.3 | The stamp background is opaque paper (6.6:1) |
+
+Text contrast: axe-core cannot measure text over the 3D view or over a translucent panel (it reports "needs review"). `contrastReport()` in `e2e/a11y-helpers.js` measures it in the browser. It blends the layers under each text. Where the last layer is the 3D view, a map canvas or a picture, it computes the contrast over black and over white and keeps the lower value. The spec fails under 4.5:1, for large text too. It measures the 6 screen groups of the ticket and the text page, not the full HUD and not the touch controls; #302 extends it to each screen of `src/ui/`.
+
+Keyboard: one test uses only the keyboard on the desktop (the test hooks only set the landmark claims and end the timer). It goes through the start screen, the settings menu, the Controls, "What is new" and Trick list dialogs, the map, the Guide tab, a story card, the results screen and its story card, and "Skate again". Each focus stop must show an outline of 2 px or more.
+
+Reduced motion (#97): with `prefers-reduced-motion: reduce`, `?intro=1` shows the title screen with no intro flight, the prompt has no pulse, the "Reduce motion" check box is on and says that it follows the device, the camera effects report `reduced`, the foil edge of a hard story card does not move, and no CSS animation or transition longer than 200 ms runs on the start screen, the settings menu, the story card and the results screen. A second test shows that the same check finds the pulse with no reduced motion.
+
+Verified: `npm test`, `npm run build` (the built `facts.html` has no script), and `e2e/a11y.spec.js` (6 tests) in headless Chromium on SwiftShader with `?look=toon`. Screenshots: `e2e/__screenshots__/a11y-*.jpg`.
+
+Not verified, and not corrected here:
+
+- No screen reader user and no person tested the game or the page. No screen reader ran. No physical phone and no browser other than Chromium was used. The text page was checked at a text size of 200 % and at a width of 320 px; the game menus were not checked with zoom.
+- axe-core finds only a part of the WCAG failures. A pass is not a statement of conformance, and a lawyer must confirm which rule applies (the ticket).
+- A fact card pop-up shows for 2 s (`FACT_CARDS.showSeconds` in `src/sim/fact-cards.js`), which is short for a slow reader (WCAG 2.2.1). The text page is the alternative. The time is simulation data, outside this lane.
+- The text that a canvas draws (the map and the minimap) is not measured. The Guide tab gives the same spots as DOM text.
+- The results screen and the photo panel do not keep Tab inside them. On the results screen, Tab also reaches the buttons beside the panel, and each one shows a ring.
+- The 3D game itself has no audio description and no screen reader mode. The text page gives the educational content only.
+- The PBR look was not run (it is very slow on the software renderer); the menus are DOM and do not change with the look.
+
+### December 9, 2026 · The follow camera leads to the next skate feature (#474)
+The problem, reproduced in the pure simulation and in the browser: on a straight approach the skater is between the camera and the rail, and her body covers the rail from 8.2 m (16:9) or 10.9 m (393 x 852) to the snap. On a tall screen a carve also puts the rail out of the frame for a short time.
+
+The change is in `src/render/follow-camera.js`. The camera turns a small angle around the skater (the lead: 0.42 rad at most, 0.7 rad/s at most) to show the next rail, ledge or ramp at one side of her, or to bring it back into the frame. The lead is an orbit offset, as the wall swing is. The math is in pure functions with Vitest tests: `skateFeatures`, `pickFeature`, `coverDistance`, `sideAngle`, `leadTarget`, `stepLead`, `screenPoint`, `featureView`. The constants are `FEATURE_VIEW` in the same file. The features are the placed skate objects (`:object:` grind edges and ramps), not each curb of the city. The lead tests the wall ray, the edge fence and the tree volumes at its target; it uses the other side of the skater, or no lead, when the target is blocked. The wall clip of each frame did not change. The lead is 0 with reduced motion (the settings menu, the system setting, `?camfx=0`), on vert, while the player turns the camera, and while a wall swings the camera. `?camlead=0` turns it off. The camera effects of #253 did not change.
+
+A camera deadzone was not added. A small steer (0.25, a period of 0.5 s) did not move the rail out of the frame on the two screen shapes; the cause of the hidden rail was the body of the skater, and the lead corrects that.
+
+The hook in `src/main.js` is 6 lines: the import of `skateFeatures`, the `features` and `lead` options of `createFollowCamera`, and the `__atl.cameraFeature` getter for the tests. The simulation does not read the camera.
+
+Verified: `npm test` (2,941 tests) and `npm run build`. `e2e/ponce-camera.spec.js` in headless Chromium (SwiftShader, toon look), on the desktop tier (960 x 540, `quality=high`) and the phone tier (iPhone 15 emulation, `quality=phone`): six rides (approach, carve, ramp, slow turn, reverse, turn back), each before (`?camlead=0`), with the lead, and with reduced motion. Share of the approach frames with the rail clear of the skater on the straight approach: 63% to 100% (desktop) and 51% to 97% (phone); for the ramp 49% to 100% and 31% to 100%. The camera was not past a wall, the fence or a tree volume on any frame. With reduced motion the lead was 0 on each frame. The end position, the events, the counts and the combo of each ride were equal for the three variants. The pictures and the numbers are in `reports/ponce-camera-474/`.
+
+Not verified: a physical phone, a person at the controls, a hardware GPU, and the pbr look. With reduced motion the skater still covers a rail on a straight approach (the rail is in the frame), because that setting permits no new camera motion. On the phone tier the turn back ride has 75%: after a U-turn the rail goes behind the skater for a short time. A finding outside this ticket: on the page the speed on the rack rail is 0.14 m/s less than in the pure simulation of `e2e/skate-objects-ride.js`, with and without the lead.
+
+### December 9, 2026 · Event order of grind, air, landing and style across render rates (#479)
+
+The frame loop runs whole 60 Hz simulation steps, and a script gives one input for each step. Thus the render rate can change only the count of steps in a frame, not their order. The work was to prove this, and to find order faults in the simulation itself.
+
+What was done:
+- `src/sim/skate/event-trace.js` (pure). `tickEvents()` gives the events of one tick in the order of the page event list (`events` in `src/main.js`). `transitionOf()` gives the state change. `orderFaults()` checks one tick against 22 order rules. `replayAtCadence()` plays a script through `advance()` of `src/sim/fixed-step.js` with a list of frame times.
+- A random input run found 2 faults. Each fix is in the state path that owns the fault.
+  - A jump press on the tick of a snap. `stepSkate()` started the jump, then the snap put the skater on the rail. The tick had a `jump` event with no air, and the teach prompt counted a jump. Before: 159 such ticks in 2 160 000 random ticks. The snap path of `stepSkater()` (`skater.js`) now clears `justJumped`, as it clears `bonked`. The rail wins (GDD R12).
+  - A TRICK press in the air after a grind balance out. The fall is the bail, and the bail resets the combo. But the press started a grab, and the landing added a link to the reset combo ("Mute Grab", 88 points, on a rail 3 m above the ground). `startGrab()` (`trick-step.js`) now starts no grab when `airFrom` is `"fall"`. On the grind edges of the first Ponce block (0.33 m to 0.5 m high) the fall is too short for this fault: 154 tries, 0 links, before and after the change.
+- Not a fault, kept: a touchdown and a snap can be on one tick. The landing is first, its air link is before the grind link, and each is there one time. A test holds this order.
+
+Verified:
+- Vitest `event-order-479.test.js`. The greybox line (push, grind, hop off, land, dance) gives `snap, grind link, exit, air link, land, style link, bank` with 3 links. The bail branch gives `jump, air link, land, snap, bail, fall, land`, banks 25 % of the pending points, and leaves the combo reset. The trace is equal at 60, 30, 20 and 12 frames a second and through a stall of 0.4 s (the stall frame runs 5 steps and drops the other time). 216 000 random ticks (old rules, trick input, one-button mode) give no order fault. The tests of the 2 faults fail on the code before the change.
+- Playwright `e2e/event-order.spec.js`, toon look, software GPU. The line and the bail branch ride the rack rail of the first Ponce block (`e2e/event-order-ride.js` plans them from the level data). On the held clock at 60, 30, 20 and 12 frames a second each frame ran 1, 2, 3 and 5 steps. In real time the median frame was 83 ms (3 to 5 steps), with one stall of 483 ms in the grind. Each of the 10 replays gave the event list of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation at that tick.
+- Evidence: `reports/event-order/trace.json` (the replay input, the matched trace, the steps of each frame), `reports/event-order/line-30fps.mp4`, and `e2e/__screenshots__/event-order-*.jpg`. `EVIDENCE=1` writes the report again.
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The input of a keyboard, a gamepad or a touch screen was not in the test: the scripts give the input by tick, as the ticket says. The beat clock was off, so no PERFECT hit stop ran in the browser replays. The Ponce line has no carve.
+
+### December 9, 2026 · Rail and ramp contacts at high speed (#471)
+
+The question: does a fast skater go past a rail, a narrow solid or a ramp transition between two 60 Hz samples.
+
+Rails: the probes cover the route. No change.
+- `findSnap()` tests the skater of each tick: 1.2 m horizontal radius, a height window of 1.25 m (`snapBelow` 0.35 m, `snapAbove` 0.9 m) and the heading gate (`minAlongDot` 0.5, 60 degrees). At the top speed (Nia 11.8 m/s, Marcus 12.4 m/s) one tick is 0.2 m. A line through the snap zone has 12 ticks or more in it.
+- Pure sweep on the grind edges of the first Ponce block, GRIND held: 1496 approaches at each speed (11 angles, 4 places of the tick samples, 2 directions). At 6, 9, 12 and 12.5 m/s, 0 approaches had a snap position between two ticks that the ticks did not find. The first such cases came at 16 m/s (2), at lines that only touch the corner of the snap zone.
+- Vitest `contacts-471.test.js`: 560 aligned lines on a flat bar snap (4 m/s to 16 m/s, both directions, to 55 degrees off the bar, 8 places of the tick samples); a pass across the bar at 65 degrees to 115 degrees leaves the skater free; a parallel line 1.0 m to the side snaps and 1.4 m does not; 1600 lines have no snap between two ticks that the ticks did not find. The height gate, the nearer of two rails, the first rail of the list at an equal distance, the near edge of a ledge, and the snap again after a jump (only after `resnapCooldown`, only inside the height gate) are held by tests.
+
+Solids: the probes cover the route. No change. A wall 0.10 m thick stops the skater at each speed to 24 m/s and each place of the tick samples. A wall 0.08 m thick let her through in 2 of 600 lines at 12 m/s. The thinnest solid of the skate feature set is 0.12 m (the back of the trail bench). Seen, not changed: a skater who goes up in a jump can be up to `maxStep` (0.25 m) inside the top of a planter cap for one tick, because a rise under `maxStep` is a step and not a wall. That is the step rule, not a sample fault (#286 has the solid clipping).
+
+Ramp exit: a repeatable fault from the samples between ticks. Fixed.
+- The launch off the end of a kicker used the surface tangent of the last tick sample, up to one step (0.2 m) before the lip. The face of the kicker is a curve of 14 flat pieces, steeper at the lip. Thus the launch went up and down with the place of the last sample: at 12 m/s on the Ponce kicker, 6.32 m/s to 7.17 m/s upward (13 %), 0.68 s to 0.78 s of air.
+- `lipTangent()` in `controller.js` finds the last point on the ramp face along the step of the launch tick (8 bisection steps) and uses its tangent. It runs only on the tick of a launch off a ramp end. After: 7.11 m/s to 7.25 m/s (2 %), 0.77 s to 0.78 s. The launch angle is 39.7 degrees at each place of the tick samples (before: 34 degrees to 40 degrees). The spread that stays is from the slope gravity, which acts for whole ticks.
+- The launch of a quarter pipe (`launchVert`) and a roll off a flat edge do not change. The ramp entry had no fault: 0 bonks at the foot of the kicker at 6 m/s to 16 m/s. From the side the kicker is a wall. The mean launch of a curved kicker is now higher (it is the launch of the lip): the feel tune (#478, #480) starts from this.
+
+Browser (Playwright `e2e/contacts.spec.js`, toon look, software GPU), 9 rides planned from the level data by `e2e/contacts-ride.js`: the front edge of planter 1 at 11.7 m/s in both directions, to the end of the edge, into the air and back to a roll; a pass across the rack rail with GRIND down (free, 18 ticks in the snap radius); a parallel line 1.6 m to the side (free); a jump off the dock ledge with GRIND down (the snap again after 0.42 s); the kicker at 11.5 m/s from 4 start points 5 cm apart. Each ride ran in real time (median frame 83 ms, 3 to 5 steps for each frame) and on the held clock at 20 frames a second (3 steps for each frame). Each replay gave the events of the pure simulation, and on the held clock the skater of each frame was at the position of the pure simulation.
+
+| Kicker ride (start point) | Before: angle, upward speed, air | After |
+|---|---|---|
+| 0 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+| 5 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 10 cm | 39.7 degrees, 7.36 m/s, 0.80 s | the same |
+| 15 cm | 36.7 degrees, 6.90 m/s, 0.75 s | 39.7 degrees, 7.37 m/s, 0.78 s |
+
+Evidence: `reports/contacts-471/ticks-before.json` and `ticks-after.json` (the replay input, the events, the steps of each frame, the launch on the page), 4 clips (`fast-forward-*.mp4`, `ramp-0-*.mp4`), and `e2e/__screenshots__/contacts-*.jpg`.
+
+Cases that would justify a swept snap query or a spatial index: a top speed over 16 m/s; a snap radius under 0.3 m; a simulation step longer than 1/60 s; a solid thinner than 0.10 m; more grind edges than the box test of `findSnap()` can skip in the time budget (the block has 260 edges now).
+
+Not verified: no person played; no physical phone, no hardware GPU, no display at a true 60 Hz. The quarter pipe, the bank and the pyramid were not in the sweep (the first Ponce block has one kicker). The skatepark features were not ridden in the browser for this ticket.
+
+### December 9, 2026 · Clean landings, hard landings and bails read differently (#481)
+
+Train 2, lane L4. Feedback only: `src/sim/skate/` and `src/main.js` did not change.
+
+What changed:
+- `src/render/effects/landing-read.js` (pure) reads the controller flags and gives one of three kinds. Clean: a touchdown. Hard: a touchdown after 0.9 s of air or a fall of 7 m/s (the limits of the impact frame), or a stumble. Bail: a fall off a grind or a respawn, and the touchdown that ends that fall.
+- Each kind has its own sound shape (`src/audio/sfx-math.js` `landingCue()`, `src/audio/sfx.js`). Clean: two bright wheel clacks 60 ms apart on a soft thud. Hard: one low, long thud with a dull noise and no clack. Bail: no hit; a noise band and a tone that fall for 0.34 s, then a soft thud at the touchdown. Before, a bail had no sound, and its touchdown had the sound of a clean landing.
+- Each kind has its own particles. Clean: the dust of #105. Hard: that dust, the impact frame, and a flat ring on the ground. Bail: a skid, a line of low dust puffs behind the skater. The particles use `addBurst()` and the pool of `FX.burst.max`. The tier rows `landRing` and `skid` in `EFFECT_TIERS`: off on low, 1 ring and 3 puffs on phone, 1 ring and 6 puffs on high. Reduced motion and `?fx=0` turn them off.
+- A bail shows dust and a falling tone only. There is no blood and no injury.
+
+The cue that a player can tell apart: the sound. It stays with reduced motion, on the low tier and with `?fx=0`. With the effects, the particles are a second cue. With reduced motion and no sound, the clean landing and the hard landing show the same `land` pose; the bail has the `bail` pose and the bank number on the HUD. Clip note for #107: give the hard landing a deeper leg compression and a slower extension than `land`.
+
+Verified:
+- Vitest: `landing-read.test.js`, `sfx.test.js` (the three kinds, the tier rows, the pool limit, and a run with the readers that is equal to a run with none).
+- Playwright `e2e/landing-reads.spec.js` (SwiftShader, high tier, toon look): three matched cases at one place (a hop, a drop from 3 m, a grind with no balance input), camera 0.35 m above the ground. Three runs (effects on, prefers-reduced-motion, `?fx=0`) have equal ticks, positions, events and scores. The game played each sound on the audio context after a key press. An offline render of each sound gave the numbers in `reports/landing-reads/sounds.json` (clacks 2, 1, 1; bright part 0.16, 0.006, 0.21; the pitch of the bail falls).
+- Pictures: `e2e/__screenshots__/landing-reads-*.jpg`. Report: `reports/landing-reads/README.md`.
+
+Not verified: no person heard the sounds; no person played; no physical phone; the pbr look and the phone tier did not run in the spec; real skaters did not review the tuning.
+
+### December 9, 2026 · One sheet of style tokens for the menus and the HUD (#302)
+
+Add `src/ui/tokens.css`: one sheet of CSS custom properties for the menus and the HUD. It holds the colors, the type scale (the font families, 9 text sizes, 5 weights, the display sizes of the callouts), the shapes (7 radii, the panel, the button, the 44 px touch target) and the states of a control (hover, pressed, disabled, selected, focus). `src/shell.css` and `src/ui/text-page.css` import it. `src/shell.css`, each sheet in `src/ui/` and each style string of a module in `src/ui/` now use only these names. `src/ui/tokens.test.js` reads those sources and fails on a raw color, font size, font weight, font family, radius or focus ring, and on a name that the sheet does not define.
+
+What changed on the screen:
+
+- The type scale has 9 sizes: 11, 12, 13, 14, 15, 16, 18, 22 and 28 px. Text of 10 px is now 11 px, 17 px is 18 px, 20 and 24 px are 22 px, 26 and 30 px are 28 px.
+- The radii are 2, 4, 6, 8 and 12 px, a pill and a circle.
+- Pink text uses the text pink `#ff80c4`. The brand pink `#ff5fb2` stays for fills and borders. The dark pills of the HUD have one opacity (0.82).
+- One default focus ring for each control: 3 px gold with an ink edge. The rules of each screen for the ring are gone. A story card keeps an ink ring on its paper.
+- One default hover state, pressed state and disabled state for each button, with no weight (`:where()`), so a rule of a screen wins.
+- The key letter of a HUD button uses the muted text color, not an opacity. The title of the photo panel uses the text pink. These 2 texts were under 4.5:1.
+- The name of a dance button in the trick list is the text on the button (axe `label-content-name-mismatch`, serious; the check of #259 did not open this list on each view).
+
+Verified in headless Chromium on SwiftShader with `?look=toon`:
+
+- `e2e/style-pass.spec.js` takes a picture of 12 screens on 3 views: the high tier at 1280 x 720, a phone in portrait (390 x 844) and a phone in landscape (844 x 390). The screens are the start screen, the settings menu, the Controls screen, the HUD with the Found banner, the HUD, the HUD with a fact card, the trick list, the photo panel, the Guide tab of the map, a story card, the results screen and its story card. `STYLE_SHOTS=before` made the 36 pictures `style-before-*.jpg` at the commit of #259. The default run made the 36 pictures `style-after-*.jpg`.
+- In the default run, each screen has 0 axe-core violations (WCAG 2.1 A and AA tags) and each measured text has 4.5:1 or more over any scene, large text too. This includes the HUD, the touch buttons, the goal chips and the banner, which the check of #259 did not measure.
+- No overlap regression (#245, #277): the spec compares the boxes of 21 HUD items. The lists are the same before and after the pass. `e2e/a11y.spec.js`, `e2e/phone-layout.spec.js` and `e2e/phone-polish.spec.js` ran on the branch; the pull request gives the result.
+- `npm test` and `npm run build`.
+
+Findings that the style pass did not change (they are the same at the commit before it):
+
+- On a phone in portrait, the fact card covers the TRICKS, SETTINGS, PHOTO and FULL SCREEN buttons while it shows (2 s). This is a layout finding.
+- The box of the beat pulse touches a skater button on a beat.
+
+Not verified:
+
+- No person and no designer compared the pictures. No physical phone, no screen reader, no browser other than Chromium. The PBR look did not run; the menus and the HUD are DOM and do not change with the look.
+- The contrast check does not measure the callouts (their text has an ink outline, which the check cannot model) and the text that a canvas draws. The colors that a script draws (`src/ui/fullmap.js`, `src/ui/minimap.js`, `src/ui/landmark-icons.js`, the accent of `src/ui/landmark-banner.js`) do not use the tokens: a canvas does not read a CSS custom property without more code.
+- The hover state and the pressed state were not captured in a picture.
+
+### December 9, 2026 · Skate objects stay out of the planting beds (#518)
+
+Problem: `walk-curb:w1118174884` and `park-planter:w187954728:2` stood in the sedge beds of the trail art. The solver read the collision ground only, and the art GLB has no collider.
+
+Decisions:
+- **Keep-out input.** `scripts/place-skate-objects.mjs` reads the bed meshes of `scripts/ponce-trial-geometry.mjs` (the input of the art bake) and writes their outlines to `levels/beltline-eastside/planting-beds.json` (26 rings). The solver keeps each object 0.3 m from a ring and keeps each lane out of a ring. The file is an output: `--check` and a Vitest test compare it with the art source. The other choice was a mask picture of the art GLB. The source data is exact and needs no render.
+- **Prop circles.** The solver tests each prop collider circle against the lane rectangles. A tree or a lamp gets the reach pad of the skater (0.15 m). The lane step stays 0.5 m. The review of #466 said that a step of 0.1 m also moves the access ramp and planter 3, and concluded that `main` had the same sample gap there. That is not the cause: a smaller step makes the rise test (0.12 m between two samples) less strict, so an earlier candidate passes. The two old positions have no prop in a lane.
+- **Gap at a prop.** An object is 1.2 m or more from each prop collider (`propGap`). Planter 1 was 0.33 m from an oak trunk; it is now 1.34 m from the nearest trunk.
+- **More mapped features.** The new rule `path-ledge` puts a 3 m concrete seat wall at the edge of a mapped footpath that goes to the trail. It gives 2 objects (ways `w431795702` and `w310394974`). The rule is first, because a path has few clear positions; the rack rail is now 3.6 m from its node (3.0 m before). The `walk-curb` rule also tries the far edge of a sidewalk. The block has 8 objects on 6 mapped features: 7 grindable objects on 5 features, and 1 ramp. The park way has 3 of the 7 (3 of 6 before). The raw OpenStreetMap files have no more feature classes in reach of this block.
+- **A rule that did not stay.** A solver rule for a clear straight line from the trail to each lane removed the ramp and the rack rail, so it is not in the solver.
+- **Minimum counts.** A block has `least: { grindable: 6, ramp: 1 }`. `--check` exits 1 under these counts, and when an object stands in a bed.
+- **Lap.** The lap planner (`src/playtest/skate-lap.js`) goes by the trail center when the direct line between two objects is not clear, and it continues straight after an edge (to 15 m) when a prop is in the way back. The lap grinds the rack rail, planter 2, and planter 3.
+- **Trim textures.** `createSkateparkView()` has a `shared` option. The view of the skate objects uses the material of the skatepark view, so the 3 trim textures load one time. The edit in `src/main.js` is lines 541 to 545.
+- **Zone 6 route.** `trailToEast` had the point (81.32, 522.06) two times. It has it one time now. The plan result is the same: 162.53 m, 1766 frames, the same end position.
+- **Triangles.** From `assets/skate-features/features.json`: the 3 planters are 11,868 triangles on the high tier (LOD 0) and 4,605 on the phone and low tiers (LOD 1). All 8 objects are 12,140 and 4,877.
+
+Verified:
+- Vitest, full suite: 217 files, 2,937 tests pass. New tests: the keep-out rings, a thin trunk between two lane samples, the gap at a prop, the `path-ledge` rule, the bed file against the art source, no object and no lane in a bed, the faults that `--check` reports, the prop circles on the real level, and the triangle cost.
+- `node scripts/place-skate-objects.mjs --check` passes. With `least` set to 8 and 2 for a test, it printed the two count faults and gave exit code 1.
+- `npm run build` passes.
+- Playwright, `e2e/skate-objects.spec.js` only, headless Chromium on SwiftShader, `quality=high&look=pbr`, 960 x 540: pass in 22 minutes with no console error. The page grinds the 3 lap objects and ends at the position of the pure simulation; a short ride gets to each of the other 5 objects. `sharedMaterial` is true for the skate object view, and the page loads each of the 3 trim textures one time. The 17 pictures from skate height are in `reports/skate-objects-518/`.
+- Phone tier in the browser (`quality=phone&look=pbr`): the skate object view reports 4,877 triangles in 1 draw call, equal to the number from the manifest.
+
+Not verified:
+- No person and no real skater looked at the positions. No photo was compared with them.
+- No hardware GPU and no physical phone. The stored pictures `e2e/__screenshots__/skate-objects-*.jpg` are not made again: they show the old positions, and the two `walk-curb` pictures show an object that is gone.
+- The full Playwright suite did not run.
+- The keep-out covers the planting beds of `ponce-trail.glb` only. Other art solids have no collider and are not in the input. One example is in the pictures: one lane of `path-ledge:w310394974` ends on the timber steps of the art at Ford Factory Lofts (`reports/skate-objects-518/skate-objects-path-ledge-w310394974.jpg`).
+- The solver tests the trunk of a tree, not its crown. The crown of a low tree hangs in front of planter 1 (`skate-objects-park-planter-w187954728-1.jpg`).
+- The lap planner does not read the beds: the guide line can cross a bed between the trail and an object.
+- The drop simulation of the #466 review (108 of 1,780 drops pinned at planter 1) was not run again. The gap rule replaces it: 1.34 m at planter 1.
+
+### December 9, 2026 · Stepped effect time at 12 fps and a cosmetic hit stop (#502)
+
+Train 2, lane L4.
+
+What changed:
+- `src/render/effects/effect-clock.js` (pure, new) gives the effects layer its time. Smooth: the frame time. Stepped: `floor(t * 12) / 12`, so the particles, the trails and the speed lines hold each picture for 1/12 s. No time is lost: a step gives the effects the full 1/12 s.
+- The setting: the URL parameter `?fxtime=smooth|stepped`, the saved key `fxTime` and `effects.setTime()`. The owner chose smooth as the default (2026-12-09). The URL parameter wins over the saved key. `normalizeSettings()` in `src/ui/settings.js` keeps `fxTime` when it is `"smooth"` or `"stepped"`; each other value is smooth. This is the only edit in `src/ui/`, which belongs to lane L6 in this train. There is no row in the settings menu, so a player cannot set the key there. A save from the menu keeps the key.
+- The stepped time holds the age of each effect: the place of a particle, the fade of a trail, the speed lines. A new spark comes from the simulation tick: it shows at once and then holds its place to the next step.
+- The skate trails take their samples on the simulation tick (`sampleTrails()`), but the ribbons that draw are a copy (`latchTrails()` in `skate-fx.js`). The effects layer makes the copy only on a frame where the effect time moves. Thus a ribbon holds each picture for 1/12 s with the stepped time, and for the time of a cosmetic hit stop with each time mode. Between two copies the tip of a ribbon is up to one step behind the skates (0.9 m at 11 m/s).
+- `src/sim/skate/hit-stop.js` `cosmeticHitStopFor()`: 50 ms on a grind start and 80 ms on a hard landing (0.9 s of air or a fall of 7 m/s, the limits of the impact frame). The touchdown of a fall off a rail starts none. For that time the effect time and the pose of the skater hold. The fixed simulation, the skate input and the camera go on. This is not the PERFECT hit stop of #338, which stops the sim.
+- With prefers-reduced-motion (or the reduced motion setting) the time is smooth and no hit stop starts. `?fx=0` also starts no hit stop. The low tier keeps the hit stop: it has no render cost.
+- From the review of PR #516: no skate trail in the air; `resetSkater` calls `effects.clear()`; index loops in place of `for...of` and array destructuring in the tick and frame functions of `skate-fx.js`; the comment on a ribbon break now says what the code does (the old part goes at once).
+
+Hooks in `src/main.js` (5 lines): the `time` option of `createEffects`, `params.get("fxtime") || savedSettings.fxTime` (line 938), `effects.clear()` in `resetSkater` (lines 1382 to 1383), and the pose hold in the `skaterView.sync` call (lines 1732 to 1733).
+
+Verified:
+- Vitest: `effect-clock.test.js`, `hit-stop.test.js`, `effects-view.test.js`, `skate-fx.test.js`, `settings.test.js`. The trail tests: with the stepped time, 60 frames at 60 a second show 12 ribbon pictures, each for 5 frames; a hit stop of 80 ms holds the ribbons for 4 frames with the smooth time. These tests fail on the code before the copy. The setting tests: the saved key comes back from storage, a bad value is smooth, and a save from the menu keeps the key.
+- Playwright `e2e/effect-clock.spec.js` (SwiftShader, high tier, toon look): with `?fxtime=stepped` the shown time is on the steps of 1/12 s; a grind start and a hard landing hold the effect time while the skater moves on each tick; with prefers-reduced-motion the time is smooth and no hit stop starts; the saved key `fxTime: "stepped"` selects the stepped time, and `?fxtime=smooth` wins over it.
+- A ride with held keys through the Autopilot bridge has the same falls (1, at tick 184), the same movement and the same event ticks with smooth time, with stepped time and with `?fx=0`. Report: `reports/effect-clock/README.md`.
+
+Not verified: the hold of the skate trails ran in Vitest only, not in a browser (the rides of the spec do not get to the trail speed of 8.5 m/s); the Autopilot agent service did not run (the ride used the bridge ops in the page); the points of that ride are not compared, because the beat bonus comes from the audio clock; no person looked at the stepped time or the hit stop in motion; no physical phone; the pbr look and the phone tier did not run in the spec; `e2e/skate-fx.spec.js` and `e2e/effects.spec.js` did not run again.
+
+Not done from the review of PR #516: the small gaps at the joints of a ribbon in a tight carve (`burstVertex`), and a fade for the old part of a ribbon after a break.
+
+### December 10, 2026 · Grind taps and rail re-entry on Ponce (#478)
+
+One fault was found and fixed. A held GRIND at the end of an edge snapped again at the end that the skater rode off. This occurred after each `GRIND.resnapCooldown` (0.4 s), for a grind of 0 m. The fault occurred at low speed, near the `GRIND.minSpeed` floor (2.5 m/s). At that speed the skater is still in the snap radius (1.2 m) when the cooldown ends. With GRIND held, the snaps repeat until she moves away.
+
+- Fix: `findSnap()` in `src/sim/skate/grind.js` skips an edge with less than `GRIND.minAhead` (0.3 m, new) ahead of the skater in her direction. `grind.js` is a lane L1 file. The owner told this session to make the edit.
+- Evidence: each grind edge of the Ponce level data (262 edges), in both directions, with Nia, a run-up to 2, 3, 4 and 6 m/s, and GRIND held through the ride. Before: 69 to 153 of about 385 rides had a stray snap at the end. After: 0 of about 392 rides. The data is in `reports/feel-478-480/held-grind-sweep.txt`.
+- The other windows had no fault. No value changed:
+
+| Case | Measured at 60 Hz (`src/sim/skate/grind-windows-478.test.js`) |
+|---|---|
+| Early tap (`GRIND.buffer` 0.15 s) | A tap 0 to 9 ticks (0 ms to 150 ms) before the first tick in range snaps on that tick. A tap 10 ticks before does not snap. The same result at 3, 6 and 12 m/s. The 9-tick limit is exact only because `0.15 - 9 / 60` is 2e-17 in binary floating point, not 0. |
+| Consumed buffer | A tap, a grind to the end, and no press after it: one snap. The snap clears the buffer. |
+| Held press | One snap for each edge at 2.5, 3, 4, 6 and 12 m/s (after the fix). |
+| Crosswise pass | No snap with GRIND held across the rail at 4, 6 and 12 m/s (the heading gate). |
+| Intentional re-entry | A jump off the middle of the rail with GRIND held snaps again 25 ticks (417 ms) after the exit. `0.4 - 24 / 60` is 1e-16, not 0, so tick 24 is still in the cooldown. |
+| Keyboard (KeyF) and touch (GRIND button) through `createInput()` | The same snap tick as the sim input. A press 9 ticks early snaps, 10 ticks early does not, and a held press gives one snap. The touch press is at the touch-down. The stance at the flick resolve is held by `touch-grind-340.test.js` (#340). |
+
+Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change: 9 rides in real time and on the held clock at 20 frames a second, including the snap again after a jump off the dock ledge.
+
+Not verified: no person played. No physical keyboard, gamepad or phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
+
+### December 10, 2026 · The push stroke clock runs only while push is held (#480)
+
+One fault was found and fixed. Nia did not move with one short push press for each stroke. The stroke clock (`pushCooldown`) also ran after a release. Thus each short press got only the start of a stroke, where the half-sine thrust is near 0. Then the roll friction and the stop snap removed that speed.
+
+- Fix (owner choice, 2026-12-10): in `stepSkate()` (`src/sim/skate/controller.js`, a lane L1 file) the stroke clock runs only while push is held. A press goes on with the stroke where the last press stopped. The thrust thus depends only on the held time. A release still stops the thrust at once (the rule of 2026-10-31 stays). No value in `constants.js` changed for this ticket.
+- A held push does not change: Nia reaches 6.38 m/s in 1 s and 11.07 m/s in 2 s, before and after.
+
+Nia on flat ground, speed after 4 s (m/s). The cadence is the press time and the period:
+
+| Cadence | Before | After |
+|---|---|---|
+| Held | 11.57 | 11.57 |
+| 100 ms every 400 ms | 0 | 2.82 |
+| 100 ms every 500 ms | 0 | 1.62 |
+| 200 ms every 400 ms | 7.72 | 7.95 |
+| 300 ms every 500 ms | 10.70 | 9.53 |
+
+The 300 ms cadence is slower after the change. The old rule restarted the stroke at each press, so a 300 ms press always got the strong middle of a stroke. Now a press can start near the end of a stroke.
+
+Coast and brake (no change, measured for the record). From 11.8 m/s: half speed in 1.87 s and 15.8 m, a stop in 5.85 s and 26.4 m, a brake stop in 1.1 s and 6.1 m. From 4 m/s: a stop in 2.95 s and 5.7 m. The roll friction stays as the decision of 2026-10-31 set it.
+
+Ramp carry on the kicker of the feature set (`ramp_kicker`, flat ground), Nia, push to a target speed and release 3 m before the foot:
+
+| Push to | Speed at the foot | Launch (up, along) | Landing | 5 m later | Roll-out to a stop |
+|---|---|---|---|---|---|
+| 5 m/s | 4.07 m/s | none: she rolls back | - | - | - |
+| 6 m/s | 5.20 m/s | 1.63, 1.97 m/s | 1.97 m/s | - | 1.5 m |
+| 10 m/s | 9.14 m/s | 5.02, 6.06 m/s | 6.06 m/s | 4.17 m/s | 11.2 m |
+| Held to the lip | 11.60 m/s | 6.66, 8.03 m/s | 8.03 m/s | 6.22 m/s | 16.7 m |
+
+The held-push line is the same before and after. A 300 ms press every 500 ms still clears the kicker (9.65 m/s at the foot, 6.58 m/s at the landing). A 100 ms press every 400 ms reaches the foot at 4.31 m/s and does not clear it. Before, that cadence did not reach the foot. The keyboard (KeyW) and the touch stick (up) through the input layer give the speed of the sim input at each cadence (`src/sim/skate/momentum-480.test.js`).
+
+Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/contacts.spec.js` on the first Ponce block passed after the change, including the kicker at top speed from 4 start points.
+
+Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
+
+### December 10, 2026 · Train 2 gate: Ponce playtests #468 and #470 on merged `main` (PROCEED after the fixes)
+
+Verdict: **PROCEED** when PR #549 merges. The first verdict was **FIX FIRST**; the update of December 12 below gives the fixes. Build: `main` at `18d9f553`. Player: Autopilot (agent and Jev), keyboard. No person played. Report: `reports/autopilot/ponce-gate-2026-12-10/README.md`.
+
+- Browser specs of train 2 on `main` (headless, 42.1 min): 9 tests pass, 3 tests fail. Pass: `event-order` (#479), `contacts` (#471), `landing-reads` (#481), `effect-clock` (#502), `skate-objects` (#518). Fail: `jump-windows` (#472) and `ponce-camera` (#474, desktop and phone).
+- Cause of the 2 failures: the #518 placement (`a25180dc`) merged after #472 and #474. It removed `walk-curb:w1118174884`, the only Ponce curb of the jump-windows ride. It also blocks the 15 m approach line of the camera rides `approach`, `carve` and `reverse` to the rack rail (283 bonks, no snap, no picture tick). Hosted CI does not run these specs.
+- Fix before the tickets close: plan the jump-windows curb case on an edge that `main` has, and plan the camera rides again on the `main` placement. Then run the 2 specs again.
+- The line (push, grind, hop off, land, dance) on `main`: `ledge:object:path-ledge:w431795702:front`, snap tick 89, exit 111, land 145, style 232, bank 279 with 1128 points and 3 links. 0 falls, 0 respawns.
+- Autopilot (run 1 with the agent, $1.71; runs 2 and 3 are replays of its harness with Jev only): 218 s of active play. First grind 3.4 s to 3.8 s. First 3-link combo 5.32 s, in run 1 only. GRIND presses 14, snaps 14, missed 0. Rail falls 2: 0.55 a minute (run 1 episode 1 alone: 1.0 a minute). The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met on this small sample.
+- Open risks: every rail and ledge of the block stands beside the trail, so the trail never leads into a rail (line readability). A hit on a picnic table at 7.8 m/s stops the skater within 1 s with no slide. The replay harness did not turn away from the table or start again after a fall; this is a harness fault, not a pin (push with a steer key moves her in the pure simulation).
+- Verified: the 7 specs above on `main`; Vitest 3077 of 3077 pass; 3 Autopilot runs with real key events in a headless browser.
+- Not verified: the curb late jump and the jump buffer on `main`; the camera approach and carve on `main`; a real touch entry in Playwright; 10 minutes of play (the headless game ran at about 0.25 of real time); a new player (the harness read the grind edges from the codex); smooth against stepped effect time as a controlled pair (#502); a physical phone, the 15-minute session with sound, and the local skater (pending human coverage).
+- Update, December 12, 2026: PR #549 fixes the 2 failed specs. The rides of `jump-windows` and `ponce-camera` find their objects from the level data (`fba0a27f`). On `main` the curb case uses `path-ledge:w431795702`, and the rail rides use a 12 m line from the north end of `rack-rail:n10226559258`.
+- Game code change (`3208b634`, `src/render/follow-camera.js`): on the phone tier the lead for `park-planter:w187954728:1` carried its side to the rack rail dead ahead, so the lead crossed behind the skater and her body hid the rail (0.644 of the approach frames clear). For a feature dead ahead the camera now keeps the side where the current lead shows it. Phone approach and reverse: 0.683 to 1.000 in a deterministic replay, 0.644 to 1 in the browser. Every other ride and tier, and every ride on the old placement, gives the same value with the old and the new code in the replay. Reduced motion keeps 0 lead; the wall and fence checks do not change. A new Vitest test fails on the old code.
+- Spec race fix (`30193673`): `e2e/ponce-camera.spec.js` read the ride events after the page ran a few more ticks, so a `bank@268` event after the 265-tick ramp script came in some variants only. The spec now cuts the events at the script end.
+- Results after the fixes: the 7 train 2 specs gave 10 passes and the 2 `ponce-camera` fails of the race; after `30193673` the `ponce-camera` spec passes 2 of 2. Vitest 3079 of 3079 pass. Not verified: the 7 specs together after `30193673`. The open risks and the pending human coverage above stay open.
+
+## December 12, 2026 — Marcus player detail and compact variants
+
+Use the reviewed Marcus model for the full-size player. The 6,827,812-byte GLB has 197,867 triangles across 14 material primitives, a 65-joint skin and 35 clips. Cap this player at 200,000 triangles in the asset checks, counting every primitive. His face and jacket use the exported shape keys, and the final wheel contact pass runs in the render layer with foot IK.
+
+Keep the 39,074-triangle body for phones and NPCs. The phone GLB stays below 3 MB, and the existing distant mesh matches the NPC body. Cache by variant so a previously loaded NPC cannot supply the player during a character switch. The compact variants retain the earlier art and animation. The reviewed player exceeds the original 20,000-triangle target. Physical phone performance and real-skater review remain open.
+
+## 2026-12-12 — Playable Nia for desktop
+
+The desktop player and skater viewer use the reviewed Nia export in `assets/skaters/nia/hero/`. The file has 65 joints, 32 clips, 12 facial shapes and two baked cloth shapes. It weighs 7,288,512 bytes. The desktop test flags growth to 200,000 triangles for this 196,206-triangle model while we evaluate performance. The previous viewer counted only the first material primitive. Across all primitives, the compact Nia has 23,472 triangles and Marcus has 39,074.
+
+The phone keeps Nia's compact 1024 px model, earlier motion and painted expressions. NPCs use the compact wardrobe and matching far LOD. Cache parses by download or URL so a prior NPC load cannot determine the player's mesh. The detailed model exceeds the compact goals of 20,000 triangles and 3 MB. Physical device profiling and an optimized art pass remain open.
+
+The desktop export starts all tracks at frame 1. Three.js held that pose for an extra frame per loop, putting Idle and Coast one beat behind after 24 repeats. Shift the shared start time to zero when parsing and recalculate clip lengths. This preserves the reviewed GLB and restores the original timing across all 32 clips.
+
+The renderer maps existing face states to shape keys, blends the jacket hem and corrects wheel support after foot IK. An expanded static outline crossed the moving eyes and mouth in the toon look, so morphing parts use the toon ramp and rim alone. All 32 clips passed the Blender joint gate. A scripted Eastside ride with reduced traffic and crowds measured a maximum support error below 1 mm across 298 rolling frames. Real skaters still need to judge the grips and revised poses. Check the Countess bind-pose reference's distribution terms before release.
+
+[Repeatable character workflow](characters/playable-skater-workflow.md)
+
+## 2026-12-12 — Eastside follow camera and frame pacing
+
+The Game Studio ride exposed two problems that affect both skaters. For camera clearance, use the wider of the leaning procedural trunk and the measured bark radius, plus the skater's body radius. A pivot under low branches can still see a trunk between it and the camera. On gentle grades, friction holds a stopped skater until gravity along the slope exceeds rolling resistance. This prevents a 180° turn after a slow landing while allowing rollback on ramps.
+
+Inside the camera clearance margin, test the measured bark so the camera can swing to a clear side. A crowd skater can now stop at the braking gap before reaching contact range. When the lane is blocked and both the speed limit and actual speed fall below 0.3 m/s, start the existing one-second turnaround timer. Let the skater finish that turn before timing another.
+
+In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.
+
+## 2026-12-12: The build-in on level load (MANIFEST method)
+
+When a geodata level loads, its buildings land one by one, the nearest to the spawn first. Each building drops 18 m and grows from 15% to its full size in 0.7 s. The first landing is at 0.9 s and the last at 4.1 s. A counter at the top center shows the landed buildings (Eastside: 1,042).
+
+- The geometry does not change. Each building and mural vertex gets one `buildIn` attribute (the building base and the landing second), and the vertex shader moves it from one time uniform. After the last landing the shader does nothing, so the final frame is the same as without the build-in.
+- The building of each vertex comes from the source: `mergeMeshes()` keeps owner ranges, and `buildGeoMeshes()` and `facadeKit()` write them. All parts of one building grow about one base, so the facade kit stays on its building. The GLB facade kit parts of a building stay hidden until that building lands.
+- It is on for players. It is off in an automated browser, in an art trial, and with a fixed camera. `?buildin=1` turns it on and `?buildin=0` turns it off. `__atl.holdBuildIn(seconds)` holds the clock for a test. The clock starts when the load screen goes away.
+- An opening camera flies down in one smooth move from 150 m back and 110 m up to the follow camera, from 1.0 s to 4.6 s. A key, a click, or a touch makes the flight 0.8 s. It runs only when the page starts in the game: the intro and the title screen (#301) keep their own camera.
+- During the flight, a cone around the line from the camera to the skater dissolves the props (a dither cut, 14 m wide at the camera and 2.5 m at the skater). The cut also goes on the GTAO normal pass, and it fades out in 0.8 s after the flight. Without it, the tree canopy hid the skater.
+- Landmark models, props, and shop signs do not take part yet.
+
+Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.
+
+## 2026-12-12 — Marcus portrait and facial performance
+
+Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).
+
+## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
+
+Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.

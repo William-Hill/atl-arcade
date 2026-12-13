@@ -1,0 +1,227 @@
+{
+ "level": "beltline-eastside",
+ "query": "look=toon&quality=low&cars=0&npcs=0&hitstop=0",
+ "device": "keyboard, Space (Playwright key events into headless Chromium)",
+ "constants": {
+  "coyoteTime": 0.12,
+  "jumpBuffer": 0.1
+ },
+ "curb": {
+  "id": "walk-curb:w1118174884",
+  "dropMeters": 0.398,
+  "fallTicks": 12,
+  "leaveTick": 57
+ },
+ "held60": [
+  {
+   "name": "coyote-none",
+   "pressTick": null,
+   "pressMs": null,
+   "heldTicks": 0,
+   "jumpTicks": [],
+   "landTicks": [
+    12
+   ],
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "coyote-1",
+   "pressTick": 1,
+   "pressMs": 16.7,
+   "heldTicks": 2,
+   "jumpTicks": [
+    1
+   ],
+   "landTicks": [
+    36
+   ],
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "coyote-last",
+   "pressTick": 8,
+   "pressMs": 133.3,
+   "heldTicks": 2,
+   "jumpTicks": [
+    8
+   ],
+   "landTicks": [
+    42
+   ],
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "coyote-expired",
+   "pressTick": 9,
+   "pressMs": 150,
+   "heldTicks": 2,
+   "jumpTicks": [
+    13
+   ],
+   "landTicks": [
+    12,
+    43
+   ],
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "coyote-held",
+   "pressTick": 3,
+   "pressMs": 50,
+   "heldTicks": 40,
+   "jumpTicks": [
+    3
+   ],
+   "landTicks": [
+    38
+   ],
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-none",
+   "pressTick": null,
+   "pressMs": null,
+   "heldTicks": 0,
+   "jumpTicks": [
+    -30
+   ],
+   "landTicks": [
+    0
+   ],
+   "zero": "the landing tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-0",
+   "pressTick": 0,
+   "pressMs": 0,
+   "heldTicks": 2,
+   "jumpTicks": [
+    -30,
+    1
+   ],
+   "landTicks": [
+    0,
+    31
+   ],
+   "zero": "the landing tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-last",
+   "pressTick": -5,
+   "pressMs": -83.3,
+   "heldTicks": 2,
+   "jumpTicks": [
+    -30,
+    1
+   ],
+   "landTicks": [
+    0,
+    31
+   ],
+   "zero": "the landing tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-expired",
+   "pressTick": -6,
+   "pressMs": -100,
+   "heldTicks": 2,
+   "jumpTicks": [
+    -30
+   ],
+   "landTicks": [
+    0
+   ],
+   "zero": "the landing tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-held",
+   "pressTick": -3,
+   "pressMs": -50,
+   "heldTicks": 40,
+   "jumpTicks": [
+    -30,
+    1
+   ],
+   "landTicks": [
+    0,
+    31
+   ],
+   "zero": "the landing tick",
+   "sameAsPure": true
+  }
+ ],
+ "held12": [
+  {
+   "name": "coyote-12fps",
+   "pressTick": 4,
+   "heldTicks": 5,
+   "jumpTicks": [
+    4
+   ],
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-12fps",
+   "pressTick": -5,
+   "heldTicks": 5,
+   "jumpTicks": [
+    -30,
+    1
+   ],
+   "sameAsPure": true
+  }
+ ],
+ "realTime": [
+  {
+   "name": "coyote-real-time",
+   "medianFrameMs": 66.7,
+   "pressTick": 4,
+   "pressMs": 66.7,
+   "heldTicks": 8,
+   "heldMs": 126,
+   "jumpTicks": [
+    4
+   ],
+   "path": "coyote time",
+   "zero": "the leave tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "buffer-real-time",
+   "medianFrameMs": 83.3,
+   "pressTick": -3,
+   "pressMs": -50,
+   "heldTicks": 9,
+   "heldMs": 161,
+   "jumpTicks": [
+    1
+   ],
+   "path": "jump buffer",
+   "zero": "the landing tick",
+   "sameAsPure": true
+  },
+  {
+   "name": "coyote-real-time-held",
+   "medianFrameMs": 66.7,
+   "pressTick": 1,
+   "pressMs": 16.7,
+   "heldTicks": 56,
+   "heldMs": 940,
+   "jumpTicks": [
+    1
+   ],
+   "path": "coyote time",
+   "zero": "the leave tick",
+   "sameAsPure": true
+  }
+ ]
+}

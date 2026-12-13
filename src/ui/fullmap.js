@@ -36,7 +36,7 @@ import { FULLMAP, baseTransform, clampView, fitView, isoBounds, isoLevelFor, lab
 import { isoBasis, isoProject, isoUnproject } from "../level/geo/iso-map.js";
 
 // The sky color of the baked isometric map, around the level.
-const ISO_BACKGROUND = "#b6dbf2";
+const ISO_BACKGROUND = "#cde4f6";
 
 function el(tag, className, parent, text) {
   const e = document.createElement(tag);
@@ -307,7 +307,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   function syncLayer() {
     if (!layerBtn) return;
     layerBtn.textContent = state.layer === "iso" ? "2D" : "3D";
-    layerBtn.setAttribute("aria-label", state.layer === "iso" ? "Show the plan map (V key)" : "Show the 3D map (V key)");
+    layerBtn.setAttribute("aria-label", state.layer === "iso" ? "2D: show the plan map (V key)" : "3D: show the 3D map (V key)");
   }
   function setLayer(layer) {
     if (!iso) return;
@@ -405,7 +405,16 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     else if (e.code === "KeyC") centerOnSkater();
     else if (e.code === "KeyV" && !e.repeat) setLayer(state.layer === "iso" ? "plan" : "iso");
     else if (e.code === "KeyT" && !e.repeat && state.target) travel();
-    else if (e.code === "Tab") used = false;
+    else if (e.code === "Tab") {
+      // The map covers the game, so Tab stays in the map (#259): after the
+      // last button the focus goes to the first, and back. The browser does
+      // each other step.
+      const items = [...root.querySelectorAll("button:not([disabled]), a[href]")].filter((n) => n.offsetParent !== null);
+      const at = items.indexOf(document.activeElement);
+      const edge = e.shiftKey ? at <= 0 : at === items.length - 1;
+      used = items.length > 0 && (edge || !root.contains(document.activeElement));
+      if (used) items[e.shiftKey ? items.length - 1 : 0].focus({ preventScroll: true });
+    }
     if (used) {
       e.preventDefault();
       e.stopImmediatePropagation();

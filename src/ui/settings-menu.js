@@ -29,6 +29,13 @@ export const PROGRESS_TEXT = {
   done: "Progress reset.",
   notSaved: "Progress is not saved in this browser.",
 };
+// The version button (#453). The list loads when it opens.
+export const VERSION_TEXT = {
+  legend: "About",
+  button: (v) => `Version ${v}`,
+  label: (v) => `Version ${v}: what is new`,
+  failed: "The list did not load. Try again.",
+};
 const KEY_TEXT = { quality: "the quality tier", look: "the look", peds: "the walkers", shadows: "the shadows" };
 
 // Colors: paper #f3f3f7 on #14141c is 17:1, the pink #ff5fb2 is 6.9:1,
@@ -36,55 +43,53 @@ const KEY_TEXT = { quality: "the quality tier", look: "the look", peds: "the wal
 const STYLE = `
 #settings-toggle {
   position: fixed; right: 16px; bottom: 60px; z-index: 20;
-  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7); color: var(--atl-paper, #f3f3f7);
-  font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  min-width: 44px; min-height: 36px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-pill); color: var(--ui-text);
+  font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
-#settings-toggle kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
-#settings-toggle:focus-visible, #settings-menu :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#settings-toggle kbd { font: inherit; color: var(--ui-text-muted); margin-left: 6px; }
 #settings-menu {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box;
-  padding: 16px 18px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px;
-  background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  padding: 16px 18px; border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
-#settings-menu::backdrop { background: rgba(0, 0, 0, 0.55); }
-#settings-menu h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0.1em; color: #ff5fb2; }
-#settings-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; }
-#settings-menu legend { padding: 0 4px; font-weight: 700; }
+#settings-menu::backdrop { background: var(--ui-backdrop); }
+#settings-menu h2 { margin: 0 0 8px; font-size: var(--ui-text-xl); letter-spacing: 0.1em; color: var(--ui-pink-text); }
+#settings-menu fieldset { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+#settings-menu legend { padding: 0 4px; font-weight: var(--ui-weight-bold); }
 #settings-menu .settings-option { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; padding: 4px 0; cursor: pointer; }
-#settings-menu .settings-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #ff5fb2; }
-#settings-menu .settings-option small { display: block; color: #c4c4d0; font-size: 13px; }
+#settings-menu .settings-option input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ui-pink); }
+#settings-menu .settings-option small { display: block; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
 #settings-menu .settings-option.is-off { cursor: default; }
-#settings-menu .settings-option.is-off span { color: #c4c4d0; }
-#settings-menu .settings-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-weight: 700; }
-#settings-menu select { min-height: 36px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: #22222e; color: #f3f3f7; font: inherit; }
-#settings-menu .settings-note { margin: 4px 0 0; color: #c4c4d0; font-size: 13px; }
-#settings-menu .settings-status { min-height: 1.4em; margin: 0 0 10px; font-size: 14px; }
-#settings-menu .settings-status.is-reload { color: #ffd166; }
+#settings-menu .settings-option.is-off span { color: var(--ui-text-muted); }
+#settings-menu .settings-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-weight: var(--ui-weight-bold); }
+#settings-menu select { min-height: 36px; padding: 4px 8px; border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-strong); background: var(--ui-surface-2); color: var(--ui-text); font: inherit; }
+#settings-menu .settings-note { margin: 4px 0 0; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
+#settings-menu .settings-status { min-height: 1.4em; margin: 0 0 10px; font-size: var(--ui-text-md); }
+#settings-menu .settings-status.is-reload { color: var(--ui-gold); }
 #settings-menu .settings-row { display: flex; gap: 8px; }
 #settings-menu .settings-row button {
-  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
-#settings-menu #settings-reload { border-color: #ff5fb2; background: #ff5fb2; color: #14141c; }
+#settings-menu #settings-reload { border-color: var(--ui-pink); background: var(--ui-pink); color: var(--ui-surface); }
 #settings-menu #settings-reload[hidden] { display: none; }
-#settings-menu #settings-progress-note { color: #ffd166; margin: 0 0 8px; }
+#settings-menu #settings-progress-note { color: var(--ui-gold); margin: 0 0 8px; }
 #settings-menu #settings-progress-note[hidden] { display: none; }
-#settings-menu #settings-reset, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
-  min-height: 44px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+#settings-menu #settings-reset, #settings-menu #settings-version, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
+  min-height: 44px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
 #settings-reset-dialog {
   width: min(360px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 18px;
-  border: 2px solid #ffd166; border-radius: 12px; background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  border: 2px solid var(--ui-gold); border-radius: var(--ui-radius-lg); background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
-#settings-reset-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
-#settings-reset-dialog h2 { margin: 0 0 8px; font-size: 18px; color: #ffd166; }
+#settings-reset-dialog::backdrop { background: var(--ui-backdrop); }
+#settings-reset-dialog h2 { margin: 0 0 8px; font-size: var(--ui-text-xl); color: var(--ui-gold); }
 #settings-reset-dialog p { margin: 0 0 14px; }
 #settings-reset-dialog .settings-row { display: flex; gap: 8px; }
 #settings-reset-dialog .settings-row button { flex: 1; }
-#settings-reset-dialog #settings-reset-yes { border-color: #ffd166; background: #ffd166; color: #14141c; }
-#settings-reset-dialog :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#settings-reset-dialog #settings-reset-yes { border-color: var(--ui-gold); background: var(--ui-gold); color: var(--ui-surface); }
 /* Over the photo button, at the same right edge (src/shell.css moves that
    button left of the minimap). */
 body:not(.touch):has(#minimap) #settings-toggle { right: calc(16px + 180px + 10px + env(safe-area-inset-right)); }
@@ -126,7 +131,10 @@ function option(parent, { type, name, value, id, title, hint }) {
 // the reduced-motion choice at once. `progress` (#220), when given, adds
 // "Reset progress": { saved() is false when the landmark progress does not
 // reach the browser storage, onReset() clears it after the confirm }.
-export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null }) {
+// `version` (#453), when given, adds the version button: the newest released
+// version of src/content/changelog.js. It opens "What is new"; loadWhatsNew()
+// loads that dialog (src/ui/whats-new.js) on the first open.
+export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
   if (!document.getElementById("settings-menu-style")) el("style", document.head, { id: "settings-menu-style", textContent: STYLE });
 
   let state = normalizeSettings(choice);
@@ -136,8 +144,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
   let stored = true;
   let blocked = [];
 
-  const toggleButton = el("button", root, { id: "settings-toggle", type: "button", innerHTML: "SETTINGS<kbd>O</kbd>", title: "Settings (O)" });
-  toggleButton.setAttribute("aria-label", "Settings");
+  const toggleButton = el("button", root, { id: "settings-toggle", type: "button", innerHTML: 'SETTINGS<kbd aria-hidden="true">O</kbd>', title: "Settings (O)" });
   toggleButton.setAttribute("aria-keyshortcuts", "O");
   toggleButton.setAttribute("aria-haspopup", "dialog");
   toggleButton.setAttribute("aria-controls", "settings-menu");
@@ -246,6 +253,39 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     resetDialog.addEventListener("keyup", (e) => e.stopPropagation());
   }
 
+  // About (#453): the version, and the "What is new" list over this dialog.
+  // The close button, Back and Escape close the list; the settings stay open
+  // and the focus comes back to this button.
+  let versionButton = null;
+  let whatsNew = null;
+  let whatsNewLoading = false;
+  if (version) {
+    const aboutSet = el("fieldset", dialog, { id: "settings-about" });
+    el("legend", aboutSet, { textContent: VERSION_TEXT.legend });
+    versionButton = el("button", aboutSet, { id: "settings-version", type: "button", textContent: VERSION_TEXT.button(version) });
+    versionButton.setAttribute("aria-label", VERSION_TEXT.label(version));
+    versionButton.setAttribute("aria-haspopup", "dialog");
+    versionButton.addEventListener("click", async () => {
+      if (whatsNewLoading || whatsNew?.isOpen) return;
+      if (!whatsNew) {
+        whatsNewLoading = true;
+        versionButton.setAttribute("aria-busy", "true");
+        try {
+          const mod = await loadWhatsNew();
+          whatsNew = mod.createWhatsNew({ root, onClose: () => dialog.open && versionButton.focus() });
+          // The dialog exists now: aria-controls must name an element of the page.
+          versionButton.setAttribute("aria-controls", "whats-new");
+        } catch {
+          say(VERSION_TEXT.failed, true);
+        } finally {
+          whatsNewLoading = false;
+          versionButton.removeAttribute("aria-busy");
+        }
+      }
+      if (whatsNew && dialog.open) whatsNew.open();
+    });
+  }
+
   const status = el("p", dialog, { className: "settings-status", id: "settings-status" });
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
@@ -328,6 +368,7 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
   function close() {
     if (!dialog.open) return;
     if (resetDialog?.open) resetDialog.close("cancel");
+    whatsNew?.close();
     dialog.close();
   }
   function toggle() {
@@ -395,6 +436,11 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     // The progress part (#220): the notice and the confirm dialog.
     get progress() {
       return progress ? { notSaved: !progressNote.hidden, confirmOpen: resetDialog.open } : null;
+    },
+    // The version on screen and "What is new" (#453). loaded is false until
+    // the first open loads the list.
+    get whatsNew() {
+      return version ? { version, loaded: Boolean(whatsNew), open: Boolean(whatsNew?.isOpen) } : null;
     },
     open,
     close,

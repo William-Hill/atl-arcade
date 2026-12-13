@@ -145,6 +145,19 @@ describe("leaf cut shader patch (#202)", () => {
     expect(s.fragmentShader).toContain("reflectedLight.indirectDiffuse *= crownAo;");
   });
 
+  it("drops the sun specular of the impostors in the pbr look only", () => {
+    const source = () => ({ fragmentShader: "void main() {\n#include <lights_fragment_end>\n}" });
+    const cut = /if \(vLeaf\.z < -9\.5\) reflectedLight\.directSpecular = vec3\(0\.0\);/;
+    const pbr = source();
+    patchLeafFragment(pbr, { backlight: true });
+    const main = pbr.fragmentShader.slice(pbr.fragmentShader.indexOf("void main() {"));
+    expect(main).toMatch(cut);
+    expect(main.search(cut)).toBeGreaterThan(main.indexOf("#include <lights_fragment_end>"));
+    const toon = source();
+    patchLeafFragment(toon);
+    expect(toon.fragmentShader).not.toContain("directSpecular");
+  });
+
   it("guards atan(0, 0) at the card center", () => {
     const s = frag();
     patchLeafFragment(s);

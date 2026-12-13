@@ -1,0 +1,532 @@
+{
+  "date": "2026-12-08T21:48:40.444Z",
+  "tier": "phone",
+  "look": "toon",
+  "rounds": 40,
+  "on": {
+    "spawned": {
+      "grind": 384,
+      "carve": 256,
+      "trail": 640
+    },
+    "before": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 0,
+          "carve": 0,
+          "trail": 0
+        },
+        "recycled": 0,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 10,
+          "total": 42,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 10,
+        "impact": 2,
+        "spikes": 10,
+        "burst": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "dust": 4,
+        "sparks": 2,
+        "claim": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "petals": 8,
+        "grindSparks": 24,
+        "carveSparks": 16,
+        "trails": 5,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "after": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 27,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 40,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 15,
+      "pool": {
+        "sparks": 7,
+        "instances": 15,
+        "spawned": {
+          "grind": 384,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 10,
+          "total": 42,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 1,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 10,
+        "impact": 2,
+        "spikes": 10,
+        "burst": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "dust": 4,
+        "sparks": 2,
+        "claim": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "petals": 8,
+        "grindSparks": 24,
+        "carveSparks": 16,
+        "trails": 5,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": true
+      }
+    },
+    "cleared": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 40,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 384,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 10,
+          "total": 42,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 10,
+        "impact": 2,
+        "spikes": 10,
+        "burst": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "dust": 4,
+        "sparks": 2,
+        "claim": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "petals": 8,
+        "grindSparks": 24,
+        "carveSparks": 16,
+        "trails": 5,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "reused": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 3,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 41,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 3,
+      "pool": {
+        "sparks": 3,
+        "instances": 3,
+        "spawned": {
+          "grind": 393,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 32,
+          "trail": 10,
+          "total": 42,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 1,
+      "enabled": true,
+      "reducedMotion": false,
+      "policy": {
+        "lines": 10,
+        "impact": 2,
+        "spikes": 10,
+        "burst": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "dust": 4,
+        "sparks": 2,
+        "claim": {
+          "star": false,
+          "ring": true,
+          "core": false
+        },
+        "petals": 8,
+        "grindSparks": 24,
+        "carveSparks": 16,
+        "trails": 5,
+        "enabled": true
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": true
+      }
+    },
+    "maxInstances": 47,
+    "slow": 79,
+    "frames": 80,
+    "heapDelta": 0
+  },
+  "reduced": {
+    "spawned": {
+      "grind": 0,
+      "carve": 0,
+      "trail": 0
+    },
+    "before": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 41,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 393,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 0,
+          "trail": 0,
+          "total": 0,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": false,
+      "reducedMotion": true,
+      "policy": {
+        "lines": 0,
+        "impact": 0,
+        "spikes": 0,
+        "burst": null,
+        "dust": null,
+        "sparks": null,
+        "claim": null,
+        "petals": null,
+        "grindSparks": null,
+        "carveSparks": null,
+        "trails": null,
+        "enabled": false
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "after": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 41,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 393,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 0,
+          "trail": 0,
+          "total": 0,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": false,
+      "reducedMotion": true,
+      "policy": {
+        "lines": 0,
+        "impact": 0,
+        "spikes": 0,
+        "burst": null,
+        "dust": null,
+        "sparks": null,
+        "claim": null,
+        "petals": null,
+        "grindSparks": null,
+        "carveSparks": null,
+        "trails": null,
+        "enabled": false
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "cleared": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 41,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 393,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 0,
+          "trail": 0,
+          "total": 0,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": false,
+      "reducedMotion": true,
+      "policy": {
+        "lines": 0,
+        "impact": 0,
+        "spikes": 0,
+        "burst": null,
+        "dust": null,
+        "sparks": null,
+        "claim": null,
+        "petals": null,
+        "grindSparks": null,
+        "carveSparks": null,
+        "trails": null,
+        "enabled": false
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "reused": {
+      "lines": 0,
+      "spikes": 0,
+      "bursts": 0,
+      "impacts": 0,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 41,
+        "carveSparks": 40,
+        "trails": 40
+      },
+      "skate": 0,
+      "pool": {
+        "sparks": 0,
+        "instances": 0,
+        "spawned": {
+          "grind": 393,
+          "carve": 256,
+          "trail": 640
+        },
+        "recycled": 11,
+        "clipped": 0,
+        "budget": {
+          "sparks": 0,
+          "trail": 0,
+          "total": 0,
+          "max": 96
+        },
+        "max": 96
+      },
+      "draws": 0,
+      "enabled": false,
+      "reducedMotion": true,
+      "policy": {
+        "lines": 0,
+        "impact": 0,
+        "spikes": 0,
+        "burst": null,
+        "dust": null,
+        "sparks": null,
+        "claim": null,
+        "petals": null,
+        "grindSparks": null,
+        "carveSparks": null,
+        "trails": null,
+        "enabled": false
+      },
+      "speed": 0,
+      "impactFrames": 0,
+      "visible": {
+        "screen": false,
+        "bursts": false
+      }
+    },
+    "maxInstances": 0,
+    "slow": 79,
+    "frames": 80,
+    "heapDelta": 0
+  }
+}

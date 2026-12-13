@@ -1,5 +1,5 @@
 // Frame-time governor (#72). It watches the frame times, and when the
-// median over a window is above the budget, it steps down one rung of a
+// frame times regularly miss the budget, it steps down one rung of a
 // ladder: a lower pixel ratio first, then the post pass off. It only steps
 // down. A step up could make the frame rate swing between two rungs.
 //
@@ -22,6 +22,9 @@ export const GOVERNOR = {
   jump: false, // true: a step can skip the rungs that cannot reach the budget
 };
 
+// High PBR can hit a good median while repeated long frames make skating hitch.
+export const HIGH_PBR_GOVERNOR = { ...GOVERNOR, slowFrameMs: 40, slowFrameShare: 0.15 };
+
 // The governor of pbr lite (#246). A phone that cannot hold the pbr look can
 // be far over the budget, so: frames over maxFrameMs count when they come in
 // a row (a pause is one long frame), a measurement ends after 4 s (90 frames
@@ -33,14 +36,14 @@ export const LITE_GOVERNOR = { ...GOVERNOR, windowMs: 4000, minSamples: 8, longR
 // `lookDown` (pbr lite): the rungs carry the look, the pixel ratio rungs keep
 // the post pass (with no post pass the pbr scene draws into the canvas, which
 // has MSAA, and that costs more: #195), and the last rung is the toon look.
-export function ladderFor(tier, { lookDown = false } = {}) {
+export function ladderFor(tier, { lookDown = false, gradedFallback = false } = {}) {
   const rungs = [];
   const top = tier.pixelRatio;
   for (const pr of [top, 1.25, 1]) {
     if (pr <= top && !rungs.some((r) => r.pixelRatio === pr)) rungs.push({ pixelRatio: pr, post: tier.post, ...(lookDown ? { look: "pbr" } : {}) });
   }
   if (lookDown) rungs.push({ pixelRatio: top, post: tier.post, look: "toon" });
-  else if (tier.post) rungs.push({ pixelRatio: 1, post: null });
+  else if (tier.post) rungs.push({ pixelRatio: 1, post: gradedFallback ? "lite" : null });
   return rungs;
 }
 
@@ -88,7 +91,9 @@ export function governorStep(g, frameMs, k = g.k ?? GOVERNOR) {
   const timeUp = k.windowMs > 0 && samples.length >= k.minSamples && samples.reduce((a, b) => a + b, 0) >= k.windowMs;
   if (samples.length < k.window && !timeUp) return { ...base, samples };
   const m = median(samples);
-  if (m <= k.budgetMs) return { ...base, samples: [], last: m };
+  const repeatedStalls = k.slowFrameShare
+    && samples.filter((ms) => ms >= k.slowFrameMs).length >= samples.length * k.slowFrameShare;
+  if (m <= k.budgetMs && !repeatedStalls) return { ...base, samples: [], last: m };
   return { ...base, rung: nextRung(g.ladder, g.rung, m, k), samples: [], holdUntil: elapsed + k.cooldownMs, last: m, changed: true };
 }
 

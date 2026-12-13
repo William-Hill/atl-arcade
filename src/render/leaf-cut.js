@@ -382,6 +382,13 @@ if (vLeaf.z > 0.025) {
   reflectedLight.indirectDiffuse *= crownAo;
 }`;
 
+// The impostors get no direct specular (pbr look). An impostor keeps its
+// crown normal on both sides, so the normal can point away from the camera.
+// The GGX term is then very large with a low sun behind the tree, and the
+// white glare hides the leaf color: the tree goes gray.
+const IMPOSTOR_SPECULAR_GLSL = /* glsl */ `
+if (vLeaf.z < -9.5) reflectedLight.directSpecular = vec3(0.0);`;
+
 // Pure: the crown occlusion for the world up part of the crown normal.
 export function crownOcclusion(up, { min, range } = CROWN_AO) {
   const t = Math.min(Math.max((up - range[0]) / (range[1] - range[0]), 0), 1);
@@ -424,8 +431,9 @@ if (vLeaf.z > 0.025 || vLeaf.z < -9.5) {
 }
 #endif`,
     );
-  // `backlight` is the pbr look: the sun through the leaves and the crown occlusion.
-  if (backlight) shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${BACKLIGHT_GLSL}\n${CROWN_AO_GLSL}`);
+  // `backlight` is the pbr look: the sun through the leaves, the crown
+  // occlusion, and no sun specular on the impostors.
+  if (backlight) shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${BACKLIGHT_GLSL}\n${CROWN_AO_GLSL}\n${IMPOSTOR_SPECULAR_GLSL}`);
 }
 
 // The depth material for the prop batch shadow: the leaf cut, no wind.

@@ -1,0 +1,33 @@
+{
+  "asset": "dobbs-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Continue Skate ATL 75 meters through the John Wesley Dobbs Avenue pedestrian access. Reconstruct the roadway, sidewalks, access paving, Virginia Cotton Docks frontage and Kevin Rathbun Steak patio from maps and photographs. Keep paint on the real road surface and maintain the connected trail.",
+  "method": "Aerial photography and the mapped footprints guide the street end, sidewalk alignment, two pedestrian links and location of the frontages. The Cotton Docks photo guides brick, a stone loading platform, green awnings, steel sash, and loading doors. The patio photographs guide the canopy and steelwork, brick fireplace, corrugated upper volume and ipe drink rail. The Blender pavement uses the corrected playable street and sidewalk plan. Heights of facade elements, paint widths, terminal approach width and individual patio dimensions are estimates. No reference photos are included in the asset.",
+  "credits": [
+    {
+      "name": "Atlanta Beltline, Subarea 5 Master Plan, printed page 92",
+      "url": "https://a-us.storyblok.com/f/1020195/x/ef1a427e1f/atlanta-beltline-subarea-5-master-plan-updated-2021.pdf#page=96",
+      "use": "Trail-facing exterior photo and identification of the Virginia Cotton Docks."
+    },
+    {
+      "name": "Arcturis | Square Feet Studio, Rathbun Steak Patio",
+      "url": "https://squarefeetstudio.com/projects/rathbun-steak-patio/",
+      "use": "Ground-level photographs, details, floor plan and model of the patio."
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Orthophotography of the two access paths, terminal street and the footprints that frame the trail."
+    },
+    {
+      "name": "Atlanta Beltline, Eastside Trail access map",
+      "url": "https://beltline.org/parks-trails/eastside-trail/",
+      "use": "Official name and location of the John Wesley Dobbs Avenue access."
+    },
+    {
+      "name": "OpenStreetMap contributors and USGS 3DEP",
+      "use": "Trail, paths, roads, building outlines and playable terrain."
+    }
+  ]
+}

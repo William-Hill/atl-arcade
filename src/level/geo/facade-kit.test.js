@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { DEPTH_TILE, FRONT, HOUSE_FRONT, KIT, MURAL_FRAME, WALK, buildingKit, muralFrame, crownKit, crownPanel, doorBay, facadeKit, frontEdge, frontEdges, frontWalk, gableRoof, houseFronts, housePorch, ledge, minRect, offsetRing, porchSpan, roofSolar, roofVents, shopEntrance, shopFront, solidBox, stairBulkhead, wallBox, wallClear, wallDepth } from "./facade-kit.js";
 import { streetTest } from "./geo-mesh.js";
 import { createGeoGroundSampler } from "./geo-ground.js";
@@ -8,11 +8,28 @@ import { buildingSpan } from "./terrain.js";
 import { roofPlan } from "./roof-plan.js";
 import { SIGN_COLORS, STYLES, chooseStyle, floorCount } from "./styles.js";
 import { orientRing } from "./extrude.js";
-import { muralWalls } from "./geo-mesh.js";
 import { labBuildings } from "./lab.js";
+import { muralWalls } from "./geo-mesh.js";
 
 const LEVEL = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../levels/beltline-eastside/level.json"), "utf8"));
 const SQUARE = orientRing([[0, 0], [10, 0], [10, 10], [0, 10]], false);
+
+// One build of facadeKit(LEVEL) with the default arguments takes about 4 s
+// on a 4-CPU container. The tests that read it share this one build.
+// facadeKit does not change LEVEL. A test must not change the result; a
+// test that must change it builds its own.
+//
+// The build is in a beforeAll hook, not in the first test that reads it,
+// so the build time does not count against the 5 s limit of a test. The
+// hook gets 30 s because the build is slower when the full suite runs.
+const BUILD_TIMEOUT = 30000;
+let defaultKitResult = null;
+beforeAll(() => {
+  defaultKitResult = facadeKit(LEVEL);
+}, BUILD_TIMEOUT);
+function defaultKit() {
+  return defaultKitResult;
+}
 
 function empty() {
   return { positions: [], indices: [], colors: [], facade: [] };
@@ -98,7 +115,7 @@ describe("facade kit", () => {
   });
 
   it("builds the kit for the BeltLine level in each building tile", () => {
-    const { tiles, counts } = facadeKit(LEVEL);
+    const { tiles, counts } = defaultKit();
     expect(tiles.length).toBeGreaterThan(5);
     expect(counts.roof).toBeGreaterThan(100);
     expect(counts.cornice).toBeGreaterThan(100);
@@ -188,7 +205,7 @@ describe("facade kit", () => {
   });
 
   it("puts the sills and the piers in small depth tiles, not in the building tiles", () => {
-    const { tiles, depthTiles, counts } = facadeKit(LEVEL);
+    const { tiles, depthTiles, counts } = defaultKit();
     expect(counts.sill).toBeGreaterThan(10000);
     expect(counts.pier).toBeGreaterThan(1000);
     let tris = 0;
@@ -230,7 +247,7 @@ describe("the facade kit and the murals", () => {
   it("puts no kit geometry on a mural", () => {
     const murals = muralWalls(LEVEL);
     expect(murals.length).toBeGreaterThanOrEqual(10);
-    const { tiles, depthTiles } = facadeKit(LEVEL);
+    const { tiles, depthTiles } = defaultKit();
     const meshes = [...tiles, ...depthTiles].map((t) => t.mesh);
     const boxes = murals.map((m) => {
       const len = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]);
@@ -291,7 +308,8 @@ describe("the facade kit and the murals", () => {
   });
 });
 
-// The lab building w270469054: a 27.1 m x 8.7 m brick loft, 9.7 m tall.
+// A 27.1 m x 8.7 m brick loft, 9.7 m tall: the shape of w270469054, the
+// brick-loft lab building before #406.
 const LOFT = STYLES.find((st) => st.id === "brick-loft");
 const LAB = orientRing([[0, 0], [27.1, 0], [27.1, 8.7], [0, 8.7]], false);
 
@@ -604,14 +622,17 @@ describe("the front wall of a building with no street wall", () => {
   });
 
   it("gives the BeltLine lab building a front on open ground", () => {
+    // The brick-loft lab building (pick 0) since #406: w211061298, a 1952
+    // brick building, 9.2 m tall, with two long walls of 46 m and 50 m.
     const lab = labBuildings(LEVEL, "brick-loft")[0];
+    expect(lab.id).toBe("w211061298");
     const ring = orientRing(lab.outer, false);
     const f = frontEdges(LEVEL).get(lab.id);
     expect(f.street).toBe(false);
-    // The front is a long wall, and its normal points to the open side (+z):
-    // the other long wall faces the back of a neighbor.
-    expect(wall(ring, f.edge).len).toBeGreaterThan(27);
-    expect(wallNormal(ring, f.edge)[1]).toBeGreaterThan(0.99);
+    // The front is a long wall (46 m), and its normal points north (-z),
+    // to the open ground.
+    expect(wall(ring, f.edge).len).toBeGreaterThan(45);
+    expect(wallNormal(ring, f.edge)[1]).toBeLessThan(-0.99);
     expect(f.wraps.length).toBeGreaterThan(0);
   });
 });
@@ -856,6 +877,11 @@ describe("the house porches", () => {
       const g = sample(x, z);
       return Boolean(g && byId.has(g.id) && g.id !== self);
     };
+    // The loop keeps the ids of the bad porches and the test makes one
+    // expect at the end. An expect for each of the approximately 100,000
+    // porch vertices took approximately 0.8 s.
+    const onWay = new Set();
+    const inBuilding = new Set();
     let porches = 0;
     for (const [id, front] of houses) {
       const b = byId.get(id);
@@ -870,10 +896,12 @@ describe("the house porches", () => {
       for (let i = 0; i < m.positions.length; i += 3) {
         const x = m.positions[i];
         const z = m.positions[i + 2];
-        expect(isStreet(x, z), `porch of ${id} on a way`).toBe(false);
-        expect(blocked(x, z), `porch of ${id} in another building`).toBe(false);
+        if (isStreet(x, z)) onWay.add(id);
+        if (blocked(x, z)) inBuilding.add(id);
       }
     }
+    // One comparison, so that a failure shows the two sets.
+    expect({ onWay: [...onWay], inBuilding: [...inBuilding] }).toEqual({ onWay: [], inBuilding: [] });
     expect(porches).toBeGreaterThan(150);
   });
 });
@@ -911,7 +939,7 @@ describe("the solar rows and the level counts", () => {
   });
 
   it("puts the solar rows on BeltLine roofs and keeps the kit budgets", () => {
-    const { counts } = facadeKit(LEVEL);
+    const { counts } = defaultKit();
     expect(counts.solar).toBeGreaterThan(40);
     expect(counts.porch).toBeGreaterThan(150);
   });
@@ -937,10 +965,16 @@ describe("facadeKit and the claimed landmark footprints (#200)", () => {
 });
 
 describe("the mural frame (#198)", () => {
+  // The kit with mural frames is a second full build, about 4 s.
+  let framedKit = null;
+  beforeAll(() => {
+    framedKit = facadeKit(LEVEL, undefined, null, undefined, null, undefined, { muralFrames: true });
+  }, BUILD_TIMEOUT);
+
   it("puts a cap over and a base under each mural only with muralFrames", () => {
     const murals = muralWalls(LEVEL);
-    const off = facadeKit(LEVEL);
-    const on = facadeKit(LEVEL, undefined, null, undefined, null, undefined, { muralFrames: true });
+    const off = defaultKit();
+    const on = framedKit;
     expect(off.counts.muralFrame).toBe(0);
     expect(on.counts.muralFrame).toBe(murals.length);
   });

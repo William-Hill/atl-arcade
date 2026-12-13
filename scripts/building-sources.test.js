@@ -74,15 +74,29 @@ describe("building source file: beltline-eastside (#88)", () => {
     }
   });
 
+  it("takes the confidence of an override from heights.json when it has one", () => {
+    const overrides = read("levels/beltline-eastside/heights.json").heights;
+    for (const [id, o] of Object.entries(overrides)) {
+      const h = FILE.buildings[id]?.height;
+      if (!h) continue;
+      expect(h.source, id).toBe("override");
+      expect(h.confidence, id).toBe(o.confidence ?? "medium");
+    }
+    expect(FILE.buildings.r15445924.height).toMatchObject({ value: 20.2, confidence: "low" });
+    expect(FILE.buildings.r15445924.floors).toMatchObject({ value: 6, confidence: "low" });
+  });
+
   it("rebuilds the committed source file and report from the cached inputs, byte for byte", () => {
     const fetch = read("levels/beltline-eastside/raw/fetch.json");
     const overture = read("levels/beltline-eastside/raw/overture.json");
     const city = read("levels/beltline-eastside/raw/city-addresses.json");
     const raw = read("levels/beltline-eastside/raw/overpass.json");
     const heights = read("levels/beltline-eastside/heights.json").heights;
+    const lidar = read("levels/beltline-eastside/raw/lidar-heights.json");
+    const structures = read("levels/beltline-eastside/raw/fulton-structures.json");
     const name = "beltline-eastside";
-    const { records, stats, disagreements } = buildSources({ raw, bbox: fetch.bbox, name, overture, heights, city });
-    expect(`${JSON.stringify(sourceFile({ name, records, stats, overture, city }), null, 1)}\n`).toBe(readFileSync(resolve(ROOT, "data/buildings/beltline-eastside.json"), "utf8"));
+    const { records, stats, disagreements } = buildSources({ raw, bbox: fetch.bbox, name, overture, heights, city, lidar, structures });
+    expect(`${JSON.stringify(sourceFile({ name, records, stats, overture, city, lidar }), null, 1)}\n`).toBe(readFileSync(resolve(ROOT, "data/buildings/beltline-eastside.json"), "utf8"));
     expect(reportText({ name, stats, disagreements })).toBe(readFileSync(resolve(ROOT, "data/buildings/beltline-eastside.report.md"), "utf8"));
   });
 });

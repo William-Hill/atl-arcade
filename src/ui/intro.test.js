@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { INTRO, INTRO_SEEN_KEY, createFront, flightLine, flightPose, frontPress, frontStep, introPlan, introSeen, keyStarts, logoOpacity, markIntroSeen, pointAt, titlePose } from "./intro.js";
+import { INTRO, INTRO_SEEN_KEY, createFront, flightLine, flightPose, frontHeld, frontPress, frontStep, introPlan, introPose, introSeen, keyStarts, logoOpacity, markIntroSeen, nearestDistance, pointAt, titlePose } from "./intro.js";
 
 function memoryStorage(init = {}) {
   const m = new Map(Object.entries(init));
@@ -191,6 +191,66 @@ describe("flight line", () => {
     expect(pose.position[0]).toBeLessThan(maxX);
     expect(pose.position[2]).toBeGreaterThan(minZ);
     expect(pose.position[2]).toBeLessThan(maxZ);
+  });
+});
+
+describe("frontHeld (the wait for the skater model)", () => {
+  it("waits while the model is not ready", () => {
+    expect(frontHeld({ waited: 0 })).toBe(true);
+    expect(frontHeld({ waited: INTRO.modelWait - 0.01 })).toBe(true);
+  });
+
+  it("ends for a ready model, a load error, the capsule skater, and the time limit", () => {
+    expect(frontHeld({ loaded: true, waited: 0 })).toBe(false);
+    expect(frontHeld({ error: "404", waited: 0 })).toBe(false);
+    expect(frontHeld({ capsule: true, waited: 0 })).toBe(false);
+    expect(frontHeld({ waited: INTRO.modelWait })).toBe(false);
+    expect(frontHeld()).toBe(true);
+  });
+});
+
+describe("intro crane", () => {
+  const line = { points: [[0, 0], [0, 400]], length: 400 };
+  const feet = [1, 3, 180];
+  const at = (t) => ({ phase: "intro", t, flight: INTRO.startAt + INTRO.speed * t });
+  it("finds the skater's distance along the line", () => {
+    expect(nearestDistance(line, feet)).toBeCloseTo(180);
+    expect(nearestDistance({ points: [[0, 0], [10, 0], [10, 10]], length: 20 }, [12, 0, 4])).toBeCloseTo(14);
+  });
+  it("opens close on the skater, behind her point on the line, and looks at her", () => {
+    const p = introPose(at(0), line, 180, feet);
+    [0, INTRO.titleHeight, 180 - INTRO.titleRadius].forEach((v, i) => expect(p.position[i]).toBeCloseTo(v));
+    expect(p.target).toEqual([feet[0], feet[1] + INTRO.titleLook, feet[2]]);
+  });
+  it("rises to the flight height by INTRO.reveal, then pulls back and keeps her ahead", () => {
+    const mid = introPose(at(INTRO.reveal / 2), line, 180, feet);
+    expect(mid.position[1]).toBeGreaterThan(INTRO.titleHeight);
+    expect(mid.position[1]).toBeLessThan(INTRO.height);
+    for (const t of [INTRO.reveal, INTRO.seconds]) {
+      const p = introPose(at(t), line, 180, feet);
+      expect(p.position[1]).toBeCloseTo(INTRO.height);
+      expect(p.position[2]).toBeCloseTo(180 - INTRO.titleRadius - INTRO.speed * t);
+      expect(p.target[2]).toBeCloseTo(180 + INTRO.lookAhead);
+      // The skater is between the camera and the look point.
+      expect(p.position[2]).toBeLessThan(feet[2]);
+    }
+  });
+  it("holds still when motion stops (reduced motion turned on mid-intro)", () => {
+    let state = createFront({ start: "intro" });
+    state = frontStep(state, 1);
+    const before = introPose(state, line, 180, feet);
+    for (let i = 0; i < 20; i += 1) state = frontStep(state, 0.2, { moving: false });
+    expect(state.t).toBeGreaterThan(4);
+    expect(introPose(state, line, 180, feet)).toEqual(before);
+  });
+  it("without the skater, the intro is the plain flight", () => {
+    expect(introPose(at(1), line, NaN, null)).toEqual(flightPose(line, at(1).flight));
+  });
+  it("on the BeltLine Eastside level, the pull-back stays on the trail", () => {
+    const level = JSON.parse(readFileSync(new URL("../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
+    const trail = flightLine(level.strips);
+    const anchor = nearestDistance(trail, level.spawn.position);
+    expect(anchor - INTRO.titleRadius - INTRO.speed * INTRO.seconds).toBeGreaterThan(0);
   });
 });
 

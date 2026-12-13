@@ -1,0 +1,512 @@
+[
+  {
+    "file": "eastside-zone-1/north-approaches.glb",
+    "mesh": "Trail_Zone1 recessed control joints",
+    "side": "over",
+    "triangles": 4864,
+    "areaM2": 75.8,
+    "overPavement": 4855,
+    "below": 1710,
+    "above": 3145,
+    "gapMm": {
+      "min": -50.5,
+      "p10": -18.4,
+      "median": 7.1,
+      "p90": 31.3,
+      "max": 83.6
+    }
+  },
+  {
+    "file": "eastside-zone-1/north-approaches.glb",
+    "mesh": "Trail_Zone1 worn pedestrian paint",
+    "side": "over",
+    "triangles": 18,
+    "areaM2": 2.7,
+    "overPavement": 0,
+    "below": 0,
+    "above": 0,
+    "gapMm": {
+      "min": null,
+      "p10": null,
+      "median": null,
+      "p90": null,
+      "max": null
+    }
+  },
+  {
+    "file": "eastside-zone-1/ponce-approaches.glb",
+    "mesh": "Trail_Zone1 recessed control joints",
+    "side": "over",
+    "triangles": 1276,
+    "areaM2": 16.5,
+    "overPavement": 1276,
+    "below": 448,
+    "above": 828,
+    "gapMm": {
+      "min": -42.3,
+      "p10": -14.5,
+      "median": 5.8,
+      "p90": 29,
+      "max": 55.7
+    }
+  },
+  {
+    "file": "eastside-zone-2/east.glb",
+    "mesh": "Trail_Angier control joints",
+    "side": "over",
+    "triangles": 1269,
+    "areaM2": 14.2,
+    "overPavement": 1269,
+    "below": 0,
+    "above": 1269,
+    "gapMm": {
+      "min": 8.7,
+      "p10": 8.8,
+      "median": 9,
+      "p90": 9.1,
+      "max": 9.4
+    }
+  },
+  {
+    "file": "eastside-zone-2/gateway.glb",
+    "mesh": "Trail_Angier control joints",
+    "side": "over",
+    "triangles": 1793,
+    "areaM2": 24.6,
+    "overPavement": 1793,
+    "below": 255,
+    "above": 1538,
+    "gapMm": {
+      "min": -11.8,
+      "p10": -1.2,
+      "median": 8.4,
+      "p90": 17.9,
+      "max": 30.7
+    }
+  },
+  {
+    "file": "eastside-zone-2/gateway.glb",
+    "mesh": "Trail_Angier ochre tactile panels",
+    "side": "over",
+    "triangles": 4,
+    "areaM2": 1.6,
+    "overPavement": 2,
+    "below": 0,
+    "above": 2,
+    "gapMm": {
+      "min": 11.7,
+      "p10": 11.7,
+      "median": 11.7,
+      "p90": 11.7,
+      "max": 27
+    }
+  },
+  {
+    "file": "eastside-zone-2/gateway.glb",
+    "mesh": "Trail_Angier warm white crossing",
+    "side": "over",
+    "triangles": 54,
+    "areaM2": 9.4,
+    "overPavement": 0,
+    "below": 0,
+    "above": 0,
+    "gapMm": {
+      "min": null,
+      "p10": null,
+      "median": null,
+      "p90": null,
+      "max": null
+    }
+  },
+  {
+    "file": "eastside-zone-2/legacy-junction.glb",
+    "mesh": "Trail_Junction_Tactile",
+    "side": "over",
+    "triangles": 2808,
+    "areaM2": 4.6,
+    "overPavement": 2808,
+    "below": 2,
+    "above": 2806,
+    "gapMm": {
+      "min": -3.8,
+      "p10": 23.6,
+      "median": 40.9,
+      "p90": 59.4,
+      "max": 70.7
+    }
+  },
+  {
+    "file": "eastside-zone-2/park.glb",
+    "mesh": "Trail_Angier control joints",
+    "side": "over",
+    "triangles": 2824,
+    "areaM2": 36,
+    "overPavement": 2824,
+    "below": 314,
+    "above": 2510,
+    "gapMm": {
+      "min": -9.3,
+      "p10": -0.4,
+      "median": 8.7,
+      "p90": 18.2,
+      "max": 29.9
+    }
+  },
+  {
+    "file": "eastside-zone-2/park.glb",
+    "mesh": "Trail_Angier ochre tactile panels",
+    "side": "under",
+    "triangles": 2,
+    "areaM2": 0.8,
+    "overPavement": 1,
+    "below": 1,
+    "above": 0,
+    "gapMm": {
+      "min": -97.4,
+      "p10": -97.4,
+      "median": -97.4,
+      "p90": -97.4,
+      "max": -97.4
+    }
+  },
+  {
+    "file": "eastside-zone-2/west.glb",
+    "mesh": "Trail_Angier control joints",
+    "side": "over",
+    "triangles": 3351,
+    "areaM2": 36.2,
+    "overPavement": 3351,
+    "below": 0,
+    "above": 3351,
+    "gapMm": {
+      "min": 8.7,
+      "p10": 8.9,
+      "median": 9,
+      "p90": 9.1,
+      "max": 9.3
+    }
+  },
+  {
+    "file": "eastside-zone-5/dobbs.glb",
+    "mesh": "Trail_Zone5 concrete scoring",
+    "side": "under",
+    "triangles": 3099,
+    "areaM2": 497,
+    "overPavement": 3084,
+    "below": 3080,
+    "above": 4,
+    "gapMm": {
+      "min": -7.1,
+      "p10": -7,
+      "median": -7,
+      "p90": -7,
+      "max": 82
+    }
+  },
+  {
+    "file": "eastside-zone-5/dobbs.glb",
+    "mesh": "Trail_Zone5 worn white crossing paint",
+    "side": "over",
+    "triangles": 36,
+    "areaM2": 1.4,
+    "overPavement": 36,
+    "below": 0,
+    "above": 36,
+    "gapMm": {
+      "min": 27.9,
+      "p10": 27.9,
+      "median": 28,
+      "p90": 28.1,
+      "max": 28.1
+    }
+  },
+  {
+    "file": "eastside-zone-5/west-blocks.glb",
+    "mesh": "Trail_Zone5 worn white crossing paint.001",
+    "side": "over",
+    "triangles": 66,
+    "areaM2": 2.5,
+    "overPavement": 66,
+    "below": 0,
+    "above": 66,
+    "gapMm": {
+      "min": 27.9,
+      "p10": 27.9,
+      "median": 27.9,
+      "p90": 28,
+      "max": 28
+    }
+  },
+  {
+    "file": "eastside-zone-6/inman-village.glb",
+    "mesh": "Trail_Zone6 concrete scoring",
+    "side": "under",
+    "triangles": 3991,
+    "areaM2": 564.9,
+    "overPavement": 3956,
+    "below": 3956,
+    "above": 0,
+    "gapMm": {
+      "min": -7.1,
+      "p10": -7,
+      "median": -7,
+      "p90": -7,
+      "max": -6.9
+    }
+  },
+  {
+    "file": "eastside-zone3/corridor.glb",
+    "mesh": "Trail_Zone3 sawcut",
+    "side": "under",
+    "triangles": 10166,
+    "areaM2": 1184.2,
+    "overPavement": 10052,
+    "below": 9792,
+    "above": 260,
+    "gapMm": {
+      "min": -23.6,
+      "p10": -15.7,
+      "median": -9.4,
+      "p90": -3.2,
+      "max": 63.4
+    }
+  },
+  {
+    "file": "eastside-zone3/south-join.glb",
+    "mesh": "Trail_Zone3 sawcut.001",
+    "side": "under",
+    "triangles": 1682,
+    "areaM2": 223.9,
+    "overPavement": 1670,
+    "below": 1670,
+    "above": 0,
+    "gapMm": {
+      "min": -11.2,
+      "p10": -9.9,
+      "median": -8.9,
+      "p90": -7.9,
+      "max": -6.7
+    }
+  },
+  {
+    "file": "eastside-zone4/bernina-south.glb",
+    "mesh": "Trail_Bernina saw cuts",
+    "side": "under",
+    "triangles": 1244,
+    "areaM2": 107.6,
+    "overPavement": 1238,
+    "below": 962,
+    "above": 276,
+    "gapMm": {
+      "min": -7,
+      "p10": -6.4,
+      "median": -5.9,
+      "p90": 4,
+      "max": 4.8
+    }
+  },
+  {
+    "file": "eastside-zone4/highland-current.glb",
+    "mesh": "Trail_Highland sawcuts",
+    "side": "under",
+    "triangles": 6436,
+    "areaM2": 320.1,
+    "overPavement": 6425,
+    "below": 3723,
+    "above": 2702,
+    "gapMm": {
+      "min": -8.9,
+      "p10": -7,
+      "median": -4.9,
+      "p90": 4.4,
+      "max": 6.4
+    }
+  },
+  {
+    "file": "eastside-zone4/highland-landings.glb",
+    "mesh": "Trail_Zone4 warm-white crosswalk paint",
+    "side": "over",
+    "triangles": 144,
+    "areaM2": 29.4,
+    "overPavement": 96,
+    "below": 0,
+    "above": 96,
+    "gapMm": {
+      "min": 19.9,
+      "p10": 19.9,
+      "median": 20,
+      "p90": 20.1,
+      "max": 20.1
+    }
+  },
+  {
+    "file": "eastside-zone4/south-trail.glb",
+    "mesh": "Trail_Zone4 joint",
+    "side": "under",
+    "triangles": 351,
+    "areaM2": 608.6,
+    "overPavement": 351,
+    "below": 218,
+    "above": 133,
+    "gapMm": {
+      "min": -7.1,
+      "p10": -7,
+      "median": -7,
+      "p90": 4,
+      "max": 4.1
+    }
+  },
+  {
+    "file": "freedom-south/freedom-south-pbr.glb",
+    "mesh": "Trail_South saw cut",
+    "side": "under",
+    "triangles": 3937,
+    "areaM2": 341.4,
+    "overPavement": 3928,
+    "below": 3401,
+    "above": 527,
+    "gapMm": {
+      "min": -10.2,
+      "p10": -7.5,
+      "median": -5.6,
+      "p90": 3.2,
+      "max": 42.1
+    }
+  },
+  {
+    "file": "freedom-spawn/freedom-spawn.glb",
+    "mesh": "Trail_Freedom contraction joints",
+    "side": "under",
+    "triangles": 6654,
+    "areaM2": 494.5,
+    "overPavement": 6603,
+    "below": 6568,
+    "above": 35,
+    "gapMm": {
+      "min": -14.3,
+      "p10": -10.6,
+      "median": -8.2,
+      "p90": -5.4,
+      "max": 50
+    }
+  },
+  {
+    "file": "highland-steel/highland-steel-pbr.glb",
+    "mesh": "Trail_Highland saw cuts",
+    "side": "under",
+    "triangles": 2835,
+    "areaM2": 323.5,
+    "overPavement": 2829,
+    "below": 2484,
+    "above": 345,
+    "gapMm": {
+      "min": -9.3,
+      "p10": -7.2,
+      "median": -5.8,
+      "p90": 2.9,
+      "max": 44.3
+    }
+  },
+  {
+    "file": "mcgruder/mcgruder-pbr.glb",
+    "mesh": "Trail_McGruder fine concrete joints",
+    "side": "under",
+    "triangles": 3695,
+    "areaM2": 326,
+    "overPavement": 3663,
+    "below": 2676,
+    "above": 987,
+    "gapMm": {
+      "min": -10.5,
+      "p10": -8.3,
+      "median": -6.4,
+      "p90": 5.7,
+      "max": 60.6
+    }
+  },
+  {
+    "file": "painted-park/painted-park-pbr.glb",
+    "mesh": "Trail_Painted saw cuts",
+    "side": "under",
+    "triangles": 3414,
+    "areaM2": 323.9,
+    "overPavement": 3408,
+    "below": 2932,
+    "above": 476,
+    "gapMm": {
+      "min": -8.9,
+      "p10": -7.2,
+      "median": -5.9,
+      "p90": 2.6,
+      "max": 42
+    }
+  },
+  {
+    "file": "ponce-trial/ponce-trail.glb",
+    "mesh": "Trail_Joints",
+    "side": "under",
+    "triangles": 296,
+    "areaM2": 532.4,
+    "overPavement": 295,
+    "below": 241,
+    "above": 54,
+    "gapMm": {
+      "min": -16.5,
+      "p10": -11.2,
+      "median": -4.6,
+      "p90": 1.6,
+      "max": 11.7
+    }
+  },
+  {
+    "file": "zone7/irwin-krog.glb",
+    "mesh": "Trail_Z7 control joints",
+    "side": "under",
+    "triangles": 13642,
+    "areaM2": 1022.4,
+    "overPavement": 13526,
+    "below": 13155,
+    "above": 371,
+    "gapMm": {
+      "min": -73.6,
+      "p10": -17.3,
+      "median": -11.3,
+      "p90": -6.1,
+      "max": 67.3
+    }
+  },
+  {
+    "file": "zone7/irwin-krog.glb",
+    "mesh": "Trail_Z7 crossing bars",
+    "side": "over",
+    "triangles": 134,
+    "areaM2": 30,
+    "overPavement": 42,
+    "below": 6,
+    "above": 36,
+    "gapMm": {
+      "min": -10.3,
+      "p10": -8.8,
+      "median": 9.7,
+      "p90": 10.9,
+      "max": 11.4
+    }
+  },
+  {
+    "file": "zone7/irwin-krog.glb",
+    "mesh": "Trail_Z7 tactile plates",
+    "side": "under",
+    "triangles": 6,
+    "areaM2": 3.1,
+    "overPavement": 6,
+    "below": 3,
+    "above": 3,
+    "gapMm": {
+      "min": -8.9,
+      "p10": -8.9,
+      "median": -5.6,
+      "p90": 13,
+      "max": 13
+    }
+  }
+]

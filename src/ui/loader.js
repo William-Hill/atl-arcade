@@ -1,7 +1,9 @@
 // The load screen (#74). The markup is in index.html, so it shows at the
 // first paint, before any JS. This module moves the bar as the parts arrive
 // and hides the screen after the first game frame. The skater can arrive
-// after the first frame; the game shows the capsule until then.
+// after the first frame; the game shows the capsule until then. With the
+// intro or the title screen, src/main.js hides the screen when the skater is
+// ready (frontHeld in src/ui/intro.js).
 // The art in the screen is public/brand/loader-art.svg (#303), made by
 // scripts/brand/share-assets.mjs.
 

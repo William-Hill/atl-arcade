@@ -1,0 +1,83 @@
+{
+  "frames": 6953,
+  "physicsTicks": 13905,
+  "fps": 30,
+  "maxPoseDelta": 0,
+  "mismatchedClips": 0,
+  "clips": {
+    "idle": 3,
+    "push": 2980,
+    "coast": 3826,
+    "brake": 144
+  },
+  "start": [
+    -111.13157390293142,
+    12.638323192565629,
+    -893.9720909957432
+  ],
+  "finish": [
+    -160.03342582166135,
+    34.189902241454455,
+    846.8220723331629
+  ],
+  "falls": 0,
+  "respawns": 0,
+  "browserGPU": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+  "locations": [
+    {
+      "name": "Ponce City Market",
+      "distance": 0,
+      "tick": 1
+    },
+    {
+      "name": "North Avenue",
+      "distance": 175.4,
+      "tick": 1242
+    },
+    {
+      "name": "Angier Springs",
+      "distance": 415,
+      "tick": 2859
+    },
+    {
+      "name": "Ralph McGill replay finish",
+      "distance": 700.47,
+      "tick": 4806
+    },
+    {
+      "name": "Ralph McGill south landing",
+      "distance": 709.5489834476459,
+      "tick": 4867
+    },
+    {
+      "name": "Willoughby Way park access",
+      "distance": 899.0246964518683,
+      "tick": 6143
+    },
+    {
+      "name": "Freedom Parkway",
+      "distance": 1044.8885348851536,
+      "tick": 7131
+    },
+    {
+      "name": "North Highland area",
+      "distance": 1435,
+      "tick": 9769
+    },
+    {
+      "name": "John Wesley Dobbs area",
+      "distance": 1789,
+      "tick": 12166
+    },
+    {
+      "name": "Irwin Street",
+      "distance": 1997.4644291213565,
+      "tick": 13579
+    },
+    {
+      "name": "Krog District access",
+      "distance": 2045.541152404974,
+      "tick": 13905
+    }
+  ]
+}

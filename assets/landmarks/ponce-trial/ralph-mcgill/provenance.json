@@ -1,0 +1,28 @@
+{
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "ralph-mcgill-bridge.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
+  "asset": "ralph-mcgill-bridge.glb",
+  "date": "2026-12-03",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue 75 meters from the Telephone Factory Lofts replay finish onto the Ralph McGill Boulevard bridge. Use real site photos for the Blender pass and compare the same skate-camera ride against the current pass.",
+  "method": "Use mapped geometry and the existing bridge deck height sampler to build the concrete approach and walking span. The completed aerial and construction photograph inform the wire guardrails, concrete edge, girders and abutments. A trail-level photograph informs the parallel railroad span with timber planks, timber side rails, and retained rails. The aerial and property photos guide the stair tower, buff masonry, and window divisions. Dimensions and vegetation are visual estimates. Bundled material scans supply the surface textures.",
+  "credits": [
+    { "name": "OpenStreetMap contributors", "use": "The existing trail and bridge alignments, plus the Telephone Factory and NuGrape building footprints.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "Existing terrain elevations.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "City of Atlanta Department of City Planning", "use": "Existing tree anchors use Urban Tree Canopy 2018.", "url": "https://dpcd-coaplangis.opendata.arcgis.com/maps/coaplangis::urban-tree-canopy-2018-raster-image" },
+    { "name": "Telephone Factory Lofts", "use": "The aerial photograph shows the completed concrete trail bridge, adjacent former railroad span, brush on the slopes, and the factory's stair tower and stone window surrounds.", "url": "https://www.telephonefactorylofts.com/" },
+    { "name": "Atlanta BeltLine / Atlanta Regional Commission", "use": "The March 2012 construction photo on page 2 shows the red steel trail bridge girders, cast concrete and the parallel former railroad span.", "url": "https://documents.atlantaregional.com/TIA/Atlanta_BeltLine_Update_ARC_Board_03-28-12.pdf#page=2" },
+    { "name": "jjnix / TrailLink", "use": "The photograph shows the older railroad deck planks, paired rails, wood side railings and wire-mesh closure.", "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52466/" },
+    { "name": "Ricardo Moody", "use": "The project photograph guides the ochre color of the former railroad bridge's exterior.", "url": "https://www.ricardomoody.com/portfolio-2/project-five-tja9x" },
+    { "name": "NuGrape Lofts listing photography", "use": "The photograph shows the buff brick, pale stone and divided steel sash.", "url": "https://www.redfin.com/GA/Atlanta/794-Ralph-McGill-Blvd-NE-30312/unit-9/home/24781550" },
+    { "name": "John Becker / Atlanta Beltline", "use": "The finished shoulder photograph guides the approach's dark porous edges.", "url": "https://beltline.org/blog/atlanta-beltline-design-and-construction-updates-january-2022/" },
+    { "name": "Poly Haven", "use": "Bundled CC0 brushed concrete, aggregate, leafy grass, and brick material scans.", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/ponce-trail.py -- ralph-mcgill"
+}

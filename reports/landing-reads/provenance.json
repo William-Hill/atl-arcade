@@ -1,0 +1,8 @@
+{
+  "files": ["clean.wav", "hard.wav", "bail.wav"],
+  "tool": "The game synthesizer (src/audio/sfx.js renderLandingCue, Web Audio OfflineAudioContext in headless Chromium). No sample file and no AI model.",
+  "prompt": "None. e2e/landing-reads.spec.js renders the sound of each landing read from the measured fall height of its case.",
+  "credits": "Skate ATL project code. Seeded white noise and sine tones.",
+  "date": "2026-12-09",
+  "format": "Mono, 16 bit, 22050 Hz, 0.6 s"
+}

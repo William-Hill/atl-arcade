@@ -1,0 +1,29 @@
+{
+  "captures": {},
+  "rides": {},
+  "errors": [],
+  "comparison": {
+    "frames": 303,
+    "feetDistance": 75.1048162505985,
+    "maxCameraDelta": 0,
+    "maxPositionDelta": 0,
+    "position": [
+      244.88503194553294,
+      22.822622523165837,
+      -278.76729488584124
+    ],
+    "colliders": 251,
+    "firstClip": "idle",
+    "lastClip": "coast",
+    "clips": [
+      "idle",
+      "push",
+      "coast"
+    ],
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "fps": 30
+  }
+}

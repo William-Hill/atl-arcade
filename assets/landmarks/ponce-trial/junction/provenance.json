@@ -1,0 +1,19 @@
+{
+  "asset": "angier-junction.glb",
+  "date": "2026-12-03",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue the photo-referenced Eastside Trail study for 75 meters through the Angier Springs junction and compare the same skate-camera ride against the previous pass.",
+  "method": "The Blender overlay follows mapped trail, connector, and facade coordinates. Site photographs guide the concrete deck, bike runnels, dark rail infill, elevator shaft, tactile paving, planting, and facade materials. The architecture and access details are visual estimates. Reference photo pixels are not used as textures.",
+  "credits": [
+    { "name": "OpenStreetMap contributors", "use": "Existing trail alignment, branch paths, and building footprints.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "Terrain data in the game level.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "City of Atlanta Department of City Planning", "use": "The existing tree anchors use the Urban Tree Canopy 2018 dataset.", "url": "https://dpcd-coaplangis.opendata.arcgis.com/maps/coaplangis::urban-tree-canopy-2018-raster-image" },
+    { "name": "Atlanta Beltline", "use": "Opening gallery guides the park connection's paved approach, tactile strip, upper stairs, runnels, deck, railings, and elevator tower.", "url": "https://beltline.org/blog/new-city-reopens-connection-between-eastside-trail-and-historic-fourth-ward-park/" },
+    { "name": "John Becker / Atlanta Beltline", "use": "The completed shoulder photograph guides the dark porous trail edges.", "url": "https://beltline.org/blog/atlanta-beltline-design-and-construction-updates-january-2022/" },
+    { "name": "Trees Atlanta", "use": "The Angier Springs stewardship photo guides the grasses, shrubs, and young trees along the approach.", "url": "https://www.treesatlanta.org/wp-content/uploads/2026/10/a51298f7978e7833fbd4e79bc27fe4b4.jpg" },
+    { "name": "Nic Lehoux / Olson Kundig", "use": "Fourth Ward Office project photos guide the stepped glass massing, dark mullions and louver bands, and plantings along the trailside slope.", "url": "https://olsonkundig.com/projects/fourth-ward/" },
+    { "name": "ai3 / DV Photo Video", "use": "New Realm project photography informs the light masonry, divided factory windows, and dark canopy at Common Ground.", "url": "https://ai3online.com/project/new-realm-brewing/" },
+    { "name": "Poly Haven", "use": "Bundled CC0 scans for brushed concrete (Amal Kumar), concrete aggregate (Matterfield and Rob Tuytel), and leafy grass (Charlotte Baglioni).", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/ponce-trail.py -- junction"
+}

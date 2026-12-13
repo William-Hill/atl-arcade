@@ -122,6 +122,30 @@ export function cardColors(t) {
   return { leaf: leaf.map((v) => v / Math.max(1, nl)), bark: bark.map((v) => v / Math.max(1, nb)) };
 }
 
+// The leaf codes of leaf-cut.js: a leaf card is over LEAF_CODE (Draco brings
+// a 0 back near 0), bark is -1 to -3, an impostor is -10 or less.
+const LEAF_CODE = 0.025;
+const isBarkCode = (code) => code <= -0.5 && code > -4;
+const isImpostor = (t) => Boolean(t.leaf) && t.leaf[2] < -9.5;
+
+// Pure: the mean leaf color and the mean bark color (linear RGB) of a GLB
+// tree template, from its leaf codes. The crown cores do not count.
+export function glbTreeColors(t) {
+  const leaf = [0, 0, 0];
+  const bark = [0, 0, 0];
+  let nl = 0;
+  let nb = 0;
+  for (let i = 0; i < t.leaf.length / 3; i += 1) {
+    const code = t.leaf[i * 3 + 2];
+    const sum = code > LEAF_CODE ? leaf : isBarkCode(code) ? bark : null;
+    if (!sum) continue;
+    for (let c = 0; c < 3; c += 1) sum[c] += t.colors[i * 3 + c];
+    if (sum === leaf) nl += 1;
+    else nb += 1;
+  }
+  return { leaf: leaf.map((v) => v / Math.max(1, nl)), bark: bark.map((v) => v / Math.max(1, nb)) };
+}
+
 // Pure: the card data of each tree placement with a procedural tree kind
 // and its templates. Returns { x, y, z, halfWidth, height, cell, flip, leaf, bark }
 // for each far tree.
@@ -134,7 +158,9 @@ export function farTreeCards(placements, templates) {
     let k = byKind.get(p.kind);
     if (!k) {
       const lod1 = templates[`${p.kind}_lod1`] ?? templates[p.kind];
-      k = { ...templateBounds(templates[p.kind]), ...cardColors(lod1), cell: impostorCellFor(species) };
+      // The LOD1 of a GLB tree is an impostor (tree-impostors.js): its color
+      // is in the atlas and its vertices are white.
+      k = { ...templateBounds(templates[p.kind]), ...(isImpostor(lod1) ? glbTreeColors(templates[p.kind]) : cardColors(lod1)), cell: impostorCellFor(species) };
       byKind.set(p.kind, k);
     }
     const s = p.scale ?? 1;

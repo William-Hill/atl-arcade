@@ -1,0 +1,429 @@
+{
+  "baseline": "f582b7728f165923139f213f32f1514edbb83aaf",
+  "frame": "x east, y up, z south, meters",
+  "southEdge": -670,
+  "westEdge": -485.31,
+  "eastEdge": 485.31,
+  "northEdge": -972.96,
+  "crossings": [
+    {
+      "id": "w1417040990",
+      "kind": "path",
+      "position": [
+        -470.636,
+        15.497,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w496236755",
+      "kind": "sidewalk",
+      "position": [
+        -419.074,
+        12.13,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w9275841",
+      "name": "Glen Iris Drive Northeast",
+      "kind": "street",
+      "position": [
+        -411.761,
+        11.586,
+        -670
+      ],
+      "width": 10,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w496236756",
+      "kind": "sidewalk",
+      "position": [
+        -404.059,
+        11.835,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w184822917",
+      "kind": "street",
+      "position": [
+        -323.845,
+        7.666,
+        -670
+      ],
+      "width": 5,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w184822917",
+      "kind": "street",
+      "position": [
+        -308.236,
+        7.058,
+        -670
+      ],
+      "width": 5,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w496236756",
+      "kind": "sidewalk",
+      "position": [
+        -235.61,
+        4.956,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w496236757",
+      "name": "Dallas Street Northeast",
+      "kind": "street",
+      "position": [
+        -229.132,
+        4.585,
+        -670
+      ],
+      "width": 8,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w824056108",
+      "kind": "sidewalk",
+      "position": [
+        -222.172,
+        4.551,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w824056110",
+      "kind": "path",
+      "position": [
+        -197.762,
+        3.967,
+        -670
+      ],
+      "width": 3,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w182470304",
+      "kind": "path",
+      "position": [
+        -194.31,
+        3.968,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w182470296",
+      "kind": "path",
+      "position": [
+        -181.148,
+        4.072,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w182527940",
+      "kind": "path",
+      "position": [
+        -151.767,
+        4.03,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w9276186",
+      "name": "North Angier Avenue Northeast",
+      "kind": "street",
+      "position": [
+        -143.552,
+        3.951,
+        -670
+      ],
+      "width": 8,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w1118174875",
+      "kind": "sidewalk",
+      "position": [
+        -133.699,
+        4.511,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w712007596",
+      "kind": "street",
+      "position": [
+        -70.438,
+        8.104,
+        -670
+      ],
+      "width": 4,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w83294499",
+      "name": "Atlanta Beltline Eastside Trail",
+      "kind": "trail",
+      "position": [
+        -40.956,
+        14.232,
+        -670
+      ],
+      "width": 4.3,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w502484220",
+      "kind": "sidewalk",
+      "position": [
+        80.336,
+        22.198,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w1118174878",
+      "name": "Somerset Terrace Northeast",
+      "kind": "street",
+      "position": [
+        87.281,
+        22.73,
+        -670
+      ],
+      "width": 8,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w1423273457",
+      "name": "Bonaventure Avenue Northeast",
+      "kind": "street",
+      "position": [
+        207.113,
+        28.095,
+        -670
+      ],
+      "width": 8,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w638347073",
+      "kind": "sidewalk",
+      "position": [
+        340.503,
+        28.513,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w9269290",
+      "name": "John Lewis Freedom Parkway Northeast",
+      "kind": "street",
+      "position": [
+        346.164,
+        28.11,
+        -670
+      ],
+      "width": 14,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w1075611860",
+      "name": "John Lewis Freedom Parkway Northeast",
+      "kind": "street",
+      "position": [
+        359.283,
+        28.15,
+        -670
+      ],
+      "width": 14,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w174532594",
+      "kind": "path",
+      "position": [
+        373.322,
+        29.056,
+        -670
+      ],
+      "width": 3,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w93726287",
+      "kind": "path",
+      "position": [
+        387.021,
+        29.421,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w93726286",
+      "kind": "path",
+      "position": [
+        398.586,
+        29.549,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w93726283",
+      "kind": "path",
+      "position": [
+        438.545,
+        30.366,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    },
+    {
+      "id": "w93726284",
+      "kind": "path",
+      "position": [
+        474.509,
+        31.645,
+        -670
+      ],
+      "width": 2,
+      "owner": "parent (continuous baked way)"
+    }
+  ],
+  "wholeFootprintOwnerProposal": [
+    {
+      "id": "w217821331",
+      "zone": 1,
+      "extent": [
+        -691.63,
+        -668.26
+      ]
+    },
+    {
+      "id": "w269991795",
+      "zone": 2,
+      "extent": [
+        -670.01,
+        -660.39
+      ]
+    },
+    {
+      "id": "w269991879",
+      "zone": 1,
+      "extent": [
+        -692.21,
+        -669.33
+      ]
+    },
+    {
+      "id": "w296097682",
+      "zone": 2,
+      "extent": [
+        -690.61,
+        -644.95
+      ]
+    },
+    {
+      "id": "w296097683",
+      "zone": 2,
+      "extent": [
+        -683.57,
+        -646.43
+      ]
+    },
+    {
+      "id": "w330646694",
+      "zone": 2,
+      "extent": [
+        -694.72,
+        -608.83
+      ]
+    },
+    {
+      "id": "w335271424",
+      "name": "755 North",
+      "zone": 2,
+      "extent": [
+        -695.69,
+        -546.01
+      ]
+    },
+    {
+      "id": "w785246451",
+      "zone": 2,
+      "extent": [
+        -683.79,
+        -656.11
+      ]
+    },
+    {
+      "id": "w887718749",
+      "name": "Excelsior Mill",
+      "zone": 1,
+      "extent": [
+        -685.41,
+        -663.61
+      ]
+    },
+    {
+      "id": "w887718750",
+      "name": "Excelsior Mill",
+      "zone": 1,
+      "extent": [
+        -693.86,
+        -641.01
+      ]
+    }
+  ],
+  "northCut": [
+    {
+      "id": "w83291379",
+      "position": [
+        -127.79,
+        12.41,
+        -972.96
+      ]
+    },
+    {
+      "id": "w1455524749",
+      "position": [
+        -143.61,
+        8.039,
+        -972.96
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "angles": {
+    "bridge": {
+      "box": {
+        "calls": 383,
+        "triangles": 899690,
+        "meshes": 587,
+        "drawn": 235,
+        "loose": 2,
+        "looseTriangles": 2332,
+        "hidden": 527,
+        "vanished": []
+      },
+      "sphere": {
+        "calls": 390,
+        "triangles": 949977,
+        "meshes": 587,
+        "drawn": 242,
+        "loose": 9,
+        "looseTriangles": 52619,
+        "hidden": 0,
+        "vanished": []
+      },
+      "settled": false
+    },
+    "connector": {
+      "box": {
+        "calls": 263,
+        "triangles": 638748,
+        "meshes": 559,
+        "drawn": 160,
+        "loose": 2,
+        "looseTriangles": 2858,
+        "hidden": 472,
+        "vanished": []
+      },
+      "sphere": {
+        "calls": 267,
+        "triangles": 646754,
+        "meshes": 559,
+        "drawn": 164,
+        "loose": 6,
+        "looseTriangles": 10864,
+        "hidden": 0,
+        "vanished": []
+      },
+      "settled": true
+    },
+    "look-back": {
+      "box": {
+        "calls": 384,
+        "triangles": 889422,
+        "meshes": 585,
+        "drawn": 242,
+        "loose": 0,
+        "looseTriangles": 0,
+        "hidden": 513,
+        "vanished": []
+      },
+      "sphere": {
+        "calls": 389,
+        "triangles": 915002,
+        "meshes": 585,
+        "drawn": 247,
+        "loose": 5,
+        "looseTriangles": 25580,
+        "hidden": 0,
+        "vanished": []
+      },
+      "settled": true
+    }
+  },
+  "turn": [
+    {
+      "step": 0,
+      "degreesFromBridge": 180,
+      "calls": 196,
+      "triangles": 508036,
+      "hidden": 590,
+      "rail": false,
+      "wall": false,
+      "deck": true
+    },
+    {
+      "step": 1,
+      "degreesFromBridge": 158,
+      "calls": 163,
+      "triangles": 425192,
+      "hidden": 641,
+      "rail": false,
+      "wall": false,
+      "deck": true
+    },
+    {
+      "step": 2,
+      "degreesFromBridge": 135,
+      "calls": 112,
+      "triangles": 356244,
+      "hidden": 684,
+      "rail": false,
+      "wall": false,
+      "deck": true
+    },
+    {
+      "step": 3,
+      "degreesFromBridge": 113,
+      "calls": 109,
+      "triangles": 350814,
+      "hidden": 683,
+      "rail": false,
+      "wall": false,
+      "deck": true
+    },
+    {
+      "step": 4,
+      "degreesFromBridge": 90,
+      "calls": 138,
+      "triangles": 369899,
+      "hidden": 657,
+      "rail": false,
+      "wall": false,
+      "deck": false
+    },
+    {
+      "step": 5,
+      "degreesFromBridge": 68,
+      "calls": 213,
+      "triangles": 569418,
+      "hidden": 626,
+      "rail": false,
+      "wall": false,
+      "deck": true
+    },
+    {
+      "step": 6,
+      "degreesFromBridge": 45,
+      "calls": 357,
+      "triangles": 818547,
+      "hidden": 563,
+      "rail": true,
+      "wall": true,
+      "deck": true
+    },
+    {
+      "step": 7,
+      "degreesFromBridge": 23,
+      "calls": 385,
+      "triangles": 871442,
+      "hidden": 520,
+      "rail": true,
+      "wall": true,
+      "deck": true
+    },
+    {
+      "step": 8,
+      "degreesFromBridge": 0,
+      "calls": 384,
+      "triangles": 889422,
+      "hidden": 513,
+      "rail": true,
+      "wall": true,
+      "deck": true
+    }
+  ]
+}

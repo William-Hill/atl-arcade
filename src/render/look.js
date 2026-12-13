@@ -9,9 +9,8 @@ import * as THREE from "three";
 // keeps the art colors (AgX made them gray in the spike, see
 // docs/decisions.md).
 //
-// ?look=toon|pbr sets it. With no parameter the high tier gets pbr and the
-// other tiers get toon, because the phone and the software GPU cannot pay for
-// the extra light cost.
+// The city defaults to the tuned PBR look. ?look=toon is available for
+// comparisons. Render quality controls shadows, post effects, and distances.
 
 // Lighting for each look. Intensities are for the renderer's physical units.
 export const LOOKS = {
@@ -181,10 +180,9 @@ export function sunElevation(look) {
   return (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI;
 }
 
-// Pure: the look for a URL value and a quality tier.
-export function lookFor(param, quality) {
-  if (param === "toon" || param === "pbr") return param;
-  return quality === "high" ? "pbr" : "toon";
+// Pure: the look for a URL override, or the city default.
+export function lookFor(param) {
+  return param === "toon" ? "toon" : "pbr";
 }
 
 // Pure: the ground-contact darkening of a wall, from its height in floors

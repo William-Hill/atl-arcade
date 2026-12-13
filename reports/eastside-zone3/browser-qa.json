@@ -1,0 +1,505 @@
+{
+  "rides": {
+    "comparison-75m": {
+      "grounds": {
+        "w83294499": 50,
+        "w83291376": 148,
+        "w83291377": 5
+      },
+      "height": 23.213453549985697,
+      "airborneSamples": 0,
+      "maxPathError": 0.050648525093226475,
+      "end": [
+        244.88503194553294,
+        22.822622523165837,
+        -278.76729488584124
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 398,
+        "triangles": 1495702
+      },
+      "cameraSamples": 203,
+      "wallHits": 0
+    },
+    "ralph-northbound": {
+      "grounds": {
+        "w83291377": 138,
+        "w83291376": 143,
+        "w83294499": 33
+      },
+      "height": 23.211401895752303,
+      "airborneSamples": 0,
+      "maxPathError": 0.13998725797899067,
+      "end": [
+        198.1231896040946,
+        22.01294024569376,
+        -334.85679164933606
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 367,
+        "triangles": 1366896
+      },
+      "cameraSamples": 314,
+      "wallHits": 0
+    },
+    "corridor-to-spawn": {
+      "grounds": {
+        "w83291376": 65,
+        "w83291377": 681
+      },
+      "height": 24.261067608875134,
+      "airborneSamples": 0,
+      "maxPathError": 0.16759331780512293,
+      "end": [
+        337.07425685448743,
+        24.258587760906927,
+        -1.3382533926869111
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 563,
+        "triangles": 2284954
+      },
+      "cameraSamples": 746,
+      "wallHits": 0
+    },
+    "willoughby-to-skatepark": {
+      "grounds": {
+        "w83291377": 62,
+        "w1431135526": 338,
+        "w1396654850": 10,
+        "w182470299": 392,
+        "zone3:skatepark:west-entry": 28,
+        "zone3:skatepark:street-course": 178
+      },
+      "height": 23.058611595420075,
+      "airborneSamples": 0,
+      "maxPathError": 0.8459716383833035,
+      "end": [
+        276.19357079768076,
+        22.633813292660445,
+        -7.496789068156615
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 348,
+        "triangles": 1414638
+      },
+      "cameraSamples": 1008,
+      "wallHits": 0
+    },
+    "park-pad": {
+      "grounds": {
+        "zone3:skatepark:street-course": 53,
+        "zone3:skatepark:manual-pad": 14
+      },
+      "height": 23.383287485122683,
+      "airborneSamples": 5,
+      "maxPathError": 0.1426276867179577,
+      "end": [
+        278.97966298834206,
+        22.688625665198206,
+        -8.410274127776868
+      ],
+      "stats": {
+        "snaps": 1,
+        "falls": 0,
+        "exits": 1,
+        "grindTime": 0.6500000000000004,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [
+        {
+          "tick": 89,
+          "type": "snap",
+          "id": "zone3:skatepark:manual-pad",
+          "s": 4.5
+        },
+        {
+          "tick": 128,
+          "type": "move",
+          "move": "grind",
+          "name": "Rail Grind",
+          "points": 290,
+          "onBeat": false,
+          "beatTag": null,
+          "offsetMs": null
+        },
+        {
+          "tick": 128,
+          "type": "exit",
+          "reason": "end",
+          "position": [
+            287.95,
+            23.37328748512268,
+            -8.360000000000001
+          ]
+        },
+        {
+          "tick": 145,
+          "type": "move",
+          "move": "air",
+          "name": "Hop",
+          "points": 50,
+          "onBeat": false,
+          "beatTag": null,
+          "offsetMs": null
+        },
+        {
+          "tick": 145,
+          "type": "land",
+          "groundId": "zone3:skatepark:street-course",
+          "speed": 6.992212087696331,
+          "fall": 4.515215291237133
+        },
+        {
+          "tick": 192,
+          "type": "bank",
+          "points": 680,
+          "score": 680
+        }
+      ],
+      "colliders": 251,
+      "render": {
+        "calls": 474,
+        "triangles": 1845310
+      },
+      "cameraSamples": 72,
+      "wallHits": 0
+    },
+    "park-bank": {
+      "grounds": {
+        "zone3:skatepark:street-course": 42
+      },
+      "height": 23.27896787313543,
+      "airborneSamples": 0,
+      "maxPathError": 0.12377870873905604,
+      "end": [
+        282.0997973388401,
+        22.649752486450843,
+        -0.1628622427255162
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 515,
+        "triangles": 1994278
+      },
+      "cameraSamples": 42,
+      "wallHits": 0
+    },
+    "park-return-to-trail": {
+      "grounds": {
+        "zone3:skatepark:street-course": 135,
+        "zone3:skatepark:east-entry": 22,
+        "w186813134": 79,
+        "w182470305": 6,
+        "w83291377": 78
+      },
+      "height": 24.346110130875836,
+      "airborneSamples": 0,
+      "maxPathError": 1.1074869162266852,
+      "end": [
+        336.7974881096364,
+        24.333291039236432,
+        5.441744509447545
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 557,
+        "triangles": 2086944
+      },
+      "cameraSamples": 320,
+      "wallHits": 0
+    },
+    "freedom-east-path": {
+      "grounds": {
+        "w83291377": 68,
+        "w186814447": 69,
+        "w186814446": 37,
+        "w186814444": 222
+      },
+      "height": 26.292261109936973,
+      "airborneSamples": 0,
+      "maxPathError": 0.4052498593831464,
+      "end": [
+        425.7074474691966,
+        26.28450615026733,
+        65.81600974021117
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [
+        {
+          "tick": 154,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 1
+        }
+      ],
+      "colliders": 251,
+      "render": {
+        "calls": 200,
+        "triangles": 781698
+      },
+      "cameraSamples": 396,
+      "wallHits": 0
+    },
+    "freedom-east-return": {
+      "grounds": {
+        "w186814444": 219,
+        "w186814446": 43,
+        "w186814447": 72,
+        "w83291377": 61
+      },
+      "height": 26.28979864461628,
+      "airborneSamples": 0,
+      "maxPathError": 0.3958496315956909,
+      "end": [
+        335.8833038165241,
+        24.937782008607396,
+        47.14763160834209
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [
+        {
+          "tick": 1006,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 1
+        }
+      ],
+      "colliders": 251,
+      "render": {
+        "calls": 498,
+        "triangles": 1861210
+      },
+      "cameraSamples": 395,
+      "wallHits": 0
+    },
+    "freedom-to-south-seam": {
+      "grounds": {
+        "w83291377": 435
+      },
+      "height": 25.730644305256337,
+      "airborneSamples": 0,
+      "maxPathError": 0.24959287731667992,
+      "end": [
+        297.0220540177423,
+        25.729796436099193,
+        195.86607896200275
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [
+        {
+          "tick": 339,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 1
+        }
+      ],
+      "colliders": 251,
+      "render": {
+        "calls": 342,
+        "triangles": 1217272
+      },
+      "cameraSamples": 435,
+      "wallHits": 0
+    },
+    "east-avenue-curb-ramps": {
+      "grounds": {
+        "w1043074288": 14,
+        "ground": 12,
+        "w9268924": 31,
+        "zone3:east-avenue:crosswalk-return": 12,
+        "w1043074287": 37
+      },
+      "height": 30.26258516058121,
+      "airborneSamples": 0,
+      "maxPathError": 1.1554506563238218,
+      "end": [
+        238.05733718491717,
+        29.367524847864107,
+        181.90124685658526
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 305,
+        "triangles": 1326882
+      },
+      "cameraSamples": 106,
+      "wallHits": 22
+    },
+    "willoughby-street-to-field": {
+      "grounds": {
+        "junction:87.36,89.8": 33,
+        "w9260029": 28,
+        "w182470307": 351,
+        "w186813134": 48,
+        "w182470299": 5
+      },
+      "height": 24.394197137372622,
+      "airborneSamples": 0,
+      "maxPathError": 0.19226004518382214,
+      "end": [
+        213.86024058257425,
+        23.425349585302644,
+        45.54788734396179
+      ],
+      "stats": {
+        "snaps": 0,
+        "falls": 0,
+        "exits": 0,
+        "grindTime": 0,
+        "styles": 0,
+        "respawns": 0
+      },
+      "events": [],
+      "colliders": 251,
+      "render": {
+        "calls": 384,
+        "triangles": 1349616
+      },
+      "cameraSamples": 465,
+      "wallHits": 0
+    }
+  },
+  "errors": [],
+  "opening": {
+    "spawn": {
+      "position": [
+        337.07,
+        24.26,
+        -1.3
+      ],
+      "yaw": 1.464
+    },
+    "quality": "high",
+    "look": "pbr",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "skater": "nia",
+    "art": {
+      "ralph-mcgill": "idle",
+      "corridor": "ready",
+      "skatepark": "ready",
+      "freedom": "ready",
+      "arboretum": "ready",
+      "south-join": "ready"
+    },
+    "colliders": 251,
+    "camera": [
+      336.8341988469836,
+      27.059280695360165,
+      4.3228739734321335
+    ]
+  },
+  "comparison": {
+    "frames": 303,
+    "meters": 75.1048162505985,
+    "maxCameraDelta": 0,
+    "maxPositionDelta": 0,
+    "position": [
+      244.88503194553294,
+      22.822622523165837,
+      -278.76729488584124
+    ],
+    "colliders": 251,
+    "firstClip": "idle",
+    "lastClip": "coast",
+    "clips": [
+      "idle",
+      "push",
+      "coast"
+    ],
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "fps": 30
+  }
+}

@@ -16,6 +16,8 @@ import { ALBEDO, ALBEDO_GLSL, CONCRETE, FACADE_CALIBRATION, FACADE_FADE, PLASTER
 import { createPropBatch } from "./prop-batch.js";
 import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOOKS, ROUGHNESS, WALL_AO, litMaterial } from "./look.js";
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
+import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
+import { createSightCut, markSightCut, patchSightCut } from "./sight-cut.js";
 import { bakeTreeImpostors } from "./tree-impostors.js";
 import { getDracoLoader } from "./skater-model.js";
 import { facadeKitPlacements } from "../level/geo/facade-kit-glb.js";
@@ -23,6 +25,7 @@ import { createFacadeKitView } from "./facade-kit-view.js";
 import { createPbrSurfaceMaterial } from "./pbr-ground.js";
 import { LAMP_GLOBE } from "./ground-light.js";
 import { FAR_TREE_DISTANCE, createFarTrees } from "./far-trees.js";
+import { groundCull } from "./ground-cull.js";
 import brickInfo from "../../assets/landmarks/textures/brick/set.json";
 import stoneInfo from "../../assets/landmarks/textures/trim/set.json";
 import asphaltInfo from "../../assets/ground/asphalt/set.json";
@@ -89,6 +92,8 @@ export function geoGeometry(mesh) {
   if (mesh.uvs) geom.setAttribute("uv", new THREE.BufferAttribute(mesh.uvs, 2));
   if (mesh.normals) geom.setAttribute("normal", new THREE.BufferAttribute(mesh.normals, 3));
   if (mesh.sway) geom.setAttribute("sway", new THREE.BufferAttribute(mesh.sway, 1));
+  // The building of each vertex range, for the build-in (build-in.js).
+  if (mesh.owners) geom.userData.owners = mesh.owners;
   geom.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
   if (!mesh.normals) geom.computeVertexNormals();
   geom.computeBoundingSphere();
@@ -1062,7 +1067,7 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1076,15 +1081,25 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     get mural() {
       // The pbr look: the painted atlas, its roughness, and the dry-brush
       // cut that shows the host wall (murals.js, #198).
-      if (!muralMap) muralMap = look === "pbr" ? createMuralMaterial(look, litMaterial, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural }, { defer: defer.murals, small: smallMurals }) : litMaterial(look, { map: createMuralAtlas() }, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural });
+      if (!muralMap) {
+        muralMap = look === "pbr" ? createMuralMaterial(look, litMaterial, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural }, { defer: defer.murals, small: smallMurals }) : litMaterial(look, { map: createMuralAtlas() }, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural });
+        if (buildInTime) patchBuildIn(muralMap, buildInTime);
+      }
       return muralMap;
     },
   };
+  // The build-in clock (build-in.js). Far past the end, the shader does nothing.
+  const buildInTime = buildIn ? { value: 0 } : null;
+  if (buildInTime) patchBuildIn(materials.building, buildInTime);
   // The leaf cards on the trees come with the pbr look (look.js).
   const lightTrees = typeof leafCards === "number";
   const leaves = trees && look === "pbr" && leafCards !== false && leafCards !== 0;
   const propMaterial = createPropMaterial({ wind, look, leaves, coverage: leafCoverage });
   materials.props = propMaterial.material;
+  // The opening camera of the build-in dissolves the props on its line to
+  // the skater (sight-cut.js).
+  const sightCut = buildIn ? createSightCut() : null;
+  if (sightCut) patchSightCut(propMaterial.material, sightCut);
   const byId = new Map();
   // Road markings join the render copy of their surface tile (no extra
   // draw call). The shared meshes, which the physics reads, stay as they are.
@@ -1104,25 +1119,42 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   const markingTiles = new Map([...groundExtras].map(([tile, list]) => [tile, list.length > 1 ? mergeMeshes(list) : list[0]]));
   // The facade kit (cornices, copings, belt courses, house roofs) joins the
   // render copy of its building tile in the same way.
+  const replaceableBuildings = new Set(meshes.filter(({ replacedByOverlay }) => replacedByOverlay === "building").map(({ tile }) => tile));
+  const kitLevel = replaceableBuildings.size
+    ? { ...level, buildings: level.buildings.filter(({ id }) => !replaceableBuildings.has(id)) }
+    : level;
   const shopBoards = [];
-  const signList = kit ? shopSigns(level, fronts) : [];
-  const glbKit = kit && depth && kitGlb && look === "pbr" ? facadeKitPlacements(level, fronts, { signs: signList }) : null;
+  const signList = kit ? shopSigns(kitLevel, fronts) : [];
+  const glbKit = kit && depth && kitGlb && look === "pbr" ? facadeKitPlacements(kitLevel, fronts, { signs: signList }) : null;
   // The pbr look frames each mural with a cap and a base (#198).
-  const kitParts = kit ? facadeKit(level, fronts, shopBoards, undefined, glbKit?.covers ?? null, undefined, { muralFrames: look === "pbr" }) : { tiles: [], depthTiles: [], counts: {} };
+  const kitParts = kit ? facadeKit(kitLevel, fronts, shopBoards, undefined, glbKit?.covers ?? null, undefined, { muralFrames: look === "pbr" }) : { tiles: [], depthTiles: [], counts: {} };
   // The shop names on the GLB sign boards go in the GLB depth tiles, so they hide with their boards.
   const glbNames = glbKit ? boardNamesBatch(glbKit.buildings.flatMap((b) => b.boards), look) : null;
   const glbView = glbKit ? createFacadeKitView(kitGlb, glbKit.buildings, { depthDistance, names: glbNames }) : null;
   if (glbView) root.add(glbView.root);
   const facadeGlb = { on: glbView !== null, loaded: glbView !== null, instances: glbKit?.instances ?? 0, buildings: glbKit?.buildings.length ?? 0, near: 0, shown: 0, lod1: 0, drawCalls: 0, triangles: 0 };
   const kitTiles = new Map(kitParts.tiles.map((t) => [t.tile, t.mesh]));
-  for (const { material, tile, mesh } of meshes) {
+  const bridgeStructures = [];
+  const buildingStructures = [];
+  for (const { material, tile, mesh, replacedByOverlay } of meshes) {
     // A "claimed" mesh is the footprint of a landmark with claim: true —
     // the landmark model draws it; physics still sees the collider.
     if (material === "claimed") continue;
     const extra = material === "surface" ? markingTiles.get(tile) : material === "building" ? kitTiles.get(tile) : null;
     if (extra && material === "surface") markingTiles.delete(tile);
     if (extra && material === "building") kitTiles.delete(tile);
-    addMesh(root, byId, `${material}-${tile}`, geoGeometry(extra ? mergeMeshes([mesh, extra]) : mesh), materials[material], { castShadow: material === "building" });
+    const object = addMesh(root, byId, `${material}-${tile}`, geoGeometry(extra ? mergeMeshes([mesh, extra]) : mesh), materials[material], { castShadow: material === "building" });
+    if (replacedByOverlay === "bridge") bridgeStructures.push({ id: tile, object });
+    if (replacedByOverlay === "building") {
+      buildingStructures.push({ id: tile, object });
+      const building = level.buildings.find(({ id }) => id === tile);
+      if (material !== "building" || !kit || !building) continue;
+      const extras = facadeKit({ ...level, buildings: [building] }, fronts);
+      for (const { mesh: trim } of [...extras.tiles, ...extras.depthTiles]) {
+        const detail = addMesh(root, byId, `replacement-detail-${tile}-${buildingStructures.length}`, geoGeometry(trim), materials.building, { castShadow: true });
+        buildingStructures.push({ id: tile, object: detail });
+      }
+    }
   }
   for (const [tile, mesh] of markingTiles) addMesh(root, byId, `markings-${tile}`, geoGeometry(mesh), materials.surface);
 
@@ -1165,6 +1197,13 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // The shop name boards from the OSM shop and amenity tags (issue #135).
   const signs = kit ? createShopSigns(signList, (params) => litMaterial(look, params, { gradientMap, roughness: 0.7, envLight: ENV_LIGHT.props }), { hot: look === "pbr" }) : null;
   if (signs) root.add(signs.group);
+  // The shop signs and the name decals on the walls drop with their buildings.
+  const attachments = [names, ...(signs?.group.children ?? [])].filter((o) => o?.isMesh && o.geometry.userData.owners);
+  const buildInState = buildInTime ? setUpBuildIn(root, [materials.building, muralMap].filter(Boolean), buildInTime, level, buildIn.origin, attachments) : null;
+
+  // The box view test of the ground tiles, the markings, the murals and the
+  // depth tiles (#490, ground-cull.js). They cast no shadow.
+  groundCull.add(root);
 
   // Kit props load after the level shows. All props are one batch (one
   // draw call); update() picks the LOD of each prop.
@@ -1175,7 +1214,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // `impostors` is false) and the baked leaf cut.
   const treeCost = { impostorKinds: 0, atlasBytes: 0, bakeMs: 0, leafCut: "procedural", leafBakeBytes: 0, leafBakeMs: 0 };
   const treeAtlas = { pixels: null, size: 0 };
-  function addProps(placements, templates, { renderer = null, impostors = true } = {}) {
+  function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
     // in the colors of the season.
@@ -1203,7 +1242,10 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     const all = trees ? { ...templates, ...treeTemplates({ season, cards: leaves ? leafCards : false }), ...glb, ...far } : templates;
     const glbKinds = new Set(Object.keys(glb));
     // Each GLB tree gets its own turn when the data gives none.
-    const placed = (trees ? withProceduralTrees(placements) : placements).map((p) => (glbKinds.has(p.kind) && !p.yaw ? { ...p, yaw: Math.round(unitHash(p.x * 3.7 + p.z * 0.29) * 6283) / 1000 } : p));
+    const placed = (trees ? withProceduralTrees(placements) : placements).map((prop) => {
+      const yaw = glbKinds.has(prop.kind) && !prop.yaw ? Math.round(unitHash(prop.x * 3.7 + prop.z * 0.29) * 6283) / 1000 : prop.yaw;
+      return { ...prop, yaw, replacedByOverlay: replacedByOverlay?.(prop) };
+    });
     const fade = glbKinds.size ? { band: TREE_FADE_BAND, kinds: [...glbKinds] } : null;
     if (fade) TREE_UNIFORMS.uLodFade.value.set(lod0Distance - TREE_FADE_BAND, lod0Distance);
     // The lamp pools and the mulch under the trees on the pbr ground
@@ -1212,6 +1254,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (groundLight) props.groundLight = groundLight;
     propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
     if (leaves) propBatch.mesh.customDepthMaterial = createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
+    // The props are the meshes of the gated sight cut in the AO normal pass.
+    if (sightCut) markSightCut(propBatch.mesh.geometry);
     root.add(propBatch.mesh);
     byId.set("props", propBatch.mesh);
     // The far trees (#281): one card for each tree past the draw distance.
@@ -1230,6 +1274,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     props.loaded = true;
   }
 
+  let wetMapBaked = false;
   return {
     root,
     byId,
@@ -1253,12 +1298,27 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     facadeDepth,
     facadeGlb,
     shopSigns: signs ? { count: signs.count, names: signs.names } : { count: 0, names: [] },
+    // null without the build-in option.
+    buildIn: buildInState,
+    // The sight cut of the props: { uCutTarget, uCutStrength }, or null.
+    sightCut,
     addProps,
     // Shows each prop at one level of detail by its distance from the
     // camera, and hides the far props and depth tiles.
-    update(cameraPosition, seconds = performance.now() / 1000) {
+    update(cameraPosition, seconds = performance.now() / 1000, overlayVisible = false, bridgeOverlayVisible = false, replacedBuildings) {
       propMaterial.time.value = seconds;
+      // The street depth map of the wet ground (#450), baked at the first
+      // rain only, so a dry load does not pay for it.
+      if (!wetMapBaked && materials.surface.userData.uWet?.value > 0) {
+        wetMapBaked = true;
+        const wetMap = materials.surface.userData.setWetMap?.(level.strips);
+        if (wetMap) props.wetMap = wetMap;
+      }
       TREE_UNIFORMS.uLodCamera.value.copy(cameraPosition);
+      for (const { id, object } of bridgeStructures) {
+        object.visible = !(bridgeOverlayVisible === true || bridgeOverlayVisible?.includes?.(id));
+      }
+      for (const { id, object } of buildingStructures) object.visible = !replacedBuildings?.includes(id);
       let farTiles = 0;
       let nearestFar = Infinity;
       for (const t of terrainLods) {
@@ -1286,16 +1346,77 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       facadeDepth.near = near;
       facadeDepth.nearTriangles = nearTriangles;
       if (glbView) {
-        glbView.update(cameraPosition);
+        glbView.update(cameraPosition, buildInState && !buildInState.done ? buildInState.landed : null);
         Object.assign(facadeGlb, { near: glbView.info.near, lod1: glbView.info.lod1, shown: glbView.info.shown, drawCalls: glbView.info.drawCalls, triangles: glbView.info.triangles });
       }
       if (signs) signs.update(cameraPosition);
       if (propBatch) {
-        propBatch.update(cameraPosition);
+        propBatch.update(cameraPosition, seconds, overlayVisible);
         props.drawn = propBatch.info.drawn;
         props.lod0 = propBatch.info.lod0;
       }
       if (farTreeLayer) farTreeLayer.update(cameraPosition);
+    },
+  };
+}
+
+// Gives each building and mural mesh its buildIn attribute, and the shadow
+// caster the same motion. `buildMaterials`: the building and the mural
+// materials. `attachments`: meshes with their own material and owner
+// ranges (the shop signs), which move about the base of their building.
+// Returns { total, lands, end, meshes, time, done, landed(id), set(seconds) }.
+function setUpBuildIn(root, buildMaterials, time, level, origin, attachments = []) {
+  const schedule = buildInSchedule(level.buildings ?? [], origin);
+  const ours = (o) => o.isMesh && buildMaterials.includes(o.material);
+  const targets = root.children.filter((o) => ours(o) && o.geometry.userData.owners);
+  const bases = ownerBases(targets.map((o) => ({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners })));
+  const depth = patchBuildIn(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), time);
+  // The culling of each moved mesh, put back after the last landing.
+  const culled = [...targets, ...attachments].map((o) => [o, o.frustumCulled]);
+  for (const o of targets) {
+    const attr = buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt);
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(attr, 4));
+    // A building in the air must not be culled at its landed place.
+    o.frustumCulled = false;
+    if (o.castShadow) o.customDepthMaterial = depth;
+  }
+  // The meshes of these materials with no owner (a bridge structure) are landed.
+  for (const o of root.children) {
+    if (!ours(o) || o.geometry.attributes.buildIn) continue;
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array }, bases, schedule.landAt), 4));
+  }
+  for (const o of attachments) {
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt), 4));
+    patchBuildIn(o.material, time);
+    if (o.castShadow) o.customDepthMaterial = depth;
+  }
+  for (const o of attachments) o.frustumCulled = false;
+  // The ground cull tests a mesh with its landed box: keep the moved ones
+  // out of that test until the last landing (ground-cull.js).
+  for (const [o] of culled) o.userData.moving = true;
+  return {
+    total: schedule.total,
+    lands: schedule.lands,
+    end: schedule.end,
+    meshes: targets.length,
+    time,
+    get done() {
+      return time.value > schedule.end;
+    },
+    // True when building `id` has landed (or has no landing second).
+    landed(id) {
+      const t = schedule.landAt.get(id);
+      return t === undefined || time.value >= t;
+    },
+    set(seconds) {
+      time.value = seconds;
+      // After the last landing every building is at its place again.
+      if (seconds > schedule.end) {
+        for (const [o, on] of culled) {
+          o.frustumCulled = on;
+          delete o.userData.moving;
+        }
+      }
     },
   };
 }

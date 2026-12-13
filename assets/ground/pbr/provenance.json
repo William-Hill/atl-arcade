@@ -1,4 +1,10 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "Pillow and NumPy",
+    "source": "normal-1024.webp",
+    "method": "Resize each CC0 normal layer to 512 pixels independently and renormalize the vectors before WebP encoding. The game shares the existing 512-pixel albedo atlas across tiers."
+  },
   "tool": "scripts/ground-textures-pbr.py (Poly Haven API download, candidate scores, low-pass delight, resize, ORM pack, WebP)",
   "prompt": null,
   "license": "CC0 1.0",
@@ -7,6 +13,7 @@
     "albedo-1024.webp",
     "albedo-512.webp",
     "normal-1024.webp",
+    "normal-512.webp",
     "orm-512.webp"
   ],
   "layers": [

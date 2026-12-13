@@ -2,13 +2,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createGeoGroundSampler } from "./geo-ground.js";
 import { createLevelEnv } from "../ground.js";
-import { FURNITURE_PROP, levelProps, nearestWay, PLANTER, PROP_SOLID, planterSpots, roofProps, streetProps, yawFrontToward, yawToward } from "./props.js";
+import { FURNITURE_PROP, levelProps, nearestWay, PLANTER, PROP_SOLID, planterSpots, propObstacles, roofProps, streetProps, yawFrontToward, yawToward } from "./props.js";
 import { doorBay, frontEdges } from "./facade-kit.js";
 import { walkStrip } from "./aprons.js";
 import { orientRing } from "./extrude.js";
 import { roofPlan } from "./roof-plan.js";
 import { chooseStyle, hash32, seededRandom, STYLES, wallColor } from "./styles.js";
 import { terrainOf } from "./terrain.js";
+import { isTreeKind } from "./trees.js";
+import { loadLevel } from "../levels.js";
+import { BODY_REACH_PAD } from "../../sim/skate/constants.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
 
@@ -95,6 +98,17 @@ describe("prop placement", () => {
     expect(g.height).toBeCloseTo(ground + PROP_SOLID.tree_round.h, 6);
     expect(createLevelEnv(LEVEL, { props: false }).sampleGround(tree.x, tree.z).height).toBeLessThan(ground + 0.1);
     expect(levelProps(LEVEL).length).toBe(env.props.length);
+  });
+
+  // The limit of #286: a tree collider is its trunk and the reach pad. With
+  // the canopy in the radius the median was 0.92 m and the largest 1.48 m.
+  it("keeps the tree colliders of the level at the trunk", async () => {
+    const radii = propObstacles(levelProps(await loadLevel("beltline-eastside")).filter((p) => !p.roof && isTreeKind(p.kind))).map((o) => o.r + BODY_REACH_PAD);
+    radii.sort((a, b) => a - b);
+    expect(radii.length).toBeGreaterThan(5000);
+    expect(radii[radii.length >> 1]).toBeLessThanOrEqual(0.75);
+    expect(radii.at(-1)).toBeLessThanOrEqual(1.05);
+    expect(radii.filter((r) => r > 1).length).toBeLessThan(radii.length * 0.05);
   });
 
   it("puts a prop at the OSM street furniture points first", () => {
@@ -246,12 +260,22 @@ describe("shop and roof props", () => {
   });
 
   it("takes the roof props from the roof plan, square to the walls", () => {
-    const loft = LEVEL.buildings.find((b) => b.id === "w270469054");
-    const style = STYLES.find((s) => s.id === chooseStyle(loft));
+    // The brick-loft lab building (pick 0) since #406. The brick-loft style
+    // has no solar panels, so every roof part of the plan except the vents
+    // is a roof prop.
+    const loft = LEVEL.buildings.find((b) => b.id === "w211061298");
+    expect(chooseStyle(loft)).toBe("brick-loft");
+    const style = STYLES.find((s) => s.id === "brick-loft");
     const roof = roofProps(loft, style);
     const plan = roofPlan(loft, style).parts.filter((p) => p.kind !== "vent");
     expect(roof.map((p) => [p.kind, p.x, p.z, p.yaw])).toEqual(plan.map((p) => [p.kind, p.x, p.z, p.yaw]));
     expect(roof.some((p) => p.kind === "roof_unit")).toBe(true);
-    expect(doorBay(fronts.get(loft.id), 8)).toBe(fronts.get(loft.id).door);
+    // The door bay of the front comes from the bay count of the style that
+    // the level gives the building (frontWalk()).
+    const front = fronts.get(loft.id);
+    const ring = orientRing(loft.outer, false);
+    const [p0, p1] = [ring[front.edge], ring[(front.edge + 1) % ring.length]];
+    const bays = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / style.bay));
+    expect(doorBay(front, bays)).toBe(front.door);
   });
 });

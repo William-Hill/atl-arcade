@@ -6,20 +6,17 @@ import { SURFACE_COLORS } from "../level/geo/geo-mesh.js";
 import { STYLES } from "../level/geo/styles.js";
 
 describe("lookFor", () => {
-  it("gives pbr to the high tier and toon to the others", () => {
-    expect(lookFor(null, "high")).toBe("pbr");
-    expect(lookFor(null, "phone")).toBe("toon");
-    expect(lookFor(null, "low")).toBe("toon");
+  it("defaults the city to pbr", () => {
+    expect(lookFor(null)).toBe("pbr");
   });
 
   it("lets the URL value win", () => {
-    expect(lookFor("toon", "high")).toBe("toon");
-    expect(lookFor("pbr", "low")).toBe("pbr");
+    expect(lookFor("toon")).toBe("toon");
+    expect(lookFor("pbr")).toBe("pbr");
   });
 
   it("ignores an unknown value", () => {
-    expect(lookFor("photo", "high")).toBe("pbr");
-    expect(lookFor("", "low")).toBe("toon");
+    expect(lookFor("photo")).toBe("pbr");
   });
 });
 

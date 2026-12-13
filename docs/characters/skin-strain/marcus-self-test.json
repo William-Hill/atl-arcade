@@ -1,0 +1,102 @@
+{
+  "source": "assets/skaters/marcus/skater.glb",
+  "cases": [
+    {
+      "case": "rest pose",
+      "expected": "pass",
+      "failures": [],
+      "p99": 1.0,
+      "p01": 1.0,
+      "ok": true
+    },
+    {
+      "case": "broken weight",
+      "expected": "stretch in forearm_L",
+      "failures": [
+        {
+          "frame": 0,
+          "region": "upper_arm_L",
+          "kind": "stretch",
+          "p99": 71.6927,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "forearm_L",
+          "kind": "stretch",
+          "p99": 344.5585,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "hand_L",
+          "kind": "stretch",
+          "p99": 48.2961,
+          "p01": 1.0
+        },
+        {
+          "frame": 0,
+          "region": "shoulder_R",
+          "kind": "stretch",
+          "p99": 2.3655,
+          "p01": 0.367
+        },
+        {
+          "frame": 0,
+          "region": "upper_arm_R",
+          "kind": "stretch",
+          "p99": 2.2031,
+          "p01": 0.6514
+        }
+      ],
+      "p99": 344.5585,
+      "p01": 1.0,
+      "ok": true
+    },
+    {
+      "case": "crushed shoulder",
+      "expected": "crush in shoulder_L",
+      "failures": [
+        {
+          "frame": 0,
+          "region": "shoulder_L",
+          "kind": "stretch",
+          "p99": 2.2015,
+          "p01": 0.1876
+        },
+        {
+          "frame": 0,
+          "region": "shoulder_L",
+          "kind": "crush",
+          "p99": 2.2015,
+          "p01": 0.1876
+        },
+        {
+          "frame": 0,
+          "region": "upper_arm_L",
+          "kind": "crush",
+          "p99": 0.25,
+          "p01": 0.25
+        },
+        {
+          "frame": 0,
+          "region": "forearm_L",
+          "kind": "crush",
+          "p99": 0.25,
+          "p01": 0.25
+        },
+        {
+          "frame": 0,
+          "region": "hand_L",
+          "kind": "crush",
+          "p99": 0.25,
+          "p01": 0.25
+        }
+      ],
+      "p99": 2.2015,
+      "p01": 0.1876,
+      "ok": true
+    }
+  ],
+  "pass": true
+}

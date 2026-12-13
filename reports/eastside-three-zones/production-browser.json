@@ -1,0 +1,236 @@
+[
+  {
+    "device": "desktop",
+    "site": "Freedom Parkway",
+    "image": "desktop-freedom-parkway.jpg",
+    "start": {
+      "position": [
+        337.07,
+        24.259299545288087,
+        -1.3
+      ],
+      "yaw": 1.464
+    },
+    "end": [
+      339.6577018358222,
+      24.164543143417855,
+      -25.448721189809493
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w83291377",
+    "viewport": [
+      1184,
+      666
+    ],
+    "look": "pbr",
+    "frames": 161,
+    "fps": 59.880239520962,
+    "p95": 16.800000000000182,
+    "distance": 24.286970496426097
+  },
+  {
+    "device": "desktop",
+    "site": "North Avenue",
+    "image": "desktop-north-avenue.jpg",
+    "start": {
+      "position": [
+        24,
+        14.130824931859973,
+        -719.65
+      ],
+      "yaw": 3.141592653589793
+    },
+    "end": [
+      -1.9427101744837514,
+      12.294563091376052,
+      -719.5905156629889
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w741961718",
+    "viewport": [
+      1184,
+      666
+    ],
+    "look": "pbr",
+    "frames": 170,
+    "fps": 59.880239520962,
+    "p95": 16.799999999999272,
+    "distance": 25.942778370552613
+  },
+  {
+    "device": "desktop",
+    "site": "Krog",
+    "image": "desktop-krog.jpg",
+    "start": {
+      "position": [
+        -150.89,
+        33.57239889144898,
+        793.48
+      ],
+      "yaw": -1.73
+    },
+    "end": [
+      -147.0861605928916,
+      33.264243001818635,
+      769.7794941538856
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w83291377",
+    "viewport": [
+      1184,
+      666
+    ],
+    "look": "pbr",
+    "frames": 163,
+    "fps": 59.880239520968516,
+    "p95": 16.80000000000109,
+    "distance": 24.00381577159712
+  },
+  {
+    "device": "phone-emulated",
+    "site": "Freedom Parkway",
+    "image": "phone-emulated-freedom-parkway.jpg",
+    "start": {
+      "position": [
+        337.07,
+        24.259299545288087,
+        -1.3
+      ],
+      "yaw": 1.464
+    },
+    "end": [
+      339.6577018358222,
+      24.164543143417855,
+      -25.448721189809493
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w83291377",
+    "viewport": [
+      823,
+      393
+    ],
+    "look": "pbr",
+    "frames": 173,
+    "fps": 59.880239520962,
+    "p95": 16.799999999999272,
+    "distance": 24.286970496426097
+  },
+  {
+    "device": "phone-emulated",
+    "site": "North Avenue",
+    "image": "phone-emulated-north-avenue.jpg",
+    "start": {
+      "position": [
+        24,
+        14.130824931859973,
+        -719.65
+      ],
+      "yaw": 3.141592653589793
+    },
+    "end": [
+      -1.9427101744837514,
+      12.294563091376052,
+      -719.5905156629889
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w741961718",
+    "viewport": [
+      823,
+      393
+    ],
+    "look": "pbr",
+    "frames": 172,
+    "fps": 59.880239520962,
+    "p95": 16.799999999999272,
+    "distance": 25.942778370552613
+  },
+  {
+    "device": "phone-emulated",
+    "site": "Krog",
+    "image": "phone-emulated-krog.jpg",
+    "start": {
+      "position": [
+        -150.89,
+        33.57239889144898,
+        793.48
+      ],
+      "yaw": -1.73
+    },
+    "end": [
+      -147.0861605928916,
+      33.264243001818635,
+      769.7794941538856
+    ],
+    "stats": {
+      "snaps": 0,
+      "falls": 0,
+      "exits": 0,
+      "grindTime": 0,
+      "styles": 0,
+      "respawns": 0,
+      "bonks": 0,
+      "slides": 0
+    },
+    "ticks": 180,
+    "ground": "w83291377",
+    "viewport": [
+      823,
+      393
+    ],
+    "look": "pbr",
+    "frames": 166,
+    "fps": 59.88023952095548,
+    "p95": 16.80000000000291,
+    "distance": 24.00381577159712
+  }
+]

@@ -1,4 +1,18 @@
 {
+  "runtimeOptimization": {
+    "date": "2026-12-06",
+    "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",
+    "assets": [
+      "box_truck.glb",
+      "bus.glb",
+      "hatchback.glb",
+      "pickup.glb",
+      "sedan.glb",
+      "taxi.glb",
+      "van.glb"
+    ],
+    "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
+  },
   "date": "2026-11-04",
   "tool": "Meshy text-to-3D API (POST /openapi/v2/text-to-3d, preview then refine), then Blender 5.2.3 LTS headless (scripts/blender/street_props.py): join, weld UV seams, drop floating parts, recalc normals, smooth by angle 30 deg, scale to meters, origin at bottom center, +z forward / +y up, Draco GLB export",
   "pipeline": "node scripts/assets/meshy-street-props.mjs (needs MESHY_API_KEY in env; raw downloads go to .meshy-raw/, git-ignored)",

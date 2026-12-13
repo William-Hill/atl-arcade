@@ -1,0 +1,33 @@
+{
+  "asset": "montag-access-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Continue the Eastside Trail for 75 meters south of the Highland Avenue bridge, modeling the Montag Circle access, shaded verges and Mariposa Lofts in PBR. Match the route, roadway and sidewalks to the mapped surfaces.",
+  "method": "Original geometry follows the existing mapping and terrain. Photographs guide red brick, pale bands, recessed balconies, galvanized edge fencing, and wooded trail shoulders. Street and building widths follow the modeled map. The fence extent, tree dimensions and window rhythms are visual estimates. The photographs serve as reference for the modeled surfaces.",
+  "credits": [
+    {
+      "name": "Real Property Research Group / Georgia Department of Community Affairs",
+      "url": "https://dca.georgia.gov/document/applications/2020-503madreymspdf/download#page=119",
+      "use": "Two Mariposa Lofts exterior photographs and the four-story building profile."
+    },
+    {
+      "name": "jjnix / Rails-to-Trails Conservancy",
+      "url": "https://www.traillink.com/trail-photo/eastside-trail-(atlanta)_52426/",
+      "use": "Ground-level photo south of Highland Avenue showing the southward corridor's paving, chain-link railing and planted edges."
+    },
+    {
+      "name": "Atlanta Beltline",
+      "url": "https://a-us.storyblok.com/f/1020195/x/a2df27483d/atlanta-beltline-subarea-5-master-plan-original-2009.pdf#page=102",
+      "use": "Historical photograph looking south from Highland and notes on the access by Mariposa."
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "Aerial photography for canopy mass, building setback, connector location and the trail's relationship to the streets. The small poolside roof guides the one-story proxy; its height is an estimate."
+    },
+    {
+      "name": "OpenStreetMap contributors / USGS 3DEP",
+      "use": "Existing mapped centerlines, building footprint and ground elevations."
+    }
+  ]
+}

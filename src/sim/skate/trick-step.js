@@ -131,6 +131,9 @@ function currentTrick(s, stanceMeters) {
 }
 
 function startGrab(s, dir, held) {
+  // The air after a grind balance out is the bail (R10). It has no grab, so
+  // the bail air adds no link to the combo that the bail reset (#479).
+  if (s.airFrom === "fall") return;
   const g = grabFor(dir);
   // startT is on the sim clock: a coyote jump resets airTime, not the clock.
   s.grab = { ...g, dir, startAir: s.airTime, startT: s.time, hold: 0, held: Boolean(held) };

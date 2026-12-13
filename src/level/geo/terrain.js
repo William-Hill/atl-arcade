@@ -248,7 +248,7 @@ function rawDeck(level, L, seen = new Set()) {
   if (!m) raws.set(level, (m = new Map()));
   if (m.has(L.id)) return m.get(L.id);
   seen.add(L.id);
-  const t = terrainOf(level);
+  const t = terrainOf(level.bridgeTerrain?.[L.id] ?? level);
   const pts = L.points;
   const cum = L.cum;
   const [a0, a1] = L.span;
@@ -313,7 +313,7 @@ export function bridgeDeck(level, s) {
   const layouts = bridgeLayouts(level.strips);
   const L = layouts.get(s.id);
   const raw = rawDeck(level, layouts.get(L.host ?? L.id));
-  const t = terrainOf(level);
+  const t = terrainOf(level.bridgeTerrain?.[L.id] ?? level);
   // The run-on weight: 0 at J, 1 a little before the OSM end, so the whole
   // mitered end edge of the span (a turn of up to 35 degrees) is on the line.
   const half = L.width / 2;

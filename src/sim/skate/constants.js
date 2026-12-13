@@ -2,6 +2,15 @@
 // Comments give min / typical / max so a tuner knows the safe range.
 // Units: meters, seconds, radians. Yaw 0 faces +x; positive yaw turns left.
 
+// The skinned mesh of the skater reaches past the body radius: the arms and
+// the stroke of a push go out to the side. The median side reach in a ride
+// is 0.44 m (Nia) and 0.49 m (Marcus) from the skater position (#286,
+// docs/decisions.md 2026-12-01). The solids that the skater meets head on
+// (the trees, the lamps, the parked cars, the building walls) are this much
+// wider in the skater's ground (src/level/ground.js), so the mesh stays out
+// of them. The body radius stays the capsule of the grinds and the ramps.
+export const BODY_REACH_PAD = 0.15;
+
 export const SKATE = {
   // Speed
   maxSpeed: 12, // m/s. min 8 / typical 12 / max 16. Cap after pushes.
@@ -51,11 +60,17 @@ export const SKATER_BODY = {
 // Follow camera, THPS style: behind and above, leads the travel direction,
 // pulls back with speed, smooths through turns.
 export const CAMERA = {
-  distance: 6.5, // m behind the skater at rest. min 4 / typical 6.5 / max 10.
+  distance: 5.6, // m behind the skater at rest.
   height: 2.8, // m above the skater's feet. min 1.5 / typical 2.8 / max 5.
   lookAhead: 3.0, // m ahead of the skater that the camera looks at, at full speed. min 0 / typical 3 / max 6.
   lookHeight: 1.0, // m above the feet for the look-at point. min 0.5 / typical 1 / max 1.6.
-  speedPullback: 0.22, // extra m of distance per m/s. min 0 / typical 0.22 / max 0.5.
+  // On a tall screen (width / height under portraitAspect) the camera comes
+  // closer and lower and aims higher: the skater is bigger and sits in the
+  // lower half, and the city ahead fills the top, not the trail under the
+  // camera (sim/camera.js framingFor).
+  portraitAspect: 0.8,
+  portrait: { distance: 4.5, height: 2.2, lookHeight: 1.5 },
+  speedPullback: 0.17, // extra m of distance per m/s.
   maxPullback: 3.0, // m cap on the speed pullback. min 0 / typical 3 / max 6.
   yawSmoothing: 5.0, // 1/s rate the camera yaw chases the skater yaw. min 2 / typical 5 / max 12.
   maxYawRate: 3.0, // rad/s cap on the camera swing, so a turnaround takes about 1 s. min 1.5 / typical 3 / max 6.
@@ -87,6 +102,9 @@ export const GRIND = {
   snapBelow: 0.35, // m the rail may sit below the feet (airborne approach). min 0.1 / typical 0.35 / max 1.
   snapAbove: 0.9, // m the rail may sit above the feet (rolling approach). min 0.4 / typical 0.9 / max 1.5.
   minAlongDot: 0.5, // |cos| between heading and tangent needed to snap. min 0.3 / typical 0.5 / max 0.8.
+  // m of edge that must be ahead of the skater at the snap point (#478). Under it, a held GRIND at the
+  // end of a rail snapped again after each resnapCooldown, for a grind of 0 m. min 0.05 / typical 0.3 / max 0.6.
+  minAhead: 0.3,
   minSpeed: 2.5, // m/s floor for the grind speed at snap. min 1 / typical 2.5 / max 4.
   friction: 0.6, // m/s^2 speed lost while grinding. min 0 / typical 0.6 / max 2.
   balanceDrift: 0.55, // 1/s constant lean push. min 0.2 / typical 0.55 / max 1.2.

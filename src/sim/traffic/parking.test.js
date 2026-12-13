@@ -3,6 +3,7 @@ import { PARKING, parkedCars } from "./parking.js";
 import { CAR_SIZE, MAIN_STREETS, carBodyDistance } from "./traffic.js";
 import { createGeoGroundSampler, distanceToSegment } from "../../level/geo/geo-ground.js";
 import { createLevelEnv } from "../../level/ground.js";
+import { loadLevel } from "../../level/levels.js";
 import beltline from "../../../levels/beltline-eastside/level.json" with { type: "json" };
 
 const TOWN = {
@@ -79,6 +80,20 @@ describe("parked cars", () => {
     }
   });
 
+  it("keeps clear of a mapped crossing that the level marks", () => {
+    const elm = cars.filter((c) => stripOf(c) === "e1");
+    expect(elm.length).toBeGreaterThan(0);
+    const { x, z } = elm[0];
+    const crossing = { id: "x1", keepClear: true, points: [[x, z - 6], [x, z + 6]] };
+    const marked = parkedCars({ ...TOWN, crossings: [crossing] }, sample, { mainStreets: [["Main Street"]] });
+    const reach = (c) => Math.abs(c.x - x) < CAR_SIZE[c.kind].length / 2 + PARKING.crossingGap && Math.abs(c.z - z) < 6;
+    expect(cars.some(reach)).toBe(true);
+    expect(marked.some(reach)).toBe(false);
+    // A crossing with no mark changes nothing.
+    const plain = parkedCars({ ...TOWN, crossings: [{ ...crossing, keepClear: false }] }, sample, { mainStreets: [["Main Street"]] });
+    expect(plain).toEqual(cars);
+  });
+
   it("gives the same cars on every load", () => {
     expect(parkedCars(TOWN, sample, { mainStreets: [["Main Street"]] })).toEqual(cars);
   });
@@ -107,5 +122,20 @@ describe("parked cars on the BeltLine level", () => {
         }
       }
     }
+  });
+});
+
+// main.js gives parkedCars() the skater ground, where the trees, the lamps
+// and the walls are wider by the reach pad (#286). A car spot with a corner
+// on a padded solid is left empty, so the pad removes a few cars, not many.
+describe("parked cars on the full level with the reach pad (#286)", () => {
+  it("keeps the car count and keeps each car on its street", async () => {
+    const level = await loadLevel("beltline-eastside");
+    const env = createLevelEnv(level);
+    const cars = parkedCars(level, env.sampleGround);
+    expect(cars.length).toBeGreaterThanOrEqual(445);
+    expect(cars.length).toBeLessThanOrEqual(460);
+    const streets = new Set(level.strips.filter((s) => s.kind === "street").map((s) => s.id));
+    for (const c of cars) expect(streets.has(env.sampleGround(c.x, c.z)?.id), c.id).toBe(true);
   });
 });

@@ -6,6 +6,46 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Skate objects out of the planting beds (#518), 2026-12-09
+
+Branch `claude/gracious-ride-aojebp` from `main` (train 2, lane L5). Design: `docs/decisions.md`, December 9, 2026. Rules: `docs/skate-object-placement.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Keep-out rings of the planting beds, prop circles, gap at a prop, `path-ledge` rule | `src/level/skate-placement.js`, `levels/beltline-eastside/planting-beds.json`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js` |
+| Minimum counts and bed check in `--check` | `scripts/place-skate-objects.mjs` | Vitest; `node scripts/place-skate-objects.mjs --check` |
+| Lap by the trail center, straight after an edge | `src/playtest/skate-lap.js` | Vitest `skate-lap.test.js` (3 grinds, no fall, no wall slide) |
+| One trim material for the two skate feature views | `src/render/skatepark-view.js`, `src/main.js` 541 to 545 | Playwright `e2e/skate-objects.spec.js` |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
+## Blind clip scorecard (#451), 2026-11-29
+
+Branch `claude/sweet-euler-1syy1m` from `main`. Measure only: no clip or GLB changed. Report: `docs/characters/clip-scorecard/README.md`. Design: `docs/decisions.md`, 2026-11-29.
+
+| Part | Where | Verified |
+|---|---|---|
+| Film on a stepped clock, fixed view and play camera, strips and close-ups | `scripts/skater-clip-frames.mjs`, `src/main.js` (`__atl.skaterModel.filmClip`) | Playwright `e2e/clip-film.spec.js`; film run with 0 console errors |
+| Rubric, judge prompt, scorecard of 45 clips, judge spread | `docs/characters/clip-scorecard/` | 14 blind subagent judges; each fault checked on the full-size frame |
+
+NOT verified: no person or real skater looked at the clips or scores; the film has no foot IK, secondary motion or game spin turn; the full Playwright suite did not run; the owner set the bar at 5 of 10 (26 clips below it), but the follow-up issues are not created yet.
+
+## chooseStyle() level mismatch, 2026-11-28
+
+Branch `fix/choosestyle-level-tag` from `feat/407-victorian-house`. Design: `docs/decisions.md`, 2026-11-28. `withStyleDistricts()` tags each building with its anchor district at load time, so `chooseStyle(b)` equals `chooseStyle(b, level)` for every building (16 differed before). Verified: Vitest `style-districts.test.js` and the full suite; lab captures `reports/lab/shotgun-house-7-pbr-level-tag/`, `reports/lab/storefront-8-pbr-level-tag/` (with the 1-tower copy of `e2e/lab.spec.js`, as for #407). NOT verified: no person looked at it; the full Playwright suite did not run.
+
+## Victorian house style and historic district mix (#407), 2026-11-28
+
+Branch `feat/407-victorian-house` from `main`. Sources: `docs/research/2026-11-28-inman-park-victorian.md`. Design: `docs/decisions.md`, 2026-11-28. `styles.js` edits are additive (#406 also edits `chooseStyle()`).
+
+| Part | Where | Verified |
+|---|---|---|
+| `victorian-house` style, hip roof with front gable, corner turret, wrap porch on turned posts | `src/level/geo/styles.js`, `src/level/geo/facade-kit.js` (`victorianRoof`, `victorianTurret`, `victorianPorch`) | Vitest `victorian.test.js`; lab captures `reports/lab/victorian-house-0-pbr/`, `reports/lab/victorian-house-37-pbr/` |
+| City historic district boundaries and the district mix | `scripts/historic-districts.mjs`, `levels/beltline-eastside/historic-districts.json`, `src/level/geo/historic-districts.js`, `src/level/levels.js` | Vitest `historic-districts.test.js` |
+| Triangle budget | `src/level/geo/victorian.test.js` | Vitest (Victorian mean 1046, max 2319; shotgun mean 1040, max 3430) |
+
+NOT verified: no person looked at the houses in the game; the lab captures used a copy of `e2e/lab.spec.js` that waits for 1 landmark tower, because in this container the PBR landmark textures never report loaded (on `main` too); the Chapter 20L district regulations were not read (the City site refused the fetch).
+
 ## One-button sets, SPIN rule, goal reachability, banned words (#336, #342), 2026-11-27
 
 Branch `claude/gifted-darwin-mhhrm3` from `main` (wave 2 step 2, lane O). Design: `docs/decisions.md`, 2026-11-27. No change to `src/main.js`, the trick HUD, or `perfectHitStopMs` (lane H owns them).
@@ -314,3 +354,52 @@ Branch `feat/305-callouts` from `epic/city-look`; draft PR, base `epic/city-look
 | Hooks: landmark claim, combo bank | `src/main.js` | NOT verified by the spec: it pushes the claim and combo callouts through `window.__atl.callouts`, not through a real claim or a real bank |
 
 NOT verified: the 55 FPS gate (3.5 FPS in this container with or without the callouts); the motion at full speed; a real phone.
+
+## #318 Facade rule file, 2026-12-01
+
+Branch `devin/1796149096-318-facade-rules` from `main`; draft PR into `main`. Design: `docs/decisions.md`, 2026-12-01.
+
+| Part | Where | Verified |
+|---|---|---|
+| Rule file parse, match, first match, override, default (pure) | `src/level/geo/facade-rules.js` | Vitest `facade-rules.test.js` |
+| Style, roof, pitch from the rule | `src/level/geo/styles.js`, `src/level/geo/facade-kit.js` | Same Vitest file |
+| Live (empty) and sample rule files | `levels/beltline-eastside/facade-rules*.json`, `src/level/levels.js` | Playwright `e2e/facade-rules.spec.js`: empty file vs `main` screenshot diff; sample shots at 4 restyled buildings |
+
+NOT verified: a rule file on a level other than BeltLine Eastside (only that level has one); FPS (SwiftShader).
+
+## #484 and #490 Zone seams and view tests, 2026-12-08
+
+Branch `claude/affectionate-hypatia-60t9al` from `main` at `6e236b5c`; one pull request to `main`. Design and rejected alternatives: `docs/decisions.md`, December 8, 2026. Evidence and the list of items not verified: `reports/zone-seams/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Decal depth order from geometry (pure) | `src/render/overlay-depth.js` | Vitest `overlay-depth.test.js`; Playwright `e2e/zone-seams.spec.js` (delayed swap, failed load) |
+| Box view test for ground meshes | `src/render/ground-cull.js`, `seesBox` in `src/render/view-cull.js` | Vitest; Playwright `e2e/zone-seams.spec.js` (three angles, look-back turn) |
+| Hooks | `src/main.js` (import, `?groundcull=0`, one update call, two debug entries) | Same spec |
+
+Open follow-ups: an art bake for the saw cut sheets that lie partly above the pavement and for the north approach of the Ralph McGill bridge (`scripts/blender/` owns it); far tree coverage (#288).
+
+## WCAG 2.1 AA check and text page (#259), 2026-12-09
+
+Branch `claude/nice-dijkstra-2vz9vl` from `main` (train 2, lane L6). Design: `docs/decisions.md`, 2026-12-09. The style pass #302 is a stacked branch on this one.
+
+| Part | Where | Verified |
+|---|---|---|
+| axe-core check, contrast over any scene, keyboard-only walk, reduced motion | `e2e/a11y.spec.js`, `e2e/a11y-helpers.js` | Playwright (6 tests, `?look=toon`); screenshots `e2e/__screenshots__/a11y-*.jpg` |
+| Text page with all facts, story cards and sources | `facts.html`, `src/ui/text-page.js`, `src/ui/text-page.css`, `tools/vite/text-page.js` | Vitest `text-page.test.js`; Playwright `a11y.spec.js`; `npm run build` |
+| Start screen: Tab focus, link to the text page, text on pills | `src/ui/front-screen.js`, `src/ui/skater-select.js` | Playwright `a11y.spec.js` |
+| Button names, map Tab loop, default focus ring | `src/ui/` (settings, photo, trick list, map, Guide, results, turn hint), `src/shell.css` | Playwright `a11y.spec.js` |
+
+NOT verified: no screen reader, no screen reader user, no person, no physical phone; the PBR look; the full Playwright suite did not run.
+
+## Style tokens for the menus and the HUD (#302), 2026-12-09
+
+Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #259 first). Design: `docs/decisions.md`, 2026-12-09.
+
+| Part | Where | Verified |
+|---|---|---|
+| One sheet of tokens: colors, type, shapes, states | `src/ui/tokens.css` | Vitest `src/ui/tokens.test.js` |
+| Each sheet and each style string uses the tokens | `src/shell.css`, `src/ui/*.css`, `src/ui/*.js` | Vitest `src/ui/tokens.test.js` |
+| Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
+
+NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.

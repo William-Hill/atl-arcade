@@ -1,0 +1,132 @@
+{
+  "dry-day": {
+    "time": 14,
+    "weather": {
+      "kind": "clear",
+      "day": 333,
+      "hour": 14,
+      "elevation": 31.080380785264797,
+      "lit": 0,
+      "wet": 0,
+      "rain": 0
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 340,
+        "triangles": 1065800,
+        "textures": 80,
+        "geometries": 204,
+        "frameMs": 5665
+      },
+      "gutter": {
+        "calls": 338,
+        "triangles": 907950,
+        "textures": 80,
+        "geometries": 205,
+        "frameMs": 3986
+      },
+      "trail": {
+        "calls": 249,
+        "triangles": 741857,
+        "textures": 94,
+        "geometries": 237,
+        "frameMs": 3808
+      }
+    },
+    "wetMap": null
+  },
+  "rain-day": {
+    "time": 14,
+    "weather": {
+      "kind": "rain",
+      "day": 333,
+      "hour": 14,
+      "elevation": 31.080380785264797,
+      "lit": 0,
+      "wet": 1,
+      "rain": 0.6
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 342,
+        "triangles": 1073000,
+        "textures": 83,
+        "geometries": 206,
+        "frameMs": 6119
+      },
+      "gutter": {
+        "calls": 340,
+        "triangles": 915150,
+        "textures": 83,
+        "geometries": 207,
+        "frameMs": 4160
+      },
+      "trail": {
+        "calls": 251,
+        "triangles": 749057,
+        "textures": 97,
+        "geometries": 239,
+        "frameMs": 3937
+      }
+    },
+    "wetMap": null
+  },
+  "rain-dusk": {
+    "time": 17.6,
+    "weather": {
+      "kind": "rain",
+      "day": 333,
+      "hour": 17.6,
+      "elevation": -0.09644636795497272,
+      "lit": 1,
+      "wet": 1,
+      "rain": 0.6
+    },
+    "cuts": null,
+    "views": {
+      "street": {
+        "calls": 343,
+        "triangles": 1072742,
+        "textures": 83,
+        "geometries": 207,
+        "frameMs": 4994
+      },
+      "gutter": {
+        "calls": 341,
+        "triangles": 1038012,
+        "textures": 83,
+        "geometries": 208,
+        "frameMs": 4039
+      },
+      "trail": {
+        "calls": 251,
+        "triangles": 812460,
+        "textures": 97,
+        "geometries": 240,
+        "frameMs": 3515
+      }
+    },
+    "wetMap": null
+  },
+  "move": {
+    "step": 0.03,
+    "up": 0.5,
+    "meanDiff": 13.497745422979797,
+    "maxDiff": 13.706955295138888,
+    "diffs": [
+      13.706955295138888,
+      13.635894097222222,
+      13.592491319444445,
+      13.509424913194444,
+      13.47953125,
+      13.464576822916667,
+      13.43720703125,
+      13.443430989583334,
+      13.446336805555555,
+      13.375384114583333,
+      13.383967013888888
+    ]
+  }
+}

@@ -13,6 +13,8 @@
 //   10 m of the BeltLine trail or a park path, and never within 25 m of the
 //   spawn. Each car stands only on street: its center and its 4 corners
 //   sample as a street strip.
+// - Never on a mapped crossing that the level marks `keepClear` (#509): the
+//   curb ramps at its two ends stay open.
 
 import { CAR_COLORS, CAR_SIZE, MAIN_STREETS } from "./traffic.js";
 import { streetIntersections } from "../../level/geo/signs.js";
@@ -28,6 +30,7 @@ export const PARKING = {
   curbGap: 0.35, // m from the curb to the car side.
   intersectionGap: 14, // m
   trailGap: 10, // m
+  crossingGap: 1.5, // m from the end of a car to the line of a keep-clear crossing.
   spawnGap: 25, // m
   max: 600, // a safety cap; the level gives about 500.
 };
@@ -95,6 +98,18 @@ export function parkedCars(level, sample, { heightAt = () => 0, mainStreets = MA
     return false;
   }
 
+  const keepClear = (level.crossings ?? []).filter((c) => c.keepClear);
+  function onCrossing(x, z, size) {
+    for (const c of keepClear) {
+      for (let i = 0; i < c.points.length - 1; i += 1) {
+        const [ax, az] = c.points[i];
+        const [bx, bz] = c.points[i + 1];
+        if (distanceToSegment(x, z, ax, az, bx, bz) < size.length / 2 + PARKING.crossingGap) return true;
+      }
+    }
+    return false;
+  }
+
   function onStreet(x, z, dx, dz, size) {
     const hl = size.length / 2;
     const hw = size.width / 2;
@@ -120,6 +135,11 @@ export function parkedCars(level, sample, { heightAt = () => 0, mainStreets = MA
         if (Math.hypot(cx - sx, cz - sz) < PARKING.spawnGap) return;
         if (nodes.some((n) => Math.hypot(n.x - cx, n.z - cz) < PARKING.intersectionGap)) return;
         if (nearTrail(cx, cz)) return;
+        if (onCrossing(cx, cz, size)) {
+          // Take the color draw of this car, so the next cars of the street stay the same.
+          rand();
+          return;
+        }
         if (!onStreet(cx, cz, dx, dz, size)) return;
         // A car faces the way of traffic on its curb (right-hand traffic).
         const fx = side > 0 ? dx : -dx;

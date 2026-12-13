@@ -5,6 +5,9 @@
 // Colors are [r, g, b] in 0..1. The look follows Atlanta at its best: warm
 // brick, painted stucco, bright storefronts, clean glass.
 
+import { houseEraStyle, styleFromParcel } from "./parcel-style.js";
+import { districtStyleMix } from "./historic-districts.js";
+
 export const STYLES = [
   {
     id: "brick-loft",
@@ -197,6 +200,29 @@ export const STYLES = [
     awnings: 0,
     roof: {},
   },
+  {
+    // The Inman Park Victorian (Queen Anne) house (#407): a steep hip roof
+    // with a front gable, a corner turret on some houses, a wrap porch with
+    // turned posts, tall narrow windows, and painted wood siding in the
+    // historic color sets (facade-kit.js victorianRoof(), victorianTurret(),
+    // victorianPorch()). It is last in the list, so the indices of the
+    // other styles do not change. Sources:
+    // docs/research/2026-11-28-inman-park-victorian.md.
+    id: "victorian-house",
+    walls: [[0.56, 0.66, 0.5], [0.86, 0.72, 0.42], [0.5, 0.6, 0.72], [0.72, 0.46, 0.4], [0.93, 0.88, 0.74], [0.7, 0.6, 0.76]],
+    trim: [0.97, 0.94, 0.86],
+    glass: [0.2, 0.28, 0.38],
+    floorHeight: 3.8,
+    bay: 2.6,
+    window: [0.3, 0.64],
+    parapet: 0.35,
+    storefront: false,
+    awnings: 0,
+    roof: {},
+    // The accent color of the gable, the turret, and the posts: one of
+    // these by building id, a darker set against the body color.
+    accents: [[0.36, 0.2, 0.18], [0.2, 0.32, 0.26], [0.24, 0.26, 0.4], [0.62, 0.44, 0.16]],
+  },
 ];
 
 // The belt course of the facade kit: a ledge over the ground floor of a
@@ -339,6 +365,17 @@ function districtOf(b, level) {
   return best?.id ?? null;
 }
 
+// Pure: the level with `styleDistrict` on each building: the id of its
+// anchor district (districtOf()), or null. chooseStyle(b) then reads the
+// tag, so every call gives the same style with or without the level: the
+// porch fronts, the lab, the props, and the shop signs (no level) agree
+// with the mesh build (with the level). The input level does not change.
+export function withStyleDistricts(level) {
+  if (!level?.buildings?.length || !anchors(level).length) return level;
+  const buildings = level.buildings.map((b) => (b.outer?.length >= 3 ? { ...b, styleDistrict: districtOf(b, level) } : b));
+  return { ...level, buildings };
+}
+
 // The styles a district mix can change: the housing, apartment, loft, and
 // warehouse stock. A storefront stays a storefront (the shop fronts, the
 // aprons, and the street walls depend on it), and a garage or a tower keeps
@@ -346,14 +383,33 @@ function districtOf(b, level) {
 const RESTYLEABLE = new Set(["modern-apartment", "stucco-apartment", "craftsman-house", "shotgun-house", "brick-loft", "brick-warehouse", "industrial-shed"]);
 
 // Picks the style for one building: a landmark name, then the OSM building
-// type, then the OSM wall material (brick), then the size and height, with
+// type, then the OSM wall material (brick), then the Fulton County parcel
+// data (land use and year built), then the size and height, with
 // the district mix for the stock that can change hands. Deterministic for a
 // building id.
+// The historic district mix (historic-districts.js, #407) goes after every
+// other rule: it changes only a house in a City historic district.
+// The facade rule file (facade-rules.js, #318) goes before every rule
+// here: a building with a `facadeRule` tag (withFacadeRules()) takes its
+// style as it is, with no district mix.
 export function chooseStyle(b, level = null) {
+  if (b.facadeRule?.style) return b.facadeRule.style;
+  return districtStyleMix(b, baseStyle(b, level));
+}
+
+function baseStyle(b, level = null) {
   for (const [re, id] of BY_NAME) if (re.test(b.name ?? "")) return id;
-  if (b.type && BY_TYPE[b.type]) return BY_TYPE[b.type];
+  if (b.type && BY_TYPE[b.type]) {
+    const t = BY_TYPE[b.type];
+    // An OSM house type: the Fulton County year built picks the house era
+    // (#406, src/level/geo/parcel-style.js houseEraStyle()).
+    return (HOUSE_STYLES.has(t) && houseEraStyle(b, footprintArea(b.outer))) || t;
+  }
   const area = footprintArea(b.outer);
   if (b.material === "brick" && area >= 220) return area > 2500 ? "brick-warehouse" : "brick-loft";
+  // The Fulton County parcel data (issue #406, src/level/geo/parcel-style.js).
+  const fromParcel = styleFromParcel(b, area);
+  if (fromParcel) return fromParcel;
   const r = hash32(b.id) % 100;
   let pick;
   if (area < 40) pick = "garage";
@@ -363,7 +419,10 @@ export function chooseStyle(b, level = null) {
   else if (area > 2500) pick = r < 50 ? "brick-warehouse" : "industrial-shed";
   else if (area > 900) pick = r < 60 ? "storefront" : "brick-loft";
   else pick = r < 40 ? "storefront" : r < 70 ? "stucco-apartment" : "brick-loft";
-  const d = level && RESTYLEABLE.has(pick) ? districtOf(b, level) : null;
+  // The load-time tag (withStyleDistricts()) comes first, so a call with
+  // no level gives the same style as a call with the level.
+  const tagged = b.styleDistrict !== undefined;
+  const d = RESTYLEABLE.has(pick) ? (tagged ? b.styleDistrict : level ? districtOf(b, level) : null) : null;
   const mix = d ? DISTRICT_MIX[d] : null;
   if (mix) {
     const wantShop = Boolean(STYLES[STYLE_INDEX[pick]].storefront);
@@ -398,17 +457,27 @@ export function floorCount(b, style, wall) {
 }
 
 // The house styles: a gable roof and a porch.
-export const HOUSE_STYLES = new Set(["craftsman-house", "shotgun-house"]);
+export const HOUSE_STYLES = new Set(["craftsman-house", "shotgun-house", "victorian-house"]);
 // The OSM roof shapes that the kit builds as a gable roof.
 const GABLE_SHAPES = new Set(["gabled", "hipped", "pyramidal", "half-hipped", "gambrel"]);
 
-// The roof form of a building: "gable" or "flat". The OSM `roof:shape`
-// (`b.roofShape`) comes first: "flat" keeps a house flat, and a gable
+// The roof form of a building: "gable" or "flat". The roof of the facade
+// rule file (`b.facadeRule.roof`, #318) comes first. Then the OSM
+// `roof:shape` (`b.roofShape`): "flat" keeps a house flat, and a gable
 // shape gives a gable to a building with a low parapet. Else a house gets
 // a gable and every other style a flat roof.
 export function roofForm(b, style) {
+  const ruled = b?.facadeRule?.roof;
+  if (ruled) return ruled;
   const shape = b?.roofShape;
   if (shape === "flat") return "flat";
   if (GABLE_SHAPES.has(shape) && (style.parapet ?? 0) <= 0.4) return "gable";
   return HOUSE_STYLES.has(style.id) ? "gable" : "flat";
+}
+
+// The gable pitch of a building in radians from the facade rule file
+// (`b.facadeRule.pitch` in degrees, #318), or `fallback`.
+export function roofPitch(b, fallback) {
+  const deg = b?.facadeRule?.pitch;
+  return Number.isFinite(deg) ? (deg * Math.PI) / 180 : fallback;
 }

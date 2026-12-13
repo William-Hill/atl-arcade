@@ -14,6 +14,7 @@ export function createViewCull({ margin = VIEW_MARGIN } = {}) {
   const frustum = new THREE.Frustum();
   const m = new THREE.Matrix4();
   const sphere = new THREE.Sphere();
+  const grown = new THREE.Box3();
   let ready = false;
   return {
     update(camera) {
@@ -27,6 +28,13 @@ export function createViewCull({ margin = VIEW_MARGIN } = {}) {
       sphere.center.set(x, y, z);
       sphere.radius = r + margin;
       return frustum.intersectsSphere(sphere);
+    },
+    // True when the box (a THREE.Box3 in world space) touches the view. A
+    // long strip of ground has a sphere much larger than its box, so the box
+    // test hides it where the sphere test of the renderer does not (#490).
+    seesBox(box) {
+      if (!ready) return true;
+      return frustum.intersectsBox(grown.copy(box).expandByScalar(margin));
     },
   };
 }

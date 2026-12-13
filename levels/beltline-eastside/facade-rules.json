@@ -1,0 +1,5 @@
+{
+  "about": "The facade rule file of the BeltLine Eastside (issue #318). An override by the level building id (the OSM id) comes first, then the first rule whose match fits; with neither, the building keeps the style of chooseStyle() in src/level/geo/styles.js. The format is in src/level/geo/facade-rules.js; facade-rules.sample.json is an example (open the game with ?facaderules=sample).",
+  "rules": [],
+  "overrides": {}
+}

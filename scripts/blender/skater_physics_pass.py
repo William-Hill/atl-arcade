@@ -36,6 +36,15 @@ Run:
 It writes <dir>/<name>-physics.glb (no Draco: the clips and the rig only) and
 <dir>/<name>-physics.json (the metrics before and after).
 scripts/assets/graft-clips.mjs then puts the clips into the shipped GLBs.
+
+The joint gate (#504, skater_joint_gate.py and skater_joint_limits.json)
+checks each clip that the pass made: the rotation limit of each joint, an
+ankle or wheel flip between 2 frames, and a skate more than 5 mm below the
+ground. When a clip fails, the run exits with code 1 and the GLB has the name
+<name>-physics.rejected.glb, so the graft step does not find it.
+
+--measure changes nothing: it writes <dir>/<name>-metrics-shipped.json, the
+metrics of the clips as they are in the GLB.
 """
 import argparse
 import json
@@ -46,9 +55,12 @@ import sys
 import bpy
 import numpy as np
 
+sys.dont_write_bytecode = True  # no __pycache__ in the repository
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skater_joint_limits as joint_limits  # noqa: E402
 import skater_clip_probe as clip_probe  # noqa: E402
+import joint_gate  # noqa: E402
+import skater_joint_gate  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector
 
 FPS = 30
@@ -269,6 +281,8 @@ def args():
     p.add_argument("--out", required=True)
     p.add_argument("--clips", default="push,coast,carve_left")
     p.add_argument("--no-mirror", action="store_true")
+    p.add_argument("--measure", action="store_true",
+                   help="Change nothing: write <dir>/<name>-metrics-shipped.json, the metrics of the clips as they are.")
     p.add_argument("--ik-clips", default="air_mute,air_japan,air_liukang,air_rocket,air_tuckknee,dance_prep",
                    help="Clips that get only the arm IK with hand targets.")
     return p.parse_args(argv)
@@ -524,13 +538,20 @@ def leg_ik(sk, mats, side, hips_new, target_mats):
     return new_up, new_lo, reach
 
 
-def reach_ok(sk, mats, hips_new):
+REACH_MAX = 0.995  # the largest hip-to-ankle distance, as a part of the leg length
+
+
+def reach_ok(sk, mats, target_mats, hips_new):
+    """True when both ankle targets are in reach of the legs. The leg lengths
+    and the hip joints come from the original matrices `mats`; the ankle
+    positions come from `target_mats` (#317: a target foot can be lifted or
+    moved, so its distance to the original knee is not the shin length)."""
     for side in ("Left", "Right"):
         up, ft = P + side + "UpLeg", P + side + "Foot"
         l1 = (mats[P + side + "Leg"].to_translation() - mats[up].to_translation()).length
         l2 = (mats[ft].to_translation() - mats[P + side + "Leg"].to_translation()).length
         H = (hips_new @ mats[P + "Hips"].inverted() @ mats[up]).to_translation()
-        if (mats[ft].to_translation() - H).length > 0.995 * (l1 + l2):
+        if (target_mats[ft].to_translation() - H).length > REACH_MAX * (l1 + l2):
             return False
     return True
 
@@ -796,6 +817,26 @@ def zmp_of(T, A):
     return T[:, :2] - (T[:, 2] / den)[:, None] * A[:, :2]
 
 
+def wheel_lift(s):
+    """The vertical move of each skate, per frame (m): a skate in the ground
+    goes up, a skate that floats less than SNAP above the ground goes down,
+    and a skate that never lifts more than DRAG_LIFT stays on the ground."""
+    n = s["n"]
+    lift = {}
+    for side in ("Left", "Right"):
+        zmin = np.array([float(s["skate"][f][side][:, 2].min()) for f in range(n)])
+        if zmin.max() < DRAG_LIFT:
+            # A skate that never lifts more than DRAG_LIFT drags or glides:
+            # it stays on the ground for the whole clip.
+            lift[side] = -zmin
+            continue
+        dz = np.where(zmin < 0, -zmin, np.where(zmin < SNAP, -zmin, 0.0))
+        up = np.maximum(dz, 0)
+        up = np.maximum(up, circ_gauss(up, 1.5))
+        lift[side] = np.where(dz < 0, dz, up)
+    return lift
+
+
 def physics_pass(sk, name, s, m0):
     n, dt = s["n"], 1.0 / FPS
     C = m0["_C"]
@@ -825,14 +866,29 @@ def physics_pass(sk, name, s, m0):
         for d in cfg["drives"]:
             k = ((np.arange(n) - d["land_new"] + n // 2) % n) - n // 2
             T[:, 2] -= cfg["load"] * np.exp(-0.5 * (k / cfg["load_sigma"]) ** 2)
+    # 2d. The A_UP bound again, on the final vertical target: the recoil and
+    #     the drive load come after the first bound and can break it (#317).
+    #     A wider symmetric filter on the target removes the excess.
+    z_raw = T[:, 2].copy()
+    sigma_t = 0.0
+    while sigma_t < 6 and ((D2 @ T[:, 2]).min() < A_UP[0] or (D2 @ T[:, 2]).max() > A_UP[1]):
+        sigma_t += 0.25
+        T[:, 2] = circ_gauss(z_raw, sigma_t)
+    vertical_info = {"a_up_range_ms2": [round(A_UP[0], 3), round(A_UP[1], 3)], "extra_sigma_frames": sigma_t,
+                     "target_accel_ms2": [round(float((D2 @ T[:, 2]).min()), 3), round(float((D2 @ T[:, 2]).max()), 3)]}
     # 3. Balance, cart-table model: ZMP = C - k C'' with k = z / (g + z'').
     #    Clamp the ZMP of the target path into the support polygon, then
     #    solve (I - K D2) C = ZMP* for the horizontal CoM. The solve is a
     #    low-pass, so the new path is smooth, and a frame that is already in
     #    balance keeps its path.
+    #    The wheel step (4) comes first: a dragging skate that the step puts
+    #    on the ground is a support, also when its sampled lowest point is
+    #    above CONTACT (#317).
+    lift = wheel_lift(s)
     polys = []
     for f in range(n):
-        pts = [co[co[:, 2] < co[:, 2].min() + 0.02][:, :2] for co in s["skate"][f].values() if co[:, 2].min() < CONTACT]
+        pts = [co[co[:, 2] < co[:, 2].min() + 0.02][:, :2] for side, co in s["skate"][f].items()
+               if co[:, 2].min() + lift[side][f] < CONTACT]
         polys.append(hull(np.concatenate(pts)) if pts else np.zeros((0, 2)))
     A = D2 @ T
     K = np.diag(T[:, 2] / np.maximum(G + A[:, 2], G_MIN))
@@ -845,19 +901,8 @@ def physics_pass(sk, name, s, m0):
         T[:, :2] = np.linalg.solve(M, Z + fix)
     # 4. The wheels: a skate in the ground goes up, a skate that floats less
     #    than SNAP above the ground goes down.
+    #    (wheel_lift, computed before the support polygon.)
     targets = []
-    lift = {}
-    for side in ("Left", "Right"):
-        zmin = np.array([float(s["skate"][f][side][:, 2].min()) for f in range(n)])
-        if zmin.max() < DRAG_LIFT:
-            # A skate that never lifts more than DRAG_LIFT drags or glides:
-            # it stays on the ground for the whole clip.
-            lift[side] = -zmin
-            continue
-        dz = np.where(zmin < 0, -zmin, np.where(zmin < SNAP, -zmin, 0.0))
-        up = np.maximum(dz, 0)
-        up = np.maximum(up, circ_gauss(up, 1.5))
-        lift[side] = np.where(dz < 0, dz, up)
     for f in range(n):
         tm = dict(s["mat"][f])
         for side in ("Left", "Right"):
@@ -892,17 +937,37 @@ def physics_pass(sk, name, s, m0):
             shift[:, axis] = np.clip(shift[:, axis], -cap, cap)
     shift = best[1]
     # 6. Keep the legs in reach: scale the shift down on a frame if needed.
+    #    A frame that stays out of reach is repaired: no hips shift, then the
+    #    original skate targets (no wheel step). The original pose is in
+    #    reach of its own legs, so a frame that is still out after that is a
+    #    leg that the clip keeps straight; the report lists it (#317).
+    reach_repaired, reach_rejected = [], []
     for f in range(n):
+        ok = False
         for _ in range(12):
             H = Matrix.Translation(Vector(shift[f])) @ hips0[f]
-            if reach_ok(sk, targets[f], H):
+            ok = reach_ok(sk, s["mat"][f], targets[f], H)
+            if ok:
                 break
             shift[f] *= 0.8
+        if ok:
+            continue
+        shift[f] = 0.0
+        if not reach_ok(sk, s["mat"][f], targets[f], hips0[f]):
+            for side in ("Left", "Right"):
+                for b in ("Foot", "ToeBase"):
+                    targets[f][P + side + b] = s["mat"][f][P + side + b]
+        if reach_ok(sk, s["mat"][f], targets[f], hips0[f]):
+            reach_repaired.append(f)
+        else:
+            reach_rejected.append(f)
     info = {"sigma_z_frames": sigma_z, "com_target_error_max_m": round(best[0], 4),
             "wheel_lift_max_m": {k: round(float(v.max()), 4) for k, v in lift.items()},
             "wheel_drop_max_m": {k: round(float(-v.min()), 4) for k, v in lift.items()},
             "recoil_events": [{"frame": e["frame"], "skate": e["skate"], "dir": [round(float(x), 3) for x in e["dir"]]} for e in events],
-            "recoil_pelvis_target_max_m": round(float(np.abs(0.68 * rec).max()), 4)}
+            "recoil_pelvis_target_max_m": round(float(np.abs(0.68 * rec).max()), 4),
+            "vertical_target": vertical_info,
+            "reach": {"limit": REACH_MAX, "repaired_frames": reach_repaired, "straight_leg_frames": reach_rejected}}
     if loose:
         info["arm_loose"] = {"settings": ARM_LOOSE[SKATER["who"]][name], **loose}
     return shift, rots, targets, info
@@ -1695,6 +1760,60 @@ def hand_ik_clip(sk, who, name, act, radii, boxes):
     return new, info
 
 
+SPINE_BONES = ("Spine", "Spine1", "Spine2")
+
+
+def spine_angles(sk, s, shift, rots, targets):
+    """The spine bend and twist (degrees) of the pose that build_action keys,
+    on every frame."""
+    pos = {j: [] for j in joint_limits.JOINTS}
+    rot = {j: [] for j in joint_limits.JOINTS}
+    for f in range(s["n"]):
+        H = Matrix.Translation(Vector(shift[f])) @ s["mat"][f][P + "Hips"]
+        mats, _ = write_pose(sk, f, s, H, rots, targets[f])
+        for j in joint_limits.JOINTS:
+            pos[j].append(list(mats[P + j].to_translation()))
+            rot[j].append([list(r) for r in mats[P + j].to_3x3()])
+    a = joint_limits.measure(pos, rot, *joint_limits.rest_world(sk.arm))
+    return np.asarray(a["spine_bend"]), np.abs(np.asarray(a["spine_twist"]))
+
+
+def spine_check(sk, s, shift, rots, targets):
+    """Checks the smoothed spine against spine_bend_max_deg and
+    spine_twist_max_deg on every frame, before the keys (#317). On a frame
+    over a limit, the spine bones go back to their source rotation (with a
+    half blend on the 2 frames next to it). A frame that is still over a
+    limit has a source pose over the limit; the report lists it."""
+    limits = (joint_limits.LIMITS["spine_bend_max_deg"], joint_limits.LIMITS["spine_twist_max_deg"])
+
+    def over():
+        bend, twist = spine_angles(sk, s, shift, rots, targets)
+        return bend, twist, sorted(set(np.flatnonzero((bend > limits[0]) | (twist > limits[1])).tolist()))
+
+    bend, twist, bad = over()
+    info = {"limits_deg": {"bend": limits[0], "twist": limits[1]},
+            "bend_max_deg": round(float(bend.max()), 1), "twist_max_deg": round(float(twist.max()), 1),
+            "frames_over_before_fix": bad, "frames_over_after_fix": []}
+    if not bad:
+        return info
+    n = s["n"]
+    weight = np.zeros(n)
+    for f in bad:
+        weight[f] = 1.0
+        for g in ((f - 1) % n, (f + 1) % n):
+            weight[g] = max(weight[g], 0.5)
+    for b in SPINE_BONES:
+        src = quat_series(s, P + b)
+        q = rots.get(P + b, src).copy()
+        for f in np.flatnonzero(weight):
+            q[f] = list(Quaternion(q[f]).slerp(Quaternion(src[f]), float(weight[f])))
+        rots[P + b] = q
+    bend, twist, bad = over()
+    info.update({"bend_max_deg": round(float(bend.max()), 1), "twist_max_deg": round(float(twist.max()), 1),
+                 "frames_over_after_fix": bad})
+    return info
+
+
 def build_action(sk, name, s, shift, rots, targets):
     # keyframe_insert makes a new action (with its slot) when none is bound.
     sk.arm.animation_data.action = None
@@ -1797,12 +1916,32 @@ def main():
         "recoil": RECOIL, "recoil_skater": RECOIL_SKATER, "arm_loose": ARM_LOOSE, "torso_clip_m": TORSO_CLIP, "arm_out_max_deg": ARM_OUT_MAX, "stance": STANCE, "arm_mirror": ARM_MIRROR, "support": SUPPORT, "clip_clear_m": CLEAR, "recoil_lead_back_frames": [RECOIL_LEAD, RECOIL_BACK], "recoil_delay_frames": RECOIL_DELAY}, "clips": {}}
     rest = {b: (bn.head_local.x, bn.head_local.y, bn.head_local.z) for b, bn in ((b, sk.arm.data.bones[b]) for b in (P + "LeftFoot", P + "RightFoot"))}
     report["rest_feet"] = rest
+    if a.measure:
+        # The metrics of the clips as they are in the GLB, with no pass
+        # (#317: the reports after the code fixes, without a new graft).
+        names = [c for c in a.clips.split(",") if c] + ([] if a.no_mirror else ["carve_right"])
+        shipped = {"source": a.src, "skater": who, "method": "metrics() on the clips of the GLB; no pass", "clips": {}}
+        for name in names:
+            act = bpy.data.actions.get(name)
+            if act:
+                shipped["clips"][name] = {k: v for k, v in metrics(sk, sk.sample(act)).items() if not k.startswith("_")}
+                m = shipped["clips"][name]
+                print(f"[physics] {who} {name} (measure): zmp out {m['zmp_outside_frames']} of {m['frames']} frames, "
+                      f"max {m['zmp_outside_max_m']} m, wheel z {m['wheel_z_min_m']}, up accel {m['com_up_accel_min_ms2']} to {m['com_up_accel_max_ms2']}")
+        with open(os.path.join(a.out, f"{who}-metrics-shipped.json"), "w") as f:
+            json.dump(shipped, f, indent=1)
+            f.write("\n")
+        return
+    limits = joint_gate.load_limits()
+    skate_idx = skater_joint_gate.skate_vertices(sk.mesh)
+    gate_before = {}
     originals = {}
     new = {}
     for name in [c for c in a.clips.split(",") if c]:
         act = bpy.data.actions[name]
         originals[name] = act
         gate0 = joint_limits.gate_action(sk.arm, act)
+        gate_before[name] = skater_joint_gate.gate_action(limits, sk.arm, sk.mesh, act, skate_idx)[0]
         s = sk.sample(act)
         m0 = metrics(sk, s)
         elbows0 = elbow_range(s)
@@ -1871,12 +2010,21 @@ def main():
             if max(v for k, v in final.items() if k.endswith(">torso")) <= clip_probe.DEPTH_LIMIT * 0.9:
                 break
         info["clipping"]["overlap_max_m_final"] = {k: v for k, v in final.items() if v > 0}
+        info["spine_check"] = spine_check(sk, s, shift, rots, targets)
         act.name = name + "_before"
         new_act, reach = build_action(sk, name, s, shift, rots, targets)
         new[name] = new_act
         gate1 = joint_limits.gate_action(sk.arm, new_act)
         s1 = sk.sample(new_act)
         m1 = metrics(sk, s1)
+        # The final vertical CoM acceleration, after the IK and all fixes,
+        # against A_UP (#317). The balance solve and the clip fix move the
+        # hips after the bound on the target, so this is a check of the
+        # keyed clip. It does not stop the run.
+        a_lo, a_hi = m1["com_up_accel_min_ms2"], m1["com_up_accel_max_ms2"]
+        info["vertical_final"] = {"accel_ms2": [a_lo, a_hi], "in_a_up_range": bool(a_lo >= A_UP[0] - 0.05 and a_hi <= A_UP[1] + 0.05)}
+        if not info["vertical_final"]["in_a_up_range"]:
+            print(f"[physics] WARN {who} {name}: vertical CoM acceleration {a_lo} to {a_hi} m/s^2 is out of {A_UP[0]:.2f} to {A_UP[1]:.2f}")
         # The skates: the largest move of a skate vertex between before and after.
         moved = max(float(np.abs(s1["skate"][f][side] - s["skate"][f][side]).max()) for f in range(s["n"]) for side in ("Left", "Right"))
         report["clips"][name] = {
@@ -1900,6 +2048,8 @@ def main():
         if old_right:
             old_right.name = "carve_right_before"
         gate0 = joint_limits.gate_action(sk.arm, old_right) if old_right else None
+        if old_right:
+            gate_before["carve_right"] = skater_joint_gate.gate_action(limits, sk.arm, sk.mesh, old_right, skate_idx)[0]
         act, reach = build_mirror(sk, new["carve_left"], "carve_right")
         # The rig is not exactly symmetric: the mirror can move a skate into
         # the other leg. Run the clip fix on the mirror too.
@@ -1933,12 +2083,24 @@ def main():
         if not act or not hand_spec(who, name):
             continue
         gate0 = joint_limits.gate_action(sk.arm, act)
+        gate_before[name] = skater_joint_gate.gate_action(limits, sk.arm, sk.mesh, act, skate_idx)[0]
         new_act, info = hand_ik_clip(sk, who, name, act, radii, boxes)
         gate1 = joint_limits.gate_action(sk.arm, new_act)
         new[name] = new_act
         report["clips"][name] = {"hand_ik": info, "joint_limits": {"before": gate0, "after": gate1}}
         print(f"[physics] {who} {name}: hand IK, palm to target max {info['palm_to_target_max_m'][0]:.3f} -> "
               f"{info['palm_to_target_max_m'][1]:.3f} m, joints {gate0['status']} -> {gate1['status']} {gate1['fail'] or gate1['warn']}")
+    # The joint gate (#504), on each clip that the pass made: the limits of
+    # skater_joint_limits.json, an ankle or wheel flip between 2 frames, and
+    # a skate more than 5 mm below the ground. It includes the Crossroads
+    # gate of skater_joint_limits.py. A clip that fails stops the run after
+    # the export, and the GLB gets a name that the graft step does not use.
+    for name, act in new.items():
+        after = skater_joint_gate.gate_action(limits, sk.arm, sk.mesh, act, skate_idx)[0]
+        report["clips"][name]["joint_gate"] = {"before": gate_before.get(name), "after": after}
+        print(joint_gate.line(who, name, after))
+    gate_failed = [n for n, c in report["clips"].items() if c["joint_gate"]["after"]["status"] == "FAIL"]
+    report["joint_gate_failed"] = gate_failed
     # Export: the rig, the mesh, and the new clips only, without Draco.
     keep = set(a.name for a in new.values())
     for t in list(sk.arm.animation_data.nla_tracks):
@@ -1954,7 +2116,7 @@ def main():
     for o in list(bpy.data.objects):
         if o.type not in ("ARMATURE", "MESH"):
             bpy.data.objects.remove(o)
-    glb = os.path.join(a.out, f"{who}-physics.glb")
+    glb = os.path.join(a.out, f"{who}-physics.rejected.glb" if gate_failed else f"{who}-physics.glb")
     bpy.ops.export_scene.gltf(
         filepath=glb, export_format="GLB", export_draco_mesh_compression_enable=False,
         export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
@@ -1965,13 +2127,11 @@ def main():
     with open(os.path.join(a.out, f"{who}-physics.json"), "w") as f:
         json.dump(report, f, indent=1)
     print("[physics] wrote", glb, report["glb_bytes"])
-    # The joint-limit gate: a FAIL on an exported clip stops the run with a
+    # A FAIL of the joint gate on an exported clip stops the run with a
     # non-zero exit code (--python-exit-code 1), so the graft step does not
-    # run. A WARN is reported and does not stop the run.
-    failed = [n for n, c in report["clips"].items()
-              if ((c.get("joint_limits") or {}).get("after") or {}).get("status") == "FAIL"]
-    if failed:
-        raise RuntimeError(f"[physics] joint-limit gate FAIL: {', '.join(failed)}")
+    # run. A WARN of the Crossroads gate is reported and does not stop it.
+    if gate_failed:
+        raise RuntimeError(f"[physics] joint gate FAIL: {', '.join(gate_failed)}. The clips are in {glb}; do not graft them.")
 
 
 main()

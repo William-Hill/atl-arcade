@@ -1,0 +1,19 @@
+{
+  "asset": "telephone-factory.glb",
+  "date": "2026-12-03",
+  "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",
+  "prompt": "Continue the photo-referenced Blender art pass for another 75 meters beyond the Common Ground and New Realm comparison. Record the same skate-camera line against the just-completed Common Ground pass.",
+  "method": "Drape the scored trail and dark shoulders over the game terrain. Use mapped footprints for the south warehouse and Telephone Factory Lofts. Aerial and project photographs guide the light warehouse walls, folding glass, steel canopy and patio, and the factory's buff brick, long rows of divided sash, and stone sills. The architect's elevations inform the canopy and patio shape. Dimensions, canopy fittings, and planting are visual estimates. No reference photo pixels are used as textures.",
+  "credits": [
+    { "name": "OpenStreetMap contributors", "use": "Mapped trail alignment and the original warehouse and factory footprints.", "url": "https://www.openstreetmap.org/copyright" },
+    { "name": "USGS 3DEP", "use": "Existing terrain elevations.", "url": "https://www.usgs.gov/3d-elevation-program" },
+    { "name": "City of Atlanta Department of City Planning", "use": "The existing tree anchors use Urban Tree Canopy 2018.", "url": "https://dpcd-coaplangis.opendata.arcgis.com/maps/coaplangis::urban-tree-canopy-2018-raster-image" },
+    { "name": "Telephone Factory Lofts", "use": "Property aerial and interior photography inform the factory brick color, window divisions, cap, and wing proportions.", "url": "https://www.telephonefactorylofts.com/" },
+    { "name": "Turner Construction Company", "use": "Built-project photography and construction notes show the warehouse's tall dark-framed glazing and the folding glass doors that open onto the trail patio.", "url": "https://www.turnerconstruction.com/projects/illuminarium-atlanta" },
+    { "name": "SSOE Group / Rockwell Group", "use": "The architectural visualization shows the pale wall, canopy bracing, and terrace furniture colors used as supplementary reference.", "url": "https://www.ssoe.com/wp-content/uploads/SSOE-SW_Commercial_Hospitality_Entertainment.pdf#page=39" },
+    { "name": "ai3 / DV Photo Video", "use": "Actual Common Ground trail-level photography informs the relation of concrete terraces, trail, and planted bank.", "url": "https://ai3online.com/project/common-ground/" },
+    { "name": "John Becker / Atlanta Beltline", "use": "Trail photo guides the dark porous shoulders.", "url": "https://beltline.org/blog/atlanta-beltline-design-and-construction-updates-january-2022/" },
+    { "name": "Poly Haven", "use": "Bundled CC0 scans for brushed concrete, concrete aggregate, leafy grass, and brick.", "url": "https://polyhaven.com/textures" }
+  ],
+  "rebuild": "blender --background --factory-startup --python-exit-code 1 --python scripts/blender/ponce-trail.py -- telephone-factory"
+}

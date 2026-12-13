@@ -21,6 +21,11 @@ The PNGs go to `reports/lab/<kind>-<pick>-<look>/`. The views are `facade` (8 m)
 
 The style IDs are in `src/level/geo/styles.js`. The lab code is `src/level/geo/lab.js`.
 
+### The brick-loft reference building
+
+- Now: `w211061298`, brick-loft pick 0. A 1952 brick building (Fulton County data), 9.2 m tall, with two long walls of 46 m and 50 m. Its front is the north wall, on open ground.
+- Rounds 0 to 3 (`reports/brick-loft-r0-judge.md` to `brick-loft-r3-judge.md`) used `w270469054`, a 27.1 m x 8.7 m building. Since #406 the Fulton County data shows it is a 2014 condo, and it gets `modern-apartment`. Thus the next brick-loft round starts on a new building: do not compare its score with rounds 0 to 3 as if the building were the same. Capture the new building before the next change, as the new base.
+
 ## Reports
 
 Save each judge report as `docs/art-loop/reports/<kind>-r<round>-judge.md`. Save each director report as `docs/art-loop/reports/<kind>-r<round>-direction.md`. Keep every round, so the score history stays visible.

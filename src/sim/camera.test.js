@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAMERA, SKATE } from "./skate/constants.js";
-import { NO_LOOK, cameraGoal, cameraPivot, chooseSwing, createCameraState, createLook, mapLook, orbitAbout, stepCamera, stepLook, stepSwing } from "./camera.js";
+import { NO_LOOK, cameraGoal, cameraPivot, chooseSwing, framingFor, createCameraState, createLook, mapLook, orbitAbout, stepCamera, stepLook, stepSwing } from "./camera.js";
 import { createSkateState } from "./skate/controller.js";
 
 function skaterAt(position, yaw, speed) {
@@ -262,7 +262,7 @@ describe("player look", () => {
 
 // #230: the follow camera went inside a tree canopy and hid the skater.
 import { canopyDistance, canopyVolumes, createCanopyIndex, fitCrown, insideVolume, treeVolume } from "./camera.js";
-import { TREE_SPECIES, TREE_VARIANTS, treeKindFor, treeTemplate } from "../level/geo/trees.js";
+import { TREE_SPECIES, TREE_VARIANTS, treeKindFor, treeTemplate, treeTrunkRadius } from "../level/geo/trees.js";
 import { CANOPY_FIT } from "./canopy-fit.js";
 
 // A tree placement at x on the line z = 0 that gets `variant` of `species`.
@@ -299,6 +299,7 @@ describe("tree canopy", () => {
     expect(v.crown.center[1]).toBeCloseTo(1 + fit.y * 1.2, 9);
     expect(v.crown.radii).toEqual([fit.reach * 1.2, fit.h * 1.2, fit.reach * 1.2]);
     expect(v.trunk.y0).toBe(1);
+    expect(v.trunk.r).toBeGreaterThanOrEqual(treeTrunkRadius(p) + SKATE.bodyRadius);
     expect(treeVolume({ kind: "bench", x: 0, y: 0, z: 0 })).toBe(null);
     expect(canopyVolumes([{ kind: "bench", x: 0, y: 0, z: 0 }, { kind: "tree_tall", x: 1, y: 0, z: 1 }])).toHaveLength(1);
   });
@@ -311,8 +312,18 @@ describe("tree canopy", () => {
     expect(canopyDistance([0, 3, 0], [-2, 3, 0], v)).toBe(Infinity);
     // Low ray: the trunk blocks it.
     expect(canopyDistance([0, 1, 0], [-10, 1, 0], v)).toBeCloseTo(4.7, 9);
-    // A pivot inside the crown ignores it.
+    // A pivot inside the trunk skips that tree.
     expect(canopyDistance([-5, 3, 0], [-10, 3, 0], v)).toBe(Infinity);
+    // Under low branches the trunk still blocks the camera.
+    expect(canopyDistance([-4, 2.5, 0], [-10, 2.5, 0], v)).toBeCloseTo(0.7, 9);
+  });
+
+  it("blocks a view through the bark from inside the clearance margin but allows a swing away", () => {
+    const pine = { kind: "tree_tall", species: "pine", x: 349.54, z: -67.75, scale: 1.3 };
+    const index = createCanopyIndex(canopyVolumes([pine]));
+    const pivot = [pine.x + treeTrunkRadius(pine) + SKATE.bodyRadius / 2, 1, pine.z];
+    expect(index.distance(pivot, [pine.x - 4, 1, pine.z])).toBeCloseTo(SKATE.bodyRadius / 2, 9);
+    expect(index.distance(pivot, [pine.x + 4, 1, pine.z])).toBe(Infinity);
   });
 
   it("moves the camera out of a canopy between the skater and the camera, with the skater in view", () => {
@@ -510,5 +521,34 @@ describe("swing around a close blocker", () => {
     const dt = 1 / 60;
     for (let i = 0; i < 18; i += 1) offset = stepSwing(offset, chooseSwing(hit, range, offset), dt);
     expect(hit(offset)).toBeGreaterThanOrEqual(CAMERA.swingBelow * range);
+  });
+});
+
+describe("framingFor (portrait framing)", () => {
+  it("keeps the tuning on a wide or square-ish screen", () => {
+    expect(framingFor(16 / 9)).toBe(CAMERA);
+    expect(framingFor(1)).toBe(CAMERA);
+    expect(framingFor(Number.NaN)).toBe(CAMERA);
+  });
+
+  it("comes closer and lower and aims higher on a tall screen", () => {
+    const tall = framingFor(9 / 16);
+    expect(tall).toMatchObject(CAMERA.portrait);
+    expect(tall.maxPullback).toBe(CAMERA.maxPullback);
+    expect(framingFor(9 / 16)).toBe(tall);
+    const s = skaterAt([0, 0, 0], 0, 8);
+    const wide = cameraGoal(s, 0, CAMERA);
+    const high = cameraGoal(s, 0, tall);
+    expect(high.distance).toBeLessThan(wide.distance);
+    expect(high.position[1]).toBeLessThan(wide.position[1]);
+    expect(high.lookAt[1]).toBeGreaterThan(wide.lookAt[1]);
+  });
+
+  it("gives the first camera pose of a tall screen the portrait tuning", () => {
+    const s = skaterAt([3, 0, -2], 0.4, 0);
+    const tall = framingFor(9 / 16);
+    const first = createCameraState(s, tall);
+    expect(first.position).toEqual(cameraGoal(s, s.yaw, tall).position);
+    expect(first.position).not.toEqual(createCameraState(s).position);
   });
 });

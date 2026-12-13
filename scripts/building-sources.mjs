@@ -7,6 +7,8 @@
 //   <level>/raw/overpass.json        OSM footprints and tags
 //   <level>/raw/overture.json        Overture heights (scripts/overture-heights.py)
 //   <level>/raw/city-addresses.json  City of Atlanta address points (scripts/city-addresses.mjs)
+//   <level>/raw/lidar-heights.json   USGS 3DEP LiDAR roof heights (scripts/lidar-heights.py)
+//   <level>/raw/fulton-structures.json  Fulton County year built (scripts/fulton-structures.mjs)
 //   <level>/heights.json             researched height overrides, each with a source
 //
 // Outputs:
@@ -18,9 +20,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildingHeight, buildLevel } from "./build-block.mjs";
+import { buildingHeight, buildLevel, lidarByOsmId } from "./build-block.mjs";
 import { createProjection } from "../src/level/geo/projection.js";
 import { chooseStyle } from "../src/level/geo/styles.js";
+import { facadeRuleFor, parseFacadeRules } from "../src/level/geo/facade-rules.js";
 import {
   HEIGHT_CONFIDENCE,
   cityAddressText,
@@ -39,18 +42,26 @@ const round = (n) => Math.round(n * 100) / 100 + 0;
 const round7 = (n) => Math.round(n * 1e7) / 1e7;
 
 // The reference text for a height source.
-function heightRef(source, { override, overtureRelease }) {
+function heightRef(source, { override, overtureRelease, lidarSource }) {
   if (source === "override") return override.source;
   if (source === "height") return "OpenStreetMap tag height";
+  if (source === "lidar") return lidarSource;
+  if (source === "lidar-capped") return `${lidarSource}, capped by OVERTURE_CAP for the building type`;
   if (source === "levels") return "OpenStreetMap tag building:levels x 3.2 m + 1 m";
   if (source === "overture" || source === "overture-capped") return `Overture Maps buildings, release ${overtureRelease}`;
   return "the default height for the OSM building type (scripts/build-block.mjs DEFAULT_HEIGHT)";
 }
 
 // Builds the records. Pure: the inputs are parsed JSON.
-export function buildSources({ raw, bbox, name, overture, heights, city }) {
+export function buildSources({ raw, bbox, name, overture, heights, city, lidar = null, structures = null, facadeRules = null }) {
+  // The facade rule file of the level (levels/<name>/facade-rules.json, #318).
+  const rules = parseFacadeRules(facadeRules);
   const overtureRows = overture?.heights ?? null;
-  const level = buildLevel(raw, { bbox, name, title: name, overture: overtureRows, heights });
+  const lidarRows = lidar ? lidarByOsmId(lidar.heights) : null;
+  const lidarSource = lidar ? `${lidar.source}; scripts/lidar-heights.py` : null;
+  // With the structures, each building has its parcel year built: the
+  // LiDAR is skipped for a building from after the flights.
+  const level = buildLevel(raw, { bbox, name, title: name, overture: overtureRows, heights, lidar: lidarRows, structures });
   const proj = createProjection(level.origin);
   const tagsById = {};
   for (const e of raw.elements ?? []) tagsById[`${e.type === "way" ? "w" : "r"}${e.id}`] = e.tags ?? {};
@@ -67,6 +78,16 @@ export function buildSources({ raw, bbox, name, overture, heights, city }) {
     return q;
   });
 
+  // One year built for each OSM building: the year of its largest piece,
+  // as for the LiDAR record (lidarByOsmId), so all pieces get one height.
+  const yearByOsm = new Map();
+  for (const b of level.buildings) {
+    const osmId = osmIdOf(b.id);
+    const area = Math.abs(b.outer.reduce((a, p, i) => { const q = b.outer[(i + 1) % b.outer.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    const cur = yearByOsm.get(osmId);
+    if (!cur || area > cur.area) yearByOsm.set(osmId, { area, year: b.parcel?.yearBuilt ?? null });
+  }
+
   const records = [];
   const disagreements = [];
   const usedPoints = new Set();
@@ -77,15 +98,18 @@ export function buildSources({ raw, bbox, name, overture, heights, city }) {
     const ov = overtureRows?.[osmId] ?? null;
 
     // Height: the same order as before (scripts/build-block.mjs buildingHeight).
-    const h = buildingHeight(tags, ov, override);
-    const height = { value: round(h.height), source: h.source, confidence: HEIGHT_CONFIDENCE[h.source], ref: heightRef(h.source, { override, overtureRelease: overture?.release }) };
+    const h = buildingHeight(tags, ov, override, lidarRows?.[osmId] ?? null, yearByOsm.get(osmId)?.year ?? null);
+    // An override can set a lower confidence (heights.json "confidence"),
+    // for a count that is not checked against a page.
+    const confidence = h.source === "override" && override.confidence ? override.confidence : HEIGHT_CONFIDENCE[h.source];
+    const height = { value: round(h.height), source: h.source, confidence, ref: heightRef(h.source, { override, overtureRelease: overture?.release, lidarSource }) };
     if (h.source === "override" && override.was) height.was = override.was;
 
     // Floors.
     const levels = Number(tags["building:levels"]);
     let floors;
     if (Number.isFinite(levels) && levels > 0) floors = { value: levels, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:levels" };
-    else if (override?.stories > 0) floors = { value: override.stories, source: "research", confidence: "medium", ref: override.source };
+    else if (override?.stories > 0) floors = { value: override.stories, source: "research", confidence: override.confidence ?? "medium", ref: override.source };
     else if (ov?.floors > 0) floors = { value: ov.floors, source: "overture", confidence: "medium", ref: `Overture Maps buildings, release ${overture.release}` };
     else floors = { value: Math.max(1, Math.round((height.value - 1) / LEVEL_HEIGHT)), source: "estimate", confidence: "low", ref: "(height - 1 m) / 3.2 m" };
 
@@ -98,9 +122,12 @@ export function buildSources({ raw, bbox, name, overture, heights, city }) {
     // Facade: OSM has no material tag on this level, so the value is the
     // game facade style, which is a rule and not a survey.
     const material = tags["building:material"] ?? tags["building:facade:material"];
+    const ruled = material ? null : facadeRuleFor({ ...b, height: height.value }, rules);
     const facade = material
       ? { value: material, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:material" }
-      : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
+      : ruled
+        ? { value: ruled.style, source: "facade-rule", confidence: "low", ref: `levels/${name}/facade-rules.json ${ruled.source} ${ruled.ref} (a game style, not a surveyed material)` }
+        : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
 
     // Address: the city points inside the footprint, else the OSM addr:* tags.
     let minX = Infinity;
@@ -157,7 +184,7 @@ export function buildSources({ raw, bbox, name, overture, heights, city }) {
   return { level, records, stats, disagreements };
 }
 
-export function sourceFile({ name, records, stats, overture, city }) {
+export function sourceFile({ name, records, stats, overture, city, lidar = null }) {
   return {
     about:
       "The building source file (issue #88). One record for each building in the level, keyed by the level building id. Each fact has a value, a source, a confidence (high, medium, low, none), and a ref. scripts/build-block.mjs takes each height from here. Written by scripts/building-sources.mjs; do not edit by hand, edit the inputs.",
@@ -166,6 +193,7 @@ export function sourceFile({ name, records, stats, overture, city }) {
       osm: `levels/${name}/raw/overpass.json (OpenStreetMap contributors, ODbL 1.0)`,
       overture: overture ? `levels/${name}/raw/overture.json (Overture Maps Foundation, release ${overture.release}, ODbL 1.0)` : null,
       city: city ? `levels/${name}/raw/city-addresses.json (${city.source}, open-data-atl catalog ${city.catalogId})` : null,
+      lidar: lidar ? `levels/${name}/raw/lidar-heights.json (${lidar.source})` : null,
       overrides: `levels/${name}/heights.json`,
     },
     confidence: {
@@ -217,12 +245,15 @@ function main() {
   const overture = readJson(resolve(levelDir, "raw", "overture.json"));
   const city = readJson(resolve(levelDir, "raw", "city-addresses.json"));
   const heights = readJson(resolve(levelDir, "heights.json"))?.heights ?? null;
-  const { records, stats, disagreements } = buildSources({ raw, bbox, name, overture, heights, city });
+  const lidar = readJson(resolve(levelDir, "raw", "lidar-heights.json"));
+  const structures = readJson(resolve(levelDir, "raw", "fulton-structures.json"));
+  const facadeRules = readJson(resolve(levelDir, "facade-rules.json"));
+  const { records, stats, disagreements } = buildSources({ raw, bbox, name, overture, heights, city, lidar, structures, facadeRules });
   const problems = records.flatMap(recordProblems);
   if (problems.length) throw new Error(`building-sources: ${problems.length} problems\n${problems.slice(0, 20).join("\n")}`);
   const outDir = resolve(ROOT, "data", "buildings");
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(resolve(outDir, `${name}.json`), `${JSON.stringify(sourceFile({ name, records, stats, overture, city }), null, 1)}\n`);
+  writeFileSync(resolve(outDir, `${name}.json`), `${JSON.stringify(sourceFile({ name, records, stats, overture, city, lidar }), null, 1)}\n`);
   writeFileSync(resolve(outDir, `${name}.report.md`), reportText({ name, stats, disagreements }));
   console.log(`building-sources: wrote data/buildings/${name}.json and ${name}.report.md`);
   console.log(JSON.stringify(stats));

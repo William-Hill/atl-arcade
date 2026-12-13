@@ -1,0 +1,23 @@
+{
+  "asset": "highland-bridge-pbr.glb",
+  "date": "2026-12-04",
+  "tool": "Blender Python API and Draco glTF exporter",
+  "prompt": "Extend the Painted Park pass 75 meters south on the Atlanta BeltLine beneath Highland Avenue, using real photos, PBR materials, and mapped roads and sidewalks.",
+  "method": "The Bake uses the playable terrain and bridge deck profiles. The corridor layout, separate upper walks, approaches and lane markings use the existing OSM-aligned game data. Photographs guide the bridge proportions, top rails, corrugated soffit, steel girders, concrete piers and masonry. Structural dimensions and paint are artistic approximations. The mural is an original abstract design.",
+  "credits": [
+    {
+      "name": "Atlanta Beltline Subarea 5 Master Plan, Highland Avenue photo",
+      "use": "Road-level photo reference for the curb, sidewalk, dark parapet, light rail and yellow center marking, PDF page 56.",
+      "url": "https://a-us.storyblok.com/f/1020195/x/a2df27483d/atlanta-beltline-subarea-5-master-plan-original-2009.pdf#page=56"
+    },
+    {
+      "name": "Kyle Brooks / East Atlanta Patch",
+      "use": "2012 underpass photo references for the columns and caps, exposed girders, corrugated ceiling and masonry abutment.",
+      "url": "https://patch.com/georgia/eastatlanta/faces-and-friends"
+    },
+    {
+      "name": "OpenStreetMap contributors / USGS 3DEP",
+      "use": "Bridge, approach streets, sidewalks, trail alignments and terrain grades."
+    }
+  ]
+}

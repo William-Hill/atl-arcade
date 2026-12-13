@@ -1,0 +1,629 @@
+{
+ "schema": 1,
+ "about": "The rotation limits of the skater joints (#504). One file for all gates: scripts/blender/skater_joint_gate.py (each joint, the flips, the ground) and scripts/blender/skater_joint_limits.py (the anatomy section). The module text of scripts/blender/joint_gate.py gives the measure. All angles are in degrees, relative to the rest pose, with the signs of the left side: a joint of the right side is mirrored before the check. Axes: x = to the left of the skater, y = to the back, z = up.",
+ "margin_rule": "Unless a reason says otherwise: limit = normal range of motion plus 25%, rounded up to 5 degrees. A trained skater or dancer is more mobile than the clinical norm, and the reading on a game rig has an error of some degrees. A value over a limit is a FAIL.",
+ "sources": {
+  "aaos": "American Academy of Orthopaedic Surgeons, 'Joint Motion: Method of Measuring and Recording' (1965), the normal ranges of motion, as given in Norkin and White, 'Measurement of Joint Motion: A Guide to Goniometry'.",
+  "neumann": "D. A. Neumann, 'Kinesiology of the Musculoskeletal System' (ranges of the sternoclavicular joint, the finger and thumb joints, and the axial rotation of the knee).",
+  "crossroads": "William-Hill/crossroads, pipeline/joint_limit_gate.py (#465): the LIMITS and IMPOSSIBLE tables, ported to this rig on 2026-11-21 (docs/decisions.md).",
+  "lunge": "The weight-bearing lunge test of ankle dorsiflexion (Bennell and others, 'Intra-rater and inter-rater reliability of a weight-bearing lunge measure of ankle dorsiflexion', Australian Journal of Physiotherapy, 1998, and later studies): healthy adults reach about 40 degrees, with reported means from 35 to 50."
+ },
+ "checks": {
+  "ankle_flip_max_deg_per_frame": {
+   "value": 45,
+   "reason": "The turn of the Foot bone relative to the shin between 2 frames at 30 frames per second. The fastest ankle motion of an athlete (the push-off of a sprint or a jump) is about 1000 degrees per second. With 25% that is 1250 degrees per second, or 42 degrees for each frame, set to 45. The Cascadeur test of 2026-12-01 had a flip of 175."
+  },
+  "wheel_flip_max_deg_per_frame": {
+   "value": 90,
+   "reason": "The turn of a skate (the Foot bone or the ToeBase bone, armature space) between 2 frames at 30 frames per second. It includes the turn of the whole body. A quarter turn for each frame is 7.5 turns per second: faster than a fast skating spin (5 to 6 turns per second). A larger step is a flip of the interpolation, not a motion."
+  },
+  "skate_below_ground_max_m": {
+   "value": 0.005,
+   "source": "Issue #504 and docs/decisions.md, 2026-11-21 (physics pass): no frame more than 5 mm below the ground.",
+   "reason": "The lowest skate vertex (skin weight of more than 0.5 on the foot and toe bones) against z = 0."
+  }
+ },
+ "anatomy": {
+  "source": "crossroads",
+  "reason": "Checks from joint positions (pelvis and chest frames), read by skater_joint_limits.py. 'limits' is the edge of the range of a trained athlete (WARN). 'impossible' is past what a body does (FAIL). An off-hinge value fails only when it holds for half of the frames or more.",
+  "limits": {
+   "knee_flex_max_deg": 160.0,
+   "knee_hyperextension_max_deg": 12.0,
+   "knee_off_hinge_max_deg": 30.0,
+   "elbow_flex_max_deg": 160.0,
+   "elbow_hyperextension_max_deg": 15.0,
+   "elbow_off_hinge_max_deg": 35.0,
+   "hip_flex_max_deg": 150.0,
+   "hip_extension_max_deg": 50.0,
+   "hip_abduction_max_deg": 105.0,
+   "hip_adduction_max_deg": 40.0,
+   "spine_bend_max_deg": 80.0,
+   "spine_twist_max_deg": 75.0,
+   "neck_bend_max_deg": 75.0
+  },
+  "impossible": {
+   "knee_flex_max_deg": 175.0,
+   "knee_hyperextension_max_deg": 30.0,
+   "knee_off_hinge_max_deg": 60.0,
+   "elbow_flex_max_deg": 175.0,
+   "elbow_hyperextension_max_deg": 45.0,
+   "elbow_off_hinge_max_deg": 60.0,
+   "hip_flex_max_deg": 170.0,
+   "hip_extension_max_deg": 80.0,
+   "hip_abduction_max_deg": 130.0,
+   "hip_adduction_max_deg": 60.0,
+   "spine_bend_max_deg": 110.0,
+   "spine_twist_max_deg": 110.0,
+   "neck_bend_max_deg": 100.0
+  }
+ },
+ "profiles": {
+  "root": {
+   "reason": "The root of the rig. Its rotation is the attitude of the whole body (a spin, a lean, a fall), not a joint of the body. It has no limit.",
+   "dof": {
+    "pitch": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -180,
+     "max": 180,
+     "reason": "No limit: body attitude."
+    },
+    "roll": {
+     "kind": "swing_b",
+     "axis": "y",
+     "min": -180,
+     "max": 180,
+     "reason": "No limit: body attitude."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -180,
+     "max": 180,
+     "reason": "No limit: body attitude."
+    }
+   }
+  },
+  "spine": {
+   "source": "aaos",
+   "reason": "Spine, Spine1, and Spine2 share the range of the thoracic and lumbar spine. A hand-keyed clip can put most of a bend in one bone, so each bone gets 2/3 of the total (total = normal range plus 25%). The Crossroads check on the sum (anatomy.spine_bend_max_deg) stays.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -20,
+     "max": 65,
+     "source": "aaos",
+     "reason": "Normal flexion 80 and extension 25. With 25% and the 2/3 share: 67 and 21, set to 65 and 20."
+    },
+    "side_bend": {
+     "kind": "swing_b",
+     "axis": "y",
+     "min": -30,
+     "max": 30,
+     "source": "aaos",
+     "reason": "Normal lateral flexion 35 to each side. With 25% and the 2/3 share: 29, set to 30."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -40,
+     "max": 40,
+     "source": "aaos",
+     "reason": "Normal rotation 45 to each side. With 25% and the 2/3 share: 38, set to 40."
+    }
+   }
+  },
+  "neck": {
+   "source": "aaos",
+   "reason": "Neck and Head share the range of the cervical spine. Each of the 2 bones gets 3/4 of the total (total = normal range plus 25%).",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -45,
+     "max": 45,
+     "source": "aaos",
+     "reason": "Normal flexion 45 and extension 45. With 25% and the 3/4 share: 42, set to 45."
+    },
+    "side_bend": {
+     "kind": "swing_b",
+     "axis": "y",
+     "min": -45,
+     "max": 45,
+     "source": "aaos",
+     "reason": "Normal lateral flexion 45 to each side. With 25% and the 3/4 share: 42, set to 45."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -60,
+     "max": 60,
+     "source": "aaos",
+     "reason": "Normal rotation 60 to each side. With 25% and the 3/4 share: 56, set to 60."
+    }
+   }
+  },
+  "clavicle": {
+   "source": "neumann",
+   "reason": "The Shoulder bone of the Mixamo rig is the clavicle (sternoclavicular joint). Normal range plus 25%.",
+   "dof": {
+    "elevation": {
+     "kind": "swing_a",
+     "axis": "-y",
+     "min": -15,
+     "max": 60,
+     "source": "neumann",
+     "reason": "Elevation 45 and depression 10. With 25%: 56 and 12.5, set to 60 and 15."
+    },
+    "protraction": {
+     "kind": "swing_b",
+     "axis": "-z",
+     "min": -40,
+     "max": 40,
+     "source": "neumann",
+     "reason": "Protraction 30 and retraction 30. With 25%: 37.5, set to 40."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -60,
+     "max": 60,
+     "source": "neumann",
+     "reason": "Axial rotation to the back 45 to 50, none to the front. The rig has no scapula, so the range is the same in both directions. With 25%: 60."
+    }
+   }
+  },
+  "shoulder": {
+   "source": "aaos",
+   "zero_direction": "-z",
+   "reason": "The Arm bone carries the motion of the shoulder joint and of the scapula. The rest pose is a T-pose, so the swing is read from the anatomical zero: the arm at the side of the body (zero_direction).",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "-x",
+     "min": -75,
+     "max": 180,
+     "source": "aaos",
+     "reason": "Normal flexion 180 (the largest swing that can be read) and extension 60. Extension with 25%: 75."
+    },
+    "abduction": {
+     "kind": "swing_b",
+     "axis": "-y",
+     "min": -75,
+     "max": 180,
+     "source": "aaos",
+     "reason": "Normal abduction 180. Normal horizontal adduction 135: an arm across the chest at that angle reads -64 here. With a margin for the reading: 75."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -110,
+     "max": 110,
+     "source": "aaos",
+     "reason": "Normal external rotation 90 and internal rotation 70. The twist is relative to the T-pose and its sign changes with the swing, so the larger value applies to both directions. With 25%: 112, set to 110."
+    }
+   }
+  },
+  "elbow": {
+   "source": "aaos",
+   "reason": "A hinge. A bone stops the extension, so the margin is not 25%.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "-z",
+     "min": -15,
+     "max": 160,
+     "source": "aaos",
+     "reason": "Normal flexion 150, hyperextension 0 to 10. The values of the Crossroads gate (LIMITS): 160 and 15."
+    },
+    "off_hinge": {
+     "kind": "off_hinge",
+     "min": 0,
+     "max": 35,
+     "reason": "The angle between the bend axis and the hinge axis, when the bend is more than 25. Anatomy gives 0. The Crossroads gate (LIMITS) permits 35 for the error of the rig axes."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -100,
+     "max": 100,
+     "source": "aaos",
+     "reason": "Pronation 80 and supination 80 of the forearm. The Mixamo rig has no twist bone: the ForeArm and the Hand share this turn, and each can carry all of it. With 25%: 100."
+    }
+   }
+  },
+  "wrist": {
+   "source": "aaos",
+   "reason": "Normal range plus 25%, rounded up to 5.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -90,
+     "max": 100,
+     "source": "aaos",
+     "reason": "Normal flexion 80 and extension 70. With 25%: 100 and 87.5, set to 100 and 90."
+    },
+    "radial_deviation": {
+     "kind": "swing_b",
+     "axis": "-z",
+     "min": -40,
+     "max": 25,
+     "source": "aaos",
+     "reason": "Normal radial deviation 20 and ulnar deviation 30. With 25%: 25 and 37.5, set to 25 and 40."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -100,
+     "max": 100,
+     "source": "aaos",
+     "reason": "The wrist has no twist. The Hand bone carries the pronation and supination of the forearm (80 and 80; see elbow). With 25%: 100."
+    }
+   }
+  },
+  "finger_mcp": {
+   "source": "aaos",
+   "reason": "The first bone of the index, middle, ring, and little fingers (metacarpophalangeal joint). Normal range plus 25%, rounded up to 5.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -60,
+     "max": 115,
+     "source": "aaos",
+     "reason": "Normal flexion 90 and hyperextension 45. With 25%: 112.5 and 56, set to 115 and 60."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -25,
+     "max": 25,
+     "source": "neumann",
+     "reason": "Abduction and adduction of about 20 to each side. With 25%: 25."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -20,
+     "max": 20,
+     "reason": "No active range in anatomy. 20 permits the passive play of the joint and the error of the rig axes."
+    }
+   }
+  },
+  "finger_pip": {
+   "source": "aaos",
+   "reason": "The second bone of a finger (proximal interphalangeal joint), a hinge.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -10,
+     "max": 125,
+     "source": "aaos",
+     "reason": "Normal flexion 100, extension 0. With 25%: 125. 10 of hyperextension for a mobile hand."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -20,
+     "max": 20,
+     "reason": "No active range in anatomy. 20 permits the passive play of the joint and the error of the rig axes."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -20,
+     "max": 20,
+     "reason": "No active range in anatomy. 20 permits the passive play of the joint and the error of the rig axes."
+    }
+   }
+  },
+  "finger_dip": {
+   "source": "aaos",
+   "reason": "The third bone of a finger (distal interphalangeal joint), a hinge.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -15,
+     "max": 115,
+     "source": "aaos",
+     "reason": "Normal flexion 90 and hyperextension 10. With 25%: 112.5 and 12.5, set to 115 and 15."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -20,
+     "max": 20,
+     "reason": "No active range in anatomy. 20 permits the passive play of the joint and the error of the rig axes."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -20,
+     "max": 20,
+     "reason": "No active range in anatomy. 20 permits the passive play of the joint and the error of the rig axes."
+    }
+   }
+  },
+  "thumb_cmc": {
+   "source": "aaos",
+   "reason": "The first thumb bone (carpometacarpal joint, a saddle joint). The axes of the thumb bones of the rig do not agree with the anatomical planes of the thumb, so both swing axes get the largest normal range of the joint, in both directions.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -70,
+     "max": 70,
+     "source": "aaos",
+     "reason": "Normal palmar abduction 70, the largest range of this joint. No added margin: the value applies to all directions."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -70,
+     "max": 70,
+     "source": "aaos",
+     "reason": "The same value as flexion."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -50,
+     "max": 50,
+     "source": "neumann",
+     "reason": "Opposition turns the thumb about its length. Anatomy texts give 45 to 60 of rotation at this joint; set to 50."
+    }
+   }
+  },
+  "thumb_mcp": {
+   "source": "aaos",
+   "reason": "The second thumb bone (metacarpophalangeal joint). The axes of the thumb bones of the rig do not agree with the anatomical planes of the thumb, so both swing axes get the largest normal range of the joint, in both directions.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -65,
+     "max": 65,
+     "source": "aaos",
+     "reason": "Normal flexion 50. With 25%: 62.5, set to 65."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -65,
+     "max": 65,
+     "source": "aaos",
+     "reason": "The same value as flexion."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -30,
+     "max": 30,
+     "reason": "No active range. The first thumb bones of the rig share the turn of opposition, so 30 is permitted."
+    }
+   }
+  },
+  "thumb_ip": {
+   "source": "aaos",
+   "reason": "The third thumb bone (interphalangeal joint). The axes of the thumb bones of the rig do not agree with the anatomical planes of the thumb, so both swing axes get the largest normal range of the joint, in both directions.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "y",
+     "min": -100,
+     "max": 100,
+     "source": "aaos",
+     "reason": "Normal flexion 80. With 25%: 100."
+    },
+    "spread": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -100,
+     "max": 100,
+     "source": "aaos",
+     "reason": "The same value as flexion."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -30,
+     "max": 30,
+     "reason": "No active range. 30 permits the error of the rig axes of the thumb."
+    }
+   }
+  },
+  "hip": {
+   "source": "aaos",
+   "reason": "Normal range plus 25%, rounded up to 5. A trained skater or dancer is more mobile than the clinical norm.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "-x",
+     "min": -40,
+     "max": 150,
+     "source": "aaos",
+     "reason": "Normal flexion 120 and extension 30. With 25%: 150 and 37.5, set to 150 and 40."
+    },
+    "abduction": {
+     "kind": "swing_b",
+     "axis": "-y",
+     "min": -40,
+     "max": 60,
+     "source": "aaos",
+     "reason": "Normal abduction 45 and adduction 30. With 25%: 56 and 37.5, set to 60 and 40."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -60,
+     "max": 60,
+     "source": "aaos",
+     "reason": "Normal internal rotation 45 and external rotation 45. With 25%: 56, set to 60."
+    }
+   }
+  },
+  "knee": {
+   "source": "aaos",
+   "reason": "A hinge. A bone stops the extension, so the margin is not 25%.",
+   "dof": {
+    "flexion": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -10,
+     "max": 160,
+     "source": "aaos",
+     "reason": "Normal flexion 135, hyperextension 0 to 10. A deep squat of an athlete is 160 (the value of the Crossroads gate, LIMITS)."
+    },
+    "off_hinge": {
+     "kind": "off_hinge",
+     "min": 0,
+     "max": 35,
+     "reason": "The angle between the bend axis and the hinge axis, when the bend is more than 25. Anatomy gives 0. The Nia and Marcus rigs bend the knee 23 to 24 off the lateral axis (the knee pole angle of #170; docs/decisions.md, 2026-11-21). 35 = that angle plus 10 for the error of the reading."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -40,
+     "max": 40,
+     "source": "neumann",
+     "reason": "The shin turns 40 to 45 in total about its length when the knee is bent 90 (about 30 to the outside and 15 to the inside). Both directions get 30 plus 25%: 37.5, set to 40."
+    }
+   }
+  },
+  "ankle": {
+   "source": "aaos",
+   "reason": "The Foot bone carries the ankle joint and the subtalar joint. Normal range plus 25%, rounded up to 5. A skate boot permits less than this.",
+   "dof": {
+    "plantarflexion": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -50,
+     "max": 65,
+     "source": "aaos, lunge",
+     "reason": "Normal plantarflexion 50 (AAOS): with 25%, 62.5, set to 65. Dorsiflexion: a skater stands on bent knees with the weight on the skates, so the limit is the weight-bearing value of the lunge test (40), not the 20 of the AAOS table (no load, knee straight). With 25%: 50."
+    },
+    "toe_out": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -50,
+     "max": 50,
+     "source": "aaos",
+     "reason": "Normal forefoot adduction 20 and abduction 10: both directions get 20 plus 25%, 25. The Nia and Marcus rigs bend the knee 23 to 24 off the lateral axis (the knee pole angle of #170), and the foot turns back by as much as that angle to keep the skate straight. So the limit is 25 plus 24, set to 50."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -45,
+     "max": 45,
+     "source": "aaos",
+     "reason": "Normal inversion 35 and eversion 15. The sign depends on the bone roll, so both directions get 35 plus 25%: 44, set to 45."
+    }
+   }
+  },
+  "skate_toe": {
+   "reason": "The ToeBase bone is in the front of the skate. The boot and the plate of a quad skate are rigid from heel to toe, so the front wheels cannot turn far away from the back wheels. The toes in the boot can bend up a little.",
+   "dof": {
+    "plantarflexion": {
+     "kind": "swing_a",
+     "axis": "x",
+     "min": -30,
+     "max": 10,
+     "reason": "The joints of the toes bend up 70 without a boot (AAOS, great toe). The boot permits less than half of that: 30. Down: 10 for the flex of the boot."
+    },
+    "toe_out": {
+     "kind": "swing_b",
+     "axis": "z",
+     "min": -10,
+     "max": 10,
+     "reason": "A rigid plate does not bend to the side. 10 for the flex of the boot and the error of the reading."
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -10,
+     "max": 10,
+     "reason": "A rigid plate does not twist. 10 for the flex of the boot and the error of the reading."
+    }
+   }
+  },
+  "end": {
+   "reason": "An end marker of the rig (the tip of a chain). It carries no skin and must stay at rest. 1 permits the rounding of the exporter.",
+   "dof": {
+    "bend_a": {
+     "kind": "swing_a",
+     "min": -1,
+     "max": 1,
+     "reason": "An end marker of the rig (the tip of a chain). It carries no skin and must stay at rest. 1 permits the rounding of the exporter.",
+     "axis": "auto"
+    },
+    "bend_b": {
+     "kind": "swing_b",
+     "min": -1,
+     "max": 1,
+     "reason": "An end marker of the rig (the tip of a chain). It carries no skin and must stay at rest. 1 permits the rounding of the exporter.",
+     "axis": "auto"
+    },
+    "twist": {
+     "kind": "twist",
+     "min": -1,
+     "max": 1,
+     "reason": "An end marker of the rig (the tip of a chain). It carries no skin and must stay at rest. 1 permits the rounding of the exporter."
+    }
+   }
+  }
+ },
+ "joints": {
+  "Hips": "root",
+  "Spine": "spine",
+  "Spine1": "spine",
+  "Spine2": "spine",
+  "Neck": "neck",
+  "Head": "neck",
+  "HeadTop_End": "end",
+  "LeftShoulder": "clavicle",
+  "LeftArm": "shoulder",
+  "LeftForeArm": "elbow",
+  "LeftHand": "wrist",
+  "LeftHandThumb1": "thumb_cmc",
+  "LeftHandThumb2": "thumb_mcp",
+  "LeftHandThumb3": "thumb_ip",
+  "LeftHandThumb4": "end",
+  "LeftHandIndex1": "finger_mcp",
+  "LeftHandIndex2": "finger_pip",
+  "LeftHandIndex3": "finger_dip",
+  "LeftHandIndex4": "end",
+  "LeftHandMiddle1": "finger_mcp",
+  "LeftHandMiddle2": "finger_pip",
+  "LeftHandMiddle3": "finger_dip",
+  "LeftHandMiddle4": "end",
+  "LeftHandRing1": "finger_mcp",
+  "LeftHandRing2": "finger_pip",
+  "LeftHandRing3": "finger_dip",
+  "LeftHandRing4": "end",
+  "LeftHandPinky1": "finger_mcp",
+  "LeftHandPinky2": "finger_pip",
+  "LeftHandPinky3": "finger_dip",
+  "LeftHandPinky4": "end",
+  "LeftUpLeg": "hip",
+  "LeftLeg": "knee",
+  "LeftFoot": "ankle",
+  "LeftToeBase": "skate_toe",
+  "LeftToe_End": "end",
+  "RightShoulder": "clavicle",
+  "RightArm": "shoulder",
+  "RightForeArm": "elbow",
+  "RightHand": "wrist",
+  "RightHandThumb1": "thumb_cmc",
+  "RightHandThumb2": "thumb_mcp",
+  "RightHandThumb3": "thumb_ip",
+  "RightHandThumb4": "end",
+  "RightHandIndex1": "finger_mcp",
+  "RightHandIndex2": "finger_pip",
+  "RightHandIndex3": "finger_dip",
+  "RightHandIndex4": "end",
+  "RightHandMiddle1": "finger_mcp",
+  "RightHandMiddle2": "finger_pip",
+  "RightHandMiddle3": "finger_dip",
+  "RightHandMiddle4": "end",
+  "RightHandRing1": "finger_mcp",
+  "RightHandRing2": "finger_pip",
+  "RightHandRing3": "finger_dip",
+  "RightHandRing4": "end",
+  "RightHandPinky1": "finger_mcp",
+  "RightHandPinky2": "finger_pip",
+  "RightHandPinky3": "finger_dip",
+  "RightHandPinky4": "end",
+  "RightUpLeg": "hip",
+  "RightLeg": "knee",
+  "RightFoot": "ankle",
+  "RightToeBase": "skate_toe",
+  "RightToe_End": "end"
+ }
+}

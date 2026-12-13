@@ -3,7 +3,7 @@
   "assets": {
     "walker_sundress": {
       "file": "walker_sundress.glb",
-      "bytes": 773568,
+      "bytes": 399404,
       "triangles": {
         "lod0": 15624,
         "lod1": 1200
@@ -68,7 +68,7 @@
     },
     "elder_polo": {
       "file": "elder_polo.glb",
-      "bytes": 910276,
+      "bytes": 432400,
       "triangles": {
         "lod0": 15570,
         "lod1": 1200
@@ -133,7 +133,7 @@
     },
     "jogger": {
       "file": "jogger.glb",
-      "bytes": 966168,
+      "bytes": 526480,
       "triangles": {
         "lod0": 15610,
         "lod1": 1200
@@ -204,7 +204,7 @@
     },
     "dog_walker": {
       "file": "dog_walker.glb",
-      "bytes": 983108,
+      "bytes": 487168,
       "triangles": {
         "lod0": 15547,
         "lod1": 1200
@@ -269,7 +269,7 @@
     },
     "stroller_dad": {
       "file": "stroller_dad.glb",
-      "bytes": 803464,
+      "bytes": 419816,
       "triangles": {
         "lod0": 15542,
         "lod1": 1200
@@ -409,7 +409,7 @@
     },
     "dog": {
       "file": "dog.glb",
-      "bytes": 411292,
+      "bytes": 119024,
       "triangles": {
         "lod0": 3168,
         "lod1": 700

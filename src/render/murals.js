@@ -11,7 +11,7 @@ import { seededRandom } from "../level/geo/styles.js";
 // stays for the toon look and as the fallback (?murals=canvas, or when the
 // image fails to load).
 
-export const MURAL_ATLAS_URL = new URL("../../assets/murals/mural-atlas.jpg", import.meta.url).href;
+export const MURAL_ATLAS_URL = new URL("../../assets/murals/mural-atlas.webp", import.meta.url).href;
 // The same atlas at 1024 px, for pbr lite (#246): a quarter of the GPU
 // memory and about a third of the download.
 export const MURAL_ATLAS_SMALL_URL = new URL("../../assets/murals/mural-atlas-1024.jpg", import.meta.url).href;

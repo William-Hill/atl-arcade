@@ -1,0 +1,1529 @@
+{
+ "key": {
+  "B2": {
+   "set": "S1",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "S8": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_tuckknee"
+  },
+  "D6": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_mute"
+  },
+  "P6": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_rocket"
+  },
+  "W9": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_liukang"
+  },
+  "L3": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_japan"
+  },
+  "B3": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_liukang"
+  },
+  "C7": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_rocket"
+  },
+  "Y2": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_tuckknee"
+  },
+  "D5": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_japan"
+  },
+  "W3": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_mute"
+  },
+  "K7": {
+   "set": "S2",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "J5": {
+   "set": "S3",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "E8": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "manual_toe"
+  },
+  "K4": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_makio"
+  },
+  "P9": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_royale"
+  },
+  "B5": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_unity"
+  },
+  "N3": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_frontside"
+  },
+  "G2": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_soul"
+  },
+  "E3": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "manual"
+  },
+  "L7": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_makio"
+  },
+  "P8": {
+   "set": "S4",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "V4": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "manual"
+  },
+  "G1": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_unity"
+  },
+  "G5": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "manual_toe"
+  },
+  "Q8": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_royale"
+  },
+  "V2": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_frontside"
+  },
+  "E9": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_soul"
+  },
+  "M5": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_snaplean"
+  },
+  "X4": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_bankhead"
+  },
+  "U2": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_sitspin"
+  },
+  "Y1": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_walkitout"
+  },
+  "R4": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_swagsurf"
+  },
+  "T3": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_smoothquad"
+  },
+  "S1": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_spin"
+  },
+  "Z4": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_prep"
+  },
+  "P7": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_crisscross"
+  },
+  "T4": {
+   "set": "S5",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "X8": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_drumline"
+  },
+  "Y5": {
+   "set": "S6",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "Q4": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_smoothquad"
+  },
+  "X9": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_jamgroove"
+  },
+  "R5": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_crisscross"
+  },
+  "L9": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_bankhead"
+  },
+  "U3": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_jamstep"
+  },
+  "F2": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_snaplean"
+  },
+  "K5": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_swagsurf"
+  },
+  "U7": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_spin"
+  },
+  "R6": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_walkitout"
+  },
+  "D4": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_sitspin"
+  },
+  "W7": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_prep"
+  },
+  "W1": {
+   "set": "S7",
+   "skater": "anchor",
+   "clip": "air_mute"
+  }
+ },
+ "anchor": {
+  "skater": "nia",
+  "clip": "air_mute",
+  "glb": "git 4082430:assets/skaters/nia/skater.glb (2026-11-20, before #313)"
+ },
+ "lists": {
+  "S1": [
+   "- B2: Mute Grab, air, 0.80 s",
+   "- S8: Tuck Knee, air, 0.80 s",
+   "- D6: Mute Grab, air, 0.80 s",
+   "- P6: Rocket Grab, air, 0.80 s",
+   "- W9: Side Grab, air, 0.80 s",
+   "- L3: Japan Grab, air, 0.80 s"
+  ],
+  "S2": [
+   "- B3: Side Grab, air, 0.80 s",
+   "- C7: Rocket Grab, air, 0.80 s",
+   "- Y2: Tuck Knee, air, 0.80 s",
+   "- D5: Japan Grab, air, 0.80 s",
+   "- W3: Mute Grab, air, 0.80 s",
+   "- K7: Mute Grab, air, 0.80 s"
+  ],
+  "S3": [
+   "- J5: Mute Grab, air, 0.80 s",
+   "- E8: Toe Roll, manual, 1.00 s",
+   "- K4: Makio Grind, grind, 1.60 s",
+   "- P9: Royale Grind, grind, 1.60 s",
+   "- B5: Unity Grind, grind, 1.60 s",
+   "- N3: (edge) Grind, grind, 1.60 s",
+   "- G2: Soul Grind, grind, 1.60 s",
+   "- E3: Manual, manual, 1.00 s"
+  ],
+  "S4": [
+   "- L7: Makio Grind, grind, 1.60 s",
+   "- P8: Mute Grab, air, 0.80 s",
+   "- V4: Manual, manual, 1.00 s",
+   "- G1: Unity Grind, grind, 1.60 s",
+   "- G5: Toe Roll, manual, 0.80 s",
+   "- Q8: Royale Grind, grind, 1.60 s",
+   "- V2: (edge) Grind, grind, 1.60 s",
+   "- E9: Soul Grind, grind, 1.60 s"
+  ],
+  "S5": [
+   "- M5: Snap Lean, dance, 1.60 s",
+   "- X4: Bankhead Bounce, dance, 1.60 s",
+   "- U2: Sit Spin, dance, 0.80 s",
+   "- Y1: Walk It Out, dance, 1.60 s",
+   "- R4: Swag Surf, dance, 1.60 s",
+   "- T3: Smooth Quad, dance, 4.97 s",
+   "- S1: Toe Spin, dance, 0.80 s",
+   "- Z4: The Prep, dance, 1.60 s",
+   "- P7: Cross Step, dance, 1.60 s",
+   "- T4: Mute Grab, air, 0.80 s"
+  ],
+  "S6": [
+   "- X8: Drumline Count, dance, 3.97 s",
+   "- Y5: Mute Grab, air, 0.80 s",
+   "- Q4: Smooth Quad, dance, 4.97 s",
+   "- X9: Jam Groove, dance, 4.97 s",
+   "- R5: Cross Step, dance, 1.60 s",
+   "- L9: Bankhead Bounce, dance, 1.60 s",
+   "- U3: Jam Step, dance, 3.97 s"
+  ],
+  "S7": [
+   "- F2: Snap Lean, dance, 1.60 s",
+   "- K5: Swag Surf, dance, 1.60 s",
+   "- U7: Toe Spin, dance, 0.80 s",
+   "- R6: Walk It Out, dance, 1.60 s",
+   "- D4: Sit Spin, dance, 0.80 s",
+   "- W7: The Prep, dance, 1.60 s",
+   "- W1: Mute Grab, air, 0.80 s"
+  ]
+ },
+ "judges": {
+  "S1-A": [
+   {
+    "id": "B2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the grabbing hand hangs at the side and never touches either skate, so there is no mute grab",
+    "cell": "close 0.30 s",
+    "note": "knees tuck and one arm goes up, but the pose is frozen from 0.00 to 0.77 s"
+   },
+   {
+    "id": "S8",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the knees stay at hip height in a squat, not pulled to the chest, and the hands reach to the boot tops, not the shins",
+    "cell": "close 0.50 s",
+    "note": "one frozen pose with no pop or release"
+   },
+   {
+    "id": "D6",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hand that should grab across the body hangs by the hip, well clear of the skates",
+    "cell": "close 0.10 s",
+    "note": "almost the same as B2; the skates are only slightly staggered"
+   },
+   {
+    "id": "P6",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 0,
+    "total": 3,
+    "fault": "the body folds and pitches far forward, face down, a large pose jump from the upright coast pose",
+    "cell": "play 0.00 s",
+    "note": "the hands are at the front wheels, but the legs are bent, not almost straight"
+   },
+   {
+    "id": "W9",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hand on the tucked side hangs by the skate and does not hold it",
+    "cell": "close 0.30 s",
+    "note": "the other leg points down, not kicked out straight; the pose is frozen"
+   },
+   {
+    "id": "L3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the skate behind is grabbed by the hand on the same side, not the other side, and the back barely arches",
+    "cell": "close 0.50 s",
+    "note": "the knee tuck and the raised arm read well; the pose is frozen through the clip"
+   }
+  ],
+  "S1-B": [
+   {
+    "id": "B2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the grabbing hand hangs beside the knee pad and never touches a skate; it does not reach across the body",
+    "cell": "close 0.30 s",
+    "note": "one frozen pose from 0.00 to 0.77 s; knees tuck and the back arm goes up"
+   },
+   {
+    "id": "S8",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the hands rest at the boot tops and ankles, not on the shins, and the knees are spread and low, not pulled to the chest",
+    "cell": "close 0.50 s",
+    "note": "symmetric squat, frozen for the whole clip"
+   },
+   {
+    "id": "D6",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hand that should grab hangs by the shin with a clear gap to the skate, and does not cross the body",
+    "cell": "close 0.30 s",
+    "note": "frozen pose; almost the same as B2"
+   },
+   {
+    "id": "P6",
+    "c1": 1,
+    "c2": 0,
+    "c3": 0,
+    "c4": 1,
+    "c5": 0,
+    "total": 2,
+    "fault": "the body folds face-down, nearly flat, with the legs splayed and bent, not straight out in front",
+    "cell": "play 0.33 s",
+    "note": "one hand sits near a toe box, the other is a little short; a big orientation jump from coast"
+   },
+   {
+    "id": "W9",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the other leg hangs straight down instead of kicking out, and the hand sits beside the tucked skate with a small gap",
+    "cell": "close 0.10 s",
+    "note": "frozen pose; the up arm reads"
+   },
+   {
+    "id": "L3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the skate comes up to the side more than behind, and the back does not arch",
+    "cell": "close 0.30 s",
+    "note": "the hand is on the raised boot; frozen pose"
+   }
+  ],
+  "S2-A": [
+   {
+    "id": "B3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hand on the tucked side holds the knee pad, not the skate",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "C7",
+    "c1": 1,
+    "c2": 0,
+    "c3": 0,
+    "c4": 1,
+    "c5": 0,
+    "total": 2,
+    "fault": "the body folds flat in half with the head in the knees",
+    "cell": "close 0.10 s"
+   },
+   {
+    "id": "Y2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the knees stay at hip height, spread apart, not pulled to the chest; the hands rest on the knee pads",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "D5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the hand behind only touches the back skate at the edge, on and off",
+    "cell": "close 0.70 s"
+   },
+   {
+    "id": "W3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the grab hand reaches the skate on its own side, not across the body",
+    "cell": "close 0.50 s"
+   },
+   {
+    "id": "K7",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the grab hand hangs behind the hip, clear of both skates; no grab",
+    "cell": "close 0.50 s"
+   }
+  ],
+  "S2-B": [
+   {
+    "id": "B3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hand holds the knee pad of the tucked leg, not the skate; the skate hangs about 30 cm below the hand",
+    "cell": "close 0.30 s",
+    "note": "one frozen pose for the whole clip; the kick leg hangs down more than it kicks out"
+   },
+   {
+    "id": "C7",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 0,
+    "total": 3,
+    "fault": "the body folds flat onto the legs, face buried in the knees, and the whole figure is turned horizontal, so it jumps away from the upright coast pose",
+    "cell": "fixed 0.00 s",
+    "note": "the legs are straight and the hands are near the toes, but the deep pike looks like a toe touch more than a Rocket; frozen pose"
+   },
+   {
+    "id": "Y2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the knees do not come up to the chest; the legs sit wide and crossed, not symmetric, with one skate turned out to the side",
+    "cell": "close 0.10 s",
+    "note": "the hands rest near the shins but do not clearly hold them; frozen pose"
+   },
+   {
+    "id": "D5",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the hand behind the back only reaches toward the rear skate, with a small gap in some frames",
+    "cell": "close 0.30 s",
+    "note": "the rear skate is up behind and the front knee tucks, but the back arch is slight; frozen pose"
+   },
+   {
+    "id": "W3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the grabbing hand sits behind the heel of the far skate, not across the body on the opposite skate",
+    "cell": "close 0.50 s",
+    "note": "both knees tuck and one arm goes up, but the grab does not read as cross-body; frozen pose"
+   },
+   {
+    "id": "K7",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the grabbing hand hangs behind the hip, well clear of either skate",
+    "cell": "close 0.10 s",
+    "note": "it reads as a tucked crouch with one arm up, not a grab; frozen pose"
+   }
+  ],
+  "S3-A": [
+   {
+    "id": "J5",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "no grab: the low hand hangs by the hip",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "E8",
+    "c1": 0,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 4,
+    "fault": "the heels do not clearly lift; reads as a crouched coast, not a toe roll",
+    "cell": "close 0.38 s"
+   },
+   {
+    "id": "K4",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "upright stance; the planted skate is not clearly across the rail",
+    "cell": "play 0.70 s"
+   },
+   {
+    "id": "P9",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "no clear T shape: the back skate floats above the front skate level",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "B5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the legs cross, but upright and the skates are flat, not on the outside of the boot",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "N3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the skates line up along the rail, not across it; knees half bent",
+    "cell": "play 0.70 s"
+   },
+   {
+    "id": "G2",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "looks the same as the Unity Grind (B5); no skate on its edge along the rail",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "E3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "leans back stiffly with straight legs; the weight sits behind the skates",
+    "cell": "close 0.38 s"
+   }
+  ],
+  "S3-B": [
+   {
+    "id": "J5",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "the grabbing hand hangs past the knee and never touches a skate",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "E8",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the heels barely rise; not clearly on the front wheels only",
+    "cell": "close 0.38 s"
+   },
+   {
+    "id": "K4",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the lifted skate hangs beside the standing shin, not up behind the hip",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "P9",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the back skate floats above the ground line, not on the plate",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "B5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the skates stand flat, not on the outside of the boot; the legs only half cross",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "N3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the knees are only a little bent; the body does not turn fully to 90 degrees",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "G2",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "neither skate goes along the rail on its edge; looks the same as Unity B5",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "E3",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "both skates stay together under the body; no front skate out with the toe up",
+    "cell": "close 0.38 s"
+   }
+  ],
+  "S4-A": [
+   {
+    "id": "L7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the free leg lifts to the side and forward, not up behind the hip",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "P8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "no grab: the hand hangs by the hip, clear of both skates",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "V4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the front toe lifts only a little; reads as a staggered stance",
+    "cell": "close 0.38 s"
+   },
+   {
+    "id": "G1",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "no clear leg cross or outside-edge grind; looks almost the same as V2",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "G5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the front skate is flat on all four wheels; only the back heel lifts",
+    "cell": "close 0.10 s"
+   },
+   {
+    "id": "Q8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "no T shape: the back skate is not across the rail; the back knee nearly touches the ground",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "V2",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the skates are not clearly across the rail; looks almost the same as G1",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "E9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the back skate tilts only a little; the front skate is not clearly across",
+    "cell": "close 1.00 s"
+   }
+  ],
+  "S4-B": [
+   {
+    "id": "L7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the lifted skate kicks out to the side and front, not up behind the hip",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "P8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "no grab: the low hand hangs by the hip, far from the skates",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "V4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "weak manual: the front toe is only a little up and the body barely leans back",
+    "cell": "close 0.38 s"
+   },
+   {
+    "id": "G1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the legs barely cross and both skates are flat, not on the outside of the boot",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "G5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the front skate stays flat on all wheels; only the back heel lifts",
+    "cell": "close 0.50 s"
+   },
+   {
+    "id": "Q8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "weak T shape: the back skate is not clearly across the rail",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "V2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "looks much like the Unity grind (G1)",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "E9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the front skate is not clearly across the rail",
+    "cell": "close 1.00 s"
+   }
+  ],
+  "S5-A": [
+   {
+    "id": "M5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "no finger snap at the peak; a plain lean side to side",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "X4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the forearms never cross in front of the face; the shoulders do not bounce",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "U2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "no spin: a frozen low crouch that faces the same way in every frame",
+    "cell": "fixed 0.43 s"
+   },
+   {
+    "id": "Y1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the twist is much larger than 30 degrees; the stance is not wide and low",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "R4",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 0,
+    "total": 4,
+    "fault": "the arms go overhead, out straight, and forward; never bent at shoulder height",
+    "cell": "fixed 0.00 s"
+   },
+   {
+    "id": "T3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the skates tip onto toe and heel edges in a long wide stance; some wheels leave the ground",
+    "cell": "close 1.86 s"
+   },
+   {
+    "id": "S1",
+    "c1": 0,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 0,
+    "total": 2,
+    "fault": "no spin and no toe stop: one frozen pose with an arm straight up",
+    "cell": "close 0.50 s"
+   },
+   {
+    "id": "Z4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "no clap; the hands stay on the hips; the leg crosses in front, not behind",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "P7",
+    "c1": 0,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 3,
+    "fault": "the hands stay on the hips; looks the same as The Prep",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "T4",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "no hand grabs a skate; the low hand hangs away from the boots",
+    "cell": "close 0.30 s"
+   }
+  ],
+  "S5-B": [
+   {
+    "id": "M5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "no finger snap at the peak; the lean back looks off balance",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "X4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the forearms close near the face but never cross; little shoulder bounce",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "U2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "no spin: the low sit pose is frozen",
+    "cell": "fixed 0.00 s"
+   },
+   {
+    "id": "Y1",
+    "c1": 1,
+    "c2": 2,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the twist is a whole-body turn past 30 degrees; the stance is not wide or low",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "R4",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 0,
+    "total": 4,
+    "fault": "the arms swing overhead and out straight, not bent at shoulder height",
+    "cell": "fixed 0.00 s"
+   },
+   {
+    "id": "T3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "a very wide stance with the back skate tipped up on its toe",
+    "cell": "close 1.86 s"
+   },
+   {
+    "id": "S1",
+    "c1": 0,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 2,
+    "fault": "no spin and no toe stop: a frozen arm-up pose on flat wheels",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "Z4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "no clap; the stutter step barely shows",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "P7",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 2,
+    "total": 4,
+    "fault": "the hands are on the hips; looks the same as The Prep; the crossed skates pass through each other",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "T4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "the grabbing hand rests at the thigh, short of the skate",
+    "cell": "close 0.30 s"
+   }
+  ],
+  "S6-A": [
+   {
+    "id": "X8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "a loose groove; no clear march-band count accent",
+    "cell": "fixed 2.63 s"
+   },
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "neither hand grabs a skate; the low hand hangs at the hip",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "Q4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the last second is a stiff, straight-legged stand with no groove",
+    "cell": "fixed 4.40 s"
+   },
+   {
+    "id": "X9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "almost the same as Q4, only smaller",
+    "cell": "fixed 3.30 s"
+   },
+   {
+    "id": "R5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the hands stay on the hips; the crossed skates may clip at 0.20 s",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "L9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the forearms never cross in front of the face; no shoulder bounce",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "U3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 0,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the body hunches forward with the head down; the weight is ahead of the skates",
+    "cell": "close 1.49 s"
+   }
+  ],
+  "S6-B": [
+   {
+    "id": "X8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "a generic step groove with knee lifts; no march-band count reads",
+    "cell": "fixed 2.63 s"
+   },
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 3,
+    "fault": "no grab: the low hand hangs by the thigh",
+    "cell": "close 0.30 s"
+   },
+   {
+    "id": "Q4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the left skate rolls on its rear wheels with the front wheels up while the arms sweep",
+    "cell": "close 1.86 s"
+   },
+   {
+    "id": "X9",
+    "c1": 0,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "looks the same as Smooth Quad (Q4)",
+    "cell": "fixed 2.73 s"
+   },
+   {
+    "id": "R5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the hands stay on the hips, not out to the sides",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "L9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the forearms never cross in front of the face; no shoulder bounce",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "U3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 0,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "hunched far forward, head down, weight over the toes; looks off balance",
+    "cell": "close 1.49 s"
+   }
+  ],
+  "S7-A": [
+   {
+    "id": "F2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "no finger snap at the peak; the hand stays open by the hip",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "K5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the arms point forward or out, or drop low, not bent at shoulder height",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "U7",
+    "c1": 0,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 3,
+    "fault": "no spin; one pose with an arm up for the whole clip",
+    "cell": "fixed 0.43 s"
+   },
+   {
+    "id": "R6",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the twist goes to one side only, then holds",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "D4",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the low sit pose is frozen with no spin",
+    "cell": "fixed 0.43 s"
+   },
+   {
+    "id": "W7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "no clap; the hands stay on the hips",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "W1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "the grabbing hand hangs at the side and never reaches the opposite skate",
+    "cell": "close 0.30 s"
+   }
+  ],
+  "S7-B": [
+   {
+    "id": "F2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "no finger snap at the lean peaks; the hands stay open at the hips",
+    "cell": "close 1.00 s"
+   },
+   {
+    "id": "K5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the arms point out and forward, not bent over the shoulders of people beside him",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "U7",
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "c4": 0,
+    "c5": 1,
+    "total": 1,
+    "fault": "no spin: one frozen pose with one arm up; the toe stop never meets the ground",
+    "cell": "fixed 0.43 s"
+   },
+   {
+    "id": "R6",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the pose holds for half the clip, then switches sides in one step",
+    "cell": "close 0.60 s"
+   },
+   {
+    "id": "D4",
+    "c1": 1,
+    "c2": 0,
+    "c3": 0,
+    "c4": 2,
+    "c5": 0,
+    "total": 3,
+    "fault": "a frozen low crouch with no spin; standing coast to deep crouch is a pop",
+    "cell": "fixed 0.43 s"
+   },
+   {
+    "id": "W7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "no clap; the hands stay fixed on the hips",
+    "cell": "close 0.20 s"
+   },
+   {
+    "id": "W1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "the grabbing hand hangs by the hip, far from the skates",
+    "cell": "close 0.50 s"
+   }
+  ]
+ }
+}

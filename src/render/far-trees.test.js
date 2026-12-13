@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { treeTemplate, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
 import { FAR_TREES, FAR_TREE_DISTANCE, IMPOSTOR_CELLS, cardColors, createFarTrees, farTreeCards, farTreeFade, impostorCellFor, selectFarTrees, templateBounds, treeSpeciesOf } from "./far-trees.js";
 import { PROP_DRAW_DISTANCE } from "./geo-view.js";
+import { CORE_CODE } from "./leaf-cut.js";
+import { impostorExtent, impostorTemplate } from "./tree-impostors.js";
 
 const RANGE = { near: PROP_DRAW_DISTANCE, far: FAR_TREE_DISTANCE };
 
@@ -131,6 +133,31 @@ describe("the card data", () => {
       expect([0, 1]).toContain(c.cell);
       expect([0, 1]).toContain(c.flip);
     }
+  });
+});
+
+describe("the cards of the GLB trees", () => {
+  // Two bark vertices, two leaf cards, and a crown core (dark).
+  const near = {
+    positions: [0, 0, 0, 0, 3, 0, 3, 8, 0, -2, 10, 1, 0, 8, 0],
+    colors: [0.3, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 0.1, 0.3, 0.7, 0.1, 0, 0, 0],
+    leaf: [0, 0, -1, 0, 0, -2, 0, 0, 1.5, 0, 0, 1.7, 0, 0, CORE_CODE],
+    indices: [0, 1, 2, 2, 3, 4],
+  };
+  // The impostor holds its color in the atlas: its vertices are white.
+  const impostor = impostorTemplate(impostorExtent(near), [[0, 0, 0.5, 0.5], [0.5, 0, 1, 0.5], [0, 0.5, 0.5, 1]]);
+  const placements = [{ kind: "tree:oak:0", x: 0, y: 0, z: 0 }];
+
+  it("takes the leaf and the bark colors of the near template, not the white of the impostor", () => {
+    const [card] = farTreeCards(placements, { "tree:oak:0": near, "tree:oak:0_lod1": impostor });
+    [0.2, 0.6, 0.1].forEach((v, i) => expect(card.leaf[i]).toBeCloseTo(v, 6));
+    [0.2, 0.15, 0.1].forEach((v, i) => expect(card.bark[i]).toBeCloseTo(v, 6));
+  });
+
+  it("still takes the colors of a procedural LOD1 template", () => {
+    const lod1 = treeTemplate("oak", 0, 1);
+    const [card] = farTreeCards(placements, { "tree:oak:0": near, "tree:oak:0_lod1": lod1 });
+    expect(card.leaf).toEqual(cardColors(lod1).leaf);
   });
 });
 

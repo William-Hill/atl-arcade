@@ -239,7 +239,12 @@ export function keepShadowMap(pass) {
 
 export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halftone = true, ink: inkStrength = 0.85, look = "toon" }) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const pbr = look === "pbr";
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, {
+    type: THREE.HalfFloatType,
+    samples: 4,
+    ...(pbr ? { depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType) } : {}),
+  });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
 
@@ -258,44 +263,37 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
   };
   gtao.normalMaterial.customProgramCacheKey = () => `${leafKey()}-peds`;
   keepShadowMap(gtao);
-  // World units are meters: a 2.5 m radius darkens the ground at a wall
-  // foot, the inside corners, and under the trees. A 1 m thickness: only
-  // geometry within 1 m in depth occludes, so a pole in front of open
-  // ground leaves no dark halo on it.
-  gtao.updateGtaoMaterial({ radius: 2.5, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 12 });
+  // The wide toon occlusion also darkens walls and trees. In the PBR look,
+  // keep occlusion close to contact so a moving skater does not stipple
+  // the pavement behind their silhouette.
+  const occlusion = look === "pbr"
+    ? { radius: 0.85, distanceExponent: 1.7, thickness: 0.4 }
+    : { radius: 2.5, distanceExponent: 1.5, thickness: 1 };
+  gtao.updateGtaoMaterial({ ...occlusion, scale: 1.2, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-  const pbr = look === "pbr";
-  // Characters (skinned: Nia, the NPC skaters, the people, the dog; and the
-  // baked walkers of ped-crowd.js, userData.character) stay out of the AO
-  // depth, as points and lines do: their legs left a speckled dark patch on
-  // the ground around the feet. The sun shadow grounds them. Only the pbr
-  // look: the toon ink reads its outlines from this depth.
-  if (pbr) gtao._overrideVisibility = function () {
-    const cache = this._visibilityCache;
-    this.scene.traverse((o) => {
-      if ((o.isPoints || o.isLine || o.isLine2 || o.isSkinnedMesh || o.userData.character || o.userData.overlay) && o.visible) {
-        o.visible = false;
-        cache.push(o);
-      }
-    });
-  };
-  // The toon look: a skater's merged outline hull (src/render/toon.js)
-  // draws the same surface as its parts under the override material, so
-  // the parts stay out of this pass: one draw call per skater in place of
-  // 22 to 26 (#188). The depth and normals do not change.
-  // In both looks, an overlay (the comic effects, #113, userData.overlay)
-  // stays out: it is drawn in clip space or as a billboard, so the override
-  // material cannot draw it, and it must not get ink or AO.
-  else gtao._overrideVisibility = function () {
-    const cache = this._visibilityCache;
-    this.scene.traverse((o) => {
-      if ((o.isPoints || o.isLine || o.isLine2 || o.userData.normalStandIn?.visible || o.userData.overlay) && o.visible) {
-        o.visible = false;
-        cache.push(o);
-      }
-    });
-  };
-  gtao.blendIntensity = pbr ? 1.0 : 0.9;
+  if (pbr) {
+    // Read depth from the main scene pass. GTAO reconstructs normals when
+    // no normal texture is supplied, so the city is drawn only once.
+    const render = gtao.render.bind(gtao);
+    gtao.render = (r, write, read, ...args) => {
+      if (read.depthTexture !== gtao.depthTexture) gtao.setGBuffer(read.depthTexture);
+      render(r, write, read, ...args);
+    };
+  } else {
+    // Toon ink still reads geometric normals. Its outline hull stands in
+    // for the individual skater parts in that pass.
+    gtao._overrideVisibility = function () {
+      const cache = this._visibilityCache;
+      this.scene.traverse((o) => {
+        if ((o.isPoints || o.isLine || o.isLine2 || o.userData.normalStandIn?.visible || o.userData.overlay) && o.visible) {
+          o.visible = false;
+          cache.push(o);
+        }
+      });
+    };
+  }
+  // Keep contact shadows subtle around the moving skater.
+  gtao.blendIntensity = pbr ? 0.45 : 0.9;
   composer.addPass(gtao);
 
   // The pbr look drops the ink lines and the halftone dots — the Jet Set

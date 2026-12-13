@@ -126,3 +126,10 @@ The clip lengths (frames at 30 fps) do not change: Nia push 52, coast 96, carves
 - Coast: the stance is now low and leaning, and the recoil on each downbeat adds a small bounce. The jerk is higher than on `main` (Nia 4 -> 23). A person must decide if it feels better.
 - Stance: the lean of Nia (34 degrees) is more than the lean of Marcus (24 degrees), because the rule puts the shoulders over the knees and the two rigs have different proportions and knee angles. The game references (Jet Set Radio, Bomb Rush Cyberfunk) were not measured: no written analysis of their skate poses was found, and video was not watched in this session. Hi-Fi Rush has no roller skating; its lesson is rhythm (the end of each action lands on the beat).
 - The recoil is small: 1.1 to 1.4 cm of pelvis after the balance solve, 2.5 to 5 degrees of chest. A person must look at it at game speed.
+
+## Reports regenerated on 2026-12-08 (#317, #504)
+
+- `nia-clip-probe-after.json`, `marcus-clip-probe-after.json`, `nia-joint-limits.json`, and `marcus-joint-limits.json` come from the shipped GLBs on `main` and the present scripts (Blender 5.2.5 LTS). The joint-limit files now have all clips of each skater.
+- `nia-metrics-shipped.json` and `marcus-metrics-shipped.json` are new: the metrics of the shipped `push`, `coast`, `carve_left`, and `carve_right`, from `skater_physics_pass.py --measure` (no pass, no change).
+- `nia-metrics.json` and `marcus-metrics.json` are the before-and-after reports of the run of 2026-11-21. They are not regenerated. A new before-and-after report needs a new pass and a new graft (#510).
+- The joint gate report of all clips is in `docs/characters/joint-gate/`.

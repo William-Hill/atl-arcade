@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CAR_MODEL_HALF_WIDTH,
   CAR_SIZE,
   MAIN_STREETS,
   TRAFFIC,
@@ -22,7 +23,7 @@ import {
   stepSkate,
   yawFromHeading,
 } from "../skate/controller.js";
-import { SKATE } from "../skate/constants.js";
+import { BODY_REACH_PAD, SKATE } from "../skate/constants.js";
 import { createSkater, stepSkater } from "../skate/skater.js";
 import { seededRandom } from "../../level/geo/styles.js";
 import beltline from "../../../levels/beltline-eastside/level.json" with { type: "json" };
@@ -564,8 +565,23 @@ describe("cars as obstacles", () => {
       normal: [0, 1, 0],
       id: "car:sedan",
     });
-    expect(sampler(10 + CAR_SIZE.sedan.length / 2 + 0.1, 0).id).toBe("flat");
-    expect(sampler(10, CAR_SIZE.sedan.width / 2 + 0.1).id).toBe("flat");
+    // The box is the model (with the mirrors) and the skater reach pad (#286).
+    const pad = BODY_REACH_PAD;
+    expect(sampler(10 + CAR_SIZE.sedan.length / 2 + pad - 0.01, 0).id).toBe("car:sedan");
+    expect(sampler(10 + CAR_SIZE.sedan.length / 2 + pad + 0.01, 0).id).toBe("flat");
+    expect(sampler(10, CAR_MODEL_HALF_WIDTH.sedan + pad - 0.01).id).toBe("car:sedan");
+    expect(sampler(10, CAR_MODEL_HALF_WIDTH.sedan + pad + 0.01).id).toBe("flat");
+  });
+
+  it("makes each car box at least as wide as CAR_SIZE (#286)", () => {
+    for (const kind of Object.keys(CAR_SIZE)) expect(CAR_MODEL_HALF_WIDTH[kind]).toBeGreaterThanOrEqual(CAR_SIZE[kind].width / 2);
+  });
+
+  it("keeps a moving car a soft wall at its model box, with no reach pad (#286)", () => {
+    const cars = [{ kind: "sedan", x: 0, z: 0, yaw: 0, y: 0 }];
+    const s = carGroundSampler(FLAT_GROUND.sampleGround, [], () => cars);
+    expect(s(0, CAR_MODEL_HALF_WIDTH.sedan - 0.01)).toMatchObject({ id: "car:sedan", soft: true });
+    expect(s(0, CAR_MODEL_HALF_WIDTH.sedan + 0.01).id).toBe("flat");
   });
 
   it("leaves out a car high over the skater (on a bridge)", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPROACH_RETRY, attemptUrl, createApproachLoader, distanceToBounds, retryDelay } from "./approach-loader.js";
+import { APPROACH_RETRY, approachAttempts, attemptUrl, createApproachLoader, distanceToBounds, retryDelay } from "./approach-loader.js";
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -253,6 +253,16 @@ describe("createApproachLoader", () => {
     await tick();
     expect(loader.status).toEqual({ park: "failed", far: "ready", off: "disabled" });
     expect(attached).toEqual([["far", "far art"]]);
+  });
+
+  it("lists the attempts of each loader by its label", async () => {
+    const { calls, load } = manualLoad();
+    const loader = createApproachLoader([PARK], { load, attach: () => {}, warn: () => {}, now: () => 0, label: "Listed zone" });
+    loader.update(5, 5);
+    expect(approachAttempts()["Listed zone"]).toEqual({ park: { attempts: 1, failures: 0, inFlight: 1 } });
+    calls[0].resolve("art");
+    await tick();
+    expect(approachAttempts()["Listed zone"]).toEqual({ park: { attempts: 1, failures: 0, inFlight: 0 } });
   });
 
   it("reads the shared policy on each update, so a test can shorten it", () => {

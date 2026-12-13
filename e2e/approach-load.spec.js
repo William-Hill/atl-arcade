@@ -128,12 +128,19 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   const rideSeconds = (Date.now() - started) / 1000;
   // On the bridge: the art of the retry.
   await page.screenshot({ path: shotPath(testInfo, "approach-load-bridge-retry.jpg"), type: "jpeg", quality: 85 });
-  // The held first copy of the bridge arrives after the retry. Wait for it.
-  await page.waitForFunction(() => window.__atl.level.zone3["ralph-mcgill"] === "ready", null, { timeout: 120000, polling: 250 });
-  await page.waitForTimeout(HOLD_FIRST_MS);
+  // The held first copy of the bridge arrives after the retry. Wait until no
+  // attempt of the bridge is in flight (its download and its decode), so the
+  // copy count below sees the late copy freed or attached.
+  await page.waitForFunction(async () => {
+    const { approachAttempts } = await import("/src/render/approach-loader.js");
+    const bridge = approachAttempts()["Eastside zone 3"]?.["ralph-mcgill"];
+    return window.__atl.level.zone3["ralph-mcgill"] === "ready" && bridge?.attempts === 2 && bridge.inFlight === 0;
+  }, null, { timeout: 300000, polling: 500 });
 
-  const after = await page.evaluate(() => {
+  const after = await page.evaluate(async () => {
     const atl = window.__atl;
+    const { approachAttempts } = await import("/src/render/approach-loader.js");
+    const bridgeAttempts = approachAttempts()["Eastside zone 3"]["ralph-mcgill"];
     let bridges = 0;
     atl.scene.traverse((o) => { if (o.name === "ralph-mcgill") bridges += 1; });
     let shown = 0;
@@ -142,7 +149,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
       for (let p = o; p; p = p.parent) if (!p.visible) return;
       shown += 1;
     });
-    return { zone3: atl.level.zone3, colliders: atl.physics.colliderCount, bridges, shown };
+    return { zone3: atl.level.zone3, colliders: atl.physics.colliderCount, bridges, shown, bridgeAttempts };
   });
   const report = { rideSeconds, ride: { ...ride, track: undefined }, after, requests, warnings: log.warnings.filter((w) => /zone 3/.test(w)).map((w) => w.split("\n")[0]), errors: log.errors };
   writeFileSync(testInfo.outputPath("approach-load.json"), `${JSON.stringify(report, null, 2)}\n`);
@@ -170,6 +177,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   expect(ride.zone3.some(({ state }) => state["ralph-mcgill"] === "failed")).toBe(true);
   expect(after.zone3["ralph-mcgill"]).toBe("ready");
   expect(requests.delayed).toEqual(["", "?retry=2"]);
+  expect(after.bridgeAttempts).toEqual({ attempts: 2, failures: 1, inFlight: 0 });
   expect(after.bridges).toBe(1);
   expect(after.shown).toBe(1);
   // The other packages of the zone load as normal.

@@ -32,6 +32,16 @@ export const APPROACH_RETRY = {
   maxAttempts: 5,
 };
 
+// Each loader of the page, for a test or a report that reads the attempts of
+// all the zones (approachAttempts()). A loader lives as long as its zone view.
+const loaders = new Set();
+
+// The attempts of each package of each loader: { label: { id: { attempts,
+// failures, inFlight } } }.
+export function approachAttempts() {
+  return Object.fromEntries([...loaders].map((loader) => [loader.label, loader.attempts]));
+}
+
 // The flat distance (m) from (x, z) to the bounds [minX, maxX, minZ, maxZ].
 // Zero inside. An infinite bound makes a band or a half-plane.
 export function distanceToBounds(x, z, [minX, maxX, minZ, maxZ]) {
@@ -140,7 +150,8 @@ export function createApproachLoader(entries, {
     );
   }
 
-  return {
+  const loader = {
+    label,
     entries: states,
     // Starts the packages near (x, z) and fails the stalled downloads. The
     // other arguments go to load.
@@ -165,4 +176,6 @@ export function createApproachLoader(entries, {
       return states.find((entry) => entry.id === id);
     },
   };
+  loaders.add(loader);
+  return loader;
 }

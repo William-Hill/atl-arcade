@@ -1,10 +1,14 @@
 import * as THREE from "three";
+import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MODEL_YAW, SKATER_MODELS, SKATER_MODELS_LOD1, SKATER_MODELS_SMALL, lod1Material, sameJoints, skaterModelUrl } from "./skater-model.js";
 
 // The height range (m) of each skater, with the skates.
 const SKATERS = { nia: [1.65, 1.75], marcus: [1.72, 1.84] };
+
+// Count all material primitives, including the wheels and portrait.
+const tris = (g) => g.meshes.flatMap((m) => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
 
 function readGlbJson(url) {
   const buf = readFileSync(url);
@@ -24,12 +28,14 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
     expect(gltf.images.every((i) => i.mimeType === "image/webp")).toBe(true);
   });
 
-  it("has one skinned mesh under 20,000 triangles", () => {
+  it("has one skinned mesh within the player triangle budget", () => {
     expect(gltf.meshes).toHaveLength(1);
-    const prim = gltf.meshes[0].primitives[0];
-    expect(gltf.accessors[prim.indices].count / 3).toBeLessThan(45000);
-    expect(prim.attributes).toHaveProperty("JOINTS_0");
-    expect(prim.attributes).toHaveProperty("WEIGHTS_0");
+    expect(tris(gltf)).toBeLessThan(name === "marcus" ? 200000 : 25000);
+    for (const prim of gltf.meshes[0].primitives) {
+      expect(prim.attributes).toHaveProperty("JOINTS_0");
+      expect(prim.attributes).toHaveProperty("WEIGHTS_0");
+    }
+    expect(gltf.skins).toHaveLength(1);
     expect(gltf.skins[0].joints).toHaveLength(65);
   });
 
@@ -50,14 +56,29 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
   });
 });
 
-// The 1024 px phone variant (#74): the same mesh, rig, and clips, a smaller file.
+it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
+  const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
+  const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
+  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater\.glb$/);
+  expect(statSync(hero).size).toBeLessThan(10_000_000);
+  expect(createHash("sha256").update(readFileSync(hero)).digest("hex")).toBe(origin.candidate_sha256);
+  const model = readGlbJson(hero);
+  expect([...model.extensionsRequired].sort()).toEqual(["EXT_texture_webp", "KHR_draco_mesh_compression"]);
+  expect(tris(model)).toBeLessThan(200000);
+  const compact = readGlbJson(new URL("../skater.glb", hero));
+  const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
+  expect(joints(model)).toEqual(joints(compact));
+  expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
+  expect(origin.controls).toHaveLength(14);
+  expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
+});
+
+// The 1024 px phone variant (#74): compact geometry, same rig and clip names.
 describe.each(Object.keys(SKATERS))("the %s phone GLB", (name) => {
   const FULL = new URL(`../../assets/skaters/${name}/skater.glb`, import.meta.url);
   const SMALL = new URL(`../../assets/skaters/${name}/skater-1024.glb`, import.meta.url);
   const full = readGlbJson(FULL);
   const small = readGlbJson(SMALL);
-  // The full GLB has one primitive for each material (#167): sum them.
-  const tris = (g) => g.meshes.flatMap((m) => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
 
   it("is smaller than the full GLB and uses Draco and WebP", () => {
     expect(statSync(SMALL).size).toBeLessThan(statSync(FULL).size);
@@ -69,8 +90,12 @@ describe.each(Object.keys(SKATERS))("the %s phone GLB", (name) => {
     expect(statSync(SMALL).size).toBeLessThan(3 * 1024 * 1024);
   });
 
-  it("has the same triangles, joints, and clips as the full GLB", () => {
-    expect(tris(small)).toBe(tris(full));
+  it("keeps compact geometry and the player joints and clips", () => {
+    const npc = readGlbJson(new URL(`../../assets/skaters/${name}/skater-npc.glb`, import.meta.url));
+    expect(tris(small)).toBeLessThan(45000);
+    expect(tris(small)).toBe(tris(npc));
+    if (name === "nia") expect(tris(small)).toBe(tris(full));
+    else expect(tris(small)).toBeLessThan(tris(full));
     expect(small.skins[0].joints.map((i) => small.nodes[i].name)).toEqual(full.skins[0].joints.map((i) => full.nodes[i].name));
     expect(small.animations.map((a) => a.name).sort()).toEqual(full.animations.map((a) => a.name).sort());
   });
@@ -78,12 +103,11 @@ describe.each(Object.keys(SKATERS))("the %s phone GLB", (name) => {
 
 // The LOD1 model for far NPC skaters (#280, scripts/skater-lod.mjs).
 describe.each(Object.keys(SKATERS))("the %s LOD1 GLB", (name) => {
-  const FULL = new URL(`../../assets/skaters/${name}/skater.glb`, import.meta.url);
+  const FULL = new URL(`../../assets/skaters/${name}/skater-npc.glb`, import.meta.url);
   const LOD1 = new URL(`../../assets/skaters/${name}/skater-lod1.glb`, import.meta.url);
   const full = readGlbJson(FULL);
   const lod1 = readGlbJson(LOD1);
   const prim = lod1.meshes[0].primitives[0];
-  const tris = (g) => g.meshes.flatMap((m) => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
 
   it("is in the model table, under 10 MB, and uses Draco", () => {
     expect(SKATER_MODELS_LOD1[name]).toMatch(/skater-lod1\.glb$/);

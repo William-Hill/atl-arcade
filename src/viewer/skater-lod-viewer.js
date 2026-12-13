@@ -41,8 +41,9 @@ function countNonFinite(a) {
 }
 
 try {
-  const lod0 = await cloneSkaterModel(name, null, { lod1: true });
-  const lod1 = await cloneSkaterModel(name, null, { lod1: true });
+  const options = { lod1: true, npc: true };
+  const lod0 = await cloneSkaterModel(name, null, options);
+  const lod1 = await cloneSkaterModel(name, null, options);
   if (!lod1.lod1Mesh) throw new Error("No LOD1 mesh");
   toonSkater(lod0);
   toonSkater(lod1);

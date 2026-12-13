@@ -1,0 +1,11 @@
+# Held GRIND rides on each grind edge of the Ponce level data (Nia), both directions, 4 run-up speeds
+## before: GRIND.minAhead 0 (no gate)
+target 2 rides 385 with stray end re-snap 152
+target 3 rides 385 with stray end re-snap 153
+target 4 rides 386 with stray end re-snap 112
+target 6 rides 385 with stray end re-snap 69
+## after: GRIND.minAhead 0.3
+target 2 rides 392 with stray end re-snap 0
+target 3 rides 392 with stray end re-snap 0
+target 4 rides 393 with stray end re-snap 0
+target 6 rides 392 with stray end re-snap 0

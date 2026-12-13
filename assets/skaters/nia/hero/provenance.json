@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-12",
+  "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py",
+  "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids.",
+  "credits": "William / Skate ATL original concept, skates, skeleton and animation. Blender Studio Human Base Meshes for the wrap study.",
+  "sources": {
+    "head": {
+      "id": "89816c6a-181e-4985-a3fe-c2145efc8c00",
+      "sha256": {
+        "front": "6a5372f31fda358e880163770d3fdca4eb44fd1a70f4c27a33241abc57f98d37",
+        "left": "603babcdc06bba87b584825e6ab18d6f868b246e79659183e9cb06d48aafd1d2",
+        "back": "448da3d191b7480207a0e84a2ebce9ed082318b48a5adb7b1ff362e4bfec392f"
+      },
+      "settings": {
+        "model": "v3.5-20261108",
+        "geometry_quality": "detailed",
+        "face_limit": 5000000,
+        "orientation": "align_image",
+        "texture_quality": "detailed",
+        "pbr": true,
+        "texture": true
+      },
+      "route": "multiview"
+    },
+    "body": {
+      "id": "8b2fecab-d0de-4e01-872f-938e29fe9ae6",
+      "sha256": {
+        "front": "3d8d4b1eedcb2cf55c4263bf4636b7f1237701a08de429905bcfff0aa352a7e3"
+      },
+      "settings": {
+        "model": "v3.5-20261108",
+        "geometry_quality": "detailed",
+        "face_limit": 5000000,
+        "orientation": "align_image",
+        "texture_quality": "detailed",
+        "pbr": true,
+        "texture": true
+      },
+      "route": "image"
+    },
+    "bomber": {
+      "id": "af778c75-b04a-4561-80e7-5ffeeee8620f",
+      "sha256": {
+        "front": "2454f1c3a7297577a928f80774285728856c737d1267e6912660a7d3ffccc8af"
+      },
+      "settings": {
+        "model": "v3.5-20261108",
+        "geometry_quality": "detailed",
+        "face_limit": 650000,
+        "orientation": "align_image",
+        "texture_quality": "detailed",
+        "pbr": true,
+        "texture": true
+      },
+      "route": "image"
+    },
+    "hair": {
+      "id": "e30b79e8-db80-4342-87d1-f0b0be77cd68",
+      "sha256": {
+        "front": "1cb4fd28ff0fb2c8e98503344e0f0400bde6433c86a67d48f308bc5585306f86"
+      },
+      "settings": {
+        "model": "v3.5-20261108",
+        "geometry_quality": "detailed",
+        "face_limit": 450000,
+        "orientation": "align_image",
+        "texture_quality": "detailed",
+        "pbr": true,
+        "texture": true
+      },
+      "route": "image"
+    }
+  },
+  "candidate_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
+  "mesh_materials": [
+    "Warm cream rib cotton and forest joggers",
+    "Nia — continuous body skin and band",
+    "Warm cream webbing and shell",
+    "Nia skin baked from Tripo",
+    "Nia neckline",
+    "Skates · darker gold hubs.001",
+    "Skates · brushed axle steel.001",
+    "Skates · tan welt.001",
+    "Skates · dark stacked sole.001",
+    "Skates · perforated lining.001",
+    "Skates · peach toe stop.001",
+    "Skates · cream leather.001",
+    "Skates · tonal cotton laces.001",
+    "Skates · honey urethane.001",
+    "Skates · warm cream eyelet facing.001",
+    "Peach nylon bomber",
+    "Nia matching dark brown eyes R",
+    "Nia matching dark brown eyes L",
+    "Nia swept braids",
+    "Inner lip",
+    "Nia gold hoops",
+    "Ivory enamel",
+    "Soft black roots",
+    "Wrapped plait"
+  ],
+  "status": "Desktop player and viewer. Real-skater and pose reference distribution reviews pending.",
+  "pose_reference": "Epic Games, Paragon Countess bind pose. Distribution terms for the acquired pack pending review.",
+  "approved_portrait_sha256": "671bd1987ec9b80fcc79ae6756fca9ee5dceeb8fe2a9589721865e6770809148",
+  "swing_references": [
+    "https://www.youtube.com/watch?v=oUeLJ5qbyoc",
+    "https://media.specialolympics.org/soi/files/sports/Roller_Skating/Teaching_Rollerskating_Skills.pdf#page=21",
+    "https://www.inlineplanet.com/2007-03/tips/armswing.html"
+  ],
+  "previous_glb_sha256": "d07ca3a5609e93a3c2abc86c3cfe8566ff99e3f1a84b43cdecc943c37d7b41ae",
+  "shape_input_sha256": "191102b6a58f91ded9da1f724660056a02857eafe362e01d7616abfe28f125ef",
+  "portrait_input_sha256": "0cb203ec7013f4682e6043f8a72d89849cac6982862c0a7620cc948fb0615446",
+  "portrait_baseline_sha256": "45993059392e691eb804b035fa945d2b20a2b069a7aa0536bd65e1179c71471f",
+  "tone_input_sha256": "2d629ed019696a16fb58a6e16c39f70559381d90f8c77dc4b88b5c9cf2d36f37",
+  "tone_baseline_sha256": "ab477729dd027f4ae06230272c6ee3ffe8d368dd7aa5149a70c56e260eaafdc7",
+  "eye_input_sha256": "b9b3f22038966c85ea4c74b88ebaabf8b064257084697f132ccbcf6787e4234a",
+  "eye_baseline_sha256": "0caf272b3d3967a5f0af8cc8154576ac4b4c564c23ffc16a795214a0cb1cef72",
+  "skin_tone": {
+    "srgb": [
+      0.472,
+      0.253,
+      0.153
+    ],
+    "roughness": 0.64,
+    "method": "Masked UV blend across chest and neck with shared runtime fill"
+  },
+  "source_sha256": "06f33894162fa36a8a849069916285571e89a4cb0c2d63133dbf0a41b32d3806",
+  "controls": [
+    "Smile.L",
+    "Arch.L",
+    "Smile.R",
+    "Arch.R",
+    "Concern",
+    "Focus",
+    "Purse",
+    "Wide",
+    "Jaw",
+    "LipLift",
+    "Blink.L",
+    "Blink.R",
+    "HemDrop",
+    "HemTrail"
+  ],
+  "asset": "Nia “Sway” Ellis, high-detail player model",
+  "review_build": {
+    "repo": "atl-arcade",
+    "commit": "c66ded43b362a1717b826830b3c11cb9e149f4dc",
+    "adapter": "nia-play.vite.mjs"
+  }
+}

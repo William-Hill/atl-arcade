@@ -1,0 +1,791 @@
+{
+ "label": "before",
+ "level": "beltline-eastside",
+ "query": "look=toon&quality=low&cars=0&npcs=0",
+ "rides": {
+  "fast-forward": {
+   "start": {
+    "position": [
+     -121.72565204897616,
+     11.720867959533864,
+     -903.4158133433779
+    ],
+    "yaw": -1.3517999999999986
+   },
+   "ticks": 350,
+   "script": [
+    {
+     "frames": 275,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 16,
+     "input": {
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 58,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 276,
+     "type": "snap",
+     "id": "ledge:object:park-planter:w187954728:1:front"
+    },
+    {
+     "tick": 292,
+     "type": "exit",
+     "reason": "end"
+    },
+    {
+     "tick": 305,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 73,
+    "stepsPerFrame": {
+     "4": 17,
+     "5": 56
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 117,
+    "stepsPerFrame": {
+     "3": 117
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "edge": "ledge:object:park-planter:w187954728:1:front",
+   "snapSpeed": 11.675
+  },
+  "fast-back": {
+   "start": {
+    "position": [
+     -103.6852094575784,
+     13.24435050355394,
+     -822.3591416185501
+    ],
+    "yaw": 1.7897926535897948
+   },
+   "ticks": 334,
+   "script": [
+    {
+     "frames": 256,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 16,
+     "input": {
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 61,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 257,
+     "type": "snap",
+     "id": "ledge:object:park-planter:w187954728:1:front"
+    },
+    {
+     "tick": 273,
+     "type": "exit",
+     "reason": "end"
+    },
+    {
+     "tick": 289,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 76,
+    "stepsPerFrame": {
+     "3": 10,
+     "4": 27,
+     "5": 39
+    },
+    "medianFrameMs": 67,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 112,
+    "stepsPerFrame": {
+     "3": 112
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "edge": "ledge:object:park-planter:w187954728:1:front",
+   "snapSpeed": 11.713
+  },
+  "cross": {
+   "start": {
+    "position": [
+     -105.4833827982073,
+     13.731875107426612,
+     -879.9925051393163
+    ],
+    "yaw": -2.9285963267948936
+   },
+   "ticks": 153,
+   "script": [
+    {
+     "frames": 89,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 7,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 4,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 24,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 10,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 4,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    }
+   ],
+   "events": [],
+   "realTime": {
+    "frames": 32,
+    "stepsPerFrame": {
+     "4": 11,
+     "5": 21
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 52,
+    "stepsPerFrame": {
+     "3": 52
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "edge": "rail:object:rack-rail:n10226559258:top",
+   "ticksInRadius": 18
+  },
+  "parallel-outside": {
+   "start": {
+    "position": [
+     -116.55268666393755,
+     13.97230593292777,
+     -872.8086176350939
+    ],
+    "yaw": -1.3517999999999986
+   },
+   "ticks": 167,
+   "script": [
+    {
+     "frames": 82,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 2,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 53,
+     "input": {
+      "push": true,
+      "grind": true
+     }
+    },
+    {
+     "frames": 20,
+     "input": {
+      "push": true
+     }
+    }
+   ],
+   "events": [],
+   "realTime": {
+    "frames": 35,
+    "stepsPerFrame": {
+     "4": 11,
+     "5": 24
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 56,
+    "stepsPerFrame": {
+     "3": 56
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "edge": "ledge:object:park-planter:w187954728:1:front"
+  },
+  "resnap": {
+   "start": {
+    "position": [
+     -60.585055118426126,
+     14.210000343322754,
+     -735.7803726626156
+    ],
+    "yaw": 1.5212999999999994
+   },
+   "ticks": 220,
+   "script": [
+    {
+     "frames": 43,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 2,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 5,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 6,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 5,
+     "input": {}
+    },
+    {
+     "frames": 6,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 1,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 6,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 3,
+     "input": {}
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 13,
+     "input": {
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 1,
+     "input": {
+      "grind": true,
+      "steer": 0.25,
+      "jump": true
+     }
+    },
+    {
+     "frames": 25,
+     "input": {
+      "grind": true
+     }
+    },
+    {
+     "frames": 25,
+     "input": {
+      "grind": true,
+      "steer": 0.25
+     }
+    },
+    {
+     "frames": 63,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 93,
+     "type": "snap",
+     "id": "ledge:object:dock-ledge:w741961703:front"
+    },
+    {
+     "tick": 107,
+     "type": "exit",
+     "reason": "jump"
+    },
+    {
+     "tick": 132,
+     "type": "snap",
+     "id": "ledge:object:dock-ledge:w741961703:front"
+    },
+    {
+     "tick": 157,
+     "type": "exit",
+     "reason": "end"
+    },
+    {
+     "tick": 175,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 44,
+    "stepsPerFrame": {
+     "4": 4,
+     "5": 40
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 74,
+    "stepsPerFrame": {
+     "3": 74
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "edge": "ledge:object:dock-ledge:w741961703:front",
+   "resnapSeconds": 0.417
+  },
+  "ramp-0": {
+   "start": {
+    "position": [
+     -130.33898313258828,
+     11.50903080551495,
+     -916.7796163917436
+    ],
+    "yaw": -1.3618036732051033
+   },
+   "ticks": 368,
+   "script": [
+    {
+     "frames": 278,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 90,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 323,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 77,
+    "stepsPerFrame": {
+     "4": 18,
+     "5": 59
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 123,
+    "stepsPerFrame": {
+     "3": 123
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "ramp": "access-ramp:w431795703",
+   "startShift": 0,
+   "launchTick": 278,
+   "launch": {
+    "speed": 11.542,
+    "up": 6.898,
+    "degrees": 36.7
+   },
+   "airSeconds": 0.75,
+   "pageLaunchUp": 6.898
+  },
+  "ramp-1": {
+   "start": {
+    "position": [
+     -130.34935686150402,
+     11.502835689043803,
+     -916.8285284122334
+    ],
+    "yaw": -1.3618036732051033
+   },
+   "ticks": 372,
+   "script": [
+    {
+     "frames": 279,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 93,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 327,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 81,
+    "stepsPerFrame": {
+     "3": 1,
+     "4": 31,
+     "5": 49
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 125,
+    "stepsPerFrame": {
+     "3": 125
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "ramp": "access-ramp:w431795703",
+   "startShift": 0.05,
+   "launchTick": 279,
+   "launch": {
+    "speed": 11.529,
+    "up": 7.359,
+    "degrees": 39.66
+   },
+   "airSeconds": 0.8,
+   "pageLaunchUp": 7.359
+  },
+  "ramp-2": {
+   "start": {
+    "position": [
+     -130.35973059041976,
+     11.49664057257266,
+     -916.877440432723
+    ],
+    "yaw": -1.3618036732051033
+   },
+   "ticks": 372,
+   "script": [
+    {
+     "frames": 279,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 93,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 327,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 77,
+    "stepsPerFrame": {
+     "4": 16,
+     "5": 61
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 125,
+    "stepsPerFrame": {
+     "3": 125
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "ramp": "access-ramp:w431795703",
+   "startShift": 0.1,
+   "launchTick": 279,
+   "launch": {
+    "speed": 11.529,
+    "up": 7.359,
+    "degrees": 39.66
+   },
+   "airSeconds": 0.8,
+   "pageLaunchUp": 7.359
+  },
+  "ramp-3": {
+   "start": {
+    "position": [
+     -130.3701043193355,
+     11.49044545610152,
+     -916.9263524532126
+    ],
+    "yaw": -1.3618036732051033
+   },
+   "ticks": 369,
+   "script": [
+    {
+     "frames": 279,
+     "input": {
+      "push": true
+     }
+    },
+    {
+     "frames": 90,
+     "input": {}
+    }
+   ],
+   "events": [
+    {
+     "tick": 324,
+     "type": "land"
+    }
+   ],
+   "realTime": {
+    "frames": 78,
+    "stepsPerFrame": {
+     "4": 23,
+     "5": 55
+    },
+    "medianFrameMs": 83,
+    "sameEvents": true
+   },
+   "held20": {
+    "frames": 124,
+    "stepsPerFrame": {
+     "3": 124
+    },
+    "sameEvents": true,
+    "samePositions": true
+   },
+   "ramp": "access-ramp:w431795703",
+   "startShift": 0.15,
+   "launchTick": 279,
+   "launch": {
+    "speed": 11.542,
+    "up": 6.898,
+    "degrees": 36.7
+   },
+   "airSeconds": 0.75,
+   "pageLaunchUp": 6.898
+  }
+ }
+}

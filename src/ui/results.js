@@ -127,7 +127,10 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
       b.dataset.spot = model.id;
       b.dataset.foil = model.foil ? "1" : "0";
       b.style.setProperty("--story-band", model.band);
-      b.setAttribute("aria-label", cardButtonLabel(model));
+      // The name is the text on the button (the spot name, then the stamp):
+      // an aria-label that differs from it fails WCAG 2.5.3 (#259). The label
+      // with the action is the description and the tooltip.
+      b.title = cardButtonLabel(model);
       const art = el("span", "results-spot-art", b);
       if (model.art) {
         const img = el("img", "", art);

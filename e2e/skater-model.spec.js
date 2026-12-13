@@ -101,6 +101,34 @@ test(`the packed ${name} GLB loads skinned with no console errors`, async ({ pag
 });
 }
 
+test("Marcus swaps chase indices without changing the viewer or the pose", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const result = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const player = await loadSkaterModel("marcus", null, { chase: true });
+    const viewer = await loadSkaterModel("marcus");
+    const triangles = (model) => model.skinnedMeshes.reduce((n, part) => n + part.geometry.index.count / 3, 0);
+    const camera = { position: player.root.position.clone(), zoom: 1 };
+    const jacket = player.skinnedMeshes.find((mesh) => mesh.material.name.startsWith("Teal nylon,"));
+    const sleeve = jacket.morphTargetDictionary["Sleeve.L"];
+    jacket.morphTargetInfluences[sleeve] = 0.6;
+    function drawAt(distance, zoom = 1) {
+      camera.position.set(0, 1, distance);
+      camera.zoom = zoom;
+      player.updateDetail(camera, player.root);
+      return triangles(player);
+    }
+    return {
+      counts: [drawAt(4), drawAt(6), drawAt(4.8), triangles(viewer), drawAt(6, 2), drawAt(4.8)],
+      fold: jacket.morphTargetInfluences[sleeve],
+      finishes: player.skinnedMeshes.filter((mesh) => mesh.material.roughnessMap).length,
+    };
+  });
+  expect(result.counts).toEqual([199947, 79702, 79702, 199947, 199947, 199947]);
+  expect(result.fold).toBe(0.6);
+  expect(result.finishes).toBeGreaterThanOrEqual(3);
+});
+
 test("switching after NPCs load uses the expressive Marcus player", async ({ page }) => {
   test.setTimeout(180000);
   const errors = [];
@@ -122,7 +150,8 @@ test("switching after NPCs load uses the expressive Marcus player", async ({ pag
     player.traverse((o) => {
       if (o.isSkinnedMesh && !o.userData.outlineOf && o.morphTargetDictionary) meshes.push(o);
     });
-    const peak = (name) => Math.max(...meshes.map((m) => m.morphTargetInfluences[m.morphTargetDictionary[name]]));
+    // Only the parts with a nonzero corrective carry that target.
+    const peak = (name) => Math.max(...meshes.filter((m) => name in m.morphTargetDictionary).map((m) => m.morphTargetInfluences[m.morphTargetDictionary[name]]));
     async function pose(eyes, mouth) {
       atl.skaterModel.holdFace(eyes, mouth);
       await new Promise(requestAnimationFrame);

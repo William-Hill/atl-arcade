@@ -4338,3 +4338,9 @@ Join Smooth Quad across its wrap with a twelve-frame cubic Hermite segment match
 Store two Unreal Full Body IK poses per entry on the hips of both Marcus player rigs. From Push or Coast, select the lower skate and use proximity to the hips for near ties. Start the dance clock immediately and ease through the pose over 260 ms. Apply rail drift in the view with a hip shift, upper-body counter-rotation and a two-bone solve back to each stance’s ankle targets. The simulation owns the balance meter and scoring.
 
 Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls forward for eight beats and 600 points. Nia uses her Sit Spin clip. The stride follows the rink brief and awaits local skater review. Use the existing MetaHuman take to time Marcus’s brow, lids and smile through the face controller. See the [rebuild and review steps](characters/marcus-portrait.md#support-changes-atl-rydin-and-reactions).
+
+## 2026-12-13 — Relax Marcus’s shoulders through ATL Rydin (#590)
+
+Give the stride its own upper-arm goals in Unreal Full Body IK. The hand targets alone lifted the clavicles as much as 42° above the line perpendicular to the spine, even though each joint passed the rotation checks. Check shoulder span and slope on both playable rigs through all eight beats.
+
+Start the stride on input. Ease the outgoing Push at half rate over 0.8 beats, including any Push still fading into Coast. Use half a beat from a settled Coast. On compact Marcus, cache rigid skate points in foot space at load time. While rolling, adjust the rendered height against the controller floor in proportion to the Push, Coast and ATL Rydin weights.

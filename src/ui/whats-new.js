@@ -24,23 +24,22 @@ export const WHATS_NEW_TEXT = {
 const STYLE = `
 #whats-new {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box;
-  padding: 16px 18px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px;
-  background: #14141c; color: #f3f3f7; font: 15px/1.4 system-ui, sans-serif;
+  padding: 16px 18px; border: 2px solid var(--ui-line); border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
 }
 #whats-new[open] { display: flex; flex-direction: column; }
-#whats-new::backdrop { background: rgba(0, 0, 0, 0.55); }
-#whats-new :focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#whats-new::backdrop { background: var(--ui-backdrop); }
 #whats-new .wn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
-#whats-new h2 { margin: 0; font-size: 18px; letter-spacing: 0.1em; color: #ff5fb2; }
+#whats-new h2 { margin: 0; font-size: var(--ui-text-xl); letter-spacing: 0.1em; color: var(--ui-pink-text); }
 #whats-new .wn-list { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0 0 12px; padding: 0 2px; }
-#whats-new section { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; }
-#whats-new h3 { margin: 0; font-size: 16px; }
-#whats-new .wn-meta { margin: 0 0 6px; color: #c4c4d0; font-size: 13px; }
+#whats-new section { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); }
+#whats-new h3 { margin: 0; font-size: var(--ui-text-lg); }
+#whats-new .wn-meta { margin: 0 0 6px; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
 #whats-new ul { margin: 0; padding-left: 20px; }
 #whats-new li { margin: 0 0 4px; }
 #whats-new button {
-  min-height: 44px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
-  background: #22222e; color: #f3f3f7; font: 600 15px system-ui, sans-serif; cursor: pointer;
+  min-height: 44px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
 #whats-new .wn-row { display: flex; }
 #whats-new .wn-row button { flex: 1; }

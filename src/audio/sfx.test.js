@@ -74,6 +74,26 @@ describe("the sound player", () => {
     expect(ctx.log.filter((e) => "set" in e).at(-2)).toEqual({ set: 0, t: 1.06 });
   });
 
+  it("counts the three landing reads and plays each one (#481)", () => {
+    const ctx = fakeContext();
+    const sfx = createSfx({ ctx, running: true, muted: false });
+    const air = (over) => skater({ state: "air", airFrom: "jump", airTime: 0.5, velocity: [0, -5, 0], ...over });
+    sfx.observe(air(), skater({ justLanded: true }));
+    expect(sfx.info.last).toMatchObject({ kind: "land", cue: "clean" });
+    sfx.observe(air({ velocity: [0, -9, 0] }), skater({ justLanded: true }));
+    expect(sfx.info.last).toMatchObject({ kind: "land", cue: "hard" });
+    sfx.observe(skater({ state: "grind" }), skater({ state: "air", airFrom: "fall", justFell: true }));
+    expect(sfx.info.lastCue).toMatchObject({ kind: "bail", phase: "fall" });
+    sfx.observe(air({ airFrom: "fall" }), skater({ justLanded: true }));
+    expect(sfx.info.lastCue).toMatchObject({ kind: "bail", phase: "touchdown" });
+    // The bail counts once; its touchdown is a landing.
+    expect(sfx.info.cues).toEqual({ clean: 1, hard: 1, bail: 1 });
+    expect(sfx.info).toMatchObject({ land: 3, played: 4 });
+    // Clean: 1 tone and 2 clacks. Hard: 1 tone and 1 whump. Bail: 1 band and 1 tone, then 1 tone.
+    expect(ctx.log.filter((e) => e.start === "noise")).toHaveLength(4);
+    expect(ctx.log.filter((e) => e.start === "osc")).toHaveLength(4);
+  });
+
   it("is silent when muted or before the first gesture, and still counts", () => {
     for (const clock of [{ ctx: fakeContext(), running: true, muted: true }, { ctx: fakeContext(), running: false, muted: false }, null]) {
       const sfx = createSfx(clock);

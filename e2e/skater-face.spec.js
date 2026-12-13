@@ -21,7 +21,7 @@ test(`Nia's ${small ? "phone decals" : "modeled expressions"} change the eyes an
   await page.waitForFunction(() => window.__skater && (window.__skater.ready || window.__skater.error), null, { timeout: 30000 });
   expect(await page.evaluate(() => window.__skater.error)).toBeNull();
   expect(await page.evaluate(() => window.__skater.info.face)).toBe(true);
-  expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 196206);
+  expect(await page.evaluate(() => window.__skater.info.triangles)).toBe(small ? 23472 : 172904);
 
   // The eyes and the mouth in the 1280 x 720 close-up.
   const eyes = small

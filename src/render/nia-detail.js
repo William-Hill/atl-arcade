@@ -6,25 +6,30 @@ export function eyeFinish(material, movement) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.fixation = movement;
     shader.vertexShader = `uniform vec2 fixation;
-      varying vec3 cornea;
+      varying vec3 cornea; varying vec2 socket;
     ` + shader.vertexShader.replace("#include <morphtarget_vertex>", `
       #include <morphtarget_vertex>
       vec2 center = vec2(position.x > 0. ? 35. : -30., 1543.25);
       vec2 mm = transformed.xy * 1000. - center;
-      // Rotate the projected iris on a 14 mm globe, retaining the eye
-      // texture's original scale and the shaded corners at the edges.
+      // Keep the shadow of the lids fixed to the socket as the iris turns.
+      socket = mm;
       vec2 aim = fixation * vec2(1000., -1000.);
       float depth = sqrt(max(0., 1.-dot(mm,mm)/196.));
       vec2 slide = (transformed.xy-position.xy)*1000. - depth*aim;
+      // Center the irises under the relaxed lids with slight convergence.
+      slide += vec2(.83*sign(position.x), -.46);
       vMapUv = clamp(vMapUv + slide/vec2(55.766,-27.883), .002, .998);
-      cornea = normalMatrix * mat3(skinMatrix) * vec3(mm-.28*aim, 8.);
+      cornea = normalMatrix * mat3(skinMatrix) * vec3(mm-.28*aim+vec2(.83*sign(position.x),.56), 6.6);
     `);
-    shader.fragmentShader = "varying vec3 cornea;\n" +
+    shader.fragmentShader = "varying vec3 cornea; varying vec2 socket;\n" +
       shader.fragmentShader.replace("#include <opaque_fragment>", `
+        float corner = smoothstep(8.,16.,abs(socket.x));
+        float lid = smoothstep(-2.1,3.2,socket.y+.016*socket.x*socket.x);
+        outgoingLight *= (1.-.66*lid)*mix(vec3(1.),vec3(.39,.24,.2),corner);
         #if NUM_DIR_LIGHTS > 0
           vec3 halfLight = normalize(directionalLights[0].direction + normalize(vViewPosition));
           float highlight = max(0., dot(normalize(cornea), halfLight));
-          outgoingLight += directionalLights[0].color * (.57*pow(highlight,256.) + .02*pow(highlight,38.));
+          outgoingLight += directionalLights[0].color * (.3*pow(highlight,380.) + .015*pow(highlight,45.))*(1.-corner);
         #endif
         #include <opaque_fragment>`);
   };

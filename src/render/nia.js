@@ -32,7 +32,7 @@ function shadeLids(material, closure) {
       #if NUM_DIR_LIGHTS > 0
         float lightAngle = dot(normal, directionalLights[0].direction);
         float wrap = max(0., (lightAngle+.35)/1.35) - max(0.,lightAngle);
-        outgoingLight += diffuseColor.rgb * vec3(.28,.12,.08)*smoothstep(1440.,1480.,lidPoint.y)*wrap*directionalLights[0].color;
+        outgoingLight += diffuseColor.rgb * vec3(.42,.18,.12)*smoothstep(1440.,1480.,lidPoint.y)*wrap*directionalLights[0].color;
       #endif
       float u = abs(lidPoint.x - 2.0) - 33.0;
       float v = lidPoint.y - (1538.7 + 0.11*u + 0.011*u*u);
@@ -61,14 +61,26 @@ function shadeLids(material, closure) {
     ` + shader.fragmentShader.replace("#include <map_fragment>", `
       #include <map_fragment>
       vec3 mm = restPoint*1000.;
-      vec2 planar = mm.xy + mm.z*vec2(.19,-.42);
-      float fine = 1.-smoothstep(.3,1.6,length(fwidth(planar)));
+      // Wrap the field around the temples so it stays round in profile.
+      vec2 planar = vec2(76.*atan(mm.x, mm.z+8.), mm.y);
+
+      float fine = 1.-smoothstep(.3,1.6,length(fwidth(mm)));
       float grain = fine * marbling(planar*3.1);
-      diffuseColor.rgb *= 1.+smoothstep(1440.,1480.,mm.y)*(grain*.13+fine*.10*marbling(planar*.45));
+      float complexion = smoothstep(.018,.085,diffuseColor.r);
+      float flecks = smoothstep(.28,.46,marbling(planar*1.55));
+      float variation = fine*(grain*.135 + .11*marbling(planar*.51) - .19*flecks);
+      diffuseColor.rgb *= 1.+complexion*variation;
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
       float nose = 1.-smoothstep(8.,19.,length(mm.xy-vec2(3.,1518.)));
-      roughnessFactor = .64 + grain*.23 - .14*nose;
+      // The baked cheek sample supplies pore roughness. Keep the T-zone
+      // smoother and fade to a stable average at skating distance.
+      float lip = 1.-smoothstep(.66,1.1,length((mm.xy-vec2(2.,1476.))/vec2(29.,13.)));
+      roughnessFactor = mix(.64, roughnessFactor-.085+variation*.25-.025*nose-.055*lip, fine*complexion);
+    `).replace("#include <normal_fragment_maps>", `
+      #include <normal_fragment_maps>
+      vec3 pores = vec3(grain,marbling(planar*2.52+31.),marbling(planar*3.64+21.));
+      normal = normalize(normal+fine*complexion*pores*.155);
     `);
   };
   material.customProgramCacheKey = () => "skater-face-nia-eyelids";
@@ -109,6 +121,10 @@ function skinAndHair(meshes, closure, movement) {
       material.userData.rim = true;
     }
     if (material.name.startsWith("Nia matching dark brown")) eyeFinish(material, movement);
+    if (material.name.startsWith("Ivory enamel")) {
+      // Fill the enamel in the shadow of the upper lip.
+      material.emissive.copy(material.color).multiplyScalar(.22);
+    }
     if (body) shadeBody(material);
     if (material.name.startsWith("Nia skin baked")) shadeLids(material, closure);
     if (/^(Inner lip|Ivory enamel)/.test(mesh.material.name)) {
@@ -117,7 +133,7 @@ function skinAndHair(meshes, closure, movement) {
   }
 }
 
-const BLINK = { open: 0, closed: 1, half: 0.5, happy: 0.08 };
+const BLINK = { open: 0.21, closed: 1, half: 0.57, happy: 0.29 };
 
 export function attachNia(meshes) {
   if (!meshes.some((m) => m.morphTargetDictionary?.["Blink.L"] !== undefined)) return null;
@@ -155,8 +171,11 @@ export function attachNia(meshes) {
       const elapsed = landing ? FACE.landSmile - state.smile : 0;
       const relief = Math.sin(Math.PI * elapsed / FACE.landSmile);
       const impact = landing ? 1 - MathUtils.smoothstep(elapsed, .04, .18) : 0;
-      const focus = happy || landing || dt == null ? 0 : gaze.focus;
-      const lid = eyes === "open" && dt != null ? gaze.lidDrop + .21 * impact : BLINK[eyes];
+      // Use the brow compression from the MetaHuman impact pose before
+      // the cheeks lift. A held viewer expression always resets this.
+      const tension = landing ? .59 * impact : gaze.focus;
+      const focus = happy || dt == null ? 0 : tension;
+      const lid = eyes === "open" && dt != null ? BLINK.open + gaze.lidDrop + .21 * impact : BLINK[eyes];
       const cheer = cheering && state?.cheer > 0
         ? MathUtils.smoothstep(FACE.cheerTime - state.cheer, .04, .21) * MathUtils.smoothstep(state.cheer, 0, .38)
         : 1;

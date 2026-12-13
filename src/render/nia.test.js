@@ -28,9 +28,11 @@ it.each([30, 60, 120])("Nia follows the turn, landing and cheer at %i Hz", (fps)
   expect(gaze.mm[0]).toBeGreaterThan(2);
   expect(weight("RLFocus")).toBeGreaterThan(0.75);
   advance("land", 0.06);
-  expect(weight("Blink.L")).toBeGreaterThan(0.15);
+  expect(weight("Blink.L")).toBeGreaterThan(0.36);
+  expect(weight("RLFocus")).toBeGreaterThan(0.55);
   advance("coast", 0.35);
-  expect(weight("Blink.L")).toBeLessThan(0.06);
+  expect(weight("Blink.L")).toBeCloseTo(0.24, 1);
+  expect(weight("RLFocus")).toBeLessThan(0.06);
   expect(weight("RLGrin")).toBeGreaterThan(0.75);
   advance("coast", 0.5);
   state = cheer(state);

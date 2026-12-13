@@ -4267,6 +4267,10 @@ Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loo
 
 Keep the fitted cornrows, left-foot lead, corrected lids and 32-clip set from the desktop Nia release. Fit corrective expression offsets to her existing sculpt and share the gaze calculation with Marcus. Bake the garment response and four rolling clips offline. Rotate wheel artwork in the shader so the contact mesh stays stable. The detailed player has 196,206 triangles and an 8,274,896-byte GLB, below the repository's 10 MB file limit. Load an additional 279,360 bytes of head-bound fibers only at portrait distance. Phones and NPCs use the compact family. [Rebuild and validation workflow](characters/playable-skater-workflow.md#8-polish-an-approved-player)
 
+## 2026-12-13 — Bake Nia's MetaHuman performance and skating offline
+
+Use Unreal Sequencer to sample Nia V3's facial motion and Unreal two-bone IK to solve Push, Coast, both carves and Land around the existing boot paths. Transfer the results to the fitted face and 65-joint rig so Three.js can play the 32 clips directly. Share portrait lighting between Nia and Marcus to judge eye and skin changes under consistent exposure. The desktop GLB now uses 172,904 triangles and 7,718,852 bytes. The populated ride still has long frames, and the standard High/PBR route exceeds the geometry, heap and download caps. [Authoring and validation](characters/playable-skater-workflow.md#9-bake-an-unreal-performance-into-the-desktop-player)
+
 ## 2026-12-12 — Marcus portrait and facial performance
 
 Keep the approved Marcus sculpt and transfer the fitted head's corrective motion offline. The template fit smoothed away his hair and brow detail. Three.js drives four corrections, procedural gaze, skin response and close-up curls on the full player. The viewer has a portrait light rig and the game uses neighborhood lighting. Phone and NPC models stay on their existing asset paths. See the [fit, export and review workflow](characters/marcus-portrait.md).

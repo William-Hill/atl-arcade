@@ -496,9 +496,11 @@ test.describe("production build", () => {
 });
 
 test.describe("rides", () => {
-  // The places of the fallback test: Ponce, the Ralph McGill south landing,
-  // the Inman Village Curve and the Krog District access.
-  const PLACES = { ponce: [-108.5, -880.0], "ralph-landing": [244.0, -279.0], "inman-curve": [26.0, 520.0], krog: [-158.5, 838.0] };
+  // The places of the fallback test, on the trail line at the baseline
+  // markers: Ponce City Market, the Ralph McGill south landing, the North
+  // Highland area and the Krog District access.
+  const at = (name, offset = 0) => pointAt(TRAIL, MARKERS.find((m) => m.name === name).distance + offset);
+  const PLACES = { ponce: at("Ponce City Market", 10), "ralph-landing": at("Ralph McGill south landing"), "north-highland": at("North Highland area"), krog: at("Krog District access", -5) };
 
   test("loading fallback: the geodata level stays under the skater while the packages load", async ({ browser }) => {
     test.setTimeout(3600000);

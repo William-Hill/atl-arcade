@@ -582,14 +582,18 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
     // near the art ground faces (the cells below).
     const artCount = tris.length;
     const CELL = 1;
+    // The cell bounds of a triangle grow by the largest face distance of
+    // the checks (NEAR), so two faces closer than NEAR across a cell
+    // boundary share a cell. The pair rule below uses the same bounds.
+    const PAD = NEAR;
     const cellsOf = (t) => {
       const v = t.v;
-      const x0 = Math.floor(Math.min(v[0], v[3], v[6]) / CELL);
-      const x1 = Math.floor(Math.max(v[0], v[3], v[6]) / CELL);
-      const y0 = Math.floor(Math.min(v[1], v[4], v[7]) / CELL);
-      const y1 = Math.floor(Math.max(v[1], v[4], v[7]) / CELL);
-      const z0 = Math.floor(Math.min(v[2], v[5], v[8]) / CELL);
-      const z1 = Math.floor(Math.max(v[2], v[5], v[8]) / CELL);
+      const x0 = Math.floor((Math.min(v[0], v[3], v[6]) - PAD) / CELL);
+      const x1 = Math.floor((Math.max(v[0], v[3], v[6]) + PAD) / CELL);
+      const y0 = Math.floor((Math.min(v[1], v[4], v[7]) - PAD) / CELL);
+      const y1 = Math.floor((Math.max(v[1], v[4], v[7]) + PAD) / CELL);
+      const z0 = Math.floor((Math.min(v[2], v[5], v[8]) - PAD) / CELL);
+      const z1 = Math.floor((Math.max(v[2], v[5], v[8]) + PAD) / CELL);
       if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 2000) return null;
       t.lo = [x0, y0, z0];
       const out = [];
@@ -804,12 +808,15 @@ test("rides through the south landing and the Willoughby turn, both directions",
     await page.evaluate(({ script, spawn }) => {
       const { THREE } = window.__z3;
       const scene = window.__atl.scene;
-      // The occluders: the drawn meshes of the scene, not the skater.
+      // The occluders: the drawn meshes of the scene, not the skater. The
+      // batched and instanced meshes (trees, props, building modules) are
+      // included: their raycast skips the hidden instances.
       const occluders = [];
       scene.traverse((o) => {
-        if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.geometry?.attributes?.position) occluders.push(o);
+        if (o.isMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position) occluders.push(o);
       });
       const shown = (o) => {
+        if ([o.material].flat().every((m) => m?.visible === false)) return false;
         for (let p = o; p; p = p.parent) if (!p.visible) return false;
         return true;
       };

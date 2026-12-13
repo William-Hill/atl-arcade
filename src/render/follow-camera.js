@@ -287,6 +287,28 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     return { wall, leaves, distance: Math.min(wall, leaves) };
   }
 
+  // The side (+1 or -1) of the skater for a feature dead ahead: the side
+  // where the lead is clear at more of 3 points nearer the feature, the
+  // last at FEATURE_VIEW.near from it. 0 on a tie: leadTarget picks.
+  function sideAhead(current, next, target, view, k) {
+    const dx = next.point[0] - current.position[0];
+    const dz = next.point[2] - current.position[2];
+    const h = Math.hypot(dx, dz);
+    if (!(h > FEATURE_VIEW.near)) return 0;
+    let score = 0;
+    for (const f of [2 / 3, 1 / 3, 0]) {
+      const d = FEATURE_VIEW.near + (next.distance - FEATURE_VIEW.near) * f;
+      const t = Math.max(0, 1 - d / h);
+      const ahead = { ...current, position: [current.position[0] + dx * t, current.position[1], current.position[2] + dz * t] };
+      for (const side of [1, -1]) {
+        const offset = leadTarget({ ...target, distance: d }, { ...view, side });
+        const goal = cameraGoal(ahead, state.yaw, k, { yaw: look.yaw + offset, pitch: look.pitch }).position;
+        if (offset === 0 || blockers(cameraPivot(ahead), goal).distance === Infinity) score += side;
+      }
+    }
+    return Math.sign(score);
+  }
+
   // `extraFov` is the #253 zoom punch (deg) on top of the base and the boost.
   function applyFeel(current, dt, extraFov = 0) {
     const policy = motionPolicy(motion());
@@ -338,7 +360,14 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
         const mid = sideAngle(Math.hypot(mx, mz), wrapAngle(yawFromHeading(mx, mz) - state.yaw), range);
         const shownNow = Math.abs(lead) > 1e-3 ? Math.sign(sideAngle(target.distance, target.angle - lead, range)) : 0;
         const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : shownNow || leadSide };
+        // A rail dead ahead with no side yet: the side where the lead stays
+        // clear nearer the rail, where the lead is largest. A tree beside
+        // the line can block one side only there (#474).
         want = leadTarget(target, view);
+        if (want !== 0 && view.side === 0) {
+          view.side = sideAhead(current, next, target, view, k);
+          if (view.side !== 0) want = leadTarget(target, view);
+        }
         // The lead does not go where a wall, the fence or a tree blocks the
         // camera: try the other side of the skater, then no lead.
         if (want !== 0) {

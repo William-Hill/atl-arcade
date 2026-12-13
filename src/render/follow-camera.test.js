@@ -296,11 +296,30 @@ test.each([[2], [-2]])("after a feature at the side (z %d), the lead keeps a rai
   }
 });
 
-function rideLog({ features, aspect, frames }) {
+// A tree beside the line, near the rail, on one side (#474, the Ponce rack
+// rail after #550 made the trunk volumes wider): the lead shows a rail dead
+// ahead from the side of the skater that the trunk does not block.
+test.each([[-1], [1]])("a tree beside the line (z %d) does not stop the lead to a rail dead ahead", (z) => {
+  const rail = railAt(11);
+  const props = [{ kind: "tree_round", species: "oak", x: 4, y: 0, z, yaw: 0 }];
+  const share = (frames) => {
+    const approach = frames.filter((f) => f.id === rail.id && f.distance >= 2.5 && f.distance <= 12);
+    expect(approach.length).toBeGreaterThan(20);
+    return approach.filter((f) => f.clear >= 0.5).length / approach.length;
+  };
+  const wide = rideLog({ features: [rail], aspect: 16 / 9, frames: 110, props }).frames;
+  expect(share(wide)).toBeGreaterThanOrEqual(0.9);
+  expect(Math.max(...wide.map((f) => Math.abs(f.lead)))).toBeGreaterThan(0.3);
+  // The tall screen sees the rail as well as with no tree.
+  const tall = (withProps) => share(rideLog({ features: [rail], aspect: 393 / 852, frames: 110, props: withProps }).frames);
+  expect(tall(props)).toBe(tall([]));
+});
+
+function rideLog({ features, aspect, frames, props = [] }) {
   let skater = at(0);
   const camera = new THREE.PerspectiveCamera(60, aspect);
   const RAPIER = { Ray: class { constructor(origin, dir) { Object.assign(this, { origin, dir }); } } };
-  const follow = createFollowCamera(camera, { RAPIER, world: { castRay: () => null }, skater, features });
+  const follow = createFollowCamera(camera, { RAPIER, world: { castRay: () => null }, skater, features, props });
   const log = [];
   for (let i = 0; i < frames; i += 1) {
     skater = { ...skater, position: [skater.position[0] + 5 / 60, 0, 0] };

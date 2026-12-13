@@ -4264,3 +4264,11 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-13 — The lead picks the side that a tree leaves clear (#474)
+
+After #550, the trunk volume of a tree is the bark radius plus the skater body radius. On the Ponce desktop approach, a tree beside the line refused the lead to the rack rail from 4.4 m. The lead then went to 0, and the skater covered the rail (`e2e/ponce-camera.spec.js` desktop: 0.875, target 0.9). Near the rail, the lead on that side needs a camera ray through the real bark, so a thinner pad does not help.
+
+- For a rail dead ahead with no side yet, the follow camera now tests the lead at 3 points nearer the rail, on each side. It takes the side where the lead is clear at more points. On a tie, the old default stays.
+- The tree clearance of #550, the wall and fence checks, the 90% target, and reduced motion do not change.
+- Browser, lead variant, desktop: approach 0.875 → 1.000, reverse 0.867 → 1.000, other rides the same. The phone tier passes before and after (approach 1.000).

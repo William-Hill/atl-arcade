@@ -8,7 +8,7 @@ import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, st
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
-import { createMarcusMotion } from "./marcus-motion.js";
+import { compactSkateHeight, createMarcusMotion } from "./marcus-motion.js";
 import { createFxRig } from "./anim-fx-rig.js";
 
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
@@ -93,6 +93,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   let ground = sampleGround;
   let legs = null;
   let marcus = null;
+  let skateHeight = null;
   let ikWeight = 0;
   let ikMs = 0;
   let ikPlan = null;
@@ -149,6 +150,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const next = actions.get(name);
     if (!next) return;
     fade = marcus?.begin(blend?.target, name, fade) ?? fade;
+    // The outgoing push can still be moving through a brief coast. Ease
+    // that stroke into the rolling stride before the first recovery beat.
+    if (name === marcusRide && (blend?.target === "push" || blend?.target === "coast")) {
+      fade = beatLength(bpm) * (blend.weights.push ? 0.8 : 0.5);
+    }
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
     // keeps its time. A one-time clip (a jump, a landing) always starts
@@ -205,6 +211,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (w > 0) {
         if (!a.isScheduled()) a.play();
         a.enabled = true;
+        if (name === "push") a.timeScale = blend.target === marcusRide ? 0.5 : 1;
         a.setEffectiveWeight(w);
       } else if (a.isScheduled()) a.stop();
     }
@@ -293,6 +300,16 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   function skateGround(x, z, probeY) {
     const hit = ground(x, z, probeY);
     return hit && hit.height > probeY && hit.id?.startsWith("prop:") ? null : hit;
+  }
+
+  // The compact rig skips terrain IK. Carry its lowest wheel along the
+  // controller floor and ease the correction out on other moves.
+  function settleCompactRoll(state) {
+    const { push = 0, coast = 0, [marcusRide]: ride = 0 } = blend.weights;
+    const rolling = push + coast + ride;
+    if (!rolling) return;
+    const gap = skateHeight() - state.position[1];
+    if (Math.abs(gap) < 0.16) group.position.y += (0.0005 - gap) * rolling;
   }
 
   // After clip blending, lean and ankle tilt, place the lowest wheel
@@ -473,6 +490,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         legs.all = [legs.hips, ...["left", "right"].flatMap((k) => [legs[k].upLeg, legs[k].leg, legs[k].foot])];
       }
       marcus = createMarcusMotion(group, legs, saveBone, moveAnkle);
+      skateHeight = marcus && !model.controls ? compactSkateHeight(model.skinnedMeshes) : null;
       anim = createAnimState();
       faceState = createFaceState();
       current = null;
@@ -592,6 +610,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) settleWheels(state);
           ikMs = performance.now() - t0;
         }
+        if (skateHeight && ground && state.state === "rolling") settleCompactRoll(state);
         marcus?.balance(state, blend);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);

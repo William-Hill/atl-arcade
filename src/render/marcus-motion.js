@@ -2,6 +2,39 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 import { GRIND_CLIPS } from "./skater-anim.js";
 import { findFxBones } from "./anim-fx-rig.js";
 
+// Compact Marcus has rigid wheels but no terrain IK or separate wheel
+// material. Cache the rigid vertices in foot space once on model load.
+// Only the height row of each foot matrix changes the contact height.
+export function compactSkateHeight(meshes) {
+  const point = new Vector3();
+  const feet = new Map();
+  for (const mesh of meshes) {
+    const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+    const { bones, boneInverses } = mesh.skeleton;
+    for (let i = 0; i < position.count; i++) {
+      if (skinWeight.getX(i) !== 1) continue;
+      const index = skinIndex.getX(i);
+      const foot = bones[index];
+      if (!foot.name.endsWith("Foot")) continue;
+      point.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).applyMatrix4(boneInverses[index]);
+      if (!feet.has(foot)) feet.set(foot, []);
+      feet.get(foot).push(point.x, point.y, point.z);
+    }
+  }
+  return () => {
+    let height = Infinity;
+    for (const [foot, points] of feet) {
+      foot.updateWorldMatrix(true, false);
+      const m = foot.matrixWorld.elements;
+      for (let i = 0; i < points.length; i += 3) {
+        const y = m[1] * points[i] + m[5] * points[i + 1] + m[9] * points[i + 2] + m[13];
+        height = Math.min(height, y);
+      }
+    }
+    return height;
+  };
+}
+
 // The Marcus player rigs carry two local Control Rig poses per transition
 // on the pelvis. Pick the lower skate, breaking near ties by hip position.
 export function createMarcusMotion(root, legs, saveBone, moveAnkle) {

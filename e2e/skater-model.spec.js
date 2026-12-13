@@ -218,6 +218,86 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
   for (const pose of poses) expect(pose.gap).toBeLessThan(1e-5);
 });
 
+test("Marcus eases out of Push and keeps his shoulders relaxed through ATL Rydin", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const { peaks, shoulders } = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const peaks = [];
+    const shoulders = [];
+    for (const small of [false, true]) {
+      const model = await loadSkaterModel("marcus", null, { small });
+      const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+      view.attachModel(model);
+      const hands = model.skinnedMesh.skeleton.bones.filter((b) => b.name.endsWith("Hand"));
+      const pose = () => hands.map((b) => view.group.worldToLocal(b.getWorldPosition(b.position.clone())));
+      // Enter on opposite strokes, including the original BeltLine hand snap.
+      for (const [frames, speed] of [[20, 9], [35, 3], [36, 9], [37, 3]]) {
+        const roll = { state: "rolling", yaw: 0, position: [0, 0, 0], tick: 1, speed };
+        const push = { ...roll, pushing: true };
+        view.respawn(push);
+        for (let i = 0; i < frames; i++) view.sync(push, 1 / 30);
+        let last = pose();
+        let peak = 0;
+        let firstWeight;
+        let lowest = Infinity;
+        for (let i = 0; i < 18; i++) {
+          const style = { clip: "dance_atlrydin", time: i / 30, duration: 4.8 };
+          view.sync({ ...roll, style }, 1 / 30);
+          if (i === 0) firstWeight = view.weights.dance_atlrydin;
+          if (i === 7) {
+            // The compact boot used to sink into the floor mid-blend.
+            view.group.updateMatrixWorld(true);
+            const p = view.group.position.clone();
+            for (const mesh of model.skinnedMeshes) {
+              const { skinIndex } = mesh.geometry.attributes;
+              for (let v = 0; v < skinIndex.count; v++) {
+                if (!mesh.skeleton.bones[skinIndex.getX(v)].name.endsWith("Foot")) continue;
+                mesh.getVertexPosition(v, p).applyMatrix4(mesh.matrixWorld);
+                lowest = Math.min(lowest, p.y);
+              }
+            }
+          }
+          const next = pose();
+          peak = Math.max(peak, ...next.map((p, j) => p.distanceTo(last[j])));
+          last = next;
+        }
+        peaks.push({ peak, firstWeight, lowest });
+      }
+      // A legal local shoulder rotation can still raise both sleeve caps
+      // above the collar. Measure each clavicle against the moving torso.
+      const bones = model.skinnedMesh.skeleton.bones;
+      const point = (name) => bones.find((b) => b.name.endsWith(name)).getWorldPosition(view.group.position.clone());
+      let minWidth = Infinity;
+      let maxSlope = -Infinity;
+      const ride = { state: "rolling", yaw: 0, position: [0, 0, 0], tick: 1, speed: 6, style: { clip: "dance_atlrydin", time: 0, duration: 4.8 } };
+      view.respawn(ride);
+      for (let i = 0; i < 144; i++) {
+        ride.style.time = i / 30;
+        view.sync(ride, 1 / 30);
+        const up = point("Neck").sub(point("Spine")).normalize();
+        minWidth = Math.min(minWidth, point("LeftArm").distanceTo(point("RightArm")));
+        for (const side of ["Left", "Right"]) {
+          const clavicle = point(side + "Arm").sub(point(side + "Shoulder")).normalize();
+          maxSlope = Math.max(maxSlope, Math.asin(up.dot(clavicle)) * 180 / Math.PI);
+        }
+      }
+      shoulders.push({ minWidth, maxSlope });
+    }
+    return { peaks, shoulders };
+  });
+  for (const { minWidth, maxSlope } of shoulders) {
+    expect(minWidth).toBeGreaterThan(0.46);
+    expect(maxSlope).toBeLessThan(2);
+  }
+  for (const { peak, firstWeight, lowest } of peaks) {
+    expect(firstWeight).toBeGreaterThan(0);
+    expect(Math.abs(lowest)).toBeLessThan(0.002);
+    expect(peak).toBeGreaterThan(0);
+    expect(peak).toBeLessThan(0.13);
+  }
+});
+
 test("both Marcus player rigs transfer weight into dances and balance over the rail", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
   const results = await page.evaluate(async () => {

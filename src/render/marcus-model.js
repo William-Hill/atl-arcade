@@ -80,7 +80,8 @@ function wheelMotion(wheels) {
         `#include <uv_vertex>
         // Each ankle is 218 mm from the centre in Marcus's bind pose.
         float axle = sign(position.x - sign(position.x) * .218);
-        vMapUv.x += axle * uWheelTurns;`,
+        // At the contact patch a fixed mark must travel toward local -Z.
+        vMapUv.x -= axle * uWheelTurns;`,
       );
   };
   // World diameter after scaling the player to his dossier height.

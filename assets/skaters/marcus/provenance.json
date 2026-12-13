@@ -5,26 +5,79 @@
     "tool": [
       "Devin image generation",
       "Tripo H3.5 via API",
-      "Blender 5.3.0"
+      "Blender 5.3.0",
+      "Epic OpenRigLogic",
+      "NumPy, SciPy, libigl and Pillow"
     ],
     "prompt": {
       "note": "Descriptive reconstruction of the design briefs. Tripo was image-conditioned. See the input images and exact request settings.",
       "body": "Original Marcus Reid, tall lean 28-year-old Black Atlanta jam skater, straight-on T-pose. Short teal nylon track jacket with white stripes, white tee, navy knee-length shorts, white guards, teal bands, black high-top quad skates. Neutral white background. No logos.",
       "head": "Realistic game-character head study of Marcus from the supplied concept. Aligned front, left profile and back. Brown skin, high-top curls with temple and nape fade, neatly trimmed beard. Neutral expression, even lighting.",
       "revision": "Correct Japan elbow and hand contact, Mute left knee and full Drumline and Jam Step repeats. Preserve game accents, clip lengths, right lead and high-detail art.",
-      "expression_and_skating": "Make expressions more natural like Nia and ease the spread and stiffness in the upper body during skating."
+      "expression_and_skating": "Make expressions more natural like Nia and ease the spread and stiffness in the upper body during skating.",
+      "portrait": "Try a MetaHuman wrap for Marcus while maintaining his approved likeness. Push the visual result toward photorealism.",
+      "gear": "Bring Marcus's clothing and skates up to the portrait's level while keeping the game playable. Use the saved cloth tools.",
+      "collar": "Fix the clipping around the collar. Widen the base of the neck where it tapers into the shirt."
     },
-    "credits": "William-Hill/atl-arcade original character, concept, animation and game. Workflow, scripts and checks adapted from the supplied Nia study. 65 Tripo credits per job, 130 total. Image-generation billing unknown. Motion revision by Devin in Blender. All generation costs belong to review 1. Additional Tripo credits 0. Expression and skating revision by Devin. No additional generation.",
+    "credits": "William-Hill/atl-arcade original character, concept, animation and game. Workflow, scripts and checks adapted from the supplied Nia study. 65 Tripo credits per job, 130 total. Image-generation billing unknown. Motion revision by Devin in Blender. All generation costs belong to review 1. Additional Tripo credits 0. Expression and skating revision by Devin. No additional generation. Original Tempo crest, procedural eyes, hair samples and expressions by Devin. Facial corrections derived from the referenced DNA test poses. Procedural fabric and skate materials by Devin. Sidewall lettering uses Inter by Rasmus Andersson (SIL OFL 1.1).",
     "source_revision": "18d9f5538f85a0ab84fdc372d59ddf2807c2562a",
     "reference": "docs/characters/concept/marcus",
     "tripo_jobs": {
       "head": "69b8fe7e-d313-44bc-afc2-7b24267ca734",
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
-    "source": "Marcus-Flow-Review.zip / Marcus.blend",
-    "sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
-    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. 197867 triangles, 65 joints and 35 clips.",
-    "scope": "The compact phone, NPC and distance models use the earlier pipeline documented below."
+    "source": "Marcus-Gear.zip / Marcus-Gear/Marcus.blend",
+    "sha256": "636cc0f628d4409f09222e9a82b09df068d23c5e95e33b0205841cc08f3c306a",
+    "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. 199947 triangles, 65 joints and 35 clips.",
+    "scope": "The compact phone, NPC and distance models use the earlier pipeline documented below.",
+    "input_sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
+    "poly_hammer": {
+      "source": "https://github.com/poly-hammer/character-dna-addon/tree/61442a8941cde376daf8d4c82c91bef3bbc1254d/tests/test_files",
+      "fbx_sha256": "5b380bae6398c7156a01e30c05b0970341150a108bd9177f4e0d15b02ffb7360",
+      "dna_sha256": "b6c9b8047a5c9efd8053dfe91a494617353e108161987b3161e995b2efdee850",
+      "use": "Public conformed topology and default DNA test inputs for a local fit and offline pose evaluation. Original test files fetched separately by obtain.py. Epic MetaHuman terms apply to MetaHuman content. https://www.metahuman.com/en-US/license"
+    },
+    "openriglogic": {
+      "source": "https://github.com/EpicGames/OpenRigLogic/tree/d3d329bbd6992ac38adc1c1b24203ceb998f75c0",
+      "archive_sha256": "8fe6ee17025ed87442e1ace2f3dea3a1aaeab4f530cf4a33ef3994a901b919c0",
+      "license": "MIT, copyright 2026 Epic Games, Inc."
+    },
+    "curls": {
+      "file": "coils.bin",
+      "sha256": "cfbe5cc8db5ef70d1a59672ff3d56d797fcbb76e7a046a52c27c246a77b66340",
+      "method": "16,000 sampled crown roots, normals and tangents from the Blender groom, expanded in Three.js for close cameras."
+    },
+    "workflow": "docs/characters/marcus-portrait.md",
+    "gear": {
+      "portrait_sha256": "58be2a00733ff079b67b3364cbfdf8e815fa97c71fab1fa1929071d069fe9a93",
+      "master_sha256": "e6665cf7111de23b48bf2defd128c17a736cbad7170c6f3ef76ab8a012492fea",
+      "tools": [
+        {
+          "source": "https://github.com/khelevaster-ship-it/MeshTailor/tree/9469482960f6a228a689cfbdd7531f33194bf286",
+          "license": "MIT",
+          "use": "drape_core.js proxy, cloth solver and render mesh binding for HemDrop and HemTrail."
+        },
+        {
+          "source": "https://github.com/openfashion-labs/ac9_cloth_sim/tree/e77ffff45be96fd610025f3e73eecdda07b5abe2",
+          "license": "GPL-3.0-or-later",
+          "use": "mesh_to_spec._islands for panel extraction only."
+        },
+        {
+          "source": "https://github.com/humansensinglab/OmniFabric/tree/205c17947e71bc57af2823528271617ea04ef389",
+          "license": "Apache-2.0",
+          "use": "dilate_uv_panels.build_gap_mask for seven-pixel texture padding. No model weights."
+        }
+      ],
+      "atlas_sha256": {
+        "nylon.png": "7442af52af67f9bbdd2b5ecdec8f50d9ba556b40b4f1b3519c5fa86392d5ad83",
+        "quarters.png": "8ecf46199a4e8971718af1ace850517b2e35525031eb93033a9c136b5791d203",
+        "trims.png": "cc07d6e2b168611497c9aab8d3f2d288c47ef4f2fd3261843e1e2ef388c45a59",
+        "rollers.png": "6f0e2e713507e898e0e08cd5c961ac0ea6d8274cc09dc7254ada572f5a2722c6",
+        "stand.png": "211e73c8dbf668ae3dd9ead1655f946dbe85a154493deb6c819780be196fc326"
+      },
+      "export": "8,558,108 bytes. Blender 5.3 scales the 4096px atlas to 3072px and embeds the five gear maps as WebP.",
+      "collar": "Blender mesh edit by Devin. Broaden the lower neck toward the shoulders, trim the old jacket opening, fit a folded facing, inset the tee beneath the rib and bind the edges to the neck. Procedural stitching, zero additional generation credits."
+    }
   },
   "runtimeOptimization": {
     "date": "2026-12-06",

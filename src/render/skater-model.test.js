@@ -69,7 +69,11 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
   expect(joints(model)).toEqual(joints(compact));
   expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
-  expect(origin.controls).toHaveLength(14);
+  expect(origin.controls).toHaveLength(18);
+  expect(origin.controls).toEqual(expect.arrayContaining(["RLHalf", "RLGrin", "RLCheer", "RLFocus"]));
+  expect(model.animations.map((a) => a.name).sort()).toEqual(compact.animations.map((a) => a.name).sort());
+  const fibers = readFileSync(new URL("roots.bin", hero));
+  expect(createHash("sha256").update(fibers).digest("hex")).toBe(origin.fibers_sha256);
   expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
 });
 

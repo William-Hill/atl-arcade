@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-12",
-  "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py",
-  "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids.",
-  "credits": "William / Skate ATL original concept, skates, skeleton and animation. Blender Studio Human Base Meshes for the wrap study.",
+  "date": "2026-12-13",
+  "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py, movement.py, fit.py, drape.cjs (MeshTailor), fabric.py (AC9 and OmniFabric), detail.py, eyes.py, export.py, preserve.py, Unreal Engine 5.8.4 MetaHuman Face Control Board, Sequencer and AnimGraphLibrary, portrait.py, skating.py, bake.py and finish.py, Devin image generation, texture.py and OpenCV 4.12, Blender custom normals and surface_fit.py",
+  "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids. Polish cheek motion, gaze and cornea, garment fit and wind response, braid roots, skates and rolling weight shifts on the approved sculpt. Preserve the neutral head and eye margins. Transfer Nia V3 cheek and brow motion, pore normals and roughness. Soften the landing, delay the arms, keep the existing skate paths and reduce braid geometry. Soften nose highlights, seat the eye surfaces under the moving lids and preserve the approved cheek and jaw contours. Spread and retract the lip center on both smile shapes and soften the steep rise into the corners.",
+  "credits": "William / Skate ATL original concept, skates, skeleton and animation. Blender Studio Human Base Meshes for the wrap study. Epic OpenRigLogic evaluated expression offsets via the Marcus portrait study. Nia-specific brow and cheek transfer, original root guides, peach embroidery and Sway wheel art. Nia V3 MetaHuman performance and baked skin samples from Epic Games Unreal Engine. Skin color detail from an image edit of the approved Nia render.",
   "sources": {
     "head": {
       "id": "89816c6a-181e-4985-a3fe-c2145efc8c00",
@@ -71,13 +71,13 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
+  "candidate_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45",
   "transfer_packaging": {
     "issue": 561,
     "date": "2026-12-13",
     "file": "skater-transfer.glb",
-    "input_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
-    "sha256": "a13424ddbfd14fe975dd98959c5f9c6763a043e7972eaee295b46a46f2b2b8c0",
+    "input_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45",
+    "sha256": "5962358901fd7112014d00def19ccb02029a2e838900c6fe1730adba943cd7c9",
     "tool": "glTF Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.5",
     "settings": "Meshopt high with 14-bit positions. Braids and roots base color in 1536 px WebP at quality 78."
   },
@@ -132,7 +132,7 @@
     "roughness": 0.64,
     "method": "Masked UV blend across chest and neck with shared runtime fill"
   },
-  "source_sha256": "06f33894162fa36a8a849069916285571e89a4cb0c2d63133dbf0a41b32d3806",
+  "source_sha256": "f76166fe60ca50cb75b9e1362a041a1b4faa583a934fdd84a7cf9958618f6edf",
   "controls": [
     "Smile.L",
     "Arch.L",
@@ -146,13 +146,100 @@
     "LipLift",
     "Blink.L",
     "Blink.R",
+    "RLHalf",
+    "RLGrin",
+    "RLCheer",
+    "RLFocus",
     "HemDrop",
     "HemTrail"
   ],
   "asset": "Nia “Sway” Ellis, high-detail player model",
   "review_build": {
     "repo": "atl-arcade",
-    "commit": "c66ded43b362a1717b826830b3c11cb9e149f4dc",
-    "adapter": "nia-play.vite.mjs"
+    "base": "576787eb",
+    "adapter": "src/render/nia.js"
+  },
+  "fibers_sha256": "a666031ea0b5cd145ca1105a251dff7b0256487fc91a8af8d5a4783310be9bdf",
+  "detail_input_sha256": "06f33894162fa36a8a849069916285571e89a4cb0c2d63133dbf0a41b32d3806",
+  "detail_baseline_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
+  "detail": {
+    "bytes": 7707112,
+    "triangles": 172904,
+    "clips": 32,
+    "joints": 65,
+    "changed_clips": [
+      "push",
+      "coast",
+      "carve_left",
+      "carve_right",
+      "land"
+    ],
+    "portrait_strands": 5820,
+    "source_fields": {
+      "fit.npz": "7ea9a411f807424efae88b55b7a82adefe4bd1b2f5c2b49c443e5ff6fbe71722",
+      "HemDrop.f32": "42211c73e2ba068972fbbdb01a1bd99803ce509d09a61b0cd822c8cf1ad31dfd",
+      "HemTrail.f32": "0fb91fa55863abe0f8e16ec9df25a01b13c3214c06384cc5f679088e91ef6b68",
+      "fabric.npy": "d3fbd4d8f6e586d0679d00c63cbc5aaa5c075a2d5d86cd75493d7d9941c966bd",
+      "plaits.npy": "eb9280ac252f95ef4c87170e0920c941ab5bb5c8966c638d5716ea99323baf55"
+    },
+    "offline_tools": [
+      {
+        "source": "https://github.com/EpicGames/OpenRigLogic/tree/d3d329bbd6992ac38adc1c1b24203ceb998f75c0",
+        "archive_sha256": "8fe6ee17025ed87442e1ace2f3dea3a1aaeab4f530cf4a33ef3994a901b919c0",
+        "license": "MIT, copyright 2026 Epic Games, Inc.",
+        "use": "Evaluated expression displacements from the Marcus portrait fit."
+      },
+      {
+        "source": "https://github.com/khelevaster-ship-it/MeshTailor/tree/9469482960f6a228a689cfbdd7531f33194bf286",
+        "license": "MIT",
+        "use": "drape_core.js proxy, cloth solver and render mesh binding for HemDrop and HemTrail."
+      },
+      {
+        "source": "https://github.com/openfashion-labs/ac9_cloth_sim/tree/e77ffff45be96fd610025f3e73eecdda07b5abe2",
+        "license": "GPL-3.0-or-later",
+        "use": "mesh_to_spec._islands for panel extraction only."
+      },
+      {
+        "source": "https://github.com/humansensinglab/OmniFabric/tree/205c17947e71bc57af2823528271617ea04ef389",
+        "license": "Apache-2.0",
+        "use": "dilate_uv_panels.build_gap_mask for seven-pixel texture padding. No model weights."
+      }
+    ]
+  },
+  "unreal": {
+    "input_sha256": "bf5d118f3fa27e18e6a6e0f43cf36f968ad91ebdc16876e0db7f1d04f66c1eb6",
+    "performance": "Nia V3 Face Control Board, 30 Hz, neutral / half / grin / cheer / focus / impact / release",
+    "skin": "T_Head_LOD1_N and T_Head_LOD1_SRMF, high-passed cheek patch",
+    "fields": {
+      "performance.json": "859960fb3afe1314c30c9bc3b255188b0b2c0f50b2859db2b07bd8cb6b7856be",
+      "solved.json": "b4d9b86476b59822c40f21906fc723d14e6d399cd3f6416c95944a61829a0540",
+      "N.npy": "2cb6ce81764b57d1ffc5176e0d2d999941ef0d30525151d426bbd1e6ba58310a",
+      "SRMF.npy": "6379a8b884d4cf5a1cd172848178149537139a93aff6968b36d09dc04f240418",
+      "plaits.npy": "eb9280ac252f95ef4c87170e0920c941ab5bb5c8966c638d5716ea99323baf55",
+      "complexion.png": "8a959e1c77181b2fc7760d66b2f3c4fd5e38a44d50c164d82ec60a14d7447af7",
+      "match.png": "908e16844502fef7ea36687a33d2bb80ab2ffda159618cbdfb4acd1ca19e7e64",
+      "registration.npz": "63e28debeb7fc910b098dfa20d83ede128bbb70092582580a2d779a5e35d4050",
+      "uv.json": "6e268823a19e58efbd3851acf2cbba241c12262e8c1fa6ab837911425dc371a0",
+      "prompt.txt": "31265d8f5e844253f44c65fb70eb4d46de4d19e20fa243fc1f660eeef6232bbd",
+      "source.json": "011444097e925b0f1cd481ee38a0c00d0d8b26aed7ebcbd854012c7d13b64954",
+      "surface_fit.py": "0df6996d78ca6ec74bc7fe5041266d782b502104ae0597692b43541bdbfdaf44",
+      "finish.py": "dfd41031029f760bc4b3b8540fb2c3ecb58ee204419aa38fb55c80de273ec8d7",
+      "texture.py": "21ccb8cfaed5279291ff60532ec90f94b694bc3383bf176e6193483b1aaa4fe3"
+    },
+    "complexion": {
+      "method": "Register the frontal study to the head UVs. Blend masked pigment and bounded fine detail separately, retaining brow and lip contrast and reducing the nose-tip glint. Exclude eye surfaces from color transfer. Use seeded brown radial irises, custom weighted face normals and matched eye-cap offsets across all blink shapes.",
+      "prompt": "Convert this exact CGI character portrait into a lifelike photographic material reference for a 3D artist. Match this adult Black woman's likeness, exact facial shape, face alignment, jawline, placement of eyes brows nose and lips, braids, dark rich brown complexion and exact close crop precisely. Make a photorealistic frontal macro portrait with realistic fine, unretouched facial skin texture, visible pores and subtle natural variation in pigmentation on cheeks and forehead, fine individual natural brow hairs, normal relaxed eyes with deep brown irises and natural eyelids, closed full lips with delicate lines, no makeup. Straight-on camera, neutral relaxed expression, soft diffuse frontal cross-polarized lighting with no hot spots and no cast shadows. No lettering."
+    }
+  },
+  "portrait": {
+    "asset": "portrait.glb",
+    "tool": "Blender 5.3, groom.py",
+    "date": "2026-12-13",
+    "prompt": "Fit the upper lid, reflective lower rim and grouped lashes to each eye. Follow the blink and smile shapes. Add directional eyebrow hairs and short temple strands on the approved Nia sculpt.",
+    "credits": "Original Skate ATL Nia sculpt and expression shapes from the desktop bake above. Procedural strands and margins fitted in Blender.",
+    "bytes": 624308,
+    "triangles": 8110,
+    "sha256": "a9fe411f362ac1f1d1d683744172b22bd75d87cf16aa53d53931c950b92e973c",
+    "script_sha256": "cbc7dff4f62864ecbf8ac08c1cfd738a0998bbd72eaf065077b9c535f07b13c3"
   }
 }

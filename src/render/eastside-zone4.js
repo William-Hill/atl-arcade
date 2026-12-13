@@ -1,10 +1,10 @@
 import { Group } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HIGHLAND_BRIDGE_IDS } from "../level/geo/highland-bridge-route.js";
 import { ZONE4_NORTH, ZONE4_SOUTH } from "../level/geo/zone4/streets.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { getDracoLoader } from "./skater-model.js";
+import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { createApproachLoader } from "./approach-loader.js";
 
 const PACKAGES = [
   { id: "bernina", bounds: [269, 312, ZONE4_NORTH, 223], url: new URL("../../assets/landmarks/eastside-zone4/bernina-south.glb", import.meta.url) },
@@ -21,18 +21,17 @@ const SHARED_PAVEMENT = {
   highland: /roadway asphalt|sidewalk concrete/,
 };
 
+const PADDING = 22;
+
 export function createEastsideZone4Art(scene, { approaches = true }) {
   const root = new Group();
   root.name = "Eastside Zone 4";
   scene.add(root);
-  const packages = PACKAGES.map((entry) => ({ ...entry, state: approaches ? "idle" : "disabled" }));
-  const bridge = packages.find(({ id }) => id === "highland");
-  let loader;
-
-  function load(entry) {
-    entry.state = "loading";
-    loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
-    loader.loadAsync(entry.url.href).then(({ scene: chunk }) => {
+  const packages = PACKAGES.map((entry) => ({ ...entry, prefetch: entry.prefetch ?? 95, enabled: approaches }));
+  const loader = createApproachLoader(packages, {
+    label: "Eastside Zone 4",
+    async load(entry, info) {
+      const chunk = await loadApproachArt(entry.url.href, info);
       chunk.name = entry.id;
       chunk.visible = false;
       chunk.traverse((object) => {
@@ -47,28 +46,25 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
         object.receiveShadow = true;
       });
       applyDecalDepth(chunk);
+      return chunk;
+    },
+    attach(entry, chunk) {
       root.add(chunk);
       groundCull.add(chunk);
-      entry.chunk = chunk;
-      entry.state = "ready";
-    }).catch((error) => {
-      entry.state = "failed";
-      console.warn(`Eastside Zone 4 ${entry.id}: ${error.message}`);
-    });
-  }
+    },
+    discard: (entry, chunk) => disposeArt(chunk),
+  });
+  const bridge = loader.get("highland");
 
   return {
     update({ x, z }) {
-      for (const entry of packages) {
-        const [west, east, north, south] = entry.bounds;
-        const padding = 22;
-        const distance = Math.hypot(Math.max(west - x, 0, x - east), Math.max(north - z, 0, z - south));
-        const prefetch = entry.prefetch ?? 95;
-        if (entry.state === "idle" && distance <= prefetch) load(entry);
-        if (entry.chunk) entry.chunk.visible = distance <= prefetch + padding;
+      loader.update(x, z);
+      for (const entry of loader.entries) {
+        if (entry.art) entry.art.visible = entry.distance <= entry.prefetch + PADDING;
       }
     },
-    get replacedBridges() { return bridge.chunk?.visible ? HIGHLAND_BRIDGE_IDS : []; },
-    get status() { return Object.fromEntries(packages.map(({ id, state }) => [id, state])); },
+    get replacedBridges() { return bridge.art?.visible ? HIGHLAND_BRIDGE_IDS : []; },
+    get status() { return loader.status; },
+    get attempts() { return loader.attempts; },
   };
 }

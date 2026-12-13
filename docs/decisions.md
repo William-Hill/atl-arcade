@@ -4298,3 +4298,13 @@ Use the same virtual-globe coordinates for the iris color and its emissive fill.
 ## 2026-12-13 — Follow Nia’s expression shapes in close-up
 
 Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.
+
+## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
+
+The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).
+
+- A package that fails waits and tries again while the view is near: 2 s, 5 s, 15 s, 30 s, and 5 attempts in all. Then the geodata fallback stays. The fallback ground, buildings and colliders do not change, so the skater never loses the surface.
+- The timeout measures a stalled download (60 s with no bytes), not the full load. A slow download that still gets bytes, and the Draco decode on a slow device, have no limit. A first test with a full-load timeout of 4 s retried healthy packages on a software GPU.
+- A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
+- A failure is a console warning, not an error.
+- `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.

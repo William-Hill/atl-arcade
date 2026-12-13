@@ -4294,3 +4294,7 @@ After #550, the trunk volume of a tree is the bark radius plus the skater body r
 ## 2026-12-13 — Keep Nia’s eye fill aligned with gaze
 
 Use the same virtual-globe coordinates for the iris color and its emissive fill. The stationary fill left a second iris edge visible when the gaze moved. Keep the socket shadow fixed to the lids. Bake cap depth, facial shading normals and regional pigment into the desktop model to soften the nose highlight while retaining the original cheek and jaw positions. Use the matched viewer light and Eastside daylight to review the result.
+
+## 2026-12-13 — Follow Nia’s expression shapes in close-up
+
+Load the modeled lids, grouped lashes, brow hairs and temple strands alongside the optional braid fibers inside 1.85 m. The wet lower rim needs cheek lift as well as blink to stay seated during a grin. Share the download and geometry across players and copy each player’s own weights at render time. Fade regional skin roughness with screen size. Bake a gentler lip curve into both smile targets so the center draws back as the corners spread. Use a smaller smile for cruising and a slight delay on the right.

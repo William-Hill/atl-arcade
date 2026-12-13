@@ -35,11 +35,11 @@ function shadeLids(material, closure) {
         outgoingLight += diffuseColor.rgb * vec3(.42,.18,.12)*smoothstep(1440.,1480.,lidPoint.y)*wrap*directionalLights[0].color;
       #endif
       // Taper the sheen along the sides of the nose and brows.
-      float faceShade = smoothstep(38.,59.,mm.z);
       float socket = (1.-smoothstep(.4,1.,length((mm.xy-vec2(2.+sign(mm.x)*33.,1544.))/vec2(25.,14.))))*faceShade;
-      float ridge = smoothstep(4.,12.,abs(mm.x-2.))*(1.-smoothstep(19.,33.,abs(mm.x-2.)));
-      float side = ridge*(1.-smoothstep(11.,28.,abs(mm.y-1519.)))*faceShade;
-      outgoingLight -= reflectedLight.directSpecular * (.1+.42*max(socket,side));
+      outgoingLight -= reflectedLight.directSpecular * (.1+.48*max(socket,side));
+      // A soft occlusion below the lower lid rolls off into the cheekbone.
+      float trough = 1.-smoothstep(0.,6.5,abs(mm.y-1532.-.016*offsetX*offsetX));
+      outgoingLight *= 1.-fine*faceShade*trough*(1.-smoothstep(7.,23.,abs(offsetX)))*.16;
       float u = abs(lidPoint.x - 2.0) - 33.0;
       float v = lidPoint.y - (1538.7 + 0.11*u + 0.011*u*u);
       float close = smoothstep(0.45, 1.0, lidClosure) * smoothstep(30.0, 50.0, lidPoint.z);
@@ -73,6 +73,11 @@ function shadeLids(material, closure) {
     ` + shader.fragmentShader.replace("#include <map_fragment>", `
       #include <map_fragment>
       vec3 mm = restPoint*1000.;
+      float faceShade = smoothstep(38.,59.,mm.z);
+      float lateral = abs(mm.x-2.);
+      float offsetX = lateral-33.;
+      float ridge = smoothstep(5.,14.,lateral)*(1.-smoothstep(17.,34.,lateral));
+      float side = ridge*(1.-smoothstep(7.,29.,abs(mm.y-1519.)))*faceShade;
       // Wrap the field around the temples so it stays round in profile.
       vec2 planar = vec2(76.*atan(mm.x, mm.z+8.), mm.y);
 
@@ -86,10 +91,14 @@ function shadeLids(material, closure) {
       #include <roughnessmap_fragment>
       float nose = 1.-smoothstep(.42,1.1,length((mm.xy-vec2(3.,1514.))/vec2(16.,24.)));
       float brow = smoothstep(1548.,1560.,mm.y)*(1.-smoothstep(1572.,1582.,mm.y));
-      // The baked cheek sample supplies pore roughness. Keep the T-zone
-      // smoother and fade to a stable average at skating distance.
+      // Keep the soft sheen on the crest of the cheek. The lower cheek,
+      // forehead and sides of the nose scatter the key light more broadly.
+      float cheek = 1.-smoothstep(.18,1.,length(vec2((lateral-44.)/25.,(mm.y-1518.-.32*offsetX)/16.)));
+      float forehead = smoothstep(1568.,1588.,mm.y)*(1.-smoothstep(1600.,1625.,mm.y));
       float lip = 1.-smoothstep(.66,1.1,length((mm.xy-vec2(2.,1476.))/vec2(29.,13.)));
-      roughnessFactor = mix(.64, roughnessFactor-.123+variation*.28-.026*nose-.075*lip+.145*brow, fine*complexion);
+      float region = .14*brow+.044*forehead-.045*nose-.075*cheek-.126*lip;
+      float finish = roughnessFactor-.095+variation*.25+.042*side+faceShade*region;
+      roughnessFactor = mix(.64, clamp(finish,.34,.94), fine*complexion);
     `).replace("#include <normal_fragment_maps>", `
       #include <normal_fragment_maps>
       vec3 pores = vec3(grain,marbling(planar*2.52+31.),marbling(planar*3.64+21.));
@@ -156,7 +165,7 @@ function skinAndHair(meshes, closure, movement) {
   }
 }
 
-const BLINK = { open: 0.21, closed: 1, half: 0.57, happy: 0.29 };
+const BLINK = { open: 0.21, closed: 1, half: 0.57, happy: 0.32 };
 
 export function attachNia(meshes) {
   if (!meshes.some((m) => m.morphTargetDictionary?.["Blink.L"] !== undefined)) return null;
@@ -202,11 +211,14 @@ export function attachNia(meshes) {
       const cheer = cheering && state?.cheer > 0
         ? MathUtils.smoothstep(FACE.cheerTime - state.cheer, .04, .21) * MathUtils.smoothstep(state.cheer, 0, .38)
         : 1;
-      const lift = happy ? .8 : smile ? .56 + .15 * relief - .12 * focus : .075;
+      // The cheek correctives already lift the outside of the mouth. Keep
+      // the skating smile small and ease the right corner in a little later.
+      const lift = happy ? .74 : smile ? .44 + .19 * relief - .12 * focus : .075;
       for (const side of ["L", "R"]) {
         closure.value = approach("Blink." + side, lid, dt, eyes === "closed" ? .012 : .025);
-        approach("Smile." + side, lift, dt, side === "L" ? .088 : .105);
-        approach("Arch." + side, happy ? .2 : .06 + .12 * relief, dt, .088);
+        const corner = side === "R" && (happy || smile) ? lift * .92 : lift;
+        approach("Smile." + side, corner, dt, side === "L" ? .105 : .135);
+        approach("Arch." + side, happy ? .08 : .06 + .08 * relief, dt, .088);
       }
       approach("Wide", mouth === "open" && eyes === "open" ? .08 : 0, dt, .06);
       const jaw = mouth === "open" ? (happy ? .32 * cheer : .48) : 0;

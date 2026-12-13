@@ -56,7 +56,7 @@ Keep the 65-joint order, names, bind matrices, clip names and lengths. Normalize
 
 ## 6. Export and verify the actual game
 
-Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's Unreal-assisted desktop player has 172,904 triangles and 7,707,072 bytes, within the desktop targets of 200,000 triangles and 10 MB. Portraits load 279,360 additional bytes for braid fibers. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
+Export one skin with the NLA actions, Draco geometry, WebP maps and sparse position morphs. Reimport the GLB. Check wheel plane, scale, joint order, targets, animations and texture dimensions. Count every material primitive. Nia's Unreal-assisted desktop player has 172,904 triangles and 7,707,112 bytes, within the desktop targets of 200,000 triangles and 10 MB. Within 1.85 m, the desktop player loads 279,360 bytes of braid fibers and a 624,308-byte portrait mesh with 8,110 triangles, for 181,014 triangles in close-up. The compact art goals are 20,000 triangles and 3 MB. Each committed GLB must be under 10 MB. Keep `provenance.json` beside generated assets.
 
 Use explicit player, phone, NPC and far-LOD paths. Keep the compact family available while optimizing a replacement. Verify matching LOD joint order, NPC colors, character switches and both load orders. Test the normal Vite loader without file replacement, request interception or shader injection. Compare the browser response hash with the export record.
 
@@ -118,6 +118,12 @@ High-pass a cheek patch from Nia V3's LOD1 normal and SRMF textures, mirror the 
 Check the neutral face with unlit color, plain clay and normal visualization. A highlight in unlit color belongs to the atlas. A ridge that persists in clay calls for checking the normals. In Blender, use `surface_fit.py` to average nearby head normals with less smoothing near the lids and lips. Offset the eye surfaces in depth across the basis and every blink shape. Inspect both corners from either side at rest, half blink and full closure.
 
 For the desktop eyes, project the live aperture onto a 15 mm virtual globe and rotate its sampling axes with gaze. Apply the resulting UVs to both color and emissive maps. Leaving the emissive texture in its original coordinates produces a second iris edge on turns. Anchor the lid shadow to the socket and calculate the reflection from the light and view directions. Check a held gaze, a moving turn and a cheer in the viewer and under Eastside light.
+
+Fit upper and lower margins to each eye separately at the resting closure (0.21). In the Blender kit, `groom.py` sweeps a rounded cross section along each edge, fans short tapered lashes in groups and projects the brows and temple hairs onto the skin. Transfer brow motion from the same triangle using barycentric coordinates. Drive each lower rim and its lashes with both the smile and blink on that side. Inspect the raised cheek in three-quarter view for a second line below the eye.
+
+Export these parts together as `portrait.glb` in bind space. Attach the near group using the head inverse bind and bind each part’s morph weights by name on every render, including the first frame after loading a held expression. Test the full-body view before entering the portrait to catch early requests. Back away again to verify the entire group drops out.
+
+In `surface_fit.py`, taper the lip correction into both smile targets. Spread the lips and draw their center back as the corners rise. Apply a common field to both lips through the seam. Compare rest, cruising smile, grin and cheer from the front and both sides. Watch for a protruding center, sharp V, exposed enamel at rest or a sudden change when the jaw opens. Sweep the key light during a head turn to check the transition from the lower lid into the cheek and changes in shine over the forehead, nose, cheeks and lips.
 
 ### Motion, export and checks
 

@@ -1,4 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, LOD, Group, Vector3 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 // Keep the aperture on its original blink morph. Only the iris turns.
 export function eyeFinish(material, movement) {
@@ -69,6 +70,33 @@ export function wheelMotion(material) {
 
 const range = 1.85;
 let lines;
+let portrait;
+
+// Share the download and geometry. Each player follows its own facial poses,
+// including a held expression set before the optional mesh finishes loading.
+function addPortrait(group, face) {
+  const url = new URL("../../assets/skaters/nia/hero/portrait.glb", import.meta.url);
+  portrait ??= new GLTFLoader().loadAsync(url.href);
+  portrait.then(({ scene }) => {
+    const detail = scene.clone();
+    detail.name = "Nia portrait";
+    detail.traverse((part) => {
+      if (!part.morphTargetDictionary) return;
+      const bindings = Object.entries(part.morphTargetDictionary).map(([name, target]) =>
+        [target, face.morphTargetDictionary[name]]
+      );
+      part.onBeforeRender = () => {
+        for (const [target, source] of bindings) {
+          part.morphTargetInfluences[target] = face.morphTargetInfluences[source];
+        }
+      };
+    });
+    group.add(detail);
+  }).catch((err) => {
+    portrait = null;
+    console.warn("Nia uses the baked face", err);
+  });
+}
 
 async function readLines() {
   const response = await fetch(new URL("../../assets/skaters/nia/hero/roots.bin", import.meta.url));
@@ -102,17 +130,21 @@ export function portraitFibers(mesh) {
     if (point.distanceTo(cameraPoint) > range * camera.zoom) return;
     mesh.onBeforeRender = original;
     const bind = skeleton.boneInverses[index].clone().multiply(mesh.bindMatrix);
+    const close = new Group();
+    close.name = "Nia close details";
+    close.applyMatrix4(bind);
+    const lod = new LOD();
+    lod.addLevel(close, 0);
+    lod.addLevel(new Group(), range);
+    head.add(lod);
+    addPortrait(close, mesh);
     lines ??= readLines();
     lines.then((geometry) => {
       const fibers = new LineSegments(geometry, new LineBasicMaterial({
         color: 0x241610, opacity: 0.072, transparent: true, depthWrite: false,
       }));
       fibers.name = "Nia root fibers";
-      fibers.applyMatrix4(bind);
-      const lod = new LOD();
-      lod.addLevel(fibers, 0);
-      lod.addLevel(new Group(), range);
-      head.add(lod);
+      close.add(fibers);
     }).catch((err) => {
       lines = null;
       console.warn("Nia uses the baked braids", err);

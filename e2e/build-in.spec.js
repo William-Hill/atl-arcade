@@ -4,6 +4,9 @@ import { expect, test } from "@playwright/test";
 // the level loads, with a counter. It is off in an automated browser, so
 // ?buildin=1 turns it on here. ?buildinhold=<seconds> holds its clock from
 // the first frame, so a slow load does not finish the flight first.
+// Screenshots: e2e/__screenshots__/build-in-*.png.
+
+const SHOTS = "e2e/__screenshots__";
 
 async function load(page, query) {
   await page.goto(`/?level=beltline-eastside&mute=1${query}`);
@@ -24,6 +27,7 @@ test("counts every building, then goes away", async ({ page }) => {
   expect(start.meshes).toBeGreaterThan(50);
   expect(start.intro).toMatchObject({ weight: 0, done: false, skipped: false, cut: 1 });
   await expect(page.locator("#build-in-counter")).toContainText(`/ ${start.total.toLocaleString("en-US")} buildings`);
+  await page.screenshot({ path: `${SHOTS}/build-in-1-start.png` });
 
   // The counter must not cover a HUD item.
   const overlaps = await page.evaluate(() => {
@@ -43,6 +47,7 @@ test("counts every building, then goes away", async ({ page }) => {
   const mid = await page.evaluate(() => window.__atl.buildIn);
   expect(mid.landed).toBeGreaterThan(0);
   expect(mid.landed).toBeLessThan(mid.total);
+  await page.screenshot({ path: `${SHOTS}/build-in-2-landing.png` });
 
   await page.evaluate(() => window.__atl.holdBuildIn(null));
   await page.waitForFunction(() => window.__atl.buildIn.finished, null, { timeout: 30000 });
@@ -50,6 +55,7 @@ test("counts every building, then goes away", async ({ page }) => {
   expect(end.landed).toBe(end.total);
   expect(end.intro.done).toBe(true);
   expect(end.intro.cut).toBe(0);
+  await page.screenshot({ path: `${SHOTS}/build-in-3-done.png` });
   await expect(page.locator("#build-in-counter")).toHaveCount(0, { timeout: 5000 });
 });
 
@@ -70,4 +76,5 @@ test("reduced motion: the buildings land, but the camera does not fly", async ({
   const state = await page.evaluate(() => window.__atl.buildIn);
   expect(state.seconds).toBe(2);
   expect(state.intro).toBeNull();
+  await page.screenshot({ path: `${SHOTS}/build-in-reduced-motion.png` });
 });

@@ -11,8 +11,9 @@
 // --paths takes a comma list of path ids (FIRST_FRAME_PATHS in
 // scripts/first-frame-lib.mjs) or "all". --budget makes the run fail when a
 // path is over its cap. Bytes come from the Chrome DevTools protocol
-// (Network.loadingFinished encodedDataLength); start times come from the
-// Resource Timing entries of the page, on the same clock as the mark.
+// (Network.loadingFinished encodedDataLength). The start time of a request is
+// the wall time of its Network.requestWillBeSent event, taken against
+// performance.timeOrigin of the page, so it is on the clock of the mark.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -51,8 +52,19 @@ async function measure(path) {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  // Each request keeps the wall-clock time (ms) of its first send, so a
+  // request that ends late (or never shows in Resource Timing, as a worker
+  // request) still has its own start time. A redirect keeps the first time.
   const reqs = new Map();
-  cdp.on("Network.responseReceived", (e) => reqs.set(e.requestId, { url: e.response.url, encoding: e.response.headers["content-encoding"] ?? e.response.headers["Content-Encoding"] ?? "" }));
+  cdp.on("Network.requestWillBeSent", (e) => {
+    if (!reqs.has(e.requestId)) reqs.set(e.requestId, { url: e.request.url, wallMs: e.wallTime * 1000, encoding: "" });
+  });
+  cdp.on("Network.responseReceived", (e) => {
+    const r = reqs.get(e.requestId);
+    if (!r) return;
+    r.url = e.response.url;
+    r.encoding = e.response.headers["content-encoding"] ?? e.response.headers["Content-Encoding"] ?? "";
+  });
   cdp.on("Network.loadingFinished", (e) => {
     const r = reqs.get(e.requestId);
     if (r) r.bytes = e.encodedDataLength;
@@ -60,7 +72,6 @@ async function measure(path) {
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   await page.addInitScript(() => {
-    performance.setResourceTimingBufferSize(4000);
     // The time when the load screen leaves the page or hides.
     window.__loaderGone = null;
     const check = () => {
@@ -81,20 +92,20 @@ async function measure(path) {
   // read at once, from the first page.
   await page.waitForFunction(() => window.__atl?.skaterModel && (window.__atl.skaterModel.loaded || window.__atl.skaterModel.error), null, { timeout: 180000, polling: 50 });
   const timing = await page.evaluate(() => ({
+    timeOrigin: performance.timeOrigin,
     ff: performance.getEntriesByName("atl:first-frame")[0]?.startTime ?? null,
     skaterMs: Math.round(performance.now()),
     loaderGone: window.__loaderGone,
     skaterError: window.__atl.skaterModel.error,
-    started: performance.getEntriesByType("resource").map((e) => [e.name, e.startTime]),
-    nav: performance.getEntriesByType("navigation")[0]?.name ?? null,
   }));
   const skaterMs = timing.skaterMs;
   // Let the requests that started before the first frame finish.
   await page.waitForTimeout(settleMs);
   await ctx.close();
-  const files = [...reqs.values()].filter((r) => r.bytes != null && !r.url.startsWith("data:"));
+  // The start of each request in ms from the page time origin, the clock of the mark.
+  const files = [...reqs.values()].filter((r) => r.bytes != null && !r.url.startsWith("data:")).map((r) => ({ ...r, startMs: r.wallMs - timing.timeOrigin }));
   const encodings = Object.fromEntries(files.filter((r) => /\.(glb|wasm|js)$/.test(r.url.split("?")[0])).map((r) => [r.url.split("/").pop(), r.encoding]));
-  const rows = firstFrameRows(files, timing.started, timing.ff, timing.nav);
+  const rows = firstFrameRows(files, timing.ff);
   return { id: path.id, url, firstFrameMs: Math.round(timing.ff), loaderGoneMs: timing.loaderGone == null ? null : Math.round(timing.loaderGone), skaterMs, skaterError: timing.skaterError, rows, encodings, errors };
 }
 

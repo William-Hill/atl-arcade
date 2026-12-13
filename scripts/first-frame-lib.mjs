@@ -28,20 +28,16 @@ export function fileName(url) {
   return name.replace(/-[A-Za-z0-9_-]{8}(\.[a-z0-9]+)$/, "$1");
 }
 
-// Pure: one row for each finished request. `started` holds [url, startMs]
-// pairs from the Resource Timing entries. A request with no entry (the page
-// itself) starts at 0. `before` is true when the request started before the
-// first frame. Two requests of one URL each keep their own start time.
-export function firstFrameRows(files, started, firstFrameMs, navUrl = null) {
-  const starts = new Map();
-  for (const [url, ms] of started) {
-    if (!starts.has(url)) starts.set(url, []);
-    starts.get(url).push(ms);
-  }
+// Pure: one row for each finished request. `files` are { url, bytes,
+// startMs }, with startMs in ms from the page time origin (the clock of the
+// atl:first-frame mark). `before` is true when the request started before
+// the first frame. A request with no start time counts as before (the safe
+// side); with no first frame, nothing counts as before.
+export function firstFrameRows(files, firstFrameMs) {
   return files.map((f) => {
-    const list = starts.get(f.url);
-    const startMs = list?.length ? list.shift() : f.url === navUrl || !list ? 0 : null;
-    return { file: fileName(f.url), url: f.url, bytes: f.bytes, startMs: startMs == null ? null : Math.round(startMs), before: startMs != null && firstFrameMs != null && startMs < firstFrameMs };
+    const startMs = Number.isFinite(f.startMs) ? f.startMs : null;
+    const before = firstFrameMs != null && (startMs == null || startMs < firstFrameMs);
+    return { file: fileName(f.url), url: f.url, bytes: f.bytes, startMs: startMs == null ? null : Math.round(startMs), before };
   });
 }
 

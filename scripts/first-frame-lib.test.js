@@ -13,30 +13,27 @@ describe("first-frame bytes (#561)", () => {
 
   it("counts only the requests that started before the first frame", () => {
     const files = [
-      { url: "https://x.app/", bytes: 2000 },
-      { url: "https://x.app/assets/main-AAAAAAAA.js", bytes: MiB },
-      { url: "https://x.app/assets/skater-BBBBBBBB.glb", bytes: 4 * MiB },
+      { url: "https://x.app/", bytes: 2000, startMs: -5 },
+      { url: "https://x.app/assets/main-AAAAAAAA.js", bytes: MiB, startMs: 20 },
+      { url: "https://x.app/assets/skater-BBBBBBBB.glb", bytes: 4 * MiB, startMs: 3001 },
     ];
-    const started = [
-      ["https://x.app/assets/main-AAAAAAAA.js", 20],
-      ["https://x.app/assets/skater-BBBBBBBB.glb", 3001],
-    ];
-    const rows = firstFrameRows(files, started, 3000, "https://x.app/");
+    const rows = firstFrameRows(files, 3000);
     expect(rows.map((r) => [r.file, r.before])).toEqual([
       ["/", true],
       ["main.js", true],
       ["skater.glb", false],
     ]);
     expect(firstFrameMiB(rows)).toBe(1);
-    // A request with no timing entry counts as before (the safe side).
-    expect(firstFrameRows([{ url: "https://x.app/a.bin", bytes: 1 }], [], 3000)[0].before).toBe(true);
+    // A request with no start time counts as before (the safe side).
+    expect(firstFrameRows([{ url: "https://x.app/a.bin", bytes: 1 }], 3000)[0].before).toBe(true);
     // No first frame: nothing counts as before.
-    expect(firstFrameRows(files, started, null)[1].before).toBe(false);
+    expect(firstFrameRows(files, null).some((r) => r.before)).toBe(false);
   });
 
   it("keeps the start of each request when one URL loads two times", () => {
     const url = "https://x.app/assets/a.bin";
-    const rows = firstFrameRows([{ url, bytes: 10 }, { url, bytes: 10 }], [[url, 100], [url, 5000]], 3000);
+    // A late copy of a URL that also loaded early does not count as before.
+    const rows = firstFrameRows([{ url, bytes: 10, startMs: 100 }, { url, bytes: 10, startMs: 5000 }], 3000);
     expect(rows.map((r) => r.before)).toEqual([true, false]);
   });
 

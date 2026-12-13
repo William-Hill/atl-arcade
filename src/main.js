@@ -936,9 +936,11 @@ let post = tier.post === "full" ? createPost(renderer, scene, camera, postOption
 // buildIn attribute reads the default: landed.
 if (post?.gtao && levelView.buildIn) {
   const normalMaterial = post.gtao.normalMaterial;
-  normalMaterial.defaultAttributeValues = { ...normalMaterial.defaultAttributeValues, buildIn: [0, 0, 0, LANDED] };
+  // The sight cut there is gated: only the props (sightCutOn = 1) dissolve,
+  // as in the color pass.
+  normalMaterial.defaultAttributeValues = { ...normalMaterial.defaultAttributeValues, buildIn: [0, 0, 0, LANDED], sightCutOn: [0] };
   patchBuildIn(normalMaterial, levelView.buildIn.time);
-  if (levelView.sightCut) patchSightCut(normalMaterial, levelView.sightCut);
+  if (levelView.sightCut) patchSightCut(normalMaterial, levelView.sightCut, undefined, { gate: true });
   normalMaterial.needsUpdate = true;
 }
 const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scene, camera, () => Boolean(post)) : null;

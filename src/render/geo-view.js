@@ -17,7 +17,7 @@ import { createPropBatch } from "./prop-batch.js";
 import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOOKS, ROUGHNESS, WALL_AO, litMaterial } from "./look.js";
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
 import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
-import { createSightCut, patchSightCut } from "./sight-cut.js";
+import { createSightCut, markSightCut, patchSightCut } from "./sight-cut.js";
 import { bakeTreeImpostors } from "./tree-impostors.js";
 import { getDracoLoader } from "./skater-model.js";
 import { facadeKitPlacements } from "../level/geo/facade-kit-glb.js";
@@ -1254,6 +1254,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (groundLight) props.groundLight = groundLight;
     propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
     if (leaves) propBatch.mesh.customDepthMaterial = createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
+    // The props are the meshes of the gated sight cut in the AO normal pass.
+    if (sightCut) markSightCut(propBatch.mesh.geometry);
     root.add(propBatch.mesh);
     byId.set("props", propBatch.mesh);
     // The far trees (#281): one card for each tree past the draw distance.
@@ -1389,6 +1391,9 @@ function setUpBuildIn(root, buildMaterials, time, level, origin, attachments = [
     if (o.castShadow) o.customDepthMaterial = depth;
   }
   for (const o of attachments) o.frustumCulled = false;
+  // The ground cull tests a mesh with its landed box: keep the moved ones
+  // out of that test until the last landing (ground-cull.js).
+  for (const [o] of culled) o.userData.moving = true;
   return {
     total: schedule.total,
     lands: schedule.lands,
@@ -1406,7 +1411,12 @@ function setUpBuildIn(root, buildMaterials, time, level, origin, attachments = [
     set(seconds) {
       time.value = seconds;
       // After the last landing every building is at its place again.
-      if (seconds > schedule.end) for (const [o, on] of culled) o.frustumCulled = on;
+      if (seconds > schedule.end) {
+        for (const [o, on] of culled) {
+          o.frustumCulled = on;
+          delete o.userData.moving;
+        }
+      }
     },
   };
 }

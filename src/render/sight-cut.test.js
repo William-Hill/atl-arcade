@@ -55,4 +55,19 @@ describe("sight cut shader patch", () => {
     expect(shader.fragmentShader).toContain(SIGHT_CUT_GLSL);
     expect(material.customProgramCacheKey()).toBe("geo-props-sightcut");
   });
+
+  it("gates the cut to the marked vertices in a shared material", () => {
+    const material = { onBeforeCompile: null, customProgramCacheKey: null };
+    patchSightCut(material, createSightCut(), undefined, { gate: true });
+    const shader = {
+      uniforms: {},
+      vertexShader: "#include <common>\nvoid main() {\n#include <project_vertex>\n}",
+      fragmentShader: "void main() {\n#include <clipping_planes_fragment>\n}",
+    };
+    material.onBeforeCompile(shader);
+    expect(shader.vertexShader).toContain("attribute float sightCutOn;");
+    expect(shader.vertexShader).toContain("vCutOn = sightCutOn;");
+    expect(shader.fragmentShader).toContain("#define SC_ON vCutOn");
+    expect(material.customProgramCacheKey()).toBe("-sightcut-gated");
+  });
 });

@@ -1,3 +1,4 @@
+import * as THREE from "three";
 // The sight cut: the props (the tree leaves, the trunks, the lamps) near
 // the line from the camera to the skater dissolve, so the skater stays in
 // view. The opening camera of the build-in (intro-camera.js) uses it while
@@ -45,14 +46,15 @@ const VERTEX = [
 ].join("\n");
 
 export const SIGHT_CUT_GLSL = [
-  "if (uCutStrength > 0.0) {",
+  "float cutStrength = uCutStrength * SC_ON;",
+  "if (cutStrength > 0.0) {",
   "  vec3 cutAB = uCutTarget - cameraPosition;",
   "  vec3 cutAP = vCutWorld - cameraPosition;",
   "  float cutH = clamp(dot(cutAP, cutAB) / max(dot(cutAB, cutAB), 1e-6), 0.0, 1.0);",
   "  if (cutH <= SC_END) {",
   "    float cutD = length(cutAP - cutAB * cutH);",
   "    float cutR = mix(SC_NEAR, SC_FAR, cutH);",
-  "    float cutFade = (1.0 - smoothstep(cutR * (1.0 - SC_EDGE), cutR, cutD)) * uCutStrength;",
+  "    float cutFade = (1.0 - smoothstep(cutR * (1.0 - SC_EDGE), cutR, cutD)) * cutStrength;",
   "    float cutNoise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));",
   "    if (cutNoise < cutFade) discard;",
   "  }",
@@ -70,24 +72,35 @@ export function createSightCut() {
 
 // Adds the sight cut to a material. It keeps the material's own
 // onBeforeCompile and program key. The post chain normal pass (GTAO) needs
-// it too, or the dissolved leaves still cast their AO and their ink.
-export function patchSightCut(material, uniforms, opts = SIGHT_CUT) {
+// it too, or the dissolved leaves still cast their AO and their ink. That
+// pass draws every mesh with one material, so `gate` limits the cut to the
+// vertices with the attribute sightCutOn = 1 (markSightCut()); give the
+// material the default sightCutOn = 0 (defaultAttributeValues).
+export function patchSightCut(material, uniforms, opts = SIGHT_CUT, { gate = false } = {}) {
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey;
   material.onBeforeCompile = function onSightCut(shader, renderer) {
     if (before) before.call(this, shader, renderer);
     shader.uniforms.uCutTarget = uniforms.uCutTarget;
     shader.uniforms.uCutStrength = uniforms.uCutStrength;
+    const gateVertex = gate ? "\nattribute float sightCutOn;\nvarying float vCutOn;" : "";
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vCutWorld;")
-      .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
-    const defines = [`#define SC_NEAR ${glslFloat(opts.near)}`, `#define SC_FAR ${glslFloat(opts.far)}`, `#define SC_EDGE ${glslFloat(opts.edge)}`, `#define SC_END ${glslFloat(opts.end)}`].join("\n");
+      .replace("#include <common>", `#include <common>\nvarying vec3 vCutWorld;${gateVertex}`)
+      .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}${gate ? "\nvCutOn = sightCutOn;" : ""}`);
+    const defines = [gate ? "varying float vCutOn;\n#define SC_ON vCutOn" : "#define SC_ON 1.0", `#define SC_NEAR ${glslFloat(opts.near)}`, `#define SC_FAR ${glslFloat(opts.far)}`, `#define SC_EDGE ${glslFloat(opts.edge)}`, `#define SC_END ${glslFloat(opts.end)}`].join("\n");
     shader.fragmentShader = shader.fragmentShader
       .replace("void main() {", `varying vec3 vCutWorld;\nuniform vec3 uCutTarget;\nuniform float uCutStrength;\n${defines}\nvoid main() {`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${SIGHT_CUT_GLSL}`);
   };
   material.customProgramCacheKey = function sightCutKey() {
-    return `${key ? key.call(this) : ""}-sightcut`;
+    return `${key ? key.call(this) : ""}-sightcut${gate ? "-gated" : ""}`;
   };
   return material;
+}
+
+// Marks every vertex of `geometry` for a gated sight cut (patchSightCut).
+export function markSightCut(geometry) {
+  const count = geometry.attributes.position.count;
+  geometry.setAttribute("sightCutOn", new THREE.BufferAttribute(new Float32Array(count).fill(1), 1));
+  return geometry;
 }

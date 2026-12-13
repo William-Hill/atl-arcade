@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { heightNear, isPavement, triangleGrid, worldTriangles } from "./overlay-depth.js";
 
 // A view test for static ground meshes (#490).
 //
@@ -18,6 +19,7 @@ const SHOWN = 1; // Layer 0, the layer of the camera.
 
 export function createGroundCull() {
   const entries = [];
+  const pavement = [];
   const info = { meshes: 0, hidden: 0 };
 
   // Registers each mesh of `root` that casts no shadow. Call it after the
@@ -27,9 +29,31 @@ export function createGroundCull() {
     root.traverse((object) => {
       if (!object.isMesh || object.castShadow || object.isSkinnedMesh || object.isInstancedMesh || object.isBatchedMesh) return;
       if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
-      entries.push({ object, box: new THREE.Box3().copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld) });
+      const box = new THREE.Box3().copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+      entries.push({ object, box });
+      if (isPavement(object.userData.name ?? object.name)) pavement.push({ object, box });
     });
     info.meshes = entries.length;
+  }
+
+  // Streamed concrete sits a few centimetres above the collision surface.
+  // Query only the panels under the player, indexing each on first use.
+  // Package visibility matters, camera culling doesn't.
+  function skateGround(hit, x, z) {
+    if (!hit) return hit;
+    let height = hit.height;
+    for (const panel of pavement) {
+      const { min, max } = panel.box;
+      if (x < min.x || x > max.x || z < min.z || z > max.z) continue;
+      let parent = panel.object;
+      while (parent?.visible) parent = parent.parent;
+      if (parent) continue;
+      panel.grid ??= triangleGrid([worldTriangles(panel.object)]);
+      const top = heightNear(panel.grid, x, hit.height, z);
+      // Leave decks, ledges and other levels to the ground sampler.
+      if (top !== null && top > height && top - hit.height < 0.06) height = top;
+    }
+    return height === hit.height ? hit : { ...hit, height, pavement: true };
   }
 
   // Call once per frame after the camera moves, with the view cull of the frame.
@@ -51,7 +75,7 @@ export function createGroundCull() {
     info.hidden = 0;
   }
 
-  return { add, update, reset, info };
+  return { add, update, reset, info, skateGround };
 }
 
 // The ground cull of the play scene. The level view and the package loaders

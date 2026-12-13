@@ -12,11 +12,13 @@
 // Every text of the data file goes in with textContent, never as HTML.
 
 import { DISTRICT_LOOKS, districtWeights } from "../render/pbr-palette.js";
+import { canvasTokens } from "./canvas-tokens.js";
 
+// The ink of the Claimed text and the default accent are style tokens
+// (--ui-ink and --ui-claim-accent, read by src/ui/canvas-tokens.js, #302).
 export const BANNER = {
   fade: 0.3, // s, at the start and at the end (part of the banner time)
   slide: 18, // px, the slide in from above; none with reduced motion
-  ink: "#0b0b12",
   minContrast: 4.5,
 };
 
@@ -40,7 +42,14 @@ export function bannerLines(current) {
 }
 
 const channel = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+// "#rgb", "#rrggbb" or "rgb(r, g, b)" to [r, g, b].
+function rgbOf(color) {
+  const c = String(color).trim();
+  const fn = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(c);
+  if (fn) return fn.slice(1, 4).map(Number);
+  const hex = c.length === 4 ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : c;
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
 const hexOf = (rgb) => `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
 
 export function luminance(hex) {
@@ -66,10 +75,11 @@ export function districtAccent(x, z, anchors = []) {
 }
 
 // The fill of the Claimed banner for an accent: the accent, made lighter
-// (toward white, in steps) until the dark ink reads on it at 4.5:1 or more.
-export function claimedFill(accent, k = BANNER) {
+// (toward white, in steps) until the dark `ink` (the --ui-ink token) reads
+// on it at 4.5:1 or more.
+export function claimedFill(accent, ink = canvasTokens().ink, k = BANNER) {
   let rgb = rgbOf(accent);
-  for (let i = 0; i < 20 && contrast(hexOf(rgb), k.ink) < k.minContrast; i += 1) rgb = rgb.map((v) => v + (255 - v) * 0.12);
+  for (let i = 0; i < 20 && contrast(hexOf(rgb), ink) < k.minContrast; i += 1) rgb = rgb.map((v) => v + (255 - v) * 0.12);
   return hexOf(rgb);
 }
 
@@ -96,8 +106,9 @@ export function createLandmarkBanner(parent, { reducedMotion = () => false } = {
     // `current` is the banner on show (state.banner.current) or null.
     // `held` is true while the fact pop-up shows: the banner waits.
     // `accent()` gives the district accent (a hex color) for a Claimed
-    // banner; it is called only when a Claimed banner starts.
-    update(current, { held = false, accent = () => "#c9962e" } = {}) {
+    // banner; it is called only when a Claimed banner starts. With none,
+    // the accent is the --ui-claim-accent token.
+    update(current, { held = false, accent = () => canvasTokens().accent } = {}) {
       if (!current || held) {
         if (!root.hidden) root.hidden = true;
         if (!current) shownKey = null;

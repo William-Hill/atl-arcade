@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, LOD, Group, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { wheelTravel } from "./player-controls.js";
 
 // Keep the aperture on its original blink morph. Only the iris turns.
 export function eyeFinish(material, movement) {
@@ -53,23 +54,22 @@ export function eyeFinish(material, movement) {
 
 // The sidewalls are mirrored in the GLB. Rotate the sample coordinates
 // about each hub so the ink moves toward local -Z at ground contact.
-export function wheelMotion(material) {
-  const angle = { value: 0 };
+export function wheelMotion(wheels) {
+  const { material } = wheels;
+  const angles = [0, 0];
   material.customProgramCacheKey = () => "nia-wheel";
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.wheelAngle = angle;
-    shader.vertexShader = "uniform float wheelAngle;\n" +
+    shader.uniforms.wheelAngles = { value: angles };
+    shader.vertexShader = "uniform vec2 wheelAngles;\n" +
       shader.vertexShader.replace("#include <uv_vertex>", `
         #include <uv_vertex>
+        float wheelAngle = position.x > 0. ? wheelAngles.x : wheelAngles.y;
         float c = cos(wheelAngle);
         float s = sign(position.x) * sin(wheelAngle);
         vMapUv = vec2(.5) + mat2(c, s, -s, c) * (vMapUv - .5);
       `);
   };
-  return (state, dt) => {
-    const distance = (state.backward ? -1 : 1) * state.speed * dt;
-    angle.value = (angle.value + distance / 0.029) % (2 * Math.PI);
-  };
+  return wheelTravel(wheels, angles);
 }
 
 const range = 1.85;

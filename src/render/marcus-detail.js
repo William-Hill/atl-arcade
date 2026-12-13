@@ -31,7 +31,7 @@ export async function prepareMarcusDetail(gltf, meshes) {
 // Eight feathered patches in one draw. Wheel centres follow the final
 // foot matrices, including the correction made after the terrain solve.
 export function skateContacts({ root, skinnedMeshes }) {
-  const wheels = skinnedMeshes.find((mesh) => mesh.material.name.startsWith("Skates - teal urethane"));
+  const wheels = skinnedMeshes.find((mesh) => mesh.material.name.includes("urethane"));
   const { position, skinIndex } = wheels.geometry.attributes;
   const hubs = Array.from({ length: 8 }, () => ({ local: new Vector3(), count: 0 }));
   const point = new Vector3();

@@ -740,7 +740,7 @@ const factCardSpots = () => facts.cards.map((c) => ({ id: c.id, position: c.posi
 const footIkOn = params.get("footik") === "1" || (params.get("footik") !== "0" && quality !== "phone" && !smallSkater);
 const skaterView = createSkaterView({
   footIk: footIkOn,
-  sampleGround: (x, z, y) => env.sampleGround(x, z, y),
+  sampleGround: (x, z, y) => groundCull.skateGround(env.sampleGround(x, z, y), x, z),
   grindables: skaterEnv.grindables,
   lean: params.get("lean") !== "0",
 });
@@ -808,7 +808,7 @@ function skaterLoad(name) {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);
-      if (loaded.updateDetail && tier.shadows) loaded.contacts = skateContacts(loaded);
+      if (loaded.controls?.wheelGaps && tier.shadows) loaded.contacts = skateContacts(loaded);
       return loaded;
     });
     p.catch(() => skaterLoads.delete(name));

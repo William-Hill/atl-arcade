@@ -87,7 +87,21 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
   expect(joints(model)).toEqual(joints(compact));
   expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
-  expect(origin.controls).toHaveLength(20);
+  expect(origin.controls).toHaveLength(28);
+  const mesh = model.meshes[0];
+  for (const side of ["L", "R"]) {
+    for (const shape of ["CuffPitch", "CuffSide", "AnkleFold", "KneeFold"]) {
+      const index = origin.controls.indexOf(shape + "." + side);
+      expect(index).toBeGreaterThanOrEqual(0);
+      const affected = mesh.primitives.filter((p) => {
+        const delta = model.accessors[p.targets[index].POSITION];
+        return delta.min.some((v) => v < 0) || delta.max.some((v) => v > 0);
+      }).map((p) => model.materials[p.material].name);
+      expect(affected).toContain("Warm cream rib cotton and forest joggers");
+      if (shape.startsWith("Cuff")) expect(affected).toContainEqual(expect.stringContaining("cream leather"));
+      expect(affected.join(" ")).not.toMatch(/sole|welt|axle|urethane|toe stop|webbing/);
+    }
+  }
   expect(origin.controls).toEqual(expect.arrayContaining(["HemDrop", "HemTrail", "Sleeve.L", "Sleeve.R"]));
   expect(origin.controls).toEqual(expect.arrayContaining(["RLHalf", "RLGrin", "RLCheer", "RLFocus"]));
   expect(model.animations.map((a) => a.name).sort()).toEqual(compact.animations.map((a) => a.name).sort());

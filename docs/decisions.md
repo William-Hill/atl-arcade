@@ -4338,3 +4338,13 @@ Join Smooth Quad across its wrap with a twelve-frame cubic Hermite segment match
 Store two Unreal Full Body IK poses per entry on the hips of both Marcus player rigs. From Push or Coast, select the lower skate and use proximity to the hips for near ties. Start the dance clock immediately and ease through the pose over 260 ms. Apply rail drift in the view with a hip shift, upper-body counter-rotation and a two-bone solve back to each stance’s ankle targets. The simulation owns the balance meter and scoring.
 
 Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls forward for eight beats and 600 points. Nia uses her Sit Spin clip. The stride follows the rink brief and awaits local skater review. Use the existing MetaHuman take to time Marcus’s brow, lids and smile through the face controller. See the [rebuild and review steps](characters/marcus-portrait.md#support-changes-atl-rydin-and-reactions).
+
+## 2026-12-13 — Flex Nia’s boot cuffs and gather her joggers (#584)
+
+Measure each shin in its boot’s bind axes after foot placement for both desktop skaters. Use signed pitch and side tilt for the high tops. For Nia, use the magnitude of that tilt to stack the joggers above the boot and the knee bend to gather fabric behind the pad. Carry the matching normal deltas through chase geometry compaction. The shapes fade out at the pad webbing, the Tuck Knee grip and the rigid skate hardware. The upper eyelets share a material with the wheel hubs, so only the upper vertices receive cuff deltas. The compact rigs use their existing skinning.
+
+## 2026-12-13 — Roll each skate from the final foot pose
+
+Project each planted skate’s travel along its own forward axis. Divide by the 29 mm wheel radius to turn the print on all four wheels together. Use signed riding speed on first contact and let the bearings coast during lifts, jumps and grinds. Nia’s circular print and Marcus’s wrapped print each use their own shader. The rigid wheel vertices still drive the terrain probes.
+
+At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.

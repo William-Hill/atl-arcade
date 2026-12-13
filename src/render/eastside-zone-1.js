@@ -2,7 +2,7 @@ import { ponceTrialTreeFilter } from "../level/geo/ponce-trial-route.js";
 import { ZONE_1_SOUTH } from "../level/geo/eastside-zone-1.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const legacy = new URL("../../assets/landmarks/ponce-trial/ponce-trail.glb", import.meta.url);
@@ -34,13 +34,13 @@ export function createEastsideZone1Art(scene, level, { showTrees, approaches = t
       await prepare?.(model);
       return model;
     },
-    attach(entry, model) {
+    attach: tracedAttach((entry, model) => {
       scene.add(model);
       groundCull.add(model);
       if (loader.entries.every(({ state }) => state === "ready" || state === "disabled")) {
         performance.mark("atl:eastside-zone-1-art");
       }
-    },
+    }),
     discard: (entry, model) => disposeArt(model),
   });
   const priorArt = loader.get("legacy");

@@ -1,4 +1,5 @@
 import { WebGLRenderTarget } from "three";
+import { activationTrace } from "./activation-trace.js";
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -11,6 +12,9 @@ export function createTrailArtPreparation(renderer, scene, camera, usesPost) {
   let pending = Promise.resolve();
 
   async function prepare(model) {
+    // The stages of the activation trace (#489): one upload for each frame,
+    // then the compile.
+    const id = model.userData.activationId ?? model.name;
     const textures = new Set();
     model.traverseVisible((object) => {
       if (!object.isMesh) return;
@@ -21,22 +25,26 @@ export function createTrailArtPreparation(renderer, scene, camera, usesPost) {
         }
       }
     });
+    activationTrace.start(id, "upload");
     for (const texture of textures) {
       await nextFrame();
-      renderer.initTexture(texture);
+      activationTrace.block(id, "upload", () => renderer.initTexture(texture));
       uploaded.add(texture);
     }
+    activationTrace.end(id, "upload");
     await nextFrame();
+    activationTrace.start(id, "compile");
     const previous = renderer.getRenderTarget();
     let compiled;
     try {
       // Three selects different color and tone-mapping programs offscreen.
       if (usesPost()) renderer.setRenderTarget(target);
-      compiled = renderer.compileAsync(model, camera, scene);
+      compiled = activationTrace.block(id, "compile", () => renderer.compileAsync(model, camera, scene));
     } finally {
       if (renderer.getRenderTarget() !== previous) renderer.setRenderTarget(previous);
     }
     await compiled;
+    activationTrace.end(id, "compile");
   }
 
   return (model) => {

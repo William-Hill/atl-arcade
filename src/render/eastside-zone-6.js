@@ -1,5 +1,5 @@
 import { ZONE_6_BAND, ZONE6_LADYBIRD_BUILDINGS, ZONE6_MARIPOSA_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "../level/geo/eastside-zone-6.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
@@ -40,10 +40,10 @@ export function createEastsideZone6Art(scene, { showProps }) {
       await prepare?.(model);
       return model;
     },
-    attach(chunk, model) {
+    attach: tracedAttach((chunk, model) => {
       scene.add(model);
       groundCull.add(model);
-    },
+    }),
     discard: (chunk, model) => disposeArt(model),
   });
 

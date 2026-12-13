@@ -1,7 +1,7 @@
 import { ZONE_2_BOUNDS } from "../level/geo/eastside-zone-2.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const compact = [
@@ -43,10 +43,10 @@ export function createEastsideZone2Art(scene, { approaches, showProps }) {
       applyDecalDepth(model);
       return model;
     },
-    attach(chunk, model) {
+    attach: tracedAttach((chunk, model) => {
       scene.add(model);
       groundCull.add(model);
-    },
+    }),
     discard: (chunk, model) => disposeArt(model),
   });
 

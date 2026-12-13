@@ -1,0 +1,713 @@
+{
+  "issue": 489,
+  "date": "2026-12-13",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "query": "level=beltline-eastside&quality=low&governor=0&run=free&mute=1&time=14&weather=clear&npcs=0&peds=0&cars=0&skaters=0&wind=0",
+  "viewport": "480x270",
+  "package": "ralph-mcgill-bridge",
+  "blockBudgetMs": 8,
+  "overBudget": [],
+  "runs": [
+    {
+      "approach": 1,
+      "stages": {
+        "fetch": {
+          "start": 32633.400000000373,
+          "end": 33738.30000000028,
+          "wallMs": 1104.8999999999069,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 33738.30000000028,
+          "end": 35487,
+          "wallMs": 1748.6999999997206,
+          "blockMs": 1.7999999998137355,
+          "calls": 1,
+          "totalBlockMs": 1.7999999998137355
+        },
+        "upload": {
+          "start": 35487.200000000186,
+          "end": 37808.40000000037,
+          "wallMs": 2321.2000000001863,
+          "blockMs": 2.6000000000931323,
+          "calls": 9,
+          "totalBlockMs": 19.699999999720603
+        },
+        "compile": {
+          "start": 38090.40000000037,
+          "end": 38668.200000000186,
+          "wallMs": 577.7999999998137,
+          "blockMs": 6,
+          "calls": 1,
+          "totalBlockMs": 6
+        },
+        "attach": {
+          "start": 38668.200000000186,
+          "end": 38668.200000000186,
+          "wallMs": 0,
+          "blockMs": 0,
+          "calls": 1,
+          "totalBlockMs": 0
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 274.64166666666665,
+          "p95Ms": 283.40000000000146,
+          "worstMs": 316.7000000000007,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 52,
+          "meanMs": 300.63076923076926,
+          "p95Ms": 333.40000000000146,
+          "worstMs": 349.90000000000146,
+          "overBudget": 52
+        },
+        "hitchesOverBaseP95": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          317,
+          300,
+          300,
+          317,
+          300,
+          300,
+          300,
+          300,
+          317,
+          300,
+          317,
+          317,
+          300,
+          333,
+          300,
+          350,
+          300,
+          300,
+          317,
+          333,
+          317,
+          333,
+          317,
+          317,
+          317,
+          333,
+          317
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 323.90000000000003,
+          "p95Ms": 400.1000000000058,
+          "worstMs": 433.29999999998836,
+          "overBudget": 299
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 279.14999999999964,
+            "p95Ms": 283.3000000000029,
+            "worstMs": 283.3000000000029,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 6,
+            "meanMs": 288.8666666666674,
+            "p95Ms": 300.09999999999854,
+            "worstMs": 300.09999999999854,
+            "overBudget": 6
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 287.5,
+            "p95Ms": 300,
+            "worstMs": 300,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 291.6499999999978,
+            "p95Ms": 299.90000000000146,
+            "worstMs": 299.90000000000146,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 17,
+        "noGround": 0,
+        "minGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 2,
+      "stages": {
+        "fetch": {
+          "start": 33823.299999999814,
+          "end": 34944.69999999972,
+          "wallMs": 1121.3999999999069,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 34944.799999999814,
+          "end": 37070.59999999963,
+          "wallMs": 2125.7999999998137,
+          "blockMs": 4.5,
+          "calls": 1,
+          "totalBlockMs": 4.5
+        },
+        "upload": {
+          "start": 37070.799999999814,
+          "end": 39405.39999999991,
+          "wallMs": 2334.600000000093,
+          "blockMs": 3,
+          "calls": 9,
+          "totalBlockMs": 21.100000000558794
+        },
+        "compile": {
+          "start": 39699.89999999991,
+          "end": 40264.09999999963,
+          "wallMs": 564.1999999997206,
+          "blockMs": 4,
+          "calls": 1,
+          "totalBlockMs": 4
+        },
+        "attach": {
+          "start": 40264.09999999963,
+          "end": 40266,
+          "wallMs": 1.900000000372529,
+          "blockMs": 1.900000000372529,
+          "calls": 1,
+          "totalBlockMs": 1.900000000372529
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 277.07083333333327,
+          "p95Ms": 299.8999999999978,
+          "worstMs": 350,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 53,
+          "meanMs": 305.333962264151,
+          "p95Ms": 350,
+          "worstMs": 366.8000000000029,
+          "overBudget": 53
+        },
+        "hitchesOverBaseP95": [
+          333,
+          300,
+          300,
+          300,
+          300,
+          317,
+          300,
+          300,
+          300,
+          300,
+          367,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          317,
+          300,
+          300,
+          300,
+          317,
+          317,
+          300,
+          317,
+          317,
+          367,
+          317,
+          350,
+          300,
+          300,
+          317,
+          317,
+          300,
+          300,
+          317,
+          300,
+          317,
+          333,
+          333,
+          333
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 336.1625418060201,
+          "p95Ms": 416.70000000001164,
+          "worstMs": 533.3000000000029,
+          "overBudget": 299
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 279.1750000000011,
+            "p95Ms": 283.40000000000146,
+            "worstMs": 283.40000000000146,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 299.97142857142796,
+            "p95Ms": 333.1999999999971,
+            "worstMs": 333.1999999999971,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 293.7375000000002,
+            "p95Ms": 316.70000000000437,
+            "worstMs": 316.70000000000437,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 283.3500000000022,
+            "p95Ms": 283.40000000000146,
+            "worstMs": 283.40000000000146,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 18,
+        "noGround": 0,
+        "minGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 3,
+      "stages": {
+        "fetch": {
+          "start": 34163.200000000186,
+          "end": 35372.60000000009,
+          "wallMs": 1209.3999999999069,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 35372.60000000009,
+          "end": 37476.30000000028,
+          "wallMs": 2103.7000000001863,
+          "blockMs": 2.3999999999068677,
+          "calls": 1,
+          "totalBlockMs": 2.3999999999068677
+        },
+        "upload": {
+          "start": 37476.60000000009,
+          "end": 39897.80000000028,
+          "wallMs": 2421.2000000001863,
+          "blockMs": 3.6000000000931323,
+          "calls": 9,
+          "totalBlockMs": 24.09999999962747
+        },
+        "compile": {
+          "start": 40188.10000000009,
+          "end": 40767.30000000028,
+          "wallMs": 579.2000000001863,
+          "blockMs": 4.899999999906868,
+          "calls": 1,
+          "totalBlockMs": 4.899999999906868
+        },
+        "attach": {
+          "start": 40767.30000000028,
+          "end": 40767.60000000009,
+          "wallMs": 0.2999999998137355,
+          "blockMs": 0.2999999998137355,
+          "calls": 1,
+          "totalBlockMs": 0.2999999998137355
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 292.0041666666666,
+          "p95Ms": 350,
+          "worstMs": 399.8999999999978,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 53,
+          "meanMs": 312.2509433962265,
+          "p95Ms": 350,
+          "worstMs": 366.6999999999971,
+          "overBudget": 53
+        },
+        "hitchesOverBaseP95": [
+          367
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 336.7759197324414,
+          "p95Ms": 433.3000000000029,
+          "worstMs": 566.6000000000058,
+          "overBudget": 299
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 304.14999999999964,
+            "p95Ms": 316.5,
+            "worstMs": 316.5,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 297.61428571428615,
+            "p95Ms": 316.70000000000437,
+            "worstMs": 316.70000000000437,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 304.1374999999998,
+            "p95Ms": 333.1999999999971,
+            "worstMs": 333.1999999999971,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 291.65000000000146,
+            "p95Ms": 299.90000000000146,
+            "worstMs": 299.90000000000146,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 18,
+        "noGround": 0,
+        "minGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 4,
+      "stages": {
+        "fetch": {
+          "start": 33216.5,
+          "end": 34317.89999999991,
+          "wallMs": 1101.3999999999069,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 34317.89999999991,
+          "end": 36262.5,
+          "wallMs": 1944.6000000000931,
+          "blockMs": 1.8000000002793968,
+          "calls": 1,
+          "totalBlockMs": 1.8000000002793968
+        },
+        "upload": {
+          "start": 36262.60000000009,
+          "end": 38556.30000000028,
+          "wallMs": 2293.7000000001863,
+          "blockMs": 3,
+          "calls": 9,
+          "totalBlockMs": 20.09999999916181
+        },
+        "compile": {
+          "start": 38843.80000000028,
+          "end": 39453.30000000028,
+          "wallMs": 609.5,
+          "blockMs": 4.099999999627471,
+          "calls": 1,
+          "totalBlockMs": 4.099999999627471
+        },
+        "attach": {
+          "start": 39453.30000000028,
+          "end": 39453.60000000009,
+          "wallMs": 0.2999999998137355,
+          "blockMs": 0.2999999998137355,
+          "calls": 1,
+          "totalBlockMs": 0.2999999998137355
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 279.8500000000001,
+          "p95Ms": 300,
+          "worstMs": 300.09999999999854,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 53,
+          "meanMs": 302.5056603773584,
+          "p95Ms": 366.59999999999854,
+          "worstMs": 366.8000000000029,
+          "overBudget": 53
+        },
+        "hitchesOverBaseP95": [
+          300,
+          317,
+          367,
+          300,
+          333,
+          317,
+          317,
+          333,
+          317,
+          367,
+          317,
+          317,
+          367,
+          317,
+          317,
+          300,
+          317,
+          317,
+          333,
+          350,
+          333,
+          317
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 325.01471571906353,
+          "p95Ms": 416.6999999999971,
+          "worstMs": 466.59999999999127,
+          "overBudget": 299
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 275,
+            "p95Ms": 283.3999999999942,
+            "worstMs": 283.3999999999942,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 276.1714285714282,
+            "p95Ms": 300,
+            "worstMs": 300,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 287.5,
+            "p95Ms": 300.09999999999854,
+            "worstMs": 300.09999999999854,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 308.2999999999993,
+            "p95Ms": 316.59999999999854,
+            "worstMs": 316.59999999999854,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 18,
+        "noGround": 0,
+        "minGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 5,
+      "stages": {
+        "fetch": {
+          "start": 32718.100000000093,
+          "end": 33870.39999999991,
+          "wallMs": 1152.2999999998137,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 33870.5,
+          "end": 35965.700000000186,
+          "wallMs": 2095.2000000001863,
+          "blockMs": 1.7999999998137355,
+          "calls": 1,
+          "totalBlockMs": 1.7999999998137355
+        },
+        "upload": {
+          "start": 35965.700000000186,
+          "end": 38462.89999999991,
+          "wallMs": 2497.1999999997206,
+          "blockMs": 3.2999999998137355,
+          "calls": 9,
+          "totalBlockMs": 23.19999999878928
+        },
+        "compile": {
+          "start": 38770.60000000009,
+          "end": 39374.89999999991,
+          "wallMs": 604.2999999998137,
+          "blockMs": 4.7999999998137355,
+          "calls": 1,
+          "totalBlockMs": 4.7999999998137355
+        },
+        "attach": {
+          "start": 39374.89999999991,
+          "end": 39375,
+          "wallMs": 0.10000000009313226,
+          "blockMs": 0.10000000009313226,
+          "calls": 1,
+          "totalBlockMs": 0.10000000009313226
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 284.71041666666673,
+          "p95Ms": 316.59999999999854,
+          "worstMs": 333.3000000000029,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 53,
+          "meanMs": 306.2754716981132,
+          "p95Ms": 350,
+          "worstMs": 366.59999999999854,
+          "overBudget": 53
+        },
+        "hitchesOverBaseP95": [
+          317,
+          317,
+          333,
+          317,
+          317,
+          333,
+          317,
+          367,
+          317,
+          317,
+          350,
+          350,
+          317,
+          333
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 329.4739130434783,
+          "p95Ms": 416.6000000000058,
+          "worstMs": 433.3999999999942,
+          "overBudget": 299
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 287.47499999999945,
+            "p95Ms": 300,
+            "worstMs": 300,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 297.61428571428615,
+            "p95Ms": 316.70000000000437,
+            "worstMs": 316.70000000000437,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 312.47499999999945,
+            "p95Ms": 333.3000000000029,
+            "worstMs": 333.3000000000029,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 308.3500000000022,
+            "p95Ms": 316.70000000000437,
+            "worstMs": 316.70000000000437,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 18,
+        "noGround": 0,
+        "minGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    }
+  ]
+}

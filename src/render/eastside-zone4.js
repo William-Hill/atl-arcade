@@ -3,7 +3,7 @@ import { HIGHLAND_BRIDGE_IDS } from "../level/geo/highland-bridge-route.js";
 import { ZONE4_NORTH, ZONE4_SOUTH } from "../level/geo/zone4/streets.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const PACKAGES = [
@@ -48,10 +48,10 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
       applyDecalDepth(chunk);
       return chunk;
     },
-    attach(entry, chunk) {
+    attach: tracedAttach((entry, chunk) => {
       root.add(chunk);
       groundCull.add(chunk);
-    },
+    }),
     discard: (entry, chunk) => disposeArt(chunk),
   });
   const bridge = loader.get("highland");

@@ -4308,3 +4308,7 @@ The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity lo
 - A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
 - A failure is a console warning, not an error.
 - `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.
+
+## 2026-12-13 — Trace the approach art activation by stage; no further spread (#489)
+
+`src/render/activation-trace.js` (pure, Vitest) keeps the wall time and the longest main-thread block of each stage of a zone package: fetch, decode, upload, compile and attach. The art adds no collider. `e2e/activation-trace.spec.js` rides 5 approaches to the Ralph McGill bridge and writes `docs/perf/489/runs/before.json`. On the software GPU, no stage blocks for more than 8 ms in one call (the compile call is the longest, 4 to 6 ms), and the frames inside each stage stay at the base frame time. So no stage gets a further spread. The run on the cloud T4 remains: if the compile block is over 8 ms there, compile the materials in groups across frames.

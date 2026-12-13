@@ -17,7 +17,7 @@ import { expect, test } from "@playwright/test";
 //    direction with the follow camera: falls, camera clearance, wall hits,
 //    the skater in the frame, and the skater silhouette not hidden.
 //
-// The spec writes reports/zone3-geometry/geometry.json and its captures.
+// The spec writes reports/zone3-geometry/{surface,art,rides}.json and its captures.
 // The limits come from the skate constants (src/sim/skate/constants.js), so
 // a tuning change moves them. On a software GPU a run takes about 15 min.
 
@@ -50,9 +50,10 @@ const NEAR = 0.006;
 const OVERLAP = 0.005;
 
 // The largest difference between the slope that the ground normal gives and
-// the slope of the sampled heights (rise over run). Over it the skater feels
-// a grade (gravity along the normal) that is not the grade she sees.
-const NORMAL_SLOPE_LIMIT = 0.03;
+// the slope of the sampled heights (rise over run) is the roll friction over
+// gravity (SKATE.coastDecel / SKATE.gravity, 0.06). Over it the skater
+// speeds up or stops on a grade (gravity along the normal) that she does
+// not see.
 // A height step at a seam between two mapped shapes above this is a lip the
 // eye sees. Under maxStep it is not a wall, so it is a note, not a failure.
 const LIP = 0.02;
@@ -83,11 +84,12 @@ function station(line, [x, z]) {
   return best.s;
 }
 
-const report = { issue: 473, date: new Date().toISOString(), viewport: VIEWPORT, query: QUERY };
+const meta = { issue: 473, date: new Date().toISOString(), viewport: VIEWPORT, query: QUERY };
+// Each test writes its own file, so a failed test (a new worker) does not
+// lose the results of the tests before it.
+const save = (name, data) => writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ ...meta, ...data, errors }, null, 2) + "\n");
 let page;
 const errors = [];
-
-test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(900000);
@@ -120,9 +122,6 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  report.errors = errors;
-  report.seconds = Math.round((Date.now() - started) / 1000);
-  writeFileSync(`${OUT}/geometry.json`, JSON.stringify(report, null, 2) + "\n");
   await page?.close();
 });
 
@@ -130,7 +129,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
   test.setTimeout(600000);
   const trailNorth = station(TRAIL, NORTH_JOINT);
   const trailSouth = station(TRAIL, SOUTH_JOINT);
-  const surface = await page.evaluate(({ TRAIL, trailNorth, trailSouth, ZONE, NORMAL_SLOPE_LIMIT, LIP, CURB_RAMP_GRADE }) => {
+  const surface = await page.evaluate(({ TRAIL, trailNorth, trailSouth, ZONE, LIP, CURB_RAMP_GRADE }) => {
     const { level, geoShapes, zone3Ways, placements, pointAt, projectOnLine, SKATE } = window.__z3;
     const sample = (x, z, y) => window.__atl.level.sample(x, z, y);
     const r = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
@@ -145,6 +144,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
       return out;
     };
     const length = (line) => projectOnLine(line, ...line.at(-1)).s;
+    const NORMAL_SLOPE_LIMIT = SKATE.coastDecel / SKATE.gravity;
     const { willoughby, trail } = zone3Ways(level);
     const turn = willoughby.points[0];
     const turnS = projectOnLine(TRAIL, ...turn).s;
@@ -168,7 +168,19 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
 
     // The metrics of one direction of a sampled line.
     function measure(points, stepM) {
-      const m = { meters: r(points.at(-1).s - points[0].s, 2), samples: points.length, holes: [], maxRise: 0, maxDrop: 0, maxGrade: 0, minNormalY: 1, ramps: 0, maxNormalSlope: 0, worstNormal: null, seams: [], ids: [] };
+      const m = { meters: r(points.at(-1).s - points[0].s, 2), samples: points.length, holes: [], maxRise: 0, maxDrop: 0, maxGrade: 0, worstGrade: null, minNormalY: 1, ramps: 0, rampSpans: [], maxNormalSlope: 0, worstNormal: null, normalSpans: [], seams: [], ids: [] };
+      // A span: the first and last place of a run of samples over a limit.
+      const span = (list, p, on) => {
+        const last = list.at(-1);
+        if (!on) {
+          if (last && !last.closed) last.closed = true;
+          return;
+        }
+        if (last && !last.closed) {
+          last.to = at(p);
+          last.samples += 1;
+        } else list.push({ id: p.id, from: at(p), to: at(p), samples: 1 });
+      };
       const at = (p) => [r(p.x, 2), r(p.h ?? 0, 3), r(p.z, 2)];
       const win = Math.round(1 / stepM);
       for (let i = 0; i < points.length; i += 1) {
@@ -180,6 +192,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
         if (m.ids.at(-1) !== p.id) m.ids.push(p.id);
         m.minNormalY = Math.min(m.minNormalY, p.n[1]);
         if (p.n[1] < SKATE.rampNormalY) m.ramps += 1;
+        span(m.rampSpans, p, p.n[1] < SKATE.rampNormalY);
         const prev = points[i - 1];
         if (prev?.h != null) {
           const dh = p.h - prev.h;
@@ -188,7 +201,13 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
           if (prev.id !== p.id) m.seams.push({ at: at(p), from: prev.id, to: p.id, step: r(dh) });
         }
         const ahead = points[i + win];
-        if (ahead?.h != null) m.maxGrade = Math.max(m.maxGrade, Math.abs(ahead.h - p.h) / (ahead.s - p.s));
+        if (ahead?.h != null) {
+          const grade = Math.abs(ahead.h - p.h) / (ahead.s - p.s);
+          if (grade > m.maxGrade) {
+            m.maxGrade = grade;
+            m.worstGrade = { from: at(p), to: at(ahead), ids: [...new Set([p.id, ahead.id])] };
+          }
+        }
         // The slope along the line from the normal, against the sampled
         // heights (central difference). Not across a seam.
         const a = points[i - 1];
@@ -200,6 +219,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
           const fromNormal = -(p.n[0] * dx + p.n[2] * dz) / run / p.n[1];
           const fromHeights = (b.h - a.h) / run;
           const diff = Math.abs(fromNormal - fromHeights);
+          span(m.normalSpans, p, diff > NORMAL_SLOPE_LIMIT);
           if (diff > m.maxNormalSlope) {
             m.maxNormalSlope = diff;
             m.worstNormal = { at: at(p), id: p.id, fromNormal: r(fromNormal, 4), fromHeights: r(fromHeights, 4) };
@@ -212,6 +232,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
       m.minNormalY = r(m.minNormalY, 4);
       m.maxNormalSlope = r(m.maxNormalSlope, 4);
       m.lips = m.seams.filter((s) => Math.abs(s.step) > LIP);
+      for (const list of [m.rampSpans, m.normalSpans]) for (const e of list) delete e.closed;
       return m;
     }
 
@@ -248,16 +269,30 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
     const key = (s) => {
       const q = (v) => Math.round(v * 100);
       if (s.ramp) return `ramp|${s.ramp.a.map(q)}|${s.ramp.b.map(q)}|${q(s.ramp.r)}`;
+      // A deck triangle: its 3 corners in any order (the plan view: a
+      // deck has one surface over a point).
+      if (s.triangle) return `triangle|${s.rings[0].map((p) => p.map(q).join(",")).sort().join("|")}`;
       if (s.a) return `${s.kind}|${[s.a, s.b].map((p) => p.map(q).join(",")).sort().join("|")}|${q(s.r)}|${q(s.top)}`;
       return `${s.kind}|${s.rings.map((ring) => ring.map((p) => p.map(q).join(",")).join(";")).join("/")}|${q(s.top ?? 0)}`;
     };
+    // A sliver deck triangle: two corners in the same centimeter. It has no
+    // area to stand on, so it is counted, not compared.
+    const slivers = {};
     const groups = new Map();
     for (const s of shapes) {
+      if (s.triangle && new Set(s.rings[0].map((p) => p.map((v) => Math.round(v * 100)).join(","))).size < 3) {
+        slivers[s.id] = (slivers[s.id] ?? 0) + 1;
+        continue;
+      }
       const k = key(s);
       if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(s.id);
+      groups.get(k).push(s);
     }
-    const duplicateShapes = [...groups.entries()].filter(([, ids]) => ids.length > 1).map(([k, ids]) => ({ kind: k.split("|")[0], ids }));
+    const where = (s) => (s.a ? [s.a, s.b] : s.ramp ? [s.ramp.a, s.ramp.b] : s.rings[0]).map((p) => p.map((v) => r(v, 2)));
+    const duplicateShapes = [...groups.values()].filter((list) => list.length > 1).map((list) => ({
+      kind: list[0].kind ?? (list[0].triangle ? "triangle" : "ring"), ids: list.map((s) => s.id), at: where(list[0]),
+      tops: list.map((s) => (s.triangle ? null : r(s.top ?? 0))),
+    }));
     const dupIds = (list) => {
       const seen = new Map();
       for (const item of list) seen.set(item.id, (seen.get(item.id) ?? 0) + 1);
@@ -317,8 +352,8 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
     };
     const xs = plaza.map((p) => p[0]);
     const zs = plaza.map((p) => p[1]);
-    const park = { points: 0, minNormalY: 1, maxAngleDeg: 0, worst: null, over5deg: 0, faceDown: 0, launch: 0, holes: 0 };
-    const e = 0.05;
+    const park = { points: 0, creases: 0, minNormalY: 1, maxAngleDeg: 0, worst: null, over2deg: 0, faceDown: 0, launch: 0, holes: 0 };
+    const e = 0.02;
     for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.5) {
       for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.5) {
         if (!inside(x, z, plaza)) continue;
@@ -337,12 +372,19 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
         const gz0 = sample(x, z - e, probe);
         const gz1 = sample(x, z + e, probe);
         if ([gx0, gx1, gz0, gz1].some((q) => !q || q.id !== g.id)) continue;
+        // One triangle: the two one-sided slopes agree. A point near a
+        // triangle edge or a crease is left out.
+        const agree = (lo, hi) => Math.abs((hi.height - g.height) - (g.height - lo.height)) / e < 0.01;
+        if (!agree(gx0, gx1) || !agree(gz0, gz1)) {
+          park.creases += 1;
+          continue;
+        }
         const nx = -(gx1.height - gx0.height) / (2 * e);
         const nz = -(gz1.height - gz0.height) / (2 * e);
         const l = Math.hypot(nx, 1, nz);
         const dot = (g.normal[0] * nx + g.normal[1] + g.normal[2] * nz) / l;
         const angle = (Math.acos(Math.min(1, dot)) * 180) / Math.PI;
-        if (angle > 5) park.over5deg += 1;
+        if (angle > 2) park.over2deg += 1;
         if (angle > park.maxAngleDeg) {
           park.maxAngleDeg = angle;
           park.worst = { at: [r(x, 2), r(g.height), r(z, 2)], id: g.id, normal: g.normal.map((v) => r(v, 4)), fromHeights: [nx / l, 1 / l, nz / l].map((v) => r(v, 4)) };
@@ -353,19 +395,19 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
     park.minNormalY = r(park.minNormalY, 4);
 
     return {
-      limits: { maxStep: SKATE.maxStep, dropThreshold: SKATE.dropThreshold, rampNormalY: SKATE.rampNormalY, pushGrade: r(SKATE.pushAccel / SKATE.gravity, 3), launchNormalY: SKATE.launchNormalY, normalSlope: NORMAL_SLOPE_LIMIT, lip: LIP, curbRampGrade: CURB_RAMP_GRADE },
+      limits: { maxStep: SKATE.maxStep, dropThreshold: SKATE.dropThreshold, rampNormalY: SKATE.rampNormalY, pushGrade: r(SKATE.pushAccel / SKATE.gravity, 3), launchNormalY: SKATE.launchNormalY, normalSlope: r(NORMAL_SLOPE_LIMIT, 3), parkNormalDeg: 2, lip: LIP, curbRampGrade: CURB_RAMP_GRADE },
       trailId: trail.id,
       routes,
       ramps,
       park,
       shapes: shapes.length,
       duplicateShapes,
+      slivers,
       duplicateIds,
     };
-  }, { TRAIL, trailNorth, trailSouth, ZONE, NORMAL_SLOPE_LIMIT, LIP, CURB_RAMP_GRADE });
-  report.surface = surface;
+  }, { TRAIL, trailNorth, trailSouth, ZONE, LIP, CURB_RAMP_GRADE });
+  save("surface", { surface });
   step(`surface: ${Object.keys(surface.routes).length} routes, ${surface.ramps.length} curb ramps, ${surface.park.points} park points, ${surface.shapes} shapes`);
-  writeFileSync(`${OUT}/geometry.json`, JSON.stringify(report, null, 2) + "\n");
 
   const { limits } = surface;
   for (const [name, { forward, reverse }] of Object.entries(surface.routes)) {
@@ -386,7 +428,7 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
   }
   expect.soft(surface.park.holes, "skatepark: holes").toBe(0);
   expect.soft(surface.park.faceDown, "skatepark: normals that face down").toBe(0);
-  expect.soft(surface.park.over5deg, `skatepark: normals over 5 degrees from the heights, worst ${JSON.stringify(surface.park.worst)}`).toBe(0);
+  expect.soft(surface.park.over2deg, `skatepark: normals over 2 degrees from the heights, worst ${JSON.stringify(surface.park.worst)}`).toBe(0);
   expect.soft(surface.duplicateShapes, "duplicate base faces").toEqual([]);
   expect.soft(surface.duplicateIds, "duplicate mapped IDs").toEqual({ strips: [], skateSurfaces: [], objects: [] });
 });
@@ -490,6 +532,7 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       const z0 = Math.floor(Math.min(v[2], v[5], v[8]) / CELL);
       const z1 = Math.floor(Math.max(v[2], v[5], v[8]) / CELL);
       if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 2000) return null;
+      t.lo = [x0, y0, z0];
       const out = [];
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let k = z0; k <= z1; k++) out.push(`${i},${j},${k}`);
       return out;
@@ -563,7 +606,6 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       // The depth along the projection: a slope makes the true overlap longer.
       return depth;
     }
-    const seen = new Set();
     const duplicates = new Map();
     const coplanar = new Map();
     const thin = new Map();
@@ -578,19 +620,21 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       e.at ??= [r((a.v[0] + a.v[3] + a.v[6]) / 3, 2), r((a.v[1] + a.v[4] + a.v[7]) / 3, 3), r((a.v[2] + a.v[5] + a.v[8]) / 3, 2)];
       return e;
     };
-    for (const list of grid.values()) {
+    for (const [cell, list] of grid) {
+      const [cx, cy, cz] = cell.split(",").map(Number);
       for (let i = 0; i < list.length; i += 1) {
         for (let j = i + 1; j < list.length; j += 1) {
           const ia = list[i];
           const ib = list[j];
           if (ia >= artCount && ib >= artCount) continue; // base against base: not the art
-          const pk = ia < ib ? `${ia}:${ib}` : `${ib}:${ia}`;
-          if (seen.has(pk)) continue;
-          seen.add(pk);
           const a = tris[ia];
           const b = tris[ib];
+          if (ia === ib) continue;
           const dot = a.n[0] * b.n[0] + a.n[1] * b.n[1] + a.n[2] * b.n[2];
           if (dot < PARALLEL) continue;
+          // A pair is in each cell that both faces touch: take it only in
+          // the first of those cells.
+          if (Math.max(a.lo[0], b.lo[0]) !== cx || Math.max(a.lo[1], b.lo[1]) !== cy || Math.max(a.lo[2], b.lo[2]) !== cz) continue;
           if (key(a) === key(b)) {
             add(duplicates, a, b);
             continue;
@@ -623,8 +667,7 @@ test("the art meshes: flipped normals, duplicate and coplanar faces", async () =
       thin: list(thin),
     };
   }, { ART, ZONE, PARALLEL, COPLANAR, NEAR, OVERLAP });
-  report.art = art;
-  writeFileSync(`${OUT}/geometry.json`, JSON.stringify(report, null, 2) + "\n");
+  save("art", { art });
   step(`art: ${art.artTriangles} art and ${art.baseTriangles} base triangles, ${art.duplicates.length} duplicate, ${art.coplanar.length} coplanar, ${art.thin.length} thin mesh pairs`);
 
   for (const m of art.meshes) {
@@ -682,7 +725,7 @@ test("rides through the south landing and the Willoughby turn, both directions",
     return out;
   }, { TRAIL, north, south });
 
-  report.rides = {};
+  const results = {};
   for (const [name, ride] of Object.entries(rides)) {
     step(`ride ${name}: ${ride.meters.toFixed(1)} m, ${ride.planned.ticks} ticks`);
     // The art of the ride is in view before the ride starts.
@@ -772,8 +815,8 @@ test("rides through the south landing and the Willoughby turn, both directions",
       airFrames: frames.filter((f) => f.state === "air").length,
       shots: Object.keys(ride.shots).map((s) => `${name}-${s}.png`),
     };
-    report.rides[name] = result;
-    writeFileSync(`${OUT}/geometry.json`, JSON.stringify(report, null, 2) + "\n");
+    results[name] = result;
+    save("rides", { rides: results });
     step(`ride ${name}: ${JSON.stringify(result)}`);
     expect.soft(result.falls + result.respawns, `${name}: falls and respawns`).toBe(0);
     expect.soft(result.meters, `${name}: covered the line`).toBeGreaterThan(ride.meters * 0.95);

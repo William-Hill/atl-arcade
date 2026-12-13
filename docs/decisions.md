@@ -4264,3 +4264,7 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-12 — Bake Marcus's weight transfer and close-up curls
+
+Round the jacket over the existing collarbone joints and preserve the broad frame. Use AnyHair flow to orient the crown tufts offline and bake their shading into the desktop texture. Load the lit strands only for close cameras. Solve Push, Coast and both carves around the existing skate paths in Blender to preserve the 65-joint player rig and clip timing. Drive the face from the game's turn and expression state so pauses and held poses follow the same clock. See the [rebuild and review steps](characters/marcus-portrait.md#crown-skating-and-facial-timing).

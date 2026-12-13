@@ -7,7 +7,8 @@
       "Tripo H3.5 via API",
       "Blender 5.3.0",
       "Epic OpenRigLogic",
-      "NumPy, SciPy, libigl and Pillow"
+      "NumPy, SciPy, libigl and Pillow",
+      "AnyHair native groom solver (ABI 101)"
     ],
     "prompt": {
       "note": "Descriptive reconstruction of the design briefs. Tripo was image-conditioned. See the input images and exact request settings.",
@@ -17,7 +18,8 @@
       "expression_and_skating": "Make expressions more natural like Nia and ease the spread and stiffness in the upper body during skating.",
       "portrait": "Try a MetaHuman wrap for Marcus while maintaining his approved likeness. Push the visual result toward photorealism.",
       "gear": "Bring Marcus's clothing and skates up to the portrait's level while keeping the game playable. Use the saved cloth tools.",
-      "collar": "Fix the clipping around the collar. Widen the base of the neck where it tapers into the shirt."
+      "collar": "Fix the clipping around the collar. Widen the base of the neck where it tapers into the shirt.",
+      "performance": "Keep the shoulders broad and give them a natural slope. Group the high-top curls, transfer weight over the rolling skate and time the eyes, cheeks and jaw through turns, landings and cheers."
     },
     "credits": "William-Hill/atl-arcade original character, concept, animation and game. Workflow, scripts and checks adapted from the supplied Nia study. 65 Tripo credits per job, 130 total. Image-generation billing unknown. Motion revision by Devin in Blender. All generation costs belong to review 1. Additional Tripo credits 0. Expression and skating revision by Devin. No additional generation. Original Tempo crest, procedural eyes, hair samples and expressions by Devin. Facial corrections derived from the referenced DNA test poses. Procedural fabric and skate materials by Devin. Sidewall lettering uses Inter by Rasmus Andersson (SIL OFL 1.1).",
     "source_revision": "18d9f5538f85a0ab84fdc372d59ddf2807c2562a",
@@ -26,8 +28,8 @@
       "head": "69b8fe7e-d313-44bc-afc2-7b24267ca734",
       "body": "62428f1a-98f4-40e2-b05e-6365206609fc"
     },
-    "source": "Marcus-Gear.zip / Marcus-Gear/Marcus.blend",
-    "sha256": "636cc0f628d4409f09222e9a82b09df068d23c5e95e33b0205841cc08f3c306a",
+    "source": "Marcus-Performance.zip / Marcus-Performance/Marcus.blend",
+    "sha256": "609e7906020c10300dd704758fcdcbbe4bbeffe2cd24c42ffee8b1e8d0c81cc1",
     "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. 199947 triangles, 65 joints and 35 clips.",
     "scope": "The compact phone, NPC and distance models use the earlier pipeline documented below.",
     "input_sha256": "56d674a4c0c62d08c4f6c00685d99c9e74ab6ecfcc082b86616cdcc63ab1abe1",
@@ -44,8 +46,8 @@
     },
     "curls": {
       "file": "coils.bin",
-      "sha256": "cfbe5cc8db5ef70d1a59672ff3d56d797fcbb76e7a046a52c27c246a77b66340",
-      "method": "16,000 sampled crown roots, normals and tangents from the Blender groom, expanded in Three.js for close cameras."
+      "sha256": "1a56dcb07ee35efd770b3cd19be985af8678a1776ca4a823a65f233ce6712737",
+      "method": "16,000 curves. Each has an int16 XYZ root and eight int8 XYZ offsets. Light the close-up line segments using a crown normal bent along the coil."
     },
     "workflow": "docs/characters/marcus-portrait.md",
     "gear": {
@@ -77,6 +79,21 @@
       },
       "export": "8,558,108 bytes. Blender 5.3 scales the 4096px atlas to 3072px and embeds the five gear maps as WebP.",
       "collar": "Blender mesh edit by Devin. Broaden the lower neck toward the shoulders, trim the old jacket opening, fit a folded facing, inset the tee beneath the rib and bind the edges to the neck. Procedural stitching, zero additional generation credits."
+    },
+    "performance": {
+      "shoulders": "Ease the jacket over the existing collarbones, keeping broad shoulders. Lower the ridge up to 31.25 mm in all jacket shapes. Redistribute upper chest weights toward the clavicles.",
+      "input_revision": "8d46dd4eb5c65a1f8fe6c30ccbb6cf447b05f2c3",
+      "input_asset_sha256": "636cc0f628d4409f09222e9a82b09df068d23c5e95e33b0205841cc08f3c306a",
+      "input_curls_sha256": "cfbe5cc8db5ef70d1a59672ff3d56d797fcbb76e7a046a52c27c246a77b66340",
+      "master_sha256": "4bd4fc75a5e18c4b37851659d2dab8d43cbdd84f32b759d781249851769bc2c4",
+      "credits": "AnyHair by baitouwuya and contributors. Curve fitting, crown shading, leg IK and expression timing by Devin. No additional generation credits.",
+      "motion": "Bake pelvis and upper-body changes with a two-bone solve around the original skate paths in push, coast, carve_left and carve_right. Hand-time the existing OpenRigLogic corrections in Three.js.",
+      "anyhair": {
+        "source": "https://github.com/baitouwuya/any-hair/tree/85c71e2e540c2962d75f49d4d6dd1687190781bf",
+        "license": "Apache-2.0",
+        "seed": 519201,
+        "use": "Extract flow from the crown above 1.699 m. Orient 1,081 groups with the nearest solved strand segment. Fit coils with NumPy seed 48791 and bake tuft shading onto the portrait atlas."
+      }
     }
   },
   "runtimeOptimization": {

@@ -488,7 +488,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         if (model.face) {
           faceState = stepFace(faceState, anim.clip, dt);
           const f = heldFace ?? faceState;
-          model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt);
+          model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);
         }
       }
     },

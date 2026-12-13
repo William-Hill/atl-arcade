@@ -37,9 +37,10 @@ const byName = (name) => {
   if (!d) throw new Error(`tricks: no dance "${name}" in STYLE.moves`);
   return d;
 };
-// ATL Rydin (R7): 8 beats (the 2-bar spec), 600 points (75 per beat). Its
-// clip `dance_atlrydin` is new (#329); Sit Spin plays in its slot until then.
-export const ATL_RYDIN = { clip: "dance_sitspin", name: "ATL Rydin", beats: 8, points: 600, futureClip: "dance_atlrydin" };
+// ATL Rydin (R7): 8 beats (the 2-bar spec), 600 points (75 per beat). Nia's
+// player rigs still use Sit Spin for this slot.
+export const ATL_RYDIN = { clip: "dance_sitspin", name: "ATL Rydin", beats: 8, points: 600 };
+const MARCUS_RYDIN = { ...ATL_RYDIN, clip: "dance_atlrydin" };
 
 // The dance slots: button (`style1` TRICK, `style2` SPIN), skater, direction.
 export const DANCE_SLOTS = {
@@ -53,15 +54,15 @@ export const DANCE_SLOTS = {
 // A dance by its name (the one-button sets of src/input/one-button.js name
 // their items). ATL Rydin is a slot dance, not in STYLE.moves. Returns null
 // for an unknown name.
-export function danceNamed(name) {
-  if (name === ATL_RYDIN.name) return ATL_RYDIN;
+export function danceNamed(name, skater) {
+  if (name === ATL_RYDIN.name) return skater === "marcus" ? MARCUS_RYDIN : ATL_RYDIN;
   return ALL_DANCES.find((x) => x.name === name) ?? null;
 }
 
 // The dance of a slot. An unknown skater gets Nia's TRICK slots.
 export function danceFor(button, skater, dir = "n") {
   const d = dirOk(dir);
-  if (button === "style2") return DANCE_SLOTS.style2[d];
+  if (button === "style2") return d === "u" ? danceNamed(ATL_RYDIN.name, skater) : DANCE_SLOTS.style2[d];
   return (DANCE_SLOTS.style1[skater] ?? DANCE_SLOTS.style1.nia)[d];
 }
 

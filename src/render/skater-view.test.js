@@ -75,6 +75,21 @@ function fakeModel() {
   return { root, animations, skinnedMesh, face };
 }
 
+describe("dances on the SPIN button", () => {
+  it.each([
+    ["dance_crisscross", 0],
+    ["dance_smoothquad", 0],
+    ["dance_spin", Math.PI],
+    ["dance_sitspin", Math.PI],
+  ])("%s adds the correct rotation halfway through the move", (clip, turn) => {
+    const view = createSkaterView();
+    view.attachModel(fakeModel());
+    const style = { clip, anim: "spin", time: 0.5, duration: 1 };
+    view.sync({ ...spawn(0.3), speed: 4, style });
+    expect(view.group.rotation.y).toBeCloseTo(0.3 + turn);
+  });
+});
+
 describe("respawn: the face and the foot IK of the old run (review of #232)", () => {
   it("drops the cheer face and the old IK plan", () => {
     // Flat ground 0.1 m over the skater root, so the IK has a plan.

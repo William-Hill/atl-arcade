@@ -4378,6 +4378,12 @@ Decisions:
 
 Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.
 
+## 2026-12-13 — Carry the supporting skate through Marcus’s dance set (#591)
+
+Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
+
+Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).
+
 ## 2026-12-13 — The Playwright dev server does not reload the page during a run (#562)
 
 Cause of the fail of `e2e/jump-windows.spec.js` in the train 2 run of the 7 specs (`page.evaluate: Execution context was destroyed`, at `e2e/jump-windows.spec.js:89`): Vite reloaded the page. `playwright.config.js` started the normal dev server, which watches the checkout and sends a full page reload when a module of the page changes. The app has no HMR boundaries, so any change to a module of the page reloads it. The run took 43.4 min in the same checkout as the work on PR #549, which had two merges of `main` (`b32801c8`, `3c7357f9`) that changed `src/main.js` and 17 more modules. The run logs of that session are not kept, so the change that started it is not known. On `main` `1517d59c` an edit of `src/render/look-down.js` 75 s into the spec gives the same fail at the same line, and the dev server writes `[vite] (client) page reload src/render/look-down.js`.

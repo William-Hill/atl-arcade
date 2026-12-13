@@ -3844,6 +3844,21 @@ Found, not changed (not in this lane): `src/input/input.js` reads the key state 
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
 
+### December 9, 2026 · Zone 5 and zone 6 prepare their art before it shows (#514)
+
+`src/render/eastside-zone-5.js` and `src/render/eastside-zone-6.js` now give each loaded package to `prepareTrailArt` (`src/render/prepare-trail-art.js`, PR #500) before `scene.add`, as zones 1 and 3 do: one texture upload a frame, then `compileAsync`. Before, the first draw of `inman-village.glb` (40 materials, 25 textures) uploaded all its textures and linked its shaders in one frame.
+
+`scripts/zones/eastside-zone-6/boundary-frames.mjs --gpu` records the frames from a camera jump next to the Inman Village and Lake Avenue mid packages until both are ready, plus 2 s. Cloud T4, high tier, pbr look, 5 runs each, load average under 2.2:
+
+| | Frames over 50 ms (5 runs) | Worst frame | p99 of each run | Time to ready |
+| --- | ---: | ---: | --- | ---: |
+| Before | 11 | 100 ms | 50 to 83 ms | 289 to 468 ms |
+| After | 6 | 83 ms | 33 to 83 ms | 844 to 1066 ms |
+
+- The art now shows about 0.6 s later, after the uploads. The packages load 80 m to 105 m ahead of the view, so a skater does not see the delay.
+- Frames of 83 ms are still there in 4 of 5 runs. The prewarm does not remove them; their cause (the GLB decode, or the city that the jump shows) is not found.
+- Headless Chromium draws at 60 Hz, so the median is 16.7 ms in every run.
+
 ### December 9, 2026 · The 55 FPS gate on a hardware GPU (#157)
 
 `npm run playtest:beltline -- --gpu` passes the 55 FPS gate on the cloud Tesla T4 (ANGLE, Vulkan), on the high tier with the pbr look. This is the first run of the gate on a hardware GPU.
@@ -4128,6 +4143,23 @@ Evidence: `reports/feel-478-480/push-cadence-and-kicker.txt`. Browser: `e2e/cont
 
 Not verified: no person played, so there is no data on how the new cadence feels. The browser run used scripted held pushes, not a tap cadence from a real keyboard or a real touch screen. No physical phone. The Autopilot playtests (#468, #470) run later on the merged `main`.
 
+### December 10, 2026 · Train 2 gate: Ponce playtests #468 and #470 on merged `main` (PROCEED after the fixes)
+
+Verdict: **PROCEED** when PR #549 merges. The first verdict was **FIX FIRST**; the update of December 12 below gives the fixes. Build: `main` at `18d9f553`. Player: Autopilot (agent and Jev), keyboard. No person played. Report: `reports/autopilot/ponce-gate-2026-12-10/README.md`.
+
+- Browser specs of train 2 on `main` (headless, 42.1 min): 9 tests pass, 3 tests fail. Pass: `event-order` (#479), `contacts` (#471), `landing-reads` (#481), `effect-clock` (#502), `skate-objects` (#518). Fail: `jump-windows` (#472) and `ponce-camera` (#474, desktop and phone).
+- Cause of the 2 failures: the #518 placement (`a25180dc`) merged after #472 and #474. It removed `walk-curb:w1118174884`, the only Ponce curb of the jump-windows ride. It also blocks the 15 m approach line of the camera rides `approach`, `carve` and `reverse` to the rack rail (283 bonks, no snap, no picture tick). Hosted CI does not run these specs.
+- Fix before the tickets close: plan the jump-windows curb case on an edge that `main` has, and plan the camera rides again on the `main` placement. Then run the 2 specs again.
+- The line (push, grind, hop off, land, dance) on `main`: `ledge:object:path-ledge:w431795702:front`, snap tick 89, exit 111, land 145, style 232, bank 279 with 1128 points and 3 links. 0 falls, 0 respawns.
+- Autopilot (run 1 with the agent, $1.71; runs 2 and 3 are replays of its harness with Jev only): 218 s of active play. First grind 3.4 s to 3.8 s. First 3-link combo 5.32 s, in run 1 only. GRIND presses 14, snaps 14, missed 0. Rail falls 2: 0.55 a minute (run 1 episode 1 alone: 1.0 a minute). The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met on this small sample.
+- Open risks: every rail and ledge of the block stands beside the trail, so the trail never leads into a rail (line readability). A hit on a picnic table at 7.8 m/s stops the skater within 1 s with no slide. The replay harness did not turn away from the table or start again after a fall; this is a harness fault, not a pin (push with a steer key moves her in the pure simulation).
+- Verified: the 7 specs above on `main`; Vitest 3077 of 3077 pass; 3 Autopilot runs with real key events in a headless browser.
+- Not verified: the curb late jump and the jump buffer on `main`; the camera approach and carve on `main`; a real touch entry in Playwright; 10 minutes of play (the headless game ran at about 0.25 of real time); a new player (the harness read the grind edges from the codex); smooth against stepped effect time as a controlled pair (#502); a physical phone, the 15-minute session with sound, and the local skater (pending human coverage).
+- Update, December 12, 2026: PR #549 fixes the 2 failed specs. The rides of `jump-windows` and `ponce-camera` find their objects from the level data (`fba0a27f`). On `main` the curb case uses `path-ledge:w431795702`, and the rail rides use a 12 m line from the north end of `rack-rail:n10226559258`.
+- Game code change (`3208b634`, `src/render/follow-camera.js`): on the phone tier the lead for `park-planter:w187954728:1` carried its side to the rack rail dead ahead, so the lead crossed behind the skater and her body hid the rail (0.644 of the approach frames clear). For a feature dead ahead the camera now keeps the side where the current lead shows it. Phone approach and reverse: 0.683 to 1.000 in a deterministic replay, 0.644 to 1 in the browser. Every other ride and tier, and every ride on the old placement, gives the same value with the old and the new code in the replay. Reduced motion keeps 0 lead; the wall and fence checks do not change. A new Vitest test fails on the old code.
+- Spec race fix (`30193673`): `e2e/ponce-camera.spec.js` read the ride events after the page ran a few more ticks, so a `bank@268` event after the 265-tick ramp script came in some variants only. The spec now cuts the events at the script end.
+- Results after the fixes: the 7 train 2 specs gave 10 passes and the 2 `ponce-camera` fails of the race; after `30193673` the `ponce-camera` spec passes 2 of 2. Vitest 3079 of 3079 pass. Not verified: the 7 specs together after `30193673`. The open risks and the pending human coverage above stay open.
+
 ## December 12, 2026 — Marcus player detail and compact variants
 
 Use the reviewed Marcus model for the full-size player. The 6,827,812-byte GLB has 197,867 triangles across 14 material primitives, a 65-joint skin and 35 clips. Cap this player at 200,000 triangles in the asset checks, counting every primitive. His face and jacket use the exported shape keys, and the final wheel contact pass runs in the render layer with foot IK.
@@ -4153,3 +4185,16 @@ The Game Studio ride exposed two problems that affect both skaters. For camera c
 Inside the camera clearance margin, test the measured bark so the camera can swing to a clear side. A crowd skater can now stop at the braking gap before reaching contact range. When the lane is blocked and both the speed limit and actual speed fall below 0.3 m/s, start the existing one-second turnaround timer. Let the skater finish that turn before timing another.
 
 In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.
+
+## 2026-12-12: The build-in on level load (MANIFEST method)
+
+When a geodata level loads, its buildings land one by one, the nearest to the spawn first. Each building drops 18 m and grows from 15% to its full size in 0.7 s. The first landing is at 0.9 s and the last at 4.1 s. A counter at the top center shows the landed buildings (Eastside: 1,042).
+
+- The geometry does not change. Each building and mural vertex gets one `buildIn` attribute (the building base and the landing second), and the vertex shader moves it from one time uniform. After the last landing the shader does nothing, so the final frame is the same as without the build-in.
+- The building of each vertex comes from the source: `mergeMeshes()` keeps owner ranges, and `buildGeoMeshes()` and `facadeKit()` write them. All parts of one building grow about one base, so the facade kit stays on its building. The GLB facade kit parts of a building stay hidden until that building lands.
+- It is on for players. It is off in an automated browser, in an art trial, and with a fixed camera. `?buildin=1` turns it on and `?buildin=0` turns it off. `__atl.holdBuildIn(seconds)` holds the clock for a test. The clock starts when the load screen goes away.
+- An opening camera flies down in one smooth move from 150 m back and 110 m up to the follow camera, from 1.0 s to 4.6 s. A key, a click, or a touch makes the flight 0.8 s. It runs only when the page starts in the game: the intro and the title screen (#301) keep their own camera.
+- During the flight, a cone around the line from the camera to the skater dissolves the props (a dither cut, 14 m wide at the camera and 2.5 m at the skater). The cut also goes on the GTAO normal pass, and it fades out in 0.8 s after the flight. Without it, the tree canopy hid the skater.
+- Landmark models, props, and shop signs do not take part yet.
+
+Source: docs/research/2026-12-12-manifest-build-films.md. Evidence: docs/art-loop/reports/2026-12-12-build-in/.

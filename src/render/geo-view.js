@@ -16,6 +16,8 @@ import { ALBEDO, ALBEDO_GLSL, CONCRETE, FACADE_CALIBRATION, FACADE_FADE, PLASTER
 import { createPropBatch } from "./prop-batch.js";
 import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOOKS, ROUGHNESS, WALL_AO, litMaterial } from "./look.js";
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
+import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
+import { createSightCut, markSightCut, patchSightCut } from "./sight-cut.js";
 import { bakeTreeImpostors } from "./tree-impostors.js";
 import { getDracoLoader } from "./skater-model.js";
 import { facadeKitPlacements } from "../level/geo/facade-kit-glb.js";
@@ -90,6 +92,8 @@ export function geoGeometry(mesh) {
   if (mesh.uvs) geom.setAttribute("uv", new THREE.BufferAttribute(mesh.uvs, 2));
   if (mesh.normals) geom.setAttribute("normal", new THREE.BufferAttribute(mesh.normals, 3));
   if (mesh.sway) geom.setAttribute("sway", new THREE.BufferAttribute(mesh.sway, 1));
+  // The building of each vertex range, for the build-in (build-in.js).
+  if (mesh.owners) geom.userData.owners = mesh.owners;
   geom.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
   if (!mesh.normals) geom.computeVertexNormals();
   geom.computeBoundingSphere();
@@ -1063,7 +1067,7 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1077,15 +1081,25 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     get mural() {
       // The pbr look: the painted atlas, its roughness, and the dry-brush
       // cut that shows the host wall (murals.js, #198).
-      if (!muralMap) muralMap = look === "pbr" ? createMuralMaterial(look, litMaterial, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural }, { defer: defer.murals, small: smallMurals }) : litMaterial(look, { map: createMuralAtlas() }, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural });
+      if (!muralMap) {
+        muralMap = look === "pbr" ? createMuralMaterial(look, litMaterial, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural }, { defer: defer.murals, small: smallMurals }) : litMaterial(look, { map: createMuralAtlas() }, { gradientMap, roughness: ROUGHNESS.mural, envLight: ENV_LIGHT.mural });
+        if (buildInTime) patchBuildIn(muralMap, buildInTime);
+      }
       return muralMap;
     },
   };
+  // The build-in clock (build-in.js). Far past the end, the shader does nothing.
+  const buildInTime = buildIn ? { value: 0 } : null;
+  if (buildInTime) patchBuildIn(materials.building, buildInTime);
   // The leaf cards on the trees come with the pbr look (look.js).
   const lightTrees = typeof leafCards === "number";
   const leaves = trees && look === "pbr" && leafCards !== false && leafCards !== 0;
   const propMaterial = createPropMaterial({ wind, look, leaves, coverage: leafCoverage });
   materials.props = propMaterial.material;
+  // The opening camera of the build-in dissolves the props on its line to
+  // the skater (sight-cut.js).
+  const sightCut = buildIn ? createSightCut() : null;
+  if (sightCut) patchSightCut(propMaterial.material, sightCut);
   const byId = new Map();
   // Road markings join the render copy of their surface tile (no extra
   // draw call). The shared meshes, which the physics reads, stay as they are.
@@ -1183,6 +1197,9 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // The shop name boards from the OSM shop and amenity tags (issue #135).
   const signs = kit ? createShopSigns(signList, (params) => litMaterial(look, params, { gradientMap, roughness: 0.7, envLight: ENV_LIGHT.props }), { hot: look === "pbr" }) : null;
   if (signs) root.add(signs.group);
+  // The shop signs and the name decals on the walls drop with their buildings.
+  const attachments = [names, ...(signs?.group.children ?? [])].filter((o) => o?.isMesh && o.geometry.userData.owners);
+  const buildInState = buildInTime ? setUpBuildIn(root, [materials.building, muralMap].filter(Boolean), buildInTime, level, buildIn.origin, attachments) : null;
 
   // The box view test of the ground tiles, the markings, the murals and the
   // depth tiles (#490, ground-cull.js). They cast no shadow.
@@ -1237,6 +1254,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (groundLight) props.groundLight = groundLight;
     propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
     if (leaves) propBatch.mesh.customDepthMaterial = createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
+    // The props are the meshes of the gated sight cut in the AO normal pass.
+    if (sightCut) markSightCut(propBatch.mesh.geometry);
     root.add(propBatch.mesh);
     byId.set("props", propBatch.mesh);
     // The far trees (#281): one card for each tree past the draw distance.
@@ -1279,6 +1298,10 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     facadeDepth,
     facadeGlb,
     shopSigns: signs ? { count: signs.count, names: signs.names } : { count: 0, names: [] },
+    // null without the build-in option.
+    buildIn: buildInState,
+    // The sight cut of the props: { uCutTarget, uCutStrength }, or null.
+    sightCut,
     addProps,
     // Shows each prop at one level of detail by its distance from the
     // camera, and hides the far props and depth tiles.
@@ -1323,7 +1346,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       facadeDepth.near = near;
       facadeDepth.nearTriangles = nearTriangles;
       if (glbView) {
-        glbView.update(cameraPosition);
+        glbView.update(cameraPosition, buildInState && !buildInState.done ? buildInState.landed : null);
         Object.assign(facadeGlb, { near: glbView.info.near, lod1: glbView.info.lod1, shown: glbView.info.shown, drawCalls: glbView.info.drawCalls, triangles: glbView.info.triangles });
       }
       if (signs) signs.update(cameraPosition);
@@ -1333,6 +1356,67 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
         props.lod0 = propBatch.info.lod0;
       }
       if (farTreeLayer) farTreeLayer.update(cameraPosition);
+    },
+  };
+}
+
+// Gives each building and mural mesh its buildIn attribute, and the shadow
+// caster the same motion. `buildMaterials`: the building and the mural
+// materials. `attachments`: meshes with their own material and owner
+// ranges (the shop signs), which move about the base of their building.
+// Returns { total, lands, end, meshes, time, done, landed(id), set(seconds) }.
+function setUpBuildIn(root, buildMaterials, time, level, origin, attachments = []) {
+  const schedule = buildInSchedule(level.buildings ?? [], origin);
+  const ours = (o) => o.isMesh && buildMaterials.includes(o.material);
+  const targets = root.children.filter((o) => ours(o) && o.geometry.userData.owners);
+  const bases = ownerBases(targets.map((o) => ({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners })));
+  const depth = patchBuildIn(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), time);
+  // The culling of each moved mesh, put back after the last landing.
+  const culled = [...targets, ...attachments].map((o) => [o, o.frustumCulled]);
+  for (const o of targets) {
+    const attr = buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt);
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(attr, 4));
+    // A building in the air must not be culled at its landed place.
+    o.frustumCulled = false;
+    if (o.castShadow) o.customDepthMaterial = depth;
+  }
+  // The meshes of these materials with no owner (a bridge structure) are landed.
+  for (const o of root.children) {
+    if (!ours(o) || o.geometry.attributes.buildIn) continue;
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array }, bases, schedule.landAt), 4));
+  }
+  for (const o of attachments) {
+    o.geometry.setAttribute("buildIn", new THREE.BufferAttribute(buildInAttribute({ positions: o.geometry.attributes.position.array, owners: o.geometry.userData.owners }, bases, schedule.landAt), 4));
+    patchBuildIn(o.material, time);
+    if (o.castShadow) o.customDepthMaterial = depth;
+  }
+  for (const o of attachments) o.frustumCulled = false;
+  // The ground cull tests a mesh with its landed box: keep the moved ones
+  // out of that test until the last landing (ground-cull.js).
+  for (const [o] of culled) o.userData.moving = true;
+  return {
+    total: schedule.total,
+    lands: schedule.lands,
+    end: schedule.end,
+    meshes: targets.length,
+    time,
+    get done() {
+      return time.value > schedule.end;
+    },
+    // True when building `id` has landed (or has no landing second).
+    landed(id) {
+      const t = schedule.landAt.get(id);
+      return t === undefined || time.value >= t;
+    },
+    set(seconds) {
+      time.value = seconds;
+      // After the last landing every building is at its place again.
+      if (seconds > schedule.end) {
+        for (const [o, on] of culled) {
+          o.frustumCulled = on;
+          delete o.userData.moving;
+        }
+      }
     },
   };
 }

@@ -52,7 +52,7 @@ async function approach(page) {
   await page.waitForFunction(() => Object.values(window.__atl.level.zone3).every((s) => s !== "loading"), null, { timeout: 300000, polling: 250 });
   return page.evaluate(async ({ script, start, pkg, stateId }) => {
     const atl = window.__atl;
-    const { activationTrace, attachedRecord } = await import("/src/render/activation-trace.js");
+    const { activationTrace, attachedRecord, latestRecord } = await import("/src/render/activation-trace.js");
     const collidersBefore = atl.physics.liveColliderCount;
     const frames = [];
     // The main-thread gap probe: a message loop that runs between the tasks
@@ -77,7 +77,9 @@ async function approach(page) {
       const [x, y, z] = s.position;
       const ground = atl.level.sample(x, z, y + 1);
       const snapshot = activationTrace.snapshot();
-      const record = attachedRecord(snapshot, pkg)?.stages ?? snapshot[pkg];
+      // After the attach: the attempt in the scene. Before it: the newest
+      // attempt (a retry after a failed download writes "<pkg>#2").
+      const record = (attachedRecord(snapshot, pkg) ?? latestRecord(snapshot, pkg))?.stages;
       const fetched = record?.fetch?.end != null;
       const attached = record?.attach?.end != null;
       frames.push({
@@ -140,8 +142,18 @@ test("#489: the bridge activation by stage, over repeated approaches", async ({ 
         hitchesOverBaseP95: activation.filter((f) => f.ms > baseStats.p95Ms).map((f) => Math.round(f.ms)),
         all: await stats(page, frames.map((f) => f.ms), 1000 / 60),
         // The main-thread gaps that end inside each stage, against the base.
-        gaps: Object.fromEntries(await Promise.all([["base", { start: 0, end: start }], ...STAGE_NAMES.map((stage) => [stage, run.stages?.[stage]])].map(async ([name, s]) => {
-          const inside = s ? run.gaps.filter(([t, ms]) => t + ms >= s.start && t + ms <= s.end + 1).map(([, ms]) => ms) : [];
+        // A gap counts in each window that it overlaps. "activation" is the
+        // full interval from the fetch start to the attach end, so the work
+        // between two stages is in it too.
+        gaps: Object.fromEntries(await Promise.all([
+          ["base", { start: 0, end: start }],
+          ["activation", { start, end: attachEnd }],
+          ...STAGE_NAMES.map((stage) => [stage, run.stages?.[stage]]),
+        ].map(async ([name, s]) => {
+          const inside = await page.evaluate(async ({ list, w }) => {
+            const { gapsIn } = await import("/src/render/activation-trace.js");
+            return gapsIn(list, w);
+          }, { list: run.gaps, w: s ? { start: s.start, end: s.end } : null });
           return [name, { ...(await stats(page, inside, BLOCK_BUDGET_MS)), overBlockBudget: inside.filter((ms) => ms > BLOCK_BUDGET_MS).length }];
         }))),
         // The frames that end inside each stage (its wall time).
@@ -154,7 +166,8 @@ test("#489: the bridge activation by stage, over repeated approaches", async ({ 
       partial: {
         frames: partial.length,
         noGround: partial.filter((f) => !f.ground).length,
-        minGap: Math.min(...partial.filter((f) => f.rolling && f.gap !== null).map((f) => f.gap)),
+        rollingFrames: partial.filter((f) => f.rolling && f.gap !== null).length,
+        maxAbsGap: Math.max(...partial.filter((f) => f.rolling && f.gap !== null).map((f) => Math.abs(f.gap))),
         colliders: [...new Set(partial.map((f) => f.colliders))],
       },
       collidersBefore: run.collidersBefore,
@@ -197,7 +210,9 @@ test("#489: the bridge activation by stage, over repeated approaches", async ({ 
     // No collision gap while the package is only partly active.
     expect(run.partial.frames).toBeGreaterThan(0);
     expect(run.partial.noGround).toBe(0);
-    expect(run.partial.minGap).toBeGreaterThan(-0.05);
+    // The skater is on the ground on each rolling frame: not under it, not over it.
+    expect(run.partial.rollingFrames).toBeGreaterThan(0);
+    expect(run.partial.maxAbsGap).toBeLessThan(0.05);
     expect(run.partial.colliders).toEqual([run.collidersBefore]);
     expect(run.noGround).toBe(0);
   }

@@ -13,151 +13,157 @@
       "attempt": "ralph-mcgill-bridge",
       "stages": {
         "fetch": {
-          "start": 37620.10000000056,
-          "end": 38617.60000000056,
-          "wallMs": 997.5,
+          "start": 37690.90000000002,
+          "end": 38884.09999999998,
+          "wallMs": 1193.1999999999534,
           "blockMs": 0,
           "calls": 0,
           "totalBlockMs": 0
         },
         "decode": {
-          "start": 38617.60000000056,
-          "end": 40969.200000000186,
-          "wallMs": 2351.5999999996275,
+          "start": 38884.09999999998,
+          "end": 41184,
+          "wallMs": 2299.9000000000233,
           "blockMs": 2,
           "calls": 1,
           "totalBlockMs": 2
         },
         "upload": {
-          "start": 40969.60000000056,
-          "end": 43532.10000000056,
-          "wallMs": 2562.5,
-          "blockMs": 3.699999999254942,
+          "start": 41184.19999999995,
+          "end": 43718.80000000005,
+          "wallMs": 2534.600000000093,
+          "blockMs": 3.400000000023283,
           "calls": 9,
-          "totalBlockMs": 26.100000000558794
+          "totalBlockMs": 22.699999999720603
         },
         "compile": {
-          "start": 43847.90000000037,
-          "end": 44480.799999999814,
-          "wallMs": 632.8999999994412,
-          "blockMs": 4.8999999994412065,
+          "start": 44022.59999999998,
+          "end": 44609.09999999998,
+          "wallMs": 586.5,
+          "blockMs": 4.900000000023283,
           "calls": 1,
-          "totalBlockMs": 4.8999999994412065
+          "totalBlockMs": 4.900000000023283
         },
         "attach": {
-          "start": 44480.799999999814,
-          "end": 44480.90000000037,
-          "wallMs": 0.10000000055879354,
-          "blockMs": 0.10000000055879354,
+          "start": 44609.19999999995,
+          "end": 44609.40000000002,
+          "wallMs": 0.2000000000698492,
+          "blockMs": 0.2000000000698492,
           "calls": 1,
-          "totalBlockMs": 0.10000000055879354
+          "totalBlockMs": 0.2000000000698492
         }
       },
       "frames": {
         "base": {
           "count": 48,
-          "meanMs": 310.75000000000006,
-          "p95Ms": 383.3999999999942,
-          "worstMs": 433.3000000000029,
+          "meanMs": 303.1125,
+          "p95Ms": 366.6000000000022,
+          "worstMs": 416.7000000000007,
           "overBudget": 48
         },
         "activation": {
-          "count": 52,
-          "meanMs": 338.12692307692305,
-          "p95Ms": 433.29999999999563,
-          "worstMs": 566.5999999999985,
-          "overBudget": 52
+          "count": 53,
+          "meanMs": 312.2528301886793,
+          "p95Ms": 350.09999999999854,
+          "worstMs": 416.6999999999971,
+          "overBudget": 53
         },
         "hitchesOverBaseP95": [
-          433,
-          433,
-          417,
-          567
+          383,
+          417
         ],
         "all": {
           "count": 299,
-          "meanMs": 374.17658862876254,
-          "p95Ms": 516.7999999999884,
-          "worstMs": 633.3999999999942,
+          "meanMs": 336.2739130434782,
+          "p95Ms": 400.1000000000058,
+          "worstMs": 516.6999999999971,
           "overBudget": 299
         },
         "gaps": {
           "base": {
-            "count": 48,
-            "meanMs": 310.6770833333333,
-            "p95Ms": 381.8999999994412,
-            "worstMs": 433.8999999994412,
-            "overBudget": 48,
-            "overBlockBudget": 48
+            "count": 49,
+            "meanMs": 303.5285714285719,
+            "p95Ms": 368.0999999999767,
+            "worstMs": 421.5999999999767,
+            "overBudget": 49,
+            "overBlockBudget": 49
+          },
+          "activation": {
+            "count": 22,
+            "meanMs": 314.63181818181926,
+            "p95Ms": 366.20000000006985,
+            "worstMs": 370.79999999993015,
+            "overBudget": 22,
+            "overBlockBudget": 22
           },
           "fetch": {
-            "count": 3,
-            "meanMs": 225.3666666665425,
-            "p95Ms": 344,
-            "worstMs": 344,
-            "overBudget": 2,
-            "overBlockBudget": 2
+            "count": 5,
+            "meanMs": 301.9,
+            "p95Ms": 322.4000000000233,
+            "worstMs": 322.4000000000233,
+            "overBudget": 5,
+            "overBlockBudget": 5
           },
           "decode": {
             "count": 8,
-            "meanMs": 332.10000000009313,
-            "p95Ms": 364.09999999962747,
-            "worstMs": 364.09999999962747,
+            "meanMs": 331.3999999999942,
+            "p95Ms": 370.79999999993015,
+            "worstMs": 370.79999999993015,
             "overBudget": 8,
             "overBlockBudget": 8
           },
           "upload": {
-            "count": 8,
-            "meanMs": 321.38749999995343,
-            "p95Ms": 365,
-            "worstMs": 365,
-            "overBudget": 8,
-            "overBlockBudget": 8
+            "count": 9,
+            "meanMs": 316.6888888888837,
+            "p95Ms": 370.79999999993015,
+            "worstMs": 370.79999999993015,
+            "overBudget": 9,
+            "overBlockBudget": 9
           },
           "compile": {
             "count": 2,
-            "meanMs": 320.45000000018626,
-            "p95Ms": 345.20000000018626,
-            "worstMs": 345.20000000018626,
+            "meanMs": 297.4000000000233,
+            "p95Ms": 315.9000000000233,
+            "worstMs": 315.9000000000233,
             "overBudget": 2,
             "overBlockBudget": 2
           },
           "attach": {
             "count": 1,
-            "meanMs": 295.70000000018626,
-            "p95Ms": 295.70000000018626,
-            "worstMs": 295.70000000018626,
+            "meanMs": 278.9000000000233,
+            "p95Ms": 278.9000000000233,
+            "worstMs": 278.9000000000233,
             "overBudget": 1,
             "overBlockBudget": 1
           }
         },
         "byStage": {
           "fetch": {
-            "count": 3,
-            "meanMs": 333.3333333333333,
-            "p95Ms": 333.40000000000146,
-            "worstMs": 333.40000000000146,
-            "overBudget": 3
+            "count": 4,
+            "meanMs": 295.7999999999993,
+            "p95Ms": 316.6999999999971,
+            "worstMs": 316.6999999999971,
+            "overBudget": 4
           },
           "decode": {
             "count": 7,
-            "meanMs": 333.3142857142853,
-            "p95Ms": 383.29999999999563,
-            "worstMs": 383.29999999999563,
+            "meanMs": 326.1857142857147,
+            "p95Ms": 350.09999999999854,
+            "worstMs": 350.09999999999854,
             "overBudget": 7
           },
           "upload": {
             "count": 8,
-            "meanMs": 320.8249999999998,
-            "p95Ms": 366.59999999999854,
-            "worstMs": 366.59999999999854,
+            "meanMs": 318.7375000000002,
+            "p95Ms": 383.40000000000146,
+            "worstMs": 383.40000000000146,
             "overBudget": 8
           },
           "compile": {
             "count": 2,
-            "meanMs": 325,
-            "p95Ms": 350.1000000000058,
-            "worstMs": 350.1000000000058,
+            "meanMs": 300,
+            "p95Ms": 316.6999999999971,
+            "worstMs": 316.6999999999971,
             "overBudget": 2
           },
           "attach": {
@@ -172,7 +178,8 @@
       "partial": {
         "frames": 18,
         "noGround": 0,
-        "minGap": 0,
+        "rollingFrames": 18,
+        "maxAbsGap": 0,
         "colliders": [
           272
         ]
@@ -186,127 +193,143 @@
       "attempt": "ralph-mcgill-bridge",
       "stages": {
         "fetch": {
-          "start": 38628.700000000186,
-          "end": 39959.700000000186,
-          "wallMs": 1331,
+          "start": 34039.5,
+          "end": 35217.29999999993,
+          "wallMs": 1177.7999999999302,
           "blockMs": 0,
           "calls": 0,
           "totalBlockMs": 0
         },
         "decode": {
-          "start": 39959.700000000186,
-          "end": 42257.299999999814,
-          "wallMs": 2297.5999999996275,
-          "blockMs": 2,
+          "start": 35217.29999999993,
+          "end": 37300.39999999991,
+          "wallMs": 2083.0999999999767,
+          "blockMs": 2.400000000023283,
           "calls": 1,
-          "totalBlockMs": 2
+          "totalBlockMs": 2.400000000023283
         },
         "upload": {
-          "start": 42257.59999999963,
-          "end": 44903.5,
-          "wallMs": 2645.9000000003725,
-          "blockMs": 3.7000000001862645,
+          "start": 37300.5,
+          "end": 39674,
+          "wallMs": 2373.5,
+          "blockMs": 3.599999999976717,
           "calls": 9,
-          "totalBlockMs": 23.69999999832362
+          "totalBlockMs": 22.80000000016298
         },
         "compile": {
-          "start": 45269.90000000037,
-          "end": 45934.200000000186,
-          "wallMs": 664.2999999998137,
-          "blockMs": 5.599999999627471,
+          "start": 39966.5,
+          "end": 40552.29999999993,
+          "wallMs": 585.7999999999302,
+          "blockMs": 6.099999999976717,
           "calls": 1,
-          "totalBlockMs": 5.599999999627471
+          "totalBlockMs": 6.099999999976717
         },
         "attach": {
-          "start": 45934.299999999814,
-          "end": 45934.299999999814,
-          "wallMs": 0,
-          "blockMs": 0,
+          "start": 40552.29999999993,
+          "end": 40552.39999999991,
+          "wallMs": 0.09999999997671694,
+          "blockMs": 0.09999999997671694,
           "calls": 1,
-          "totalBlockMs": 0
+          "totalBlockMs": 0.09999999997671694
         }
       },
       "frames": {
         "base": {
           "count": 48,
-          "meanMs": 308.66875000000005,
-          "p95Ms": 366.70000000000437,
-          "worstMs": 416.59999999999854,
+          "meanMs": 287.14375,
+          "p95Ms": 316.7000000000007,
+          "worstMs": 333.40000000000146,
           "overBudget": 48
         },
         "activation": {
           "count": 53,
-          "meanMs": 345.2698113207546,
-          "p95Ms": 450,
-          "worstMs": 466.6999999999971,
+          "meanMs": 315.39622641509436,
+          "p95Ms": 350.09999999999854,
+          "worstMs": 383.29999999999563,
           "overBudget": 53
         },
         "hitchesOverBaseP95": [
-          433,
           383,
-          433,
-          417,
-          450,
-          383,
-          383,
-          417,
-          467,
-          450,
-          467
+          333,
+          317,
+          333,
+          333,
+          333,
+          350,
+          333,
+          333,
+          367,
+          350,
+          333,
+          333,
+          333,
+          317,
+          333,
+          350,
+          350,
+          333
         ],
         "all": {
           "count": 299,
-          "meanMs": 371.2785953177257,
-          "p95Ms": 516.7000000000116,
-          "worstMs": 600,
+          "meanMs": 343.01872909699,
+          "p95Ms": 466.59999999999127,
+          "worstMs": 749.8999999999942,
           "overBudget": 299
         },
         "gaps": {
           "base": {
-            "count": 48,
-            "meanMs": 308.5416666666667,
-            "p95Ms": 364.29999999981374,
-            "worstMs": 403.90000000037253,
-            "overBudget": 48,
-            "overBlockBudget": 48
+            "count": 49,
+            "meanMs": 287.1367346938766,
+            "p95Ms": 321.9000000000233,
+            "worstMs": 330.20000000006985,
+            "overBudget": 49,
+            "overBlockBudget": 49
+          },
+          "activation": {
+            "count": 22,
+            "meanMs": 296.19545454545664,
+            "p95Ms": 308.69999999995343,
+            "worstMs": 314.10000000009313,
+            "overBudget": 22,
+            "overBlockBudget": 22
           },
           "fetch": {
-            "count": 4,
-            "meanMs": 333.75,
-            "p95Ms": 370.6000000005588,
-            "worstMs": 370.6000000005588,
-            "overBudget": 4,
-            "overBlockBudget": 4
+            "count": 5,
+            "meanMs": 296.9,
+            "p95Ms": 306,
+            "worstMs": 306,
+            "overBudget": 5,
+            "overBlockBudget": 5
           },
           "decode": {
-            "count": 7,
-            "meanMs": 324.7285714285182,
-            "p95Ms": 356.79999999981374,
-            "worstMs": 356.79999999981374,
-            "overBudget": 7,
-            "overBlockBudget": 7
-          },
-          "upload": {
             "count": 8,
-            "meanMs": 332.8125,
-            "p95Ms": 426.20000000018626,
-            "worstMs": 426.20000000018626,
+            "meanMs": 296.875,
+            "p95Ms": 314.10000000009313,
+            "worstMs": 314.10000000009313,
             "overBudget": 8,
             "overBlockBudget": 8
           },
+          "upload": {
+            "count": 9,
+            "meanMs": 297.3666666666589,
+            "p95Ms": 308.69999999995343,
+            "worstMs": 308.69999999995343,
+            "overBudget": 9,
+            "overBlockBudget": 9
+          },
           "compile": {
             "count": 2,
-            "meanMs": 336.39999999990687,
-            "p95Ms": 361.3999999994412,
-            "worstMs": 361.3999999994412,
+            "meanMs": 296.3500000000349,
+            "p95Ms": 300.20000000006985,
+            "worstMs": 300.20000000006985,
             "overBudget": 2,
             "overBlockBudget": 2
           },
           "attach": {
             "count": 1,
-            "meanMs": 311.40000000037253,
-            "p95Ms": 311.40000000037253,
-            "worstMs": 311.40000000037253,
+            "meanMs": 292.5,
+            "p95Ms": 292.5,
+            "worstMs": 292.5,
             "overBudget": 1,
             "overBlockBudget": 1
           }
@@ -314,372 +337,28 @@
         "byStage": {
           "fetch": {
             "count": 4,
-            "meanMs": 333.3249999999989,
-            "p95Ms": 366.59999999999854,
-            "worstMs": 366.59999999999854,
+            "meanMs": 295.8250000000007,
+            "p95Ms": 300.09999999999854,
+            "worstMs": 300.09999999999854,
             "overBudget": 4
           },
           "decode": {
             "count": 7,
-            "meanMs": 323.7857142857143,
-            "p95Ms": 350,
-            "worstMs": 350,
+            "meanMs": 295.2142857142857,
+            "p95Ms": 316.6000000000058,
+            "worstMs": 316.6000000000058,
             "overBudget": 7
           },
           "upload": {
             "count": 8,
-            "meanMs": 333.33750000000055,
-            "p95Ms": 433.40000000000146,
-            "worstMs": 433.40000000000146,
-            "overBudget": 8
-          },
-          "compile": {
-            "count": 2,
-            "meanMs": 333.34999999999854,
-            "p95Ms": 366.6999999999971,
-            "worstMs": 366.6999999999971,
-            "overBudget": 2
-          },
-          "attach": {
-            "count": 0,
-            "meanMs": null,
-            "p95Ms": null,
-            "worstMs": null,
-            "overBudget": 0
-          }
-        }
-      },
-      "partial": {
-        "frames": 18,
-        "noGround": 0,
-        "minGap": 0,
-        "colliders": [
-          272
-        ]
-      },
-      "collidersBefore": 272,
-      "noGround": 0,
-      "state": "ready"
-    },
-    {
-      "approach": 3,
-      "attempt": "ralph-mcgill-bridge",
-      "stages": {
-        "fetch": {
-          "start": 38498.700000000186,
-          "end": 39882,
-          "wallMs": 1383.2999999998137,
-          "blockMs": 0,
-          "calls": 0,
-          "totalBlockMs": 0
-        },
-        "decode": {
-          "start": 39882,
-          "end": 42201.60000000056,
-          "wallMs": 2319.600000000559,
-          "blockMs": 1.900000000372529,
-          "calls": 1,
-          "totalBlockMs": 1.900000000372529
-        },
-        "upload": {
-          "start": 42201.90000000037,
-          "end": 45201.300000000745,
-          "wallMs": 2999.4000000003725,
-          "blockMs": 3.7999999998137355,
-          "calls": 9,
-          "totalBlockMs": 25.299999999813735
-        },
-        "compile": {
-          "start": 45567.10000000056,
-          "end": 46266.300000000745,
-          "wallMs": 699.2000000001863,
-          "blockMs": 5.7000000001862645,
-          "calls": 1,
-          "totalBlockMs": 5.7000000001862645
-        },
-        "attach": {
-          "start": 46266.300000000745,
-          "end": 46266.40000000037,
-          "wallMs": 0.09999999962747097,
-          "blockMs": 0.09999999962747097,
-          "calls": 1,
-          "totalBlockMs": 0.09999999962747097
-        }
-      },
-      "frames": {
-        "base": {
-          "count": 48,
-          "meanMs": 306.9312499999999,
-          "p95Ms": 433.2000000000007,
-          "worstMs": 433.3999999999978,
-          "overBudget": 48
-        },
-        "activation": {
-          "count": 53,
-          "meanMs": 358.79056603773586,
-          "p95Ms": 449.8999999999942,
-          "worstMs": 500,
-          "overBudget": 53
-        },
-        "hitchesOverBaseP95": [
-          450,
-          500,
-          450,
-          433
-        ],
-        "all": {
-          "count": 299,
-          "meanMs": 381.4782608695652,
-          "p95Ms": 516.6999999999971,
-          "worstMs": 600,
-          "overBudget": 299
-        },
-        "gaps": {
-          "base": {
-            "count": 48,
-            "meanMs": 306.8499999999961,
-            "p95Ms": 425.19999999925494,
-            "worstMs": 436.70000000018626,
-            "overBudget": 48,
-            "overBlockBudget": 48
-          },
-          "fetch": {
-            "count": 4,
-            "meanMs": 346.72500000009313,
-            "p95Ms": 386.90000000037253,
-            "worstMs": 386.90000000037253,
-            "overBudget": 4,
-            "overBlockBudget": 4
-          },
-          "decode": {
-            "count": 7,
-            "meanMs": 328.42857142857144,
-            "p95Ms": 376.29999999981374,
-            "worstMs": 376.29999999981374,
-            "overBudget": 7,
-            "overBlockBudget": 7
-          },
-          "upload": {
-            "count": 8,
-            "meanMs": 376.1875,
-            "p95Ms": 441.09999999962747,
-            "worstMs": 441.09999999962747,
-            "overBudget": 8,
-            "overBlockBudget": 8
-          },
-          "compile": {
-            "count": 2,
-            "meanMs": 353.4499999997206,
-            "p95Ms": 376.3999999994412,
-            "worstMs": 376.3999999994412,
-            "overBudget": 2,
-            "overBlockBudget": 2
-          },
-          "attach": {
-            "count": 1,
-            "meanMs": 330.5,
-            "p95Ms": 330.5,
-            "worstMs": 330.5,
-            "overBudget": 1,
-            "overBlockBudget": 1
-          }
-        },
-        "byStage": {
-          "fetch": {
-            "count": 4,
-            "meanMs": 345.8000000000011,
-            "p95Ms": 383.20000000000437,
-            "worstMs": 383.20000000000437,
-            "overBudget": 4
-          },
-          "decode": {
-            "count": 7,
-            "meanMs": 328.57142857142856,
-            "p95Ms": 383.3000000000029,
-            "worstMs": 383.3000000000029,
-            "overBudget": 7
-          },
-          "upload": {
-            "count": 8,
-            "meanMs": 377.0625,
-            "p95Ms": 449.8999999999942,
-            "worstMs": 449.8999999999942,
-            "overBudget": 8
-          },
-          "compile": {
-            "count": 2,
-            "meanMs": 349.9500000000007,
-            "p95Ms": 383.3000000000029,
-            "worstMs": 383.3000000000029,
-            "overBudget": 2
-          },
-          "attach": {
-            "count": 0,
-            "meanMs": null,
-            "p95Ms": null,
-            "worstMs": null,
-            "overBudget": 0
-          }
-        }
-      },
-      "partial": {
-        "frames": 18,
-        "noGround": 0,
-        "minGap": 0,
-        "colliders": [
-          272
-        ]
-      },
-      "collidersBefore": 272,
-      "noGround": 0,
-      "state": "ready"
-    },
-    {
-      "approach": 4,
-      "attempt": "ralph-mcgill-bridge",
-      "stages": {
-        "fetch": {
-          "start": 37891.699999999255,
-          "end": 39158.89999999944,
-          "wallMs": 1267.2000000001863,
-          "blockMs": 0,
-          "calls": 0,
-          "totalBlockMs": 0
-        },
-        "decode": {
-          "start": 39158.89999999944,
-          "end": 41283.799999999814,
-          "wallMs": 2124.9000000003725,
-          "blockMs": 2.2000000001862645,
-          "calls": 1,
-          "totalBlockMs": 2.2000000001862645
-        },
-        "upload": {
-          "start": 41284,
-          "end": 43678.699999999255,
-          "wallMs": 2394.699999999255,
-          "blockMs": 3.199999999254942,
-          "calls": 9,
-          "totalBlockMs": 22.299999997019768
-        },
-        "compile": {
-          "start": 43970.89999999944,
-          "end": 44563.299999999814,
-          "wallMs": 592.4000000003725,
-          "blockMs": 4.1000000005587935,
-          "calls": 1,
-          "totalBlockMs": 4.1000000005587935
-        },
-        "attach": {
-          "start": 44563.299999999814,
-          "end": 44563.39999999944,
-          "wallMs": 0.09999999962747097,
-          "blockMs": 0.09999999962747097,
-          "calls": 1,
-          "totalBlockMs": 0.09999999962747097
-        }
-      },
-      "frames": {
-        "base": {
-          "count": 48,
-          "meanMs": 321.16875,
-          "p95Ms": 450,
-          "worstMs": 466.7000000000007,
-          "overBudget": 48
-        },
-        "activation": {
-          "count": 53,
-          "meanMs": 340.2377358490567,
-          "p95Ms": 450,
-          "worstMs": 550,
-          "overBudget": 53
-        },
-        "hitchesOverBaseP95": [
-          550,
-          467
-        ],
-        "all": {
-          "count": 299,
-          "meanMs": 383.1508361204014,
-          "p95Ms": 550,
-          "worstMs": 983.4000000000087,
-          "overBudget": 299
-        },
-        "gaps": {
-          "base": {
-            "count": 48,
-            "meanMs": 321.09583333334496,
-            "p95Ms": 444.6000000005588,
-            "worstMs": 467.5,
-            "overBudget": 48,
-            "overBlockBudget": 48
-          },
-          "fetch": {
-            "count": 4,
-            "meanMs": 317.67499999981374,
-            "p95Ms": 362.69999999925494,
-            "worstMs": 362.69999999925494,
-            "overBudget": 4,
-            "overBlockBudget": 4
-          },
-          "decode": {
-            "count": 7,
-            "meanMs": 301.22857142865126,
-            "p95Ms": 329.70000000018626,
-            "worstMs": 329.70000000018626,
-            "overBudget": 7,
-            "overBlockBudget": 7
-          },
-          "upload": {
-            "count": 8,
-            "meanMs": 299.89999999990687,
-            "p95Ms": 316.5,
-            "worstMs": 316.5,
-            "overBudget": 8,
-            "overBlockBudget": 8
-          },
-          "compile": {
-            "count": 2,
-            "meanMs": 299.54999999981374,
-            "p95Ms": 306.90000000037253,
-            "worstMs": 306.90000000037253,
-            "overBudget": 2,
-            "overBlockBudget": 2
-          },
-          "attach": {
-            "count": 1,
-            "meanMs": 306.90000000037253,
-            "p95Ms": 306.90000000037253,
-            "worstMs": 306.90000000037253,
-            "overBudget": 1,
-            "overBlockBudget": 1
-          }
-        },
-        "byStage": {
-          "fetch": {
-            "count": 4,
-            "meanMs": 320.8250000000007,
-            "p95Ms": 366.70000000000437,
-            "worstMs": 366.70000000000437,
-            "overBudget": 4
-          },
-          "decode": {
-            "count": 7,
-            "meanMs": 299.9857142857145,
-            "p95Ms": 333.3000000000029,
-            "worstMs": 333.3000000000029,
-            "overBudget": 7
-          },
-          "upload": {
-            "count": 8,
-            "meanMs": 299.9875000000002,
+            "meanMs": 297.91249999999945,
             "p95Ms": 316.6999999999971,
             "worstMs": 316.6999999999971,
             "overBudget": 8
           },
           "compile": {
             "count": 2,
-            "meanMs": 300,
+            "meanMs": 291.65000000000146,
             "p95Ms": 300,
             "worstMs": 300,
             "overBudget": 2
@@ -696,7 +375,8 @@
       "partial": {
         "frames": 18,
         "noGround": 0,
-        "minGap": 0,
+        "rollingFrames": 18,
+        "maxAbsGap": 0,
         "colliders": [
           272
         ]
@@ -706,150 +386,158 @@
       "state": "ready"
     },
     {
-      "approach": 5,
+      "approach": 3,
       "attempt": "ralph-mcgill-bridge",
       "stages": {
         "fetch": {
-          "start": 41632.799999999814,
-          "end": 42887.09999999963,
-          "wallMs": 1254.2999999998137,
+          "start": 35273.19999999995,
+          "end": 36513.89999999991,
+          "wallMs": 1240.6999999999534,
           "blockMs": 0,
           "calls": 0,
           "totalBlockMs": 0
         },
         "decode": {
-          "start": 42887.200000000186,
-          "end": 45335.59999999963,
-          "wallMs": 2448.399999999441,
-          "blockMs": 2.099999999627471,
+          "start": 36513.89999999991,
+          "end": 38650.80000000005,
+          "wallMs": 2136.9000000001397,
+          "blockMs": 2.6000000000931323,
           "calls": 1,
-          "totalBlockMs": 2.099999999627471
+          "totalBlockMs": 2.6000000000931323
         },
         "upload": {
-          "start": 45335.90000000037,
-          "end": 47857.200000000186,
-          "wallMs": 2521.2999999998137,
-          "blockMs": 3.8999999994412065,
+          "start": 38650.89999999991,
+          "end": 41108.39999999991,
+          "wallMs": 2457.5,
+          "blockMs": 3.300000000046566,
           "calls": 9,
-          "totalBlockMs": 26.299999999813735
+          "totalBlockMs": 23.799999999813735
         },
         "compile": {
-          "start": 48278.40000000037,
-          "end": 49145.700000000186,
-          "wallMs": 867.2999999998137,
-          "blockMs": 7.099999999627471,
+          "start": 41405.09999999986,
+          "end": 41964.89999999991,
+          "wallMs": 559.8000000000466,
+          "blockMs": 4.100000000093132,
           "calls": 1,
-          "totalBlockMs": 7.099999999627471
+          "totalBlockMs": 4.100000000093132
         },
         "attach": {
-          "start": 49145.700000000186,
-          "end": 49146,
-          "wallMs": 0.2999999998137355,
-          "blockMs": 0.2999999998137355,
+          "start": 41964.89999999991,
+          "end": 41965,
+          "wallMs": 0.10000000009313226,
+          "blockMs": 0.10000000009313226,
           "calls": 1,
-          "totalBlockMs": 0.2999999998137355
+          "totalBlockMs": 0.10000000009313226
         }
       },
       "frames": {
         "base": {
           "count": 48,
-          "meanMs": 368.73541666666665,
-          "p95Ms": 466.6999999999971,
-          "worstMs": 533.4000000000015,
+          "meanMs": 301.02708333333334,
+          "p95Ms": 383.2999999999993,
+          "worstMs": 416.7000000000007,
           "overBudget": 48
         },
         "activation": {
           "count": 53,
-          "meanMs": 338.9811320754717,
-          "p95Ms": 433.3000000000029,
-          "worstMs": 450.09999999999854,
+          "meanMs": 312.2528301886793,
+          "p95Ms": 350,
+          "worstMs": 366.59999999999854,
           "overBudget": 53
         },
         "hitchesOverBaseP95": [],
         "all": {
           "count": 299,
-          "meanMs": 367.26521739130436,
-          "p95Ms": 499.8999999999942,
-          "worstMs": 566.6000000000058,
+          "meanMs": 332.7625418060201,
+          "p95Ms": 400.1000000000058,
+          "worstMs": 533.3999999999942,
           "overBudget": 299
         },
         "gaps": {
           "base": {
-            "count": 48,
-            "meanMs": 368.79583333331783,
-            "p95Ms": 475.20000000018626,
-            "worstMs": 535.1000000005588,
-            "overBudget": 48,
-            "overBlockBudget": 48
+            "count": 49,
+            "meanMs": 300.90408163265164,
+            "p95Ms": 368.79999999993015,
+            "worstMs": 408.79999999993015,
+            "overBudget": 49,
+            "overBlockBudget": 49
+          },
+          "activation": {
+            "count": 22,
+            "meanMs": 304.3272727272706,
+            "p95Ms": 343.30000000004657,
+            "worstMs": 346.60000000009313,
+            "overBudget": 22,
+            "overBlockBudget": 22
           },
           "fetch": {
-            "count": 4,
-            "meanMs": 314.47500000009313,
-            "p95Ms": 324.09999999962747,
-            "worstMs": 324.09999999962747,
-            "overBudget": 4,
-            "overBlockBudget": 4
+            "count": 5,
+            "meanMs": 311.2399999999907,
+            "p95Ms": 338.10000000009313,
+            "worstMs": 338.10000000009313,
+            "overBudget": 5,
+            "overBlockBudget": 5
           },
           "decode": {
-            "count": 7,
-            "meanMs": 346.8999999999734,
-            "p95Ms": 367.19999999925494,
-            "worstMs": 367.19999999925494,
-            "overBudget": 7,
-            "overBlockBudget": 7
-          },
-          "upload": {
             "count": 8,
-            "meanMs": 316.5,
-            "p95Ms": 334.19999999925494,
-            "worstMs": 334.19999999925494,
+            "meanMs": 302.88750000001164,
+            "p95Ms": 315.79999999981374,
+            "worstMs": 315.79999999981374,
             "overBudget": 8,
             "overBlockBudget": 8
           },
+          "upload": {
+            "count": 9,
+            "meanMs": 307.85555555557625,
+            "p95Ms": 346.60000000009313,
+            "worstMs": 346.60000000009313,
+            "overBudget": 9,
+            "overBlockBudget": 9
+          },
           "compile": {
-            "count": 1,
-            "meanMs": 452.59999999962747,
-            "p95Ms": 452.59999999962747,
-            "worstMs": 452.59999999962747,
-            "overBudget": 1,
-            "overBlockBudget": 1
+            "count": 2,
+            "meanMs": 283.19999999995343,
+            "p95Ms": 284.5,
+            "worstMs": 284.5,
+            "overBudget": 2,
+            "overBlockBudget": 2
           },
           "attach": {
-            "count": 0,
-            "meanMs": null,
-            "p95Ms": null,
-            "worstMs": null,
-            "overBudget": 0,
-            "overBlockBudget": 0
+            "count": 1,
+            "meanMs": 281.89999999990687,
+            "p95Ms": 281.89999999990687,
+            "worstMs": 281.89999999990687,
+            "overBudget": 1,
+            "overBlockBudget": 1
           }
         },
         "byStage": {
           "fetch": {
             "count": 4,
-            "meanMs": 316.64999999999964,
-            "p95Ms": 333.1999999999971,
-            "worstMs": 333.1999999999971,
+            "meanMs": 308.35000000000036,
+            "p95Ms": 333.3000000000029,
+            "worstMs": 333.3000000000029,
             "overBudget": 4
           },
           "decode": {
             "count": 7,
-            "meanMs": 345.22857142857225,
-            "p95Ms": 366.70000000000437,
-            "worstMs": 366.70000000000437,
+            "meanMs": 302.35714285714283,
+            "p95Ms": 316.6999999999971,
+            "worstMs": 316.6999999999971,
             "overBudget": 7
           },
           "upload": {
             "count": 8,
-            "meanMs": 316.64999999999964,
-            "p95Ms": 333.3000000000029,
-            "worstMs": 333.3000000000029,
+            "meanMs": 308.3249999999998,
+            "p95Ms": 350,
+            "worstMs": 350,
             "overBudget": 8
           },
           "compile": {
             "count": 2,
-            "meanMs": 433.34999999999854,
-            "p95Ms": 450.09999999999854,
-            "worstMs": 450.09999999999854,
+            "meanMs": 283.3500000000022,
+            "p95Ms": 283.40000000000146,
+            "worstMs": 283.40000000000146,
             "overBudget": 2
           },
           "attach": {
@@ -864,7 +552,380 @@
       "partial": {
         "frames": 18,
         "noGround": 0,
-        "minGap": 0,
+        "rollingFrames": 18,
+        "maxAbsGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 4,
+      "attempt": "ralph-mcgill-bridge",
+      "stages": {
+        "fetch": {
+          "start": 33909.39999999991,
+          "end": 35080.30000000005,
+          "wallMs": 1170.9000000001397,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 35080.30000000005,
+          "end": 37140.80000000005,
+          "wallMs": 2060.5,
+          "blockMs": 2,
+          "calls": 1,
+          "totalBlockMs": 2
+        },
+        "upload": {
+          "start": 37140.89999999991,
+          "end": 39618.89999999991,
+          "wallMs": 2478,
+          "blockMs": 5.899999999906868,
+          "calls": 9,
+          "totalBlockMs": 27.299999999580905
+        },
+        "compile": {
+          "start": 39929.60000000009,
+          "end": 40242,
+          "wallMs": 312.39999999990687,
+          "blockMs": 5.2999999998137355,
+          "calls": 1,
+          "totalBlockMs": 5.2999999998137355
+        },
+        "attach": {
+          "start": 40242,
+          "end": 40242.10000000009,
+          "wallMs": 0.10000000009313226,
+          "blockMs": 0.10000000009313226,
+          "calls": 1,
+          "totalBlockMs": 0.10000000009313226
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 294.78125,
+          "p95Ms": 366.6000000000022,
+          "worstMs": 366.7000000000007,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 52,
+          "meanMs": 304.79615384615386,
+          "p95Ms": 333.29999999999563,
+          "worstMs": 366.70000000000437,
+          "overBudget": 52
+        },
+        "hitchesOverBaseP95": [
+          367
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 323.5658862876254,
+          "p95Ms": 400,
+          "worstMs": 433.1999999999971,
+          "overBudget": 299
+        },
+        "gaps": {
+          "base": {
+            "count": 49,
+            "meanMs": 294.44897959183675,
+            "p95Ms": 362.19999999995343,
+            "worstMs": 374.89999999990687,
+            "overBudget": 49,
+            "overBlockBudget": 49
+          },
+          "activation": {
+            "count": 22,
+            "meanMs": 305.18636363636784,
+            "p95Ms": 334.80000000004657,
+            "worstMs": 378.19999999995343,
+            "overBudget": 22,
+            "overBlockBudget": 22
+          },
+          "fetch": {
+            "count": 5,
+            "meanMs": 298.4200000000186,
+            "p95Ms": 317.80000000004657,
+            "worstMs": 317.80000000004657,
+            "overBudget": 5,
+            "overBlockBudget": 5
+          },
+          "decode": {
+            "count": 8,
+            "meanMs": 295.1000000000058,
+            "p95Ms": 318.30000000004657,
+            "worstMs": 318.30000000004657,
+            "overBudget": 8,
+            "overBlockBudget": 8
+          },
+          "upload": {
+            "count": 9,
+            "meanMs": 311,
+            "p95Ms": 334.80000000004657,
+            "worstMs": 334.80000000004657,
+            "overBudget": 9,
+            "overBlockBudget": 9
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 349.1500000000233,
+            "p95Ms": 378.19999999995343,
+            "worstMs": 378.19999999995343,
+            "overBudget": 2,
+            "overBlockBudget": 2
+          },
+          "attach": {
+            "count": 1,
+            "meanMs": 378.19999999995343,
+            "p95Ms": 378.19999999995343,
+            "worstMs": 378.19999999995343,
+            "overBudget": 1,
+            "overBlockBudget": 1
+          }
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 291.64999999999964,
+            "p95Ms": 300,
+            "worstMs": 300,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 292.8428571428573,
+            "p95Ms": 316.70000000000437,
+            "worstMs": 316.70000000000437,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 310.41250000000036,
+            "p95Ms": 333.40000000000146,
+            "worstMs": 333.40000000000146,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 1,
+            "meanMs": 316.59999999999854,
+            "p95Ms": 316.59999999999854,
+            "worstMs": 316.59999999999854,
+            "overBudget": 1
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 17,
+        "noGround": 0,
+        "rollingFrames": 17,
+        "maxAbsGap": 0,
+        "colliders": [
+          272
+        ]
+      },
+      "collidersBefore": 272,
+      "noGround": 0,
+      "state": "ready"
+    },
+    {
+      "approach": 5,
+      "attempt": "ralph-mcgill-bridge",
+      "stages": {
+        "fetch": {
+          "start": 32234,
+          "end": 33357.5,
+          "wallMs": 1123.5,
+          "blockMs": 0,
+          "calls": 0,
+          "totalBlockMs": 0
+        },
+        "decode": {
+          "start": 33357.59999999986,
+          "end": 35369.89999999991,
+          "wallMs": 2012.3000000000466,
+          "blockMs": 2.2000000001862645,
+          "calls": 1,
+          "totalBlockMs": 2.2000000001862645
+        },
+        "upload": {
+          "start": 35370,
+          "end": 37808.09999999986,
+          "wallMs": 2438.0999999998603,
+          "blockMs": 3.6000000000931323,
+          "calls": 9,
+          "totalBlockMs": 25.00000000023283
+        },
+        "compile": {
+          "start": 38117.69999999995,
+          "end": 38699.5,
+          "wallMs": 581.8000000000466,
+          "blockMs": 4.7999999998137355,
+          "calls": 1,
+          "totalBlockMs": 4.7999999998137355
+        },
+        "attach": {
+          "start": 38699.5,
+          "end": 38699.59999999986,
+          "wallMs": 0.09999999986030161,
+          "blockMs": 0.09999999986030161,
+          "calls": 1,
+          "totalBlockMs": 0.09999999986030161
+        }
+      },
+      "frames": {
+        "base": {
+          "count": 48,
+          "meanMs": 283.67083333333335,
+          "p95Ms": 300.1000000000022,
+          "worstMs": 316.7000000000007,
+          "overBudget": 48
+        },
+        "activation": {
+          "count": 53,
+          "meanMs": 302.50188679245286,
+          "p95Ms": 333.3000000000029,
+          "worstMs": 366.59999999999854,
+          "overBudget": 53
+        },
+        "hitchesOverBaseP95": [
+          317,
+          317,
+          333,
+          317,
+          367,
+          317,
+          317,
+          317,
+          317,
+          333,
+          333,
+          317,
+          317,
+          317,
+          350
+        ],
+        "all": {
+          "count": 299,
+          "meanMs": 328.1923076923077,
+          "p95Ms": 416.6999999999971,
+          "worstMs": 466.6999999999971,
+          "overBudget": 299
+        },
+        "gaps": {
+          "base": {
+            "count": 49,
+            "meanMs": 283.7244897959184,
+            "p95Ms": 302.10000000009313,
+            "worstMs": 317.20000000018626,
+            "overBudget": 49,
+            "overBlockBudget": 49
+          },
+          "activation": {
+            "count": 22,
+            "meanMs": 294.04999999999364,
+            "p95Ms": 313.0999999998603,
+            "worstMs": 329.69999999995343,
+            "overBudget": 22,
+            "overBlockBudget": 22
+          },
+          "fetch": {
+            "count": 5,
+            "meanMs": 285.8199999999721,
+            "p95Ms": 302.19999999995343,
+            "worstMs": 302.19999999995343,
+            "overBudget": 5,
+            "overBlockBudget": 5
+          },
+          "decode": {
+            "count": 8,
+            "meanMs": 287.2124999999942,
+            "p95Ms": 302.19999999995343,
+            "worstMs": 302.19999999995343,
+            "overBudget": 8,
+            "overBlockBudget": 8
+          },
+          "upload": {
+            "count": 9,
+            "meanMs": 306.3444444444289,
+            "p95Ms": 329.69999999995343,
+            "worstMs": 329.69999999995343,
+            "overBudget": 9,
+            "overBlockBudget": 9
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 294.25,
+            "p95Ms": 303.5,
+            "worstMs": 303.5,
+            "overBudget": 2,
+            "overBlockBudget": 2
+          },
+          "attach": {
+            "count": 1,
+            "meanMs": 285,
+            "p95Ms": 285,
+            "worstMs": 285,
+            "overBudget": 1,
+            "overBlockBudget": 1
+          }
+        },
+        "byStage": {
+          "fetch": {
+            "count": 4,
+            "meanMs": 283.3000000000002,
+            "p95Ms": 283.3000000000029,
+            "worstMs": 283.3000000000029,
+            "overBudget": 4
+          },
+          "decode": {
+            "count": 7,
+            "meanMs": 283.3285714285708,
+            "p95Ms": 300,
+            "worstMs": 300,
+            "overBudget": 7
+          },
+          "upload": {
+            "count": 8,
+            "meanMs": 306.2375000000002,
+            "p95Ms": 333.29999999999563,
+            "worstMs": 333.29999999999563,
+            "overBudget": 8
+          },
+          "compile": {
+            "count": 2,
+            "meanMs": 291.6499999999978,
+            "p95Ms": 299.8999999999942,
+            "worstMs": 299.8999999999942,
+            "overBudget": 2
+          },
+          "attach": {
+            "count": 0,
+            "meanMs": null,
+            "p95Ms": null,
+            "worstMs": null,
+            "overBudget": 0
+          }
+        }
+      },
+      "partial": {
+        "frames": 18,
+        "noGround": 0,
+        "rollingFrames": 18,
+        "maxAbsGap": 0,
         "colliders": [
           272
         ]

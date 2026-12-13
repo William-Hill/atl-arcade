@@ -28,6 +28,27 @@ export function traceKey(id, attempt = 1) {
   return attempt > 1 ? `${id}#${attempt}` : id;
 }
 
+// The record of the newest attempt of a package ("<id>" or "<id>#<n>" with
+// the largest n), or null. Before an attach, this is the attempt in flight.
+export function latestRecord(snapshot, id) {
+  let best = null;
+  for (const [key, stages] of Object.entries(snapshot)) {
+    if (key !== id && !key.startsWith(`${id}#`)) continue;
+    const attempt = key === id ? 1 : Number(key.slice(id.length + 1));
+    if (!Number.isInteger(attempt)) continue;
+    if (!best || attempt > best.attempt) best = { key, attempt, stages };
+  }
+  return best ? { key: best.key, stages: best.stages } : null;
+}
+
+// The gaps [start, ms] that overlap the window { start, end }, as a list of
+// ms. A gap that crosses the edge of a window counts in it, so a stall that
+// starts in a stage and ends after it is not lost.
+export function gapsIn(gaps, window) {
+  if (window?.start == null || window?.end == null) return [];
+  return gaps.filter(([t, ms]) => t < window.end && t + ms > window.start).map(([, ms]) => ms);
+}
+
 // The record of the attempt of a package that went into the scene (the one
 // with an attach), or null. snapshot: the result of trace.snapshot().
 export function attachedRecord(snapshot, id) {

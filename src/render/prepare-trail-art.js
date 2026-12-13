@@ -15,6 +15,9 @@ export function createTrailArtPreparation(renderer, scene, camera, usesPost) {
     // The stages of the activation trace (#489): one upload for each frame,
     // then the compile.
     const id = model.userData.activationId ?? model.name;
+    // The upload stage starts with the scan for the textures, so the scan
+    // is in a stage window too.
+    activationTrace.start(id, "upload");
     const textures = new Set();
     model.traverseVisible((object) => {
       if (!object.isMesh) return;
@@ -25,7 +28,6 @@ export function createTrailArtPreparation(renderer, scene, camera, usesPost) {
         }
       }
     });
-    activationTrace.start(id, "upload");
     for (const texture of textures) {
       await nextFrame();
       activationTrace.block(id, "upload", () => renderer.initTexture(texture));

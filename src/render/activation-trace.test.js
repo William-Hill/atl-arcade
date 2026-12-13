@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STAGES, attachedRecord, createActivationTrace, frameStats, percentile, stagesOverBudget, traceKey } from "./activation-trace.js";
+import { STAGES, attachedRecord, createActivationTrace, frameStats, gapsIn, latestRecord, percentile, stagesOverBudget, traceKey } from "./activation-trace.js";
 
 function clock() {
   const c = { t: 0 };
@@ -125,5 +125,35 @@ describe("attempts", () => {
     expect(trace.snapshot().bridge.fetch.wallMs).toBe(5800);
     expect(attachedRecord(trace.snapshot(), "park")).toBe(null);
     expect(attachedRecord(trace.snapshot(), "bri")).toBe(null);
+  });
+});
+
+describe("latestRecord", () => {
+  it("gives the attempt in flight after a failed first download", () => {
+    const trace = createActivationTrace({ now: () => 0 });
+    // Attempt 1 fails: its fetch never ends. Attempt 2 downloads and decodes.
+    trace.start(traceKey("bridge", 1), "fetch");
+    trace.start(traceKey("bridge", 2), "fetch");
+    trace.end(traceKey("bridge", 2), "fetch");
+    trace.start(traceKey("bridge", 10), "fetch");
+    const snap = trace.snapshot();
+    expect(latestRecord(snap, "bridge").key).toBe("bridge#10");
+    delete snap["bridge#10"];
+    const latest = latestRecord(snap, "bridge");
+    expect(latest.key).toBe("bridge#2");
+    expect(latest.stages.fetch.end).toBe(0);
+    expect(attachedRecord(snap, "bridge")).toBe(null);
+    expect(latestRecord(snap, "park")).toBe(null);
+  });
+});
+
+describe("gapsIn", () => {
+  it("counts each gap that overlaps the window, also across its edges", () => {
+    const gaps = [[90, 15], [100, 20], [119, 3], [130, 5], [140, 2]];
+    // 90+15 crosses the start; 119+3 crosses the end (the continuation stall).
+    expect(gapsIn(gaps, { start: 100, end: 120 })).toEqual([15, 20, 3]);
+    expect(gapsIn(gaps, { start: 136, end: 139 })).toEqual([]);
+    expect(gapsIn(gaps, { start: null, end: 10 })).toEqual([]);
+    expect(gapsIn(gaps, undefined)).toEqual([]);
   });
 });

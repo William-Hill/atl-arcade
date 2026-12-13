@@ -1,6 +1,6 @@
 {
   "issue": 477,
-  "date": "2026-12-13T20:14:49.746Z",
+  "date": "2026-12-13T20:43:49.428Z",
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "viewport": {
     "width": 960,
@@ -4035,6 +4035,1201 @@
             -131.08,
             32.49,
             697.43
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1386521193": {
+      "id": "w1386521193",
+      "kind": "sidewalk",
+      "name": null,
+      "trailMeters": 1992,
+      "near": "Irwin Street",
+      "length": 66,
+      "out": 40,
+      "planned": {
+        "meters": 109.5,
+        "ticks": 1482,
+        "end": [
+          -152.79764742955308,
+          33.707770447738014,
+          804.2340385298891
+        ],
+        "offTrack": 5.93
+      },
+      "end": [
+        -152.79764742955308,
+        33.707770447738014,
+        804.2340385298891
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 296,
+      "medianFps": 0.8,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 0.94,
+      "minClearanceAt": {
+        "at": [
+          -183.5,
+          35.3,
+          792.2
+        ],
+        "meters": 1995,
+        "near": "Irwin Street",
+        "tick": 18779
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          -175,
+          35,
+          793.4
+        ],
+        "meters": 1995,
+        "near": "Irwin Street",
+        "tick": 18869
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 1,
+      "hiddenBy": [
+        {
+          "mesh": "Zone7_crossing_sign_back",
+          "frames": 1,
+          "first": {
+            "at": [
+              -159.7,
+              33.9,
+              793.4
+            ],
+            "meters": 1993,
+            "near": "Irwin Street",
+            "tick": 17999
+          },
+          "last": {
+            "at": [
+              -159.7,
+              33.9,
+              793.4
+            ],
+            "meters": 1993,
+            "near": "Irwin Street",
+            "tick": 17999
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w742982445",
+        "w1386521193",
+        "ground",
+        "w30872856",
+        "w1043756762",
+        "w742982444"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -148.3,
+            33.4,
+            781.8
+          ],
+          "meters": 1980,
+          "near": "Irwin Street",
+          "tick": 17759,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -183.1,
+            35.4,
+            793.2
+          ],
+          "meters": 1996,
+          "near": "Irwin Street",
+          "tick": 18259,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "loading"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -187.7,
+            35.6,
+            793.1
+          ],
+          "meters": 1999,
+          "near": "Irwin Street",
+          "tick": 18309,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "loading"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "loading",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -190.3,
+            35.7,
+            793.9
+          ],
+          "meters": 2000,
+          "near": "Irwin Street",
+          "tick": 18359,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w1386521193-turn.jpg",
+          "skater": [
+            -157.9,
+            33.78,
+            793.46
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w742982441": {
+      "id": "w742982441",
+      "kind": "sidewalk",
+      "name": null,
+      "trailMeters": 1992,
+      "near": "Irwin Street",
+      "length": 59,
+      "out": 40,
+      "planned": {
+        "meters": 103.08,
+        "ticks": 1216,
+        "end": [
+          -152.7993602255012,
+          33.70841160474815,
+          804.2873456305083
+        ],
+        "offTrack": 4.17
+      },
+      "end": [
+        -152.7993602255012,
+        33.70841160474815,
+        804.2873456305083
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 243,
+      "medianFps": 1,
+      "wallHits": 7,
+      "wallHitsAt": [
+        [
+          -112.61123945076832,
+          31.88655922076286,
+          791.9408278734808
+        ],
+        [
+          -113.7749373158135,
+          31.941275375276227,
+          792.7912347095034
+        ],
+        [
+          -114.06804828972075,
+          31.954758281985665,
+          793.0452932663378
+        ],
+        [
+          -114.4186624472671,
+          31.97110530446037,
+          793.3199922634486
+        ],
+        [
+          -114.84861603924597,
+          32.141615742383344,
+          793.5949453449658
+        ],
+        [
+          -115.33811250237022,
+          32.165494400162686,
+          793.8376023318965
+        ],
+        [
+          -115.84215387552776,
+          32.190574098683356,
+          794.0219344228974
+        ]
+      ],
+      "minClearance": -5.451,
+      "minClearanceAt": {
+        "at": [
+          -114.4,
+          32,
+          793.3
+        ],
+        "meters": 1983,
+        "near": "Irwin Street",
+        "tick": 19959
+      },
+      "minScreenHeight": 0.193,
+      "minScreenHeightAt": {
+        "at": [
+          -130.7,
+          32.7,
+          794
+        ],
+        "meters": 1988,
+        "near": "Irwin Street",
+        "tick": 19619
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w742982445",
+        "w742982441",
+        "ground",
+        "w1043756762",
+        "w742982444",
+        "w638347089"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -148.3,
+            33.4,
+            781.8
+          ],
+          "meters": 1980,
+          "near": "Irwin Street",
+          "tick": 19259,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w742982441-turn.jpg",
+          "skater": [
+            -144.72,
+            33.48,
+            793.79
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w638347089": {
+      "id": "w638347089",
+      "kind": "sidewalk",
+      "name": null,
+      "trailMeters": 2002,
+      "near": "Irwin Street",
+      "length": 63,
+      "out": 40,
+      "planned": {
+        "meters": 102.89,
+        "ticks": 1230,
+        "end": [
+          -154.61173633524626,
+          33.84229924965616,
+          814.8521813522862
+        ],
+        "offTrack": 3.85
+      },
+      "end": [
+        -154.61173633524626,
+        33.84229924965616,
+        814.8521813522862
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 246,
+      "medianFps": 0.8,
+      "wallHits": 8,
+      "wallHitsAt": [
+        [
+          -192.03283797984574,
+          36.10411527035288,
+          802.412087360068
+        ],
+        [
+          -192.0664281510716,
+          36.10400844237903,
+          802.3184433051156
+        ],
+        [
+          -192.09509132288062,
+          35.98305721073925,
+          802.2057701058316
+        ],
+        [
+          -192.12094898576683,
+          35.98023212859016,
+          802.029193222117
+        ],
+        [
+          -192.1270669408606,
+          35.9755493496623,
+          801.8344862081328
+        ],
+        [
+          -192.1105656688831,
+          35.96943919958218,
+          801.6457212629331
+        ],
+        [
+          -192.07293259388743,
+          35.962042153060665,
+          801.4642833362435
+        ],
+        [
+          -192.01547853149262,
+          35.95348280744686,
+          801.2914234823096
+        ]
+      ],
+      "minClearance": -15.335,
+      "minClearanceAt": {
+        "at": [
+          -192.1,
+          36,
+          802
+        ],
+        "meters": 2007,
+        "near": "Irwin Street",
+        "tick": 21119
+      },
+      "minScreenHeight": 0.192,
+      "minScreenHeightAt": {
+        "at": [
+          -165.7,
+          34.3,
+          803.8
+        ],
+        "meters": 2004,
+        "near": "Irwin Street",
+        "tick": 21479
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w742982445",
+        "w742982441",
+        "w1386521193",
+        "w1043756762",
+        "w638347089",
+        "w30872856"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -150.6,
+            33.6,
+            792.2
+          ],
+          "meters": 1990,
+          "near": "Irwin Street",
+          "tick": 20494,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w638347089-turn.jpg",
+          "skater": [
+            -157.79,
+            33.85,
+            804
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w742982444": {
+      "id": "w742982444",
+      "kind": "sidewalk",
+      "name": null,
+      "trailMeters": 2002,
+      "near": "Irwin Street",
+      "length": 54,
+      "out": 40,
+      "planned": {
+        "meters": 101.12,
+        "ticks": 1236,
+        "end": [
+          -154.60523095570275,
+          33.84226240501738,
+          814.8512758694469
+        ],
+        "offTrack": 3.78
+      },
+      "end": [
+        -154.60523095570275,
+        33.84226240501738,
+        814.8512758694469
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 247,
+      "medianFps": 0.8,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.811,
+      "minClearanceAt": {
+        "at": [
+          -113.2,
+          32,
+          804.6
+        ],
+        "meters": 1997,
+        "near": "Irwin Street",
+        "tick": 22364
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          -120.5,
+          32.6,
+          805.5
+        ],
+        "meters": 1997,
+        "near": "Irwin Street",
+        "tick": 22229
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w742982445",
+        "w742982441",
+        "w1386521193",
+        "w1043756762",
+        "w742982444",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -150.6,
+            33.6,
+            792.2
+          ],
+          "meters": 1990,
+          "near": "Irwin Street",
+          "tick": 21744,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w742982444-turn.jpg",
+          "skater": [
+            -143.4,
+            33.5,
+            804.45
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1396654862": {
+      "id": "w1396654862",
+      "kind": "path",
+      "name": null,
+      "trailMeters": 2014,
+      "near": "Irwin Street",
+      "length": 20,
+      "out": 19,
+      "planned": {
+        "meters": 62.09,
+        "ticks": 806,
+        "end": [
+          -156.5831992099281,
+          33.960077997856025,
+          826.4464598757511
+        ],
+        "offTrack": 4.07
+      },
+      "end": [
+        -156.5831992099281,
+        33.960077997856025,
+        826.4464598757511
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 161,
+      "medianFps": 0.8,
+      "wallHits": 15,
+      "wallHitsAt": [
+        [
+          -172.22170264499243,
+          34.92877731781962,
+          823.3980163848544
+        ],
+        [
+          -172.15026257629273,
+          34.92500219560145,
+          823.4890529852788
+        ],
+        [
+          -172.0412790728892,
+          34.919274919019685,
+          823.6025280332161
+        ],
+        [
+          -171.9180238832065,
+          34.912829041464036,
+          823.7057471314873
+        ],
+        [
+          -171.7868768017294,
+          34.905998516615306,
+          823.7931200062
+        ],
+        [
+          -171.64946775581825,
+          34.89886707291968,
+          823.8644909305692
+        ],
+        [
+          -171.50740175615246,
+          34.891517071506094,
+          823.9197764326336
+        ],
+        [
+          -171.36228033359805,
+          34.884030590918805,
+          823.958976418095
+        ],
+        [
+          -171.21571498189869,
+          34.87649009308838,
+          823.9821925396707
+        ],
+        [
+          -171.06933140007632,
+          34.86897861198508,
+          823.9896512078853
+        ],
+        [
+          -170.92476390681205,
+          34.86157943622376,
+          823.9817284915114
+        ],
+        [
+          -170.7677883428564,
+          34.85356671807677,
+          823.9559127969992
+        ],
+        [
+          -170.5577331696932,
+          34.84287692295624,
+          823.895502903865
+        ],
+        [
+          -170.28276084812552,
+          34.82893655916395,
+          823.7739589137667
+        ],
+        [
+          -169.9738377728194,
+          34.8133542163293,
+          823.5740345161865
+        ]
+      ],
+      "minClearance": -16.803,
+      "minClearanceAt": {
+        "at": [
+          -171.4,
+          34.9,
+          824
+        ],
+        "meters": 2025,
+        "near": "Krog District access",
+        "tick": 23449
+      },
+      "minScreenHeight": 0.196,
+      "minScreenHeightAt": {
+        "at": [
+          -165.7,
+          34.6,
+          819.2
+        ],
+        "meters": 2019,
+        "near": "Irwin Street",
+        "tick": 23549
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 1,
+      "hiddenBy": [
+        {
+          "mesh": "Zone7_glass_3",
+          "frames": 1,
+          "first": {
+            "at": [
+              -172.2,
+              34.9,
+              823.5
+            ],
+            "meters": 2025,
+            "near": "Krog District access",
+            "tick": 23419
+          },
+          "last": {
+            "at": [
+              -172.2,
+              34.9,
+              823.5
+            ],
+            "meters": 2025,
+            "near": "Krog District access",
+            "tick": 23419
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w742982444",
+        "w638347089",
+        "w1043756762",
+        "w1396654862",
+        "ground",
+        "w1457287808"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -152.7,
+            33.7,
+            803.9
+          ],
+          "meters": 2002,
+          "near": "Irwin Street",
+          "tick": 22999,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 31,
+          "file": "side-w1396654862-turn.jpg",
+          "skater": [
+            -159.99,
+            34.11,
+            817.46
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "seam-zone-2-zone-3": {
+      "seam": "zone 2 / zone 3",
+      "z": -275,
+      "trailMeters": 730,
+      "near": "Ralph McGill south landing",
+      "planned": {
+        "meters": 101.1,
+        "ticks": 1194,
+        "end": [
+          229.67834238261054,
+          23.003849201768656,
+          -297.5554978989738
+        ],
+        "offTrack": 4.23
+      },
+      "end": [
+        229.67834238261054,
+        23.003849201768656,
+        -297.5554978989738
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 238,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.863,
+      "minClearanceAt": {
+        "at": [
+          238.1,
+          23.1,
+          -287.4
+        ],
+        "meters": 714,
+        "near": "Ralph McGill south landing",
+        "tick": 23999
+      },
+      "minScreenHeight": 0.193,
+      "minScreenHeightAt": {
+        "at": [
+          244.8,
+          22.8,
+          -278.9
+        ],
+        "meters": 725,
+        "near": "Ralph McGill south landing",
+        "tick": 24109
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291376",
+        "w83291377",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            229,
+            23,
+            -298.3
+          ],
+          "meters": 700,
+          "near": "Ralph McGill replay finish",
+          "tick": 23824,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "ready"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "ready",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 50,
+          "file": "seam-zone-2-zone-3-turn.jpg",
+          "skater": [
+            230.53,
+            23,
+            -296.54
           ],
           "loading": []
         }

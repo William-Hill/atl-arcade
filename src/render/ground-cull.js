@@ -33,10 +33,12 @@ export function createGroundCull() {
   }
 
   // Call once per frame after the camera moves, with the view cull of the frame.
+  // A mesh with userData.moving (the build-in, which moves it away from its
+  // box) stays shown until the flag goes away.
   function update(viewCull) {
     let hidden = 0;
     for (const { object, box } of entries) {
-      const seen = viewCull.seesBox(box);
+      const seen = object.userData.moving === true || viewCull.seesBox(box);
       object.layers.mask = seen ? SHOWN : 0;
       if (!seen) hidden += 1;
     }

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { CLIPS, beatLength, beatPhase, createAnimState, grooveRate, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
@@ -139,6 +139,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         next.time = beatPhase(clock, next.getClip().duration, bpm);
       } else if (CLIPS[name]?.tempo) {
         next.timeScale = grooveRate(bpm);
+        // A short coast can start while the dance button resolves. Carry
+        // the moving push through the blend while it still has weight.
+        const offset = model.controls?.pushDanceOffsets?.[name];
+        if (offset !== undefined && blend?.weights.push > 0 && legs) {
+          const leftLoaded = legs.left.foot.getWorldPosition(_a).y <= legs.right.foot.getWorldPosition(_b).y;
+          // Give the right skate time to come down before the left leads.
+          fade = beatLength(bpm) * (leftLoaded ? 0.5 : 0.45);
+          next.time = offset;
+        }
       }
     }
     if (!next.isScheduled()) next.play();
@@ -256,6 +265,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return extension;
   }
 
+  // A free skate can reach inside a tree's padded collider. The sampler
+  // returns its top even above the probe, hiding the supporting wheel.
+  function skateGround(x, z, probeY) {
+    const hit = ground(x, z, probeY);
+    return hit && hit.height > probeY && hit.id?.startsWith("prop:") ? null : hit;
+  }
+
   // After clip blending, lean and ankle tilt, place the lowest wheel
   // just above the ground. Only a two-foot glide brings both skates down.
   function settleWheels(state) {
@@ -264,7 +280,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const floor = ground(x, z, y + 0.3);
     if (!floor) return;
     group.updateMatrixWorld(true);
-    const [left, right] = model.controls.wheelGaps(ground, floor.normal ?? [0, 1, 0]);
+    const [left, right] = model.controls.wheelGaps(skateGround, floor.normal ?? [0, 1, 0]);
     const gap = Math.min(left, right);
     if (!Number.isFinite(gap) || Math.abs(gap) >= 0.16 || (state.state === "air" && gap >= 0)) return;
     let lower = 0;
@@ -292,7 +308,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       const l = legs[side];
       feet[side] = { ankle: pos(l.foot), toe: l.toe ? pos(l.toe) : null };
     }
-    const plan = planFeet({ rootY: state.position[1], feet, sample: ground, weight: ikWeight });
+    const plan = planFeet({ rootY: state.position[1], feet, sample: skateGround, weight: ikWeight });
     for (const b of legs.all) saveBone(b);
     if (plan.pelvis) {
       legs.hips.getWorldPosition(_v);

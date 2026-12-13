@@ -3848,7 +3848,7 @@ Not verified: no person played, so there is no data on how the windows feel. No 
 
 The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15 files) and `reports/city-clipping-286/` showed the old object positions. They now come from `main` `c66ded43` on the cloud Tesla T4, the machine that the owner chose for the stored screenshots. The load average was 1.7 at the start and 2.4 at the end. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed (3 tests).
 
-- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. All 8 stops have 0 cm of mesh inside the shape. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
+- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. At all 8 stops, the skater mesh has a depth of 0 cm inside the proxy shapes of the spec: a trunk or pole cylinder, the car body box, and the wall footprint, from 0.1 m to 1.9 m over the base. The proxies are not the rendered objects (the tree proxy has no root flare and no branches), so this result does not prove clearance from the rendered meshes. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
 - The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.
 
 ### December 9, 2026 · WCAG 2.1 AA check and the accessible text page (#259)

@@ -126,6 +126,15 @@ export function createShopSigns(boards, material, { hot = false } = {}) {
   if (hot) hotCore(mat);
   const mesh = new THREE.Mesh(mergeGeometries(parts), mat);
   mesh.name = "shop-signs";
+  // The building of each board's vertex range (the build-in, build-in.js).
+  let first = 0;
+  const owners = [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const end = first + parts[i].attributes.position.count;
+    if (boards[i].id !== undefined) owners.push([boards[i].id, first, end]);
+    first = end;
+  }
+  if (owners.length) mesh.geometry.userData.owners = owners;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

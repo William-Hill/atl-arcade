@@ -137,20 +137,23 @@ test("the empty rule file renders the level as before", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(STORE, { recursive: true });
   const renderer = await rendererOf(browser);
-  if (UPDATE === "baseline") writeFileSync(`${STORE}/baseline.json`, `${JSON.stringify({ renderer }, null, 2)}\n`);
+  // A baseline run takes all 4 shots first, then writes the WebP files and
+  // then baseline.json, so a failed shot leaves the old baseline as it was.
+  if (UPDATE === "baseline") {
+    const shots = [];
+    for (const [name, cam] of CAMS) shots.push([name, await shot(browser, cam, "", `${OUT}/${name}-default.png`)]);
+    for (const [name, png] of shots) await sharp(png).webp({ lossless: true, effort: 6 }).toFile(`${STORE}/${name}-default.webp`);
+    writeFileSync(`${STORE}/baseline.json`, `${JSON.stringify({ renderer }, null, 2)}\n`);
+    return;
+  }
   const stored = JSON.parse(readFileSync(`${STORE}/baseline.json`, "utf8")).renderer;
   test.skip(renderer !== stored, `the baseline is from ${stored}, this browser is ${renderer}`);
   const report = {};
   for (const [name, cam] of CAMS) {
     const png = await shot(browser, cam, "", `${OUT}/${name}-default.png`);
     defaults.set(name, png);
-    if (UPDATE === "baseline") {
-      await sharp(png).webp({ lossless: true, effort: 6 }).toFile(`${STORE}/${name}-default.webp`);
-      continue;
-    }
     report[name] = await diff(readFileSync(`${STORE}/${name}-default.webp`), png, `${OUT}/${name}-empty-vs-baseline.png`);
   }
-  if (UPDATE === "baseline") return;
   if (UPDATE === "evidence") writeFileSync(`${STORE}/empty-vs-baseline.json`, `${JSON.stringify(report, null, 2)}\n`);
   for (const [name, share] of Object.entries(report)) expect(share, `${name}: changed share`).toBeLessThan(0.001);
 });

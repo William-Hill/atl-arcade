@@ -3258,6 +3258,12 @@ Design: `docs/ux/trick-hud.md` (PR #395). Rendering stays out of the sim: the te
 - **#338, `perfectHitStopMs`.** `COMBO.perfectHitStopMs` is 60 ms (min 0 / typical 60 / max 100). `src/sim/skate/hit-stop.js` is pure: a PERFECT link that is not a stumble starts the hit stop; the frame loop gives the sim only the wall time after the hit stop, and the skater view gets a step of 0. The HUD times use the wall clock, so a tag does not show longer or shorter. `?hitstop=<ms>` sets the knob for a test. `stumbleStyleLoss` (0.25) was already in `COMBO`; a new Vitest test checks that a stumble drops the style meter by it at 0, 0.25, and 0.5.
 - **Cost and `npm run perf:check`.** The trick HUD adds about 35 KB to the main JS chunk (1.218 MB to 1.252 MB, not compressed). `npm run perf:check` (SwiftShader, 2026-11-27) is over the budget on 1 metric only: `firstDownloadMB` on the pbr look is 4.95 (cap 4.8, low), 4.52 (cap 4.3, phone), and 5.16 (cap 5.0, high). Without this change it is still over the caps by about 0.08 to 0.19 MB: the first download grew on `main` after the #190 run (4.33, 3.90, 4.54 MB). The other caps pass. This PR does not change the caps; a cap change is an owner decision.
 
+## 2026-11-27: MetaHuman spike for Nia (research only, no change to the shipped Nia)
+
+- A MetaHuman bake-down fits the browser high tier: 3.64 MB, 42,132 triangles, 79 bones, 4 weights per vertex, 52 ARKit morphs. The BeltLine high tier stayed at 60 FPS (vsync); with vsync off the frame went from 5.4 ms to 6.3 ms. The numbers come from a topology proxy (the conformed Crossroads Duke). Report: `docs/research/2026-11-27-metahuman-nia-spike.md`.
+- The raw Tripo Nia is not a conform target (clothes, skates, hair, T-pose). A conform needs a new bare A-pose source and an Epic sign-in. That is an owner decision; nothing is decided here.
+- MetaHuman characters can ship in a non-Unreal game with no royalty (Non-Engine Products). A developer above USD 1 million of annual gross revenue needs an Unreal Engine seat. No AI training on MetaHuman data. Source: https://www.metahuman.com/license.
+
 ## 2026-11-27: Teach prompts for the trick input (#331)
 
 - The teach prompts (#76, `src/ui/teach-steps.js`) get 3 steps after the grind: "grab" (a grab with a direction), "stance" (a grind with a direction stance), and "link" (the manual link). The order is push, steer, jump, dance, grind, grab, stance, link, then the combo tip. The step count shows "N of 8".
@@ -4264,6 +4270,14 @@ Keep the approved Marcus sculpt and transfer the fitted head's corrective motion
 ## 2026-12-12 — Bake Marcus's jacket motion and animate the skate graphics
 
 Bake two MeshTailor simulations into the existing jacket controls so speed and landings can drive the fabric within the desktop budget. Use AC9's UV panels and OmniFabric's gap mask offline. Scroll the wheel artwork by travel distance to preserve the rigid ground contacts. The [clothing workflow](characters/marcus-portrait.md#jacket-and-quad-skates) covers the editable master and verification.
+
+## 2026-12-13 — The lead picks the side that a tree leaves clear (#474)
+
+After #550, the trunk volume of a tree is the bark radius plus the skater body radius. On the Ponce desktop approach, a tree beside the line refused the lead to the rack rail from 4.4 m. The lead then went to 0, and the skater covered the rail (`e2e/ponce-camera.spec.js` desktop: 0.875, target 0.9). Near the rail, the lead on that side needs a camera ray through the real bark, so a thinner pad does not help.
+
+- For a rail dead ahead with no side yet, the follow camera now tests the lead at 3 points nearer the rail, on each side. It takes the side where the lead is clear at more points. On a tie, the old default stays.
+- The tree clearance of #550, the wall and fence checks, the 90% target, and reduced motion do not change.
+- Browser, lead variant, desktop: approach 0.875 → 1.000, reverse 0.867 → 1.000, other rides the same. The phone tier passes before and after (approach 1.000).
 
 ## 2026-12-12 · Ralph McGill north approach height (#484)
 

@@ -3844,6 +3844,33 @@ Found, not changed (not in this lane): `src/input/input.js` reads the key state 
 
 Not verified: no person played, so there is no data on how the windows feel. No physical keyboard, gamepad, or phone: the gamepad and the touch JUMP button were not measured. No hardware GPU and no display at a true 60 Hz. The PERFECT hit stop was off in the browser runs; a buffered jump after a PERFECT landing waits for the hit stop to end, and that case was not measured. The quarter pipe and the skatepark edges were not ridden for this ticket.
 
+### December 9, 2026 · Zone seam flicker limits on a hardware GPU (#484)
+
+Measure the #484 flicker on a hardware GPU and give it pass limits in `e2e/zone-seams.spec.js`. The run used a Tesla T4 through ANGLE on Vulkan (`reports/gpu-preflight/README.md`).
+
+The old count (the art ground pixels that change when the camera moves by 1 mm) was mostly not depth flicker. On the T4, a map of the changed pixels showed them on grass blade edges (the old mask took all `Trail_` meshes, plants too), on the idle skater, and on the cloud edges, because the cloud clock runs between shots. Most of the art pavement had no changed pixel.
+
+The new count:
+
+- The page holds still: the skater is hidden and the sky gets a fixed time.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This mask change came after the T4 run: the T4 numbers below come from the earlier mask, and the new mask was not measured on the T4.
+- Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
+- A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
+
+Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. The T4 gave at most 1.2 % decal and 1.4 % ground flips, and 0.36 at the steep view (970 to 349 pixels). The other views gave the same count with and without the offset: their remaining flips are thin saw cut lines and edges less than one pixel wide.
+
+On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
+
+The gray wedge at the north approach is not a depth fault. The spec samples the heights on a 1 m grid: the zone 2 `Trail_Angier_Concrete` lies a median 192 mm (at most 272 mm) under the geodata ground at all 96 points, so the geodata trail covers it. The zone 3 corridor concrete lies 16 mm to 33 mm above the geodata ground. No depth offset can repair a gap of that size. The repair is in the art (a new bake with the trail at the geodata height), so the spec records these heights with no pass limit, and #484 stays open for that work.
+### December 9, 2026 · The zone 6 keep-clear guard applies to each crossing (#514)
+
+`withEastsideZone6` skipped all marks when any crossing of the level already had `keepClear`. So a keep-clear mark from another zone would stop zone 6 from marking its own crossings, and parked cars could stand on them again. The guard now applies to each crossing: a crossing that is already marked, or that has no point in the zone, stays as it is. The function still returns the same level object when no crossing changes, so a second call does nothing. The new Vitest test marks one crossing outside the zone first; it fails on the old code.
+
+### December 9, 2026 · The Lake Avenue sign moves off the curb ramp (#514)
+
+The street sign at Lake Avenue NE and West Ashland Avenue NE (intersection 101.8, 723.8) took its first corner spot, (110.16, 725.1). That spot is on the cross ramp of the Lake Avenue sidewalk (w742982443), in the line of a skater who rolls up from the crossing. `withEastsideZone6` now gives the sign a `streetSignAnchors` spot at (112.15, 723.59): 2.5 m farther along the sidewalk, away from the intersection, with no curb ramp within 1 m of the pole. Zones 3 and 4 move signs the same way.
+
+The move also changes one more prop of 8081: the spot that the sign left is now free, so the prop pass puts a lamp at (111.84, 726.78) where a round tree stood at (113.81, 727.61). `node scripts/place-skate-objects.mjs --check` passes. A T4 screenshot from the crossing shows the sign beside the sidewalk, past the ramp.
 ### December 9, 2026 · Zone 5 and zone 6 prepare their art before it shows (#514)
 
 `src/render/eastside-zone-5.js` and `src/render/eastside-zone-6.js` now give each loaded package to `prepareTrailArt` (`src/render/prepare-trail-art.js`, PR #500) before `scene.add`, as zones 1 and 3 do: one texture upload a frame, then `compileAsync`. Before, the first draw of `inman-village.glb` (40 materials, 25 textures) uploaded all its textures and linked its shaders in one frame.
@@ -3865,6 +3892,50 @@ The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15
 
 - In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. At all 8 stops, the skater mesh has a depth of 0 cm inside the proxy shapes of the spec: a trunk or pole cylinder, the car body box, and the wall footprint, from 0.1 m to 1.9 m over the base. The proxies are not the rendered objects (the tree proxy has no root flare and no branches), so this result does not prove clearance from the rendered meshes. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
 - The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.
+### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
+
+The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.
+
+- Before the change, the T4 shot of `venkmans-street` changed by 5.5 % from the old baseline (limit 0.1 %). On SwiftShader at `main`, the test failed before the check: the facade kit GLB did not load in 120 s in 3 tries.
+- On the T4 with the new baseline, the empty rule file changes at most 0.004 % of a shot. The sample rule file changes 4.6 % (`venkmans-street`) to 51 % (`overline-mid`), about the same as before (`sample.json`).
+- To make the baseline again, run the spec on the T4 with `FACADE_UPDATE=baseline` and the hardware GPU flags of `reports/gpu-preflight/README.md`.
+### December 9, 2026 · The 55 FPS gate on a hardware GPU (#157)
+
+`npm run playtest:beltline -- --gpu` passes the 55 FPS gate on the cloud Tesla T4 (ANGLE, Vulkan), on the high tier with the pbr look. This is the first run of the gate on a hardware GPU.
+
+| Run | Median FPS | Average FPS | p5 FPS | Frames |
+| --- | ---: | ---: | ---: | ---: |
+| 16:58 | 59.9 | 51.6 | 29.9 | 2100 |
+| 16:59 | 59.9 | 51.5 | 30.0 | 2103 |
+| 17:00 | 59.9 | 52.0 | 30.0 | 2104 |
+
+The load average was 0.16 at the start. There were no console errors. Reports: `reports/playtest-beltline-eastside-2026-12-09-*.json`.
+
+The new `--gpu` flag of `scripts/playtest.mjs` starts Chromium with the hardware GPU flags of `reports/gpu-preflight/README.md`. Without it, the harness uses SwiftShader as before. Each session now records the renderer string, the quality tier and the look, so a report shows which GPU made it.
+
+Limits of this result:
+
+- Headless Chromium draws at most 60 frames a second, so 59.9 is the cap. The run does not show how much time is left in each frame.
+- The p5 of 30 FPS means that at least 5 % of the frames took 33 ms, two display frames. The average of 52 FPS comes from those frames. This run does not find their cause.
+- A cloud GPU is not a phone. The phone tier needs a physical phone.
+### December 9, 2026 · Mariposa Lofts stream as a fifth zone 6 package (#514)
+Before, the Mariposa Lofts art (`assets/landmarks/montag-access/montag-access-pbr.glb`, 3.3 MB, 22 textures) showed only in the dev trial `?montag=after`. That file covers x 69 to 168 m and z 386 to 573 m, and it also has the trail slabs, the trail shoulders and the Montag access spur. Zone 4 (`south-trail.glb`) already draws those, and the zone 6 `village` and `mid` packages draw the ground south of z = 470 m. The owner chose a new package with that ground cut out, streamed by zone 6.
+
+`scripts/zones/eastside-zone-6/bake.py` now builds `assets/landmarks/eastside-zone-6/mariposa.glb` (`-- assets/landmarks/eastside-zone-6 mariposa` rebuilds only this package). It uses the builders of the Montag pass (`scripts/blender/montag-access.py`, `scripts/montag-access-geometry.mjs`) and keeps:
+- the two street walls of Mariposa Lofts and the pool house (`w270469210`, which the package replaces when it is ready);
+- the trail edge fence, the planted verge with grass and ground cover;
+- the Montag Circle asphalt, sidewalk and curb ramps near the trail (z under 458 m, so zone 6 does not draw them).
+
+It leaves out the trail slabs, the seam, the saw cuts, the shoulders, the access spur, and the trail trees; the trees stay the tree props of the level, as in the other zone 6 packages.
+
+The level building stands on its highest ground (`buildingSpan`), so its roof is at 47.97 m, 20.9 m over the low corner of the street walls. The trial art stopped at 16.86 m over the low corner, and the facade kit of the level building showed over it. In the package (`mariposa(..., parapet=True)`), the brick and the bays go up to the stucco band under that roof. The trial file is not changed.
+
+The package is 2.29 MB with 18 textures, under the 10 MB limit; 1 texture (87 KB) is also in another zone 6 package. Zone 6 starts the load 80 m from its box. On the T4 at high/pbr (`scripts/perf.mjs --gpu` with ANGLE Vulkan), the spawn still downloads 4.88 MB before the first frame (cap 5.0 MB), and the package does not load in the 15 s ride. T4 screenshots (ANGLE Vulkan) of the normal level, with and without the package, are in the pull request.
+
+Not done: the level trees along the walls stand 2.4 to 3.1 m from the wall line, so some crowns touch the balconies, as they touch the level building.
+
+### December 9, 2026 · The zone 6 packages keep their own copies of shared textures (#514)
+With `mariposa.glb`, the 5 zone 6 packages are 5.71 MB. 10 textures are in more than one package (2 to 4 copies each): 8 normal and roughness maps of the shared PBR kit, and the `Trail_Zone6 cast sidewalk` and `Trail_Zone6 neutral asphalt` color maps. The extra copies are 612,801 bytes, about 11 % of the zone 6 art. The owner chose to keep them. A skater downloads them only near zone 6, after the first frame, so the 5.0 MB first-frame cap does not change (4.88 MB on the T4 at high/pbr). Separate texture files or a shared texture package would remove the copies, but each package would then need another download before it can show. Measure again when a package is added or the kit changes.
 
 ### December 9, 2026 · WCAG 2.1 AA check and the accessible text page (#259)
 

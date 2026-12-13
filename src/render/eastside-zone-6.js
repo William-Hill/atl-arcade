@@ -1,10 +1,10 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ZONE_6_BAND, ZONE6_LADYBIRD_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "../level/geo/eastside-zone-6.js";
+import { ZONE_6_BAND, ZONE6_LADYBIRD_BUILDINGS, ZONE6_MARIPOSA_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "../level/geo/eastside-zone-6.js";
 import { getDracoLoader } from "./skater-model.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
 
-export const ZONE6_REPLACEMENTS = [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS];
+export const ZONE6_REPLACEMENTS = [...ZONE6_VILLAGE_BUILDINGS, ...ZONE6_LADYBIRD_BUILDINGS, ...ZONE6_MARIPOSA_BUILDINGS];
 
 const { north, south, west } = ZONE_6_BAND;
 const packages = [
@@ -16,6 +16,10 @@ const packages = [
     url: new URL("../../assets/landmarks/eastside-zone-6/lake-avenue-mid.glb", import.meta.url) },
   { id: "east", bounds: [310, 485.31, north, south], prefetch: 80,
     url: new URL("../../assets/landmarks/eastside-zone-6/lake-avenue-east.glb", import.meta.url) },
+  // The Montag Circle approach, north of the zone line: Mariposa Lofts, the
+  // pool house and the Montag streets. Zone 4 draws the trail beside it.
+  { id: "mariposa", bounds: [69, 168, 386, 573], prefetch: 80, buildings: ZONE6_MARIPOSA_BUILDINGS,
+    url: new URL("../../assets/landmarks/eastside-zone-6/mariposa.glb", import.meta.url) },
 ];
 
 // The Inman Village and Lake Avenue east blocks. Each package loads when the

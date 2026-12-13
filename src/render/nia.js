@@ -297,9 +297,6 @@ export function attachNia(meshes, chase = false) {
   if (face.meshes.length) portraitFibers(face.meshes[0]);
   const motion = wheels?.material.map ? wheelMotion(wheels) : null;
   const controls = playerControls(face, setWeight, wheels, gaze, motion);
-  // Seconds before contact to unfold from the tucked hop.
-  controls.landingLead = 0.16;
-  controls.railEntryTime = 0.12;
   // Enter as the feet open, before the first left-led crossing. Offsets
   // are in authored seconds (30 fps), independent of playback tempo.
   controls.pushDanceOffsets = { dance_crisscross: 3 / 30, dance_prep: 9 / 30, dance_smoothquad: 0 };

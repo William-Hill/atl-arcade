@@ -41,8 +41,19 @@ function collectErrors(page) {
   return errors;
 }
 
+// The page loads after the first one, with their addresses. The rides need
+// one page for the whole spec: a second load stops a page.evaluate() with
+// "Execution context was destroyed" (#562).
+const reloads = [];
+
 async function open(page) {
   await page.goto("/?level=beltline-eastside&look=toon&quality=low&mute=1&governor=0&weather=clear&time=14&teach=0&cars=0&npcs=0&hitstop=0");
+  // "domcontentloaded" comes only for a new document, not for a change of
+  // the address with history.replaceState().
+  page.on("domcontentloaded", () => {
+    reloads.push(page.url());
+    console.warn(`jump-windows: the page loaded again (${page.url()}). The rides need one page (#562).`);
+  });
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 180000 });
   await page.waitForFunction(() => window.__atl.level.skateObjects?.view && (window.__atl.level.skateObjects.view.loaded || window.__atl.level.skateObjects.view.error), null, { timeout: 180000 });
   // The ticks of the key events of Space: the next sample is tick + 1.
@@ -304,5 +315,6 @@ test("coyote time and the jump buffer on the Ponce curb give the ticks of the pu
     mkdirSync(OUT, { recursive: true });
     writeFileSync(`${OUT}/timing.json`, `${JSON.stringify(report, null, 1)}\n`);
   }
+  expect(reloads, "page loads after the first").toEqual([]);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });

@@ -134,6 +134,7 @@ async function openRidePage(browser, extra = "") {
     const { LEVELS } = await import("/src/level/levels.js");
     const { createSkateState, stepSkate, yawFromHeading } = await import("/src/sim/skate/controller.js");
     const body = await import("/src/sim/skate/body.js");
+    const { BRIDGE_HEADROOM } = await import("/src/level/geo/geo-ground.js");
     const THREE = await import("/@id/three");
     const level = await LEVELS["beltline-eastside"]();
     const k = body.skateFor(body.bodyFor("nia"));
@@ -244,7 +245,10 @@ async function openRidePage(browser, extra = "") {
         if (!on) return;
         const s = window.__atl.skater;
         const c = window.__atl.cameraPosition;
-        const g = window.__atl.level.sample(c[0], c[2], c[1]);
+        // The ground at or under the camera: the sampler gives a bridge deck
+        // up to BRIDGE_HEADROOM over the probe height, so the probe is that
+        // much lower. A building footprint is given at all heights.
+        const g = window.__atl.level.sample(c[0], c[2], c[1] - BRIDGE_HEADROOM);
         const under = window.__atl.level.sample(s.position[0], s.position[2], s.position[1] + 0.5);
         const f = { tick: window.__atl.ticks, skater: [...s.position], camera: c, clearance: g ? c[1] - g.height : null, cameraGround: g?.id ?? null, height: window.__atl.skaterScreenHeight(), screen: window.__atl.projectSkater(), state: s.state, ground: s.groundId, groundUnder: under?.id ?? null, bumps: window.__atl.npcs?.bumps ?? null };
         if (n % 10 === 0) f.art = art();

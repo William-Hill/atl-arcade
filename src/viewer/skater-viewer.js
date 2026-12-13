@@ -192,7 +192,7 @@ try {
   }
   scene.add(model.root);
   // The model stands at the dossier height: the face moves with the scale.
-  FACE_TARGET.y = (model.controls ? 1.64 : FACE_Y) * modelScale(bodyFor(name));
+  FACE_TARGET.y = (model.face?.height ?? FACE_Y) * modelScale(bodyFor(name));
   clips = model.animations;
   modelRoot = model.root;
   face = model.face;

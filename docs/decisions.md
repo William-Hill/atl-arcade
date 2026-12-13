@@ -4114,6 +4114,26 @@ Use the reviewed Marcus model for the full-size player. The 6,827,812-byte GLB h
 
 Keep the 39,074-triangle body for phones and NPCs. The phone GLB stays below 3 MB, and the existing distant mesh matches the NPC body. Cache by variant so a previously loaded NPC cannot supply the player during a character switch. The compact variants retain the earlier art and animation. The reviewed player exceeds the original 20,000-triangle target. Physical phone performance and real-skater review remain open.
 
+## 2026-12-12 — Playable Nia for desktop
+
+The desktop player and skater viewer use the reviewed Nia export in `assets/skaters/nia/hero/`. The file has 65 joints, 32 clips, 12 facial shapes and two baked cloth shapes. It weighs 7,288,512 bytes. The desktop test flags growth to 200,000 triangles for this 196,206-triangle model while we evaluate performance. The previous viewer counted only the first material primitive. Across all primitives, the compact Nia has 23,472 triangles and Marcus has 39,074.
+
+The phone keeps Nia's compact 1024 px model, earlier motion and painted expressions. NPCs use the compact wardrobe and matching far LOD. Cache parses by download or URL so a prior NPC load cannot determine the player's mesh. The detailed model exceeds the compact goals of 20,000 triangles and 3 MB. Physical device profiling and an optimized art pass remain open.
+
+The desktop export starts all tracks at frame 1. Three.js held that pose for an extra frame per loop, putting Idle and Coast one beat behind after 24 repeats. Shift the shared start time to zero when parsing and recalculate clip lengths. This preserves the reviewed GLB and restores the original timing across all 32 clips.
+
+The renderer maps existing face states to shape keys, blends the jacket hem and corrects wheel support after foot IK. An expanded static outline crossed the moving eyes and mouth in the toon look, so morphing parts use the toon ramp and rim alone. All 32 clips passed the Blender joint gate. A scripted Eastside ride with reduced traffic and crowds measured a maximum support error below 1 mm across 298 rolling frames. Real skaters still need to judge the grips and revised poses. Check the Countess bind-pose reference's distribution terms before release.
+
+[Repeatable character workflow](characters/playable-skater-workflow.md)
+
+## 2026-12-12 — Eastside follow camera and frame pacing
+
+The Game Studio ride exposed two problems that affect both skaters. For camera clearance, use the wider of the leaning procedural trunk and the measured bark radius, plus the skater's body radius. A pivot under low branches can still see a trunk between it and the camera. On gentle grades, friction holds a stopped skater until gravity along the slope exceeds rolling resistance. This prevents a 180° turn after a slow landing while allowing rollback on ramps.
+
+Inside the camera clearance margin, test the measured bark so the camera can swing to a clear side. A crowd skater can now stop at the braking gap before reaching contact range. When the lane is blocked and both the speed limit and actual speed fall below 0.3 m/s, start the existing one-second turnaround timer. Let the skater finish that turn before timing another.
+
+In unrecorded High/PBR rides on a Tesla T4, the first draws of street signs, skate trim and a bridge fence each waited about 150–175 ms for a shader. Queue these materials through the existing Eastside art preparation after the first frame as their models become available. The test measures frame gaps on this route. Device performance and recording overhead need separate measurements.
+
 ## 2026-12-12: The build-in on level load (MANIFEST method)
 
 When a geodata level loads, its buildings land one by one, the nearest to the spawn first. Each building drops 18 m and grows from 15% to its full size in 0.7 s. The first landing is at 0.9 s and the last at 4.1 s. A counter at the top center shows the landed buildings (Eastside: 1,042).

@@ -13,39 +13,46 @@
 // When the settings dialog is open, the handler does nothing.
 
 import logoUrl from "../../assets/brand/logo/skate-atl-logo.svg?url";
+import { FACTS_LINK_TEXT, FACTS_PAGE } from "./front-screen-text.js";
 import { createFront, frontPress, frontStep, keyStarts, logoOpacity } from "./intro.js";
 
-// Colors: paper #f3f3f7 on the dark scrim is over 12:1; pink #ff5fb2 on
-// #0b0b12 is 7.4:1 (WCAG AA).
+// Colors: each text sits on the dark pill of the HUD (--ui-pill), so paper
+// #f3f3f7 keeps 4.5:1 or more over any scene (e2e/a11y.spec.js measures it).
 const STYLE = `
 #front {
   position: fixed; inset: 0; z-index: 40;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3vh, 28px);
   padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  box-sizing: border-box; color: var(--atl-paper, #f3f3f7); font: 600 16px system-ui, sans-serif; text-align: center;
-  background: linear-gradient(180deg, rgba(11, 11, 18, 0.35) 0%, rgba(11, 11, 18, 0) 35%, rgba(11, 11, 18, 0) 55%, rgba(11, 11, 18, 0.6) 100%);
+  box-sizing: border-box; color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-lg) var(--ui-font); text-align: center;
+  background: linear-gradient(180deg, var(--ui-ink-35) 0%, var(--ui-ink-0) 35%, var(--ui-ink-0) 55%, var(--ui-backdrop) 100%);
   cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: none;
 }
-#front .front-logo { width: min(78vw, 620px); max-height: 34vh; height: auto; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+#front .front-logo { width: min(78vw, 620px); max-height: 34vh; height: auto; object-fit: contain; filter: drop-shadow(0 6px 18px var(--ui-shade)); pointer-events: none; }
 /* On the title screen the logo goes to the top and the controls to the
    bottom, so the skater in the middle of the view shows. */
 #front[data-phase="title"] { justify-content: space-between; }
 #front .front-title { display: none; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 20px); }
 #front[data-phase="title"] .front-title { display: flex; }
-#front .front-press { margin: 0; font-size: clamp(18px, 3.2vh, 26px); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); animation: front-pulse 1.6s ease-in-out infinite; }
-#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; font-size: 13px; opacity: 0.8; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+/* The prompt and the skip line sit on the dark pill of the HUD, so the text
+   keeps 4.5:1 or more over any scene (#259). The pulse moves a ring around
+   the pill, not the opacity of the text. */
+#front .front-press { margin: 0; padding: 6px 16px; border-radius: var(--ui-radius-lg); background: var(--ui-pill); font-size: clamp(var(--ui-text-xl), 3.2vh, var(--ui-text-3xl)); font-weight: var(--ui-weight-heavy); letter-spacing: 0.12em; text-transform: uppercase; animation: front-pulse 1.6s ease-in-out infinite; }
+#front .front-skip { position: absolute; bottom: calc(40px + env(safe-area-inset-bottom)); margin: 0; padding: 4px 10px; border-radius: var(--ui-radius-sm); background: var(--ui-pill); font-size: var(--ui-text-sm); }
 #front[data-phase="title"] .front-skip { display: none; }
 #front .front-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; cursor: default; }
 #front #skater-select { position: static; }
 #front .front-settings {
-  min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
-  background: rgba(11, 11, 18, 0.7); color: var(--atl-paper, #f3f3f7); font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer;
+  min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
 }
-#front .front-settings kbd { font: inherit; opacity: 0.75; margin-left: 6px; }
-#front button:focus-visible { outline: 3px solid #ff5fb2; outline-offset: 2px; }
+#front .front-settings kbd { font: inherit; color: var(--ui-text-muted); margin-left: 6px; }
+#front .front-facts {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
+  background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.04em; text-decoration: underline; cursor: pointer;
+}
 body.reduced-motion #front .front-press { animation: none; }
 @media (prefers-reduced-motion: reduce) { #front .front-press { animation: none; } }
-@keyframes front-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes front-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--ui-pink-ring); } 50% { box-shadow: 0 0 0 6px var(--ui-pink-ring-0); } }
 /* The game UI hides under the front screen. The canvas, the load screen,
    dialogs, the ODbL attribution, and the front screen stay. */
 body.front-open > :not(#stage):not(#front):not(#loader):not(#attribution):not(dialog):not(style):not(script) { visibility: hidden !important; }
@@ -64,7 +71,7 @@ body.front-open > :not(#stage):not(#front):not(#loader):not(#attribution):not(di
 // - settingsOpen(): true while the settings dialog is open.
 // - skaterNav: the skater select <nav>; it moves into the title screen and
 //   back to `body` when the game starts.
-export function createFrontScreen({ plan, touch = false, root = document.body, skaterNav = null, onPhase = () => {}, onSettings = () => {}, onGesture = () => {}, settingsOpen = () => false, settingsCode = "KeyO", reducedMotion = () => false, win = window } = {}) {
+export function createFrontScreen({ plan, touch = false, root = document.body, skaterNav = null, onPhase = () => {}, onSettings = () => {}, onGesture = () => {}, settingsOpen = () => false, settingsCode = "KeyO", factsHref = FACTS_PAGE, reducedMotion = () => false, win = window } = {}) {
   let state = createFront(plan);
   if (state.phase === "play") return null;
 
@@ -94,16 +101,23 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
   skaterButtons.forEach((b, i) => b.setAttribute("aria-keyshortcuts", String(i + 1)));
   const settings = Object.assign(document.createElement("button"), { type: "button", className: "front-settings", textContent: "SETTINGS" });
   settings.setAttribute("aria-keyshortcuts", "O");
-  if (!touch) settings.append(Object.assign(document.createElement("kbd"), { textContent: "O" }));
-  // As the skater select: the button never keeps the focus, so Space and
-  // Enter start the game, also after the settings dialog closes and gives
-  // the focus back. The O key opens the settings from the keyboard.
-  settings.addEventListener("focus", () => settings.blur());
+  if (!touch) settings.append(Object.assign(document.createElement("kbd"), { textContent: "O", ariaHidden: "true" }));
+  // As the skater select: a tap or a click removes the focus, so Space and
+  // Enter start the game, also after the settings dialog closes. The O key
+  // opens the settings from the keyboard. A keyboard user can also move the
+  // focus here with Tab and press Enter or Space; then the focus stays, and
+  // it comes back to this button when the dialog closes (#259).
   settings.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (e.detail > 0) settings.blur();
     openSettings();
   });
   row.appendChild(settings);
+  // The accessible text page (#259): all the facts and the story cards,
+  // with their sources, for a player who cannot use the 3D game.
+  const facts = Object.assign(document.createElement("a"), { className: "front-facts", href: factsHref, textContent: FACTS_LINK_TEXT });
+  facts.addEventListener("click", (e) => e.stopPropagation());
+  row.appendChild(facts);
   title.appendChild(row);
   el.appendChild(title);
   const skip = Object.assign(document.createElement("p"), { className: "front-skip", textContent: touch ? "Tap to skip" : "Press any key to skip" });
@@ -139,10 +153,15 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
 
   function onKey(e) {
     if (state.phase === "play" || settingsOpen()) return;
-    // A key in the skater select or on the Settings button: Enter and Space
-    // press that button, Tab moves the focus.
-    const inButton = e.target instanceof Element && e.target.closest?.("#front button");
-    if (inButton && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) return;
+    // A key in the skater select, on the Settings button or on the text page
+    // link: Enter and Space press it, Tab moves the focus.
+    const inButton = e.target instanceof Element && e.target.closest?.("#front button, #front a");
+    if (inButton && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) {
+      // The game input cancels each bound key (Space is the jump). Stop the
+      // key here, so the browser still presses the button or the link.
+      e.stopImmediatePropagation();
+      return;
+    }
     e.stopImmediatePropagation();
     onGesture();
     if (state.phase === "title" && e.code === settingsCode && !e.repeat) {
@@ -169,7 +188,7 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
   el.addEventListener("pointerdown", (e) => {
     if (state.phase === "play" || settingsOpen()) return;
     onGesture();
-    if (e.target instanceof Element && e.target.closest("button, nav")) return;
+    if (e.target instanceof Element && e.target.closest("button, nav, a")) return;
     e.preventDefault();
     apply(frontPress(state));
   });

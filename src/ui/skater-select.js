@@ -67,8 +67,9 @@ export function createSkaterSwitch({ current, load, apply, onError = () => {} })
   };
 }
 
-// Adds the menu to `root`. Each button removes its focus at once, so that
-// Space and the arrow keys stay with the game. With `onSelect(id)` a click
+// Adds the menu to `root`. A tap or a click removes the focus from the
+// button, so that Space and the arrow keys stay with the game. A keyboard
+// user (Tab, then Enter or Space) keeps the focus, as on the minimap (#259). With `onSelect(id)` a click
 // asks the game to switch the skater in place (it returns a promise of
 // true when it applies); without it, a click loads the page again with
 // that skater. The button of a skater that loads has aria-busy="true".
@@ -89,9 +90,9 @@ export function createSkaterSelect(root, current, { location = window.location, 
     b.title = `${s.name} "${s.tag}", ${s.home}`;
     b.append(Object.assign(document.createElement("strong"), { textContent: s.name }));
     b.append(Object.assign(document.createElement("span"), { textContent: s.tag }));
-    b.addEventListener("focus", () => b.blur());
     b.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (e.detail > 0) b.blur();
       if (!onSelect) {
         if (s.id !== current) location.assign(skaterUrl(location.href, s.id));
         return;

@@ -59,6 +59,7 @@ export function canMerge(parts) {
   return parts.every(
     (p) =>
       p.isSkinnedMesh &&
+      !p.morphTargetInfluences?.length && // The merged geometry drops shape keys.
       sameSkeleton(p.skeleton, a.skeleton) &&
       p.parent === a.parent &&
       p.bindMatrix.equals(a.bindMatrix) &&

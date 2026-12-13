@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { NO_LOOK, cameraGoal, cameraPivot, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
+import { yawFromHeading } from "../sim/skate/controller.js";
+import { NO_LOOK, cameraGoal, cameraPivot, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, smoothFactor, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
 import { CAMERA_FX, cameraFxOffsets, createCameraFx, stepCameraFx } from "../sim/camera-fx.js";
 import { CAMERA } from "../sim/skate/constants.js";
 import { ALL_GROUPS, GROUP, collisionGroups } from "../physics/world.js";
@@ -33,7 +34,202 @@ import { createShake, feelTriggers, fovTarget, motionPolicy, shakeAngles, shakeP
 // the camera off the clip ray, where the clip margin does not protect it.
 const FX_TUNING = { ...CAMERA_FX, speedFov: 0 };
 
-export function createFollowCamera(camera, { RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}) }) {
+// --- The next skate feature (#474) ----------------------------------------
+//
+// On a straight approach the skater is between the camera and the rail: her
+// body covers the rail from about 8 m (wide screen) or 11 m (tall screen) to
+// the snap. On a tall screen a carve also puts the rail out of the narrow
+// frame. So the camera turns a small angle around the skater (`lead`, an
+// orbit offset like the swing) to show the next feature at one side of her,
+// or to bring it back into the frame. The functions below are pure: plain
+// arrays, no Three.js. The lead is render state only; the simulation does not
+// read it. With reduced motion the lead stays 0.
+export const FEATURE_VIEW = {
+  far: 24, // m: a feature farther than this is not the next feature. min 12 / typical 24 / max 40.
+  near: 1.5, // m: a feature nearer than this is at the skates; the lead lets go. min 0.5 / typical 1.5 / max 3.
+  cone: 0.9, // rad from the heading: a feature in this cone can become the next feature. min 0.5 / typical 0.9 / max 1.3.
+  keepCone: 1.25, // rad: the next feature stays the next feature in this wider cone. min cone / typical 1.25 / max 1.6.
+  turnCost: 8, // m of distance that 1 rad off the heading costs in the choice. min 0 / typical 8 / max 20.
+  keepBonus: 3, // m in favor of the feature that is already the next feature. min 0 / typical 3 / max 8.
+  bodyHalf: 0.35, // m: half the width of the skater on the screen. min 0.25 / typical 0.35 / max 0.5.
+  bodyTop: 1.7, // m above the feet: the top of the skater. min 1.5 / typical 1.7 / max 1.9.
+  clear: 0.07, // rad kept between the side of the skater and the feature. min 0.02 / typical 0.07 / max 0.12.
+  coverAhead: 4, // m before the body covers the feature that the lead starts. min 0 / typical 4 / max 8.
+  frame: 0.72, // part of the half width of the frame that holds the feature. min 0.5 / typical 0.72 / max 0.9.
+  max: 0.42, // rad: the largest lead. min 0.2 / typical 0.42 / max 0.7.
+  rate: 0.7, // rad/s: the largest lead speed. min 0.3 / typical 0.7 / max 2.
+  smoothing: 6, // 1/s rate the lead chases its target. min 1.5 / typical 6 / max 10.
+  deadband: 0.02, // rad: a target change smaller than this does not move the lead. min 0 / typical 0.02 / max 0.06.
+};
+
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Pure: the skate features the camera can lead to. `grindables` are the grind
+// edges of the level ({ id, feature, points }); only the placed skate objects
+// (":object:" in the id) count, not each curb of the city. `placements` are
+// the skate objects ({ id, kind, position }); a ramp has no grind edge, so it
+// is one point. Returns [{ id, object, kind, a, b }] with a and b as [x, y, z].
+export function skateFeatures(grindables = [], placements = []) {
+  const out = [];
+  for (const g of grindables ?? []) {
+    if (!g?.id?.includes(":object:") || !(g.points?.length >= 2)) continue;
+    out.push({ id: g.id, object: g.feature ?? g.id, kind: g.id.split(":")[0], a: [...g.points[0]], b: [...g.points[g.points.length - 1]] });
+  }
+  for (const p of placements ?? []) {
+    if (p?.kind !== "ramp" || !p.position) continue;
+    out.push({ id: p.id, object: p.id, kind: "ramp", a: [...p.position], b: [...p.position] });
+  }
+  return out;
+}
+
+// Pure: the point of the segment a-b nearest to `p` in the ground plane.
+export function nearestOnFeature(feature, p) {
+  const { a, b } = feature;
+  const dx = b[0] - a[0];
+  const dz = b[2] - a[2];
+  const len2 = dx * dx + dz * dz;
+  const t = len2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / len2));
+  return [a[0] + dx * t, a[1] + (b[1] - a[1]) * t, a[2] + dz * t];
+}
+
+// Pure: the next feature for a skater, or null. The feature is in the cone
+// about the skater heading and between `near` and `far`. The nearest wins,
+// with a cost for the turn to it. `current` (a feature id) stays the choice in
+// a wider cone, so a carve does not change the feature at each swing. The
+// feature under the skates (skater.grind.id) is not the next feature.
+// Returns { feature, point, distance, bearing }: `bearing` is the angle of
+// the point from the skater heading, in the sense of the skater yaw.
+export function pickFeature(skater, features, current = null, k = FEATURE_VIEW) {
+  const p = skater.position;
+  const riding = skater.state === "grind" ? skater.grind?.id : null;
+  let best = null;
+  for (const feature of features ?? []) {
+    if (feature.id === riding) continue;
+    const point = nearestOnFeature(feature, p);
+    const dx = point[0] - p[0];
+    const dz = point[2] - p[2];
+    const distance = Math.hypot(dx, dz);
+    if (distance > k.far || distance < k.near) continue;
+    const bearing = distance < 1e-6 ? 0 : wrapAngle(yawFromHeading(dx, dz) - skater.yaw);
+    const kept = feature.id === current || feature.object === current;
+    if (Math.abs(bearing) > (kept ? k.keepCone : k.cone)) continue;
+    const cost = distance + Math.abs(bearing) * k.turnCost - (kept ? k.keepBonus : 0);
+    if (!best || cost < best.cost) best = { feature, point, distance, bearing, cost };
+  }
+  if (!best) return null;
+  const { cost: _cost, ...out } = best;
+  return out;
+}
+
+// Pure: the distance ahead of the skater up to which her body covers a point
+// on the camera axis. `range` is the ground distance from the camera to the
+// skater, `height` the camera height above her feet, `y` the height of the
+// point above her feet. Infinity when the camera is at or below her top.
+export function coverDistance(range, height, y = 0, k = FEATURE_VIEW) {
+  if (y >= k.bodyTop) return 0;
+  if (height <= k.bodyTop) return Infinity;
+  return (range * (k.bodyTop - y)) / (height - k.bodyTop);
+}
+
+// Pure: the angle at the camera between the skater and a point at `distance`
+// m from her and `angle` rad from the camera axis through her. `range` is
+// the ground distance from the camera to the skater.
+export function sideAngle(distance, angle, range) {
+  return Math.atan2(distance * Math.sin(angle), range + distance * Math.cos(angle));
+}
+
+// The angle about the skater that puts the point at `want` rad from her, as
+// seen from the camera. The inverse of sideAngle. Null when no angle does.
+function angleFor(want, distance, range) {
+  const t = Math.tan(want);
+  const q = (t * range) / (distance * Math.hypot(1, t));
+  if (Math.abs(q) > 1) return null;
+  return Math.asin(q) + Math.atan(t);
+}
+
+// Pure: the lead (orbit offset in rad, in the sense of the look yaw) that
+// shows a feature point. `target`: { distance, angle, y }, with `angle` the
+// angle of the point from the camera heading about the skater (in the sense
+// of the yaw) and `y` its height above her feet. `view`: { range, height,
+// halfWidth, side }: the ground range and the height of the camera, the half
+// width of the frame in rad, and the side (+1 or -1) to use when the point is
+// dead ahead. The lead is 0 when the point is in the frame and clear of her.
+export function leadTarget(target, view, k = FEATURE_VIEW) {
+  if (!target || !(target.distance > 0)) return 0;
+  const { distance, angle } = target;
+  const { range, height, halfWidth } = view;
+  const now = sideAngle(distance, angle, range);
+  const outer = halfWidth * k.frame;
+  const inner = Math.min(Math.atan(k.bodyHalf / range) + k.clear, outer);
+  const clamp = (v) => Math.max(-k.max, Math.min(k.max, v));
+  // Out of the frame: turn toward the point until it is at the frame limit.
+  if (Math.abs(now) > outer) {
+    const side = Math.sign(now);
+    const at = angleFor(side * outer, distance, range);
+    return at === null ? clamp(side * k.max) : clamp(wrapAngle(angle - at));
+  }
+  // Behind the skater on the screen: turn away until it is clear of her side.
+  const covered = distance < coverDistance(range, height, target.y ?? 0, k) + k.coverAhead;
+  if (covered && Math.abs(now) < inner) {
+    const side = view.side || (Math.abs(now) > 1e-3 ? Math.sign(now) : 1);
+    // The point goes to `side` of her: the camera turns to the other side.
+    const at = angleFor(side * inner, distance, range);
+    return at === null ? clamp(-side * k.max) : clamp(wrapAngle(angle - at));
+  }
+  return 0;
+}
+
+// Pure: one frame of the lead toward its target: smoothed, and no faster
+// than `rate`. A target change inside the deadband does not start a move.
+export function stepLead(lead, target, dt, k = FEATURE_VIEW) {
+  const gap = target - lead;
+  if (Math.abs(gap) < 1e-4) return target;
+  if (target !== 0 && Math.abs(gap) < k.deadband) return lead;
+  const max = k.rate * dt;
+  return lead + Math.max(-max, Math.min(max, gap * smoothFactor(k.smoothing, dt)));
+}
+
+// Pure: a point in the normalized screen of a camera at `position` that
+// looks at `lookAt`, with a vertical field of view `fov` (deg) and `aspect`
+// (width / height). { x, y } are -1..1 in the frame; `z` is the depth in m
+// (negative behind the camera).
+export function screenPoint(position, lookAt, point, fov, aspect) {
+  let f = [lookAt[0] - position[0], lookAt[1] - position[1], lookAt[2] - position[2]];
+  const fl = Math.hypot(f[0], f[1], f[2]) || 1;
+  f = [f[0] / fl, f[1] / fl, f[2] / fl];
+  let r = [-f[2], 0, f[0]];
+  const rl = Math.hypot(r[0], r[2]) || 1;
+  r = [r[0] / rl, 0, r[2] / rl];
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const d = [point[0] - position[0], point[1] - position[1], point[2] - position[2]];
+  const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+  const t = Math.tan((fov * Math.PI) / 360);
+  if (Math.abs(z) < 1e-9) return { x: 0, y: 0, z: 0 };
+  return { x: (d[0] * r[0] + d[2] * r[2]) / (z * t * aspect), y: (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / (z * t), z };
+}
+
+// Pure: how much of a feature the player can see. 11 points on the feature:
+// `inFrame` is the part in the frame, `clear` the part in the frame and not
+// behind the skater's body (a box from her feet to her top). 0..1 each.
+export function featureView(position, lookAt, skaterPosition, feature, fov, aspect, k = FEATURE_VIEW) {
+  const feet = screenPoint(position, lookAt, skaterPosition, fov, aspect);
+  const top = screenPoint(position, lookAt, [skaterPosition[0], skaterPosition[1] + k.bodyTop, skaterPosition[2]], fov, aspect);
+  const half = feet.z > 0 ? k.bodyHalf / (feet.z * Math.tan((fov * Math.PI) / 360) * aspect) : 0;
+  const N = 10;
+  let inFrame = 0;
+  let clear = 0;
+  for (let i = 0; i <= N; i += 1) {
+    const p = [0, 1, 2].map((j) => feature.a[j] + ((feature.b[j] - feature.a[j]) * i) / N);
+    const q = screenPoint(position, lookAt, p, fov, aspect);
+    if (!(q.z > 0) || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue;
+    inFrame += 1;
+    const behind = feet.z > 0 && q.z > feet.z && Math.abs(q.x - feet.x) < half && q.y > Math.min(feet.y, top.y) && q.y < Math.max(feet.y, top.y);
+    if (!behind) clear += 1;
+  }
+  return { inFrame: inFrame / (N + 1), clear: clear / (N + 1) };
+}
+
+export function createFollowCamera(camera, { RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}), features = [], lead: leadOn = true }) {
   // The first pose uses the tuning for the screen shape, so a tall screen
   // does not start at the landscape pose and ease in after each reset.
   let state = createCameraState(skater, framingFor(camera.aspect));
@@ -53,6 +249,12 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
   let forcedBoost = null;
   let shakeAt = null;
   let swing = 0;
+  // The lead to the next skate feature (#474): the orbit offset, the feature,
+  // the side of the skater that shows it, and what the player sees of it.
+  let lead = 0;
+  let next = null;
+  let leadSide = 0;
+  let seen = null;
   if (camera.isPerspectiveCamera && camera.userData.baseFov === undefined) camera.userData.baseFov = camera.fov;
 
   function wallDistance(cam, pivot) {
@@ -113,10 +315,45 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     // keeps only a smaller speed FOV (prefers-reduced-motion, ?camfx=0).
     update(current, dt, lookDelta = null, events = [], fxOpts = {}) {
       look = stepLook(look, lookDelta ?? NO_LOOK, dt);
-      const orbit = (offset) => (offset === 0 ? look : { yaw: look.yaw + offset, pitch: look.pitch });
       const k = framingFor(camera.aspect);
-      state = stepCamera(state, current, dt, k, orbit(swing));
       const pivot = cameraPivot(current);
+      // The lead to the next feature. Off with reduced motion, on vert, while
+      // the player turns the camera, and while a wall swings the camera.
+      next = features.length ? pickFeature(current, features, next?.feature.id ?? null) : null;
+      const fov = camera.userData.baseFov ?? camera.fov ?? 60;
+      const still = motion().reducedMotion || fxOpts.reduced;
+      let want = 0;
+      if (leadOn && next && !still && !isVert(current) && swing === 0 && look.yaw === 0 && look.pitch === 0) {
+        const base = cameraGoal(current, state.yaw, k, look);
+        const range = Math.hypot(base.position[0] - current.position[0], base.position[2] - current.position[2]);
+        const target = { distance: next.distance, angle: wrapAngle(current.yaw + next.bearing - state.yaw), y: next.point[1] - current.position[1] };
+        // The side of the skater for the feature: the side of the middle of
+        // the feature, so a rail at an angle does not cross behind her. For
+        // a rail dead ahead, the side in use.
+        const f = next.feature;
+        const mx = (f.a[0] + f.b[0]) / 2 - current.position[0];
+        const mz = (f.a[2] + f.b[2]) / 2 - current.position[2];
+        const mid = sideAngle(Math.hypot(mx, mz), wrapAngle(yawFromHeading(mx, mz) - state.yaw), range);
+        const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : leadSide };
+        want = leadTarget(target, view);
+        // The lead does not go where a wall, the fence or a tree blocks the
+        // camera: try the other side of the skater, then no lead.
+        if (want !== 0) {
+          const clearAt = (offset) => blockers(pivot, cameraGoal(current, state.yaw, k, { yaw: look.yaw + offset, pitch: look.pitch }).position).distance === Infinity;
+          if (!clearAt(want)) {
+            const shown = Math.sign(sideAngle(target.distance, target.angle - want, range)) || 1;
+            const other = leadSide === 0 ? leadTarget(target, { ...view, side: -shown }) : 0;
+            want = other !== 0 && Math.sign(other) !== Math.sign(want) && clearAt(other) ? other : 0;
+          }
+          // The side of the skater where the lead shows the feature.
+          if (want !== 0) leadSide = Math.sign(sideAngle(target.distance, target.angle - want, range)) || leadSide;
+        }
+      }
+      // The side holds while a lead is on, so the camera does not change sides.
+      if (want === 0 && Math.abs(lead) < 1e-3) leadSide = 0;
+      lead = leadOn ? stepLead(lead, want, dt) : 0;
+      const orbit = (offset) => (offset + lead === 0 ? look : { yaw: look.yaw + offset + lead, pitch: look.pitch });
+      state = stepCamera(state, current, dt, k, orbit(swing));
       let hits = blockers(pivot, state.position);
       let full = Math.hypot(state.position[0] - pivot[0], state.position[1] - pivot[1], state.position[2] - pivot[2]);
       // Swing around the skater when a blocker is close (not on vert, where
@@ -147,6 +384,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
         camera.position.set(pivot[0] + (pos[0] - pivot[0]) * f, pivot[1] + (pos[1] - pivot[1]) * f, pivot[2] + (pos[2] - pivot[2]) * f);
       } else camera.position.set(pos[0], pos[1], pos[2]);
       camera.lookAt(placed.lookAt[0], placed.lookAt[1], placed.lookAt[2]);
+      seen = next ? featureView([camera.position.x, camera.position.y, camera.position.z], placed.lookAt, current.position, next.feature, fov, camera.aspect) : null;
 
       fx = stepCameraFx(fx, current, events, dt, fxOpts, FX_TUNING);
       offsets = cameraFxOffsets(fx, FX_TUNING);
@@ -182,6 +420,10 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       look = createLook();
       allowed = Infinity;
       swing = 0;
+      lead = 0;
+      next = null;
+      leadSide = 0;
+      seen = null;
       shake = createShake();
       fovBoost = 0;
     },
@@ -199,6 +441,12 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     // The orbit offset (rad) of the swing around a close blocker.
     get swing() {
       return swing;
+    },
+    // The next skate feature (#474), or null: its id and kind, the distance
+    // (m) and the bearing (rad) from the skater, the lead (rad), and the part
+    // of it in the frame and clear of the skater (0..1 each).
+    get feature() {
+      return next ? { id: next.feature.id, object: next.feature.object, kind: next.feature.kind, distance: next.distance, bearing: next.bearing, lead, ...seen } : { id: null, lead };
     },
     get lastHit() {
       return lastHit;

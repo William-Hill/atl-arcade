@@ -1,0 +1,43 @@
+# Nia on flat ground: speed (m/s) at the end of each second, push cadence in ticks (down/period at 60 Hz)
+## after (stroke clock runs only while push is held)
+pushCooldown 0.392
+held         6.38 11.07 11.68 11.57
+tap 3/12 ticks 1.12 1.31 2.64 2.93
+tap 6/12 ticks 2.32 5.02 7.16 8.08
+tap 6/24 ticks 1.57 1.22 2.67 2.82
+tap 12/24 ticks 3.44 4.96 7.55 7.95
+tap 6/30 ticks 0.53 0.95 1.26 1.62
+tap 12/30 ticks 1.92 3.64 5.03 6.07
+tap 18/30 ticks 3.38 6.27 8.2 9.53
+## kicker line (ramp_kicker of the feature set on flat ground), after
+push to 3 release 3 m before foot: {"foot":1.63,"launch":null,"land":null,"after5":null,"stop":null}
+push to 4 release 3 m before foot: {"foot":2.94,"launch":null,"land":null,"after5":null,"stop":null}
+push to 5 release 3 m before foot: {"foot":4.07,"launch":null,"land":null,"after5":null,"stop":null}
+push to 6 release 3 m before foot: {"foot":5.2,"launch":{"from":"launch","up":1.63,"along":1.97},"land":{"speed":1.97,"air":0.32},"after5":null,"stop":1.53}
+push to 8 release 3 m before foot: {"foot":7.21,"launch":{"from":"launch","up":3.54,"along":4.27},"land":{"speed":4.27,"air":0.45},"after5":1.83,"stop":6.35}
+push to 10 release 3 m before foot: {"foot":9.14,"launch":{"from":"launch","up":5.02,"along":6.06},"land":{"speed":6.06,"air":0.58},"after5":4.17,"stop":11.15}
+push to 99 release 3 m before foot: {"foot":10.47,"launch":{"from":"launch","up":5.98,"along":7.21},"land":{"speed":7.21,"air":0.67},"after5":5.42,"stop":14.39}
+held to lip: {"foot":11.6,"launch":{"from":"launch","up":6.66,"along":8.03},"land":{"speed":8.03,"air":0.73},"after5":6.22,"stop":16.66}
+taps 100/400 ms: {"foot":4.31,"launch":null,"land":null,"after5":null,"stop":null}
+taps 300/500 ms: {"foot":9.65,"launch":{"from":"launch","up":5.45,"along":6.58},"land":{"speed":6.58,"air":0.62},"after5":4.74,"stop":12.6}
+## before
+pushCooldown 0.392
+held         6.38 11.07 11.68 11.57
+tap 3/12 ticks 0.47 1.3 1.56 2.31
+tap 6/12 ticks 2.29 5.01 6.44 8.07
+tap 6/24 ticks 0.15 0 0.15 0
+tap 12/24 ticks 3.34 4.8 7.29 7.72
+tap 6/30 ticks 0 0 0 0
+tap 12/30 ticks 1.82 3.46 4.81 5.83
+tap 18/30 ticks 4.01 7.23 9.4 10.7
+## kicker line, before
+push to 3 release 3 m before foot: {"foot":1.49,"launch":null,"land":null,"after5":null,"stop":null}
+push to 4 release 3 m before foot: {"foot":2.96,"launch":null,"land":null,"after5":null,"stop":null}
+push to 5 release 3 m before foot: {"foot":4.04,"launch":null,"land":null,"after5":null,"stop":null}
+push to 6 release 3 m before foot: {"foot":5.12,"launch":{"from":"launch","up":1.58,"along":1.91},"land":{"speed":1.91,"air":0.3},"after5":null,"stop":1.44}
+push to 8 release 3 m before foot: {"foot":7.18,"launch":{"from":"launch","up":3.59,"along":4.33},"land":{"speed":4.33,"air":0.45},"after5":1.94,"stop":6.49}
+push to 10 release 3 m before foot: {"foot":9.18,"launch":{"from":"launch","up":5.09,"along":6.14},"land":{"speed":6.14,"air":0.58},"after5":4.26,"stop":11.38}
+push to 99 release 3 m before foot: {"foot":10.47,"launch":{"from":"launch","up":5.98,"along":7.21},"land":{"speed":7.21,"air":0.67},"after5":5.42,"stop":14.39}
+held to lip: {"foot":11.6,"launch":{"from":"launch","up":6.66,"along":8.03},"land":{"speed":8.03,"air":0.73},"after5":6.22,"stop":16.66}
+taps 100/400 ms: {"foot":null,"launch":null,"land":null,"after5":null,"stop":null}
+taps 300/500 ms: {"foot":10.54,"launch":{"from":"launch","up":5.88,"along":7.09},"land":{"speed":7.09,"air":0.67},"after5":5.29,"stop":14.04}

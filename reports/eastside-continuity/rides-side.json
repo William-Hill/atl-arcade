@@ -1,6 +1,6 @@
 {
   "issue": 477,
-  "date": "2026-12-13T19:41:33.005Z",
+  "date": "2026-12-13T20:14:49.746Z",
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "viewport": {
     "width": 960,
@@ -1842,6 +1842,2201 @@
           "loading": [
             "zone3:ralph-mcgill"
           ]
+        }
+      ]
+    },
+    "side-w1396654850": {
+      "id": "w1396654850",
+      "kind": "path",
+      "name": null,
+      "trailMeters": 853,
+      "near": "Willoughby Way park access",
+      "length": 62,
+      "out": 40,
+      "planned": {
+        "meters": 101.98,
+        "ticks": 1265,
+        "end": [
+          314.5123164587869,
+          22.73399899969085,
+          -159.12925326766452
+        ],
+        "offTrack": 4.08
+      },
+      "end": [
+        314.5123164587869,
+        22.73399899969085,
+        -159.12925326766452
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 253,
+      "medianFps": 1.2,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.342,
+      "minClearanceAt": {
+        "at": [
+          297,
+          23.1,
+          -139.7
+        ],
+        "meters": 878,
+        "near": "Willoughby Way park access",
+        "tick": 8029
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          294,
+          23,
+          -149.3
+        ],
+        "meters": 868,
+        "near": "Willoughby Way park access",
+        "tick": 8169
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w1396654850",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            306.4,
+            22.6,
+            -180.5
+          ],
+          "meters": 841,
+          "near": "Willoughby Way park access",
+          "tick": 7339,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w1396654850-turn.jpg",
+          "skater": [
+            305.07,
+            22.74,
+            -161.19
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1431135526": {
+      "id": "w1431135526",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 899,
+      "near": "Willoughby Way park access",
+      "length": 104,
+      "out": 40,
+      "planned": {
+        "meters": 103.92,
+        "ticks": 1206,
+        "end": [
+          326.88206151086314,
+          23.055719903827754,
+          -115.15469007751797
+        ],
+        "offTrack": 4.5
+      },
+      "end": [
+        326.88206151086314,
+        23.055719903827754,
+        -115.15469007751797
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 241,
+      "medianFps": 1.2,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.383,
+      "minClearanceAt": {
+        "at": [
+          285.5,
+          22.8,
+          -123.9
+        ],
+        "meters": 890,
+        "near": "Willoughby Way park access",
+        "tick": 9219
+      },
+      "minScreenHeight": 0.195,
+      "minScreenHeightAt": {
+        "at": [
+          303.1,
+          22.8,
+          -122.2
+        ],
+        "meters": 897,
+        "near": "Willoughby Way park access",
+        "tick": 8994
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w1431135526",
+        "w1396654850",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            321,
+            22.8,
+            -137.3
+          ],
+          "meters": 887,
+          "near": "Willoughby Way park access",
+          "tick": 8624,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w1431135526-turn.jpg",
+          "skater": [
+            318.7,
+            22.88,
+            -124.2
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w186813134": {
+      "id": "w186813134",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1013,
+      "near": "Freedom Parkway",
+      "length": 153,
+      "out": 40,
+      "planned": {
+        "meters": 103.48,
+        "ticks": 1205,
+        "end": [
+          337.18618983065915,
+          24.237321536156724,
+          -2.464118318312055
+        ],
+        "offTrack": 4.04
+      },
+      "end": [
+        337.18618983065915,
+        24.237321536156724,
+        -2.464118318312055
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 241,
+      "medianFps": 1.2,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.119,
+      "minClearanceAt": {
+        "at": [
+          330.3,
+          24.1,
+          -11.6
+        ],
+        "meters": 1015,
+        "near": "Freedom Parkway",
+        "tick": 10864
+      },
+      "minScreenHeight": 0.183,
+      "minScreenHeightAt": {
+        "at": [
+          330.9,
+          24,
+          -11.7
+        ],
+        "meters": 1015,
+        "near": "Freedom Parkway",
+        "tick": 10869
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 2,
+      "hiddenBy": [
+        {
+          "mesh": "peds",
+          "frames": 1,
+          "first": {
+            "at": [
+              334.9,
+              24.1,
+              -12.5
+            ],
+            "meters": 1014,
+            "near": "Freedom Parkway",
+            "tick": 10029
+          },
+          "last": {
+            "at": [
+              334.9,
+              24.1,
+              -12.5
+            ],
+            "meters": 1014,
+            "near": "Freedom Parkway",
+            "tick": 10029
+          }
+        },
+        {
+          "mesh": "Powder-coated_and_galvanized_steel001",
+          "frames": 1,
+          "first": {
+            "at": [
+              300.5,
+              25.8,
+              -1.8
+            ],
+            "meters": 1028,
+            "near": "Freedom Parkway",
+            "tick": 10494
+          },
+          "last": {
+            "at": [
+              300.5,
+              25.8,
+              -1.8
+            ],
+            "meters": 1028,
+            "near": "Freedom Parkway",
+            "tick": 10494
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w186813134",
+        "w182470305",
+        "ground",
+        "zone3:skatepark:street-course"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            338.2,
+            24,
+            -25.4
+          ],
+          "meters": 1001,
+          "near": "Freedom Parkway",
+          "tick": 9849,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "idle",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 52,
+          "file": "side-w186813134-turn.jpg",
+          "skater": [
+            332.33,
+            23.99,
+            -11.97
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w186814447": {
+      "id": "w186814447",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1088,
+      "near": "Freedom Parkway",
+      "length": 24,
+      "out": 24,
+      "planned": {
+        "meters": 69.94,
+        "ticks": 898,
+        "end": [
+          333.8970019930621,
+          24.753808771325943,
+          72.95543160677107
+        ],
+        "offTrack": 4.01
+      },
+      "end": [
+        333.8970019930621,
+        24.753808771325943,
+        72.95543160677107
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 179,
+      "medianFps": 0.9,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": -2.072,
+      "minClearanceAt": {
+        "at": [
+          336.1,
+          24.8,
+          61.2
+        ],
+        "meters": 1087,
+        "near": "Freedom Parkway",
+        "tick": 11209
+      },
+      "minScreenHeight": 0.19,
+      "minScreenHeightAt": {
+        "at": [
+          346.6,
+          24.1,
+          71.1
+        ],
+        "meters": 1095,
+        "near": "Freedom Parkway",
+        "tick": 11669
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 1,
+      "hiddenBy": [
+        {
+          "mesh": "bridge-freedom-parkway_lod0_1",
+          "frames": 1,
+          "first": {
+            "at": [
+              336.1,
+              24.8,
+              61.2
+            ],
+            "meters": 1087,
+            "near": "Freedom Parkway",
+            "tick": 11209
+          },
+          "last": {
+            "at": [
+              336.1,
+              24.8,
+              61.2
+            ],
+            "meters": 1087,
+            "near": "Freedom Parkway",
+            "tick": 11209
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w186814447",
+        "r12045420-4"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            335.9,
+            24.9,
+            50.2
+          ],
+          "meters": 1076,
+          "near": "Freedom Parkway",
+          "tick": 11074,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "loading",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            335.9,
+            24.8,
+            57.4
+          ],
+          "meters": 1084,
+          "near": "Freedom Parkway",
+          "tick": 11174,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 36,
+          "file": "side-w186814447-turn.jpg",
+          "skater": [
+            338.45,
+            24.75,
+            64.55
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w186814448": {
+      "id": "w186814448",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1119,
+      "near": "Freedom Parkway",
+      "length": 31,
+      "out": 31,
+      "planned": {
+        "meters": 86.42,
+        "ticks": 1114,
+        "end": [
+          327.3724040260566,
+          24.83073522054122,
+          103.01110735585523
+        ],
+        "offTrack": 3.88
+      },
+      "end": [
+        327.3724040260566,
+        24.83073522054122,
+        103.01110735585523
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 222,
+      "medianFps": 0.7,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": -1.323,
+      "minClearanceAt": {
+        "at": [
+          334.4,
+          24.6,
+          88
+        ],
+        "meters": 1114,
+        "near": "Freedom Parkway",
+        "tick": 12269
+      },
+      "minScreenHeight": 0.196,
+      "minScreenHeightAt": {
+        "at": [
+          341.7,
+          24.5,
+          80.7
+        ],
+        "meters": 1106,
+        "near": "Freedom Parkway",
+        "tick": 12379
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 1,
+      "grounds": [
+        "w83291377",
+        "r12045420-4",
+        "w186814448",
+        "w186814447",
+        "w186814446"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            332.4,
+            24.7,
+            80.6
+          ],
+          "meters": 1107,
+          "near": "Freedom Parkway",
+          "tick": 11989,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "idle",
+              "steel": "idle",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "idle",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 43,
+          "file": "side-w186814448-turn.jpg",
+          "skater": [
+            332.61,
+            24.5,
+            92.4
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1431135524": {
+      "id": "w1431135524",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1178,
+      "near": "Freedom Parkway",
+      "length": 37,
+      "out": 36,
+      "planned": {
+        "meters": 93.46,
+        "ticks": 1158,
+        "end": [
+          310.5560995537281,
+          25.273415770878543,
+          159.52233240132438
+        ],
+        "offTrack": 4.14
+      },
+      "end": [
+        310.5560995537281,
+        25.273415770878543,
+        159.52233240132438
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 231,
+      "medianFps": 1.1,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 1.606,
+      "minClearanceAt": {
+        "at": [
+          321.8,
+          24,
+          162.9
+        ],
+        "meters": 1189,
+        "near": "Freedom Parkway",
+        "tick": 13899
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          322.9,
+          23.8,
+          162.7
+        ],
+        "meters": 1188,
+        "near": "Freedom Parkway",
+        "tick": 13909
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w1431135524",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            317.5,
+            25,
+            137.6
+          ],
+          "meters": 1166,
+          "near": "Freedom Parkway",
+          "tick": 13119,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "loading",
+              "steel": "loading",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "loading",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            316.6,
+            25,
+            140.4
+          ],
+          "meters": 1169,
+          "near": "Freedom Parkway",
+          "tick": 13169,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "ready",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 48,
+          "file": "side-w1431135524-turn.jpg",
+          "skater": [
+            321.55,
+            24.24,
+            151.76
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w1431135523": {
+      "id": "w1431135523",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1207,
+      "near": "Freedom Parkway",
+      "length": 28,
+      "out": 27,
+      "planned": {
+        "meters": 78.19,
+        "ticks": 952,
+        "end": [
+          300.77062934847174,
+          25.547006977294505,
+          186.43335556863448
+        ],
+        "offTrack": 4.37
+      },
+      "end": [
+        300.77062934847174,
+        25.547006977294505,
+        186.43335556863448
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 190,
+      "medianFps": 1.1,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.239,
+      "minClearanceAt": {
+        "at": [
+          281.6,
+          26.7,
+          170.5
+        ],
+        "meters": 1210,
+        "near": "Freedom Parkway",
+        "tick": 14859
+      },
+      "minScreenHeight": 0.195,
+      "minScreenHeightAt": {
+        "at": [
+          303,
+          25.5,
+          176
+        ],
+        "meters": 1207,
+        "near": "Freedom Parkway",
+        "tick": 15109
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w1431135523",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            308.7,
+            25.3,
+            165
+          ],
+          "meters": 1195,
+          "near": "Freedom Parkway",
+          "tick": 14294,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "idle",
+              "highland": "idle",
+              "landings": "ready",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            304.3,
+            25.4,
+            175.7
+          ],
+          "meters": 1206,
+          "near": "Freedom Parkway",
+          "tick": 14444,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "loading",
+              "highland": "idle",
+              "landings": "ready",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            299.3,
+            25.5,
+            175.6
+          ],
+          "meters": 1208,
+          "near": "Freedom Parkway",
+          "tick": 14494,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "idle",
+              "landings": "ready",
+              "south-trail": "idle",
+              "freedom-west": "idle"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "idle",
+              "ladybird": "idle",
+              "mid": "idle",
+              "east": "idle",
+              "mariposa": "idle"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 39,
+          "file": "side-w1431135523-turn.jpg",
+          "skater": [
+            298.45,
+            25.55,
+            175.55
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w554592639": {
+      "id": "w554592639",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1569,
+      "near": "North Highland area",
+      "length": 26,
+      "out": 26,
+      "planned": {
+        "meters": 73.81,
+        "ticks": 914,
+        "end": [
+          63.27992712952364,
+          28.61923630846304,
+          453.7519330525346
+        ],
+        "offTrack": 3.91
+      },
+      "end": [
+        63.27992712952364,
+        28.61923630846304,
+        453.7519330525346
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 182,
+      "medianFps": 1,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": 2.075,
+      "minClearanceAt": {
+        "at": [
+          64.2,
+          28.8,
+          437.5
+        ],
+        "meters": 1569,
+        "near": "North Highland area",
+        "tick": 15944
+      },
+      "minScreenHeight": 0.19,
+      "minScreenHeightAt": {
+        "at": [
+          64.2,
+          28.8,
+          437.5
+        ],
+        "meters": 1569,
+        "near": "North Highland area",
+        "tick": 15944
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w554592639",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            81.2,
+            28.4,
+            439.5
+          ],
+          "meters": 1557,
+          "near": "North Highland area",
+          "tick": 15264,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "loading",
+              "landings": "ready",
+              "south-trail": "loading",
+              "freedom-west": "loading"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "loading",
+              "ladybird": "idle",
+              "mid": "loading",
+              "east": "idle",
+              "mariposa": "loading"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            79.1,
+            28.4,
+            441.1
+          ],
+          "meters": 1559,
+          "near": "North Highland area",
+          "tick": 15314,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "loading",
+              "ladybird": "idle",
+              "mid": "loading",
+              "east": "idle",
+              "mariposa": "loading"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            68.2,
+            28.6,
+            442.6
+          ],
+          "meters": 1569,
+          "near": "North Highland area",
+          "tick": 15464,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "idle",
+              "mid": "loading",
+              "east": "idle",
+              "mariposa": "loading"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            65.5,
+            28.7,
+            439.1
+          ],
+          "meters": 1569,
+          "near": "North Highland area",
+          "tick": 15514,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "idle",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "loading"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            60,
+            29.5,
+            432.2
+          ],
+          "meters": 1569,
+          "near": "North Highland area",
+          "tick": 15614,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "idle",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "idle",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "idle",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 38,
+          "file": "side-w554592639-turn.jpg",
+          "skater": [
+            68.23,
+            28.58,
+            442.61
+          ],
+          "loading": [
+            "zone6:mid",
+            "zone6:mariposa"
+          ]
+        }
+      ]
+    },
+    "side-w217602874": {
+      "id": "w217602874",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1785,
+      "near": "John Wesley Dobbs area",
+      "length": 22,
+      "out": 22,
+      "planned": {
+        "meters": 66.61,
+        "ticks": 826,
+        "end": [
+          -83.1683813829312,
+          31.51078290328264,
+          610.6485552250872
+        ],
+        "offTrack": 4.39
+      },
+      "end": [
+        -83.1683813829312,
+        31.51078290328264,
+        610.6485552250872
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 165,
+      "medianFps": 1.2,
+      "wallHits": 8,
+      "wallHitsAt": [
+        [
+          -96.49536207877024,
+          32.584104715098775,
+          590.5567580898742
+        ],
+        [
+          -96.6042648149425,
+          32.54456968638703,
+          590.7232585981862
+        ],
+        [
+          -96.68506168834092,
+          32.55297415247667,
+          590.8861921482282
+        ],
+        [
+          -96.74174070745858,
+          32.559564403566284,
+          591.0432292050227
+        ],
+        [
+          -96.7776528782899,
+          32.56454169022325,
+          591.1920615732635
+        ],
+        [
+          -96.79600811207969,
+          32.56811020563799,
+          591.331180781448
+        ],
+        [
+          -96.79977290210206,
+          32.57046747112262,
+          591.4597350691585
+        ],
+        [
+          -96.79160822160125,
+          32.571797711136696,
+          591.5773939909514
+        ]
+      ],
+      "minClearance": -7.15,
+      "minClearanceAt": {
+        "at": [
+          -96.8,
+          32.6,
+          591.3
+        ],
+        "meters": 1785,
+        "near": "John Wesley Dobbs area",
+        "tick": 16634
+      },
+      "minScreenHeight": 0.194,
+      "minScreenHeightAt": {
+        "at": [
+          -84.5,
+          31.7,
+          596.7
+        ],
+        "meters": 1785,
+        "near": "John Wesley Dobbs area",
+        "tick": 16824
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w217602874",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -71,
+            31.2,
+            591.2
+          ],
+          "meters": 1773,
+          "near": "John Wesley Dobbs area",
+          "tick": 16194,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "loading",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "loading",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "loading",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -72.5,
+            31.3,
+            593.4
+          ],
+          "meters": 1775,
+          "near": "John Wesley Dobbs area",
+          "tick": 16244,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "loading",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "loading",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -78.2,
+            31.4,
+            600.2
+          ],
+          "meters": 1784,
+          "near": "John Wesley Dobbs area",
+          "tick": 16344,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "loading",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -86.2,
+            31.9,
+            595.6
+          ],
+          "meters": 1785,
+          "near": "John Wesley Dobbs area",
+          "tick": 16444,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "idle",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 34,
+          "file": "side-w217602874-turn.jpg",
+          "skater": [
+            -83.21,
+            31.59,
+            597.62
+          ],
+          "loading": []
+        }
+      ]
+    },
+    "side-w217602876": {
+      "id": "w217602876",
+      "kind": "path",
+      "name": "Beltline Access Line",
+      "trailMeters": 1894,
+      "near": "Irwin Street",
+      "length": 16,
+      "out": 15,
+      "planned": {
+        "meters": 53.76,
+        "ticks": 704,
+        "end": [
+          -129.39165199919123,
+          32.42741064827186,
+          709.4201490645834
+        ],
+        "offTrack": 4.02
+      },
+      "end": [
+        -129.39165199919123,
+        32.42741064827186,
+        709.4201490645834
+      ],
+      "endError": 0,
+      "falls": 0,
+      "respawns": 0,
+      "frames": 140,
+      "medianFps": 1,
+      "wallHits": 0,
+      "wallHitsAt": [],
+      "minClearance": -1.091,
+      "minClearanceAt": {
+        "at": [
+          -127.2,
+          32.4,
+          698.3
+        ],
+        "meters": 1894,
+        "near": "Irwin Street",
+        "tick": 17194
+      },
+      "minScreenHeight": 0.195,
+      "minScreenHeightAt": {
+        "at": [
+          -130.3,
+          32.5,
+          697.6
+        ],
+        "meters": 1894,
+        "near": "Irwin Street",
+        "tick": 17584
+      },
+      "outOfFrame": 0,
+      "outOfFrameAt": [],
+      "hiddenFrames": 14,
+      "hiddenBy": [
+        {
+          "mesh": "Trail_McGruder_sidewalk_concrete_PBR",
+          "frames": 11,
+          "first": {
+            "at": [
+              -136.3,
+              32.6,
+              695.6
+            ],
+            "meters": 1894,
+            "near": "Irwin Street",
+            "tick": 17294
+          },
+          "last": {
+            "at": [
+              -135.1,
+              32.6,
+              696.1
+            ],
+            "meters": 1894,
+            "near": "Irwin Street",
+            "tick": 17534
+          }
+        },
+        {
+          "mesh": "Trail_McGruder_mottled_parking_asphalt_PBR",
+          "frames": 3,
+          "first": {
+            "at": [
+              -140.7,
+              32.5,
+              696.9
+            ],
+            "meters": 1896,
+            "near": "Irwin Street",
+            "tick": 17444
+          },
+          "last": {
+            "at": [
+              -139.8,
+              32.5,
+              697.3
+            ],
+            "meters": 1896,
+            "near": "Irwin Street",
+            "tick": 17474
+          }
+        }
+      ],
+      "noGroundFrames": 0,
+      "crowdBumps": 0,
+      "grounds": [
+        "w83291377",
+        "w217602876",
+        "w217602877",
+        "ground"
+      ],
+      "airFrames": 0,
+      "artChanges": [
+        {
+          "at": [
+            -121.4,
+            32.2,
+            688
+          ],
+          "meters": 1882,
+          "near": "John Wesley Dobbs area",
+          "tick": 17039,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "loading",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        },
+        {
+          "at": [
+            -122.5,
+            32.2,
+            690.5
+          ],
+          "meters": 1885,
+          "near": "John Wesley Dobbs area",
+          "tick": 17089,
+          "art": {
+            "zone2": {
+              "legacy-angier": "ready",
+              "legacy-junction": "ready",
+              "legacy-common-ground": "ready",
+              "legacy-factory": "ready",
+              "west": "idle",
+              "park": "ready",
+              "gateway": "ready",
+              "east": "ready"
+            },
+            "zone3": {
+              "ralph-mcgill": "ready",
+              "corridor": "ready",
+              "skatepark": "ready",
+              "freedom": "ready",
+              "arboretum": "ready",
+              "south-join": "ready"
+            },
+            "zone4": {
+              "bernina": "ready",
+              "steel": "ready",
+              "painted-park": "ready",
+              "highland": "ready",
+              "landings": "ready",
+              "south-trail": "ready",
+              "freedom-west": "ready"
+            },
+            "zone5": {
+              "dobbs": "ready",
+              "west": "idle"
+            },
+            "zone6": {
+              "village": "ready",
+              "ladybird": "ready",
+              "mid": "ready",
+              "east": "idle",
+              "mariposa": "ready"
+            },
+            "zone7": {
+              "mcgruder": "ready",
+              "irwin-krog": "ready",
+              "west": "idle",
+              "east": "idle"
+            }
+          }
+        }
+      ],
+      "captures": [
+        {
+          "at": 27,
+          "file": "side-w217602876-turn.jpg",
+          "skater": [
+            -131.08,
+            32.49,
+            697.43
+          ],
+          "loading": []
         }
       ]
     }

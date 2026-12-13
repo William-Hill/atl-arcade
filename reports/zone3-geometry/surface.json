@@ -1,6 +1,6 @@
 {
   "issue": 473,
-  "date": "2026-12-13T17:16:15.806Z",
+  "date": "2026-12-13T17:44:14.194Z",
   "viewport": {
     "width": 960,
     "height": 540
@@ -43,6 +43,22 @@
               "w83291376"
             ]
           },
+          "gradeSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                213.21,
+                23.081,
+                -317.02
+              ],
+              "to": [
+                213.85,
+                22.642,
+                -316.25
+              ],
+              "samples": 5
+            }
+          ],
           "minNormalY": 0.9578,
           "ramps": 20,
           "rampSpans": [
@@ -90,102 +106,19 @@
             {
               "id": "w83291376",
               "from": [
-                213.37,
-                22.993,
-                -316.83
+                213.53,
+                22.876,
+                -316.63
               ],
               "to": [
                 214.33,
                 22.29,
                 -315.67
               ],
-              "samples": 7
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                244.79,
-                22.806,
-                -278.91
-              ],
-              "to": [
-                244.79,
-                22.806,
-                -278.91
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                246.34,
-                23.035,
-                -276.94
-              ],
-              "to": [
-                246.34,
-                23.035,
-                -276.94
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                248.19,
-                22.498,
-                -274.59
-              ],
-              "to": [
-                248.19,
-                22.498,
-                -274.59
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                250.67,
-                22.894,
-                -271.45
-              ],
-              "to": [
-                250.67,
-                22.894,
-                -271.45
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                255.32,
-                22.285,
-                -265.57
-              ],
-              "to": [
-                255.32,
-                22.285,
-                -265.57
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                275.21,
-                22.079,
-                -237.42
-              ],
-              "to": [
-                275.21,
-                22.079,
-                -237.42
-              ],
-              "samples": 1
+              "samples": 6
             }
           ],
+          "creases": 42,
           "seams": [
             {
               "at": [
@@ -248,6 +181,22 @@
               "w83291376"
             ]
           },
+          "gradeSpans": [
+            {
+              "id": "w83291376",
+              "from": [
+                214.56,
+                22.154,
+                -315.39
+              ],
+              "to": [
+                213.92,
+                22.588,
+                -316.16
+              ],
+              "samples": 5
+            }
+          ],
           "minNormalY": 0.9578,
           "ramps": 19,
           "rampSpans": [
@@ -293,62 +242,21 @@
           },
           "normalSpans": [
             {
-              "id": "w83291377",
-              "from": [
-                248.27,
-                22.484,
-                -274.5
-              ],
-              "to": [
-                248.27,
-                22.484,
-                -274.5
-              ],
-              "samples": 1
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                246.41,
-                23.014,
-                -276.85
-              ],
-              "to": [
-                246.25,
-                23.027,
-                -277.05
-              ],
-              "samples": 2
-            },
-            {
-              "id": "w83291377",
-              "from": [
-                244.7,
-                22.8,
-                -279.01
-              ],
-              "to": [
-                244.7,
-                22.8,
-                -279.01
-              ],
-              "samples": 1
-            },
-            {
               "id": "w83291376",
               "from": [
-                214.4,
-                22.236,
-                -315.59
+                214.24,
+                22.353,
+                -315.78
               ],
               "to": [
                 213.44,
                 22.94,
                 -316.74
               ],
-              "samples": 7
+              "samples": 6
             }
           ],
+          "creases": 48,
           "seams": [
             {
               "at": [
@@ -413,21 +321,23 @@
               "w83291377"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9987,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0216,
+          "maxNormalSlope": 0.0099,
           "worstNormal": {
             "at": [
-              317,
-              22.886,
-              -151.29
+              317.69,
+              22.819,
+              -148.89
             ],
             "id": "w83291377",
-            "fromNormal": 0.0181,
-            "fromHeights": -0.0035
+            "fromNormal": 0.0005,
+            "fromHeights": -0.0094
           },
           "normalSpans": [],
+          "creases": 5,
           "seams": [],
           "ids": [
             "w83291377"
@@ -456,21 +366,23 @@
               "w83291377"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9987,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0216,
+          "maxNormalSlope": 0.0099,
           "worstNormal": {
             "at": [
-              317,
-              22.886,
-              -151.29
+              317.69,
+              22.819,
+              -148.89
             ],
             "id": "w83291377",
-            "fromNormal": -0.0181,
-            "fromHeights": 0.0035
+            "fromNormal": -0.0005,
+            "fromHeights": 0.0094
           },
           "normalSpans": [],
+          "creases": 5,
           "seams": [],
           "ids": [
             "w83291377"
@@ -502,21 +414,23 @@
               "w1431135526"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9974,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0301,
+          "maxNormalSlope": 0.0077,
           "worstNormal": {
             "at": [
-              303.8,
-              22.816,
-              -122.06
+              323.35,
+              22.997,
+              -125.56
             ],
-            "id": "w1431135526",
-            "fromNormal": -0.0453,
-            "fromHeights": -0.0152
+            "id": "w83291377",
+            "fromNormal": -0.0237,
+            "fromHeights": -0.0314
           },
           "normalSpans": [],
+          "creases": 10,
           "seams": [
             {
               "at": [
@@ -590,21 +504,23 @@
               "w1431135526"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9974,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0346,
+          "maxNormalSlope": 0.0086,
           "worstNormal": {
             "at": [
-              306.68,
-              22.952,
-              -122.03
+              320.55,
+              22.818,
+              -138.94
             ],
-            "id": "w1431135526",
-            "fromNormal": 0.0486,
-            "fromHeights": 0.0141
+            "id": "w83291377",
+            "fromNormal": 0.0149,
+            "fromHeights": 0.0064
           },
           "normalSpans": [],
+          "creases": 8,
           "seams": [
             {
               "at": [
@@ -680,21 +596,23 @@
               "w1431135526"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9974,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0301,
+          "maxNormalSlope": 0.0084,
           "worstNormal": {
             "at": [
-              303.8,
-              22.816,
-              -122.06
+              258.69,
+              22.284,
+              -131.04
             ],
             "id": "w1431135526",
-            "fromNormal": -0.0453,
-            "fromHeights": -0.0152
+            "fromNormal": -0.0039,
+            "fromHeights": -0.0123
           },
           "normalSpans": [],
+          "creases": 13,
           "seams": [
             {
               "at": [
@@ -768,21 +686,23 @@
               "w1431135526"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.9974,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0316,
+          "maxNormalSlope": 0.0099,
           "worstNormal": {
             "at": [
-              306.66,
-              22.951,
-              -122.03
+              271.72,
+              22.661,
+              -129.77
             ],
             "id": "w1431135526",
-            "fromNormal": 0.0486,
-            "fromHeights": 0.017
+            "fromNormal": 0.0025,
+            "fromHeights": 0.0124
           },
           "normalSpans": [],
+          "creases": 10,
           "seams": [
             {
               "at": [
@@ -858,21 +778,23 @@
               "w182470299"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.995,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0157,
+          "maxNormalSlope": 0.008,
           "worstNormal": {
             "at": [
-              217.41,
-              20.98,
-              -4.93
+              223.57,
+              19.867,
+              -92.96
             ],
             "id": "w182470299",
-            "fromNormal": 0.03,
-            "fromHeights": 0.0457
+            "fromNormal": -0.0265,
+            "fromHeights": -0.0185
           },
           "normalSpans": [],
+          "creases": 4,
           "seams": [
             {
               "at": [
@@ -913,21 +835,23 @@
               "w182470299"
             ]
           },
+          "gradeSpans": [],
           "minNormalY": 0.995,
           "ramps": 0,
           "rampSpans": [],
-          "maxNormalSlope": 0.0114,
+          "maxNormalSlope": 0.01,
           "worstNormal": {
             "at": [
-              217.41,
-              20.982,
-              -4.87
+              217.96,
+              20.456,
+              -12.85
             ],
             "id": "w182470299",
-            "fromNormal": -0.03,
-            "fromHeights": -0.0413
+            "fromNormal": -0.0661,
+            "fromHeights": -0.0562
           },
           "normalSpans": [],
+          "creases": 2,
           "seams": [
             {
               "at": [
@@ -1103,5 +1027,226 @@
       "objects": []
     }
   },
+  "known": [
+    {
+      "finding": "F1",
+      "check": "grade over the push limit",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.21,
+        -317.02
+      ],
+      "from": [
+        213.21,
+        23.081,
+        -317.02
+      ],
+      "to": [
+        213.85,
+        22.642,
+        -316.25
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        208.88,
+        -322.2
+      ],
+      "from": [
+        208.88,
+        21.959,
+        -322.2
+      ],
+      "to": [
+        210.64,
+        22.931,
+        -320.09
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.37,
+        -316.83
+      ],
+      "from": [
+        213.37,
+        22.993,
+        -316.83
+      ],
+      "to": [
+        214.49,
+        22.172,
+        -315.48
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "normal against the heights",
+      "route": "ralph-mcgill-south-landing forward",
+      "id": "w83291376",
+      "at": [
+        213.53,
+        -316.63
+      ],
+      "from": [
+        213.53,
+        22.876,
+        -316.63
+      ],
+      "to": [
+        214.33,
+        22.29,
+        -315.67
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "grade over the push limit",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.56,
+        -315.39
+      ],
+      "from": [
+        214.56,
+        22.154,
+        -315.39
+      ],
+      "to": [
+        213.92,
+        22.588,
+        -316.16
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.4,
+        -315.59
+      ],
+      "from": [
+        214.4,
+        22.236,
+        -315.59
+      ],
+      "to": [
+        213.28,
+        23.057,
+        -316.93
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "ramp normal on a trail",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        210.56,
+        -320.19
+      ],
+      "from": [
+        210.56,
+        22.883,
+        -320.19
+      ],
+      "to": [
+        208.96,
+        21.999,
+        -322.11
+      ]
+    },
+    {
+      "finding": "F1",
+      "check": "normal against the heights",
+      "route": "ralph-mcgill-south-landing reverse",
+      "id": "w83291376",
+      "at": [
+        214.24,
+        -315.78
+      ],
+      "from": [
+        214.24,
+        22.353,
+        -315.78
+      ],
+      "to": [
+        213.44,
+        22.94,
+        -316.74
+      ]
+    },
+    {
+      "finding": "F2",
+      "check": "curb ramp grade",
+      "id": "w1043074287",
+      "at": [
+        218.52,
+        186.63
+      ],
+      "value": 0.1397
+    },
+    {
+      "finding": "F2",
+      "check": "curb ramp normal against the heights",
+      "id": "w1043074288",
+      "at": [
+        215.13,
+        172.7
+      ],
+      "value": 0.0825
+    },
+    {
+      "finding": "F3",
+      "check": "duplicate base face",
+      "id": "w1451196892 + w44851092",
+      "at": [
+        295.84,
+        74.21
+      ],
+      "segment": [
+        [
+          295.84,
+          74.21
+        ],
+        [
+          290.12,
+          76.65
+        ]
+      ]
+    },
+    {
+      "finding": "F3",
+      "check": "duplicate base face",
+      "id": "w29094065 + w525617222",
+      "at": [
+        286.7,
+        69.02
+      ],
+      "segment": [
+        [
+          286.7,
+          69.02
+        ],
+        [
+          296.94,
+          64
+        ]
+      ]
+    }
+  ],
+  "fresh": [],
   "errors": []
 }

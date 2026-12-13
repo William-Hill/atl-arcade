@@ -1,6 +1,6 @@
 {
   "issue": 473,
-  "date": "2026-12-13T17:18:47.874Z",
+  "date": "2026-12-13T17:44:14.194Z",
   "viewport": {
     "width": 960,
     "height": 540
@@ -8,35 +8,37 @@
   "query": "level=beltline&skater=nia&quality=low&governor=0&run=free&mute=1&npcs=0&peds=0&cars=0&skaters=0&wind=0",
   "rides": {
     "landing-southbound": {
-      "meters": 109.37,
+      "meters": 113.64,
       "planned": {
         "end": [
-          269.3796798398189,
-          21.984804505945046,
-          -246.481910055494
+          269.3325723964356,
+          21.989454187564437,
+          -246.55468083716633
         ],
-        "offTrack": 0.13100311179008495,
-        "ticks": 881
+        "offTrack": 0.12988820422713296,
+        "ticks": 892
       },
       "end": [
-        266.81406680798636,
-        22.07271671481233,
-        -250.01147946936294
+        269.3325723964356,
+        21.989454187564437,
+        -246.55468083716633
       ],
       "falls": 0,
       "respawns": 0,
-      "frames": 176,
+      "frames": 178,
       "wallHits": 0,
-      "minClearance": 1.96,
+      "minClearance": 1.892,
       "minClearanceAt": [
-        219.04703798928165,
-        24.850345376446555,
-        -310.3242818784171
+        234.74822498175456,
+        25.853353125581666,
+        -294.8379326879512
       ],
-      "minScreenHeight": 0.169,
+      "minScreenHeight": 0.168,
       "outOfFrame": 0,
       "hiddenFrames": 0,
       "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
       "grounds": [
         "w83294499",
         "w83291376",
@@ -48,35 +50,37 @@
       ]
     },
     "landing-northbound": {
-      "meters": 102.96,
+      "meters": 113.69,
       "planned": {
         "end": [
-          198.69012683883307,
-          22.26812332430806,
-          -334.2096134426629
+          198.64420297036875,
+          22.268427065310306,
+          -334.26222563963614
         ],
-        "offTrack": 0.1328251601715811,
-        "ticks": 886
+        "offTrack": 0.13456955886259858,
+        "ticks": 908
       },
       "end": [
-        205.26153179214398,
-        22.25214654293595,
-        -325.8145808818965
+        198.64420297036875,
+        22.268427065310306,
+        -334.26222563963614
       ],
       "falls": 0,
       "respawns": 0,
-      "frames": 177,
+      "frames": 181,
       "wallHits": 0,
-      "minClearance": 1.507,
+      "minClearance": 1.104,
       "minClearanceAt": [
-        212.11481120407748,
-        24.717063480521265,
-        -317.87046136813797
+        217.85971058342622,
+        25.01201105005381,
+        -308.2474969256414
       ],
-      "minScreenHeight": 0.173,
+      "minScreenHeight": 0.175,
       "outOfFrame": 0,
       "hiddenFrames": 0,
       "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
       "grounds": [
         "w83291377",
         "w83291376",
@@ -88,38 +92,40 @@
       ]
     },
     "turn-in-from-north": {
-      "meters": 53.49,
+      "meters": 53.98,
       "planned": {
         "end": [
-          296.1561949586762,
-          22.95907910792709,
-          -123.9254880718217
+          296.13208087355554,
+          22.95933872276823,
+          -123.9330723470359
         ],
-        "offTrack": 0.565072323213006,
-        "ticks": 559
+        "offTrack": 0.6923164606015971,
+        "ticks": 575
       },
       "end": [
-        298.0748753815506,
-        23.13400115152993,
-        -126.93616478071907
+        296.13208087355554,
+        22.95933872276823,
+        -123.9330723470359
       ],
       "falls": 0,
       "respawns": 0,
-      "frames": 111,
+      "frames": 115,
       "wallHits": 0,
-      "minClearance": 2.499,
+      "minClearance": 2.619,
       "minClearanceAt": [
-        324.2219994813677,
-        25.496932157106926,
-        -131.73688731898693
+        323.7728528078705,
+        25.60933228308714,
+        -125.0189394191635
       ],
-      "minScreenHeight": 0.197,
+      "minScreenHeight": 0.195,
       "outOfFrame": 0,
       "hiddenFrames": 0,
       "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
       "grounds": [
         "w83291377",
-        "ground",
+        "w1431135526",
         "w1396654850"
       ],
       "airFrames": 0,
@@ -128,42 +134,40 @@
       ]
     },
     "turn-out-to-north": {
-      "meters": 36.04,
+      "meters": 53.94,
       "planned": {
         "end": [
-          317.677245217119,
-          22.81863567220994,
-          -148.93233666337136
+          317.68936004786315,
+          22.818661567674905,
+          -148.89247840747493
         ],
-        "offTrack": 0.5559657401475063,
-        "ticks": 550
+        "offTrack": 0.470538491225225,
+        "ticks": 570
       },
       "end": [
-        325.3852101132825,
-        22.981736634400757,
-        -132.47906039728284
+        317.68936004786315,
+        22.818661567674905,
+        -148.89247840747493
       ],
       "falls": 0,
       "respawns": 0,
-      "frames": 110,
+      "frames": 114,
       "wallHits": 0,
-      "minClearance": 2.626,
+      "minClearance": 2.611,
       "minClearanceAt": [
-        290.3130162475372,
-        25.713239838831512,
-        -126.68029587763597
+        291.2359957846236,
+        25.676158442187187,
+        -126.24605702888466
       ],
-      "minScreenHeight": 0.198,
+      "minScreenHeight": 0.194,
       "outOfFrame": 0,
-      "hiddenFrames": 3,
-      "hiddenBy": [
-        "Park_forest_green_enamel",
-        "THOMAS_TAYLOR001"
-      ],
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
       "grounds": [
         "w1431135526",
         "w1396654850",
-        "ground",
         "w83291377"
       ],
       "airFrames": 0,

@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
+import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
 import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
@@ -798,10 +799,11 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes, { small: smallSkater }).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { small: smallSkater, chase: true }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);
+      if (loaded.updateDetail && tier.shadows) loaded.contacts = skateContacts(loaded);
       return loaded;
     });
     p.catch(() => skaterLoads.delete(name));
@@ -982,6 +984,8 @@ function labelPostPasses() {
 }
 labelPostPasses();
 function draw() {
+  const player = skaterView.model;
+  player?.updateDetail?.(camera, player.root);
   renderer.info.reset();
   drawSplit?.begin();
   if (post) post.render();

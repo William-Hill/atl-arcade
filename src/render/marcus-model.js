@@ -94,8 +94,40 @@ export function marcusControls(meshes) {
   const controls = playerControls(face, setWeight, wheels, gaze);
   if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels);
   const cuff = meshes.find((m) => m.morphTargetDictionary?.["CuffPitch.L"] !== undefined);
-  if (cuff) controls.flexBoots = bootMotion(cuff.skeleton, setWeight);
+  if (cuff) {
+    const boots = bootMotion(cuff.skeleton, setWeight);
+    const folds = meshes.some((m) => m.morphTargetDictionary?.["Sleeve.L"] !== undefined)
+      ? fabricMotion(cuff.skeleton, setWeight)
+      : null;
+    controls.flexBoots = () => {
+      boots();
+      folds?.();
+    };
+  }
   return controls;
+}
+
+// Project each joint's local Y onto its rest axis. A twist about
+// the limb does not compress the sleeve or the shorts.
+function fabricMotion({ bones, boneInverses }, setWeight) {
+  const joints = [];
+  for (const side of ["Left", "Right"]) {
+    for (const [part, shape] of [["ForeArm", "Sleeve"], ["Leg", "Shorts"]]) {
+      const index = bones.findIndex((bone) => bone.name.endsWith(side + part));
+      const bone = bones[index];
+      const rest = new Vector3(0, 1, 0)
+        .transformDirection(boneInverses[index].clone().invert())
+        .transformDirection(boneInverses[bones.indexOf(bone.parent)]);
+      joints.push({ bone, rest, key: shape + "." + side[0] });
+    }
+  }
+  const axis = new Vector3();
+  return () => {
+    for (const { bone, rest, key } of joints) {
+      axis.set(0, 1, 0).applyQuaternion(bone.quaternion);
+      setWeight(key, MathUtils.clamp((0.94 - axis.dot(rest)) / 0.92, 0, 1));
+    }
+  };
 }
 
 // The high top and lower calf share a bend below the rig's ankle pivot.

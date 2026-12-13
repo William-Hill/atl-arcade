@@ -4290,3 +4290,7 @@ Use UE 5.9 Control Rig and Full Body IK to bring the hips closer to the supporti
 ## 2026-12-13 — Let Marcus's high tops bend with his shins
 
 A rigid cuff exaggerated the bend above the skate, and the knees twisted abruptly during crossovers. Smooth the knee plane and shin twist in the four rolling loops and let the lifted skate follow the shin. Drive the leather and calf together from the final ankle rotation so blended poses and uneven ground get the same response. The sole and wheels stay rigid for the terrain probes. See [knee tracking and boot flex](characters/marcus-portrait.md#knee-tracking-and-boot-flex).
+
+## 2026-12-13 — Scale Marcus's detail to the follow camera
+
+Marcus leads each carve with his head and uses separate clean and off-balance landing poses. Drive sleeve and shorts folds with the final joint bend and place one soft shadow under each wheel in a single draw. The follow camera switches to 79,702 triangles using alternate indices over the same skinned vertices. The first simplification crossed UV seams and lightened his curls. Preserve those seams and spend more of the chase budget on his head. See [turns, landings and chase detail](characters/marcus-portrait.md#turn-lead-landing-recovery-and-chase-detail).

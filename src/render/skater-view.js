@@ -406,6 +406,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       lean = 0;
       faceState = createFaceState();
       ikPlan = null;
+      model?.contacts?.(null);
       model?.controls?.reset();
       anim = respawnAnim(state);
       facing = anim.facing;
@@ -482,6 +483,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           ikMs = performance.now() - t0;
         }
         model.controls?.flexBoots?.();
+        model.contacts?.(state.state === "grind" ? null : ground);
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
           model.controls.rollWheels?.(state, dt);

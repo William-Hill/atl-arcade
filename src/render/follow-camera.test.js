@@ -280,3 +280,32 @@ test("reset clears the lead", () => {
   follow.reset(at(0));
   expect(follow.feature).toEqual({ id: null, lead: 0 });
 });
+
+// A planter at one side, then a rail dead ahead (#474, the Ponce line of
+// train 2): the lead for the planter must not cross behind the skater to the
+// other side for the rail, because the skater covers the rail on the way.
+test.each([[2], [-2]])("after a feature at the side (z %d), the lead keeps a rail dead ahead clear", (z) => {
+  const planter = { id: "ledge:object:p:front", object: "p", kind: "ledge", a: [4, 0.5, z], b: [7, 0.5, z] };
+  const rail = railAt(11);
+  for (const aspect of [16 / 9, 393 / 852]) {
+    const { frames } = rideLog({ features: [planter, rail], aspect, frames: 110 });
+    const approach = frames.filter((f) => f.id === rail.id && f.distance >= 2.5 && f.distance <= 12);
+    expect(approach.length).toBeGreaterThan(20);
+    const clear = approach.filter((f) => f.clear >= 0.5).length / approach.length;
+    expect(clear).toBeGreaterThanOrEqual(0.9);
+  }
+});
+
+function rideLog({ features, aspect, frames }) {
+  let skater = at(0);
+  const camera = new THREE.PerspectiveCamera(60, aspect);
+  const RAPIER = { Ray: class { constructor(origin, dir) { Object.assign(this, { origin, dir }); } } };
+  const follow = createFollowCamera(camera, { RAPIER, world: { castRay: () => null }, skater, features });
+  const log = [];
+  for (let i = 0; i < frames; i += 1) {
+    skater = { ...skater, position: [skater.position[0] + 5 / 60, 0, 0] };
+    follow.update(skater, 1 / 60);
+    log.push({ ...follow.feature });
+  }
+  return { frames: log };
+}

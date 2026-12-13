@@ -1,0 +1,951 @@
+{
+ "metrics": {
+  "playSeconds": 77.7,
+  "firstGrind": 3.75,
+  "firstThreeLink": null,
+  "grinds": 2,
+  "grindPresses": 2,
+  "missedGrindPresses": 0,
+  "railFalls": 0,
+  "railFallsPerMinute": 0,
+  "respawns": 0,
+  "resets": 0,
+  "banks": 2,
+  "bestLinks": 2,
+  "threeLinkBanks": 0,
+  "slowSpans": [
+   {
+    "from": 7,
+    "position": [
+     -107.02,
+     12.95,
+     -853.53
+    ],
+    "to": 16
+   },
+   {
+    "from": 22,
+    "position": [
+     -100.21,
+     13.24,
+     -826.88
+    ],
+    "to": 26
+   }
+  ]
+ },
+ "rows": [
+  {
+   "t": 3.75,
+   "type": "snap",
+   "id": "rail:object:rack-rail:n10226559258:top",
+   "speed": 8.67
+  },
+  {
+   "t": 4.03,
+   "type": "move",
+   "move": "grind",
+   "name": "Rail Grind",
+   "points": 173,
+   "landing": "clean"
+  },
+  {
+   "t": 4.03,
+   "type": "exit",
+   "reason": "jump"
+  },
+  {
+   "t": 4.53,
+   "type": "move",
+   "move": "air",
+   "name": "Hop",
+   "points": 50,
+   "landing": "clean"
+  },
+  {
+   "t": 4.53,
+   "type": "land",
+   "fall": 6.223712810927137,
+   "speed": 8.57
+  },
+  {
+   "t": 5.38,
+   "type": "bank",
+   "points": 446,
+   "links": 2,
+   "moves": [
+    "grind",
+    "air"
+   ]
+  },
+  {
+   "t": 47.12,
+   "type": "snap",
+   "id": "ledge:object:dock-ledge:w741961703:back",
+   "speed": 6.07
+  },
+  {
+   "t": 48,
+   "type": "move",
+   "move": "grind",
+   "name": "Ledge Makio Grind",
+   "points": 313,
+   "landing": "clean"
+  },
+  {
+   "t": 48,
+   "type": "exit",
+   "reason": "jump"
+  },
+  {
+   "t": 48.58,
+   "type": "move",
+   "move": "air",
+   "name": "Hop",
+   "points": 50,
+   "landing": "clean"
+  },
+  {
+   "t": 48.58,
+   "type": "land",
+   "fall": 6.573151667192655,
+   "speed": 5.57
+  },
+  {
+   "t": 49.37,
+   "type": "bank",
+   "points": 726,
+   "links": 2,
+   "moves": [
+    "grind",
+    "air"
+   ]
+  }
+ ],
+ "presses": [
+  {
+   "t": 3.68,
+   "state": "rolling",
+   "speed": 8.74,
+   "position": [
+    -111.72,
+    14.05,
+    -873.23
+   ],
+   "snapped": 3.75
+  },
+  {
+   "t": 47.07,
+   "state": "rolling",
+   "speed": 6.02,
+   "position": [
+    -61.02,
+    14.15,
+    -743.16
+   ],
+   "snapped": 47.12
+  }
+ ],
+ "banks": [
+  {
+   "t": 5.38,
+   "points": 446,
+   "links": 2,
+   "moves": [
+    "grind",
+    "air"
+   ]
+  },
+  {
+   "t": 49.37,
+   "points": 726,
+   "links": 2,
+   "moves": [
+    "grind",
+    "air"
+   ]
+  }
+ ],
+ "samples": [
+  {
+   "t": 0,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -111.13,
+    12.64,
+    -893.97
+   ]
+  },
+  {
+   "t": 1,
+   "speed": 5.16,
+   "state": "rolling",
+   "position": [
+    -111.74,
+    12.94,
+    -891.09
+   ]
+  },
+  {
+   "t": 2,
+   "speed": 7.6,
+   "state": "rolling",
+   "position": [
+    -112.87,
+    13.94,
+    -885.2
+   ]
+  },
+  {
+   "t": 3,
+   "speed": 7.02,
+   "state": "rolling",
+   "position": [
+    -110.39,
+    14.06,
+    -878.44
+   ]
+  },
+  {
+   "t": 4,
+   "speed": 9.93,
+   "state": "air",
+   "position": [
+    -110.62,
+    14.66,
+    -870.62
+   ]
+  },
+  {
+   "t": 5,
+   "speed": 7.23,
+   "state": "rolling",
+   "position": [
+    -108.9,
+    14.01,
+    -862.61
+   ]
+  },
+  {
+   "t": 6,
+   "speed": 7.11,
+   "state": "rolling",
+   "position": [
+    -107.53,
+    13.21,
+    -855.96
+   ]
+  },
+  {
+   "t": 7,
+   "speed": 0.02,
+   "state": "rolling",
+   "position": [
+    -107.02,
+    12.95,
+    -853.53
+   ]
+  },
+  {
+   "t": 8,
+   "speed": 0.02,
+   "state": "rolling",
+   "position": [
+    -107.02,
+    12.95,
+    -853.51
+   ]
+  },
+  {
+   "t": 9,
+   "speed": 0.02,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.48
+   ]
+  },
+  {
+   "t": 10,
+   "speed": 0.02,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 11,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 12,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 13,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 14,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 15,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -107.01,
+    12.94,
+    -853.46
+   ]
+  },
+  {
+   "t": 16,
+   "speed": 2.71,
+   "state": "rolling",
+   "position": [
+    -106.48,
+    12.94,
+    -853.49
+   ]
+  },
+  {
+   "t": 17,
+   "speed": 8.54,
+   "state": "rolling",
+   "position": [
+    -102.82,
+    12.96,
+    -849.09
+   ]
+  },
+  {
+   "t": 18,
+   "speed": 8.56,
+   "state": "rolling",
+   "position": [
+    -99.68,
+    12.87,
+    -841.35
+   ]
+  },
+  {
+   "t": 19,
+   "speed": 6.08,
+   "state": "rolling",
+   "position": [
+    -98.57,
+    13.13,
+    -834.87
+   ]
+  },
+  {
+   "t": 20,
+   "speed": 3.82,
+   "state": "rolling",
+   "position": [
+    -99.55,
+    13.18,
+    -830.08
+   ]
+  },
+  {
+   "t": 21,
+   "speed": 2.04,
+   "state": "rolling",
+   "position": [
+    -100.13,
+    13.23,
+    -827.27
+   ]
+  },
+  {
+   "t": 22,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -100.21,
+    13.24,
+    -826.88
+   ]
+  },
+  {
+   "t": 23,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -100.21,
+    13.24,
+    -826.89
+   ]
+  },
+  {
+   "t": 24,
+   "speed": 0,
+   "state": "rolling",
+   "position": [
+    -100.21,
+    13.24,
+    -826.89
+   ]
+  },
+  {
+   "t": 25,
+   "speed": 0.66,
+   "state": "rolling",
+   "position": [
+    -100.18,
+    13.24,
+    -826.9
+   ]
+  },
+  {
+   "t": 26,
+   "speed": 7.36,
+   "state": "rolling",
+   "position": [
+    -97.83,
+    13.33,
+    -823.85
+   ]
+  },
+  {
+   "t": 27,
+   "speed": 7.43,
+   "state": "rolling",
+   "position": [
+    -92.49,
+    13.45,
+    -818.3
+   ]
+  },
+  {
+   "t": 28,
+   "speed": 7.32,
+   "state": "rolling",
+   "position": [
+    -92.11,
+    13.56,
+    -810.72
+   ]
+  },
+  {
+   "t": 29,
+   "speed": 7.87,
+   "state": "rolling",
+   "position": [
+    -90.14,
+    13.68,
+    -803.05
+   ]
+  },
+  {
+   "t": 30,
+   "speed": 9.2,
+   "state": "rolling",
+   "position": [
+    -86.08,
+    13.78,
+    -796.33
+   ]
+  },
+  {
+   "t": 31,
+   "speed": 9.49,
+   "state": "rolling",
+   "position": [
+    -84.04,
+    14.04,
+    -788.81
+   ]
+  },
+  {
+   "t": 32,
+   "speed": 9.77,
+   "state": "rolling",
+   "position": [
+    -81.59,
+    13.98,
+    -781.48
+   ]
+  },
+  {
+   "t": 33,
+   "speed": 8.8,
+   "state": "rolling",
+   "position": [
+    -79.82,
+    13.85,
+    -773.47
+   ]
+  },
+  {
+   "t": 34,
+   "speed": 8.53,
+   "state": "rolling",
+   "position": [
+    -76.14,
+    14.16,
+    -768.17
+   ]
+  },
+  {
+   "t": 35,
+   "speed": 8.63,
+   "state": "rolling",
+   "position": [
+    -76.16,
+    14.49,
+    -760.14
+   ]
+  },
+  {
+   "t": 36,
+   "speed": 9.47,
+   "state": "rolling",
+   "position": [
+    -70.51,
+    13.99,
+    -753.72
+   ]
+  },
+  {
+   "t": 37,
+   "speed": 9.27,
+   "state": "rolling",
+   "position": [
+    -70.56,
+    14.21,
+    -745.54
+   ]
+  },
+  {
+   "t": 38,
+   "speed": 9.25,
+   "state": "rolling",
+   "position": [
+    -68.89,
+    14.21,
+    -738.28
+   ]
+  },
+  {
+   "t": 39,
+   "speed": 8.55,
+   "state": "rolling",
+   "position": [
+    -68.05,
+    14.86,
+    -730.43
+   ]
+  },
+  {
+   "t": 40,
+   "speed": 1.1,
+   "state": "rolling",
+   "position": [
+    -69.16,
+    15.83,
+    -726.7
+   ]
+  },
+  {
+   "t": 41,
+   "speed": 0.21,
+   "state": "rolling",
+   "position": [
+    -69.1,
+    15.85,
+    -726.62
+   ]
+  },
+  {
+   "t": 42,
+   "speed": 9,
+   "state": "rolling",
+   "position": [
+    -67.86,
+    14.76,
+    -730.84
+   ]
+  },
+  {
+   "t": 43,
+   "speed": 1.41,
+   "state": "rolling",
+   "position": [
+    -63.69,
+    14.77,
+    -730.6
+   ]
+  },
+  {
+   "t": 44,
+   "speed": 4.58,
+   "state": "rolling",
+   "position": [
+    -65.93,
+    15.25,
+    -727.25
+   ]
+  },
+  {
+   "t": 45,
+   "speed": 5.35,
+   "state": "rolling",
+   "position": [
+    -68.52,
+    15.55,
+    -727.78
+   ]
+  },
+  {
+   "t": 46,
+   "speed": 9.67,
+   "state": "rolling",
+   "position": [
+    -64.97,
+    14.21,
+    -736.38
+   ]
+  },
+  {
+   "t": 47,
+   "speed": 6.78,
+   "state": "rolling",
+   "position": [
+    -61.11,
+    14.15,
+    -742.85
+   ]
+  },
+  {
+   "t": 48,
+   "speed": 7.51,
+   "state": "air",
+   "position": [
+    -60.44,
+    14.54,
+    -748.46
+   ]
+  },
+  {
+   "t": 49,
+   "speed": 5.07,
+   "state": "rolling",
+   "position": [
+    -59.56,
+    13.95,
+    -753.79
+   ]
+  },
+  {
+   "t": 50,
+   "speed": 6.52,
+   "state": "rolling",
+   "position": [
+    -62.89,
+    14.39,
+    -755.79
+   ]
+  },
+  {
+   "t": 51,
+   "speed": 8.12,
+   "state": "rolling",
+   "position": [
+    -70.14,
+    13.87,
+    -759.4
+   ]
+  },
+  {
+   "t": 52,
+   "speed": 8.79,
+   "state": "rolling",
+   "position": [
+    -74.65,
+    14.17,
+    -765.02
+   ]
+  },
+  {
+   "t": 53,
+   "speed": 8.25,
+   "state": "rolling",
+   "position": [
+    -78.72,
+    13.78,
+    -772.42
+   ]
+  },
+  {
+   "t": 54,
+   "speed": 8.19,
+   "state": "rolling",
+   "position": [
+    -80.25,
+    13.87,
+    -780.23
+   ]
+  },
+  {
+   "t": 55,
+   "speed": 9.02,
+   "state": "rolling",
+   "position": [
+    -83.48,
+    14.11,
+    -786.81
+   ]
+  },
+  {
+   "t": 56,
+   "speed": 7.23,
+   "state": "rolling",
+   "position": [
+    -88.58,
+    13.79,
+    -792.73
+   ]
+  },
+  {
+   "t": 57,
+   "speed": 3.47,
+   "state": "rolling",
+   "position": [
+    -90.96,
+    13.73,
+    -795.14
+   ]
+  },
+  {
+   "t": 58,
+   "speed": 9.49,
+   "state": "rolling",
+   "position": [
+    -94.14,
+    13.62,
+    -801.11
+   ]
+  },
+  {
+   "t": 59,
+   "speed": 8.99,
+   "state": "rolling",
+   "position": [
+    -92.7,
+    13.62,
+    -806.6
+   ]
+  },
+  {
+   "t": 60,
+   "speed": 8.13,
+   "state": "rolling",
+   "position": [
+    -96.35,
+    13.44,
+    -813.67
+   ]
+  },
+  {
+   "t": 61,
+   "speed": 8.39,
+   "state": "rolling",
+   "position": [
+    -95.14,
+    13.39,
+    -821.24
+   ]
+  },
+  {
+   "t": 62,
+   "speed": 8.02,
+   "state": "rolling",
+   "position": [
+    -97.5,
+    13.25,
+    -829.48
+   ]
+  },
+  {
+   "t": 63,
+   "speed": 8.02,
+   "state": "rolling",
+   "position": [
+    -100.61,
+    13.1,
+    -837.07
+   ]
+  },
+  {
+   "t": 64,
+   "speed": 7.63,
+   "state": "rolling",
+   "position": [
+    -100.71,
+    12.92,
+    -844.94
+   ]
+  },
+  {
+   "t": 65,
+   "speed": 11.59,
+   "state": "rolling",
+   "position": [
+    -97.96,
+    11.95,
+    -852.92
+   ]
+  },
+  {
+   "t": 66,
+   "speed": 8.43,
+   "state": "rolling",
+   "position": [
+    -101.46,
+    13.42,
+    -861.05
+   ]
+  },
+  {
+   "t": 67,
+   "speed": 8.47,
+   "state": "rolling",
+   "position": [
+    -105.33,
+    14.03,
+    -867.52
+   ]
+  },
+  {
+   "t": 68,
+   "speed": 7.42,
+   "state": "rolling",
+   "position": [
+    -105.57,
+    14.14,
+    -875.36
+   ]
+  },
+  {
+   "t": 69,
+   "speed": 8.52,
+   "state": "rolling",
+   "position": [
+    -109.21,
+    14.06,
+    -883.79
+   ]
+  },
+  {
+   "t": 70,
+   "speed": 9.8,
+   "state": "rolling",
+   "position": [
+    -109.36,
+    12.71,
+    -892.28
+   ]
+  },
+  {
+   "t": 71,
+   "speed": 3.04,
+   "state": "rolling",
+   "position": [
+    -112.49,
+    12.68,
+    -895.35
+   ]
+  },
+  {
+   "t": 72,
+   "speed": 4.76,
+   "state": "rolling",
+   "position": [
+    -113.24,
+    12.67,
+    -892.74
+   ]
+  },
+  {
+   "t": 73,
+   "speed": 6.36,
+   "state": "rolling",
+   "position": [
+    -110.76,
+    13.44,
+    -888.3
+   ]
+  },
+  {
+   "t": 74,
+   "speed": 6.66,
+   "state": "rolling",
+   "position": [
+    -104.16,
+    13.24,
+    -885.7
+   ]
+  },
+  {
+   "t": 75,
+   "speed": 1.99,
+   "state": "rolling",
+   "position": [
+    -99.48,
+    13.16,
+    -883.49
+   ]
+  },
+  {
+   "t": 76,
+   "speed": 0.03,
+   "state": "rolling",
+   "position": [
+    -99.35,
+    13.22,
+    -882.94
+   ]
+  },
+  {
+   "t": 77,
+   "speed": 0.03,
+   "state": "rolling",
+   "position": [
+    -99.36,
+    13.21,
+    -882.97
+   ]
+  }
+ ]
+}

@@ -179,3 +179,86 @@ test("in the game the toon skater keeps the modeled face", async ({ page }) => {
   expect(shots["happy-open"].equals(shots["closed-smile"])).toBe(false);
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
+
+for (const name of ["nia", "marcus"]) {
+  test(`${name} reacts to a held grab, release and bank on Eastside`, async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(String(err)));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.setViewportSize({ width: 640, height: 640 });
+    await page.goto(`/?level=beltline-eastside&skater=${name}&run=free&quality=high&look=pbr&capture=1&mute=1&governor=0&traffic=0&skaters=0&peds=0&crowd=0&time=14&weather=clear`);
+    await page.waitForFunction(() => window.__atl?.ready && __atl.skaterModel.loaded && __atl.level.props?.loaded, null, { timeout: 120000 });
+    const ride = await page.evaluate(async () => {
+      const a = window.__atl;
+      const parts = [];
+      a.scene.getObjectByName("skater-facing").traverse((mesh) => {
+        if (mesh.isSkinnedMesh && mesh.morphTargetDictionary) parts.push(mesh);
+      });
+      // Some controls are split across the portrait, eye rims and lashes.
+      const weight = (key) => Math.max(...parts.map((m) => m.morphTargetInfluences[m.morphTargetDictionary[key]] ?? 0));
+      a.capture.hold(60);
+      // Same jump twice. Keep TRICK down through the first touchdown only.
+      a.runScript([
+        { frames: 42, input: { push: true } },
+        { frames: 1, input: { jump: true } },
+        { frames: 8, input: {} },
+        { frames: 34, input: { style1: true } },
+        { frames: 28, input: {} },
+        { frames: 1, input: { jump: true } },
+        { frames: 8, input: {} },
+        { frames: 7, input: { style1: true } },
+        { frames: 200, input: {} },
+      ]);
+      const samples = [];
+      for (let i = 0; i < 310; i++) {
+        await a.capture.step();
+        samples.push({
+          clip: a.skaterModel.clip, pending: Boolean(a.skater.trickPend), score: a.combo.score,
+          focus: weight("RLFocus"), lids: weight("Blink.L"), brow: weight("Concern"),
+          smile: weight("Smile.L"), jaw: weight("Jaw"), grin: weight("RLGrin"),
+        });
+      }
+      return samples;
+    });
+    expect(ride.find((f) => f.pending).focus).toBeGreaterThan(0.3);
+    const rough = ride.findIndex((f) => f.clip === "land_stumble");
+    const clean = ride.findIndex((f) => f.clip === "land");
+    const bank = ride.findIndex((f) => f.score > 0);
+    expect(rough).toBeGreaterThan(0);
+    expect(clean).toBeGreaterThan(rough);
+    expect(bank).toBeGreaterThan(clean);
+    expect(ride[rough + 12].lids).toBeGreaterThan(0.65);
+    expect(ride[rough + 12].brow).toBeGreaterThan(0.3);
+    expect(ride[clean + 24].smile).toBeGreaterThan(0.5);
+    expect(ride[bank + 32].jaw).toBeGreaterThan(name === "nia" ? 0.28 : 0.6);
+    expect(ride[bank + 92].grin).toBeGreaterThan(0.65);
+    expect(ride[bank + 92].jaw).toBeLessThan(0.03);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("compact Nia uses painted focus and wince poses and resets on respawn", async ({ page }) => {
+  await page.goto("/skater.html?skater=nia&small=1");
+  const poses = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const view = createSkaterView();
+    view.attachModel(await loadSkaterModel("nia", null, { small: true }));
+    const state = { position: [0, 0, 0], yaw: 0, speed: 5, tick: 0, state: "rolling" };
+    const advance = (frames) => {
+      for (let i = 0; i < frames; i++) view.sync({ ...state, tick: ++state.tick }, 1 / 60);
+      return view.face;
+    };
+    state.state = "air";
+    const focus = advance(8);
+    state.state = "rolling";
+    state.landing = "stumble";
+    const wince = advance(13);
+    view.respawn(state);
+    return [focus, wince, view.face];
+  });
+  expect(poses.map((pose) => pose.eyes)).toEqual(["half", "closed", "open"]);
+});

@@ -453,7 +453,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       frozen = Boolean(on);
       if (mixer) mixer.timeScale = frozen ? 0 : 1;
     },
-    // A banked combo: Nia cheers.
+    // The player cheers after banking a combo.
     cheer() {
       faceState = cheer(faceState);
     },
@@ -600,6 +600,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       ikPlan = null;
       model?.contacts?.(null);
       model?.controls?.reset();
+      if (!model?.controls) model?.face?.set("open", "neutral");
       anim = respawnAnim(danceForModel(state));
       if (stride) {
         stride.time = 0;
@@ -717,10 +718,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         if (!frozen && model.controls) {
           model.controls.advanceJacket(state, dt);
           model.controls.rollWheels?.(state, dt, wheelClearance);
-          model.controls.gaze?.step(anim.yawRate, state.speed, dt);
         }
         if (model.face) {
           faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
+          if (!frozen) model.controls?.gaze?.step(anim.yawRate, state.speed, dt, faceState);
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);
         }

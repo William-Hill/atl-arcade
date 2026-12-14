@@ -250,5 +250,5 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }
-  return { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
+  return { name, root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
 }

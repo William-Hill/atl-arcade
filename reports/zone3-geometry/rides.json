@@ -1,0 +1,180 @@
+{
+  "issue": 473,
+  "date": "2026-12-13T18:58:52.343Z",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "query": "level=beltline&skater=nia&quality=low&governor=0&run=free&mute=1&npcs=0&peds=0&cars=0&skaters=0&wind=0",
+  "rides": {
+    "landing-southbound": {
+      "meters": 113.64,
+      "planned": {
+        "end": [
+          269.3325723964356,
+          21.989454187564437,
+          -246.55468083716633
+        ],
+        "offTrack": 0.12988820422713296,
+        "ticks": 892
+      },
+      "end": [
+        269.3325723964356,
+        21.989454187564437,
+        -246.55468083716633
+      ],
+      "falls": 0,
+      "respawns": 0,
+      "frames": 178,
+      "wallHits": 0,
+      "minClearance": 1.892,
+      "minClearanceAt": [
+        234.74822498175456,
+        25.853353125581666,
+        -294.8379326879512
+      ],
+      "minScreenHeight": 0.168,
+      "outOfFrame": 0,
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
+      "grounds": [
+        "w83294499",
+        "w83291376",
+        "w83291377"
+      ],
+      "airFrames": 0,
+      "shots": [
+        "landing-southbound-landing.png"
+      ]
+    },
+    "landing-northbound": {
+      "meters": 113.69,
+      "planned": {
+        "end": [
+          198.64420297036875,
+          22.268427065310306,
+          -334.26222563963614
+        ],
+        "offTrack": 0.13456955886259858,
+        "ticks": 908
+      },
+      "end": [
+        198.64420297036875,
+        22.268427065310306,
+        -334.26222563963614
+      ],
+      "falls": 0,
+      "respawns": 0,
+      "frames": 181,
+      "wallHits": 0,
+      "minClearance": 1.104,
+      "minClearanceAt": [
+        217.85971058342622,
+        25.01201105005381,
+        -308.2474969256414
+      ],
+      "minScreenHeight": 0.175,
+      "outOfFrame": 0,
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
+      "grounds": [
+        "w83291377",
+        "w83291376",
+        "w83294499"
+      ],
+      "airFrames": 0,
+      "shots": [
+        "landing-northbound-landing.png"
+      ]
+    },
+    "turn-in-from-north": {
+      "meters": 53.98,
+      "planned": {
+        "end": [
+          296.13208087355554,
+          22.95933872276823,
+          -123.9330723470359
+        ],
+        "offTrack": 0.6923164606015971,
+        "ticks": 575
+      },
+      "end": [
+        296.13208087355554,
+        22.95933872276823,
+        -123.9330723470359
+      ],
+      "falls": 0,
+      "respawns": 0,
+      "frames": 115,
+      "wallHits": 0,
+      "minClearance": 2.619,
+      "minClearanceAt": [
+        323.7728528078705,
+        25.60933228308714,
+        -125.0189394191635
+      ],
+      "minScreenHeight": 0.195,
+      "outOfFrame": 0,
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
+      "grounds": [
+        "w83291377",
+        "w1431135526",
+        "w1396654850"
+      ],
+      "airFrames": 0,
+      "shots": [
+        "turn-in-from-north-turn.png"
+      ]
+    },
+    "turn-out-to-north": {
+      "meters": 53.94,
+      "planned": {
+        "end": [
+          317.68936004786315,
+          22.818661567674905,
+          -148.89247840747493
+        ],
+        "offTrack": 0.470538491225225,
+        "ticks": 570
+      },
+      "end": [
+        317.68936004786315,
+        22.818661567674905,
+        -148.89247840747493
+      ],
+      "falls": 0,
+      "respawns": 0,
+      "frames": 114,
+      "wallHits": 0,
+      "minClearance": 2.611,
+      "minClearanceAt": [
+        291.2359957846236,
+        25.676158442187187,
+        -126.24605702888466
+      ],
+      "minScreenHeight": 0.194,
+      "outOfFrame": 0,
+      "hiddenFrames": 0,
+      "hiddenBy": [],
+      "hiddenSpans": [],
+      "longestHiddenTicks": 0,
+      "grounds": [
+        "w1431135526",
+        "w1396654850",
+        "w83291377"
+      ],
+      "airFrames": 0,
+      "shots": [
+        "turn-out-to-north-turn.png"
+      ]
+    }
+  },
+  "errors": []
+}

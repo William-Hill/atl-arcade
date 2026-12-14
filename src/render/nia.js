@@ -295,18 +295,13 @@ export function attachNia(meshes, chase = false) {
     },
   };
   if (face.meshes.length) portraitFibers(face.meshes[0]);
-  const controls = playerControls(face, setWeight, wheels, gaze);
-  // Seconds before contact to unfold from the tucked hop.
-  controls.landingLead = 0.16;
-  controls.railEntryTime = 0.12;
+  const motion = wheels?.material.map ? wheelMotion(wheels) : null;
+  const controls = playerControls(face, setWeight, wheels, gaze, motion);
   // Enter as the feet open, before the first left-led crossing. Offsets
   // are in authored seconds (30 fps), independent of playback tempo.
   controls.pushDanceOffsets = { dance_crisscross: 3 / 30, dance_prep: 9 / 30, dance_smoothquad: 0 };
-  if (wheels?.material.map) controls.rollWheels = wheelMotion(wheels.material);
-  // The same post-IK hook drives Marcus's cuffs and joint-driven folds.
-  const jacket = meshes.find((m) => m.morphTargetDictionary?.["Sleeve.L"] !== undefined);
   // Nia wears the sleeves pushed up. They gather from 10 to 51 degrees
   // off the bind axis, covering her smaller bends during a push or carve.
-  if (jacket) controls.flexBoots = fabricMotion(meshes, setWeight, 0.985, 0.635);
+  controls.flexBoots = fabricMotion(meshes, setWeight, 0.985, 0.635);
   return controls;
 }

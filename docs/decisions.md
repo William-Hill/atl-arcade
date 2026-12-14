@@ -4338,3 +4338,70 @@ Join Smooth Quad across its wrap with a twelve-frame cubic Hermite segment match
 Store two Unreal Full Body IK poses per entry on the hips of both Marcus player rigs. From Push or Coast, select the lower skate and use proximity to the hips for near ties. Start the dance clock immediately and ease through the pose over 260 ms. Apply rail drift in the view with a hip shift, upper-body counter-rotation and a two-bone solve back to each stance’s ankle targets. The simulation owns the balance meter and scoring.
 
 Resolve ATL Rydin by skater for directional and one-button input. Marcus rolls forward for eight beats and 600 points. Nia uses her Sit Spin clip. The stride follows the rink brief and awaits local skater review. Use the existing MetaHuman take to time Marcus’s brow, lids and smile through the face controller. See the [rebuild and review steps](characters/marcus-portrait.md#support-changes-atl-rydin-and-reactions).
+
+## 2026-12-13 — Relax Marcus’s shoulders through ATL Rydin (#590)
+
+Give the stride its own upper-arm goals in Unreal Full Body IK. The hand targets alone lifted the clavicles as much as 42° above the line perpendicular to the spine, even though each joint passed the rotation checks. Check shoulder span and slope on both playable rigs through all eight beats.
+
+Start the stride on input. Ease the outgoing Push at half rate over 0.8 beats, including any Push still fading into Coast. Use half a beat from a settled Coast. On compact Marcus, cache rigid skate points in foot space at load time. While rolling, adjust the rendered height against the controller floor in proportion to the Push, Coast and ATL Rydin weights.
+
+## 2026-12-13 — Flex Nia’s boot cuffs and gather her joggers (#584)
+
+Measure each shin in its boot’s bind axes after foot placement for both desktop skaters. Use signed pitch and side tilt for the high tops. For Nia, use the magnitude of that tilt to stack the joggers above the boot and the knee bend to gather fabric behind the pad. Carry the matching normal deltas through chase geometry compaction. The shapes fade out at the pad webbing, the Tuck Knee grip and the rigid skate hardware. The upper eyelets share a material with the wheel hubs, so only the upper vertices receive cuff deltas. The compact rigs use their existing skinning.
+
+## 2026-12-13 — Roll each skate from the final foot pose
+
+Project each planted skate’s travel along its own forward axis. Divide by the 29 mm wheel radius to turn the print on all four wheels together. Use signed riding speed on first contact and let the bearings coast during lifts, jumps and grinds. Nia’s circular print and Marcus’s wrapped print each use their own shader. The rigid wheel vertices still drive the terrain probes.
+
+At Freedom the streamed concrete sits about 30 mm above the collision surface. Sample visible pavement triangles within 60 mm above the ground for player foot placement and wheel shadows. Keep the controller and scoring on the level sampler.
+
+## 2026-12-13 — The beltline and NPC skater specs run the default pbr look (#519)
+
+The review findings of PR #525 that stayed open: the specs forced `?look=toon`, so the default look (pbr since #497) had no browser coverage, and the draw call cap of the fixed view went from 120 to 185 with evidence from another look, tier and GPU.
+
+Measurement: `main` `1517d59c`, this repository's Playwright config (headless Chromium, SwiftShader), 4 CPU cores, load average under 2.5. Fixed view of `e2e/beltline.spec.js` (`view=fixed&landmarkload=all`), 1280 x 720, after the landmarks and the street kit loaded.
+
+| Tier / look | Draw calls | Frames in 10 s |
+|---|---|---|
+| low / toon | 93 | 57 to 58 |
+| low / pbr | 120 | 9 |
+| high / toon (`?quality=high`) | 322 | 6 |
+| high / pbr (`?quality=high`) | 235 | 3 |
+
+With `?skaters=1` in the pbr look, 900 simulation ticks took 234 s (about 25 s in toon). The simulation steps only on drawn frames.
+
+Decisions:
+- `e2e/beltline.spec.js`: with no `look` option, `open()` loads the page with no `?look` flag and checks that `__atl.look` is `pbr`. The collider, landmark and draw call test runs in both looks. The sampler, the 7 views of the real block, the bench and the attribution tests run in the default look. The 3 `runScript()` rides stay in toon: a 600-frame script in pbr takes about 11 minutes in SwiftShader, and the controller does not depend on the look. The file timeout is 120 s.
+- The draw call test sets `?quality=low`, so the tier does not depend on the GPU (on the low tier the governor is off). The caps are about 10 % over the measured run: pbr 132 (measured 120), toon 120 (measured 93; the cap from before #525). The test no longer reads `docs/perf/budget.json`, because those caps are for the end of a 15 s ride (`scripts/perf.mjs`), not for this view.
+- `e2e/npc-skaters.spec.js`: a new test loads the NPC skaters in the default look and checks 1 draw call for each drawn NPC skater, a clip, and the two models in different outfits. The two 15 s ride tests stay in toon (2 draw calls for each skater). The two `?skaters` flag tests run in the default look.
+- The stored screenshots under `e2e/__screenshots__/` do not change in this PR: the owner chose the cloud T4 for them.
+
+Not verified: a run on a hardware GPU. This cloud container has no GPU. On the T4 the default tier is high, but the draw call test sets the low tier, so its caps apply there too.
+
+## 2026-12-13 — Carry the supporting skate through Marcus’s dance set (#591)
+
+Start the dance on input and ease out of Push, Coast or another dance over 0.8 beats. Use 0.55 beats for Sit Spin so Marcus reaches the low seat before the turn finishes. Hold the loaded ankle in skater space and release it on the transfer clock, even if the player returns to rolling early. Keep the extra Unreal poses for Cross Step, The Prep and Jam Step. On a jump or manual, settle a partial turn along the shorter arc at the spin rate.
+
+Use the desktop dance loops on both players. On compact, include dance and manual weights when settling the lowest wheel. During the deep Sit Spin blend the extended skate can dip 23 cm, so allow up to 30 cm of upward correction while that clip has weight. See the [measurements and rebuild](characters/marcus-portrait.md#dance-transfers).
+
+## 2026-12-13 — Balance over the skate plate on a grind (#585)
+
+Nia leads left and Marcus leads right. On narrow bars, align the underside between the trucks on the crosswise skate, or both skates for Frontside and Unity. Use the opposite skate on Royale. Measure the compact boots separately because the simplified trucks sit at different heights. Preserve the authored height on wider surfaces. Shift the hips toward the indicated side, solve the legs back to their targets and counterrotate the upper body. Fade the last correction through the exit.
+
+Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.
+
+## 2026-12-13 — Keep both Marcus push cycles on the same supporting foot (#592)
+
+The renderer splits the existing Push weight between two aligned 44-frame performances. Smooth the mix from 3 to 9 m/s and advance a single clock at 0.76–1.08×. Keep the half-speed exit into dances. Let the stroke run through the 340 ms fade into a glide, hold its phase once both pushes reach zero weight and resume from there. Respawn starts a fresh cycle.
+
+For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whole player through a push and apply the additive lean in proportion to Coast. Keep wheel settling active through a carve on compact and allow the extra lift needed during a banked release. The [stride measurements](characters/marcus-portrait.md#relaxed-push-and-power-stroke) include both players and 44 release timings.
+
+## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
+
+The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).
+
+- A package that fails waits and tries again while the view is near: 2 s, 5 s, 15 s, 30 s, and 5 attempts in all. Then the geodata fallback stays. The fallback ground, buildings and colliders do not change, so the skater never loses the surface.
+- The timeout measures a stalled download (60 s with no bytes), not the full load. A slow download that still gets bytes, and the Draco decode on a slow device, have no limit. A first test with a full-load timeout of 4 s retried healthy packages on a software GPU.
+- A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
+- A failure is a console warning, not an error.
+- `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.

@@ -71,7 +71,7 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "860e6c0c27842a7e394a4db0dfed289f9ab8f319a923d741d1561e150c50a7fd",
+  "candidate_sha256": "33214d318b6dead17d12dd9559468f8c42a520baef09c6f2d25a04c8cbd041ea",
   "smooth_quad": {
     "input_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",
     "tool": "Python 3.13 close_loop.py",
@@ -151,7 +151,15 @@
     "HemDrop",
     "HemTrail",
     "Sleeve.L",
-    "Sleeve.R"
+    "Sleeve.R",
+    "CuffPitch.L",
+    "CuffSide.L",
+    "AnkleFold.L",
+    "KneeFold.L",
+    "CuffPitch.R",
+    "CuffSide.R",
+    "AnkleFold.R",
+    "KneeFold.R"
   ],
   "asset": "Nia “Sway” Ellis, high-detail player model",
   "review_build": {
@@ -248,5 +256,12 @@
     "sha256": "a9fe411f362ac1f1d1d683744172b22bd75d87cf16aa53d53931c950b92e973c",
     "script_sha256": "cbc7dff4f62864ecbf8ac08c1cfd738a0998bbd72eaf065077b9c535f07b13c3"
   },
-  "motion_input_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45"
+  "motion_input_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45",
+  "lower_body": {
+    "date": "2026-12-13",
+    "input_sha256": "860e6c0c27842a7e394a4db0dfed289f9ab8f319a923d741d1561e150c50a7fd",
+    "tool": "draco3dgltf, Python 3.13 with NumPy 2.3.4, Blender 5.3",
+    "prompt": "Flex each high top across the lining, leather, eyelets and laces. Tuck the sock inside it. Stack the joggers above the boot and crease the fabric behind the bent knee. Taper displacement to zero at the pad seams and hand grips. Bake sparse position and jogger normal deltas in Draco vertex order.",
+    "credits": "William / Skate ATL original Nia desktop model, outfit, quad skates and rig."
+  }
 }

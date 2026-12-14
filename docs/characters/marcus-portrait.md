@@ -94,3 +94,67 @@ Extract **Marcus-Ride** from the [review session](https://app.devin.ai/sessions/
 2. Inspect the result on MarcusRig in Ride.blend. Unmute one NLA track. The entry tracks hold left and right support at frames 0 and 1. The stride has 192 intervals and a repeated endpoint. The packer reads the same solve directly, storing the lower-body entries on Hips and sampling the stride every third frame. This keeps both original skins and all prior animation buffers intact.
 3. At 100 BPM, verify that 6.4 seconds of source time play in 4.8 seconds. On each foot, compare Push to Cross Step to Coast and check knee and ankle travel relative to the root. Measure individual wheel gaps after terrain IK. For each grind compare both ankles to an identical frame at zero balance while sweeping drift in both directions.
 4. Run `python reactions.py` to reproduce the brow, squint and mouth corner timing from the MetaHuman Animator curves. Use the portrait viewer to check gaze, focus, wince and grin at normal and half speed. Verify the real input path with a jump, a grab held through touchdown and a banked combo.
+
+## ATL Rydin shoulder and entry check
+
+Use **Marcus-Entry** in the same review session for the revised stride. Rebuild with the Ride procedure above. In the stride rig, set clavicle rotation stiffness to 0.55 and guide both upper arms as the hips sway. Lower the hand targets and narrow the reach. The other three dance entries use the original rig.
+
+Measure the playable skeleton after blending. Use Spine to Neck for the torso axis and Shoulder to Arm for the clavicle. The signed angle above the plane perpendicular to that axis is the arcsine of the two unit vectors’ dot product. Measure joint span from LeftArm to RightArm. On the desktop player, Idle spans 48.5 cm and slopes down 7–9°. ATL Rydin went from 37.0–45.4 cm and 9–42° upward to 47.8–48.0 cm and 2–17° downward. These are pose measurements for this character.
+
+For the transition, sample the hands, knees and ankles relative to the player root at 30 Hz. Sweep both support feet at 3 and 9 m/s, a Coast entry and a return to Coast. Sample the lowest wheel against the floor separately in world space. Compare the matching BeltLine frames in the follow camera and check the active clip time through a player swap.
+
+## Dance transfers
+
+In a scratch checkout, put the two Marcus-Entry outputs from the previous step in `assets/skaters/marcus`. The same inputs ship in `ca11252`. Check their hashes against `desktopPlayer.danceTransfers` in provenance. Install the dependencies listed in `scripts/assets/graft-clips.mjs` and run `node scripts/assets/marcus-dances.mjs` from the repository root. It writes both players in place. The script keys the low seat against the left wheel and extends the free leg from bind. It copies the twelve Groove loops into compact and lifts four of them by 4 mm for the compact skate hull. Both runs from the Entry inputs and a second pass on the outputs matched the recorded hashes.
+
+Run `npx playwright test e2e/skater-model.spec.js --project=chromium` for the regression cases. For the wider #591 sweep, enumerate Marcus’s 13 one-button moves at 100 BPM on each player. Sample 45 Push phases and settled Coast at 3 and 9 m/s. For short Coast, roll one frame after Push frames 20 and 37 to cover both skates. At 9 m/s interrupt at frames 1, 5 and halfway, jump at frame 4 and halfway, and start a manual halfway. For a retap, play three frames, coast one and restart. Test a full exit and all 169 ordered pairs including repeats. These are forced view states. Score the actual input sequences separately in the follow camera.
+
+Peak root-relative travel in cm per 30 Hz frame across 3,042 cases, before → after. Each column takes its own maximum across both skates and models. The lowest wheel stayed 0.44–0.58 mm above the flat floor in rolling samples. Airborne samples only measure travel and rotation.
+
+| Transition | Hand | Knee | Ankle |
+| --- | ---: | ---: | ---: |
+| Push | 66.4 → 18.7 | 29.1 → 7.7 | 72.1 → 17.0 |
+| Settled Coast | 54.1 → 14.9 | 17.8 → 6.6 | 37.9 → 11.6 |
+| Short Coast | 62.6 → 16.8 | 24.0 → 6.9 | 52.3 → 13.8 |
+| Retap | 52.9 → 14.6 | 15.7 → 8.0 | 16.8 → 11.9 |
+| Repeat | 44.0 → 13.6 | 15.2 → 8.5 | 20.7 → 14.1 |
+| Chain | 78.2 → 23.1 | 34.2 → 12.7 | 74.2 → 19.5 |
+| Complete to Coast | 29.7 → 16.1 | 11.8 → 8.5 | 17.0 → 12.0 |
+| Interrupt to Coast | 31.8 → 19.2 | 12.6 → 6.4 | 17.9 → 9.0 |
+| Manual | 26.6 → 16.0 | 8.9 → 8.5 | 11.8 → 11.8 |
+| Jump | 76.4 → 30.0 | 27.1 → 10.5 | 41.7 → 17.5 |
+
+The three largest entry peaks before tuning were Snap Lean, Toe Spin and Swag Surf for hands, Sit Spin, Smooth Quad and Jam Groove for knees, and Sit Spin, Smooth Quad and Toe Spin for ankles. The largest remaining entry peaks are Sit Spin for hands and ankles and Cross Step for knees. Both spins turn once per beat. An interrupted turn now settles at up to 20° per frame instead of cutting by 160°.
+
+Review the BeltLine sequences at full and quarter speed on both players. Two blind AI reviewers scored sampled frames against #451. Swag Surf into Smooth Quad improved from 8 to 10, Sit Spin into Drumline Count from 8–9 to 9–10, and interrupted Toe Spin from 6–7 to 9. The compact supporting heel looks high and the toe pivot is hard to see from behind. Check both with a rink skater before release.
+
+Blender’s joint gate passed all 36 desktop clips and all 13 dances on compact. The compact input had eight failing dances. The 16 other compact failures matched the input reports exactly across Push, carves, air, rail, bail and landing clips.
+
+## Relaxed push and power stroke
+
+Start a scratch checkout with the two players produced by Dance transfers (also in `3c5cc49`). Check both SHA-256 values against `desktopPlayer.pushCycles` in the adjacent provenance. With Node 24 and the project dependencies installed, run `node scripts/assets/marcus-strides.mjs` from the repository root. It writes both players in place. Always start from the input pair when editing. The rebuilt desktop and compact files matched the published hashes byte for byte, including the desktop sparse morphs and chase indices.
+
+Edit the reach, drive, lift, hip height, sway and arm blend on the two takes in that script. It uses the existing Unreal Push and Coast keys, aims the feet along the rolling path, then solves the knees with a forward pole. The heading calculation uses 3 and 10 m/s as design speeds. The two feet run 22 keys apart. Each 44-frame cycle has a closing key identical to the first. Both clips passed the Blender joint and floor gate on both players. In **Marcus-Strides** in the [review session](https://app.devin.ai/sessions/87f3b27f1cfa46de83f01ef78aec48ab), open the packed Blender 5.3 scene and solo either `push_relaxed` or `push` on the armature in the NLA editor, frames 1–45. The script is the source for deterministic exports.
+
+At 3 and 9 m/s, the previous cycle lasted 1.47 s. The new cycles take 1.93 and 1.36 s respectively. Peak ankle spacing grows from 47.8 to 56.3 cm, peak fore-aft hand separation from 53.2 to 78.9 cm, and average hip height drops from 94.9 to 88.2 cm. The renderer eases between the takes over the 3–9 m/s range.
+
+Sample the live Three.js pose on a flat floor at 30 Hz. Measure each knee in player space. Track the centroid of rigid vertices within 6.5 cm of the bottom of each wheel mesh (or compact skate). Estimate slip as the component of its world displacement perpendicular to the average horizontal wheel heading. Include the skate when it stays within 1 cm of contact in both frames. Record the lowest wheel separately. For every change of supporting side with a wheel height difference above 2 cm, inspect five frames either side. The review archive includes 724 such windows across both revised players. The table gives peaks over entire runs in cm per frame, taking the larger value across both players for each metric.
+
+| Run | Slip before → after | Knee travel before → after |
+| --- | ---: | ---: |
+| 3 m/s | 3.49 → 0.16 | 8.09 → 2.90 |
+| 6 m/s | 5.78 → 0.41 | 8.07 → 4.36 |
+| 9 m/s | 8.83 → 0.46 | 8.07 → 6.93 |
+| Accelerate 3–12 m/s | 11.91 → 0.84 | 8.09 → 6.92 |
+| Push through turns | 10.82 → 3.92 | 8.90 → 7.06 |
+| Release for 17 frames and resume | 9.97 → 5.35 | 8.93 → 8.12 |
+| Release for four frames and resume | 9.60 → 3.40 | 8.15 → 7.44 |
+| Carve and resume at 44 starting offsets | 22.06 → 7.64 | 14.91 → 8.05 |
+
+For the offset sweep, accelerate to 9 m/s, then vary the start of the turn from frame 60 through 103. Steer up to 0.048 radians per frame and release for 17 of each 52 frames. Worst penetration went from 191 mm on compact to 0.5 mm clearance on both rigs. A separate repeated-carve run starting on frame zero reached 8.60 cm of knee travel. Hard turns still show more sideways travel than straight pushes. Review the bank and trailing skate with a rink skater before release.
+
+For the BeltLine comparison, hold the follow camera at 30 Hz and run two input sequences on each player. Accelerate past 12 m/s, coast, push through a left turn and release into a right turn. Then take two short pushes, build speed again and enter Swag Surf. Position, heading, speed, move, simulation tick, combo and run clock matched main at `f3742da` on all 592 frames. In a separate live keyboard run on each rig, hold Shift until speed passes 9 m/s, release to Coast, then press Shift and A together before releasing again.
+
+Keep the two-key rotations when editing Push. They carry 28 held finger curls. The graft step prunes rest poses, and the browser test checks the 28° curl of each index finger at both speeds.
+
+On the NVIDIA T4 in Chromium at 1280×720, warm up once, then replay the first route three times per variant with the live clock and NPCs. Average FPS and GPU draw time (WebGL timer queries) went from 60.00 FPS and 8.617 ms to 59.94 FPS and 8.454 ms on High. The phone preset went from 60.00 FPS and 3.594 ms to 60.01 FPS and 3.735 ms. Both revised presets had a 17.2 ms p95 frame interval and zero intervals over 50 ms. Physical phone testing belongs to #597.

@@ -4451,6 +4451,17 @@ Reasons:
 
 Rejected by the owner (2026-12-13): a hosted job on `workflow_dispatch` and once a night on `main`, with a short SwiftShader set of specs (`e2e/beltline.spec.js` and `e2e/npc-skaters.spec.js`, 8.6 min in SwiftShader, 0 USD on a public repository). The owner chose the cloud T4 runs only.
 
+## 2026-12-13 — Share reaction timing between Nia and Marcus (#587)
+
+Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The source and zero-based frame indices are in [Marcus's provenance](../assets/skaters/marcus/provenance.json) under the Unreal face entry. The [portrait notes](characters/marcus-portrait.md) describe the solve. Average paired controls, normalize each channel independently and interpolate linearly in `stepFace`. Each character keeps their own mesh, materials, asymmetry and easing.
+
+- Pending trick input or takeoff steadies the eyes and adds up to 0.82 mm of downward aim. Brow down (frames 15–39, stride 3) peaks 180 ms into a 240 ms effort.
+- The stumble uses inner squint (47–65, stride 2) over 360 ms, peaking at 200 ms. Blend the stronger of the squint and a blink already in progress. A clean landing uses the authored lid compression for roughly 180 ms and a 700 ms half-sine for relief.
+- A bank raises the gaze by up to 0.65 mm. Sample frames 30, 34, 38, 42, 45, 47, 48, 49, 50, 51, 52, 54 and 57 at 100 ms intervals. The jaw, upper lip and cheek targets peak at 500, 800 and 1200 ms. Nia caps the jaw target at 0.32 and Marcus at 0.67. Mouth corner pull (53–69, stride 2) then shapes a 620 ms grin.
+- A fresh effort, impact or bail cuts off the previous celebration. The game passes zero elapsed time on pause and hit stop. Respawn resets gaze, expression and blink timing. Compact Nia uses the nearest painted eye and mouth poses. Compact Marcus has a painted face without expression targets.
+
+To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
+
 ## 2026-12-14 — The detailed desktop skater downloads at the first frame (#561)
 
 The reviewed desktop models (Nia hero 5.8 MB, Marcus 6.6 MB with Brotli) started with the level load, so the high/pbr first-frame download was 8.12 MiB (Nia) and 8.85 MiB (Marcus) on production at 932b70b (cap 5.0). Draco geometry and WebP textures are most of each file, so a smaller file needs a quality loss.

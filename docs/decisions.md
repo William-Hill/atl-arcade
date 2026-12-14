@@ -4453,10 +4453,10 @@ Rejected by the owner (2026-12-13): a hosted job on `workflow_dispatch` and once
 
 ## 2026-12-14 — The detailed desktop skater downloads at the first frame (#561)
 
-The reviewed desktop models (Nia hero 5.6 MB, Marcus 6.6 MB with Brotli) started with the level load, so the high/pbr first-frame download was 7.82 MiB (Nia) and 8.71 MiB (Marcus) on production (cap 5.0). Draco geometry and WebP textures are most of each file, so a smaller file needs a quality loss.
+The reviewed desktop models (Nia hero 5.8 MB, Marcus 6.6 MB with Brotli) started with the level load, so the high/pbr first-frame download was 8.12 MiB (Nia) and 8.85 MiB (Marcus) on production at 932b70b (cap 5.0). Draco geometry and WebP textures are most of each file, so a smaller file needs a quality loss.
 
 - The first frame does not wait for the skater: the capsule shows until the model is in the scene, as before. Thus the detailed desktop download now starts at the first frame, as the first late load, with a high fetch priority (`src/render/skater-load-order.js`). The model, the clips and the face do not change. The phone model still starts at once. `?skaterfetch=now` gives the old order.
-- Local build with Brotli (the Vercel preview has Deployment Protection; owner decision 2026-12-14: the train 3 gate measures production after the merge): high/pbr 2.41 MiB, low/pbr 2.18 MiB for Nia and Marcus. The load screen clears 0.8 to 2.3 s earlier. On SwiftShader the skater is in the scene 3 to 38 s later, because the late loads share the main thread.
-- `scripts/first-frame-bytes.mjs --budget docs/perf/budget.json` fails a path over its cap. `e2e/first-frame-skater.spec.js` fails when a desktop skater GLB starts before the first frame.
-- `phone-marcus-free` is over its 4.3 MiB cap: 4.36 MiB on production (old order only), and 4.31 MiB on the local Brotli build in both orders. The production measurement of the new order waits for the train 3 gate. The phone tier is out of the scope of #561; #605 tracks it.
+- Local build with Brotli (the Vercel preview has Deployment Protection; owner decision 2026-12-14: the train 3 gate measures production after the merge): high/pbr 2.55 MiB, low/pbr 2.32 MiB for Nia and Marcus. On SwiftShader the load screen time shows no clear change, and the skater is in the scene 4 to 43 s later, because the late loads share the main thread.
+- `scripts/first-frame-bytes.mjs --budget docs/perf/budget.json` fails a path over its cap, or a run that is not complete. `e2e/first-frame-skater.spec.js` fails when a desktop skater GLB starts before the first frame.
+- `phone-marcus-free` is over its 4.3 MiB cap: 4.52 MiB on production (old order only), and 4.47 MiB on the local Brotli build in both orders. The production measurement of the new order waits for the train 3 gate. The phone tier is out of the scope of #561; #605 tracks it.
 - Details and per-request tables: [docs/perf/561/README.md](perf/561/README.md).

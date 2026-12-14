@@ -4400,6 +4400,12 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
 
+## 2026-12-14 — Match Marcus’s rail transfer and recovery to contact (#593)
+
+Give Marcus up to 80 ms more to reach a high or distant bar, capped by the remaining ride time. Blend out of the grind over 240 ms (260 ms for Makio and Unity). During descent, use the floor under the player and vertical velocity to estimate time to contact. Start releasing a held grab up to 50 ms earlier so the skates can unfold.
+
+At contact, use the controller’s `landFall` speed into the surface. Map the landing puff’s 2.5–9 m/s range to a 240–420 ms visual recovery, plus 100 ms for a stumble. Scale the action clock with that interval. Lower the hips around the existing ankle targets and fade the compression with the landing action. Carry the landing result through the current render frame so both simulation ticks at 30 fps can trigger the right pose. See the [contact measurements](characters/marcus-portrait.md#rail-approach-and-landing-recovery).
+
 ## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
 
 The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).
@@ -4444,6 +4450,17 @@ Reasons:
 - The specs that need frames time out on a slow or busy machine, so a hosted suite would give fails that are not faults.
 
 Rejected by the owner (2026-12-13): a hosted job on `workflow_dispatch` and once a night on `main`, with a short SwiftShader set of specs (`e2e/beltline.spec.js` and `e2e/npc-skaters.spec.js`, 8.6 min in SwiftShader, 0 USD on a public repository). The owner chose the cloud T4 runs only.
+
+## 2026-12-13 — Share reaction timing between Nia and Marcus (#587)
+
+Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The source and zero-based frame indices are in [Marcus's provenance](../assets/skaters/marcus/provenance.json) under the Unreal face entry. The [portrait notes](characters/marcus-portrait.md) describe the solve. Average paired controls, normalize each channel independently and interpolate linearly in `stepFace`. Each character keeps their own mesh, materials, asymmetry and easing.
+
+- Pending trick input or takeoff steadies the eyes and adds up to 0.82 mm of downward aim. Brow down (frames 15–39, stride 3) peaks 180 ms into a 240 ms effort.
+- The stumble uses inner squint (47–65, stride 2) over 360 ms, peaking at 200 ms. Blend the stronger of the squint and a blink already in progress. A clean landing uses the authored lid compression for roughly 180 ms and a 700 ms half-sine for relief.
+- A bank raises the gaze by up to 0.65 mm. Sample frames 30, 34, 38, 42, 45, 47, 48, 49, 50, 51, 52, 54 and 57 at 100 ms intervals. The jaw, upper lip and cheek targets peak at 500, 800 and 1200 ms. Nia caps the jaw target at 0.32 and Marcus at 0.67. Mouth corner pull (53–69, stride 2) then shapes a 620 ms grin.
+- A fresh effort, impact or bail cuts off the previous celebration. The game passes zero elapsed time on pause and hit stop. Respawn resets gaze, expression and blink timing. Compact Nia uses the nearest painted eye and mouth poses. Compact Marcus has a painted face without expression targets.
+
+To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
 
 ## 2026-12-13 — The crowd reads Nia's motion and clears her line (#483)
 

@@ -4405,3 +4405,13 @@ The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity lo
 - A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
 - A failure is a console warning, not an error.
 - `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.
+
+## 2026-12-14 — The detailed desktop skater downloads at the first frame (#561)
+
+The reviewed desktop models (Nia hero 5.6 MB, Marcus 6.6 MB with Brotli) started with the level load, so the high/pbr first-frame download was 7.82 MiB (Nia) and 8.71 MiB (Marcus) on production (cap 5.0). Draco geometry and WebP textures are most of each file, so a smaller file needs a quality loss.
+
+- The first frame does not wait for the skater: the capsule shows until the model is in the scene, as before. Thus the detailed desktop download now starts at the first frame, as the first late load, with a high fetch priority (`src/render/skater-load-order.js`). The model, the clips and the face do not change. The phone model still starts at once. `?skaterfetch=now` gives the old order.
+- Local build with Brotli (the Vercel preview has Deployment Protection; owner decision 2026-12-14: the train 3 gate measures production after the merge): high/pbr 2.41 MiB, low/pbr 2.18 MiB for Nia and Marcus. The load screen clears 0.8 to 2.3 s earlier. On SwiftShader the skater is in the scene 3 to 38 s later, because the late loads share the main thread.
+- `scripts/first-frame-bytes.mjs --budget docs/perf/budget.json` fails a path over its cap. `e2e/first-frame-skater.spec.js` fails when a desktop skater GLB starts before the first frame.
+- `phone-marcus-free` is 4.36 MiB on production (cap 4.3) in both orders. The phone tier is out of the scope of #561; #605 tracks it.
+- Details and per-request tables: [docs/perf/561/README.md](perf/561/README.md).

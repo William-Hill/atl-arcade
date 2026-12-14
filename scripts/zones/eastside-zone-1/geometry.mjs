@@ -5,6 +5,7 @@ import { FORD_PLACE_CROSSING, GRADED_WALK, NORTH_EAST_BRIDGE, ZONE_1_SOUTH, with
 import { bridgeMeshes } from "../../../src/level/geo/geo-mesh.js";
 import { BRIDGE, buildingSpan, bridgeDeck, drapeMesh, parapetBlocked, terrainOf } from "../../../src/level/geo/terrain.js";
 import { pointAt } from "../../../src/playtest/trail-script.js";
+import { heightNear, triangleGrid } from "../../../src/render/overlay-depth.js";
 
 const level = withEastsideZone1(levelData);
 const terrain = terrainOf(level);
@@ -114,6 +115,16 @@ function bridgeArt(id) {
   const joints = mesh();
   paving(mesh(), joints, layout.points, strip.width, top + 0.015);
   const draped = drapeMesh(joints, { ...terrain, height });
+  // Follow the exported deck triangles at the approach where the deck
+  // and terrain use different subdivisions.
+  const deckTriangles = Array.from(surface.deck.indices).flatMap((index) =>
+    Array.from(slabs.slice(index * 3, index * 3 + 3)));
+  const deck = triangleGrid([Float32Array.from(deckTriangles)]);
+  for (let i = 0; i < draped.positions.length; i += 3) {
+    const [x, y, z] = draped.positions.slice(i, i + 3);
+    const deckY = heightNear(deck, x, y, z);
+    if (deckY !== null) draped.positions[i + 1] = deckY + 0.007;
+  }
   const guard = [];
   for (const side of [-1, 1]) {
     const runs = parapetRuns(level, strip, side, BRIDGE.parapetWidth, parapetBlocked(level, strip));

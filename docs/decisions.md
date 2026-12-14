@@ -4469,3 +4469,11 @@ Compile both skater detail levels against the scene pass's render target. Three 
 The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
 
 On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
+
+## 2026-12-14 — Reduce Marcus’s Phone/PBR download (#605)
+
+Start loading Marcus with the level so a slow connection gets the player model as early as possible. Fit the 4.3 MiB first-frame budget by resizing five roughness/metalness maps on his jacket, shorts and skates to 384 × 384. At close range this softens some highlights. His painted face, all base colors and normal maps, the mesh and all 37 clips retain their original bytes.
+
+For a rebuild, run `node scripts/assets/marcus-phone.mjs` after the [ATL Rydin export](characters/atl-dance-references.md#playable-variations-and-rebuild) in a scratch checkout. The input also ships in `4c372157`. Check the result against `phone_variant.sha256` in Marcus’s provenance. The compact GLB went from 2,738,952 to 2,464,888 bytes.
+
+After `npm run build`, the [#573 probe](https://github.com/William-Hill/atl-arcade/pull/573) measured 4.47 → 4.21 MiB on the local Brotli preview. Run `node scripts/first-frame-bytes.mjs --preview --paths phone-marcus-free --budget docs/perf/budget.json` with the probe and its helper from `a2d3a56e`. For the deployed check, replace `--preview` with `--base <deployment URL>`. Include all three geometry workers.

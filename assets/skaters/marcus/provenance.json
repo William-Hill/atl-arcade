@@ -202,12 +202,12 @@
       "compact": {
         "file": "skater-1024.glb",
         "input_sha256": "0ea795bc31428f4751cf31ff52814c36e3a15882878890000982c4e8ca313dd6",
-        "sha256": "37b30f00542346a0886837c2df01a265056291d7b638006530ade13eba2e66fe",
-        "bytes": 2738952,
+        "sha256": "ae9ba161175c7b5512dd25c38f69078cae51b119b82d35a0afca1b681a9b9214",
+        "bytes": 2464888,
         "joints": 65,
         "clips": 37
       },
-      "rebuild": "In a scratch copy of Marcus-Entry move Content/MarcusRide.uasset aside and run bash replay.sh, or use bash replay.sh --cached with the included solve. Match review/*.glb to the danceTransfers input hashes. Run node scripts/assets/marcus-dances.mjs and then node scripts/assets/marcus-strides.mjs for both players. Finish with the shared ATL Rydin step in docs/characters/atl-dance-references.md. See docs/characters/marcus-portrait.md.",
+      "rebuild": "In a scratch copy of Marcus-Entry move Content/MarcusRide.uasset aside and run bash replay.sh, or use bash replay.sh --cached with the included solve. Match review/*.glb to the danceTransfers input hashes. Run node scripts/assets/marcus-dances.mjs and then node scripts/assets/marcus-strides.mjs for both players. Run the shared ATL Rydin step in docs/characters/atl-dance-references.md, then node scripts/assets/marcus-phone.mjs for compact. See docs/characters/marcus-portrait.md.",
       "reference": "DJ Yoga, Skate Towne stills https://www.youtube.com/watch?v=oAk30CzZ1TE and docs/characters/atl-dance-references.md. Interpretation pending local skater review.",
       "study": {
         "tool": "Aura 1.4.4 Character Motion v2.0",
@@ -988,7 +988,16 @@
   "animations": 37,
   "phone_variant": {
     "file": "assets/skaters/marcus/skater-1024.glb",
-    "file_size_bytes": 2738952,
+    "file_size_bytes": 2464888,
+    "sha256": "ae9ba161175c7b5512dd25c38f69078cae51b119b82d35a0afca1b681a9b9214",
+    "date": "2026-12-14",
+    "tool": "Node 24, scripts/assets/marcus-phone.mjs, sharp 0.35.5, libwebp 1.6.0",
+    "prompt": "Bring Marcus under the 4.3 MiB Phone/PBR first-frame budget while preserving his look, painted face and 37 clips.",
+    "credits": "Devin texture resize of the existing Tripo player. Zero generation credits.",
+    "input_revision": "4c372157430bfb32fe851789928aa4354ea1256d",
+    "input_sha256": "37b30f00542346a0886837c2df01a265056291d7b638006530ade13eba2e66fe",
+    "method": "After ATL Rydin, resize the packed roughness/metalness maps on parts 0 and 1 (1024 square) and 3, 4 and 5 (512 square) to 384 square, WebP quality 75, effort 6. Copy every other buffer view verbatim.",
+    "clips": 37,
     "base_color": "1024x1024 WebP",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
   },

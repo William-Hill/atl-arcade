@@ -113,7 +113,7 @@ On a phone, the touch layer sends the GRIND press at the touch-down, so the snap
 | Neutral | Bankhead Bounce | Swag Surf | Cross Step |
 | Left | Walk It Out | Walk It Out | Toe Spin (rink move, no source yet) |
 | Right | The Prep | The Prep | Smooth Quad (rink move, no source yet) |
-| Up | Swag Surf | Drumline Count (no source yet) | ATL Rydin (new clip; Sit Spin until it exists) |
+| Up | Swag Surf | Drumline Count (no source yet) | ATL Rydin |
 | Down | Snap Lean | Jam Step (no source yet) | Sit Spin (rink move, no source yet) |
 
 Every neutral slot holds a sourced dance, because the neutral slot gets the most presses (owner choice 2026-11-22: Swag Surf for Marcus). Marcus's Drumline Count and Jam Step take his up and down TRICK slots. His Jam Groove, Bankhead Bounce, and Snap Lean clips stay in his GLB for the one-button set (R12) and for later slots (Q1).
@@ -414,7 +414,7 @@ All knobs go in `src/sim/skate/constants.js` (a new `TRICK` block, and `COMBO` a
 | `grind_makio` | New | Mirror of Nia | One skate across the rail, on the plate between the trucks. The other skate lifted behind the hip, knee about 90 degrees, beside the body. Torso open to the camera, arms wide. |
 | `grind_royale` | New | Mirror of Nia | A T shape: the front skate along the rail, the back skate across it. Body square to the travel, low crouch. Not the same as `grind_frontside`. |
 | `manual_toe` | New | New | The front wheels on the ground, the heels up, the toe stops clear of the ground (a toe stop on the ground brakes). Boots pitched forward 8 degrees (owner choice 2026-11-26, #329: the toe stops of the meshes touch the ground at 14 degrees), torso forward, arms out. The opposite lean of `manual` (which leans back). |
-| `dance_atlrydin` | New | Mirror of Nia | The ATL Rydin spec in `docs/characters/atl-dance-references.md`, section 1 (2 bars, rolling forward). |
+| `dance_atlrydin` | Left-led glide | Right-led stride | The ATL Rydin spec in `docs/characters/atl-dance-references.md`, section 1 (2 bars, rolling forward). |
 
 Quad skates have no frame groove: a quad grinds on the plate or the boot (`docs/characters/skate-style-references.md`). The clip notes must name the touch point of each stance. Makio and Royale are inline names, so they stay open for the skater review (Q3).
 

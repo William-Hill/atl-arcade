@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
-import { ATL_RYDIN, danceNamed } from "../sim/skate/tricks.js";
+import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
@@ -14,9 +14,7 @@ import { createFxRig } from "./anim-fx-rig.js";
 
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
 const danceMotion = new Map(STYLE.moves.flatMap((move) => move.dances.map((dance) => [dance.clip, move.anim])));
-
-const marcusRide = danceNamed(ATL_RYDIN.name, "marcus").clip;
-danceMotion.set(marcusRide, "groove");
+danceMotion.set(ATL_RYDIN.clip, "groove");
 
 // The scale of the procedural layers (#291) from the page: `?animfx=0` turns
 // them off, and `prefers-reduced-motion` makes them smaller.
@@ -150,12 +148,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   function danceForModel(state) {
     const { style } = state;
     if (!style || !model) return state;
-    let clip = style.clip;
-    if (style.name === ATL_RYDIN.name || clip === marcusRide) {
-      clip = actions.has(marcusRide) ? marcusRide : ATL_RYDIN.clip;
-    } else if (!actions.has(clip)) {
-      clip = DANCE_CLIPS[0];
-    }
+    // Older replays can name ATL Rydin while carrying the Sit Spin clip.
+    const requested = style.name === ATL_RYDIN.name ? ATL_RYDIN.clip : style.clip;
+    const clip = actions.has(requested) ? requested : DANCE_CLIPS[0];
     return clip === style.clip ? state : { ...state, style: { ...style, clip } };
   }
 
@@ -172,6 +167,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     }
     if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
+    if (!marcus && blend && name === ATL_RYDIN.clip && fade > 0) {
+      fade = 0.8 * beatLength(bpm);
+    }
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
     // keeps its time. A one-time clip (a jump, a landing) always starts
@@ -389,7 +387,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     let correction = 0;
     if (state.state === "rolling" && ikWeight > 0 && difference < 0.2) {
       let planted = 0;
-      for (const clip of ["idle", "coast", "carve_left", "carve_right", marcusRide]) planted += blend.weights[clip] ?? 0;
+      for (const clip of ["idle", "coast", "carve_left", "carve_right", ATL_RYDIN.clip]) planted += blend.weights[clip] ?? 0;
       correction = difference * Math.min(1, planted);
       if (correction > 0) {
         const high = left > right ? legs.left : legs.right;
@@ -620,7 +618,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       current = null;
       enter(anim.clip, 0);
       // A model swap can land partway through a dance. Resume on its
-      // scoring beat, wrapping shorter clips such as Nia's Sit Spin.
+      // scoring beat.
       if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
         current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
       }

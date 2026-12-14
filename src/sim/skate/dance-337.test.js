@@ -33,13 +33,11 @@ describe("#337 beats and points per dance", () => {
     for (const name of Object.keys(EXPECTED)) expect(danceNamed(name)?.name, name).toBe(name);
   });
 
-  it("ATL Rydin pays 75 points per beat and selects the stride for both Marcus control schemes", () => {
-    expect(ATL_RYDIN.points / ATL_RYDIN.beats).toBe(75);
-    const stride = danceFor("style2", "marcus", "u");
-    expect(stride).toEqual({ ...ATL_RYDIN, clip: "dance_atlrydin" });
-    expect(danceNamed("ATL Rydin", "marcus")).toBe(stride);
-    expect(ATL_RYDIN.clip).toBe("dance_sitspin");
-    expect(danceFor("style2", "nia", "u")).toBe(ATL_RYDIN);
+  it.each(["nia", "marcus"])("%s keeps the eight-beat stride and the one-beat spin separate", (skater) => {
+    expect(danceFor("style2", skater, "u")).toBe(ATL_RYDIN);
+    expect(danceNamed("ATL Rydin")).toBe(ATL_RYDIN);
+    expect(ATL_RYDIN).toMatchObject({ clip: "dance_atlrydin", beats: 8, points: 600 });
+    expect(danceFor("style2", skater, "d")).toMatchObject({ clip: "dance_sitspin", beats: 1, points: 160 });
   });
 
   it("no dance is named Crisscross; the clip dance_crisscross is the Cross Step", () => {

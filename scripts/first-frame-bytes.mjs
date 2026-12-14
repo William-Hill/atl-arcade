@@ -6,7 +6,8 @@
 //
 // Usage:
 //   node scripts/first-frame-bytes.mjs --base https://skate-atl.vercel.app [--paths all] [--out reports/first-frame/run.json] [--md out.md] [--budget docs/perf/budget.json]
-//   node scripts/first-frame-bytes.mjs --preview   (serves dist/ with `vite preview`; run `npm run build` first)
+//   node scripts/first-frame-bytes.mjs --preview   (serves dist/ with `vite preview` and Brotli; run `npm run build` first)
+//   --extra "&skaterfetch=now" adds to the query of each path (the old skater order, as a control).
 //
 // --paths takes a comma list of path ids (FIRST_FRAME_PATHS in
 // scripts/first-frame-lib.mjs) or "all". --budget makes the run fail when a
@@ -15,8 +16,9 @@
 // the wall time of its Network.requestWillBeSent event, taken against
 // performance.timeOrigin of the page, so it is on the clock of the mark.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, extname, resolve, sep } from "node:path";
+import zlib, { brotliCompressSync } from "node:zlib";
 import { chromium, devices } from "@playwright/test";
 import { FIRST_FRAME_PATHS, firstFrameRows, overBudget, pathUrl, renderFirstFrameTable } from "./first-frame-lib.mjs";
 
@@ -33,9 +35,35 @@ const settleMs = Number(arg("settle", "4000"));
 
 let server = null;
 let base = arg("base");
+// With --preview, every file but the images and the audio goes out with
+// Brotli, as on Vercel (it compresses the GLB and WASM files too). The
+// encoded sizes are near the Vercel sizes, not equal to them.
+const brotliAll = {
+  name: "first-frame-brotli",
+  configurePreviewServer(srv) {
+    const cache = new Map();
+    srv.middlewares.use((req, res, next) => {
+      const path = (req.url ?? "").split("?")[0];
+      if (!/\bbr\b/.test(req.headers["accept-encoding"] ?? "") || /\.(png|jpe?g|webp|avif|gif|mp3|ogg|m4a|woff2)$/.test(path)) return next();
+      const root = resolve("dist");
+      let file;
+      try {
+        file = resolve(root, `.${decodeURIComponent(path === "/" ? "/index.html" : path)}`);
+        if (!file.startsWith(`${root}${sep}`) || !statSync(file).isFile()) return next();
+      } catch {
+        return next();
+      }
+      if (!cache.has(file)) cache.set(file, brotliCompressSync(readFileSync(file), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }));
+      const type = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".glb": "model/gltf-binary" }[extname(file)] ?? "application/octet-stream";
+      res.setHeader("Content-Type", type);
+      res.setHeader("Content-Encoding", "br");
+      res.end(cache.get(file));
+    });
+  },
+};
 if (usePreview) {
   const { preview } = await import("vite");
-  server = await preview({ preview: { port: Number(arg("port", "4189")), strictPort: false }, logLevel: "silent" });
+  server = await preview({ plugins: [brotliAll], preview: { port: Number(arg("port", "4189")), strictPort: false }, logLevel: "silent" });
   base = server.resolvedUrls.local[0];
 }
 if (!base) throw new Error("Give --base <url> or --preview");
@@ -84,7 +112,7 @@ async function measure(path) {
     };
     requestAnimationFrame(check);
   });
-  const url = `${base}/${pathUrl(path)}`;
+  const url = `${base}/${pathUrl(path)}${arg("extra", "")}`;
   await page.goto(url, { waitUntil: "commit" });
   await page.waitForFunction(() => performance.getEntriesByName("atl:first-frame").length > 0, null, { timeout: 180000, polling: 50 });
   // The skater model in the scene (or a load error). The page can reload

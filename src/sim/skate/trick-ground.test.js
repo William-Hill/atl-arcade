@@ -94,14 +94,20 @@ describe("R3 and R7: the direction picks the dance slot", () => {
     expect(r.moves.at(-1)).toMatchObject({ name: "Cross Step", points: 150 });
   });
 
-  it("Nia: E with up plays ATL Rydin for 8 beats and pays 600 points (Sit Spin clip until dance_atlrydin exists)", () => {
-    const r = rolling(8);
+  it.each(["nia", "marcus"])("%s plays ATL Rydin for 8 beats and earns 600 points on SPIN up", (skater) => {
+    const r = rolling(8, { skater });
     r.step({ style2: true, flick: { style2: "u" } });
-    expect(r.s.style).toMatchObject({ name: "ATL Rydin", points: 600 });
+    expect(r.s.style).toMatchObject({ name: "ATL Rydin", clip: "dance_atlrydin", points: 600 });
     expect(r.s.style.duration).toBeCloseTo((8 * 60) / 100, 9);
-    // Keep the speed up on flat ground for the 4.8 s dance.
-    r.steps(400, (f, rr) => ({ push: rr.s.speed < 5 }), (run) => run.skater.justStyled);
+    const held = () => ({ style2: true, push: r.s.speed < 5 });
+    r.steps(fr(4800) - 1, held);
+    expect(r.moves).toHaveLength(0);
+    r.step(held);
     expect(r.moves.at(-1)).toMatchObject({ name: "ATL Rydin", points: 600 });
+    expect(r.s.style).toMatchObject({ clip: "dance_atlrydin", time: 0 });
+    r.steps(fr(4800), () => ({ push: r.s.speed < 5 }));
+    expect(r.s.justStyled.name).toBe("ATL Rydin");
+    expect(r.s.style).toBeNull();
   });
 
   it("Marcus: Q with no direction is Swag Surf; with up it is Drumline Count", () => {

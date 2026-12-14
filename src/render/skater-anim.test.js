@@ -31,7 +31,7 @@ describe("the state -> clip table", () => {
       }
     }
     expect(clipNamesFor("marcus").filter((name) => !clipNamesFor("nia").includes(name))).toEqual([
-      "push_relaxed", "dance_atlrydin", "dance_jamgroove", "dance_drumline", "dance_jamstep",
+      "push_relaxed", "dance_jamgroove", "dance_drumline", "dance_jamstep",
     ]);
   });
 

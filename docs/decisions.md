@@ -4396,6 +4396,10 @@ The renderer splits the existing Push weight between two aligned 44-frame perfor
 
 For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whole player through a push and apply the additive lean in proportion to Coast. Keep wheel settling active through a carve on compact and allow the extra lift needed during a banked release. The [stride measurements](characters/marcus-portrait.md#relaxed-push-and-power-stroke) include both players and 44 release timings.
 
+## 2026-12-13 — Share the ATL Rydin clock and vary the lead skate (#586)
+
+SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
+
 ## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
 
 The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).
@@ -4405,6 +4409,41 @@ The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity lo
 - A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
 - A failure is a console warning, not an error.
 - `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.
+
+## 2026-12-13 — The Playwright dev server does not reload the page during a run (#562)
+
+Cause of the fail of `e2e/jump-windows.spec.js` in the train 2 run of the 7 specs (`page.evaluate: Execution context was destroyed`, at `e2e/jump-windows.spec.js:89`): Vite reloaded the page. `playwright.config.js` started the normal dev server, which watches the checkout and sends a full page reload when a module of the page changes. The app has no HMR boundaries, so any change to a module of the page reloads it. The run took 43.4 min in the same checkout as the work on PR #549, which had two merges of `main` (`b32801c8`, `3c7357f9`) that changed `src/main.js` and 17 more modules. The run logs of that session are not kept, so the change that started it is not known. On `main` `1517d59c` an edit of `src/render/look-down.js` 75 s into the spec gives the same fail at the same line, and the dev server writes `[vite] (client) page reload src/render/look-down.js`.
+
+Decision:
+- `playwright.config.js` starts Vite with `e2e/vite-e2e.config.js`: the game config (`vite.config.js`) with `server.watch: null` and `server.hmr: false`. The scripts that start their own Vite server (`scripts/bake-iso-map.mjs`, `scripts/canopy-fit.mjs`) already use `hmr: false`. With the same edit at the same time, the spec passes.
+- Without the watch, a run uses each module as it was when the server first sent it. Do not change the checkout during a run. To test a change, start a new run.
+- `e2e/jump-windows.spec.js` records each page load after the first one (`domcontentloaded`), writes its address as a warning, and fails at the end if there is one.
+
+Time of the spec alone, on the same machine (this cloud container, 4 cores, SwiftShader, load average about 1, one run each):
+
+| Commit | Spec time |
+|---|---|
+| `0575e8bc` (#549 before the merges of `main`) | 2.0 min |
+| `b32801c8` (first merge: #550 Nia, #551 Marcus) | 3.7 min |
+| `3c7357f9` (second merge: #552 build-in) | 3.6 min |
+| `main` `1517d59c` with this change (#560, #565 added) | 4.2 min |
+
+Each held frame of the spec took 54.1 ms at `0575e8bc` and 115.2 ms at `main` (120 steps at the curb view). With `?skater=capsule` it took 35.5 ms and 37.3 ms. The skater models of #550, #551, #560 and #565 cause the code part of the growth: the view has 207,447 triangles at `0575e8bc` and 330,839 at `main`, with the same draw calls (79). The step from 2.5 min to 16.7 min on the machine of the train 2 run is 6.7 times; on an idle machine the code gives about 2 times. The remainder was the load of that machine (a second suite on port 5180 ran at the same time, `E2E_PORT=5182` in the report of #549).
+
+## 2026-12-13 — Playwright stays out of hosted CI; full runs on the cloud T4 (#519, #562)
+
+Decision: no hosted Playwright job on pull requests. The hosted checks on a pull request stay `test.yml` (Vitest, about 1 min of tests) and `deploy-vercel.yml` (the Vercel preview and the `e2e-smoke/` checks on the deployed build).
+
+- Each lane runs the Playwright specs that its PR adds or touches before it pushes, and puts the output in the PR body (`AGENTS.md`).
+- The full Playwright suite runs once on `main` after a group of merges (a train), before the Autopilot gate, on the cloud T4 with the hardware GPU flags of `reports/gpu-preflight/README.md`. The coordinator records the pass count in the train issue.
+- Never two full suites on one machine at the same time.
+
+Reasons:
+- The hosted GitHub runner has no GPU, so Chromium draws with SwiftShader. In SwiftShader the default pbr look draws about 1 frame a second (#519), and the spec times are long: the beltline and NPC skater specs take 8.6 min, the jump-windows spec 4.2 min, the 7 train 2 specs about 43 min on a busy machine. The 96 spec files would take hours and pass the 6 h limit of a hosted job, and the stored screenshots and the facade baseline need the T4 renderer.
+- The repository is public, so hosted minutes cost no money. The cost is time: a long job on each push gives late results and blocks no merge that the coordinator does not already check.
+- The specs that need frames time out on a slow or busy machine, so a hosted suite would give fails that are not faults.
+
+Rejected by the owner (2026-12-13): a hosted job on `workflow_dispatch` and once a night on `main`, with a short SwiftShader set of specs (`e2e/beltline.spec.js` and `e2e/npc-skaters.spec.js`, 8.6 min in SwiftShader, 0 USD on a public repository). The owner chose the cloud T4 runs only.
 
 ## 2026-12-14 — The detailed desktop skater downloads at the first frame (#561)
 

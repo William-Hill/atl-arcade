@@ -4469,3 +4469,27 @@ Compile both skater detail levels against the scene pass's render target. Three 
 The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
 
 On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
+
+## 2026-12-12 · Ralph McGill north approach height (#484)
+
+Rebuild the bridge art from the current Eastside Trail terrain. The old Angier concrete lies a median of 192 mm below the geodata ground, which shows as a gray wedge. The rebuilt concrete is a median of 19 mm above the ground and clears it at all 96 points on the 1 m sample grid. The rebuilt bank and porous shoulder clear the ground at all 375 sample points. Matched views on the Tesla T4 show the approach pavement where the wedge was.
+
+All 272 collision shapes and the surface, height, and normal at 16 sample points match before and after detail activation. The compressed asset is 3,091,684 bytes, down from 3,150,808 bytes. The [asset provenance](../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json) has the rebuild command and credits.
+
+## 2026-12-12 · Separate the Highland saw cuts from the recessed joints (#484)
+
+Use separate Highland meshes for the center saw cut and the recessed joints. The loader assigns the forward depth offset to the center cut and the rearward offset to the joints. The height audit found 2,702 center-cut samples above the pavement and 3,723 joint samples below it, with none on the opposite side. It found no pavement beneath 11 other triangle centers.
+
+Use 20-bit Draco position quantization when repacking the north and Ponce approaches and the Irwin crossing. The 14-bit positions moved millimeter-scale details across the pavement. The bridge joints now follow the exported deck triangles, and the Irwin plates clear the crossing table and sidewalk landings. All 4,864 north samples, all 1,276 Ponce samples, and all six Irwin samples are above their pavement. [Decal measurements](../reports/zone-seams/decal-gaps.json)
+
+The north and Ponce approach files increase by 67,280 and 41,940 bytes. The Irwin file increases by 395,252 bytes. Highland decreases by 15,432 bytes. The largest file is 1.89 MB.
+
+## 2026-12-14 · Ralph McGill fallback and corridor depth (#484)
+
+The Beltline Access Line (OSM way 496238155) joins the centerline of the Eastside Trail (way 83294499) for routing. Space the 40 stairs along that line up to the shoulder at the mapped landing elevation. The top tread and rails now clear the 2.15 m half-width of the trail by at least 35 cm even when the bridge art is unavailable.
+
+Build the corridor's recessed sheet as adjacent quads along the trail, sharing the miter points before terrain clipping. A single long polygon left 16 duplicate faces after the first precision rebuild. The final GLB has zero duplicate faces in the Zone 3 check. All 1,828 sampled sawcut triangle centers over pavement sit 4.9–9.2 mm below it. The 20-bit file adds 90,640 bytes over the old corridor.
+
+Use the December 9 hardware limits for four views and seven positions from each approach. Disable shadow casting only during pixel counts and restore it for the captures. Read the game canvas in the frame callback to exclude the HUD. Test against a known defect by moving the recessed sheet up 9 mm with its offset disabled. On a Tesla T4 through ANGLE D3D11, that control produced 7,844 overhead decal flips against a limit of 673. The repaired surface produced 387. With the repaired geometry alone, disabling the offset gave 406. Both directions stayed below 0.27% decal flips and 0.69% ground flips in motion.
+
+Keep captures and JSON in the Playwright output directory. Reject buried approach concrete, a missing pavement sample group, wrong decal offset signs, and either Irwin tactile plate disappearing at 30 m or 110 m. The Zone 3 grade finding F1 is present with both the base and detailed surfaces. Preserve the existing collision profile through the swap.

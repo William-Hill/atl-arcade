@@ -319,6 +319,18 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     let fit = clearLane(list, lane, here, maxOff, npc.pass ?? null);
     const firm = list.filter((o) => !o.steer);
     if (fit === null && firm.length < list.length) fit = firm.length ? clearLane(firm, lane, here, maxOff, npc.pass ?? null) : lane;
+    // The moving player comes first. A lane that does not clear her line,
+    // or that crosses her line, gives way to the clear spot on this side of
+    // her line. A lane target on the far side of her line moves back to the
+    // NPC, so the lane does not sweep across her. A crowd NPC in that spot
+    // farther ahead gets the normal brake below.
+    const player = list.find((o) => o.steer && o.along > 0);
+    if (player && fit !== null) {
+      const side = Math.sign(here - player.offset) || dir;
+      const crosses = Math.sign(fit - player.offset) !== side;
+      if (Math.abs(fit - player.offset) < player.reach || crosses) fit = clamp(player.offset + side * player.reach, -maxOff, maxOff);
+      if (Math.sign(n.offset - player.offset) !== side) n.offset = here;
+    }
     n.pass = fit;
     let held = null;
     const heldSpeed = 0.3;
@@ -431,6 +443,8 @@ export function beatPhase(beat) {
 // PILOT.playerLook s ahead): the NPC steers clear of that point early and
 // does not brake for her, head-on or when she comes from behind. A moving
 // player who does not come within PILOT.playerNear m is no obstacle (null).
+// A player on the NPC route follows its curve: the point goes onto the route
+// at her offset of now, not on the straight line of her motion.
 export function playerObstacle(npc, motion, k = PILOT) {
   if (Math.hypot(motion.vx, motion.vz) <= k.playerMoving) return { x: motion.x, z: motion.z, r: k.playerRadius, player: true };
   const [x, , z] = npc.skater.position;
@@ -438,7 +452,14 @@ export function playerObstacle(npc, motion, k = PILOT) {
   const look = { ...GIVE_WAY, horizon: k.playerLook, maxLook: k.playerLook, reach: 0 };
   const { t, gap } = closestApproach({ x, z, fx: vx, fz: vz, speed: 1 }, motion, look);
   if (gap > k.playerNear) return null;
-  return { x: motion.x + motion.vx * t, z: motion.z + motion.vz * t, r: k.playerRadius, player: true, steer: true };
+  let px = motion.x + motion.vx * t;
+  let pz = motion.z + motion.vz * t;
+  const { path, halfWidth } = npc.route;
+  const span = k.avoidAhead + 4 + Math.hypot(motion.x - x, motion.z - z);
+  const sNow = projectNear(path, motion.x, motion.z, npc.s, span);
+  const offNow = offsetAt(path, sNow, motion.x, motion.z);
+  if (Math.abs(offNow) <= halfWidth + k.sideRoom) [px, pz] = pathOffsetPoint(path, projectNear(path, px, pz, npc.s, span), offNow);
+  return { x: px, z: pz, r: k.playerRadius, player: true, steer: true };
 }
 
 // The NPC skaters as obstacles for the crowd (stepCrowd `others`).

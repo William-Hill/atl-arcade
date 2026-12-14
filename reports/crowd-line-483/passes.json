@@ -652,35 +652,21 @@
    "turns": [],
    "brakes": [
     {
-     "t": 31.77,
-     "until": 32.25,
+     "t": 35.68,
+     "until": 35.82,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 222.4
-    },
-    {
-     "t": 32.15,
-     "until": 32.27,
-     "id": "skater:tasha",
-     "type": "npcSkater",
-     "s": 225.1
-    },
-    {
-     "t": 32.82,
-     "until": 33.27,
-     "id": "skater:jalen",
-     "type": "npcSkater",
-     "s": 229.7
+     "s": 249.8
     },
     {
      "t": 39.55,
-     "until": 39.58,
+     "until": 39.63,
      "id": "skater:rae",
      "type": "npcSkater",
      "s": 276.8
     }
    ],
-   "closest": 0.2,
+   "closest": 0.01,
    "bumps": 0
   },
   {
@@ -720,18 +706,11 @@
    "turns": [],
    "brakes": [
     {
-     "t": 19.7,
-     "until": 19.97,
+     "t": 19.63,
+     "until": 20.8,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 137.9
-    },
-    {
-     "t": 21,
-     "until": 21,
-     "id": "skater:rae",
-     "type": "npcSkater",
-     "s": 147
+     "s": 137.4
     }
    ],
    "closest": 0.2,
@@ -749,7 +728,7 @@
    "brakes": [
     {
      "t": 25.75,
-     "until": 26.05,
+     "until": 26.28,
      "id": "skater:jalen",
      "type": "npcSkater",
      "s": 180.3
@@ -790,11 +769,11 @@
    "turns": [],
    "brakes": [
     {
-     "t": 25.55,
-     "until": 26.42,
+     "t": 25.58,
+     "until": 26.5,
      "id": "skater:jalen",
      "type": "npcSkater",
-     "s": 178.9
+     "s": 179.1
     }
    ],
    "closest": 0.18,
@@ -818,11 +797,11 @@
      "s": 134.4
     },
     {
-     "t": 21.2,
-     "until": 21.25,
+     "t": 21.08,
+     "until": 21.12,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 148.4
+     "s": 147.6
     }
    ],
    "closest": 0.2,
@@ -837,7 +816,15 @@
    "overlaps": [],
    "stops": [],
    "turns": [],
-   "brakes": [],
+   "brakes": [
+    {
+     "t": 34.35,
+     "until": 34.53,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 240.5
+    }
+   ],
    "closest": 0.2,
    "bumps": 0
   },
@@ -850,8 +837,23 @@
    "overlaps": [],
    "stops": [],
    "turns": [],
-   "brakes": [],
-   "closest": 0.35,
+   "brakes": [
+    {
+     "t": 0.55,
+     "until": 0.65,
+     "id": "skater:kiana",
+     "type": "npcSkater",
+     "s": 3.9
+    },
+    {
+     "t": 2.77,
+     "until": 2.77,
+     "id": "skater:kiana",
+     "type": "npcSkater",
+     "s": 19.4
+    }
+   ],
+   "closest": 0.06,
    "bumps": 0
   },
   {
@@ -875,5 +877,6 @@
    "closest": 0.35,
    "bumps": 0
   }
- ]
+ ],
+ "afterBase": "claude/gallant-carson-92mrxr on main at 0cd3b48"
 }

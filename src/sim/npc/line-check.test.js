@@ -9,7 +9,7 @@ import { zone3Ways } from "../../level/geo/zone3/park.js";
 import { createLevelEnv } from "../../level/ground.js";
 import { projectOnLine } from "../../playtest/trail-script.js";
 import { createSkaterEnv } from "../skate/skater.js";
-import { crowdLines } from "./crowd.js";
+import { createCrowd, crowdLines } from "./crowd.js";
 import { LINE_CHECK, joinLines, ridePass, slicePath } from "./line-check.js";
 
 const SEEDS = [1, 2, 3];
@@ -63,16 +63,33 @@ describe("crowd line check on the Eastside level (#483)", () => {
     expect(connector.halfWidth).toBe(1.5);
   });
 
+  it("stands the crowd on the ground that Nia rides, at the spawn", () => {
+    const crowd = createCrowd(level, { seed: 1, ground: env.sampleGround });
+    const [sx, sy, sz] = level.spawn.position;
+    const near = crowd.npcs.filter((n) => Math.hypot(n.x - sx, n.z - sz) < 60);
+    expect(near.length).toBeGreaterThan(2);
+    for (const n of near) {
+      // The spawn is about 24 m over the level origin. Before, the NPCs
+      // stood at the flat surface height (0.05 m to 0.15 m), under the ground.
+      expect(n.y, `${n.type} ${n.id}`).toBeGreaterThan(sy - 10);
+      expect(Math.abs(n.y - env.sampleGround(n.x, n.z, n.y + 1).height), `${n.type} ${n.id}`).toBeLessThan(0.25);
+    }
+  });
+
   for (const seed of SEEDS) {
     it(`keeps the crowd and the NPC skaters clear of Nia's line in both directions (seed ${seed})`, () => {
+      // The report passes have a warm-up of 3 s. The game starts the crowd
+      // with Nia (a reset), so the passes with no warm-up count too.
       const rides = [];
+      const fresh = [];
       for (const [name, points] of Object.entries(lines)) {
         for (const [dir, line] of [["out", points], ["back", points.slice().reverse()]]) {
           rides.push({ seed, line: name, dir, ...ridePass(level, line, { seed, skaters: true, env, skaterEnv }) });
+          fresh.push({ seed, line: name, dir: `${dir}, no warm-up`, ...ridePass(level, line, { seed, warmup: 0, skaters: true, env, skaterEnv }) });
         }
       }
       passes.push(...rides);
-      for (const r of rides) {
+      for (const r of [...rides, ...fresh]) {
         const where = `${r.line} ${r.dir} seed ${seed}`;
         expect(r.overlaps, where).toEqual([]);
         expect(r.stops, where).toEqual([]);

@@ -6,8 +6,10 @@
 // she arrives. The NPC steps to the side of its own line away from the line
 // that Nia will take, and it keeps that side until she has passed, so it
 // does not swerve back and forth. It crosses her line only when it can get
-// to the far side before she arrives. An NPC that Nia has passed, or that she
-// rides away from, does not slow down.
+// to the far side before she arrives. When Nia moves more across the NPC
+// line than along it (she crosses the line at a junction), the NPC holds its
+// place and slows down, so she goes by in front of it or behind it. An NPC
+// that Nia has passed, or that she rides away from, does not slow down.
 
 export const GIVE_WAY = {
   // s ahead that the NPC reads Nia's motion.
@@ -98,6 +100,15 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   };
   const clears = (side) => side * (spot(side) - niaOff) >= need - 1e-6;
   const keepRight = npc.dir >= 0 ? 1 : -1;
+  let want = npc.cruise;
+  // Nia moves more across the NPC line than along it: hold and let her by.
+  const along = Math.abs(nia.vx * npc.fx + nia.vz * npc.fz);
+  const across = Math.abs(nia.vx * -npc.fz + nia.vz * npc.fx);
+  if (across > along) {
+    if (t < k.slowTime) want = npc.cruise * k.wait;
+    const side = npc.yieldSide || Math.sign(npc.offset) || keepRight;
+    return { target: npc.offset, want, side, room: false, t };
+  }
   // The side of Nia's line that the NPC is on now.
   const away = npc.offset - niaOff;
   const here = Math.abs(away) > k.onLine ? Math.sign(away) : keepRight;
@@ -114,7 +125,6 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   }
   const target = spot(side);
   const room = clears(side);
-  let want = npc.cruise;
   if (t < k.slowTime) want = npc.cruise * (room ? k.slow : k.wait);
   return { target, want, side, room, t };
 }

@@ -4,7 +4,7 @@ import { chainStrips, followLineScript, pointAt } from "../../playtest/trail-scr
 import { createLevelEnv } from "../../level/ground.js";
 import { createSkateState, stepSkate } from "../skate/controller.js";
 import { createScriptPlayer } from "../../input/scripted.js";
-import { CROWD, NPC_TYPES, createCrowd, minGap, seededRandom, stepCrowd } from "./crowd.js";
+import { CROWD, NPC_TYPES, createCrowd, lineHeights, minGap, seededRandom, stepCrowd } from "./crowd.js";
 import { createPath, pathOffsetPoint, pathPoint } from "./path.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
@@ -214,5 +214,35 @@ describe("crowd far-step (#189)", () => {
       closest = Math.min(closest, Math.hypot(m.x - skater.x, m.z - skater.z) - m.radius - skater.radius);
     }
     expect(closest).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("crowd ground height (#483)", () => {
+  // A straight trail to the north that climbs 1 m in 10 m, under a road
+  // deck 12 m high between z -110 and z -90.
+  const level = {
+    strips: [{ id: "t", kind: "trail", width: 4.3, points: [[0, 0], [0, -200]] }],
+    spawn: { position: [0, 0, -100] },
+  };
+  const trailTop = (z) => 20 - z * 0.1;
+  const ground = (x, z, probe = Infinity) => {
+    const deck = z > -110 && z < -90 ? { height: 50, id: "road" } : null;
+    if (deck && probe >= deck.height) return deck;
+    return trailTop(z) <= probe ? { height: trailTop(z), id: "t" } : null;
+  };
+
+  it("follows the ground of its own line, also under a road deck", () => {
+    const path = createPath(level.strips[0].points);
+    const { step, heights } = lineHeights(path, ground, new Set(["t"]));
+    expect(step).toBeCloseTo(2, 9);
+    heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));
+  });
+
+  it("stands each NPC on the ground, and keeps the flat height with no sampler", () => {
+    let crowd = createCrowd(level, { seed: 2, mix: { trail: { walker: 6, jogger: 6 } }, ground });
+    for (let t = 0; t < 120; t += 1) crowd = stepCrowd(crowd, DT, null);
+    for (const n of crowd.npcs) expect(n.y).toBeCloseTo(trailTop(n.z), 1);
+    const flat = createCrowd(level, { seed: 2, mix: { trail: { walker: 6, jogger: 6 } } });
+    for (const n of flat.npcs) expect(n.y).toBe(flat.lines[n.line].height);
   });
 });

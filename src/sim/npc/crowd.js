@@ -12,7 +12,7 @@
 // and they never fall. The crowd does not change Nia's motion.
 
 import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathTangent } from "./path.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
 import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
 
@@ -122,11 +122,46 @@ export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, 
   return lines;
 }
 
+// The ground height along a crowd line, one sample every `step` m (#483).
+// `ground` is the level ground sampler (createLevelEnv().sampleGround:
+// (x, z, probe) => { height, id }). The first sample takes the top surface
+// that is a strip of `ids` (a trail under a road bridge stays on the
+// trail). Each next sample takes the highest surface up to a step over the
+// last one, so the line follows its own surface onto a deck and off it.
+// Returns { step, heights }.
+export function lineHeights(path, ground, ids, fallback = 0, step = 2) {
+  const n = Math.max(1, Math.ceil(path.length / step));
+  const heights = [];
+  let y = null;
+  for (let i = 0; i <= n; i += 1) {
+    const [x, z] = pathPoint(path, (path.length * i) / n);
+    let g;
+    if (y === null) {
+      g = ground(x, z);
+      for (let k = 0; k < 8 && g && !ids.has(g.id); k += 1) g = ground(x, z, g.height - 3) ?? g;
+    } else g = ground(x, z, y + 1);
+    y = g ? g.height : (y ?? fallback);
+    heights.push(y);
+  }
+  return { step: path.length / n, heights };
+}
+
+// The height of a line at arc length s: its profile, or its flat surface
+// height when it has no profile.
+function heightAt(line, s) {
+  const h = line.heights;
+  if (!h) return line.height;
+  const f = clamp(s / h.step, 0, h.heights.length - 1);
+  const i = Math.min(Math.floor(f), h.heights.length - 2);
+  if (i < 0) return h.heights[0];
+  return h.heights[i] + (h.heights[i + 1] - h.heights[i]) * (f - i);
+}
+
 function place(npc, lines) {
   const line = lines[npc.line];
   const [x, z] = pathOffsetPoint(line.path, npc.s, npc.offset);
   const [tx, tz] = pathTangent(line.path, npc.s);
-  return { ...npc, x, z, y: line.height, fx: tx * npc.dir, fz: tz * npc.dir };
+  return { ...npc, x, z, y: heightAt(line, npc.s), fx: tx * npc.dir, fz: tz * npc.dir };
 }
 
 // True when a step from (fx, fz) to (x, z) goes deeper into one of the
@@ -155,9 +190,18 @@ function overlapsAny(list, i, x, z, r) {
 }
 
 // Spawns a seeded crowd. Returns { lines, npcs, tick, bumps }.
-export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
+// `ground` is the level ground sampler (see lineHeights). With it, the NPCs
+// stand on the ground of their line; without it, at the flat surface height
+// of the line (the tests).
+export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null } = {}) {
   const rand = seededRandom(seed);
   const lines = crowdLines(level, { sidewalkLines: mix.sidewalk?.lines ?? 0 });
+  if (ground) {
+    for (const line of lines) {
+      const ids = new Set(level.strips.filter((st) => st.kind === line.kind).map((st) => st.id));
+      line.heights = lineHeights(line.path, ground, ids, line.height);
+    }
+  }
   const npcs = [];
   const add = (type, lineIndex, sFor) => {
     const line = lines[lineIndex];

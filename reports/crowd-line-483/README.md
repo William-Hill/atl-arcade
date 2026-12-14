@@ -1,10 +1,10 @@
 # Crowd line on the Willoughby line and the west connector (#483)
 
-December 13, 2026. Base: `main` at `1517d59`. Lane L5 of train 3 (#564).
+December 14, 2026. Before: `main` at `1517d59`. After: this branch on `main` at `0cd3b48` (with the #475 work). Lane L5 of train 3 (#564).
 
 ## Method
 
-`src/sim/npc/line-check.js` makes the passes. Nia rides a fixed line at 7 m/s, the cruise of the zone 3 replays. The crowd does not change her motion, so a pass with the same line, speed and seed is the same input before and after the change. The crowd (`src/sim/npc/crowd.js`) and the NPC skaters (`src/sim/npc/skaters.js`, `?skaters=1`) step at 60 Hz, as in `src/main.js`. The crowd steps for 3 s before Nia starts. The level is the full Eastside level from `src/level/levels.js`, with the zone 3 paths.
+`src/sim/npc/line-check.js` makes the passes. Nia rides a fixed line at 7 m/s, the cruise of the zone 3 replays. The crowd does not change her motion, so a pass with the same line, speed and seed is the same input before and after the change. The crowd (`src/sim/npc/crowd.js`) and the NPC skaters (`src/sim/npc/skaters.js`, `?skaters=1`) step at 60 Hz, as in `src/main.js`. The crowd steps for 3 s before Nia starts. The test also rides each pass with no warm-up, so Nia meets the crowd at its spawn places; it asserts no overlap, stop or turn in those passes too, but this report shows the 3 s passes. The level is the full Eastside level from `src/level/levels.js`, with the zone 3 paths.
 
 The two lines (`src/sim/npc/line-check.test.js`):
 
@@ -35,16 +35,16 @@ The before data comes from the same recorder and test on `main` at `1517d59`.
 | Seed | Line | Direction | Length (m) | Overlaps before | Brakes before | Closest gap before (m) | Overlaps after | Brakes after | Closest gap after (m) |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | willoughby | out | 309.5 | 0 | 5 | 0.13 | 0 | 0 | 0.20 |
-| 1 | willoughby | back | 309.5 | 1 | 5 | -0.17 | 0 | 4 | 0.20 |
+| 1 | willoughby | back | 309.5 | 1 | 5 | -0.17 | 0 | 2 | 0.01 |
 | 1 | connector | out | 192.9 | 3 | 1 | -0.25 | 0 | 0 | 0.35 |
 | 1 | connector | back | 192.9 | 3 | 0 | -0.25 | 0 | 0 | 0.35 |
-| 2 | willoughby | out | 309.5 | 1 | 5 | -0.11 | 0 | 2 | 0.20 |
+| 2 | willoughby | out | 309.5 | 1 | 5 | -0.11 | 0 | 1 | 0.20 |
 | 2 | willoughby | back | 309.5 | 0 | 3 | 0.20 | 0 | 1 | 0.20 |
 | 2 | connector | out | 192.9 | 3 | 1 | -0.25 | 0 | 1 | 0.14 |
 | 2 | connector | back | 192.9 | 3 | 2 | -0.25 | 0 | 1 | 0.18 |
 | 3 | willoughby | out | 309.5 | 0 | 7 | 0.01 | 0 | 2 | 0.20 |
-| 3 | willoughby | back | 309.5 | 1 | 4 | -0.30 | 0 | 0 | 0.20 |
-| 3 | connector | out | 192.9 | 5 | 1 | -0.32 | 0 | 0 | 0.35 |
+| 3 | willoughby | back | 309.5 | 1 | 4 | -0.30 | 0 | 1 | 0.20 |
+| 3 | connector | out | 192.9 | 5 | 1 | -0.32 | 0 | 2 | 0.06 |
 | 3 | connector | back | 192.9 | 3 | 2 | -0.25 | 0 | 1 | 0.35 |
 | | | **Total** | | **23** | **36** | | **0** | **12** | |
 
@@ -70,24 +70,46 @@ The closest gap is the smallest distance between Nia's circle and an NPC circle.
 
 | Seed | Line | Direction | Brakes (s, NPC skater) |
 | ---: | --- | --- | --- |
-| 1 | willoughby | back | 31.77–32.25 rae, 32.15–32.27 tasha, 32.82–33.27 jalen, 39.55–39.58 rae |
-| 2 | willoughby | out | 19.70–19.97 rae, 21.00 rae |
-| 2 | willoughby | back | 25.75–26.05 jalen |
+| 1 | willoughby | back | 35.68–35.82 rae, 39.55–39.63 rae |
+| 2 | willoughby | out | 19.63–20.80 rae |
+| 2 | willoughby | back | 25.75–26.28 jalen |
 | 2 | connector | out | 0.00 kiana |
-| 2 | connector | back | 25.55–26.42 jalen |
-| 3 | willoughby | out | 19.20–19.53 rae, 21.20–21.25 rae |
+| 2 | connector | back | 25.58–26.50 jalen |
+| 3 | willoughby | out | 19.20–19.53 rae, 21.08–21.12 rae |
+| 3 | willoughby | back | 34.35–34.53 rae |
+| 3 | connector | out | 0.55–0.65 kiana, 2.77 kiana |
 | 3 | connector | back | 20.08–21.15 tasha |
 
 These brakes are short. The NPC skaters brake behind crowd NPCs on the 4.3 m trail near the spawn, where the crowd is densest. The pilot does not brake for a moving Nia.
+
+The closest gap after the change is 0.01 m (seed 1, willoughby back). This is a near pass, not an overlap.
 
 ## Causes and changes
 
 1. **The connector had too little room.** All walk lines got the width of the narrowest path of the level (1.8 m), so a walker on the 3 m connector stayed in a 1.8 m band in the middle, in Nia's line. Now each walk line gets the width of its own strips (`chainWidth`), and the walkers keep right at a quarter of the width.
 2. **The crowd saw Nia only at 9 m.** At 7 m/s, she covers 9 m in 1.3 s, and the side step took longer. Now the crowd reads her motion (`src/sim/npc/give-way.js`). An NPC gives way when her line will come near it in the next 3 s, or within 9 m for a slow approach. It steps to the side of its line away from her line, and it keeps that side until she has passed. It crosses her line only when it can get to the far side first. It does not slow down for a Nia who has passed or who rides away.
-3. **The NPC skaters saw Nia as a still obstacle.** They reacted late and braked hard in front of her. Now a moving Nia is an obstacle at the point where she will meet the NPC. The NPC steers clear of that point early, and it steers sharply when it is still in her line. It does not brake for her. A Nia who does not come within 3 m is no obstacle.
+3. **The NPC skaters saw Nia as a still obstacle.** They reacted late and braked hard in front of her. Now a moving Nia is an obstacle at the point where she will meet the NPC. The point is on the route of the NPC, at her offset, so it stays correct on a curve. The NPC steers clear of that point early, and it steers sharply when it is still in her line. It does not brake for her. Her line comes first: the lane of the NPC stays on its own side of her line and does not cross it. A Nia who does not come within 3 m is no obstacle.
+4. **Nia crossed the line of a crowd NPC at a junction.** When she turned from the trail onto a 3 m way, an NPC on that way stepped to the side, into her new line. Now an NPC holds its place and slows down when her motion goes more across its line than along it.
+5. **The crowd stood under the ground.** Each crowd NPC stood at the flat height of its line (0.05 m to 0.15 m). The Eastside ground near the spawn is about 24 m high, so in the game the crowd was under the ground and not visible. The sim and the test did not show this, because they use only x and z. Now `createCrowd` takes the ground sampler of the level and gives each line a height profile, and `src/main.js` passes `env.sampleGround` (the hook of this change). The test `stands the crowd on the ground that Nia rides` checks the height near the spawn.
 
 The change adds no walker pose and no draw call. Pose-count cost stays with #462.
 
-## Screenshots
+## Browser rides
 
-To do after the #475 PR merges: the crowd on the Willoughby line and the connector in the browser, at the times of the table.
+`browser/crowd-shots.mjs` plays the same four lines in the real game (headless Chromium, SwiftShader) with `?skaters=1&peds=0&cars=0`. It drives Nia with a scripted line (`window.__atl.runScript`), and it takes a screenshot when a crowd NPC is 4 m to 10 m ahead. The crowd uses the game seed (1). `browser/browser.json` has the results.
+
+| Line | Direction | Soft bumps | Closest centers (m) | Page errors |
+| --- | --- | ---: | ---: | ---: |
+| willoughby | out | 0 | 1.30 | 0 |
+| willoughby | back | 0 | 1.33 | 0 |
+| connector | out | 0 | 1.09 | 0 |
+| connector | back | 0 | 1.06 | 0 |
+
+The crowd stands on the path, keeps to the side and leaves Nia's line clear:
+
+| | |
+| --- | --- |
+| ![Willoughby line, out, 15.3 s: a jogger keeps to the side of Nia](browser/willoughby-out-3.jpg) | ![Willoughby line, back, 21.4 s: two NPCs keep right, Nia's line is clear](browser/willoughby-back-2.jpg) |
+| Willoughby line, out, 15.3 s | Willoughby line, back, 21.4 s |
+| ![Connector, out, 26.3 s: a walker waits at the side of the 3 m connector](browser/connector-out-2.jpg) | ![Connector, back, 9.1 s: a jogger keeps to the side near the skatepark](browser/connector-back-2.jpg) |
+| Connector, out, 26.3 s | Connector, back, 9.1 s |

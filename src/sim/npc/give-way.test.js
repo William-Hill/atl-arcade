@@ -89,6 +89,17 @@ describe("giveWay (#483)", () => {
     expect(held.target).toBeCloseTo(at.offset, 9);
   });
 
+  it("holds its place and slows down when Nia crosses its line", () => {
+    // A walker going north on the right of its line; Nia 4 m to the west,
+    // 6 m ahead, riding east across the line at 7 m/s (a junction).
+    const npc = npcAt({ offset: 0.5 });
+    const plan = giveWay(npc, { x: -4, z: -1.3, vx: 7, vz: 0 }, room);
+    expect(plan).not.toBeNull();
+    expect(plan.target).toBe(npc.offset);
+    expect(plan.side).toBe(1);
+    expect(plan.want).toBeCloseTo(npc.cruise * GIVE_WAY.wait, 9);
+  });
+
   it("waits at the edge when the line has no room for Nia", () => {
     // A 1.2 m line: the walker can get only 0.25 m off the center.
     const plan = giveWay(npcAt(), { x: 0, z: -5, vx: 0, vz: 7 }, { ...room, maxOff: 0.25 });

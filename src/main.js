@@ -1695,8 +1695,8 @@ let renderPaused = false;
 // The mixer of __atl.skaterModel.filmClip (#451).
 let filmMixer = null;
 
-// The NPC skater programs compile once, after the NPC models load.
-let npcWarm = false;
+// The governor can drop post-processing and switch to canvas shaders.
+let npcWarmForPost = null;
 
 let captureWaiters = [];
 
@@ -1934,11 +1934,14 @@ function frame(now) {
   perf.begin("trafficView");
   if (carView) carView.update(camera.position, traffic?.cars, { lit: weatherView?.state.windowLit ?? 0, time: now / 1000 });
   perf.end("trafficView");
-  if (npcSkatersView && !npcWarm && npcSkatersView.loaded + npcSkatersView.failed === npcSkaters.npcs.length) {
-    npcWarm = true;
-    npcSkatersView.warm(renderer, camera, scene).catch(() => {});
-  }
   perf.begin("npcSkatersView");
+  if (npcSkatersView && npcSkatersView.loaded + npcSkatersView.failed === npcSkaters.npcs.length) {
+    if (npcWarmForPost !== Boolean(post)) {
+      npcWarmForPost = Boolean(post);
+      npcSkatersView.warm(renderer, camera, scene, post?.sceneTarget).catch(() => {});
+    }
+    npcSkatersView.warmTexture(renderer);
+  }
   if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beatTime(), camera.position, viewCull);
   perf.end("npcSkatersView");
   effects.update(Math.min(elapsed, 0.1), { skater, active: !paused });

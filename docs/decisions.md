@@ -4461,3 +4461,9 @@ Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The sour
 - A fresh effort, impact or bail cuts off the previous celebration. The game passes zero elapsed time on pause and hit stop. Respawn resets gaze, expression and blink timing. Compact Nia uses the nearest painted eye and mouth poses. Compact Marcus has a painted face without expression targets.
 
 To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
+
+## 2026-12-14 — Prepare near NPC outfits before the first close-up (#489)
+
+Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.
+
+The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.

@@ -15,6 +15,7 @@ import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
 import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
 import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
+import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
 
 // radius: the circle that must not overlap (m). speed: the cruise speed
 // (m/s). lane: the keep-right offset from the center line (m).
@@ -135,14 +136,18 @@ export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, 
 
 // The ground height along a crowd line, one sample every `step` m (#483).
 // `ground` is the level ground sampler (createLevelEnv().sampleGround:
-// (x, z, probe) => { height, id }). The first sample takes the top surface
-// that is a strip of `ids` (a trail under a road bridge stays on the
-// trail). Each next sample takes the highest surface up to a step over the
-// last one, so the line follows its own surface onto a deck and off it. A
-// surface that is not a strip of `ids` (a low deck over the line) does not
-// set the height when a strip of `ids` is under it.
+// (x, z, probe) => { height, id }). The sampler gives the highest surface
+// at (x, z), but it leaves out a bridge deck more than BRIDGE_HEADROOM over
+// `probe`. So each look under a surface probes `drop` m under it, more than
+// the headroom.
+// - The first sample takes the top surface that is a strip of `ids` (a
+//   trail under a road bridge stays on the trail).
+// - Each next sample probes 1 m over the last height, so the line follows
+//   its own surface onto a deck and off it. A surface that is not a strip of
+//   `ids` (a deck over the line) does not set the height when a strip of
+//   `ids` is under it, at most `drop` m under the last height.
 // Returns { step, heights }.
-export function lineHeights(path, ground, ids, fallback = 0, step = 2) {
+export function lineHeights(path, ground, ids, fallback = 0, step = 2, drop = BRIDGE_HEADROOM + 0.5) {
   const n = Math.max(1, Math.ceil(path.length / step));
   const heights = [];
   let y = null;
@@ -150,14 +155,13 @@ export function lineHeights(path, ground, ids, fallback = 0, step = 2) {
     const [x, z] = pathPoint(path, (path.length * i) / n);
     let g = y === null ? ground(x, z) : ground(x, z, y + 1);
     if (g && !ids.has(g.id)) {
-      // Look under it for the surface of the line: at the first sample at
-      // any depth, after it at most a step under the last height.
+      // Look under it for the surface of the line.
       let h = g;
       for (let k = 0; k < 8 && h && !ids.has(h.id); k += 1) {
-        const next = ground(x, z, h.height - (y === null ? 3 : 0.05));
+        const next = ground(x, z, h.height - drop);
         h = next && next.height < h.height ? next : null;
       }
-      if (h && ids.has(h.id) && (y === null || h.height > y - 3)) g = h;
+      if (h && ids.has(h.id) && (y === null || h.height > y - drop)) g = h;
     }
     y = g ? g.height : (y ?? fallback);
     heights.push(y);

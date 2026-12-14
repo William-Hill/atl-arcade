@@ -5,6 +5,7 @@ import { createLevelEnv } from "../../level/ground.js";
 import { createSkateState, stepSkate } from "../skate/controller.js";
 import { createScriptPlayer } from "../../input/scripted.js";
 import { CROWD, NPC_TYPES, createCrowd, lineHeights, minGap, seededRandom, stepCrowd } from "./crowd.js";
+import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
 import { createPath, pathOffsetPoint, pathPoint } from "./path.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
@@ -225,11 +226,15 @@ describe("crowd ground height (#483)", () => {
     spawn: { position: [0, 0, -100] },
   };
   const trailTop = (z) => 20 - z * 0.1;
-  const ground = (x, z, probe = Infinity) => {
-    const deck = z > -110 && z < -90 ? { height: 50, id: "road" } : null;
-    if (deck && probe >= deck.height) return deck;
-    return trailTop(z) <= probe ? { height: trailTop(z), id: "t" } : null;
+  // The contract of the level sampler (src/level/geo/geo-ground.js): the
+  // highest surface, but a deck more than BRIDGE_HEADROOM over the probe is
+  // left out. A strip is never left out.
+  const sampler = (decks) => (x, z, probe = Infinity) => {
+    const trail = { height: trailTop(z), id: "t" };
+    const deck = decks(z);
+    return deck && deck.height > trail.height && deck.height <= probe + BRIDGE_HEADROOM ? deck : trail;
   };
+  const ground = sampler((z) => (z > -110 && z < -90 ? { height: 50, id: "road" } : null));
 
   it("follows the ground of its own line, also under a road deck", () => {
     const path = createPath(level.strips[0].points);
@@ -241,11 +246,7 @@ describe("crowd ground height (#483)", () => {
   it("stays on its own surface under a low deck that is not a part of the line", () => {
     // A deck 0.8 m over the trail between z -60 and z -40: inside the step
     // that the profile may climb, but not a strip of the line.
-    const low = (x, z, probe = Infinity) => {
-      const deck = z > -60 && z < -40 ? { height: trailTop(z) + 0.8, id: "deck" } : null;
-      if (deck && probe >= deck.height) return deck;
-      return ground(x, z, probe);
-    };
+    const low = sampler((z) => (z > -60 && z < -40 ? { height: trailTop(z) + 0.8, id: "deck" } : null));
     const path = createPath(level.strips[0].points);
     const { step, heights } = lineHeights(path, low, new Set(["t"]));
     heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));

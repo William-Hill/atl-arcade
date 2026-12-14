@@ -11,6 +11,9 @@ import { projectOnLine } from "../../playtest/trail-script.js";
 import { createSkaterEnv } from "../skate/skater.js";
 import { createCrowd, crowdLines } from "./crowd.js";
 import { LINE_CHECK, joinLines, ridePass, slicePath } from "./line-check.js";
+import { pathPoint } from "./path.js";
+
+const round = (v) => Math.round(v);
 
 const SEEDS = [1, 2, 3];
 
@@ -74,6 +77,27 @@ describe("crowd line check on the Eastside level (#483)", () => {
       expect(n.y, `${n.type} ${n.id}`).toBeGreaterThan(sy - 10);
       expect(Math.abs(n.y - env.sampleGround(n.x, n.z, n.y + 1).height), `${n.type} ${n.id}`).toBeLessThan(0.25);
     }
+  });
+
+  it("keeps each crowd line off the street bridges over it, with the level sampler", () => {
+    // The level sampler gives a deck up to BRIDGE_HEADROOM over the probe.
+    // Before the fix, 16 samples of one Eastside park path were on two
+    // street bridges over it (w41545424, w41545414).
+    const crowd = createCrowd(level, { seed: 1, ground: env.sampleGround });
+    const strips = new Map(level.strips.map((s) => [s.id, s]));
+    let samples = 0;
+    for (const line of crowd.lines) {
+      const { step, heights } = line.heights;
+      heights.forEach((h, i) => {
+        const [x, z] = pathPoint(line.path, Math.min(line.path.length, i * step));
+        // The surface that the profile stands on: the one at its height.
+        const g = env.sampleGround(x, z, h + 0.01);
+        const on = g && Math.abs(g.height - h) < 0.01 ? strips.get(g.id) : null;
+        expect(on?.kind === "street" && on.bridge, `${line.kind} line at ${round(i * step)} m: ${on?.id}`).toBeFalsy();
+        samples += 1;
+      });
+    }
+    expect(samples).toBeGreaterThan(1500);
   });
 
   for (const seed of SEEDS) {

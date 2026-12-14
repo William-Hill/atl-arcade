@@ -4469,3 +4469,37 @@ Compile both skater detail levels against the scene pass's render target. Three 
 The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
 
 On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
+
+## 2026-12-14 — Draw the detailed desktop skater on the opening frame (#561)
+
+Repack the current Nia hero and Marcus exports with #567's packer and start parsing the chosen download during level construction. The player reuses that parse. One Vite module supplies all four desktop mesh workers. The compact player keeps its original Draco path. #573 (a2d3a56e) saves the most bytes before the mark by starting the GLB just afterwards, but the detailed skater appears later. Early decoding moves shader work into the first frame. Free skate shows the loader longer, then opens on the chosen skater.
+
+Run `node scripts/assets/pack-skater-transfer.mjs` after changing either export and update the input and output hashes in its provenance. The packed GLBs use Meshopt, 14-bit positions and selected WebP re-encodes. Restore bind-space metres for the face, clothes and wheels. Remap Marcus's chase indices with the reordered vertices. All 58,812 alternate triangles matched within 0.113 mm. Both rigs kept 65 joints, Nia's 33 and Marcus's 37 clips kept all 79,532 key times, and the largest translation and rotation differences were 0.73 mm and 0.0052 degrees.
+
+Eastside PBR with `mute=1` and either `run=free` or `intro=1`. Local Vite builds on 4c372157, Brotli quality 4, one fresh Chrome 156 process per cell, cache disabled, 1280×720, ANGLE D3D11 on a Tesla T4. #567 here uses the current exports with the original parse order. Each cell gives MiB / HTTP requests started before `atl:first-frame`. CDP encoded bytes include late completions. For worker requests missing completion events, add each compressed body from the server log (Chrome NetLog on production). Four separate worker transfers became one. The production column is the old build at skate-atl.vercel.app in fresh contexts. Deployed limits still need checking on the new build.
+
+| Path | Production | Main | #573 | #567 | Early decode | Cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| High Nia free | 8.143 / 64 | 8.007 / 64 | 2.592 / 63 | 4.794 / 65 | 4.662 / 62 | 5.0 |
+| High Marcus free | 8.875 / 64 | 8.794 / 64 | 2.592 / 63 | 4.997 / 65 | 4.865 / 62 | 5.0 |
+| High Nia intro | 8.145 / 65 | 8.008 / 65 | 2.593 / 64 | 4.795 / 66 | 4.663 / 63 | 5.0 |
+| High Marcus intro | 8.876 / 65 | 8.795 / 65 | 2.593 / 64 | 4.998 / 66 | 4.866 / 63 | 5.0 |
+| Low Nia free | 7.981 / 63 | 7.846 / 63 | 2.363 / 60 | 4.565 / 62 | 4.433 / 59 | 4.8 |
+| Low Marcus free | 8.712 / 63 | 8.634 / 63 | 2.363 / 60 | 4.768 / 62 | 4.636 / 59 | 4.8 |
+| Low Nia intro | — | 7.848 / 64 | 2.365 / 61 | 4.567 / 63 | 4.434 / 60 | 4.8 |
+| Low Marcus intro | — | 8.635 / 64 | 2.365 / 61 | 4.770 / 63 | 4.637 / 60 | 4.8 |
+
+Local GLB encoded bytes fell from 5,678,211 to 2,301,262 for Nia and 6,503,491 to 2,514,176 for Marcus. Pixel 7 emulation still requested the same compact GLBs, 62 requests including three workers, with 329 extra shared JS bytes. Nia measured 3.883 MiB locally and 3.910 on production. Marcus measured 4.467 and 4.494 respectively (#605).
+
+Seconds from navigation, local only. Columns give first frame / loader fade start / first drawn frame with the model as the loader hides or later / first movement over 1 mm. Press Space on intro and title once the model shows, then hold W in play. Each run used a fresh profile to avoid sharing shader compilation. Small differences are sensitive to run order and machine load.
+
+| Path | Main | #573 | #567 | Early decode |
+| --- | --- | --- | --- | --- |
+| High Nia free | 16.84 / 16.84 / 25.93 / 26.13 | 16.55 / 16.55 / 27.20 / 27.41 | 16.54 / 16.54 / 26.28 / 26.50 | 24.42 / 24.42 / 24.42 / 24.93 |
+| High Marcus free | 17.24 / 17.24 / 25.04 / 25.34 | 16.79 / 16.79 / 26.04 / 26.29 | 16.61 / 16.61 / 24.55 / 24.75 | 22.79 / 22.79 / 22.79 / 23.28 |
+| High Nia intro | 17.09 / 17.62 / 26.23 / 27.23 | 16.70 / 16.95 / 27.40 / 28.28 | 16.98 / 17.54 / 26.20 / 27.07 | 24.19 / 24.19 / 24.19 / 25.23 |
+| High Marcus intro | 17.41 / 17.69 / 25.39 / 26.80 | 17.22 / 17.51 / 27.06 / 29.28 | 17.32 / 17.60 / 25.47 / 26.54 | 23.22 / 23.22 / 23.22 / 24.23 |
+| Low Nia free | 9.38 / 9.38 / 15.43 / 15.66 | 8.98 / 8.98 / 18.19 / 18.29 | 9.22 / 9.22 / 15.34 / 15.46 | 15.04 / 15.04 / 15.04 / 15.19 |
+| Low Marcus free | 9.28 / 9.28 / 13.99 / 14.24 | 9.00 / 9.00 / 16.12 / 17.06 | 8.97 / 8.97 / 13.81 / 13.97 | 13.75 / 13.75 / 13.75 / 13.92 |
+| Low Nia intro | 9.73 / 15.84 / 15.84 / 17.62 | 9.44 / 17.74 / 17.74 / 19.27 | 9.56 / 15.95 / 15.95 / 16.91 | 15.36 / 15.36 / 15.36 / 16.10 |
+| Low Marcus intro | 9.57 / 14.49 / 14.49 / 16.21 | 9.40 / 16.92 / 16.92 / 17.90 | 9.55 / 14.24 / 14.24 / 15.13 | 13.91 / 13.91 / 13.91 / 14.72 |

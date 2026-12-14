@@ -5,7 +5,7 @@ import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
 import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
-import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
+import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel, parseSkaterGltf } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
@@ -174,8 +174,10 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
-// A failed download is reported where the model loads, not here.
+// Decode the desktop player while the mesh workers build the level. The
+// download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
+if (skaterBytes && !smallSkater) parseSkaterGltf(skaterName, skaterBytes);
 // What is not near the spawn loads after the first frame (#187, #190): the
 // NPC-only skater model, the car GLBs, the Meshy people and props, the
 // landmark GLBs, and the GLB tree batch (its impostor bake takes 1 to 2 s
@@ -335,7 +337,17 @@ const facadeKitNodes = look === "pbr" && tier.detail && renderer.extensions.has(
 // surface tiles, and the street prop placements, one more worker each. One
 // core stays for this thread. ?meshworker=0 builds them all here, as before;
 // ?meshshards=<n> sets the mesh worker count (for perf checks).
-const meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+let meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+// One module download for all desktop mesh jobs, even with caching disabled.
+// Vite's inline worker factory starts each job in a separate worker.
+if (geo && !smallSkater && meshWorkers !== null && typeof Worker === "function") {
+  try {
+    const { default: MeshWorker } = await import("./level/geo/geo-mesh-worker.js?worker&inline");
+    meshWorkers = () => new MeshWorker();
+  } catch {
+    // Fall back to the standalone worker URL used on phones.
+  }
+}
 const meshFallback = (why) => why && console.warn("level worker failed; building on the main thread", why);
 // The coarse far ground: past 60 m on low, past 350 m on high (#188).
 // ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.

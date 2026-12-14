@@ -101,10 +101,10 @@ test("desktop Nia flexes her cuffs and joggers with planted wheels through Easts
   test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
-  const download = page.waitForResponse((r) => r.url().endsWith("/nia/hero/skater.glb"), { timeout: 90000 });
+  const download = page.waitForResponse((r) => r.url().endsWith("/nia/hero/skater-transfer.glb"), { timeout: 90000 });
   await page.goto("/?capture=1&level=beltline-eastside&skater=nia&quality=high&look=pbr&skaters=0&pedrigs=0&traffic=0&crowd=0");
   const origin = JSON.parse(readFileSync(new URL("../assets/skaters/nia/hero/provenance.json", import.meta.url), "utf8"));
-  expect(createHash("sha256").update(await (await download).body()).digest("hex")).toBe(origin.candidate_sha256);
+  expect(createHash("sha256").update(await (await download).body()).digest("hex")).toBe(origin.transfer_packaging.sha256);
   await page.waitForFunction(() => window.__atl?.ready && (__atl.skaterModel.loaded || __atl.skaterModel.error), null, { timeout: 90000 });
   expect(await page.evaluate(() => __atl.skaterModel.error)).toBeNull();
 

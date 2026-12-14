@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { createLevelEnv } from "../src/level/ground.js";
 import { withCanopy } from "../src/level/levels.js";
+import { RALPH_BRIDGE } from "../src/level/geo/zone3/placements.js";
 import { chainStrips, followLineScript, projectOnLine } from "../src/playtest/trail-script.js";
 import { bodyFor, skateFor } from "../src/sim/skate/body.js";
 
@@ -88,9 +89,13 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   // The ride, with a sample of the ground under the skater on each frame. It
   // runs in the page; the test takes a picture on the way.
   const started = Date.now();
-  await page.evaluate(({ script, start }) => {
+  await page.evaluate(({ script, start, bridgeId }) => {
     const atl = window.__atl;
+    const fallback = atl.scene.getObjectByName(`building-${bridgeId}`);
+    if (!fallback) throw new Error(`Missing geodata bridge ${bridgeId}`);
     const out = { frames: 0, noGround: 0, minGap: Infinity, maxGap: -Infinity, states: {}, falls: 0, zone3: [], track: [], colliders: [] };
+    const loading = { frames: 0, minYaw: Infinity, maxYaw: -Infinity, maxGap: 0, missingFallback: 0 };
+    out.loading = loading;
     let running = true;
     let last = "";
     const sample = () => {
@@ -108,7 +113,15 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
         out.minGap = Math.min(out.minGap, y - ground.height);
         out.maxGap = Math.max(out.maxGap, y - ground.height);
       }
-      const zone = JSON.stringify(atl.level.zone3);
+      const zone3 = atl.level.zone3;
+      if (zone3["ralph-mcgill"] !== "ready" && !fallback.visible) loading.missingFallback++;
+      if (zone3["ralph-mcgill"] === "loading" && ground && s.state === "rolling") {
+        loading.frames++;
+        loading.minYaw = Math.min(loading.minYaw, s.yaw);
+        loading.maxYaw = Math.max(loading.maxYaw, s.yaw);
+        loading.maxGap = Math.max(loading.maxGap, Math.abs(y - ground.height));
+      }
+      const zone = JSON.stringify(zone3);
       if (zone !== last) {
         out.zone3.push({ tick: atl.ticks, z: Math.round(z), state: JSON.parse(zone) });
         last = zone;
@@ -122,7 +135,7 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
       running = false;
       return { ...out, end: { position: end.position, state: end.state } };
     }) };
-  }, { script: plan.script, start: LEVEL.spawn });
+  }, { script: plan.script, start: LEVEL.spawn, bridgeId: RALPH_BRIDGE });
   // In the blocked corridor: the geodata ground is the surface.
   await page.waitForFunction((tick) => window.__atl.ticks - window.__approachRide.t0 >= tick, CORRIDOR_TICK, { timeout: 600000, polling: 100 });
   await page.screenshot({ path: shotPath(testInfo, "approach-load-corridor-fallback.jpg"), type: "jpeg", quality: 85 });
@@ -170,6 +183,11 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   // The colliders do not change with the art: the live count on each frame.
   expect(ride.colliders).toEqual([collidersBefore]);
   expect(after.colliders).toBe(collidersBefore);
+  // The rider follows the bend on the geodata surface during the stalled load.
+  expect(ride.loading.frames).toBeGreaterThan(1);
+  expect(ride.loading.missingFallback).toBe(0);
+  expect(ride.loading.maxYaw - ride.loading.minYaw).toBeGreaterThan(0.001);
+  expect(ride.loading.maxGap).toBeLessThan(0.05);
 
   // The blocked package: the loader tried each attempt of the policy and then
   // kept the fallback. The retries of a plain failure keep the URL.

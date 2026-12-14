@@ -954,8 +954,10 @@ const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scen
 // These groups load near spawn but their first visible draw can come much
 // later. Warm their PBR programs before the rider reaches the first sign,
 // skate feature and bridge fence. All sign tiles share one material.
+if (prepareTrailArt && streetSigns?.count && (quality === "high" || quality === "phone")) {
+  firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
+}
 if (prepareTrailArt && quality === "high") {
-  if (streetSigns?.count) firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
   for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
     if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
   }

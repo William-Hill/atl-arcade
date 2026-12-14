@@ -4467,3 +4467,5 @@ To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with
 Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.
 
 The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
+
+On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.

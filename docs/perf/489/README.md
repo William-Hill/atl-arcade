@@ -29,8 +29,22 @@ The bridge already uploads nine textures on separate frames. The longest measure
 
 The collider stage is absent by design. Geodata supplies all 272 live colliders throughout each ride. During fetch through attachment, every sampled skater state was rolling, with zero measured ground gap and a heading range of 0.015–0.023 radians per approach. The delayed-load test in `e2e/approach-load.spec.js` also holds the first request past timeout, blocks the corridor, checks the fallback bridge and steering, and verifies a single visible replacement after retry.
 
+## Production build checks
+
+The 15-second populated rides below used the same T4 with the stage probe removed. Each pair gives p95 / worst frame in milliseconds. Each baseline and High result covers one ride. The Phone results after the fix cover three rides per skater, with 45 pedestrians on that preset.
+
+| Skater | High before | High after | Phone before | Phone after |
+| --- | ---: | ---: | ---: | ---: |
+| Nia | 17.2 / 416.6 | 17.3 / 83.0 | 17.1 / 366.0 | 17.2 / 66.8, 17.2 / 50.0, 17.2 / 67.2 |
+| Marcus | 33.1 / 466.7 | 33.0 / 67.0 | 17.1 / 400.1 | 17.2 / 83.2, 17.2 / 67.1, 17.1 / 67.4 |
+
+With only the outfit fix, Phone still hit 116.5 ms for Nia and 116.1 ms for Marcus. A separate WebGL trace caught a program link on the first draw of `street-signs-1,-2` at 10.68 s. Preparing the shared sign material after the first frame as on High removed that late link. All six revised Phone runs held 59.2 FPS median. End-of-ride draws (165–173) and triangles (404,148–472,254) still exceeded the Phone limits of 125 and 397,000. Physical Android and iOS performance remains unmeasured.
+
 ## Repeat the measurement
 
-Use a production build, headless Chromium via ANGLE D3D11 on a Tesla T4, 1280 × 720 at DPR 1, HTTP cache disabled. Use one browser per set, with a fresh context for each run. The ride uses the Eastside spawn, default Nia, seed 1, governor off, five NPC skaters, 90 pedestrians, 40 crowd members, 68 moving and 450 parked cars.
+Use a production build, headless Chromium via ANGLE D3D11 on a Tesla T4, 1280 × 720 at DPR 1, HTTP cache disabled. Use one browser per set, with a fresh context for each run. The High comparison uses the Eastside spawn, default Nia, seed 1, governor off, five NPC skaters, 90 pedestrians, 40 crowd members, 68 moving and 450 parked cars.
 
-Run `node scripts/perf.mjs --gpu --populated --tiers high --looks pbr --seconds 28 --repeat 5` with the local Chromium executable and D3D11 launch flags on Windows. Use the harness's frame statistics after its five-frame trim. For the stage columns, the measurement builds applied the render instrumentation from [#578 at d859262f](https://github.com/William-Hill/atl-arcade/tree/d859262f9371b541f4119a0bd74caf412f16aec6/src/render) locally. Read the `ralph-mcgill-bridge` record from `activationTrace.snapshot()` at ride end. Record consecutive animation-frame timestamps during the ride, ground samples, yaw and live collider count. Include every interval overlapping fetch start through attachment end in the bridge column and use nearest-rank p95. Count fragment sources containing `uniform vec4 uOutfit` submitted during the ride to detect late shader compilation.
+1. In a local copy of `scripts/perf.mjs` on Windows, replace `--use-angle=metal` with `--use-angle=d3d11` and set Playwright's `executablePath` to Chrome. Save `data.frameMs.slice(5)` alongside each row to compute the worst frame and count frames above 100 ms using the harness's five-frame trim.
+2. For the stage columns only, apply the render instrumentation from [#578 at d859262f](https://github.com/William-Hill/atl-arcade/tree/d859262f9371b541f4119a0bd74caf412f16aec6/src/render) locally on both builds. Expose the module's shared `activationTrace` to the harness and save the `ralph-mcgill-bridge` record from `activationTrace.snapshot()` at ride end.
+3. Record consecutive animation-frame timestamps during the ride, ground samples, yaw and live collider count. Include every interval overlapping fetch start through attachment end in the bridge column and use nearest-rank p95. Count fragment sources containing `uniform vec4 uOutfit` submitted during the ride to detect late shader compilation.
+4. Run `node scripts/perf.mjs --gpu --populated --tiers high --looks pbr --seconds 28 --repeat 5` with those local edits. For the shorter Phone comparison use `--tiers phone --seconds 15 --repeat 3` and pass `--extra '&skater=marcus'` for the Marcus run.

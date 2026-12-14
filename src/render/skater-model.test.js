@@ -56,6 +56,24 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
   });
 });
 
+it("closes every joint track at the wrap of desktop Nia's Smooth Quad", () => {
+  const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
+  const model = readGlbJson(hero);
+  const bytes = readFileSync(hero);
+  const binary = 28 + bytes.readUInt32LE(12);
+  const clip = model.animations.find((a) => a.name === "dance_smoothquad");
+  for (const { output } of clip.samplers) {
+    const track = model.accessors[output];
+    const view = model.bufferViews[track.bufferView];
+    const start = binary + (view.byteOffset ?? 0) + (track.byteOffset ?? 0);
+    const size = track.type === "VEC4" ? 4 : 3;
+    const end = start + (track.count - 1) * (view.byteStride ?? 4 * size);
+    for (let i = 0; i < size; i++) {
+      expect(bytes.readFloatLE(start + i * 4)).toBeCloseTo(bytes.readFloatLE(end + i * 4), 5);
+    }
+  }
+});
+
 it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
   const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
   const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
@@ -69,7 +87,22 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
   expect(joints(model)).toEqual(joints(compact));
   expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
-  expect(origin.controls).toHaveLength(18);
+  expect(origin.controls).toHaveLength(28);
+  const mesh = model.meshes[0];
+  for (const side of ["L", "R"]) {
+    for (const shape of ["CuffPitch", "CuffSide", "AnkleFold", "KneeFold"]) {
+      const index = origin.controls.indexOf(shape + "." + side);
+      expect(index).toBeGreaterThanOrEqual(0);
+      const affected = mesh.primitives.filter((p) => {
+        const delta = model.accessors[p.targets[index].POSITION];
+        return delta.min.some((v) => v < 0) || delta.max.some((v) => v > 0);
+      }).map((p) => model.materials[p.material].name);
+      expect(affected).toContain("Warm cream rib cotton and forest joggers");
+      if (shape.startsWith("Cuff")) expect(affected).toContainEqual(expect.stringContaining("cream leather"));
+      expect(affected.join(" ")).not.toMatch(/sole|welt|axle|urethane|toe stop|webbing/);
+    }
+  }
+  expect(origin.controls).toEqual(expect.arrayContaining(["HemDrop", "HemTrail", "Sleeve.L", "Sleeve.R"]));
   expect(origin.controls).toEqual(expect.arrayContaining(["RLHalf", "RLGrin", "RLCheer", "RLFocus"]));
   expect(model.animations.map((a) => a.name).sort()).toEqual(compact.animations.map((a) => a.name).sort());
   const fibers = readFileSync(new URL("roots.bin", hero));

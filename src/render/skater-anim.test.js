@@ -30,7 +30,9 @@ describe("the state -> clip table", () => {
         expect(names, `${skater}/${file}`).toEqual(clipNamesFor(skater).sort());
       }
     }
-    expect(clipNamesFor("marcus").length).toBe(clipNamesFor("nia").length + 3);
+    expect(clipNamesFor("marcus").filter((name) => !clipNamesFor("nia").includes(name))).toEqual([
+      "push_relaxed", "dance_atlrydin", "dance_jamgroove", "dance_drumline", "dance_jamstep",
+    ]);
   });
 
   it("has a clip for every dance of every style move", () => {

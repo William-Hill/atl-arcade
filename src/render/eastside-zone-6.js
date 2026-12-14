@@ -1,6 +1,6 @@
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ZONE_6_BAND, ZONE6_LADYBIRD_BUILDINGS, ZONE6_MARIPOSA_BUILDINGS, ZONE6_VILLAGE_BUILDINGS } from "../level/geo/eastside-zone-6.js";
-import { getDracoLoader } from "./skater-model.js";
+import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { createApproachLoader } from "./approach-loader.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
 
@@ -25,44 +25,40 @@ const packages = [
 // The Inman Village and Lake Avenue east blocks. Each package loads when the
 // view comes near its bounds. The base buildings stay until their package is ready.
 export function createEastsideZone6Art(scene, { showProps }) {
-  const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
-  const chunks = packages.map(chunk => ({ ...chunk, state: "idle" }));
-
-  function update({ x, z }, prepare) {
-    for (const chunk of chunks) {
-      if (chunk.state !== "idle") continue;
-      const [minX, maxX, minZ, maxZ] = chunk.bounds;
-      const distance = Math.hypot(Math.max(minX - x, x - maxX, 0), Math.max(minZ - z, z - maxZ, 0));
-      if (distance > chunk.prefetch) continue;
-
-      chunk.state = "loading";
-      loader.loadAsync(chunk.url.href).then(async ({ scene: model }) => {
-        model.name = "Eastside Zone 6 " + chunk.id;
-        model.traverse(object => {
-          if (!object.isMesh) return;
-          if (object.name.startsWith("Landscape_")) object.visible = showProps;
-          object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Landscape_");
-          object.receiveShadow = true;
-        });
-        applyDecalDepth(model);
-        await prepare?.(model);
-        scene.add(model);
-        groundCull.add(model);
-        chunk.state = "ready";
-      }).catch(error => {
-        chunk.state = "failed";
-        console.warn("Eastside Zone 6 " + chunk.id + " art could not load", error);
+  const loader = createApproachLoader(packages, {
+    label: "Eastside Zone 6",
+    async load(chunk, info, prepare) {
+      const model = await loadApproachArt(chunk.url.href, info);
+      model.name = "Eastside Zone 6 " + chunk.id;
+      model.traverse(object => {
+        if (!object.isMesh) return;
+        if (object.name.startsWith("Landscape_")) object.visible = showProps;
+        object.castShadow = !object.name.startsWith("Trail_") && !object.name.startsWith("Landscape_");
+        object.receiveShadow = true;
       });
-    }
-  }
+      applyDecalDepth(model);
+      await prepare?.(model);
+      return model;
+    },
+    attach(chunk, model) {
+      scene.add(model);
+      groundCull.add(model);
+    },
+    discard: (chunk, model) => disposeArt(model),
+  });
 
   return {
-    update,
+    update({ x, z }, prepare) {
+      loader.update(x, z, prepare);
+    },
     get replacedBuildings() {
-      return chunks.flatMap(chunk => chunk.state === "ready" ? chunk.buildings ?? [] : []);
+      return loader.entries.flatMap(chunk => chunk.state === "ready" ? chunk.buildings ?? [] : []);
     },
     get status() {
-      return Object.fromEntries(chunks.map(({ id, state }) => [id, state]));
+      return loader.status;
+    },
+    get attempts() {
+      return loader.attempts;
     },
   };
 }

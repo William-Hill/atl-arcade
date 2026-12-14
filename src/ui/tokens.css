@@ -61,9 +61,20 @@
   --ui-bronze: #f0a868;
   --ui-bronze-deep: #8a4f24;
   --ui-key-edge: #9a9aae;
-  /* Colors: the map. */
+  /* Colors: the map. The scripts that draw the maps, the spot icons and the
+     banner accent read these (src/ui/canvas-tokens.js). */
   --ui-map-bg: #1d2033;
-  --ui-map-park: #7ef0a0;
+  --ui-map-park: #7ef0a0; /* the park mark and the park names */
+  --ui-map-grass: #2f6b45; /* the park areas */
+  --ui-map-sidewalk: #3a3e55;
+  --ui-map-street: #565b78;
+  --ui-map-path: #9a8d63;
+  --ui-map-building: #c3c6dd;
+  --ui-map-trail: var(--ui-pink);
+  --ui-map-sky: #cde4f6; /* around the baked isometric map */
+  --ui-icon-unknown: #6f7488; /* the fill of an Unknown spot icon */
+  /* The Claimed banner fill when no district accent is given. */
+  --ui-claim-accent: var(--card-gold);
   /* Colors: the landmark story card (paper, with ink text). */
   --card-paper: #f5ecd7;
   --card-muted: #3b3a36;

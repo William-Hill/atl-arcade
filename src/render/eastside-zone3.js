@@ -1,8 +1,8 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { getDracoLoader } from "./skater-model.js";
+import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { createApproachLoader } from "./approach-loader.js";
 import { ponceTrialRalphMcGillPropFilter } from "../level/geo/ponce-trial-route.js";
 import { RALPH_BRIDGE } from "../level/geo/zone3/placements.js";
 
@@ -20,10 +20,6 @@ const assets = [
 const preloadMeters = 120;
 const visibleMeters = 155;
 
-function distanceToBounds(x, z, [minX, maxX, minZ, maxZ]) {
-  return Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
-}
-
 export function createEastsideZone3Art(level, { enabled, approaches = true, showTrees }) {
   const root = new Group();
   root.name = "Eastside zone 3";
@@ -33,21 +29,15 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
   fallback.castShadow = fallback.receiveShadow = true;
   root.add(fallback);
   const legacy = new Set(["ralph-mcgill", "freedom", "arboretum"]);
-  const states = assets.map((asset) => ({
+  const loader = createApproachLoader(assets.map((asset) => ({
     ...asset,
-    state: enabled && (approaches || legacy.has(asset.name)) ? "idle" : "disabled",
-    group: null,
-  }));
-  const park = states.find(({ name }) => name === "skatepark");
-  const bridge = states.find(({ name }) => name === "ralph-mcgill");
-  const corridor = states.find(({ name }) => name === "corridor");
-  const replacesProp = ponceTrialRalphMcGillPropFilter(level);
-  let loader;
-
-  function load(asset, prepare) {
-    asset.state = "loading";
-    loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
-    loader.loadAsync(asset.url.href).then(async ({ scene }) => {
+    id: asset.name,
+    prefetch: asset.preload ?? preloadMeters,
+    enabled: enabled && (approaches || legacy.has(asset.name)),
+  })), {
+    label: "Eastside zone 3",
+    async load(asset, info, prepare) {
+      const scene = await loadApproachArt(asset.url.href, info);
       scene.name = asset.name;
       scene.traverse((object) => {
         if (!object.isMesh) return;
@@ -58,31 +48,34 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
       applyDecalDepth(scene);
       await prepare?.(scene);
       scene.visible = false;
+      return scene;
+    },
+    attach(asset, scene) {
       root.add(scene);
       groundCull.add(scene);
-      asset.group = scene;
-      asset.state = "ready";
-    }).catch((error) => {
-      asset.state = "failed";
-      console.error(`Eastside zone 3 ${asset.name}: ${error.message}`);
-    });
-  }
+    },
+    discard: (asset, scene) => disposeArt(scene),
+  });
+  const park = loader.get("skatepark");
+  const bridge = loader.get("ralph-mcgill");
+  const corridor = loader.get("corridor");
+  const replacesProp = ponceTrialRalphMcGillPropFilter(level);
 
   return {
     root,
     update(x, z, prepare) {
-      for (const asset of states) {
-        const distance = distanceToBounds(x, z, asset.bounds);
-        if (asset.state === "idle" && distance <= (asset.preload ?? preloadMeters)) load(asset, prepare);
-        if (asset.group) asset.group.visible = distance <= visibleMeters;
+      loader.update(x, z, prepare);
+      for (const asset of loader.entries) {
+        if (asset.art) asset.art.visible = asset.distance <= visibleMeters;
       }
-      const oldPaving = bridge.group?.getObjectByName("Trail_Ralph_McGill_Deck");
-      if (oldPaving) oldPaving.visible = !corridor.group?.visible;
-      fallback.visible = !park.group?.visible;
+      const oldPaving = bridge.art?.getObjectByName("Trail_Ralph_McGill_Deck");
+      if (oldPaving) oldPaving.visible = !corridor.art?.visible;
+      fallback.visible = !park.art?.visible;
     },
-    get bridgeVisible() { return bridge.group?.visible ?? false; },
-    get landscapeVisible() { return showTrees && (bridge.group?.visible ?? false); },
+    get bridgeVisible() { return bridge.art?.visible ?? false; },
+    get landscapeVisible() { return showTrees && (bridge.art?.visible ?? false); },
     replacesProp,
-    get status() { return Object.fromEntries(states.map(({ name, state }) => [name, state])); },
+    get status() { return loader.status; },
+    get attempts() { return loader.attempts; },
   };
 }

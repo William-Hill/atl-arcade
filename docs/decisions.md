@@ -4399,3 +4399,13 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 ## 2026-12-13 — Share the ATL Rydin clock and vary the lead skate (#586)
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
+
+## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
+
+The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).
+
+- A package that fails waits and tries again while the view is near: 2 s, 5 s, 15 s, 30 s, and 5 attempts in all. Then the geodata fallback stays. The fallback ground, buildings and colliders do not change, so the skater never loses the surface.
+- The timeout measures a stalled download (60 s with no bytes), not the full load. A slow download that still gets bytes, and the Draco decode on a slow device, have no limit. A first test with a full-load timeout of 4 s retried healthy packages on a software GPU.
+- A retry after a stall asks for `<file>.glb?retry=N`, because the Three.js file loader joins a second request for a URL that is still in flight. The first copy to arrive goes into the scene; a later copy is freed. A retry after a plain failure keeps the URL.
+- A failure is a console warning, not an error.
+- `e2e/approach-load.spec.js` blocks the zone 3 corridor package, stalls the Ralph McGill bridge package, and rides the trail from the spawn onto the bridge. Each sampled frame has ground under the skater.

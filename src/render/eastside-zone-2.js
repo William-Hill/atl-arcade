@@ -1,8 +1,8 @@
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ZONE_2_BOUNDS } from "../level/geo/eastside-zone-2.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { getDracoLoader } from "./skater-model.js";
+import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { createApproachLoader } from "./approach-loader.js";
 
 const compact = [
   { id: "legacy-angier", bounds: [-54, 76, -602, -518], url: new URL("../../assets/landmarks/eastside-zone-2/legacy-angier.glb", import.meta.url) },
@@ -23,14 +23,12 @@ const legacyFurniture = /^Landscape_(Tree|Lamp|Furniture)_/;
 
 export function createEastsideZone2Art(scene, { approaches, showProps }) {
   const chunks = [...compact, ...(approaches ? packages : [])].map((chunk) => ({
-    ...chunk, legacy: compact.includes(chunk), state: "idle", model: null,
+    ...chunk, legacy: compact.includes(chunk), prefetch: loadAhead,
   }));
-  let loader;
-
-  function load(chunk) {
-    chunk.state = "loading";
-    loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
-    loader.loadAsync(chunk.url.href).then(({ scene: model }) => {
+  const loader = createApproachLoader(chunks, {
+    label: "Eastside Zone 2",
+    async load(chunk, info) {
+      const model = await loadApproachArt(chunk.url.href, info);
       model.name = `Eastside Zone 2 ${chunk.id}`;
       model.visible = false;
       model.traverse((object) => {
@@ -43,27 +41,27 @@ export function createEastsideZone2Art(scene, { approaches, showProps }) {
         object.receiveShadow = true;
       });
       applyDecalDepth(model);
+      return model;
+    },
+    attach(chunk, model) {
       scene.add(model);
       groundCull.add(model);
-      chunk.model = model;
-      chunk.state = "ready";
-    }).catch((error) => {
-      chunk.state = "failed";
-      console.warn(`Eastside Zone 2 ${chunk.id} could not load`, error);
-    });
-  }
+    },
+    discard: (chunk, model) => disposeArt(model),
+  });
 
   return {
     update({ x, z }) {
-      for (const chunk of chunks) {
-        const [west, east, north, south] = chunk.bounds;
-        const distance = Math.hypot(Math.max(west - x, 0, x - east), Math.max(north - z, 0, z - south));
-        if (chunk.state === "idle" && distance <= loadAhead) load(chunk);
-        if (chunk.model) chunk.model.visible = distance <= visibleRange;
+      loader.update(x, z);
+      for (const chunk of loader.entries) {
+        if (chunk.art) chunk.art.visible = chunk.distance <= visibleRange;
       }
     },
     get status() {
-      return Object.fromEntries(chunks.map(({ id, state }) => [id, state]));
+      return loader.status;
+    },
+    get attempts() {
+      return loader.attempts;
     },
   };
 }

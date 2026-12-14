@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve, sep } from "node:path";
 import zlib, { brotliCompressSync } from "node:zlib";
 import { chromium, devices } from "@playwright/test";
-import { documentWindow, firstFrameRows, optionValue, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
+import { documentWindow, firstFrameRows, optionValue, overBudget, parseBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const args = process.argv.slice(2);
 // A value option with no value is an error (optionValue), so a last
@@ -40,7 +40,9 @@ const pendingWaitMs = Number(arg("pending-wait", "30000"));
 const out = arg("out");
 const md = arg("md");
 const budgetFile = arg("budget");
-const budget = budgetFile ? JSON.parse(readFileSync(budgetFile, "utf8")) : null;
+// A bad budget file (not an object, or no cap for a selected path) stops
+// the run here.
+const budget = budgetFile ? parseBudget(readFileSync(budgetFile, "utf8"), paths) : null;
 
 let server = null;
 let base = arg("base");

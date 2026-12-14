@@ -111,6 +111,22 @@ export function optionValue(args, name, fallback = null) {
   return value;
 }
 
+// Pure: the budget from the text of a --budget file. The value must be an
+// object with a "tiers" object, and each selected path needs a finite,
+// positive firstDownloadMB cap. Any other value (null, false, 0, an array)
+// is an error, so a bad file cannot skip the cap check.
+export function parseBudget(text, paths = FIRST_FRAME_PATHS) {
+  const budget = JSON.parse(text);
+  const isObject = (v) => v != null && typeof v === "object" && !Array.isArray(v);
+  if (!isObject(budget) || !isObject(budget.tiers)) throw new Error("The budget file must be an object with a \"tiers\" object");
+  const missing = paths.filter((p) => {
+    const cap = budget.tiers[p.tier]?.firstDownloadMB;
+    return !(Number.isFinite(cap) && cap > 0);
+  });
+  if (missing.length) throw new Error(`No firstDownloadMB cap in the budget file for: ${missing.map((p) => `${p.id} (${p.tier})`).join(", ")}`);
+  return budget;
+}
+
 // Pure: the open requests that can get an estimated size. Only the script
 // of a dedicated worker can: its request ends on the worker target, so the
 // page session never gets its bytes. Every other open request stays open,

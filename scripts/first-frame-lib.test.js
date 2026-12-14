@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, optionValue, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
+import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, optionValue, parseBudget, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const MiB = 1048576;
 
@@ -77,6 +77,15 @@ describe("first-frame bytes (#561)", () => {
       { url: "late-cut", startMs: 4000, failed: true, responded: true },
     ];
     expect(unknownBytesBeforeFirstFrame(reqs, 3000).map((r) => r.url)).toEqual(["open", "cut"]);
+  });
+
+  it("rejects a budget file that cannot check the caps", () => {
+    const paths = [{ id: "high-nia-free", tier: "high/pbr" }];
+    const good = { tiers: { "high/pbr": { firstDownloadMB: 5 } } };
+    expect(parseBudget(JSON.stringify(good), paths)).toEqual(good);
+    for (const bad of ["null", "false", "0", "[]", "{}", '{"tiers":null}']) expect(() => parseBudget(bad, paths), bad).toThrow(/must be an object/);
+    expect(() => parseBudget('{"tiers":{"high/pbr":{"firstDownloadMB":0}}}', paths)).toThrow(/No firstDownloadMB cap .*high-nia-free/);
+    expect(() => parseBudget('{"tiers":{}}', paths)).toThrow(/No firstDownloadMB cap/);
   });
 
   it("rejects a value option with no value", () => {

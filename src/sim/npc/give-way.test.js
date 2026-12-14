@@ -63,8 +63,10 @@ describe("giveWay (#483)", () => {
   });
 
   it("does not cross Nia's line when it cannot get across before she arrives", () => {
-    // The walker is 0.5 m west of Nia's line; she is 4 m away at 7 m/s.
-    const npc = npcAt({ offset: -0.5 });
+    // The walker is 0.5 m west of Nia's line; she is 4 m away at 7 m/s. It
+    // took the east side on the last step, so the east side comes first, but
+    // it cannot get there before she arrives.
+    const npc = npcAt({ offset: -0.5, yieldSide: 1 });
     const plan = giveWay(npc, { x: 0, z: -4, vx: 0, vz: 7 }, room);
     expect(plan.side).toBe(-1);
     expect(plan.target).toBeLessThan(npc.offset);

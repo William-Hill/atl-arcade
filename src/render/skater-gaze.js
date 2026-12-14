@@ -25,7 +25,7 @@ export function skaterGaze(movement) {
       focus += (Math.abs(turn) * down - focus) * (1 - Math.exp(-dt / 0.108));
       // Fix on the takeoff point straight away. The brow follows a little
       // later, and the voluntary glance returns as the brow releases.
-      const lock = face?.pendingTrick ? 1 : face?.intent ?? 0;
+      const lock = face?.pendingTrick ? 1 : face?.fixation ?? face?.intent ?? 0;
       const lift = 0.65 * (face?.lookUp ?? 0);
       const aim = movement.value;
       aim[0] += ((2.6 * turn + x * (1 - lock)) * 0.001 - aim[0]) * (1 - Math.exp(-dt / 0.046));

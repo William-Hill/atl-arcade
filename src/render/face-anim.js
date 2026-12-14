@@ -1,5 +1,5 @@
 // The compact decals and modeled faces share the same gameplay clock.
-// Both portraits use the same performance samples with different amplitudes.
+// The modeled portraits can use different takes within each reaction window.
 export const EYES = ["open", "half", "closed", "happy"];
 export const MOUTHS = ["neutral", "smile", "open"];
 
@@ -99,7 +99,7 @@ function blinkEyes(t) {
 const BLINK_LENGTH = FACE.blink.reduce((n, [, d]) => n + d, 0);
 
 // One frame. `clip` is the body clip that plays now.
-export function stepFace(prev, clip, dt, pendingTrick = false) {
+export function stepFace(prev, clip, dt, pendingTrick = false, takes) {
   if (dt <= 0) return prev;
   const entered = clip !== prev.clip;
   const prepare = (pendingTrick && !prev.pendingTrick) || (entered && clip === "jump");
@@ -125,9 +125,13 @@ export function stepFace(prev, clip, dt, pendingTrick = false) {
     next.smile = Math.max(0, prev.smile - dt);
   }
   next.wince = rough ? (entered ? FACE.winceTime : Math.max(0, prev.wince - dt)) : 0;
-  next.intent = sample(browDown, next.focus, FACE.focusTime);
-  next.squint = sample(squint, next.wince, FACE.winceTime);
-  next.cornerPull = sample(cornerPull, next.grin, FACE.grinTime);
+  next.intent = sample(takes?.focus.browDown ?? browDown, next.focus, FACE.focusTime);
+  next.squint = sample(takes?.wince.squint ?? squint, next.wince, FACE.winceTime);
+  next.cornerPull = sample(takes?.grin.cornerPull ?? cornerPull, next.grin, FACE.grinTime);
+  // Marcus can lead the brow with his gaze and release his cheeks last.
+  next.fixation = takes ? sample(takes.focus.lookDown, next.focus, FACE.focusTime) : next.intent;
+  next.press = takes ? sample(takes.wince.press, next.wince, FACE.winceTime) : next.squint;
+  next.grinCheek = takes ? sample(takes.grin.cheekRaise, next.grin, FACE.grinTime) : next.cornerPull;
   next.jawOpen = sample(jawOpen, next.cheer);
   next.lipRaise = sample(lipRaise, next.cheer);
   next.cheekRaise = sample(cheekRaise, next.cheer);

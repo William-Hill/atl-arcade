@@ -3,6 +3,7 @@ import { attachMarcusPortrait } from "./marcus-portrait.js";
 import { MathUtils } from "three";
 import { EYES, FACE, MOUTHS } from "./face-anim.js";
 import { bindShapes, fabricMotion, playerControls, wheelTravel } from "./player-controls.js";
+import reactions from "../../assets/skaters/marcus/reactions/curves.json" with { type: "json" };
 
 // Only the full player has shape keys. Blender exports the same list on
 // each primitive, with zero deltas for the keys that do not affect it.
@@ -14,6 +15,7 @@ export function marcusControls(meshes) {
   if (portrait && gaze) prepareCurls(portrait);
   const values = new Map();
   const face = {
+    reactions,
     height: 1.64,
     eyes: "open",
     mouth: "neutral",
@@ -33,9 +35,11 @@ export function marcusControls(meshes) {
       const happy = eyes === "happy";
       const grin = mouth === "smile";
       const wince = state?.squint ?? 0;
+      const press = state?.press ?? wince;
       const cheering = happy && mouth === "open" && !wince;
       const intent = state?.intent ?? 0;
       const afterglow = grin && !happy ? state?.cornerPull ?? 0 : 0;
+      const grinCheek = grin && !happy ? state?.grinCheek ?? afterglow : 0;
       const resting = mouth === "neutral";
       // Use the simulation's countdowns so a held pose or a pause needs no
       // separate clock. The lids compress on impact, then the cheeks lift.
@@ -51,7 +55,7 @@ export function marcusControls(meshes) {
       const lift = timed ? 0.52 + 0.15 * state.lipRaise : 0.67;
       const lids = state?.blink ?? eyes;
       const blink = {
-        open: Math.max(0, gaze?.lidDrop ?? 0) + 0.24 * compression + 0.18 * intent,
+        open: Math.max(0, gaze?.lidDrop ?? 0) + 0.24 * compression + 0.18 * intent + 0.14 * grinCheek,
         closed: 1,
         half: 0.52,
         happy: 0.105 + 0.09 * cheek,
@@ -70,9 +74,9 @@ export function marcusControls(meshes) {
       const jaw = mouth === "open" ? 0.49 : happy && grin ? 0.29 : 0.15 * relief;
       approach("Wide", mouth === "open" && eyes === "open" ? 0.42 : 0, 0.066);
       approach("Jaw", cheering ? 0.29 + 0.38 * cheerOpen : jaw, 0.084);
-      approach("LipLift", cheering ? lift : happy && grin ? 0.65 : 0.32 * relief + 0.23 * afterglow, 0.109);
+      approach("LipLift", cheering ? lift : happy && grin ? 0.65 : 0.32 * relief + 0.23 * grinCheek, 0.109);
       approach("Concern", mouth === "open" && eyes === "closed" && !state?.blink ? 0.44 : 0.94 * wince, 0.084);
-      approach("Purse", wince ? 0.84 * wince : resting ? 0.025 : 0, 0.07);
+      approach("Purse", press ? 0.84 * press : resting ? 0.025 : 0, 0.07);
       approach("RLHalf", grin && !happy ? (1 - afterglow) * (1 - 0.5 * (focus + relief)) : 0, 0.112);
       approach("RLGrin", cheering ? 1 - cheerOpen : happy && grin ? 1 : Math.max(afterglow, 0.5 * relief), 0.112);
       approach("RLCheer", cheering ? cheerOpen : 0, 0.112);

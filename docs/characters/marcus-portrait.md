@@ -189,3 +189,58 @@ Across 1,186 matched chase-camera frames at 30 Hz on both rigs, position, yaw, s
 For the keyboard check at the same approach, hold Shift for 70 ticks and F for 30. Press Space for ten ticks and hold Q through the stumble. Release Q and check for Coast. The [review session](https://app.devin.ai/sessions/87f3b27f1cfa46de83f01ef78aec48ab) includes both full-speed and quarter-speed comparisons.
 
 For live timing on the T4, use the held-grab run with the crowd and zone assets on at 1280×720. Warm up once, then measure three runs in Chromium per rig and version. Average FPS went from 47.12 to 48.22 on High and 60.00 to 59.76 on the phone preset. The p95 frame interval went from 33.8 to 33.9 ms and 17.1 to 17.2 ms respectively. Mean GPU draw time went from 10.29 to 9.93 ms and 4.12 to 4.09 ms. High had two intervals just above 50 ms in the revised runs, peaking at 50.3 ms. The other runs had zero. Physical phone testing is tracked in #597.
+
+## Dedicated reaction timing (#594)
+
+The three performances in `assets/skaters/marcus/reactions` are hand-keyed previews. Performer capture, credit, consent and approval are pending. The 1.2 s cheer still follows Epic's Color reference described above. The desktop rig supplies the six extra timing curves to `stepFace`. The compact Marcus model has a painted face.
+
+### Replace the previews
+
+1. Record three separate, evenly lit takes with the whole face visible. For focus, look down before drawing the brows together. For a wince, squeeze the eyes before pressing the lips. For a grin, start at the end of a cheer, close to a broad smile and let the cheeks relax last. Return to rest at the end of each take. Confirm permission to process the video and publish the curves and chosen credit. Keep footage, releases and full solves in private storage.
+2. Solve each take separately in MetaHuman Animator as monocular footage. Use the source frame rate and square pixels. For each completed MetaHuman Performance asset, export one JSON array in Unreal Python. Here `performance` is the loaded asset and `path` is a private output path.
+
+   ```python
+   import json
+   from pathlib import Path
+
+   frames = [dict(row.animation_data) for row in performance.get_animation_data()]
+   Path(path).write_text(json.dumps(frames, allow_nan=False), encoding="utf-8")
+   ```
+
+3. Trim the lead-in and trailing hold by selecting zero-based inclusive frame bounds. Keep enough of the release for the targets to return to rest. Write a private JSON manifest with three keys, `focus`, `wince` and `grin`. Each value has the following form. Use public-safe take and consent references, the actual credit and recording date. Set `approved` to true only once the take has been approved.
+
+   ```json
+   {
+     "file": "focus.json",
+     "frames": [12, 35],
+     "source": "<take ID>",
+     "credit": "<performer credit>",
+     "consent": "<release reference and permitted use>",
+     "date": "YYYY-MM-DD",
+     "approved": false
+   }
+   ```
+
+4. Run `python scripts/assets/marcus_reactions.py ../private/takes.json ../private/review` from the repository root. Solve paths resolve from the manifest. The output directory must be new. Review the two output files together, then copy them into `assets/skaters/marcus/reactions/`. Provenance records each solve's SHA-256 and the exact window. The importer rejects repeated solves, missing metadata, non-finite samples and flat channels.
+5. For every `CTRL_expressions_` channel, average L and R. Subtract up from down for the gaze. Normalize each resulting channel independently over the window and interpolate linearly on the gameplay clock. Marcus's existing shape weights and easing set the amplitude.
+
+| Window | MetaHuman channels | Marcus controls |
+| --- | --- | --- |
+| Focus, 240 ms | eyeLookDown − eyeLookUp, browDown | gaze lock, Focus and RLFocus |
+| Wince, 360 ms | eyeSquintInner, mouthLipsPress | stronger of blink or squint, Concern, Purse |
+| Grin, 620 ms | mouthCornerPull, eyeCheekRaise | Smile and RLGrin, lid compression and LipLift |
+
+### Review
+
+Run `npx playwright test e2e/skater-face.spec.js` and replay the Eastside sequence at 60 Hz. In the PBR viewer, hold the body still and keep lighting, lens and head position fixed. Compare straight on and at 38° with the previous build. Sample 60 ticks of Coast, 11 Jump, 25 Land Stumble, 45 Coast, then trigger a bank and advance 132 Coast ticks. Compare to the same neutral face after a reset. Check iris direction, lid edges, brows, lip closure, jaw travel and exposed teeth. For the compact model, check the painted portrait and the body transitions.
+
+Against `c768638`, the preview's downward gaze at 100 ms increased from 0.89 to 1.04 mm. At 117 ms into the wince the left lid weight rose from 0.37 to 0.85 while lip press reached 0.23. The grin begins with raised corners as the jaw closes. The jaw peaked at the same point during the cheer. Applying the browser's shape weights to the desktop GLB in Blender gave zero triangle intersections between the lower face and either upper teeth or oral cavity across 273 frames per version.
+
+Chromium on a Tesla T4, 1280×720, clear afternoon on BeltLine Eastside. Push 42 ticks, jump, wait 8 ticks, hold TRICK 34 ticks through impact, wait 28 ticks, jump, wait 8 ticks, hold TRICK 7 ticks and coast 200 ticks. Warm up once and pool three live runs per build with five other skaters. Both builds finished at the same position with 280 points on each run.
+
+| Preset | GLB bytes | FPS before → preview | p95 interval (ms) | Mean GPU draw (ms) | Intervals over 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| High | 9,823,472 | 51.99 → 53.91 | 33.6 → 33.1 | 8.090 → 8.615 | 2 → 4 |
+| Phone | 2,738,952 | 59.81 → 59.94 | 17.1 → 17.1 | 2.896 → 3.048 | 0 → 0 |
+
+The GLBs match the baseline byte for byte. The six curves total 463 bytes as source JSON. Both presets load the same skater-model JavaScript chunk, which grew from 102,152 to 102,768 bytes (+289 bytes with gzip level 6). The GPU queries cover the whole scene. Physical phone measurements belong to #597.

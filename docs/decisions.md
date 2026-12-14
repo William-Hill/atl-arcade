@@ -4461,3 +4461,9 @@ Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The sour
 - A fresh effort, impact or bail cuts off the previous celebration. The game passes zero elapsed time on pause and hit stop. Respawn resets gaze, expression and blink timing. Compact Nia uses the nearest painted eye and mouth poses. Compact Marcus has a painted face without expression targets.
 
 To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
+
+## 2026-12-14 — Time Marcus's three reactions independently (#594)
+
+Marcus's desktop portrait now supplies its own focus, wince and grin curves. The eyes settle before the brow tightens, the lids squeeze before the lips press, and the cheeks release after the smile. The shared gameplay clock still drives interruption, blink, pause and respawn. Nia uses the shared samples from #587. Marcus's compact portrait is painted.
+
+The six new curves are hand-keyed previews. The three approved performer takes are still pending. Keep the source recordings and releases private. Publish normalized timing and adjacent provenance with the approved credit and release reference. See the [capture, extraction and review procedure](characters/marcus-portrait.md#dedicated-reaction-timing-594).

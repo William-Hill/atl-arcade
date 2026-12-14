@@ -35,6 +35,11 @@ export const CROWD = {
   giveWayDistance: GIVE_WAY.reach,
   // NPCs look this far ahead for a slower NPC (m).
   lookAhead: 12,
+  // An NPC does not step toward an NPC beside it or a faster NPC that comes
+  // by: from this far behind (m), and this much wider (m) than the contact
+  // distance.
+  passBehind: 4,
+  passSide: 1,
   accel: 2.5,
   lateralSpeed: 1.2,
   // The bump wobble time (s). The lean in the render stays under maxLean.
@@ -81,14 +86,20 @@ function clamp(v, lo, hi) {
 const pointKey = (p) => `${p[0]},${p[1]}`;
 
 // The paved width of a chain of strips (src/playtest/trail-script.js
-// chainStrips): the narrowest strip of the kind with both ends on the chain.
-// A chain with no such strip gets `fallback`.
+// chainStrips): the narrowest strip of the kind that forms a part of the
+// chain, that is, all its points are a run of the chain points (in either
+// order). A strip that only touches the chain at two of its points is not a
+// part of it. A chain with no such strip gets `fallback`.
 export function chainWidth(strips, kind, points, fallback) {
-  const keys = new Set(points.map(pointKey));
+  const keys = points.map(pointKey);
+  const at = new Map();
+  keys.forEach((key, i) => at.set(key, [...(at.get(key) ?? []), i]));
+  const runAt = (sk, i, step) => sk.every((key, j) => keys[i + j * step] === key);
   let width = Infinity;
   for (const s of strips) {
     if (s.kind !== kind || !s.points.length) continue;
-    if (keys.has(pointKey(s.points[0])) && keys.has(pointKey(s.points[s.points.length - 1]))) width = Math.min(width, s.width);
+    const sk = s.points.map(pointKey);
+    if ((at.get(sk[0]) ?? []).some((i) => runAt(sk, i, 1) || runAt(sk, i, -1))) width = Math.min(width, s.width);
   }
   return Number.isFinite(width) ? width : fallback;
 }
@@ -127,7 +138,9 @@ export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, 
 // (x, z, probe) => { height, id }). The first sample takes the top surface
 // that is a strip of `ids` (a trail under a road bridge stays on the
 // trail). Each next sample takes the highest surface up to a step over the
-// last one, so the line follows its own surface onto a deck and off it.
+// last one, so the line follows its own surface onto a deck and off it. A
+// surface that is not a strip of `ids` (a low deck over the line) does not
+// set the height when a strip of `ids` is under it.
 // Returns { step, heights }.
 export function lineHeights(path, ground, ids, fallback = 0, step = 2) {
   const n = Math.max(1, Math.ceil(path.length / step));
@@ -135,11 +148,17 @@ export function lineHeights(path, ground, ids, fallback = 0, step = 2) {
   let y = null;
   for (let i = 0; i <= n; i += 1) {
     const [x, z] = pathPoint(path, (path.length * i) / n);
-    let g;
-    if (y === null) {
-      g = ground(x, z);
-      for (let k = 0; k < 8 && g && !ids.has(g.id); k += 1) g = ground(x, z, g.height - 3) ?? g;
-    } else g = ground(x, z, y + 1);
+    let g = y === null ? ground(x, z) : ground(x, z, y + 1);
+    if (g && !ids.has(g.id)) {
+      // Look under it for the surface of the line: at the first sample at
+      // any depth, after it at most a step under the last height.
+      let h = g;
+      for (let k = 0; k < 8 && h && !ids.has(h.id); k += 1) {
+        const next = ground(x, z, h.height - (y === null ? 3 : 0.05));
+        h = next && next.height < h.height ? next : null;
+      }
+      if (h && ids.has(h.id) && (y === null || h.height > y - 3)) g = h;
+    }
     y = g ? g.height : (y ?? fallback);
     heights.push(y);
   }
@@ -300,15 +319,26 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     // Slower NPCs ahead, and NPCs that come the other way in this lane.
     let blocked = false;
     let oncoming = false;
+    // The sides (line frame) where a faster NPC comes by from behind.
+    let passedLeft = false;
+    let passedRight = false;
     for (let j = 0; j < seen.length; j += 1) {
       if (j === i) continue;
       const o = seen[j];
       const dx = o.x - n.x;
       const dz = o.z - n.z;
       const along = dx * n.fx + dz * n.fz;
-      if (along <= 0 || along > CROWD.lookAhead) continue;
       const side = dx * rx + dz * rz;
       const clear = n.radius + o.radius + 0.3;
+      // An NPC beside this one, or a faster NPC that comes by from behind,
+      // near this NPC's side: this NPC does not step toward it.
+      const beside = along < n.radius + o.radius && along > -CROWD.passBehind && Math.abs(side) < clear + CROWD.passSide;
+      if (beside && (along > 0 || o.vx * n.fx + o.vz * n.fz > n.speed + 0.3)) {
+        if (n.dir * side > 0) passedRight = true;
+        else passedLeft = true;
+      }
+      if (along <= 0) continue;
+      if (along > CROWD.lookAhead) continue;
       if (Math.abs(side) >= clear) continue;
       const gap = along - n.radius - o.radius;
       const otherAlong = o.vx * n.fx + o.vz * n.fz;
@@ -319,6 +349,8 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     // Pass in the middle lane, but not when an NPC comes the other way.
     if (blocked && !oncoming) target = n.dir * line.passLane;
     if (oncoming) target = n.dir * maxOff;
+    // Do not step toward an NPC beside, or a faster NPC that comes by.
+    if ((target > n.offset && passedRight) || (target < n.offset && passedLeft)) target = n.offset;
 
     // Give way to Nia: when her line comes near, step to the side away from
     // it and slow down. This comes after the pass, so an NPC does not pass

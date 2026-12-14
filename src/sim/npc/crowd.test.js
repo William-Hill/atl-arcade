@@ -238,6 +238,19 @@ describe("crowd ground height (#483)", () => {
     heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));
   });
 
+  it("stays on its own surface under a low deck that is not a part of the line", () => {
+    // A deck 0.8 m over the trail between z -60 and z -40: inside the step
+    // that the profile may climb, but not a strip of the line.
+    const low = (x, z, probe = Infinity) => {
+      const deck = z > -60 && z < -40 ? { height: trailTop(z) + 0.8, id: "deck" } : null;
+      if (deck && probe >= deck.height) return deck;
+      return ground(x, z, probe);
+    };
+    const path = createPath(level.strips[0].points);
+    const { step, heights } = lineHeights(path, low, new Set(["t"]));
+    heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));
+  });
+
   it("stands each NPC on the ground, and keeps the flat height with no sampler", () => {
     let crowd = createCrowd(level, { seed: 2, mix: { trail: { walker: 6, jogger: 6 } }, ground });
     for (let t = 0; t < 120; t += 1) crowd = stepCrowd(crowd, DT, null);

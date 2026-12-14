@@ -652,21 +652,21 @@
    "turns": [],
    "brakes": [
     {
-     "t": 35.68,
-     "until": 35.82,
+     "t": 31.62,
+     "until": 32.13,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 249.8
+     "s": 221.3
     },
     {
-     "t": 39.55,
-     "until": 39.63,
+     "t": 34,
+     "until": 34.03,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 276.8
+     "s": 238
     }
    ],
-   "closest": 0.01,
+   "closest": 0.1,
    "bumps": 0
   },
   {
@@ -706,11 +706,11 @@
    "turns": [],
    "brakes": [
     {
-     "t": 19.63,
-     "until": 20.8,
+     "t": 19.6,
+     "until": 20.73,
      "id": "skater:rae",
      "type": "npcSkater",
-     "s": 137.4
+     "s": 137.2
     }
    ],
    "closest": 0.2,
@@ -727,11 +727,11 @@
    "turns": [],
    "brakes": [
     {
-     "t": 25.75,
-     "until": 26.28,
+     "t": 25.73,
+     "until": 26.23,
      "id": "skater:jalen",
      "type": "npcSkater",
-     "s": 180.3
+     "s": 180.1
     }
    ],
    "closest": 0.2,
@@ -823,6 +823,13 @@
      "id": "skater:rae",
      "type": "npcSkater",
      "s": 240.5
+    },
+    {
+     "t": 38.02,
+     "until": 38.02,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 266.1
     }
    ],
    "closest": 0.2,
@@ -844,13 +851,6 @@
      "id": "skater:kiana",
      "type": "npcSkater",
      "s": 3.9
-    },
-    {
-     "t": 2.77,
-     "until": 2.77,
-     "id": "skater:kiana",
-     "type": "npcSkater",
-     "s": 19.4
     }
    ],
    "closest": 0.06,
@@ -878,5 +878,5 @@
    "bumps": 0
   }
  ],
- "afterBase": "claude/gallant-carson-92mrxr on main at 0cd3b48"
+ "afterBase": "claude/gallant-carson-92mrxr on main at 58cb8d1, with the CodeRabbit review fixes"
 }

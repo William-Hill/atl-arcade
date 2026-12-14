@@ -25,7 +25,7 @@
    },
    {
     "file": "willoughby-out-2.jpg",
-    "t": 9.33,
+    "t": 9.5,
     "ahead": [
      "dogWalker"
     ]
@@ -59,21 +59,21 @@
   "shots": [
    {
     "file": "willoughby-back-1.jpg",
-    "t": 16.92,
+    "t": 16.83,
     "ahead": [
      "cyclist"
     ]
    },
    {
     "file": "willoughby-back-2.jpg",
-    "t": 21.42,
+    "t": 21.67,
     "ahead": [
      "skater"
     ]
    },
    {
     "file": "willoughby-back-3.jpg",
-    "t": 34.5,
+    "t": 33.25,
     "ahead": [
      "jogger"
     ]
@@ -100,7 +100,7 @@
   "shots": [
    {
     "file": "connector-out-1.jpg",
-    "t": 23.25,
+    "t": 23.08,
     "ahead": [
      "jogger"
     ]
@@ -134,7 +134,7 @@
   "shots": [
    {
     "file": "connector-back-1.jpg",
-    "t": 3.17,
+    "t": 3,
     "ahead": [
      "jogger"
     ]
@@ -148,7 +148,7 @@
    },
    {
     "file": "connector-back-3.jpg",
-    "t": 21,
+    "t": 20.92,
     "ahead": [
      "jogger"
     ]

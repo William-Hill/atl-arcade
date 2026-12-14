@@ -6,7 +6,7 @@ import { createSkaterEnv } from "../skate/skater.js";
 import { createSkateState, stepSkate } from "../skate/controller.js";
 import { BEAT } from "../skate/constants.js";
 import { chainStrips, followLineScript, pointAt } from "../../playtest/trail-script.js";
-import { BELTLINE_SKATERS, GREYBOX_SKATERS, PILOT, beatPhase, createNpcSkaters, pilotInput, projectNear, skaterObstacles, stepNpcSkaters } from "./skaters.js";
+import { BELTLINE_SKATERS, GREYBOX_SKATERS, PILOT, beatPhase, createNpcSkaters, pilotInput, playerObstacle, projectNear, skaterObstacles, stepNpcSkaters } from "./skaters.js";
 import { createPath } from "./path.js";
 import { createCrowd, stepCrowd } from "./crowd.js";
 
@@ -248,5 +248,27 @@ describe("the body of an NPC skater", () => {
     const asNia = { ...world.skaterEnv, skater: "nia", skate: skateFor(bodyFor("nia")) };
     expect(run(asMarcus)).toEqual(run(asNia));
     expect(bodyFor("constructor")).toBeNull();
+  });
+});
+
+describe("the moving player as an obstacle (#483)", () => {
+  // An NPC skater on a straight route to +x, at x 50, at 7 m/s.
+  const route = { path: createPath([[0, 0], [200, 0]]), halfWidth: 2 };
+  const npc = { skater: { position: [50, 0, 0], velocity: [7, 0, 0] }, route, s: 50, dir: 1 };
+
+  it("keeps the meeting point of a player who crosses the route", () => {
+    // The player is 2 m to the side and crosses the route at 2 m/s: the two
+    // meet at (57, 0) after 1 s.
+    const o = playerObstacle(npc, { x: 57, z: 2, vx: 0, vz: -2 });
+    expect(o.steer).toBe(true);
+    expect(o.x).toBeCloseTo(57, 6);
+    expect(o.z).toBeCloseTo(0, 6);
+  });
+
+  it("puts the meeting point at the offset of a player who rides along the route", () => {
+    // Head-on, 1 m to the side of the route center.
+    const o = playerObstacle(npc, { x: 64, z: 1, vx: -7, vz: 0.05 });
+    expect(o.steer).toBe(true);
+    expect(o.z).toBeCloseTo(1, 6);
   });
 });

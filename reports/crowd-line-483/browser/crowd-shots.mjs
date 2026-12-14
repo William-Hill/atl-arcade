@@ -34,6 +34,12 @@ const BASE = process.argv[3] ?? "http://localhost:5199";
 mkdirSync(OUT, { recursive: true });
 const QUERY = "level=beltline-eastside&mute=1&look=toon&quality=low&governor=0&run=free&time=14&weather=clear&peds=0&cars=0&skaters=1&wind=0";
 
+// A ride fails when the game stops ticking for STALL ms (a page error can
+// stop the frame loop, and then runScript never settles) or when it runs
+// for more than RIDE_MAX ms.
+const STALL = 60000;
+const RIDE_MAX = 20 * 60000;
+let failed = 0;
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const summary = [];
 for (const [name, pts] of Object.entries(lines)) {
@@ -70,6 +76,10 @@ for (const [name, pts] of Object.entries(lines)) {
     // A picture each time a crowd NPC is 4 to 10 m ahead of Nia, at most 3, 3 s apart.
     const shots = [];
     let lastTick = -1e9;
+    const rideStart = Date.now();
+    let seenTick = -1;
+    let seenAt = Date.now();
+    let timedOut = null;
     for (;;) {
       const state = await page.evaluate(() => {
         const atl = window.__atl;
@@ -77,16 +87,30 @@ for (const [name, pts] of Object.entries(lines)) {
         const [x, , z] = s.position;
         const fx = Math.cos(s.yaw), fz = -Math.sin(s.yaw);
         const ahead = atl.npcs.list.filter((n) => { const dx = n.x - x, dz = n.z - z; const a = dx * fx + dz * fz; return a > 4 && a < 10 && Math.abs(-dx * fz + dz * fx) < 4; });
-        return { done: window.__ride.finished ?? false, tick: atl.ticks - window.__ride.out.t0, ahead: ahead.map((n) => n.type), speed: s.speed };
+        return { tick: atl.ticks - window.__ride.out.t0, ahead: ahead.map((n) => n.type), speed: s.speed };
       });
       const finished = await page.evaluate(() => Promise.race([window.__ride.done.then(() => true), new Promise((r) => setTimeout(() => r(false), 50))]));
       if (finished) break;
+      if (state.tick !== seenTick) {
+        seenTick = state.tick;
+        seenAt = Date.now();
+      }
+      if (Date.now() - seenAt > STALL) timedOut = `the game stopped ticking at tick ${state.tick}`;
+      else if (Date.now() - rideStart > RIDE_MAX) timedOut = `the ride ran for more than ${RIDE_MAX / 60000} min`;
+      if (timedOut) break;
       if (state.ahead.length && state.tick - lastTick > 180 && shots.length < 3) {
         const file = `${name}-${dir}-${shots.length + 1}.jpg`;
         await page.screenshot({ path: `${OUT}/${file}`, type: "jpeg", quality: 85 });
         shots.push({ file, t: Math.round((state.tick / 60) * 100) / 100, ahead: state.ahead });
         lastTick = state.tick;
       }
+    }
+    if (timedOut) {
+      failed += 1;
+      summary.push({ line: name, dir, length: Math.round(len * 10) / 10, failed: timedOut, shots, errors });
+      console.log(JSON.stringify(summary.at(-1)));
+      await page.close();
+      continue;
     }
     const ride = await page.evaluate(() => window.__ride.done);
     summary.push({ line: name, dir, length: Math.round(len * 10) / 10, ticks: ride.ticks, bumps: ride.bumps, closestCenter: Math.round(ride.closest * 100) / 100, end: ride.end.map((v) => Math.round(v * 10) / 10), lineEnd: line.at(-1), shots, errors });
@@ -96,3 +120,7 @@ for (const [name, pts] of Object.entries(lines)) {
 }
 writeFileSync(`${OUT}/browser.json`, `${JSON.stringify(summary, null, 1)}\n`);
 await browser.close();
+if (failed) {
+  console.error(`${failed} ride(s) failed: see ${OUT}/browser.json`);
+  process.exit(1);
+}

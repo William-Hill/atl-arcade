@@ -108,6 +108,29 @@ describe("giveWay (#483)", () => {
     expect(plan.want).toBeCloseTo(1.3 * GIVE_WAY.wait, 9);
   });
 
+  it("does not slow down for a moving Nia who goes away, but holds its spot", () => {
+    // A walker going north; Nia 1 m behind it and riding south, away from it.
+    const nia = { x: 0, z: 1, vx: 0, vz: 7 };
+    expect(giveWay(npcAt(), nia, room)).toBeNull();
+    // A walker that gives way keeps its spot at the side at its own pace.
+    const held = giveWay(npcAt({ offset: 0.5, yieldSide: 1 }), nia, room);
+    expect(held.target).toBe(0.5);
+    expect(held.want).toBe(1.3);
+    // A Nia who stands there is still an obstacle.
+    expect(giveWay(npcAt(), { x: 0, z: 1, vx: 0, vz: 0 }, room)).not.toBeNull();
+  });
+
+  it("checks a crossing from the side that it is on, near her line", () => {
+    // The walker is 0.2 m west of Nia's line (inside onLine), with 0.8 s to
+    // the meeting and a slow side step: the keep-right side would cross her
+    // line and still not clear it. It goes west, the side it is on.
+    const npc = npcAt({ offset: 1 });
+    const plan = giveWay(npc, { x: 1.2, z: -6.64, vx: 0, vz: 7 }, { ...room, maxOff: 1.75, lateralSpeed: 1 });
+    expect(plan.t).toBeCloseTo(0.8, 6);
+    expect(plan.side).toBe(-1);
+    expect(plan.target).toBeLessThan(npc.offset);
+  });
+
   it("steps aside for a Nia who waits on its line, as before", () => {
     const plan = giveWay(npcAt(), { x: 0, z: -5, vx: 0, vz: 0 }, room);
     expect(plan).not.toBeNull();
@@ -173,5 +196,33 @@ describe("walk line width (#483)", () => {
     expect(b.halfWidth).toBe(0.9);
     expect(b.lane).toBe(0.45);
     expect(chainWidth(level.strips, "path", [[7, 7]], 2)).toBe(2);
+  });
+
+  it("takes only the strips that form the line, not a strip that touches it at two points", () => {
+    const strips = [
+      { id: "a", kind: "path", width: 3, points: [[0, 0], [20, 0], [80, 0], [100, 0]] },
+      { id: "b", kind: "path", width: 1.8, points: [[20, 0], [50, 60], [80, 0]] },
+    ];
+    expect(chainWidth(strips, "path", strips[0].points, 2)).toBe(3);
+    // A strip in reverse order is a part of the line too.
+    expect(chainWidth(strips, "path", strips[0].points.slice().reverse(), 2)).toBe(3);
+    expect(chainWidth(strips, "path", strips[1].points, 2)).toBe(1.8);
+  });
+});
+
+describe("crowd passes (#483)", () => {
+  it("does not step toward a faster NPC that comes by at its side", () => {
+    let crowd = createCrowd(STRAIGHT, { seed: 1, mix: { trail: { walker: 2, cyclist: 1 } } });
+    const at = (n, s, offset, speed) => ({ ...n, s, offset, dir: 1, x: offset, z: -s, fx: 0, fz: -1, speed, vx: 0, vz: -speed, stuck: 0, bump: 0 });
+    const [w1, w2, c] = ["walker", "walker", "cyclist"].map((type, i) => crowd.npcs.filter((n) => n.type === type)[type === "walker" ? i : 0]);
+    // A walker in the keep-right lane behind a slow walker: it wants the
+    // pass lane. A cyclist comes by on its left, from just behind it.
+    const npcs = [at(w1, 100, 1.1, w1.cruise), at(w2, 103, 1.1, 0.3), at(c, 99.8, -0.4, 5)];
+    crowd = { ...crowd, npcs };
+    const next = stepCrowd(crowd, DT, null);
+    expect(next.npcs[0].offset).toBeCloseTo(1.1, 9);
+    // With no cyclist, it steps toward the pass lane.
+    const alone = stepCrowd({ ...crowd, npcs: npcs.slice(0, 2) }, DT, null);
+    expect(alone.npcs[0].offset).toBeLessThan(1.1);
   });
 });

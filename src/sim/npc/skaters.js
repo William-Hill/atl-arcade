@@ -443,8 +443,9 @@ export function beatPhase(beat) {
 // PILOT.playerLook s ahead): the NPC steers clear of that point early and
 // does not brake for her, head-on or when she comes from behind. A moving
 // player who does not come within PILOT.playerNear m is no obstacle (null).
-// A player on the NPC route follows its curve: the point goes onto the route
-// at her offset of now, not on the straight line of her motion.
+// A player who rides along the NPC route follows its curve: the point goes
+// onto the route at her offset of now, not on the straight line of her
+// motion. A player who crosses the route keeps the point of her motion.
 export function playerObstacle(npc, motion, k = PILOT) {
   if (Math.hypot(motion.vx, motion.vz) <= k.playerMoving) return { x: motion.x, z: motion.z, r: k.playerRadius, player: true };
   const [x, , z] = npc.skater.position;
@@ -458,7 +459,9 @@ export function playerObstacle(npc, motion, k = PILOT) {
   const span = k.avoidAhead + 4 + Math.hypot(motion.x - x, motion.z - z);
   const sNow = projectNear(path, motion.x, motion.z, npc.s, span);
   const offNow = offsetAt(path, sNow, motion.x, motion.z);
-  if (Math.abs(offNow) <= halfWidth + k.sideRoom) [px, pz] = pathOffsetPoint(path, projectNear(path, px, pz, npc.s, span), offNow);
+  const [tx, tz] = pathTangent(path, sNow);
+  const follows = Math.abs(motion.vx * tx + motion.vz * tz) >= Math.abs(motion.vx * -tz + motion.vz * tx);
+  if (follows && Math.abs(offNow) <= halfWidth + k.sideRoom) [px, pz] = pathOffsetPoint(path, projectNear(path, px, pz, npc.s, span), offNow);
   return { x: px, z: pz, r: k.playerRadius, player: true, steer: true };
 }
 

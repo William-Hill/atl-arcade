@@ -37,6 +37,8 @@ export const GIVE_WAY = {
   // m: an NPC this close to Nia's line has no side yet, so it takes the
   // keep-right side.
   onLine: 0.3,
+  // m/s: Nia moves at least this fast. A slower Nia stands still.
+  niaMoving: 0.1,
 };
 
 // Nia's motion { x, z, vx, vz } from her position this tick and last tick.
@@ -89,6 +91,14 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   if (Math.hypot(nia.x - npc.x, nia.z - npc.z) > k.reach + k.maxLook * (Math.hypot(nia.vx, nia.vz) + npc.speed) + need) return null;
   const { t, gap, cx, cz } = closestApproach(npc, nia, k);
   if (gap >= need + (npc.yieldSide ? k.hold : 0)) return null;
+  // A moving Nia who goes away from the NPC has passed it: the NPC does not
+  // slow down. An NPC that gives way keeps its spot at the side until the
+  // gap is open, so it does not step back into her line beside her. A Nia
+  // who stands still stays an obstacle at her place.
+  const sep = (nia.x - npc.x) * (nia.vx - npc.fx * npc.speed) + (nia.z - npc.z) * (nia.vz - npc.fz * npc.speed);
+  if (t === 0 && sep > 0 && Math.hypot(nia.vx, nia.vz) > k.niaMoving) {
+    return npc.yieldSide ? { target: npc.offset, want: npc.cruise, side: npc.yieldSide, room: true, t } : null;
+  }
   // Nia's offset on the NPC line at the closest approach. The right of the
   // NPC heading is (-fz, fx), and dir turns it into the line frame.
   const niaOff = npc.offset + npc.dir * (cx * -npc.fz + cz * npc.fx);
@@ -109,15 +119,19 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
     const side = npc.yieldSide || Math.sign(npc.offset) || keepRight;
     return { target: npc.offset, want, side, room: false, t };
   }
-  // The side of Nia's line that the NPC is on now.
+  // The side of Nia's line that the NPC is on now. Near her line, the
+  // keep-right side comes first, but only as a preference: the crossing
+  // check and the fallback use the side that the NPC is on.
   const away = npc.offset - niaOff;
-  const here = Math.abs(away) > k.onLine ? Math.sign(away) : keepRight;
+  const here = Math.sign(away) || keepRight;
+  const prefer = Math.abs(away) > k.onLine ? here : keepRight;
   // A side across her line is a choice only when the NPC gets there first.
   const reaches = (side) => side === here || Math.abs(spot(side) - npc.offset) < lateralSpeed * t;
-  // Keep the side of the last tick, then the side the NPC is on, then the
-  // keep-right side. With no side that clears, stay on this side and wait.
+  // Keep the side of the last tick, then the preferred side, then the side
+  // the NPC is on, then the other side. With no side that clears, stay on
+  // this side and wait.
   let side = here;
-  for (const c of [npc.yieldSide, here, keepRight, -keepRight]) {
+  for (const c of [npc.yieldSide, prefer, here, -here]) {
     if (c && clears(c) && reaches(c)) {
       side = c;
       break;

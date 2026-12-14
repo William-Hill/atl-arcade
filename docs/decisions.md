@@ -4470,6 +4470,14 @@ The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to 
 
 On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
 
+## 2026-12-14 — Reduce Marcus’s Phone/PBR download (#605)
+
+Start loading Marcus with the level so a slow connection gets the player model as early as possible. Fit the 4.3 MiB first-frame budget by resizing five roughness/metalness maps on his jacket, shorts and skates to 384 × 384. At close range this softens some highlights. His painted face, all base colors and normal maps, the mesh and all 37 clips retain their original bytes.
+
+For a rebuild, run `node scripts/assets/marcus-phone.mjs` after the [ATL Rydin export](characters/atl-dance-references.md#playable-variations-and-rebuild) in a scratch checkout. The input also ships in `4c372157`. Check the result against `phone_variant.sha256` in Marcus’s provenance. The compact GLB went from 2,738,952 to 2,464,888 bytes.
+
+After `npm run build`, the [#573 probe](https://github.com/William-Hill/atl-arcade/pull/573) measured 4.47 → 4.21 MiB on the local Brotli preview. Run `node scripts/first-frame-bytes.mjs --preview --paths phone-marcus-free --budget docs/perf/budget.json` with the probe and its helper from `a2d3a56e`. For the deployed check, replace `--preview` with `--base <deployment URL>`. Include all three geometry workers.
+
 ## 2026-12-14 — Draw the detailed desktop skater on the opening frame (#561)
 
 Repack the current Nia hero and Marcus exports with #567's packer and start parsing the chosen download during level construction. The player reuses that parse. One Vite module supplies all four desktop mesh workers. The compact player keeps its original Draco path. #573 (a2d3a56e) saves the most bytes before the mark by starting the GLB just afterwards, but the detailed skater appears later. Early decoding moves shader work into the first frame. Free skate shows the loader longer, then opens on the chosen skater.

@@ -129,3 +129,32 @@ The three largest entry peaks before tuning were Snap Lean, Toe Spin and Swag Su
 Review the BeltLine sequences at full and quarter speed on both players. Two blind AI reviewers scored sampled frames against #451. Swag Surf into Smooth Quad improved from 8 to 10, Sit Spin into Drumline Count from 8–9 to 9–10, and interrupted Toe Spin from 6–7 to 9. The compact supporting heel looks high and the toe pivot is hard to see from behind. Check both with a rink skater before release.
 
 Blender’s joint gate passed all 36 desktop clips and all 13 dances on compact. The compact input had eight failing dances. The 16 other compact failures matched the input reports exactly across Push, carves, air, rail, bail and landing clips.
+
+## Relaxed push and power stroke
+
+Start a scratch checkout with the two players produced by Dance transfers (also in `3c5cc49`). Check both SHA-256 values against `desktopPlayer.pushCycles` in the adjacent provenance. With Node 24 and the project dependencies installed, run `node scripts/assets/marcus-strides.mjs` from the repository root. It writes both players in place. Always start from the input pair when editing. The rebuilt desktop and compact files matched the published hashes byte for byte, including the desktop sparse morphs and chase indices.
+
+Edit the reach, drive, lift, hip height, sway and arm blend on the two takes in that script. It uses the existing Unreal Push and Coast keys, aims the feet along the rolling path, then solves the knees with a forward pole. The heading calculation uses 3 and 10 m/s as design speeds. The two feet run 22 keys apart. Each 44-frame cycle has a closing key identical to the first. Both clips passed the Blender joint and floor gate on both players. In **Marcus-Strides** in the [review session](https://app.devin.ai/sessions/87f3b27f1cfa46de83f01ef78aec48ab), open the packed Blender 5.3 scene and solo either `push_relaxed` or `push` on the armature in the NLA editor, frames 1–45. The script is the source for deterministic exports.
+
+At 3 and 9 m/s, the previous cycle lasted 1.47 s. The new cycles take 1.93 and 1.36 s respectively. Peak ankle spacing grows from 47.8 to 56.3 cm, peak fore-aft hand separation from 53.2 to 78.9 cm, and average hip height drops from 94.9 to 88.2 cm. The renderer eases between the takes over the 3–9 m/s range.
+
+Sample the live Three.js pose on a flat floor at 30 Hz. Measure each knee in player space. Track the centroid of rigid vertices within 6.5 cm of the bottom of each wheel mesh (or compact skate). Estimate slip as the component of its world displacement perpendicular to the average horizontal wheel heading. Include the skate when it stays within 1 cm of contact in both frames. Record the lowest wheel separately. For every change of supporting side with a wheel height difference above 2 cm, inspect five frames either side. The review archive includes 724 such windows across both revised players. The table gives peaks over entire runs in cm per frame, taking the larger value across both players for each metric.
+
+| Run | Slip before → after | Knee travel before → after |
+| --- | ---: | ---: |
+| 3 m/s | 3.49 → 0.16 | 8.09 → 2.90 |
+| 6 m/s | 5.78 → 0.41 | 8.07 → 4.36 |
+| 9 m/s | 8.83 → 0.46 | 8.07 → 6.93 |
+| Accelerate 3–12 m/s | 11.91 → 0.84 | 8.09 → 6.92 |
+| Push through turns | 10.82 → 3.92 | 8.90 → 7.06 |
+| Release for 17 frames and resume | 9.97 → 5.35 | 8.93 → 8.12 |
+| Release for four frames and resume | 9.60 → 3.40 | 8.15 → 7.44 |
+| Carve and resume at 44 starting offsets | 22.06 → 7.64 | 14.91 → 8.05 |
+
+For the offset sweep, accelerate to 9 m/s, then vary the start of the turn from frame 60 through 103. Steer up to 0.048 radians per frame and release for 17 of each 52 frames. Worst penetration went from 191 mm on compact to 0.5 mm clearance on both rigs. A separate repeated-carve run starting on frame zero reached 8.60 cm of knee travel. Hard turns still show more sideways travel than straight pushes. Review the bank and trailing skate with a rink skater before release.
+
+For the BeltLine comparison, hold the follow camera at 30 Hz and run two input sequences on each player. Accelerate past 12 m/s, coast, push through a left turn and release into a right turn. Then take two short pushes, build speed again and enter Swag Surf. Position, heading, speed, move, simulation tick, combo and run clock matched main at `f3742da` on all 592 frames. In a separate live keyboard run on each rig, hold Shift until speed passes 9 m/s, release to Coast, then press Shift and A together before releasing again.
+
+Keep the two-key rotations when editing Push. They carry 28 held finger curls. The graft step prunes rest poses, and the browser test checks the 28° curl of each index finger at both speeds.
+
+On the NVIDIA T4 in Chromium at 1280×720, warm up once, then replay the first route three times per variant with the live clock and NPCs. Average FPS and GPU draw time (WebGL timer queries) went from 60.00 FPS and 8.617 ms to 59.94 FPS and 8.454 ms on High. The phone preset went from 60.00 FPS and 3.594 ms to 60.01 FPS and 3.735 ms. Both revised presets had a 17.2 ms p95 frame interval and zero intervals over 50 ms. Physical phone testing belongs to #597.

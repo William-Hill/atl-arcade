@@ -4390,6 +4390,12 @@ Nia leads left and Marcus leads right. On narrow bars, align the underside betwe
 
 Time the approach and pose from the simulation tick so a late snap can reach the rail during hit stop. Cap entry at the remaining ride time and finish an interrupted approach in the air. Give Makio and Unity another 20 ms to lift or cross the skates. On descent, ease toward the paused first landing pose over 160 ms for Nia and 180 ms for Marcus. The landing result starts the clean or stumble action at impact. Keep the controller, scoring clock and landing locks in the simulation and existing clip table.
 
+## 2026-12-13 — Keep both Marcus push cycles on the same supporting foot (#592)
+
+The renderer splits the existing Push weight between two aligned 44-frame performances. Smooth the mix from 3 to 9 m/s and advance a single clock at 0.76–1.08×. Keep the half-speed exit into dances. Let the stroke run through the 340 ms fade into a glide, hold its phase once both pushes reach zero weight and resume from there. Respawn starts a fresh cycle.
+
+For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whole player through a push and apply the additive lean in proportion to Coast. Keep wheel settling active through a carve on compact and allow the extra lift needed during a banked release. The [stride measurements](characters/marcus-portrait.md#relaxed-push-and-power-stroke) include both players and 44 release timings.
+
 ## 2026-12-13 — Share the ATL Rydin clock and vary the lead skate (#586)
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).

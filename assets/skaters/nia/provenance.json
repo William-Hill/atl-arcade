@@ -5,7 +5,7 @@
     "prompt": "Give Nia a left-led glide and Marcus a right-led stride on shared eight-beat accents.",
     "credits": "Devin animation edit of the original Skate ATL players. No generation credits.",
     "reference": "USA Roller Sports Culture Roll and DJ Yoga's Skate Towne stills. See docs/characters/atl-dance-references.md, section 1. Footwork pending Atlanta skater review.",
-    "input_revision": "f3742da683bdc7165a6309c158c38d4aa576d62f",
+    "input_revision": "04f687faf7bacda19df500fd528b7ae6bf610ffd",
     "method": "Open each arm nine degrees for thigh clearance. Solve each skate from Coast with two-bone IK. Key the weight shifts, shoulder roll, head and arm counter-swing in 96 intervals over 6.4 source seconds with a repeated endpoint.",
     "players": {
       "skater.glb": {

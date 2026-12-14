@@ -62,13 +62,7 @@ export function impostorTemplate(extent, cells) {
   return { positions, normals, colors, sway, leaf, indices };
 }
 
-// Draws the atlas with `renderer` and returns { templates: { `${kind}_lod1` },
-// atlas, bytes }. The atlas becomes TREE_UNIFORMS.uTreeAtlas.
-export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views } = {}) {
-  const kinds = Object.keys(templates).sort();
-  const grid = atlasGrid(kinds.length * views);
-  const px = grid * cell;
-  const target = new THREE.WebGLRenderTarget(px, px, { colorSpace: THREE.SRGBColorSpace });
+export function createTreeImpostorMaterial() {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   material.onBeforeCompile = (shader) => {
     patchLeafVertex(shader);
@@ -78,6 +72,16 @@ export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, v
     shader.uniforms.uTreeAtlas.value.needsUpdate = true;
   };
   material.customProgramCacheKey = () => "tree-impostor-bake";
+  return material;
+}
+
+// Draws the atlas with `renderer` and returns { templates: { `${kind}_lod1` },
+// atlas, bytes }. The atlas becomes TREE_UNIFORMS.uTreeAtlas.
+export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views, material = createTreeImpostorMaterial() } = {}) {
+  const kinds = Object.keys(templates).sort();
+  const grid = atlasGrid(kinds.length * views);
+  const px = grid * cell;
+  const target = new THREE.WebGLRenderTarget(px, px, { colorSpace: THREE.SRGBColorSpace });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera();
   const saved = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), autoClear: renderer.autoClear };

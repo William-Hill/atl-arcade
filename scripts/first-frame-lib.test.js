@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths } from "./first-frame-lib.mjs";
+import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const MiB = 1048576;
 
@@ -76,11 +76,18 @@ describe("first-frame bytes (#561)", () => {
     expect(documentWindow([], 5)).toEqual({ start: -Infinity, end: Infinity, documents: 0 });
   });
 
+  it("gives an estimate only to worker scripts", () => {
+    const open = [{ url: "https://x.app/assets/geo-mesh-worker-AAAAAAAA.js" }, { url: "https://x.app/assets/big.glb" }];
+    expect(workerEstimateTargets(open, ["https://x.app/assets/geo-mesh-worker-AAAAAAAA.js"]).map((r) => r.url)).toEqual(["https://x.app/assets/geo-mesh-worker-AAAAAAAA.js"]);
+    expect(workerEstimateTargets(open, [])).toEqual([]);
+  });
+
   it("rejects an unknown path id and a bad --repeat", () => {
     expect(selectPaths("all")).toBe(FIRST_FRAME_PATHS);
     expect(selectPaths(null)).toBe(FIRST_FRAME_PATHS);
     expect(selectPaths("high-nia-free, low-nia-free").map((p) => p.id)).toEqual(["high-nia-free", "low-nia-free"]);
     expect(() => selectPaths("high-nai-free")).toThrow(/Unknown path id: high-nai-free/);
+    expect(() => selectPaths("all,high-nai-free")).toThrow(/Unknown path id: high-nai-free/);
     expect(parseRepeat("2")).toBe(2);
     expect(parseRepeat(null)).toBe(1);
     for (const bad of ["0", "-1", "1.5", "x", "Infinity"]) expect(() => parseRepeat(bad), bad).toThrow(/positive integer/);

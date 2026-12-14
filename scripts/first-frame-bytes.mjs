@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve, sep } from "node:path";
 import zlib, { brotliCompressSync } from "node:zlib";
 import { chromium, devices } from "@playwright/test";
-import { documentWindow, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths } from "./first-frame-lib.mjs";
+import { documentWindow, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -115,6 +115,9 @@ async function measure(path) {
   });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
+  // The script URL of each dedicated worker of the page.
+  const workerUrls = new Set();
+  page.on("worker", (w) => workerUrls.add(w.url()));
   await page.addInitScript(() => {
     // The time when the load screen leaves the page or hides.
     window.__loaderGone = null;
@@ -158,7 +161,9 @@ async function measure(path) {
   // the worker target, so the page session has no bytes for it. Load each
   // such URL again in a new page of the same context (no cache) and take the
   // encoded size from its Resource Timing entry. These rows are estimates.
-  const open = pendingBeforeFirstFrame(timed(), mark.ff);
+  // Only worker script URLs get an estimate; any other open request stays
+  // open, and the run is "not complete".
+  const open = workerEstimateTargets(pendingBeforeFirstFrame(timed(), mark.ff), workerUrls);
   if (open.length) {
     const probe = await ctx.newPage();
     await probe.goto(`${base}/brand/loader-art.svg`).catch(() => {});

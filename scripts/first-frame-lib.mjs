@@ -58,9 +58,10 @@ export function firstFrameMiB(rows) {
 // unknown id is an error, so a typo cannot give a run with no measurement.
 export function selectPaths(value, paths = FIRST_FRAME_PATHS) {
   const ids = String(value ?? "all").split(",").map((id) => id.trim()).filter(Boolean);
-  if (ids.length === 0 || ids.includes("all")) return paths;
-  const unknown = ids.filter((id) => !paths.some((p) => p.id === id));
+  // Check every id first, so "all" with a typo is also an error.
+  const unknown = ids.filter((id) => id !== "all" && !paths.some((p) => p.id === id));
   if (unknown.length) throw new Error(`Unknown path id: ${unknown.join(", ")} (known: ${paths.map((p) => p.id).join(", ")})`);
+  if (ids.length === 0 || ids.includes("all")) return paths;
   return paths.filter((p) => ids.includes(p.id));
 }
 
@@ -88,6 +89,15 @@ export function documentWindow(docs, timeOrigin) {
 // (no bytes and no failure). A run with one of these is not complete.
 export function pendingBeforeFirstFrame(requests, firstFrameMs) {
   return requests.filter((r) => r.bytes == null && !r.failed && Number.isFinite(r.startMs) && r.startMs < firstFrameMs);
+}
+
+// Pure: the open requests that can get an estimated size. Only the script
+// of a dedicated worker can: its request ends on the worker target, so the
+// page session never gets its bytes. Every other open request stays open,
+// and its run stays "not complete".
+export function workerEstimateTargets(open, workerUrls) {
+  const urls = new Set(workerUrls);
+  return open.filter((r) => urls.has(r.url));
 }
 
 // Pure: the paths over their firstDownloadMB cap (docs/perf/budget.json).

@@ -91,6 +91,26 @@ export function pendingBeforeFirstFrame(requests, firstFrameMs) {
   return requests.filter((r) => r.bytes == null && !r.failed && Number.isFinite(r.startMs) && r.startMs < firstFrameMs);
 }
 
+// Pure: the requests before the first frame with an unknown byte count: the
+// open ones, and the ones that failed after a response. A failure before a
+// response sends no body, so it adds no body bytes. A failure after a
+// response can lose bytes that were received, so the run is not complete.
+export function unknownBytesBeforeFirstFrame(requests, firstFrameMs) {
+  const failedAfterResponse = requests.filter((r) => r.bytes == null && r.failed && r.responded && Number.isFinite(r.startMs) && r.startMs < firstFrameMs);
+  return [...pendingBeforeFirstFrame(requests, firstFrameMs), ...failedAfterResponse];
+}
+
+// Pure: the value of a command-line option. The fallback applies only when
+// the option is absent. An option with no value after it is an error, so a
+// last "--budget" cannot skip the cap check.
+export function optionValue(args, name, fallback = null) {
+  const i = args.indexOf(`--${name}`);
+  if (i < 0) return fallback;
+  const value = args[i + 1];
+  if (value == null || value.startsWith("--")) throw new Error(`--${name} needs a value`);
+  return value;
+}
+
 // Pure: the open requests that can get an estimated size. Only the script
 // of a dedicated worker can: its request ends on the worker target, so the
 // page session never gets its bytes. Every other open request stays open,

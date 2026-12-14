@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, workerEstimateTargets } from "./first-frame-lib.mjs";
+import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, optionValue, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const MiB = 1048576;
 
@@ -66,6 +66,26 @@ describe("first-frame bytes (#561)", () => {
       { url: "d", startMs: 4000 },
     ];
     expect(pendingBeforeFirstFrame(reqs, 3000).map((r) => r.url)).toEqual(["a"]);
+  });
+
+  it("keeps a failure after a response as an unknown byte count", () => {
+    const reqs = [
+      { url: "open", startMs: 10 },
+      { url: "no-response", startMs: 10, failed: true },
+      { url: "cut", startMs: 10, failed: true, responded: true },
+      { url: "done", startMs: 10, bytes: 5, responded: true },
+      { url: "late-cut", startMs: 4000, failed: true, responded: true },
+    ];
+    expect(unknownBytesBeforeFirstFrame(reqs, 3000).map((r) => r.url)).toEqual(["open", "cut"]);
+  });
+
+  it("rejects a value option with no value", () => {
+    expect(optionValue([], "budget")).toBe(null);
+    expect(optionValue([], "repeat", "1")).toBe("1");
+    expect(optionValue(["--repeat", "3"], "repeat", "1")).toBe("3");
+    expect(optionValue(["--extra", "&skaterfetch=now"], "extra", "")).toBe("&skaterfetch=now");
+    expect(() => optionValue(["--preview", "--budget"], "budget")).toThrow(/--budget needs a value/);
+    expect(() => optionValue(["--paths", "--preview"], "paths", "all")).toThrow(/--paths needs a value/);
   });
 
   it("keeps the bytes of one document when the page reloads", () => {

@@ -20,13 +20,12 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve, sep } from "node:path";
 import zlib, { brotliCompressSync } from "node:zlib";
 import { chromium, devices } from "@playwright/test";
-import { documentWindow, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, workerEstimateTargets } from "./first-frame-lib.mjs";
+import { documentWindow, firstFrameRows, optionValue, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths, unknownBytesBeforeFirstFrame, workerEstimateTargets } from "./first-frame-lib.mjs";
 
 const args = process.argv.slice(2);
-const arg = (name, fallback = null) => {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 ? args[i + 1] : fallback;
-};
+// A value option with no value is an error (optionValue), so a last
+// "--budget" cannot skip the cap check.
+const arg = (name, fallback = null) => optionValue(args, name, fallback);
 const usePreview = args.includes("--preview");
 // An unknown path id or a bad --repeat stops the run before the browser
 // starts, so --budget never passes with no measurement.
@@ -36,6 +35,12 @@ const settleMs = Number(arg("settle", "4000"));
 // The longest wait (ms) for a request that started before the first frame
 // and did not end yet. Then the run is "not complete".
 const pendingWaitMs = Number(arg("pending-wait", "30000"));
+// Read the output and budget options now, so a bad option stops the run
+// before the browser starts.
+const out = arg("out");
+const md = arg("md");
+const budgetFile = arg("budget");
+const budget = budgetFile ? JSON.parse(readFileSync(budgetFile, "utf8")) : null;
 
 let server = null;
 let base = arg("base");
@@ -103,6 +108,7 @@ async function measure(path) {
     const r = reqs.get(e.requestId);
     if (!r) return;
     r.url = e.response.url;
+    r.responded = true;
     r.encoding = e.response.headers["content-encoding"] ?? e.response.headers["Content-Encoding"] ?? "";
   });
   cdp.on("Network.loadingFinished", (e) => {
@@ -181,7 +187,8 @@ async function measure(path) {
   }
   await ctx.close();
   const requests = timed();
-  const incomplete = pendingBeforeFirstFrame(requests, mark.ff).map((r) => r.url);
+  // Open requests, and requests that failed after a response (bytes lost).
+  const incomplete = unknownBytesBeforeFirstFrame(requests, mark.ff).map((r) => r.url);
   const files = requests.filter((r) => r.bytes != null);
   const encodings = Object.fromEntries(files.filter((r) => /\.(glb|wasm|js)$/.test(r.url.split("?")[0])).map((r) => [r.url.split("/").pop(), r.encoding]));
   const rows = firstFrameRows(files, mark.ff);
@@ -207,19 +214,16 @@ await browser.close();
 if (server) await new Promise((r) => server.httpServer.close(r));
 
 const report = { date: new Date().toISOString(), base, runs };
-const out = arg("out");
 if (out) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(report, null, 2));
 }
-const md = arg("md");
 if (md) {
   mkdirSync(dirname(md), { recursive: true });
   writeFileSync(md, renderFirstFrameTable(report));
 }
-const budgetFile = arg("budget");
-if (budgetFile) {
-  const fails = overBudget(runs, JSON.parse(readFileSync(budgetFile, "utf8")));
+if (budget) {
+  const fails = overBudget(runs, budget);
   if (fails.length) {
     console.error(`Over the first-frame cap:\n  ${fails.join("\n  ")}`);
     process.exit(1);

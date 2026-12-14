@@ -182,6 +182,9 @@ export function createNpcSkatersView(state, { load, toon = true, draw = NPC_DRAW
   const group = new THREE.Group();
   group.name = "npc-skaters";
   const views = new Map();
+  // Clones share the near model's maps. Upload each once, even if the
+  // governor changes the render path while the queue is draining.
+  const textures = new Set();
   let loaded = 0;
   let failed = 0;
   for (const npc of state.npcs) {
@@ -197,6 +200,13 @@ export function createNpcSkatersView(state, { load, toon = true, draw = NPC_DRAW
       .then((model) => {
         const hulls = dressNpc(model, outfit, { toon, look });
         view.attachModel(model);
+        for (const mesh of lod0Meshes(model)) {
+          for (const material of [mesh.material].flat()) {
+            for (const value of Object.values(material)) {
+              if (value?.isTexture) textures.add(value);
+            }
+          }
+        }
         entry.levels = lod ? levelMeshes(model, hulls) : null;
         const all = withHulls(lod0Meshes(model), hulls);
         entry.vertices = entry.levels ? entry.levels.map(vertexCount) : [vertexCount(all), vertexCount(all)];
@@ -247,26 +257,31 @@ export function createNpcSkatersView(state, { load, toon = true, draw = NPC_DRAW
     get drawCalls() {
       return drawn * (toon && look !== "pbr" ? 2 : 1);
     },
-    // Compiles the NPC shader programs before the first NPC comes into view.
-    // The outfit gives the NPC skin its own program; without this step, a
-    // software GPU stalls for seconds on the frame where the first NPC draws.
-    warm(renderer, camera, scene) {
-      // The LOD1 meshes have their own programs (vertex colors), so both
-      // levels show while the programs compile.
-      const hidden = [];
-      for (const { view, ready, levels: lv } of views.values()) {
-        if (!ready) continue;
-        for (const o of [view.group, ...(lv ? lv.flat() : [])]) {
-          if (!o.visible) {
-            o.visible = true;
-            hidden.push(o);
-          }
-        }
+    // Keep the first close-up from uploading a whole outfit in one draw.
+    // Call once per frame after all models have loaded or failed.
+    warmTexture(renderer) {
+      if (!textures.size) return;
+      const texture = textures.values().next().value;
+      textures.delete(texture);
+      try {
+        renderer.initTexture(texture);
+      } catch (error) {
+        // A failed prefetch must not stop the animation loop.
+        console.warn("NPC texture prewarming failed", error);
       }
-      // compile() collects the objects at once, so the objects can hide again.
-      const done = renderer.compileAsync ? renderer.compileAsync(group, camera, scene) : Promise.resolve(renderer.compile(group, camera, scene));
-      for (const o of hidden) o.visible = false;
-      return done;
+    },
+    async warm(renderer, camera, scene, sceneTarget = null) {
+      // Three compiles hidden meshes too, including both LODs. Match the
+      // scene pass so the first close-up uses the same tone mapping program.
+      const previous = renderer.getRenderTarget();
+      try {
+        if (previous !== sceneTarget) renderer.setRenderTarget(sceneTarget);
+        if (renderer.compileAsync) return renderer.compileAsync(group, camera, scene);
+        return renderer.compile(group, camera, scene);
+      } finally {
+        // compileAsync submits synchronously. Restore before the next draw.
+        if (previous !== sceneTarget) renderer.setRenderTarget(previous);
+      }
     },
     clipOf(id) {
       return views.get(id)?.view.clip ?? null;

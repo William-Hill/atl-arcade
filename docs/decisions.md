@@ -4462,6 +4462,14 @@ Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The sour
 
 To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
 
+## 2026-12-14 — Prepare near NPC outfits before the first close-up (#489)
+
+Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.
+
+The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
+
+On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
+
 ## 2026-12-14 — The detailed desktop skater downloads at the first frame (#561)
 
 The reviewed desktop models (Nia hero 5.8 MB, Marcus 6.6 MB with Brotli) started with the level load, so the high/pbr first-frame download was 8.12 MiB (Nia) and 8.85 MiB (Marcus) on production at 932b70b (cap 5.0). Draco geometry and WebP textures are most of each file, so a smaller file needs a quality loss.

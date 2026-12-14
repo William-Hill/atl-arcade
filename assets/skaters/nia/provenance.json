@@ -783,25 +783,26 @@
   "tripo_credits_after": 2715,
   "file": "assets/skaters/nia/skater.glb",
   "triangles": 17896,
-  "file_size_bytes": 2506600,
+  "file_size_bytes": 2545588,
   "five_views": "assets/skaters/nia/views/ (front, back, left, right, three-quarter), made by e2e/skater-model.spec.js",
   "concept_art_credits": "6 Autosprite credits (see docs/characters/concept/nia/provenance.json)",
-  "animations": 32,
+  "animations": 33,
   "phone_variant": {
     "file": "assets/skaters/nia/skater-1024.glb",
-    "file_size_bytes": 2056644,
+    "file_size_bytes": 2095632,
     "base_color": "1024x1024 WebP",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
   },
   "current_build": {
-    "date": "2026-11-05",
+    "date": "2026-12-13",
     "triangles": 23472,
     "joints": 65,
-    "clips": 32,
+    "clips": 33,
     "source": "assets/skaters/nia/raw/forward-v2 + raw/runtime-v2 (ignored build sources)",
-    "method": "Keep the forward push and coast. Key the other 22 clips on the v2 rig with the forward IK. Retarget dance_smoothquad from the approved Tripo dance.",
+    "method": "Keep the forward push and coast. Key the other 22 clips on the v2 rig with the forward IK. Retarget dance_smoothquad from the approved Tripo dance. Solve dance_atlrydin from Coast as documented in atlRydin.",
     "added_clips": [
-      "dance_smoothquad"
+      "dance_smoothquad",
+      "dance_atlrydin"
     ],
     "tripo_motion": "assets/skaters/nia/raw/tripo-motion-v1/tripo_convert_8a663486-9228-4e65-abc7-9c14db3df2dd.fbx"
   },

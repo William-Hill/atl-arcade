@@ -94,6 +94,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   let ground = sampleGround;
   let legs = null;
   let marcus = null;
+  let stride = null;
   let railMotion = null;
   let timing = null;
   let rail = null;
@@ -218,22 +219,39 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     blend.weights.land = weight;
   }
 
-  function applyWeights() {
+  function applyWeights(speed = 0, dt = 0) {
+    // Both takes share a support clock. Hold it through a full glide so
+    // stopping the mixer actions cannot restart the next push on one side.
+    const push = blend.weights.push ?? 0;
+    if (stride && push) {
+      const target = THREE.MathUtils.smoothstep(speed, 3, 9);
+      const power = THREE.MathUtils.damp(stride.power ?? target, target, 12, dt);
+      stride.power = Math.abs(power - target) < 1e-4 ? target : power;
+      const rate = danceMotion.has(blend.target) ? 0.5 : 0.76 + 0.32 * stride.power;
+      stride.time = (stride.time + dt * rate) % stride.duration;
+    }
     for (const [name, a] of actions) {
-      const w = blend.weights[name] ?? 0;
+      let w = blend.weights[name] ?? 0;
+      if (stride && (name === "push" || name === "push_relaxed")) {
+        w = push * (name === "push" ? stride.power : 1 - stride.power);
+        a.time = stride.time;
+        a.paused = true;
+      }
       if (w > 0) {
         if (!a.isScheduled()) a.play();
         a.enabled = true;
-        if (name === "push") a.timeScale = marcus && danceMotion.has(blend.target) ? 0.5 : 1;
+        if (!stride && name === "push") a.timeScale = marcus && danceMotion.has(blend.target) ? 0.5 : 1;
         a.setEffectiveWeight(w);
       } else if (a.isScheduled()) a.stop();
     }
   }
 
   function applyLean() {
-    const layers = leanLayers(leanOn ? lean : 0, anim.clip);
-    // A base clip fades in: the layers fade with its weight.
-    const baseWeight = blend.weights[anim.clip] ?? 0;
+    // Marcus banks with the group on Push. Bringing in the additive
+    // pelvis turn too would twist the supporting skate across the path.
+    const base = stride ? "coast" : anim.clip;
+    const layers = leanLayers(leanOn ? lean : 0, base);
+    const baseWeight = blend.weights[base] ?? 0;
     for (const [name, a] of leanActions) {
       const w = (layers[name] ?? 0) * baseWeight;
       if (w > 1e-3) {
@@ -315,10 +333,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return hit && hit.height > probeY && hit.id?.startsWith("prop:") ? null : hit;
   }
 
-  // The swinging leg passes up to 23 cm through the floor while blending
-  // into the low seat. Allow the extra lift only during Marcus's Sit Spin.
+  // The trailing skate can dip 20 cm into a banked glide and 23 cm
+  // into Sit Spin as the hips pass over the supporting leg.
   function canSettle(gap) {
-    const lift = marcus && blend.weights.dance_sitspin ? 0.3 : 0.16;
+    const carving = stride && (blend.weights.carve_left || blend.weights.carve_right);
+    const lift = (marcus && blend.weights.dance_sitspin) || carving ? 0.3 : 0.16;
     return gap > -lift && gap < 0.16;
   }
 
@@ -328,7 +347,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     let rolling = 0;
     for (const clip in blend.weights) {
       const clipGroup = groupOf(clip);
-      if (clipGroup === "roll" || clipGroup === "land" || danceMotion.has(clip)) rolling += blend.weights[clip];
+      if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
     const gap = skateHeight() - state.position[1];
@@ -483,8 +502,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       actions.clear();
       leanActions.clear();
       saved.length = 0;
+      const coast = loaded.animations.find((c) => c.name === "coast");
+      const hasStrides = loaded.animations.some((c) => c.name === "push_relaxed");
       for (const clip of loaded.animations) {
-        const action = mixer.clipAction(clip);
+        // Keep the beat-synced glide under Marcus's carve performance.
+        // The original carve hips pull both skates sideways on release.
+        const glide = hasStrides && coast && groupOf(clip.name) === "carve";
+        const action = mixer.clipAction(glide ? carveOverCoast(clip, coast) : clip);
         if (CLIPS[clip.name]?.once) {
           action.setLoop(THREE.LoopOnce, 1);
           action.clampWhenFinished = true;
@@ -497,7 +521,6 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       // The lean poses: the carve clips less the coast, as additive layers.
       // The bones are at rest here, so a carve track with no coast track
       // takes its rest value as the reference (lean-clip.js).
-      const coast = loaded.animations.find((c) => c.name === "coast");
       const rest = restFrom(loaded.root);
       for (const side of ["carve_left", "carve_right"]) {
         const carve = loaded.animations.find((c) => c.name === side);
@@ -517,6 +540,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         legs.all = [legs.hips, ...["left", "right"].flatMap((k) => [legs[k].upLeg, legs[k].leg, legs[k].foot])];
       }
       marcus = createMarcusMotion(group, legs, saveBone, moveAnkle);
+      stride = marcus && hasStrides
+        ? { duration: actions.get("push").getClip().duration, power: null, time: 0 }
+        : null;
       timing = railTiming(model.name);
       railMotion = createRailMotion(group, model, legs, saveBone, moveAnkle);
       railEntry = 0;
@@ -558,6 +584,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       model?.contacts?.(null);
       model?.controls?.reset();
       anim = respawnAnim(danceForModel(state));
+      if (stride) {
+        stride.time = 0;
+        stride.power = null;
+      }
       facing = anim.facing;
       pivot.rotation.y = facing;
       if (!mixer) return;
@@ -575,7 +605,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
         current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
       }
-      applyWeights();
+      applyWeights(state.speed);
       applyLean();
       mixer.update(0);
       model.controls?.flexBoots?.();
@@ -632,7 +662,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         const previousLand = blend.weights.land ?? 0;
         blend = stepBlend(blend, blendDt);
         prepareLanding(state, dt * mixer.timeScale, previousLand);
-        applyWeights();
+        applyWeights(state.speed, dt * timeScale);
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
@@ -677,6 +707,12 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     },
   };
+}
+
+function carveOverCoast(carve, coast) {
+  const legs = (track) => /(Hips|Leg|Foot|ToeBase)\./.test(track.name);
+  const upper = carve.tracks.filter((track) => !legs(track));
+  return new THREE.AnimationClip(carve.name, carve.duration, upper.concat(coast.tracks.filter(legs)));
 }
 
 const _v = new THREE.Vector3();

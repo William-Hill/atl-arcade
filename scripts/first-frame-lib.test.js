@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_FRAME_PATHS, fileName, firstFrameMiB, firstFrameRows, overBudget, pathUrl, renderFirstFrameTable } from "./first-frame-lib.mjs";
+import { FIRST_FRAME_PATHS, documentWindow, fileName, firstFrameBytes, firstFrameMiB, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths } from "./first-frame-lib.mjs";
 
 const MiB = 1048576;
 
@@ -24,6 +24,8 @@ describe("first-frame bytes (#561)", () => {
       ["skater.glb", false],
     ]);
     expect(firstFrameMiB(rows)).toBe(1);
+    // A worker script size from a second load keeps its estimate flag.
+    expect(firstFrameRows([{ url: "https://x.app/assets/w-AAAAAAAA.js", bytes: 9, startMs: 5, estimated: true }], 3000)[0]).toMatchObject({ file: "w.js", before: true, estimated: true });
     // A request with no start time counts as before (the safe side).
     expect(firstFrameRows([{ url: "https://x.app/a.bin", bytes: 1 }], 3000)[0].before).toBe(true);
     // No first frame: nothing counts as before.
@@ -37,13 +39,51 @@ describe("first-frame bytes (#561)", () => {
     expect(rows.map((r) => r.before)).toEqual([true, false]);
   });
 
-  it("fails a path over its firstDownloadMB cap", () => {
+  it("fails a path over its firstDownloadMB cap, on the raw bytes", () => {
     const budget = { tiers: { "high/pbr": { firstDownloadMB: 5 }, "low/pbr": { firstDownloadMB: 4.8 } } };
-    const row = (mib) => [{ file: "x", bytes: mib * MiB, before: true }];
-    expect(overBudget([{ id: "high-nia-free", rows: row(4.9) }, { id: "low-nia-free", rows: row(4.8) }], budget)).toEqual([]);
-    expect(overBudget([{ id: "high-marcus-free", rows: row(7.98) }, { id: "low-nia-free", rows: row(4.81) }], budget)).toEqual(["high-marcus-free 7.98 MiB > 5 MiB", "low-nia-free 4.81 MiB > 4.8 MiB"]);
-    // A path with no cap is not checked.
-    expect(overBudget([{ id: "other", rows: row(99) }], budget)).toEqual([]);
+    const row = (bytes) => [{ file: "x", bytes, before: true }];
+    expect(overBudget([{ id: "high-nia-free", rows: row(4.9 * MiB) }, { id: "low-nia-free", rows: row(4.8 * MiB) }], budget)).toEqual([]);
+    expect(overBudget([{ id: "high-marcus-free", rows: row(7.98 * MiB) }, { id: "low-nia-free", rows: row(4.81 * MiB) }], budget)).toEqual(["high-marcus-free 7.98 MiB > 5 MiB", "low-nia-free 4.81 MiB > 4.8 MiB"]);
+    // A total equal to the cap passes; one byte more fails, though it rounds to 5.
+    expect(overBudget([{ id: "high-nia-free", rows: row(5 * MiB) }], budget)).toEqual([]);
+    expect(overBudget([{ id: "high-nia-free", rows: row(5 * MiB + 1) }], budget)).toEqual(["high-nia-free 5 MiB > 5 MiB"]);
+    expect(firstFrameBytes(row(5 * MiB + 1))).toBe(5 * MiB + 1);
+  });
+
+  it("fails a run with no cap or with open requests before the first frame", () => {
+    const row = [{ file: "x", bytes: 1, before: true }];
+    expect(overBudget([{ id: "high-nia-free", rows: row }], { tiers: {} })).toEqual(["high-nia-free has no firstDownloadMB cap for high/pbr"]);
+    expect(overBudget([{ id: "high-nia-free", rows: row }], { tiers: { "high/pbr": { firstDownloadMB: 0 } } })).toEqual(["high-nia-free has no firstDownloadMB cap for high/pbr"]);
+    expect(overBudget([{ id: "other", rows: row }], { tiers: {} })).toEqual(["other has no firstDownloadMB cap"]);
+    expect(overBudget([{ id: "high-nia-free", rows: row, incomplete: ["https://x.app/a.glb"] }], { tiers: { "high/pbr": { firstDownloadMB: 5 } } })).toEqual(["high-nia-free is not complete: 1 request(s) before the first frame did not end"]);
+  });
+
+  it("finds the open requests that started before the first frame", () => {
+    const reqs = [
+      { url: "a", startMs: 10 },
+      { url: "b", startMs: 10, bytes: 5 },
+      { url: "c", startMs: 10, failed: true },
+      { url: "d", startMs: 4000 },
+    ];
+    expect(pendingBeforeFirstFrame(reqs, 3000).map((r) => r.url)).toEqual(["a"]);
+  });
+
+  it("keeps the bytes of one document when the page reloads", () => {
+    // The first page made the mark (time origin 1000); a reload started at 9000.
+    expect(documentWindow([9000, 1001], 1000)).toEqual({ start: 1001, end: 9000, documents: 2 });
+    // The mark came from the second page.
+    expect(documentWindow([1001, 9000], 9002)).toEqual({ start: 9000, end: Infinity, documents: 2 });
+    expect(documentWindow([], 5)).toEqual({ start: -Infinity, end: Infinity, documents: 0 });
+  });
+
+  it("rejects an unknown path id and a bad --repeat", () => {
+    expect(selectPaths("all")).toBe(FIRST_FRAME_PATHS);
+    expect(selectPaths(null)).toBe(FIRST_FRAME_PATHS);
+    expect(selectPaths("high-nia-free, low-nia-free").map((p) => p.id)).toEqual(["high-nia-free", "low-nia-free"]);
+    expect(() => selectPaths("high-nai-free")).toThrow(/Unknown path id: high-nai-free/);
+    expect(parseRepeat("2")).toBe(2);
+    expect(parseRepeat(null)).toBe(1);
+    for (const bad of ["0", "-1", "1.5", "x", "Infinity"]) expect(() => parseRepeat(bad), bad).toThrow(/positive integer/);
   });
 
   it("covers the paths of the issue, each with a cap", async () => {
@@ -66,5 +106,8 @@ describe("first-frame bytes (#561)", () => {
     expect(md).toContain("| high-nia-free | 0.5 | 1 | 3000 | 3010 | 4000 |");
     expect(md).toContain("| main.js | 524288 | 20 |");
     expect(md).not.toContain("| skater.glb |");
+    // A skater load error shows as a failure, not as a load time.
+    const failed = renderFirstFrameTable({ date: "d", base: "b", runs: [{ id: "high-nia-free", firstFrameMs: 1, loaderGoneMs: 2, skaterMs: 3, skaterError: "HTTP 404", incomplete: ["u"], rows: [] }] });
+    expect(failed).toContain("| high-nia-free | 0 (not complete) | 0 | 1 | 2 | failed |");
   });
 });

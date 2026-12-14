@@ -81,7 +81,7 @@ low-nia-free: requests of 50 kB or more that started before the first frame (enc
 
 The times are from SwiftShader on a 4-CPU container, so they are relative only. The load screen clears 0.8 to 2.3 s earlier on desktop. The skater is in the scene later: +3 to +6 s on low and +19 to +38 s on high. The download itself is short on a local link. The cause is the main thread: after the first frame, the late loads (trees, props, murals, ground) and the skater parse use the same software GPU and CPU. On the intro paths the front screen waits at most 6 s for the skater (`frontHeld`), so on this machine the intro started with the capsule in both orders.
 
-The phone paths do not change. `phone-marcus-free` is 4.31 MiB locally and 4.36 MiB on production, over its 4.3 MiB cap, in both orders. The phone tier is out of the scope of #561. #605 tracks it.
+The phone paths do not change. `phone-marcus-free` is over its 4.3 MiB cap: 4.36 MiB on production (old order only), and 4.31 MiB on the local build in both orders. The phone tier is out of the scope of #561. #605 tracks it.
 
 ## Screenshots
 

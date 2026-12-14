@@ -63,6 +63,9 @@ test("?skaterfetch=now starts the desktop skater GLB before the first frame (con
   const errors = collectErrors(page);
   await open(page, "quality=high&skater=nia&run=free&skaterfetch=now");
   expect(await page.evaluate(() => window.__atl.skaterModel.fetchPlan)).toBe("now");
+  // A Resource Timing entry shows only when its download ends, so wait for
+  // the skater GLB entry before the check.
+  await page.waitForFunction(() => performance.getEntriesByType("resource").some((e) => /\/skater[-.][^/]*glb$/.test(new URL(e.name).pathname)), null, { timeout: 240000, polling: 100 });
   const { ff, files } = await skaterRequests(page);
   expect(files.filter((f) => f.start < ff).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);

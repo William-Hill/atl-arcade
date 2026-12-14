@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve, sep } from "node:path";
 import zlib, { brotliCompressSync } from "node:zlib";
 import { chromium, devices } from "@playwright/test";
-import { FIRST_FRAME_PATHS, firstFrameRows, overBudget, pathUrl, renderFirstFrameTable } from "./first-frame-lib.mjs";
+import { documentWindow, firstFrameRows, overBudget, parseRepeat, pathUrl, pendingBeforeFirstFrame, renderFirstFrameTable, selectPaths } from "./first-frame-lib.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -28,10 +28,14 @@ const arg = (name, fallback = null) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const usePreview = args.includes("--preview");
-const ids = (arg("paths", "all") ?? "all").split(",");
-const paths = ids.includes("all") ? FIRST_FRAME_PATHS : FIRST_FRAME_PATHS.filter((p) => ids.includes(p.id));
-const repeat = Number(arg("repeat", "1"));
+// An unknown path id or a bad --repeat stops the run before the browser
+// starts, so --budget never passes with no measurement.
+const paths = selectPaths(arg("paths", "all"));
+const repeat = parseRepeat(arg("repeat", "1"));
 const settleMs = Number(arg("settle", "4000"));
+// The longest wait (ms) for a request that started before the first frame
+// and did not end yet. Then the run is "not complete".
+const pendingWaitMs = Number(arg("pending-wait", "30000"));
 
 let server = null;
 let base = arg("base");
@@ -78,14 +82,22 @@ async function measure(path) {
   const ctx = await browser.newContext(path.phone ? phone : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
+  const { frameTree } = await cdp.send("Page.getFrameTree");
+  const mainFrameId = frameTree.frame.id;
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   // Each request keeps the wall-clock time (ms) of its first send, so a
   // request that ends late (or never shows in Resource Timing, as a worker
   // request) still has its own start time. A redirect keeps the first time.
+  // `docs` keeps the wall time of each main-frame document request, so the
+  // bytes come from one document only (the page can reload itself, as with
+  // the look step-down of the frame governor).
   const reqs = new Map();
+  const docs = [];
   cdp.on("Network.requestWillBeSent", (e) => {
-    if (!reqs.has(e.requestId)) reqs.set(e.requestId, { url: e.request.url, wallMs: e.wallTime * 1000, encoding: "" });
+    if (reqs.has(e.requestId)) return;
+    reqs.set(e.requestId, { url: e.request.url, wallMs: e.wallTime * 1000, encoding: "" });
+    if (e.type === "Document" && e.frameId === mainFrameId) docs.push(e.wallTime * 1000);
   });
   cdp.on("Network.responseReceived", (e) => {
     const r = reqs.get(e.requestId);
@@ -96,6 +108,10 @@ async function measure(path) {
   cdp.on("Network.loadingFinished", (e) => {
     const r = reqs.get(e.requestId);
     if (r) r.bytes = e.encodedDataLength;
+  });
+  cdp.on("Network.loadingFailed", (e) => {
+    const r = reqs.get(e.requestId);
+    if (r) r.failed = true;
   });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
@@ -115,26 +131,59 @@ async function measure(path) {
   const url = `${base}/${pathUrl(path)}${arg("extra", "")}`;
   await page.goto(url, { waitUntil: "commit" });
   await page.waitForFunction(() => performance.getEntriesByName("atl:first-frame").length > 0, null, { timeout: 180000, polling: 50 });
-  // The skater model in the scene (or a load error). The page can reload
-  // on its own (a lost WebGL context on a phone profile), so the timing is
-  // read at once, from the first page.
-  await page.waitForFunction(() => window.__atl?.skaterModel && (window.__atl.skaterModel.loaded || window.__atl.skaterModel.error), null, { timeout: 180000, polling: 50 });
-  const timing = await page.evaluate(() => ({
-    timeOrigin: performance.timeOrigin,
-    ff: performance.getEntriesByName("atl:first-frame")[0]?.startTime ?? null,
-    skaterMs: Math.round(performance.now()),
-    loaderGone: window.__loaderGone,
-    skaterError: window.__atl.skaterModel.error,
-  }));
-  const skaterMs = timing.skaterMs;
-  // Let the requests that started before the first frame finish.
+  // The clock of the mark, read at once from the page that made it.
+  const mark = await page.evaluate(() => ({ timeOrigin: performance.timeOrigin, ff: performance.getEntriesByName("atl:first-frame")[0].startTime }));
+  // The skater model in the scene (or a load error), on the same page.
+  let skater = { skaterMs: null, loaderGone: null, skaterError: null, samePage: false };
+  try {
+    await page.waitForFunction(() => window.__atl?.skaterModel && (window.__atl.skaterModel.loaded || window.__atl.skaterModel.error), null, { timeout: 180000, polling: 50 });
+    skater = await page.evaluate(() => ({ timeOrigin: performance.timeOrigin, skaterMs: Math.round(performance.now()), loaderGone: window.__loaderGone, skaterError: window.__atl.skaterModel.error }));
+    skater.samePage = skater.timeOrigin === mark.timeOrigin;
+  } catch (err) {
+    skater.skaterError = `no skater: ${err.message.split("\n")[0]}`;
+  }
+  // A reload between the mark and the skater gives times on another clock: drop them.
+  if (!skater.samePage) Object.assign(skater, { skaterMs: null, loaderGone: null, skaterError: skater.skaterError ?? "the page reloaded" });
+  // Let the requests that started before the first frame finish, and wait
+  // (bounded) for any of them that is still open.
   await page.waitForTimeout(settleMs);
+  const win = () => documentWindow(docs, mark.timeOrigin);
+  const timed = () => {
+    const w = win();
+    // data: and blob: URLs use no network.
+    return [...reqs.values()].filter((r) => !/^(data|blob):/.test(r.url) && r.wallMs >= w.start - 1 && r.wallMs < w.end).map((r) => ({ ...r, startMs: r.wallMs - mark.timeOrigin }));
+  };
+  for (let waited = 0; waited < pendingWaitMs && pendingBeforeFirstFrame(timed(), mark.ff).length; waited += 250) await new Promise((r) => setTimeout(r, 250));
+  // A worker script request starts on the page, but its end shows only on
+  // the worker target, so the page session has no bytes for it. Load each
+  // such URL again in a new page of the same context (no cache) and take the
+  // encoded size from its Resource Timing entry. These rows are estimates.
+  const open = pendingBeforeFirstFrame(timed(), mark.ff);
+  if (open.length) {
+    const probe = await ctx.newPage();
+    await probe.goto(`${base}/brand/loader-art.svg`).catch(() => {});
+    for (const r of open) {
+      const size = await probe
+        .evaluate(async (u) => {
+          await (await fetch(u, { cache: "no-store" })).arrayBuffer();
+          const e = performance.getEntriesByName(u).pop();
+          return e && e.transferSize > 0 ? e.transferSize : null;
+        }, r.url)
+        .catch(() => null);
+      const req = [...reqs.values()].find((q) => q.url === r.url && q.wallMs === r.wallMs);
+      if (size != null && req) Object.assign(req, { bytes: size, estimated: true });
+    }
+  }
   await ctx.close();
-  // The start of each request in ms from the page time origin, the clock of the mark.
-  const files = [...reqs.values()].filter((r) => r.bytes != null && !r.url.startsWith("data:")).map((r) => ({ ...r, startMs: r.wallMs - timing.timeOrigin }));
+  const requests = timed();
+  const incomplete = pendingBeforeFirstFrame(requests, mark.ff).map((r) => r.url);
+  const files = requests.filter((r) => r.bytes != null);
   const encodings = Object.fromEntries(files.filter((r) => /\.(glb|wasm|js)$/.test(r.url.split("?")[0])).map((r) => [r.url.split("/").pop(), r.encoding]));
-  const rows = firstFrameRows(files, timing.ff);
-  return { id: path.id, url, firstFrameMs: Math.round(timing.ff), loaderGoneMs: timing.loaderGone == null ? null : Math.round(timing.loaderGone), skaterMs, skaterError: timing.skaterError, rows, encodings, errors };
+  const rows = firstFrameRows(files, mark.ff);
+  const timing = { ff: mark.ff, loaderGone: skater.loaderGone, skaterError: skater.skaterError };
+  const skaterMs = skater.skaterMs;
+  const documents = win().documents;
+  return { id: path.id, url, firstFrameMs: Math.round(timing.ff), loaderGoneMs: timing.loaderGone == null ? null : Math.round(timing.loaderGone), skaterMs, skaterError: timing.skaterError, documents, incomplete, rows, encodings, errors };
 }
 
 const runs = [];
@@ -144,7 +193,8 @@ for (const path of paths) {
     runs.push(run);
     const before = run.rows.filter((r) => r.before);
     const total = before.reduce((s, r) => s + r.bytes, 0);
-    console.log(`${run.id}: ${(total / 1048576).toFixed(2)} MiB before the first frame (${before.length} requests), first frame ${run.firstFrameMs} ms, load screen clear ${run.loaderGoneMs} ms, skater in ${run.skaterMs} ms${run.skaterError ? ` (error ${run.skaterError})` : ""}`);
+    console.log(`${run.id}: ${(total / 1048576).toFixed(2)} MiB before the first frame (${before.length} requests), first frame ${run.firstFrameMs} ms, load screen clear ${run.loaderGoneMs} ms, skater in ${run.skaterMs} ms${run.skaterError ? ` (error ${run.skaterError})` : ""}${run.documents > 1 ? ` (${run.documents} documents; bytes from the first-frame page only)` : ""}${run.incomplete.length ? ` (NOT COMPLETE: ${run.incomplete.length} open requests)` : ""}`);
+    for (const u of run.incomplete) console.log(`    open: ${u}`);
     for (const r of before.filter((r) => r.bytes >= 100 * 1024).sort((a, b) => b.bytes - a.bytes)) console.log(`    ${String(r.bytes).padStart(9)}  ${r.file}`);
   }
 }

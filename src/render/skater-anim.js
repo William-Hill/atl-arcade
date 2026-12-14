@@ -54,6 +54,7 @@ export const CLIPS = {
   dance_spin: { tempo: true },
   dance_sitspin: { tempo: true },
   // Marcus only: the clips are in his GLB alone.
+  push_relaxed: { skaters: ["marcus"] },
   dance_atlrydin: { tempo: true, skaters: ["marcus"] },
   dance_jamgroove: { tempo: true, skaters: ["marcus"] },
   dance_drumline: { tempo: true, skaters: ["marcus"] },
@@ -94,7 +95,7 @@ const GROUND = new Set(["idle", "push", "brake", "coast", "ride_back", "carve_le
 
 const GROUPS = {
   idle: ["idle"],
-  roll: ["push", "coast", ...MANUAL_CLIPS],
+  roll: ["push", "push_relaxed", "coast", ...MANUAL_CLIPS],
   brake: ["brake"],
   carve: ["carve_left", "carve_right"],
   back: ["ride_back"],

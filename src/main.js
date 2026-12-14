@@ -5,7 +5,7 @@ import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
 import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
-import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
+import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel, parseSkaterGltf } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
@@ -111,7 +111,7 @@ import { createCarModelView, loadCarModels } from "./render/car-models.js";
 import { bodyFor, skateFor } from "./sim/skate/body.js";
 import { createNpcSkaters, skaterObstacles, stepNpcSkaters } from "./sim/npc/skaters.js";
 import { NPC_DRAW, createNpcSkatersView } from "./render/npc-skaters-view.js";
-import { createPbrLook, installHeightFog, installSkySh, setSkySh, validSkySh } from "./render/pbr-look.js";
+import { createPbrLook, installHeightFog, installMaterialGrade, installSkySh, setSkySh, validSkySh } from "./render/pbr-look.js";
 import { materialAudit } from "./render/pbr-palette.js";
 import { districtAnchors } from "./level/geo/styles.js";
 import { factsMode, fixtureFacts } from "./facts/client.js";
@@ -174,8 +174,10 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
-// A failed download is reported where the model loads, not here.
+// Decode the desktop player while the mesh workers build the level. The
+// download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
+if (skaterBytes && !smallSkater) parseSkaterGltf(skaterName, skaterBytes);
 // What is not near the spawn loads after the first frame (#187, #190): the
 // NPC-only skater model, the car GLBs, the Meshy people and props, the
 // landmark GLBs, and the GLB tree batch (its impostor bake takes 1 to 2 s
@@ -335,7 +337,17 @@ const facadeKitNodes = look === "pbr" && tier.detail && renderer.extensions.has(
 // surface tiles, and the street prop placements, one more worker each. One
 // core stays for this thread. ?meshworker=0 builds them all here, as before;
 // ?meshshards=<n> sets the mesh worker count (for perf checks).
-const meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+let meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+// One module download for all desktop mesh jobs, even with caching disabled.
+// Vite's inline worker factory starts each job in a separate worker.
+if (geo && !smallSkater && meshWorkers !== null && typeof Worker === "function") {
+  try {
+    const { default: MeshWorker } = await import("./level/geo/geo-mesh-worker.js?worker&inline");
+    meshWorkers = () => new MeshWorker();
+  } catch {
+    // Fall back to the standalone worker URL used on phones.
+  }
+}
 const meshFallback = (why) => why && console.warn("level worker failed; building on the main thread", why);
 // The coarse far ground: past 60 m on low, past 350 m on high (#188).
 // ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
@@ -373,7 +385,9 @@ if (geo) {
   // The low tier has no shadow map: in headless SwiftShader it halved the
   // frame rate. The kit trees carry a shadow disc and the skater a blob.
   renderer.shadowMap.enabled = tier.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Three substitutes PCF on the first shadow draw. Use the same program
+  // key when compiling materials before that draw.
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   // The skater shadow stand-ins and the cull of the casters whose shadow is
   // off screen (src/render/shadow-pass.js, #188). ?shadowcull=0 keeps every
   // caster (for a before/after check).
@@ -482,7 +496,14 @@ bakeEnvironment?.();
 const startReducedMotion = typeof savedSettings.reduceMotion === "boolean" ? savedSettings.reduceMotion : Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 const buildInOn = geo && buildInMode(params.get("buildin"), { webdriver: Boolean(navigator.webdriver) }) === "on"
   && (params.get("buildin") === "1" || (!startReducedMotion && !trialKey && (params.get("view") ?? "follow") === "follow" && !params.get("cam") && !params.get("lab")));
-const levelView = geo ? createGeoView(level, geoMeshes, { buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+// Pbr lite draws procedural trees without the Blender tree GLBs.
+const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
+const warmProps = eastsidePhoto && quality === "high" && glbTrees && params.get("props") !== "0"
+  && params.get("impostors") !== "0" && renderer.extensions.has("KHR_parallel_shader_compile")
+  ? { renderer, scene, lights: geoLights.group } : null;
+// Install the same shader chunks as createPbrLook before compiling props.
+if (warmProps && params.get("pbrgrade") !== "0") installMaterialGrade();
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -622,8 +643,6 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 // after the first frame: the impostor bake is long (#190).
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
-  // Pbr lite draws the procedural trees: no Blender tree GLBs to download.
-  const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
     .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {

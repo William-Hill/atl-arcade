@@ -61,6 +61,15 @@
     },
     "source": "Marcus-Entry.zip / Marcus-Entry/Ride.blend",
     "sha256": "89760b1252a34c7adbf1a300d6422eff3f63131d54baf311664b636a2ab59a22",
+    "transfer_packaging": {
+      "date": "2026-12-14",
+      "file": "skater-transfer.glb",
+      "input_sha256": "89760b1252a34c7adbf1a300d6422eff3f63131d54baf311664b636a2ab59a22",
+      "sha256": "a4bba9201050f5c74a16e9e98b5f0292057363aed6e71e686ffa90c1f92041be",
+      "tool": "scripts/assets/pack-skater-transfer.mjs, glTF Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.5",
+      "prompt": "Pack the desktop player for #561 with Meshopt, 14-bit positions and selected WebP maps.",
+      "credits": "Repack of the Skate ATL export above. No generation credits."
+    },
     "export": "Blender 5.3, NLA tracks, sparse shape keys, Draco and WebP. Additional stride and support poses packed from the Unreal solve. 9,823,472 bytes, 199947 triangles close, 79702 in chase, 65 joints and 37 clips.",
     "pushCycles": {
       "date": "2026-12-13",

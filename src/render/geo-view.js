@@ -18,7 +18,9 @@ import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOO
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
 import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
 import { createSightCut, markSightCut, patchSightCut } from "./sight-cut.js";
-import { bakeTreeImpostors } from "./tree-impostors.js";
+import { addLodDither } from "./lod-dither.js";
+import { lodFadeOn } from "./lod-fade.js";
+import { bakeTreeImpostors, createTreeImpostorMaterial } from "./tree-impostors.js";
 import { getDracoLoader } from "./skater-model.js";
 import { facadeKitPlacements } from "../level/geo/facade-kit-glb.js";
 import { createFacadeKitView } from "./facade-kit-view.js";
@@ -1046,6 +1048,43 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
   return { material, time };
 }
 
+// Submit the three cold programs while the CPU builds the level. The
+// templates and atlas still load after frame one. compile() submits the
+// programs without waiting for the driver to finish linking them.
+function precompileProps({ renderer, scene, lights }, material) {
+  const depth = createLeafDepthMaterial();
+  // Match Three's shadow pass for double-sided, alpha-to-coverage leaves.
+  depth.side = material.side;
+  depth.alphaTest = material.alphaToCoverage ? 0.5 : material.alphaTest;
+  if (lodFadeOn()) {
+    // ditherBatch supplies the real texture when the placements arrive.
+    addLodDither(material, { value: null });
+    addLodDither(depth, { value: null });
+  }
+  const atlas = createTreeImpostorMaterial();
+  const camera = new THREE.PerspectiveCamera();
+  const sample = new THREE.PlaneGeometry();
+  const batch = new THREE.BatchedMesh(1, sample.attributes.position.count, sample.index.count, material);
+  // The tree batch uses per-instance tint, which selects a different shader.
+  batch.setColorAt(batch.addInstance(batch.addGeometry(sample)), new THREE.Color());
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const previous = renderer.getRenderTarget();
+  try {
+    renderer.setRenderTarget(target);
+    renderer.compile(batch, camera, scene);
+    batch.material = depth;
+    renderer.compile(batch, camera, lights);
+    renderer.compile(new THREE.Mesh(sample, atlas), new THREE.OrthographicCamera(), new THREE.Scene());
+    renderer.getContext().flush();
+  } finally {
+    renderer.setRenderTarget(previous);
+    target.dispose();
+    batch.dispose();
+    sample.dispose();
+  }
+  return { depth, atlas };
+}
+
 // `groundDetail: false` keeps the flat art colors on the ground.
 // `trees: false` keeps the two street kit trees (for an A/B check).
 // `aprons: false` leaves out the concrete aprons of the shops (aprons.js).
@@ -1067,7 +1106,7 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null, warmProps = null } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1100,6 +1139,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // the skater (sight-cut.js).
   const sightCut = buildIn ? createSightCut() : null;
   if (sightCut) patchSightCut(propMaterial.material, sightCut);
+  const prepared = warmProps && leaves && !lightTrees && leafCut === "procedural"
+    ? precompileProps(warmProps, materials.props) : null;
   const byId = new Map();
   // Road markings join the render copy of their surface tile (no extra
   // draw call). The shared meshes, which the physics reads, stay as they are.
@@ -1222,13 +1263,15 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     let far = {};
     if (renderer && impostors && Object.keys(glb).length) {
       const t0 = performance.now();
-      const baked = bakeTreeImpostors(renderer, glb);
+      const baked = bakeTreeImpostors(renderer, glb, { material: prepared?.atlas });
       far = baked.templates;
       treeCost.impostorKinds = Object.keys(far).length;
       treeCost.atlasBytes = baked.bytes;
       treeCost.bakeMs = Math.round(performance.now() - t0);
       treeAtlas.pixels = baked.pixels;
       treeAtlas.size = baked.size;
+    } else {
+      prepared?.atlas.dispose();
     }
     // `leafCut` "baked" (phone and low, #191): the cards read the leaf cut
     // from a texture array, baked once here.
@@ -1253,7 +1296,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     const groundLight = materials.surface.userData.setGroundLight?.(placed);
     if (groundLight) props.groundLight = groundLight;
     propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
-    if (leaves) propBatch.mesh.customDepthMaterial = createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
+    if (leaves) propBatch.mesh.customDepthMaterial = prepared?.depth ?? createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
     // The props are the meshes of the gated sight cut in the AO normal pass.
     if (sightCut) markSightCut(propBatch.mesh.geometry);
     root.add(propBatch.mesh);

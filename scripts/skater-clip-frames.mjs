@@ -68,7 +68,8 @@ async function open(skater, viewport, url) {
   page.on("pageerror", (e) => (errors += 1, console.error(String(e))));
   if (glbs[skater]) {
     const body = readFileSync(glbs[skater]);
-    await page.route(`**/assets/skaters/${skater}/skater.glb*`, (route) => route.fulfill({ body, contentType: "model/gltf-binary" }));
+    const folder = skater === "nia" ? "nia/hero" : skater;
+    await page.route(`**/assets/skaters/${folder}/skater-transfer.glb*`, (route) => route.fulfill({ body, contentType: "model/gltf-binary" }));
   }
   await page.goto(url);
   return page;

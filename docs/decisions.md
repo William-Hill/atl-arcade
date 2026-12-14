@@ -4501,3 +4501,52 @@ Build the corridor's recessed sheet as adjacent quads along the trail, sharing t
 Use the December 9 hardware limits for four views and seven positions from each approach. Disable shadow casting only during pixel counts and restore it for the captures. Read the game canvas in the frame callback to exclude the HUD. Test against a known defect by moving the recessed sheet up 9 mm with its offset disabled. On a Tesla T4 through ANGLE D3D11, that control produced 7,844 overhead decal flips against a limit of 673. The repaired surface produced 387. With the repaired geometry alone, disabling the offset gave 406. Both directions stayed below 0.27% decal flips and 0.69% ground flips in motion.
 
 Keep captures and JSON in the Playwright output directory. Reject buried approach concrete, a missing pavement sample group, wrong decal offset signs, and either Irwin tactile plate disappearing at 30 m or 110 m. The Zone 3 grade finding F1 is present with both the base and detailed surfaces. Preserve the existing collision profile through the swap.
+
+## 2026-12-14 — Draw the detailed desktop skater on the opening frame (#561)
+
+Repack the current Nia hero and Marcus exports with #567's packer and start parsing the chosen download during level construction. The player reuses that parse. One Vite module supplies all four desktop mesh workers. The compact player keeps its original Draco path. #573 (a2d3a56e) saves the most bytes before the mark by starting the GLB just afterwards, but the detailed skater appears later. Early decoding moves shader work into the first frame. Free skate shows the loader longer, then opens on the chosen skater.
+
+Run `node scripts/assets/pack-skater-transfer.mjs` after changing either export and update the input and output hashes in its provenance. The packed GLBs use Meshopt, 14-bit positions and selected WebP re-encodes. Restore bind-space metres for the face, clothes and wheels. Remap Marcus's chase indices with the reordered vertices. All 58,812 alternate triangles matched within 0.113 mm. Both rigs kept 65 joints, Nia's 33 and Marcus's 37 clips kept all 79,532 key times, and the largest translation and rotation differences were 0.73 mm and 0.0052 degrees.
+
+Eastside PBR with `mute=1` and either `run=free` or `intro=1`. Local Vite builds on 4c372157, Brotli quality 4, one fresh Chrome 156 process per cell, cache disabled, 1280×720, ANGLE D3D11 on a Tesla T4. #567 here uses the current exports with the original parse order. Each cell gives MiB / HTTP requests started before `atl:first-frame`. CDP encoded bytes include late completions. For worker requests missing completion events, add each compressed body from the server log (Chrome NetLog on production). Four separate worker transfers became one. The production column is the old build at skate-atl.vercel.app in fresh contexts. Deployed limits still need checking on the new build.
+
+| Path | Production | Main | #573 | #567 | Early decode | Cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| High Nia free | 8.143 / 64 | 8.007 / 64 | 2.592 / 63 | 4.794 / 65 | 4.662 / 62 | 5.0 |
+| High Marcus free | 8.875 / 64 | 8.794 / 64 | 2.592 / 63 | 4.997 / 65 | 4.865 / 62 | 5.0 |
+| High Nia intro | 8.145 / 65 | 8.008 / 65 | 2.593 / 64 | 4.795 / 66 | 4.663 / 63 | 5.0 |
+| High Marcus intro | 8.876 / 65 | 8.795 / 65 | 2.593 / 64 | 4.998 / 66 | 4.866 / 63 | 5.0 |
+| Low Nia free | 7.981 / 63 | 7.846 / 63 | 2.363 / 60 | 4.565 / 62 | 4.433 / 59 | 4.8 |
+| Low Marcus free | 8.712 / 63 | 8.634 / 63 | 2.363 / 60 | 4.768 / 62 | 4.636 / 59 | 4.8 |
+| Low Nia intro | — | 7.848 / 64 | 2.365 / 61 | 4.567 / 63 | 4.434 / 60 | 4.8 |
+| Low Marcus intro | — | 8.635 / 64 | 2.365 / 61 | 4.770 / 63 | 4.637 / 60 | 4.8 |
+
+Local GLB encoded bytes fell from 5,678,211 to 2,301,262 for Nia and 6,503,491 to 2,514,176 for Marcus. Pixel 7 emulation still requested the same compact GLBs, 62 requests including three workers, with 329 extra shared JS bytes. Nia measured 3.883 MiB locally and 3.910 on production. Marcus measured 4.467 and 4.494 respectively (#605).
+
+Seconds from navigation, local only. Columns give first frame / loader fade start / first drawn frame with the model as the loader hides or later / first movement over 1 mm. Press Space on intro and title once the model shows, then hold W in play. Each run used a fresh profile to avoid sharing shader compilation. Small differences are sensitive to run order and machine load.
+
+| Path | Main | #573 | #567 | Early decode |
+| --- | --- | --- | --- | --- |
+| High Nia free | 16.84 / 16.84 / 25.93 / 26.13 | 16.55 / 16.55 / 27.20 / 27.41 | 16.54 / 16.54 / 26.28 / 26.50 | 24.42 / 24.42 / 24.42 / 24.93 |
+| High Marcus free | 17.24 / 17.24 / 25.04 / 25.34 | 16.79 / 16.79 / 26.04 / 26.29 | 16.61 / 16.61 / 24.55 / 24.75 | 22.79 / 22.79 / 22.79 / 23.28 |
+| High Nia intro | 17.09 / 17.62 / 26.23 / 27.23 | 16.70 / 16.95 / 27.40 / 28.28 | 16.98 / 17.54 / 26.20 / 27.07 | 24.19 / 24.19 / 24.19 / 25.23 |
+| High Marcus intro | 17.41 / 17.69 / 25.39 / 26.80 | 17.22 / 17.51 / 27.06 / 29.28 | 17.32 / 17.60 / 25.47 / 26.54 | 23.22 / 23.22 / 23.22 / 24.23 |
+| Low Nia free | 9.38 / 9.38 / 15.43 / 15.66 | 8.98 / 8.98 / 18.19 / 18.29 | 9.22 / 9.22 / 15.34 / 15.46 | 15.04 / 15.04 / 15.04 / 15.19 |
+| Low Marcus free | 9.28 / 9.28 / 13.99 / 14.24 | 9.00 / 9.00 / 16.12 / 17.06 | 8.97 / 8.97 / 13.81 / 13.97 | 13.75 / 13.75 / 13.75 / 13.92 |
+| Low Nia intro | 9.73 / 15.84 / 15.84 / 17.62 | 9.44 / 17.74 / 17.74 / 19.27 | 9.56 / 15.95 / 15.95 / 16.91 | 15.36 / 15.36 / 15.36 / 16.10 |
+| Low Marcus intro | 9.57 / 14.49 / 14.49 / 16.21 | 9.40 / 16.92 / 16.92 / 17.90 | 9.55 / 14.24 / 14.24 / 15.13 | 13.91 / 13.91 / 13.91 / 14.72 |
+
+### Opening strokes on High Eastside PBR (#561)
+
+The timings above include input during the loader fade. For the follow-up, wait for DOM removal and a Chrome presentation of the detailed player drawn without the overlay, then hold W. Match draws to AnimationFrame::Presentation by frame ID. Compare 10c2eb1 with early prop shader submission in three alternating pairs per skater, each in a fresh T4 Chrome process under the same local Brotli conditions. Times are medians in ms. Movement starts at more than 1 mm of displacement.
+
+| Skater / submission | Navigation to movement | W to movement | Frame 8 gap | Worst first second | Worst 1–6 s | Worst 6–16 s | Gaps over 1 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nia on first use | 22207 | 106 | 1116 | 1116 | 1283 | 100 | 3 |
+| Nia early | 22073 | 104 | 366 | 500 | 1351 | 100 | 2 |
+| Marcus on first use | 20800 | 109 | 1167 | 1167 | 1283 | 50 | 3 |
+| Marcus early | 20860 | 100 | 401 | 583 | 1284 | 34 | 2 |
+
+Submit the atlas, leaf shadow and batched prop shaders during existing level construction when parallel shader compilation is available. Match the per-instance tint, LOD dither, material grade and Three's effective PCF shadow filter. Keep the downloads, atlas bake and batch assembly after frame one. In separate diagnostic runs the three program queries together took 804 → 8 ms for Nia and 748 → 8 ms for Marcus. The 1024² atlas pixels matched before and after. All eight desktop paths drew the player on frame one, peaking at 4.8664 MiB High and 4.6376 MiB Low. Shared JS grew by 379 compressed bytes.
+
+The first Push pose (~5 cm) still catches the prop work when it falls on frame eight. It fell there in four of six early-submission rides and on frame seven in every baseline ride. Median W to Push rose from 270 to 438 ms for Nia and 229 to 469 ms for Marcus. With W aligned to put Push on frame eight in one additional pair each, it fell from 1189 to 493 ms and 1234 to 449 ms. The other two long gaps come from landmark and pedestrian materials on both builds. Both 28-second populated #609 routes finished with zero frames above 100 ms.

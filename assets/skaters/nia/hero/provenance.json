@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
-  "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py, movement.py, fit.py, drape.cjs (MeshTailor), fabric.py (AC9 and OmniFabric), detail.py, eyes.py, export.py, preserve.py, Unreal Engine 5.8.4 MetaHuman Face Control Board, Sequencer and AnimGraphLibrary, portrait.py, skating.py, bake.py and finish.py, Devin image generation, texture.py and OpenCV 4.12, Blender custom normals and surface_fit.py",
-  "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids. Polish cheek motion, gaze and cornea, garment fit and wind response, braid roots, skates and rolling weight shifts on the approved sculpt. Preserve the neutral head and eye margins. Transfer Nia V3 cheek and brow motion, pore normals and roughness. Soften the landing, delay the arms, keep the existing skate paths and reduce braid geometry. Soften nose highlights, seat the eye surfaces under the moving lids and preserve the approved cheek and jaw contours. Spread and retract the lip center on both smile shapes and soften the steep rise into the corners.",
+  "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py, movement.py, fit.py, drape.cjs (MeshTailor), fabric.py (AC9 and OmniFabric), detail.py, eyes.py, export.py, preserve.py, Unreal Engine 5.8.4 MetaHuman Face Control Board, Sequencer and AnimGraphLibrary, portrait.py, skating.py, bake.py and finish.py, Devin image generation, texture.py and OpenCV 4.12, Blender custom normals and surface_fit.py, sleeves.py",
+  "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids. Polish cheek motion, gaze and cornea, garment fit and wind response, braid roots, skates and rolling weight shifts on the approved sculpt. Preserve the neutral head and eye margins. Transfer Nia V3 cheek and brow motion, pore normals and roughness. Soften the landing, delay the arms, keep the existing skate paths and reduce braid geometry. Soften nose highlights, seat the eye surfaces under the moving lids and preserve the approved cheek and jaw contours. Spread and retract the lip center on both smile shapes and soften the steep rise into the corners. Anticipate edge changes smoothly while maintaining the boot paths. Stagger chest, shoulder and neck motion through landing and rolling. Sculpt nylon gathers driven by each elbow and vary sheen over the folds and seams.",
   "credits": "William / Skate ATL original concept, skates, skeleton and animation. Blender Studio Human Base Meshes for the wrap study. Epic OpenRigLogic evaluated expression offsets via the Marcus portrait study. Nia-specific brow and cheek transfer, original root guides, peach embroidery and Sway wheel art. Nia V3 MetaHuman performance and baked skin samples from Epic Games Unreal Engine. Skin color detail from an image edit of the approved Nia render.",
   "sources": {
     "head": {
@@ -71,7 +71,14 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45",
+  "candidate_sha256": "33214d318b6dead17d12dd9559468f8c42a520baef09c6f2d25a04c8cbd041ea",
+  "smooth_quad": {
+    "input_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",
+    "tool": "Python 3.13 close_loop.py",
+    "prompt": "Join the 21 discontinuous tracks between keys 143 and 6 with cubic Hermite curves. Use the adjacent one-frame tangents, align quaternion signs, normalize rotations and duplicate key zero at key 149.",
+    "credits": "Skate ATL original Nia dance_smoothquad",
+    "date": "2026-12-13"
+  },
   "mesh_materials": [
     "Warm cream rib cotton and forest joggers",
     "Nia — continuous body skin and band",
@@ -142,19 +149,29 @@
     "RLCheer",
     "RLFocus",
     "HemDrop",
-    "HemTrail"
+    "HemTrail",
+    "Sleeve.L",
+    "Sleeve.R",
+    "CuffPitch.L",
+    "CuffSide.L",
+    "AnkleFold.L",
+    "KneeFold.L",
+    "CuffPitch.R",
+    "CuffSide.R",
+    "AnkleFold.R",
+    "KneeFold.R"
   ],
   "asset": "Nia “Sway” Ellis, high-detail player model",
   "review_build": {
     "repo": "atl-arcade",
-    "base": "576787eb",
+    "base": "0fb0aca8",
     "adapter": "src/render/nia.js"
   },
   "fibers_sha256": "a666031ea0b5cd145ca1105a251dff7b0256487fc91a8af8d5a4783310be9bdf",
   "detail_input_sha256": "06f33894162fa36a8a849069916285571e89a4cb0c2d63133dbf0a41b32d3806",
   "detail_baseline_sha256": "0445279162c37dab8bbb5d25882b4dd5751ece59469fe1a68278fd264888ef0a",
   "detail": {
-    "bytes": 7707112,
+    "bytes": 7819928,
     "triangles": 172904,
     "clips": 32,
     "joints": 65,
@@ -163,7 +180,8 @@
       "coast",
       "carve_left",
       "carve_right",
-      "land"
+      "land",
+      "dance_smoothquad"
     ],
     "portrait_strands": 5820,
     "source_fields": {
@@ -203,7 +221,7 @@
     "skin": "T_Head_LOD1_N and T_Head_LOD1_SRMF, high-passed cheek patch",
     "fields": {
       "performance.json": "859960fb3afe1314c30c9bc3b255188b0b2c0f50b2859db2b07bd8cb6b7856be",
-      "solved.json": "b4d9b86476b59822c40f21906fc723d14e6d399cd3f6416c95944a61829a0540",
+      "solved.json": "a8cd3b69daa41bca2f48d7ed7fa6c7cf8cad6deb9cb6b200bcb8085f57b53bc8",
       "N.npy": "2cb6ce81764b57d1ffc5176e0d2d999941ef0d30525151d426bbd1e6ba58310a",
       "SRMF.npy": "6379a8b884d4cf5a1cd172848178149537139a93aff6968b36d09dc04f240418",
       "plaits.npy": "eb9280ac252f95ef4c87170e0920c941ab5bb5c8966c638d5716ea99323baf55",
@@ -214,8 +232,13 @@
       "prompt.txt": "31265d8f5e844253f44c65fb70eb4d46de4d19e20fa243fc1f660eeef6232bbd",
       "source.json": "011444097e925b0f1cd481ee38a0c00d0d8b26aed7ebcbd854012c7d13b64954",
       "surface_fit.py": "0df6996d78ca6ec74bc7fe5041266d782b502104ae0597692b43541bdbfdaf44",
-      "finish.py": "dfd41031029f760bc4b3b8540fb2c3ecb58ee204419aa38fb55c80de273ec8d7",
-      "texture.py": "21ccb8cfaed5279291ff60532ec90f94b694bc3383bf176e6193483b1aaa4fe3"
+      "finish.py": "e0aba8f0ab49798f57a974d71438fb53951fd08763a9534525e6d825aaa74747",
+      "texture.py": "21ccb8cfaed5279291ff60532ec90f94b694bc3383bf176e6193483b1aaa4fe3",
+      "skating.py": "f114ae6f8cd28427e33bfa1167578f271b5dcdcb30fe3d380df53a50b8c28c4b",
+      "solve.py": "e0ebe10fa0e93f35f25b6fe619996e154e5c01d73e99271730143982fe18cbba",
+      "bake.py": "8fd66a30ad5acc24bc97975abab3526cc100a3d2dff072c31810c9450f30b2f2",
+      "sleeves.py": "bd90e6a9f944978824652168f22a729653706484cb2ecb0f6d693a9e5b9d6027",
+      "export.py": "d037a643172c4b91b7b973a51bb4dc71067716a13e774c6f13f66b8a8132f26b"
     },
     "complexion": {
       "method": "Register the frontal study to the head UVs. Blend masked pigment and bounded fine detail separately, retaining brow and lip contrast and reducing the nose-tip glint. Exclude eye surfaces from color transfer. Use seeded brown radial irises, custom weighted face normals and matched eye-cap offsets across all blink shapes.",
@@ -232,5 +255,13 @@
     "triangles": 8110,
     "sha256": "a9fe411f362ac1f1d1d683744172b22bd75d87cf16aa53d53931c950b92e973c",
     "script_sha256": "cbc7dff4f62864ecbf8ac08c1cfd738a0998bbd72eaf065077b9c535f07b13c3"
+  },
+  "motion_input_sha256": "81ecb574b1e3a770c6c11174a45d468a4e04196bbc7668786a322a6811d26b45",
+  "lower_body": {
+    "date": "2026-12-13",
+    "input_sha256": "860e6c0c27842a7e394a4db0dfed289f9ab8f319a923d741d1561e150c50a7fd",
+    "tool": "draco3dgltf, Python 3.13 with NumPy 2.3.4, Blender 5.3",
+    "prompt": "Flex each high top across the lining, leather, eyelets and laces. Tuck the sock inside it. Stack the joggers above the boot and crease the fabric behind the bent knee. Taper displacement to zero at the pad seams and hand grips. Bake sparse position and jogger normal deltas in Draco vertex order.",
+    "credits": "William / Skate ATL original Nia desktop model, outfit, quad skates and rig."
   }
 }

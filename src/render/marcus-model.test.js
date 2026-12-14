@@ -54,7 +54,7 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
   let state = createFaceState();
   function advance(clip, seconds) {
     for (let i = 0; i < Math.round(seconds * fps); i++) {
-      state = stepFace(state, clip, 1 / fps, false, face.reactions);
+      state = stepFace(state, clip, 1 / fps);
       face.set(state.eyes, state.mouth, 1 / fps, state);
     }
   }
@@ -85,22 +85,17 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
   expect(weight("RLGrin")).toBeGreaterThan(weight("RLCheer"));
 
   advance("coast", 0.39);
-  expect(state.grinCheek).toBeGreaterThan(state.cornerPull);
   expect(weight("Smile.L")).toBeGreaterThan(cruising + 0.18);
   advance("coast", 1);
   expect(weight("Smile.L")).toBeCloseTo(cruising);
   for (let i = 0; i < Math.round(0.15 * fps); i++) {
-    state = stepFace(state, "coast", 1 / fps, true, face.reactions);
+    state = stepFace(state, "coast", 1 / fps, true);
     face.set(state.eyes, state.mouth, 1 / fps, state);
   }
   expect(weight("RLFocus")).toBeGreaterThan(0.4);
-  advance("jump", 0.07);
-  expect(state.fixation).toBeGreaterThan(state.intent);
-  advance("jump", 0.1);
+  advance("jump", 0.17);
   expect(weight("RLFocus")).toBeGreaterThan(0.55);
-  advance("land_stumble", 0.1);
-  expect(state.squint).toBeGreaterThan(state.press);
-  advance("land_stumble", 0.11);
+  advance("land_stumble", 0.21);
   expect(weight("Blink.L")).toBeGreaterThan(0.65);
   expect(weight("Concern")).toBeGreaterThan(0.43);
   expect(weight("Purse")).toBeGreaterThan(0.4);

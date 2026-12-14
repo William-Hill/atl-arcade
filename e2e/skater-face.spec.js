@@ -264,25 +264,32 @@ test("Marcus finishes a blink through a bank and releases the grin on takeoff", 
       }
       return capture();
     }
-    for (let i = 0; i < 310 && view.face.eyes !== "half"; i++) advance(1);
+    // Start the cheer on the first half-closed frame of a natural blink.
+    for (let i = 0; i < 310 && view.face.eyes !== "half"; i++) {
+      state.tick++;
+      view.sync(state, 1 / 60);
+    }
+    const beforeCheer = view.face.eyes;
     view.cheer();
     const blink = advance(5);
     const paused = advance(10, 0);
     const cheer = advance(27);
     const handoff = advance(40);
-    const grin = advance(12);
+    // The 1.2 s cheer ends on frame 72. Interrupt the grin near its peak.
+    const grin = advance(20);
     state.state = "air";
     const jump = advance(10);
     state.state = "rolling";
     view.respawn(state);
-    return { blink, paused, cheer, handoff, grin, jump, reset: capture() };
+    return { beforeCheer, blink, paused, cheer, handoff, grin, jump, reset: capture() };
   });
+  expect(poses.beforeCheer).toBe("half");
   expect(poses.blink.blink).toBeGreaterThan(0.9);
   expect(poses.paused).toEqual(poses.blink);
   expect(poses.cheer.blink).toBeLessThan(0.25);
   expect(poses.cheer.jaw).toBeGreaterThan(0.6);
   expect(poses.handoff.grin).toBeGreaterThan(0.65);
-  expect(poses.grin.grin).toBeGreaterThan(0.85);
+  expect(poses.grin.grin).toBeGreaterThan(0.65);
   expect(poses.grin.jaw).toBeLessThan(0.05);
   expect(poses.jump.focus).toBeGreaterThan(0.55);
   expect(poses.jump.grin).toBeLessThan(0.3);

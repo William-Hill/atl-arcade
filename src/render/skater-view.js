@@ -720,7 +720,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           model.controls.rollWheels?.(state, dt, wheelClearance);
         }
         if (model.face) {
-          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend), model.face.reactions);
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
           if (!frozen) model.controls?.gaze?.step(anim.yawRate, state.speed, dt, faceState);
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);

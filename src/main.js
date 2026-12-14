@@ -1746,6 +1746,9 @@ function frame(now) {
     if (governor.changed) applyRung(currentRung(governor));
   }
 
+  // The landing result lasts one sim tick. At 30 fps the second tick
+  // can clear a stumble before the skater view sees it.
+  let touchdown = null;
   if (paused) {
     // Photo mode and the full map stop the simulation and the skater animation.
     stepper = { ...stepper, leftover: 0 };
@@ -1763,6 +1766,7 @@ function frame(now) {
     let ran = 0;
     for (let i = 0; i < stepped.steps; i += 1) {
       simulate(stepper.dt);
+      if (skater.justLanded) touchdown = skater.landing;
       ran += 1;
       if (hitStopLeft > 0) {
         // The steps of this frame after the PERFECT run after the hit stop,
@@ -1777,7 +1781,8 @@ function frame(now) {
 
   perf.begin("views");
   // The pose also holds for the cosmetic hit stop (#502). The sim and the camera go on.
-  skaterView.sync(skater, paused || hitStopLeft > 0 || effects.hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
+  const pose = touchdown && !skater.landing && skater.state === "rolling" ? { ...skater, landing: touchdown } : skater;
+  skaterView.sync(pose, paused || hitStopLeft > 0 || effects.hitStopLeft > 0 ? 0 : Math.min(elapsed, 0.1), beatTime());
   if (photo.isOpen) {
     photo.update(Math.min(elapsed, 0.1));
   } else if (controls) {

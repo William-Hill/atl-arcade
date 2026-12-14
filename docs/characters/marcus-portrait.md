@@ -158,3 +158,34 @@ For the BeltLine comparison, hold the follow camera at 30 Hz and run two input s
 Keep the two-key rotations when editing Push. They carry 28 held finger curls. The graft step prunes rest poses, and the browser test checks the 28° curl of each index finger at both speeds.
 
 On the NVIDIA T4 in Chromium at 1280×720, warm up once, then replay the first route three times per variant with the live clock and NPCs. Average FPS and GPU draw time (WebGL timer queries) went from 60.00 FPS and 8.617 ms to 59.94 FPS and 8.454 ms on High. The phone preset went from 60.00 FPS and 3.594 ms to 60.01 FPS and 3.735 ms. Both revised presets had a 17.2 ms p95 frame interval and zero intervals over 50 ms. Physical phone testing belongs to #597.
+
+## Rail approach and landing recovery
+
+Run `npx playwright test e2e/rail-balance.spec.js` for both rigs. The view predicts contact from height and fall speed, then uses the measured impact to retime the authored action. The first frame of the landing pose can play during a grab. The grab still scores through the controller. Tune the timing and extra hip drop in `src/render/rail-motion.js` and the approach and descent in `src/render/skater-view.js`.
+
+For the flat-floor comparison against `58cb8d1`, play from the apex at 6 m/s horizontally with effects off. Measure the lowest hip height and peak knee flexion on either side. Tick zero is touchdown. Count to the first Coast pose at 60 Hz, excluding hit stop.
+
+| Impact | Desktop hip / knee | Compact hip / knee | First Coast tick, before → after |
+| --- | ---: | ---: | ---: |
+| 2.5 m/s clean | 78.8 cm / 121.0° | 74.8 cm / 122.3° | 20 → 16 |
+| 11 m/s clean | 69.3 cm / 135.8° | 65.3 cm / 136.9° | 20 → 27 |
+| 11 m/s stumble | 64.7 cm / 142.6° | 61.5 cm / 143.4° | 26 → 33 |
+
+At 8 m/s with Mute held through a stumble, the lowest wheel at contact went from 241.2 to 0.51 mm on desktop and 386.5 to 0.50 mm on compact. Across 2.5, 5, 8 and 11 m/s, the lowest wheel stayed within 0.52 mm of the floor through uninterrupted recovery. Samples include a late grab four ticks before contact and a five-frame pause on impact. Jump interrupted the recovery immediately and respawn returned to Coast.
+
+Try Frontside, Soul, Royale, Makio and Unity at 6 m/s on a bar with a 25 mm radius. Start 40 cm below the bar and 30 cm to either side, with balance at ±0.9. On the 0.6 m bar and after 24 ticks on the 3 m bar, the supporting plate was within 0.06 mm vertically and laterally of the bar axis. On the longer ride the largest knee step during the first 12 ticks of the hop fell from 12.9 to 7.0 cm per 60 Hz frame. The shortest bar still needs a fast reach, up to 36.8 cm of hand travel in a frame. Jumping after just three ticks interrupts the approach before the skate seats. In that case the plate can still be 24.6 cm off the axis as Marcus takes off.
+
+On the BeltLine in Chromium, start at `[-112.85681040935425, 13.99248485050504, -880.9479162461375]` with yaw −1.3578. Push for 70 ticks, hold grind for 34 ticks, steer 0.4 for the last 16 and jump. For the clean line, wait 48 ticks and tap Swag Surf. For the stumble, wait eight ticks and hold Mute through touchdown. Also run off the end of the bar, hop at spawn and stage a drop by raising the rail approach start to y = 16.15 m.
+
+Across 1,186 matched chase-camera frames at 30 Hz on both rigs, position, yaw, speed, state, the last two events, impact speed, combo and run clock matched the baseline. The five lines scored 1,708, 912, 900, 50 and 0. Measure the larger step of the two hands or ankles in player space, in cm per frame.
+
+| Window | Desktop before → after | Compact before → after |
+| --- | ---: | ---: |
+| Frontside entry, hand | 31.3 → 14.7 | 30.6 → 14.6 |
+| Hop into grab, hand | 47.4 → 40.0 | 61.1 → 45.7 |
+| Stumble recovery, hand | 100.6 → 25.4 | 106.2 → 22.6 |
+| Stumble recovery, ankle | 50.3 → 5.5 | 53.8 → 5.2 |
+
+For the keyboard check at the same approach, hold Shift for 70 ticks and F for 30. Press Space for ten ticks and hold Q through the stumble. Release Q and check for Coast. The [review session](https://app.devin.ai/sessions/87f3b27f1cfa46de83f01ef78aec48ab) includes both full-speed and quarter-speed comparisons.
+
+For live timing on the T4, use the held-grab run with the crowd and zone assets on at 1280×720. Warm up once, then measure three runs in Chromium per rig and version. Average FPS went from 47.12 to 48.22 on High and 60.00 to 59.76 on the phone preset. The p95 frame interval went from 33.8 to 33.9 ms and 17.1 to 17.2 ms respectively. Mean GPU draw time went from 10.29 to 9.93 ms and 4.12 to 4.09 ms. High had two intervals just above 50 ms in the revised runs, peaking at 50.3 ms. The other runs had zero. Physical phone testing is tracked in #597.

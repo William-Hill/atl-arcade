@@ -4400,6 +4400,12 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
 
+## 2026-12-14 — Match Marcus’s rail transfer and recovery to contact (#593)
+
+Give Marcus up to 80 ms more to reach a high or distant bar, capped by the remaining ride time. Blend out of the grind over 240 ms (260 ms for Makio and Unity). During descent, use the floor under the player and vertical velocity to estimate time to contact. Start releasing a held grab up to 50 ms earlier so the skates can unfold.
+
+At contact, use the controller’s `landFall` speed into the surface. Map the landing puff’s 2.5–9 m/s range to a 240–420 ms visual recovery, plus 100 ms for a stumble. Scale the action clock with that interval. Lower the hips around the existing ankle targets and fade the compression with the landing action. Carry the landing result through the current render frame so both simulation ticks at 30 fps can trigger the right pose. See the [contact measurements](characters/marcus-portrait.md#rail-approach-and-landing-recovery).
+
 ## 2026-12-13 — One approach loader retries a failed or stalled zone package (#475)
 
 The seven Eastside zone views (zones 1 to 7) each had a copy of the proximity load, and a failed package stayed failed for the session. They now share `src/render/approach-loader.js` (pure, Vitest) and `src/render/approach-art.js` (the GLB download and decode).

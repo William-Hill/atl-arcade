@@ -9,7 +9,7 @@ import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight 
 import { leanClip, restFrom } from "./lean-clip.js";
 import { createFxState, fxScale, stepFx } from "./anim-fx.js";
 import { compactSkateHeight, createMarcusMotion } from "./marcus-motion.js";
-import { createRailMotion, railTiming } from "./rail-motion.js";
+import { createRailMotion, impactWeight, railTiming } from "./rail-motion.js";
 import { createFxRig } from "./anim-fx-rig.js";
 
 // The SPIN button also selects grooves. Use the clip's move for body rotation.
@@ -109,11 +109,14 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
 
   function beginRailEntry(state, dt) {
     const { grind } = state;
-    const { approach } = railTiming(model.name, state.trick?.clip);
+    let { approach } = railTiming(model.name, state.trick?.clip);
     // After a long pause the old mesh may be nowhere near the rail.
     if (dt >= approach) return 0;
     railOffset.copy(group.position).addScaledVector(_v.fromArray(state.velocity), dt);
     railOffset.sub(_v.fromArray(state.position));
+    // A higher or more distant bar needs a longer transfer. The end of
+    // the rail below still sets the latest possible plate contact.
+    if (marcus) approach += 0.08 * THREE.MathUtils.smoothstep(railOffset.length(), 0.1, 0.8);
     snapTick = state.tick - Math.round(grind.time / FIXED_DT);
     if (!rail || !(state.speed > 0)) return approach;
     const ahead = grind.direction > 0 ? rail.total - grind.s : grind.s;
@@ -197,23 +200,37 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // Ease the tucked skates toward the first landing pose on descent.
   // Keep the action paused until enter() starts the actual impact.
   function prepareLanding(state, dt, previous) {
-    const lead = timing?.descent;
+    let lead = timing?.descent;
     const land = actions.get("land");
-    if (!lead || !land || !ground || anim.clip !== "jump" || state.state !== "air") return;
+    const grab = marcus && groupOf(anim.clip) === "trick";
+    if (!lead || !land || !ground || (anim.clip !== "jump" && !grab) || state.state !== "air") return;
     const fallSpeed = -state.velocity?.[1];
-    if (!(fallSpeed > 0) || blend.weights.land > 0) return;
+    if (!(fallSpeed > 0)) return;
+    // A late grab inherits the paused preparation in its starting
+    // weights. Replace that share instead of fading away from contact.
+    const inherited = blend.weights.land ?? 0;
+    if (inherited && !(grab && land.paused)) return;
     const [x, y, z] = state.position;
     const floor = skateGround(x, z, y);
     const height = floor ? Math.max(0, y - floor.height) : Infinity;
-    const remaining = (Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height) - fallSpeed) / SKATE.gravity;
+    const contactSpeed = Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height);
+    const remaining = (contactSpeed - fallSpeed) / SKATE.gravity;
+    if (marcus) {
+      // A grab needs time to release the skate. On small hops fit the
+      // preparation into the descent from the apex, with a 140 ms floor
+      // on the blend time to bound the rate over shallow steps.
+      const descent = Math.max(0.14, contactSpeed / SKATE.gravity);
+      lead = Math.min(descent, lead + 0.05 * impactWeight(contactSpeed) + (grab ? 0.05 : 0));
+    }
     const target = THREE.MathUtils.smoothstep(lead - remaining, 0, lead);
     // Bound the rate across changes of surface, e.g. leaving a ledge.
     const step = 1.5 * dt / lead;
     const weight = THREE.MathUtils.clamp(target, previous - step, previous + step);
-    if (!weight) return;
+    if (weight <= inherited) return;
     land.time = 0;
     land.paused = true;
-    for (const name in blend.weights) blend.weights[name] *= 1 - weight;
+    const scale = (1 - weight) / (1 - inherited);
+    for (const name in blend.weights) blend.weights[name] *= scale;
     blend.weights.land = weight;
   }
 
@@ -348,6 +365,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
+    // Even a late grab can still carry a little air weight at contact.
+    if (marcus && groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
     if (canSettle(gap)) group.position.y += (0.0005 - gap) * rolling;
   }
@@ -638,7 +657,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         if (rig) rig.restore();
         const r = stepAnim(anim, state, dt);
         anim = r.anim;
-        if (r.change) enter(r.change.to, r.change.fade);
+        if (r.change) {
+          enter(r.change.to, r.change.fade);
+          if (groupOf(anim.clip) === "land" && actions.has(anim.clip)) railMotion?.touchdown(current, anim, r.change.from, state.landFall);
+        }
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
       lean = stepLean(lean, leanOn ? leanTarget(state, anim.yawRate) : 0, dt * timeScale);

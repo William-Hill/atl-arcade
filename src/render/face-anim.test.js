@@ -52,11 +52,13 @@ describe("blinks", () => {
 });
 
 describe("cheer and landing", () => {
-  it("holds the cheer face for the cheer time, then goes back to the mood", () => {
+  it("follows a completed cheer with a grin even while pushing", () => {
     let s = cheer(createFaceState(1));
     s = stepFace(s, "push", 1 / 60);
     expect([s.eyes, s.mouth]).toEqual(["happy", "open"]);
     s = run(s, "push", FACE.cheerTime).state;
+    expect(s.mouth).toBe("smile");
+    s = run(s, "push", FACE.grinTime).state;
     expect(s.mouth).toBe("neutral");
   });
 
@@ -67,4 +69,60 @@ describe("cheer and landing", () => {
     s = run(s, "push", FACE.landSmile).state;
     expect(s.mouth).toBe("neutral");
   });
+});
+
+describe("overlapping reactions", () => {
+  const dt = 1 / 60;
+
+  it.each(["jump", "land_stumble", "bail", "air_mute", "dance_prep", "grind_soul", "manual_toe"])("cancels a bank on %s", (clip) => {
+    const mid = run(cheer(createFaceState()), "coast", 0.5).state;
+    expect(mid.jawOpen).toBeGreaterThan(0.9);
+    const cut = stepFace(mid, clip, dt);
+    expect(cut).toMatchObject({ cheer: 0, jawOpen: 0, lipRaise: 0, cheekRaise: 0, lookUp: 0 });
+    expect(run(cut, "coast", 1).seen.every((s) => s.grin === 0)).toBe(true);
+  });
+
+  it("replaces a grin or relief with a single pending effort", () => {
+    const grin = run(cheer(createFaceState()), "coast", 1.4).state;
+    const relief = stepFace(createFaceState(), "land", dt);
+    for (const prev of [grin, relief]) {
+      const first = stepFace(prev, "push", dt, true);
+      expect(first).toMatchObject({ grin: 0, smile: 0, mouth: "neutral", focus: FACE.focusTime });
+      expect(stepFace(first, "push", dt, true).focus).toBeLessThan(first.focus);
+    }
+  });
+
+  it("finishes a blink through a cheer and freezes both during pause", () => {
+    const blink = stepFace({ ...createFaceState(), untilBlink: 0 }, "coast", dt);
+    const overlap = stepFace(cheer(blink), "coast", 0.05);
+    expect(overlap).toMatchObject({ blink: "closed", eyes: "happy", mouth: "open" });
+    expect(stepFace(overlap, "jump", 0, true)).toBe(overlap);
+    expect(stepFace(overlap, "coast", 0.12)).toMatchObject({ blink: null, eyes: "happy" });
+  });
+
+  it("defers a due blink at takeoff and counts the wince as a blink", () => {
+    const jump = stepFace({ ...createFaceState(), untilBlink: 0 }, "jump", dt);
+    expect(jump.blink).toBeNull();
+    const rough = run(jump, "land_stumble", 0.4);
+    expect(rough.seen.every((s) => !s.blink && !s.smile)).toBe(true);
+    expect(rough.state.untilBlink).toBeGreaterThan(1);
+    expect(stepFace(rough.state, "coast", dt).squint).toBe(0);
+  });
+});
+
+it.each([30, 60, 120])("retimes the reference peaks at %i Hz", (fps) => {
+  const dt = 1 / fps;
+  function peak(frames, channel) {
+    const values = frames.map((frame) => frame[channel]);
+    return values.indexOf(Math.max(...values));
+  }
+  const focus = run(createFaceState(), "jump", FACE.focusTime, dt).seen;
+  const rough = run(createFaceState(), "land_stumble", FACE.winceTime, dt).seen;
+  const bank = run(cheer(createFaceState()), "coast", FACE.cheerTime + FACE.grinTime, dt).seen;
+  // Jump and impact start on entry. A bank is signaled before the first step.
+  expect(Math.abs(peak(focus, "intent") * dt - 0.18)).toBeLessThanOrEqual(dt);
+  expect(Math.abs(peak(rough, "squint") * dt - 0.2)).toBeLessThanOrEqual(dt);
+  for (const [channel, time] of [["jawOpen", 0.5], ["lipRaise", 0.8], ["cheekRaise", 1.2], ["cornerPull", 1.51]]) {
+    expect(Math.abs((peak(bank, channel) + 1) * dt - time)).toBeLessThanOrEqual(dt + 1e-6);
+  }
 });

@@ -6,15 +6,17 @@ for (const name of ["nia", "marcus"]) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/skater.html?skater=" + name);
-    const { rows, landings, flicks, spins } = await page.evaluate(async (name) => {
+    const { rows, landings, flicks, spins, impacts } = await page.evaluate(async (name) => {
       const { loadSkaterModel } = await import("/src/render/skater-model.js");
       const { createSkaterView } = await import("/src/render/skater-view.js");
       const { GRIND_CLIPS } = await import("/src/render/skater-anim.js");
       const { compactSkateHeight } = await import("/src/render/marcus-motion.js");
+      const { SKATE } = await import("/src/sim/skate/constants.js");
       const rows = [];
       const landings = [];
       const flicks = [];
       const spins = [];
+      const impacts = [];
       const floor = () => ({ height: 0, normal: [0, 1, 0] });
       for (const small of [false, true]) {
         const model = await loadSkaterModel(name, null, { small });
@@ -117,8 +119,50 @@ for (const name of ["nia", "marcus"]) {
           }
           landings.push({ result, small, prepared, gap, clip, recovery });
         }
+        if (name !== "marcus") continue;
+
+        const roll = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], velocity: [6, 0, 0], tick: 0 };
+        function drop(landFall, result, interrupt = false) {
+          // Sample the descent from the apex. A held grab produces the
+          // stumble, but the landing result only exists at contact.
+          const air = (tick) => {
+            const seconds = -tick / 60;
+            return {
+              ...roll, state: "air", tick, trick: result === "stumble" ? { clip: "air_mute" } : null,
+              position: [tick / 10, landFall * seconds - 0.5 * SKATE.gravity * seconds ** 2, 0],
+              velocity: [6, SKATE.gravity * seconds - landFall, 0],
+            };
+          };
+          const start = -Math.floor(60 * landFall / SKATE.gravity);
+          view.respawn(air(start));
+          for (let t = start; t < 0; t++) view.sync(air(t));
+          const prepared = view.weights.land ?? 0;
+          const hitStop = landFall >= 9 ? 5 : 0;
+          let minHip = Infinity;
+          let gap = 0;
+          for (let tick = 0; tick < 40; tick++) {
+            const dt = tick < hitStop ? 0 : 1 / 60;
+            view.sync({ ...roll, tick, landFall, landing: tick === 0 ? { result } : null }, dt);
+            if (view.clip === "coast") return { prepared, gap, minHip, recovery: tick - hitStop };
+            view.group.updateMatrixWorld(true);
+            const height = small ? compactHeight() : Math.min(...model.controls.wheelGaps(floor, [0, 1, 0]));
+            gap = Math.max(gap, Math.abs(height));
+            minHip = Math.min(minHip, position("Hips").y);
+            if (interrupt && tick === 11) {
+              view.sync({ ...roll, tick: 12, state: "air", velocity: [6, 5, 0] });
+              const jump = view.clip;
+              view.respawn(roll);
+              return { jump, weights: view.weights };
+            }
+          }
+          throw Error("Landing never released");
+        }
+        impacts.push({
+          small, hop: drop(2.5, "clean"), hard: drop(9, "clean"),
+          stumble: drop(9, "stumble"), cut: drop(9, "clean", true),
+        });
       }
-      return { rows, landings, flicks, spins };
+      return { rows, landings, flicks, spins, impacts };
     }, name);
     expect(rows).toHaveLength(20);
     for (const row of rows) {
@@ -145,6 +189,40 @@ for (const name of ["nia", "marcus"]) {
       // First coast tick at 60 Hz, measured with the original clip locks.
       expect(landing.recovery).toBe(clean ? 20 : 26);
     }
+    if (name === "marcus") expect(impacts).toHaveLength(2);
+    for (const { hop, hard, stumble, cut } of impacts) {
+      for (const contact of [hop, hard, stumble]) {
+        expect(contact.prepared).toBeGreaterThan(0.9);
+        expect(contact.gap).toBeLessThan(0.003);
+      }
+      expect(hop.minHip - hard.minHip).toBeGreaterThan(0.08);
+      expect(stumble.minHip).toBeLessThan(hard.minHip);
+      expect(hard.recovery - hop.recovery).toBeGreaterThan(8);
+      expect(stumble.recovery).toBeGreaterThan(hard.recovery);
+      expect(cut).toEqual({ jump: "jump", weights: { coast: 1 } });
+    }
     expect(errors).toEqual([]);
   });
 }
+
+test("a held grab stumbles on either simulation tick of a 30 fps frame", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto("/?level=greybox&skater=marcus&capture=1&hitstop=0&intro=0&mute=1");
+  await page.waitForFunction(() => window.__atl?.ready && __atl.skaterModel.loaded);
+  const clips = await page.evaluate(async () => {
+    __atl.capture.hold(30);
+    const results = [];
+    for (const delay of [2, 3]) {
+      __atl.runScript([
+        { frames: delay, input: {} },
+        { frames: 1, input: { jump: true } },
+        { frames: 8, input: {} },
+        { frames: 30, input: { style1: true } },
+      ]);
+      await __atl.capture.step(18);
+      results.push(__atl.skaterModel.clip);
+    }
+    return results;
+  });
+  expect(clips).toEqual(["land_stumble", "land_stumble"]);
+});

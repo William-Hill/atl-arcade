@@ -101,6 +101,7 @@ import { mapLook } from "./sim/camera.js";
 import { createScriptPlayer } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
+import { createTrailModels } from "./render/trail-models.js";
 import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
 import { createPedsView } from "./render/peds-view.js";
 import { createPedModels, PED_MODEL_COUNT } from "./render/ped-models.js";
@@ -731,6 +732,8 @@ if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
 }
+const trailModels = npcView && pedModels && quality === "high" ? createTrailModels(pedModels, meshyProps) : null;
+if (trailModels) scene.add(trailModels.group);
 let traffic = trafficNetwork ? makeTraffic() : null;
 const carView = carsOn ? createCarView(parked, traffic ? traffic.cars : [], { pitchAt: cachedPitch((c) => (x, z) => carHeight(x, z, c.y)), look }) : null;
 if (carView) {
@@ -1996,7 +1999,8 @@ function frame(now) {
   // The box view test of the ground meshes (#490). ?groundcull=0 leaves it out.
   if (groundCullOn) groundCull.update(viewCull);
   perf.begin("crowdView");
-  if (npcView) npcView.sync(crowd, camera.position);
+  trailModels?.update(crowd, camera.position, paused ? 0 : Math.min(elapsed, 0.1), viewCull);
+  if (npcView) npcView.sync(crowd, camera.position, trailModels?.drawn);
   perf.end("crowdView");
   perf.begin("walkersView");
   if (pedModels) pedModels.update(peds, camera.position, paused ? 0 : Math.min(elapsed, 0.1), viewCull);

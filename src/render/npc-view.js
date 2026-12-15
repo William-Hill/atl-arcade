@@ -3,8 +3,8 @@ import { litMaterial } from "./look.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { seededRandom } from "../sim/npc/crowd.js";
 
-// Three.js view of the crowd from src/sim/npc/crowd.js. One instanced mesh
-// per NPC type, so the crowd costs one draw call per type. The figures are
+// Distant and fallback view of the crowd from src/sim/npc/crowd.js. Skip
+// actors drawn by trail-models.js. One mesh per NPC type. The figures are
 // low-poly and built here from primitives with vertex colors. Each instance
 // gets its own shirt color and skin tone. The figures face +x, like the
 // skater, and stand on y = 0.
@@ -285,7 +285,7 @@ export function createNpcView(crowd, { drawDistance = NPC_DRAW_DISTANCE, look = 
     get drawn() {
       return drawn;
     },
-    sync(state, cameraPosition = null) {
+    sync(state, cameraPosition = null, detailed = null) {
       for (const mesh of meshes) mesh.count = 0;
       drawn = 0;
       for (const n of state.npcs) {
@@ -294,11 +294,12 @@ export function createNpcView(crowd, { drawDistance = NPC_DRAW_DISTANCE, look = 
           const dz = n.z - cameraPosition.z;
           if (dx * dx + dz * dz > far2) continue;
         }
+        drawn += 1;
+        if (detailed?.has(n.id)) continue;
         const mesh = meshByType.get(n.type);
         if (!mesh) continue;
         const k = mesh.count;
         mesh.count += 1;
-        drawn += 1;
         const gait = mesh.userData.gait;
         const moving = Math.min(1, n.speed / 0.5);
         const bob = gait.bob * Math.abs(Math.sin(n.phase * 2)) * moving;

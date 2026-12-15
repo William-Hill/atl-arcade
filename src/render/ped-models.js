@@ -190,7 +190,7 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
 
   // One rig: a clone of a GLB with a mixer, its walk and idle actions and
   // its LOD meshes.
-  function rig(kind) {
+  function rig(kind, variant = 0) {
     const g = gltfs[kind];
     const root = cloneSkinned(g.scene);
     const lods = [];
@@ -198,6 +198,7 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh) return;
+      if (variant && variants[kind]?.[variant - 1]) o.material = variantMaterial(o.material, kind, variant);
       o.castShadow = true;
       o.receiveShadow = true;
       // Some rigs use centimeter-space joints. Convert the model-root
@@ -284,6 +285,9 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
     }
     if (r.idle && !act) r.idle.setEffectiveWeight(r.walk ? 1 - w : 1);
     r.mixer.update(dt);
+    selectLod(r, d);
+  }
+  function selectLod(r, d) {
     let k = 0;
     r.lods.forEach((l, i) => {
       if (d >= l.distance) k = i;
@@ -296,6 +300,11 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
   return {
     group,
     ready,
+    // The trail uses its own actors, sharing the decoded rigs, clips,
+    // outfit textures and LOD selection with the pedestrian pool.
+    rig,
+    pace,
+    selectLod,
     skip,
     stats,
     // The look drawn for walker `id` ("kind" or "kind:v"), or null.

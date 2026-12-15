@@ -4615,3 +4615,7 @@ Two blind judges scored the still frames from each capture. Both gave Side Grab 
 ## 2026-12-15 — Off-centre shoulder passes (#483)
 
 Keep the trail shoulder minimum for ordinary passing. A pedestrian yielding to a rider can use the inside lane and leave a conversation or group to get there. At speed allow a longer look and a brisk step. For opposing NPC skaters compare encounter times before reacting to a projected player position, leaving time for the final sidestep. On the seed-1 Eastside regressions the walker's closest distance rose from 0.55 to 1.40 m and the minimum opposing skater distance across the two fast shoulder passes rose from 0.16 to 0.87 m.
+
+## 2026-12-15 — Detailed trail crowd on High PBR (#483)
+
+Use the pedestrian pool's decoded people, outfit textures, animations and dog, and clone the city bike that the prop layer already loads. Fit the hoodie rig to the crank and grips or to a quad skate stride. This avoids requesting a separate cyclist at startup. Prepare the 40 actors nearest first through the stream budget. Draw the rigs inside 75 m and keep the instanced figures for the distance, missing assets, loading and other presets.

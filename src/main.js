@@ -5,7 +5,7 @@ import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
 import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
-import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel } from "./render/skater-model.js";
+import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel, parseSkaterGltf } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
 import { createSilhouette } from "./render/silhouette.js";
@@ -78,6 +78,8 @@ import { labBuildings, labCamera } from "./level/geo/lab.js";
 import { loadFacadeKit } from "./render/facade-kit-view.js";
 import { createLitePost, createPost } from "./render/post.js";
 import { createTrailArtPreparation } from "./render/prepare-trail-art.js";
+import { enableStreamBudget, sceneryTurn } from "./render/stream-budget.js";
+import { prepareOpeningPrograms } from "./render/opening-programs.js";
 import { createWeatherView, weatherClock } from "./render/weather-view.js";
 import { createRain } from "./render/rain.js";
 import { ATLANTA } from "./sim/weather.js";
@@ -111,7 +113,7 @@ import { createCarModelView, loadCarModels } from "./render/car-models.js";
 import { bodyFor, skateFor } from "./sim/skate/body.js";
 import { createNpcSkaters, skaterObstacles, stepNpcSkaters } from "./sim/npc/skaters.js";
 import { NPC_DRAW, createNpcSkatersView } from "./render/npc-skaters-view.js";
-import { createPbrLook, installHeightFog, installSkySh, setSkySh, validSkySh } from "./render/pbr-look.js";
+import { createPbrLook, installHeightFog, installMaterialGrade, installSkySh, setSkySh, validSkySh } from "./render/pbr-look.js";
 import { materialAudit } from "./render/pbr-palette.js";
 import { districtAnchors } from "./level/geo/styles.js";
 import { factsMode, fixtureFacts } from "./facts/client.js";
@@ -174,8 +176,10 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
-// A failed download is reported where the model loads, not here.
+// Decode the desktop player while the mesh workers build the level. The
+// download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
+if (skaterBytes && !smallSkater) parseSkaterGltf(skaterName, skaterBytes);
 // What is not near the spawn loads after the first frame (#187, #190): the
 // NPC-only skater model, the car GLBs, the Meshy people and props, the
 // landmark GLBs, and the GLB tree batch (its impostor bake takes 1 to 2 s
@@ -335,7 +339,17 @@ const facadeKitNodes = look === "pbr" && tier.detail && renderer.extensions.has(
 // surface tiles, and the street prop placements, one more worker each. One
 // core stays for this thread. ?meshworker=0 builds them all here, as before;
 // ?meshshards=<n> sets the mesh worker count (for perf checks).
-const meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+let meshWorkers = params.get("meshworker") !== "0" ? undefined : null;
+// One module download for all desktop mesh jobs, even with caching disabled.
+// Vite's inline worker factory starts each job in a separate worker.
+if (geo && !smallSkater && meshWorkers !== null && typeof Worker === "function") {
+  try {
+    const { default: MeshWorker } = await import("./level/geo/geo-mesh-worker.js?worker&inline");
+    meshWorkers = () => new MeshWorker();
+  } catch {
+    // Fall back to the standalone worker URL used on phones.
+  }
+}
 const meshFallback = (why) => why && console.warn("level worker failed; building on the main thread", why);
 // The coarse far ground: past 60 m on low, past 350 m on high (#188).
 // ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
@@ -373,7 +387,9 @@ if (geo) {
   // The low tier has no shadow map: in headless SwiftShader it halved the
   // frame rate. The kit trees carry a shadow disc and the skater a blob.
   renderer.shadowMap.enabled = tier.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Three substitutes PCF on the first shadow draw. Use the same program
+  // key when compiling materials before that draw.
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   // The skater shadow stand-ins and the cull of the casters whose shadow is
   // off screen (src/render/shadow-pass.js, #188). ?shadowcull=0 keeps every
   // caster (for a before/after check).
@@ -482,7 +498,28 @@ bakeEnvironment?.();
 const startReducedMotion = typeof savedSettings.reduceMotion === "boolean" ? savedSettings.reduceMotion : Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 const buildInOn = geo && buildInMode(params.get("buildin"), { webdriver: Boolean(navigator.webdriver) }) === "on"
   && (params.get("buildin") === "1" || (!startReducedMotion && !trialKey && (params.get("view") ?? "follow") === "follow" && !params.get("cam") && !params.get("lab")));
-const levelView = geo ? createGeoView(level, geoMeshes, { buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+// Pbr lite draws procedural trees without the Blender tree GLBs.
+const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
+const warmProps = eastsidePhoto && quality === "high" && glbTrees && params.get("props") !== "0"
+  && params.get("impostors") !== "0" && renderer.extensions.has("KHR_parallel_shader_compile")
+  ? { renderer, scene, lights: geoLights.group, placements: env.props, next: sceneryTurn } : null;
+// Install the same shader chunks as createPbrLook before compiling props.
+if (warmProps && params.get("pbrgrade") !== "0") installMaterialGrade();
+if (warmProps) enableStreamBudget();
+let drawOpeningSamples = warmProps && tier.post === "full" ? prepareOpeningPrograms(warmProps) : null;
+// Upload decoded murals as their own work item. Otherwise the 2048px
+// atlas, ground arrays and an entire model assembly can share one draw.
+const prepareTexture = warmProps ? (texture) => renderer.initTexture(texture) : null;
+const defer = {
+  prepareTexture,
+  ground: (load) => lateLoads.run("ground", load),
+  murals: (load) => lateLoads.run("murals", async () => {
+    const texture = await load();
+    prepareTexture?.(texture);
+    return texture;
+  }),
+};
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -600,7 +637,7 @@ if (landmarkRim) scene.add(landmarkRim.mesh);
 // of a Found grind claim, near its zone. ?rings=0 leaves it out too.
 const claimTargets = landmarkRings ? createClaimTargets({ look, reducedMotion: () => effects.reducedMotion }) : null;
 if (claimTargets) scene.add(claimTargets.group);
-const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame }) : null;
+const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame, prepareTexture }) : null;
 if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));
@@ -622,8 +659,6 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 // after the first frame: the impostor bake is long (#190).
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
-  // Pbr lite draws the procedural trees: no Blender tree GLBs to download.
-  const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
     .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
@@ -682,7 +717,7 @@ if (pedsView) scene.add(pedsView.group);
 // ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
 // how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
@@ -850,6 +885,16 @@ if (skaterName !== "capsule") {
       if (skaterModel.swaps > 0) return;
       skaterView.attachModel(loaded);
       skaterModel.loaded = true;
+      if (warmProps && post?.sceneTarget) {
+        const previous = renderer.getRenderTarget();
+        try {
+          renderer.setRenderTarget(post.sceneTarget);
+          renderer.compile(skaterView.group, camera, scene);
+          renderer.getContext().flush();
+        } finally {
+          renderer.setRenderTarget(previous);
+        }
+      }
     })
     .catch((err) => {
       skaterModel.error = String(err);
@@ -955,8 +1000,10 @@ const prepareTrailArt = eastsidePhoto ? createTrailArtPreparation(renderer, scen
 // These groups load near spawn but their first visible draw can come much
 // later. Warm their PBR programs before the rider reaches the first sign,
 // skate feature and bridge fence. All sign tiles share one material.
+if (prepareTrailArt && streetSigns?.count && (quality === "high" || quality === "phone")) {
+  firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
+}
 if (prepareTrailArt && quality === "high") {
-  if (streetSigns?.count) firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
   for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
     if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
   }
@@ -979,6 +1026,22 @@ const effects = createEffects({ scene, camera, renderer, tier: quality, anchors:
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
+if (warmProps && post?.sceneTarget) {
+  const previous = renderer.getRenderTarget();
+  try {
+    renderer.setRenderTarget(post.sceneTarget);
+    for (const object of [...effects.meshes, edgeFence?.group, pedsView?.group, npcView?.group, carView?.mesh, sky?.mesh]) {
+      if (object) renderer.compile(object, camera, scene);
+    }
+    // Resolve the deferred ANGLE links here, before the much larger
+    // skater compile, so streamed draws need no blocking GL queries.
+    for (const program of renderer.info.programs) program.getUniforms();
+    drawOpeningSamples?.(streetSigns?.group.children[0]);
+    drawOpeningSamples = null;
+  } finally {
+    renderer.setRenderTarget(previous);
+  }
+}
 // ?perf=1: the draw calls of each frame by pass and object kind (#188).
 const drawSplit = perf.enabled ? createDrawSplit(renderer) : null;
 function labelPostPasses() {
@@ -1030,7 +1093,11 @@ function stepLookDown(to) {
 }
 function applyRung(rung) {
   if (isLookDown(rung, look)) return stepLookDown(rung.look);
-  renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, rung.pixelRatio));
+  // At DPR 1 the first High rungs have identical backing buffers.
+  // Reapplying the ratio clears and reallocates the canvas mid-ride.
+  const ratio = pixelRatioFor(window.devicePixelRatio, rung.pixelRatio);
+  if (ratio === renderer.getPixelRatio() && rung.post === post?.kind) return;
+  renderer.setPixelRatio(ratio);
   if (post && rung.post !== post.kind) {
     post.dispose();
     post = rung.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
@@ -1144,6 +1211,7 @@ function collectFactCard(id) {
 // the results screen picks it and localStorage keeps the choice.
 const beat = new BeatClock(beatClockOptions(params, settingsStorage));
 beat.muted = params.get("mute") === "1";
+if (warmProps) beat.prepare();
 beat.preload();
 // Game-feel sounds (#105): bonk, landing and wall scrape on the beat clock's context.
 const sfx = createSfx(beat);
@@ -1696,8 +1764,8 @@ let renderPaused = false;
 // The mixer of __atl.skaterModel.filmClip (#451).
 let filmMixer = null;
 
-// The NPC skater programs compile once, after the NPC models load.
-let npcWarm = false;
+// The governor can drop post-processing and switch to canvas shaders.
+let npcWarmForPost = null;
 
 let captureWaiters = [];
 
@@ -1935,11 +2003,14 @@ function frame(now) {
   perf.begin("trafficView");
   if (carView) carView.update(camera.position, traffic?.cars, { lit: weatherView?.state.windowLit ?? 0, time: now / 1000 });
   perf.end("trafficView");
-  if (npcSkatersView && !npcWarm && npcSkatersView.loaded + npcSkatersView.failed === npcSkaters.npcs.length) {
-    npcWarm = true;
-    npcSkatersView.warm(renderer, camera, scene).catch(() => {});
-  }
   perf.begin("npcSkatersView");
+  if (npcSkatersView && npcSkatersView.loaded + npcSkatersView.failed === npcSkaters.npcs.length) {
+    if (npcWarmForPost !== Boolean(post)) {
+      npcWarmForPost = Boolean(post);
+      npcSkatersView.warm(renderer, camera, scene, post?.sceneTarget).catch(() => {});
+    }
+    npcSkatersView.warmTexture(renderer);
+  }
   if (npcSkatersView) npcSkatersView.sync(npcSkaters, photo.isOpen ? 0 : Math.min(elapsed, 0.1), beatTime(), camera.position, viewCull);
   perf.end("npcSkatersView");
   effects.update(Math.min(elapsed, 0.1), { skater, active: !paused });

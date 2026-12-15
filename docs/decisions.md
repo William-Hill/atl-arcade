@@ -4400,6 +4400,8 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
 
+**Review follow-up (2026-12-14, #595).** Use [Marcus’s playable eight counts](review/marcus-atl-rydin.md) as the comparison for the rink session. The stills informed posture. Record the skater’s own timing and credit under their written agreement before using their take to revise the editable stride.
+
 ## 2026-12-14 — Match Marcus’s rail transfer and recovery to contact (#593)
 
 Give Marcus up to 80 ms more to reach a high or distant bar, capped by the remaining ride time. Blend out of the grind over 240 ms (260 ms for Makio and Unity). During descent, use the floor under the player and vertical velocity to estimate time to contact. Start releasing a held grab up to 50 ms earlier so the skates can unfold.
@@ -4473,3 +4475,124 @@ On the 3 m west Freedom connector, the crowd overlapped Nia 3 to 5 times in each
 - A crowd NPC does not step sideways toward an NPC beside it, or toward a faster NPC that comes by from behind (found by the line check after the review fixes).
 - The crowd stands on the ground. Before, each crowd NPC stood at the flat height of its line (0.05 m to 0.15 m), but the Eastside ground near the spawn is about 24 m high, so the crowd was under the ground and not visible. Now each line has a height profile from the level ground sampler. `src/main.js` passes the sampler to `createCrowd` (a one-line hook in two places).
 - Evidence: 3 seeds, 2 lines, both directions, with a 3 s crowd warm-up and with none. Overlaps 23 → 0, NPC skater brakes near Nia 36 → 12, stuck turns 1 → 0. Browser rides show the crowd on the path. [Report](../reports/crowd-line-483/README.md)
+
+## 2026-12-14 — Prepare near NPC outfits before the first close-up (#489)
+
+Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.
+
+The [five-approach T4 comparison](perf/489/README.md) traced the long pauses to first use of the near outfits at Freedom. Ralph McGill already spreads texture uploads over nine frames and its longest measured attachment took 0.2 ms or less. Keep the current approach loader and geodata collision path.
+
+On Phone/PBR, the first street sign still linked its shader about 10.7 seconds into the ride. Use High's existing first-frame preparation for the shared sign material on Phone too.
+
+## 2026-12-14 — Reduce Marcus’s Phone/PBR download (#605)
+
+Start loading Marcus with the level so a slow connection gets the player model as early as possible. Fit the 4.3 MiB first-frame budget by resizing five roughness/metalness maps on his jacket, shorts and skates to 384 × 384. At close range this softens some highlights. His painted face, all base colors and normal maps, the mesh and all 37 clips retain their original bytes.
+
+For a rebuild, run `node scripts/assets/marcus-phone.mjs` after the [ATL Rydin export](characters/atl-dance-references.md#playable-variations-and-rebuild) in a scratch checkout. The input also ships in `4c372157`. Check the result against `phone_variant.sha256` in Marcus’s provenance. The compact GLB went from 2,738,952 to 2,464,888 bytes.
+
+After `npm run build`, the [#573 probe](https://github.com/William-Hill/atl-arcade/pull/573) measured 4.47 → 4.21 MiB on the local Brotli preview. Run `node scripts/first-frame-bytes.mjs --preview --paths phone-marcus-free --budget docs/perf/budget.json` with the probe and its helper from `a2d3a56e`. For the deployed check, replace `--preview` with `--base <deployment URL>`. Include all three geometry workers.
+
+## 2026-12-12 · Ralph McGill north approach height (#484)
+
+Rebuild the bridge art from the current Eastside Trail terrain. The old Angier concrete lies a median of 192 mm below the geodata ground, which shows as a gray wedge. The rebuilt concrete is a median of 19 mm above the ground and clears it at all 96 points on the 1 m sample grid. The rebuilt bank and porous shoulder clear the ground at all 375 sample points. Matched views on the Tesla T4 show the approach pavement where the wedge was.
+
+All 272 collision shapes and the surface, height, and normal at 16 sample points match before and after detail activation. The compressed asset is 3,091,684 bytes, down from 3,150,808 bytes. The [asset provenance](../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json) has the rebuild command and credits.
+
+## 2026-12-12 · Separate the Highland saw cuts from the recessed joints (#484)
+
+Use separate Highland meshes for the center saw cut and the recessed joints. The loader assigns the forward depth offset to the center cut and the rearward offset to the joints. The height audit found 2,702 center-cut samples above the pavement and 3,723 joint samples below it, with none on the opposite side. It found no pavement beneath 11 other triangle centers.
+
+Use 20-bit Draco position quantization when repacking the north and Ponce approaches and the Irwin crossing. The 14-bit positions moved millimeter-scale details across the pavement. The bridge joints now follow the exported deck triangles, and the Irwin plates clear the crossing table and sidewalk landings. All 4,864 north samples, all 1,276 Ponce samples, and all six Irwin samples are above their pavement. [Decal measurements](../reports/zone-seams/decal-gaps.json)
+
+The north and Ponce approach files increase by 67,280 and 41,940 bytes. The Irwin file increases by 395,252 bytes. Highland decreases by 15,432 bytes. The largest file is 1.89 MB.
+
+## 2026-12-14 · Ralph McGill fallback and corridor depth (#484)
+
+The Beltline Access Line (OSM way 496238155) joins the centerline of the Eastside Trail (way 83294499) for routing. Space the 40 stairs along that line up to the shoulder at the mapped landing elevation. The top tread and rails now clear the 2.15 m half-width of the trail by at least 35 cm even when the bridge art is unavailable.
+
+Build the corridor's recessed sheet as adjacent quads along the trail, sharing the miter points before terrain clipping. A single long polygon left 16 duplicate faces after the first precision rebuild. The final GLB has zero duplicate faces in the Zone 3 check. All 1,828 sampled sawcut triangle centers over pavement sit 4.9–9.2 mm below it. The 20-bit file adds 90,640 bytes over the old corridor.
+
+Use the December 9 hardware limits for four views and seven positions from each approach. Disable shadow casting only during pixel counts and restore it for the captures. Read the game canvas in the frame callback to exclude the HUD. Test against a known defect by moving the recessed sheet up 9 mm with its offset disabled. On a Tesla T4 through ANGLE D3D11, that control produced 7,844 overhead decal flips against a limit of 673. The repaired surface produced 387. With the repaired geometry alone, disabling the offset gave 406. Both directions stayed below 0.27% decal flips and 0.69% ground flips in motion.
+
+Keep captures and JSON in the Playwright output directory. Reject buried approach concrete, a missing pavement sample group, wrong decal offset signs, and either Irwin tactile plate disappearing at 30 m or 110 m. The Zone 3 grade finding F1 is present with both the base and detailed surfaces. Preserve the existing collision profile through the swap.
+
+## 2026-12-14 — Draw the detailed desktop skater on the opening frame (#561)
+
+Repack the current Nia hero and Marcus exports with #567's packer and start parsing the chosen download during level construction. The player reuses that parse. One Vite module supplies all four desktop mesh workers. The compact player keeps its original Draco path. #573 (a2d3a56e) saves the most bytes before the mark by starting the GLB just afterwards, but the detailed skater appears later. Early decoding moves shader work into the first frame. Free skate shows the loader longer, then opens on the chosen skater.
+
+Run `node scripts/assets/pack-skater-transfer.mjs` after changing either export and update the input and output hashes in its provenance. The packed GLBs use Meshopt, 14-bit positions and selected WebP re-encodes. Restore bind-space metres for the face, clothes and wheels. Remap Marcus's chase indices with the reordered vertices. All 58,812 alternate triangles matched within 0.113 mm. Both rigs kept 65 joints, Nia's 33 and Marcus's 37 clips kept all 79,532 key times, and the largest translation and rotation differences were 0.73 mm and 0.0052 degrees.
+
+Eastside PBR with `mute=1` and either `run=free` or `intro=1`. Local Vite builds on 4c372157, Brotli quality 4, one fresh Chrome 156 process per cell, cache disabled, 1280×720, ANGLE D3D11 on a Tesla T4. #567 here uses the current exports with the original parse order. Each cell gives MiB / HTTP requests started before `atl:first-frame`. CDP encoded bytes include late completions. For worker requests missing completion events, add each compressed body from the server log (Chrome NetLog on production). Four separate worker transfers became one. The production column is the old build at skate-atl.vercel.app in fresh contexts. Deployed limits still need checking on the new build.
+
+| Path | Production | Main | #573 | #567 | Early decode | Cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| High Nia free | 8.143 / 64 | 8.007 / 64 | 2.592 / 63 | 4.794 / 65 | 4.662 / 62 | 5.0 |
+| High Marcus free | 8.875 / 64 | 8.794 / 64 | 2.592 / 63 | 4.997 / 65 | 4.865 / 62 | 5.0 |
+| High Nia intro | 8.145 / 65 | 8.008 / 65 | 2.593 / 64 | 4.795 / 66 | 4.663 / 63 | 5.0 |
+| High Marcus intro | 8.876 / 65 | 8.795 / 65 | 2.593 / 64 | 4.998 / 66 | 4.866 / 63 | 5.0 |
+| Low Nia free | 7.981 / 63 | 7.846 / 63 | 2.363 / 60 | 4.565 / 62 | 4.433 / 59 | 4.8 |
+| Low Marcus free | 8.712 / 63 | 8.634 / 63 | 2.363 / 60 | 4.768 / 62 | 4.636 / 59 | 4.8 |
+| Low Nia intro | — | 7.848 / 64 | 2.365 / 61 | 4.567 / 63 | 4.434 / 60 | 4.8 |
+| Low Marcus intro | — | 8.635 / 64 | 2.365 / 61 | 4.770 / 63 | 4.637 / 60 | 4.8 |
+
+Local GLB encoded bytes fell from 5,678,211 to 2,301,262 for Nia and 6,503,491 to 2,514,176 for Marcus. Pixel 7 emulation still requested the same compact GLBs, 62 requests including three workers, with 329 extra shared JS bytes. Nia measured 3.883 MiB locally and 3.910 on production. Marcus measured 4.467 and 4.494 respectively (#605).
+
+Seconds from navigation, local only. Columns give first frame / loader fade start / first drawn frame with the model as the loader hides or later / first movement over 1 mm. Press Space on intro and title once the model shows, then hold W in play. Each run used a fresh profile to avoid sharing shader compilation. Small differences are sensitive to run order and machine load.
+
+| Path | Main | #573 | #567 | Early decode |
+| --- | --- | --- | --- | --- |
+| High Nia free | 16.84 / 16.84 / 25.93 / 26.13 | 16.55 / 16.55 / 27.20 / 27.41 | 16.54 / 16.54 / 26.28 / 26.50 | 24.42 / 24.42 / 24.42 / 24.93 |
+| High Marcus free | 17.24 / 17.24 / 25.04 / 25.34 | 16.79 / 16.79 / 26.04 / 26.29 | 16.61 / 16.61 / 24.55 / 24.75 | 22.79 / 22.79 / 22.79 / 23.28 |
+| High Nia intro | 17.09 / 17.62 / 26.23 / 27.23 | 16.70 / 16.95 / 27.40 / 28.28 | 16.98 / 17.54 / 26.20 / 27.07 | 24.19 / 24.19 / 24.19 / 25.23 |
+| High Marcus intro | 17.41 / 17.69 / 25.39 / 26.80 | 17.22 / 17.51 / 27.06 / 29.28 | 17.32 / 17.60 / 25.47 / 26.54 | 23.22 / 23.22 / 23.22 / 24.23 |
+| Low Nia free | 9.38 / 9.38 / 15.43 / 15.66 | 8.98 / 8.98 / 18.19 / 18.29 | 9.22 / 9.22 / 15.34 / 15.46 | 15.04 / 15.04 / 15.04 / 15.19 |
+| Low Marcus free | 9.28 / 9.28 / 13.99 / 14.24 | 9.00 / 9.00 / 16.12 / 17.06 | 8.97 / 8.97 / 13.81 / 13.97 | 13.75 / 13.75 / 13.75 / 13.92 |
+| Low Nia intro | 9.73 / 15.84 / 15.84 / 17.62 | 9.44 / 17.74 / 17.74 / 19.27 | 9.56 / 15.95 / 15.95 / 16.91 | 15.36 / 15.36 / 15.36 / 16.10 |
+| Low Marcus intro | 9.57 / 14.49 / 14.49 / 16.21 | 9.40 / 16.92 / 16.92 / 17.90 | 9.55 / 14.24 / 14.24 / 15.13 | 13.91 / 13.91 / 13.91 / 14.72 |
+
+### Opening strokes on High Eastside PBR (#561)
+
+The timings above include input during the loader fade. For the follow-up, wait for DOM removal and a Chrome presentation of the detailed player drawn without the overlay, then hold W. Match draws to AnimationFrame::Presentation by frame ID. Compare 10c2eb1 with early prop shader submission in three alternating pairs per skater, each in a fresh T4 Chrome process under the same local Brotli conditions. Times are medians in ms. Movement starts at more than 1 mm of displacement.
+
+| Skater / submission | Navigation to movement | W to movement | Frame 8 gap | Worst first second | Worst 1–6 s | Worst 6–16 s | Gaps over 1 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nia on first use | 22207 | 106 | 1116 | 1116 | 1283 | 100 | 3 |
+| Nia early | 22073 | 104 | 366 | 500 | 1351 | 100 | 2 |
+| Marcus on first use | 20800 | 109 | 1167 | 1167 | 1283 | 50 | 3 |
+| Marcus early | 20860 | 100 | 401 | 583 | 1284 | 34 | 2 |
+
+Submit the atlas, leaf shadow and batched prop shaders during existing level construction when parallel shader compilation is available. Match the per-instance tint, LOD dither, material grade and Three's effective PCF shadow filter. Keep the downloads, atlas bake and batch assembly after frame one. In separate diagnostic runs the three program queries together took 804 → 8 ms for Nia and 748 → 8 ms for Marcus. The 1024² atlas pixels matched before and after. All eight desktop paths drew the player on frame one, peaking at 4.8664 MiB High and 4.6376 MiB Low. Shared JS grew by 379 compressed bytes.
+
+The first Push pose (~5 cm) still catches the prop work when it falls on frame eight. It fell there in four of six early-submission rides and on frame seven in every baseline ride. Median W to Push rose from 270 to 438 ms for Nia and 229 to 469 ms for Marcus. With W aligned to put Push on frame eight in one additional pair each, it fell from 1189 to 493 ms and 1234 to 449 ms. The other two long gaps come from landmark and pedestrian materials on both builds. Both 28-second populated #609 routes finished with zero frames above 100 ms.
+
+## 2026-12-14 · Measure the whole Eastside ride separately from capture (#477, #564)
+
+Use the [baseline stations](../reports/eastside-baseline/replay.json) for both directions and the actual follow camera at high PBR. Replay the same inputs with location GLBs blocked to check ground and camera continuity. Keep the original Willoughby entrance and downhill Ralph turn alongside the lines that complete them.
+
+Score desktop FPS on the unstepped Tesla T4 run and count cold encoded bytes from navigation through Krog, including spawn, actors and streamed packages. The stepped video and 75 m screenshots have readback and encoding costs. The [audit](../reports/eastside-continuity/README.md) records 58.8 median FPS both ways and follow-up findings for the location and gameplay owners. Physical-phone timing belongs to #469 and five-person validation to #266.
+
+Use public CDP transfer for the 25 MB gate. The same bundle serves Brotli GLBs and WASM in production. The final public run measured 48,465,069 bytes including response overhead, compared with 60,757,411 on loopback. Check the inventory against browser encoded body sizes (48,408,663 bytes) and wait for all requests plus a fresh second of quiet after each ride.
+
+## 2026-12-14 — Stream the Eastside opening ride in small pieces (#613)
+
+In separate instrumented T4 runs the frames introducing landmark and pedestrian draws spent 1,363 and 1,152 ms (Nia) and 1,235 and 1,033 ms (Marcus) in slow `getProgramInfoLog` calls. The landmark frame also introduced skatepark and prop programs. Resolving links alone left tree atlas readback, model assembly, pose baking and texture uploads competing for the first few frames. On High PBR with parallel compile, submit representative Three programs during level construction and exercise the walker and sign layouts offscreen. Keep downloads behind the existing first-frame gate. Budget GLTF parsing, shared texture uploads and prop assembly across frames, read the tree atlas asynchronously where supported, and draw each baked walker kind as it becomes available. Reserve the audio context during construction and start playback on the gesture.
+
+Use a fresh headless Chrome process per ride, ANGLE D3D11 on Tesla T4 at 1280×720 DPR 1, local production builds with Brotli quality 4 and HTTP cache disabled. Open `?level=beltline-eastside&look=pbr&quality=high&run=free&mute=1&skater=nia` or `marcus` with the follow camera and governor defaults. Mark game draws and match Chrome AnimationFrame IDs to AnimationFrame::Presentation. Request W 180 ms after the first draw with detail and no loader node, hold for 16.5 s past displacement and verify the key timestamp followed compositor presentation in every trace. Group presentation gaps by start relative to W. Each cell below gives the highest per-ride nearest-rank p95, worst gap in ms and total count strictly over 100 ms.
+
+| Skater | d4d94e2b 0–6 s (one ride) | 0–6 s (three rides) | 6–16 s (three rides) |
+| --- | ---: | ---: | ---: |
+| Nia | 1166.07 / 1432.95 / 12 | 50.05 / 99.94 / 0 | 33.00 / 67.22 / 0 |
+| Marcus | 1217.26 / 1433.01 / 13 | 50.45 / 83.93 / 0 | 33.06 / 49.98 / 0 |
+
+Navigation times in ms show the control → median. Scenery uses the first presented frame with evidence of a mesh draw in the corresponding group. Movement is displacement over 1 mm.
+
+| Skater | Loader removed | Detailed without loader | Movement | Props | Landmark | Crowd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nia | 24828 → 19992 | 25105 → 20072 | 25389 → 20389 | 26072 → 21106 | 29155 → 21922 | 30489 → 23039 |
+| Marcus | 23647 → 19245 | 23879 → 19279 | 24162 → 19646 | 24862 → 20312 | 28179 → 21063 | 29463 → 22401 |
+
+The largest gap through the loader transition was 133.91 ms and the largest starting after clear presentation before W was 83.49 ms. W to movement was 103 → 98 ms for Nia and 116 → 174 ms for Marcus. W to Push was 253 → 188 and 233 → 191 ms respectively. First props relative to W took 787 → 814 and 816 → 840 ms. Both players drew on frame one. All six rides kept full post, 7,932 prop placements with templates and eight landmarks.
+
+First-frame transfers peaked at 4.8685 / 4.6397 / 4.2090 MiB on High / Low / Phone across intro and free skate, charging the HTTP body for each requested mesh worker even when Chrome reused a response (one desktop, three Phone). Desktop had the chosen skater on frame one. Compact detail arrived later. These are local compressed builds. The #612 deployed peaks were 4.9045 / 4.6727 / 4.2349 MiB.
+
+The separate #489 populated route runs for 28 s with seed 1, five skaters and governor off. Using the harness's five-frame trim, Nia’s p95 / worst was 34.0 / 83.8 ms on the control and 34.1 / 83.4 ms here. Marcus had 34.0 / 100.1 ms on the control, 38.1 / 116.0 ms here with three frames above 100 ms, and 34.1 / 99.9 ms on a repeat. This route measures animation frames after loading. The opening numbers above use compositor presentations from cold starts.

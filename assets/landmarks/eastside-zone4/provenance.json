@@ -1,4 +1,11 @@
 {
+  "jointHeightRebuild": {
+    "date": "2026-12-12",
+    "tool": "Blender 5.3.0, scripts/zone4/bake.py, scripts/assets/compress-glb.mjs",
+    "prompt": "Keep the Highland center saw cut above the pavement and the recessed joints below it.",
+    "method": "Bake each side with its own material in highland-current.glb so the loader assigns each mesh its own depth offset.",
+    "credits": "Use the original sources listed below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

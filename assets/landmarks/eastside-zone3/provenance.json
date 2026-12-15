@@ -1,4 +1,11 @@
 {
+  "corridorRepack": {
+    "date": "2026-12-14",
+    "tool": "Blender 5.3.0, scripts/zone3/bake.py, scripts/assets/compress-glb.mjs",
+    "prompt": "Preserve the recessed saw cuts on the Ralph McGill landing.",
+    "method": "Build the sawcut sheet from adjacent quads sharing the trail miters, drape over the mapped terrain, then repack only corridor.glb with --max-size 1024 --ratio 0.4 --error 0.0008 --position-bits 20.",
+    "credits": "Original sources listed below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

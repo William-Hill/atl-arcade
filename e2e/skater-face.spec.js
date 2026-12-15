@@ -240,6 +240,62 @@ for (const name of ["nia", "marcus"]) {
   });
 }
 
+test("Marcus finishes a blink through a bank and releases the grin on takeoff", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const poses = await page.evaluate(async () => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const view = createSkaterView();
+    const model = await loadSkaterModel("marcus", null, { chase: true });
+    view.attachModel(model);
+    const state = { position: [0, 0, 0], yaw: 0, speed: 6, tick: 0, state: "rolling" };
+    const weight = (key) => Math.max(...model.skinnedMeshes.map((mesh) =>
+      mesh.morphTargetInfluences?.[mesh.morphTargetDictionary?.[key]] ?? 0));
+    function capture() {
+      return {
+        blink: weight("Blink.L"), jaw: weight("Jaw"), grin: weight("RLGrin"),
+        focus: weight("RLFocus"), aim: [...model.controls.gaze.mm],
+      };
+    }
+    function advance(frames, dt = 1 / 60) {
+      for (let i = 0; i < frames; i++) {
+        if (dt) state.tick++;
+        view.sync(state, dt);
+      }
+      return capture();
+    }
+    // Start the cheer on the first half-closed frame of a natural blink.
+    for (let i = 0; i < 310 && view.face.eyes !== "half"; i++) {
+      state.tick++;
+      view.sync(state, 1 / 60);
+    }
+    const beforeCheer = view.face.eyes;
+    view.cheer();
+    const blink = advance(5);
+    const paused = advance(10, 0);
+    const cheer = advance(27);
+    const handoff = advance(40);
+    // The 1.2 s cheer ends on frame 72. Interrupt the grin near its peak.
+    const grin = advance(20);
+    state.state = "air";
+    const jump = advance(10);
+    state.state = "rolling";
+    view.respawn(state);
+    return { beforeCheer, blink, paused, cheer, handoff, grin, jump, reset: capture() };
+  });
+  expect(poses.beforeCheer).toBe("half");
+  expect(poses.blink.blink).toBeGreaterThan(0.9);
+  expect(poses.paused).toEqual(poses.blink);
+  expect(poses.cheer.blink).toBeLessThan(0.25);
+  expect(poses.cheer.jaw).toBeGreaterThan(0.6);
+  expect(poses.handoff.grin).toBeGreaterThan(0.65);
+  expect(poses.grin.grin).toBeGreaterThan(0.65);
+  expect(poses.grin.jaw).toBeLessThan(0.05);
+  expect(poses.jump.focus).toBeGreaterThan(0.55);
+  expect(poses.jump.grin).toBeLessThan(0.3);
+  expect(poses.reset).toMatchObject({ jaw: 0, grin: 0, focus: 0, aim: [0, 0] });
+});
+
 test("compact Nia uses painted focus and wince poses and resets on respawn", async ({ page }) => {
   await page.goto("/skater.html?skater=nia&small=1");
   const poses = await page.evaluate(async () => {

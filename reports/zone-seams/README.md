@@ -1,8 +1,8 @@
 # Zone seams and view tests · Ralph McGill bridge, connector, look-back turn
 
-December 8 and 9, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entries are in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test; December 9, 2026 · Zone seam flicker limits on a hardware GPU).
+December 8, 9 and 12, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entries are in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test; December 9, 2026 · Zone seam flicker limits on a hardware GPU).
 
-All runs used headless Chromium at 1280 × 720, `quality=high`, with pedestrians, cars and wind off. The #484 captures and [seams.json](seams.json) are from a Tesla T4 (ANGLE, Vulkan, December 9). The #490 captures and [culling.json](culling.json) are from the software GPU (SwiftShader, December 8).
+All runs used headless Chromium at 1280 × 720, `quality=high`, with pedestrians, cars and wind off. The #484 captures are from the December 9 Tesla T4 run. [seams.json](seams.json) has the December 12 Tesla T4 measurements (ANGLE, Vulkan) with the new mask and shadow settings. The #490 captures and [culling.json](culling.json) are from the software GPU (SwiftShader, December 8).
 
 ## #484 · Depth seams and the swap
 
@@ -29,9 +29,11 @@ Checks that passed ([seams.json](seams.json)):
 
 ### Stability of the surface
 
-The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes four shots: all, only the decals hidden, the geodata ground hidden, and the geodata ground and the art pavement and decals hidden. The skater is hidden and the cloud clock of the sky is stopped, so nothing moves but the camera.
+These Vulkan measurements predate the bridge and corridor rebuild. For the rebuilt geometry and the coplanar control, see the [December 14 measurements](../../docs/decisions.md#2026-12-14--ralph-mcgill-fallback-and-corridor-depth-484).
 
-- Art ground pixels: the pixels that change when the pavement and decals are hidden, at all three places. The mask uses two more shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This change came after the T4 run: the tables below come from the earlier mask (all and art ground hidden, geodata ground shown).
+The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes four shots with different layers visible. The skater is hidden and the cloud clock is stopped. The test switches off shadow casting during the four-shot measurements and restores it for the report captures. In control measurements at 12 m, ground flips ranged from 0.76 % to 3.27 % with shadows, reached 0 % with no camera move and fell to 0.40 % in a run with the camera move and shadows off.
+
+- Art ground pixels: the pixels that change when the pavement and decals are hidden, at all three places. The two mask shots hide geodata so a frame where the geodata ground wins the depth test does not remove a pixel.
 - Ground flips: art ground pixels whose brightness changes by more than 20 levels.
 - Decal flips: art ground pixels where a decal shows at some places and not at others.
 
@@ -41,24 +43,24 @@ Tesla T4, "before" with the decal offset off, "after" with it on:
 
 | View | Art ground pixels | Ground flips, before | Ground flips, after | Decal flips, before | Decal flips, after | Decal flips after, part |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| North approach | 66316 | 493 | 477 | 136 | 114 | 0.17 % |
-| South approach | 174182 | 745 | 749 | 453 | 436 | 0.25 % |
-| South landing | 141668 | 350 | 350 | 528 | 520 | 0.37 % |
-| Landing from above | 28675 | 772 | 390 | 970 | 349 | 1.22 % |
+| North approach | 66373 | 289 | 289 | 12 | 11 | 0.02 % |
+| South approach | 133882 | 411 | 414 | 422 | 412 | 0.31 % |
+| South landing | 91858 | 233 | 228 | 541 | 531 | 0.58 % |
+| Landing from above | 23919 | 595 | 146 | 735 | 171 | 0.71 % |
 
-The offset cuts the flips at the steep view to 0.36 of the count without it. At the low views the counts are the same with and without the offset: the flips that stay are thin saw cut lines and edges, less than one pixel wide, that change with a move much smaller than one pixel.
+The offset cuts the decal flips at the steep view to 0.23 of the count without it. The count changes by at most 10 decal pixels at each low view.
 
 The ride: the camera moves from the north approach over the bridge deck, offset on.
 
 | Meters | Art ground pixels | Ground flips | Decal flips |
 | ---: | ---: | ---: | ---: |
-| 0 | 66316 | 383 | 6 |
-| 4 | 171154 | 613 | 10 |
-| 8 | 253407 | 523 | 20 |
-| 12 | 141565 | 422 | 55 |
-| 16 | 124289 | 758 | 39 |
-| 20 | 207659 | 371 | 19 |
-| 24 | 166213 | 236 | 64 |
+| 0 | 66373 | 289 | 11 |
+| 4 | 122407 | 421 | 13 |
+| 8 | 193017 | 334 | 27 |
+| 12 | 93685 | 1449 | 1067 |
+| 16 | 83542 | 289 | 22 |
+| 20 | 151186 | 167 | 25 |
+| 24 | 116291 | 433 | 77 |
 
 The old count (December 8, SwiftShader: 10406 to 7691 at the north approach) used all `Trail_` meshes as the mask, plants too. On the T4, a map of its changed pixels showed them on grass blade edges, on the idle skater and on the cloud edges, not on the pavement.
 
@@ -73,18 +75,20 @@ The spec samples the heights on a 1 m grid at the north approach (x 190 to 245, 
 | `Trail_Angier_Bank` | 350 | 325 | 207 mm | 915 mm |
 | `Trail_Zone3_brushed_concrete` | 199 | 0 | -24 mm | -16 mm |
 
-The zone 2 Angier trail lies under the geodata ground, so the geodata trail covers it. The zone 3 corridor concrete lies above it and shows. The edge between the two is the gray wedge. It is a height fault of the art, not a depth fault: no depth offset can repair a gap of 0.2 m. The spec records the heights with no pass limit.
+The original Angier trail lay below the geodata ground, creating the gray wedge at the corridor edge. After the [north approach rebuild](../../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json), all 96 concrete samples cleared the ground by a median of 19 mm. All 375 bank and shoulder samples cleared it too. The current seam test rejects buried concrete.
 
 ### Decal gaps in the art
 
 `node scripts/zones/decal-gaps.mjs` measures each decal mesh in each zone package against its pavement: [decal-gaps.json](decal-gaps.json). Saw cut and joint meshes of zones 3, 4, 5 and 7 are dark sheets with a median position 5 mm to 11 mm below the pavement. The joints, paint and tactile panels of zones 1 and 2 are 6 mm to 41 mm above it.
 
-Art faults that this change does not repair (the GLB files are not changed here):
+Art faults in the original audit:
 
 - Some sheets have triangles above the pavement, and those triangles show as dark marks. The largest: `Trail_Highland sawcuts` in `eastside-zone4/highland-current.glb` (2702 of 6425 triangles), `Trail_McGruder fine concrete joints` (987 of 3663), `Trail_South saw cut` (527 of 3928), `Trail_Painted saw cuts` (476 of 3408), `Trail_Z7 control joints` (371 of 13526), `Trail_Highland saw cuts` (345 of 2829), `Trail_Bernina saw cuts` (276 of 1238), `Trail_Zone3 sawcut` in `corridor.glb` (260 of 10052).
 - `Trail_Zone1 recessed control joints` has 1710 of 4855 triangles below the pavement in `north-approaches.glb`, and 448 of 1276 in `ponce-approaches.glb`.
 - One `Trail_Angier ochre tactile panels` triangle in `eastside-zone-2/park.glb` is 97 mm below the pavement.
 - North approach of the bridge: `Trail_Angier_Concrete` lies under the geodata trail surface (see the gray wedge above), and the corridor concrete ends in an uneven edge. The captures show a gray wedge on the tan trail.
+
+The updated gap audit covers the rebuilt Highland, zone 1 and Irwin packages. Of the triangles with pavement below their centers, 2,702 Highland center-cut samples are above the pavement and 3,723 recessed-joint samples are below it. All 4,864 north-approach, 1,276 Ponce-approach, and six Irwin tactile samples clear the pavement. The audit still shows mixed samples elsewhere, including McGruder and the south trail.
 
 ## #490 · View tests
 

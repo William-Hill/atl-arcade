@@ -108,7 +108,7 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 **Animator spec (1 bar loop).**
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
 - Shoulders: two quick lifts and drops per beat. Rotate LeftShoulder and RightShoulder about 8 to 10 degrees up.
-- Arms: keep both elbows close to the ribs and below the wrists. Sweep the hands together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
+- Arms: keep both elbows close to the ribs and below the wrists. Curl the fingers into fists with the thumbs resting outside. Sweep both fists together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
 - Torso: rock from one side to the other each beat, leading the hands slightly.
 - Head: a small nod in time with the shrugs.
 

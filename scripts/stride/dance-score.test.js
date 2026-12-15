@@ -38,7 +38,7 @@ function bankheadReplay() {
     const center = 0.05 * Math.sin(Math.PI * phase);
     const height = frame.hip + 0.5 - 0.03 * Math.cos(4 * Math.PI * phase);
     return {
-      ...frame, phase, hipZ: 0,
+      ...frame, phase, hipZ: 0, hands: { extension: -0.02, thumbGap: 0.015 },
       shoulders: [-1, 1].map(sign => [0, height, center + sign * 0.2]),
       elbows: [-1, 1].map(sign => [0.1, height - 0.25, center + sign * 0.22]),
       wrists: [-1, 1].map(sign => [0.25, height - 0.1, center + sign * 0.155]),
@@ -65,6 +65,16 @@ it("detects either forearm crossing even with correct wrist spacing and during e
   expect(score.minSideMarginCm).toBeCloseTo(-4.5);
   frames.at(-1).elbows[1][2] = -0.1;
   expect(bankheadScore(frames, bankheadReplay()).minSideMarginCm).toBeLessThan(-5);
+});
+
+it("catches an open hand even with the wrists in position", () => {
+  const frames = bankheadReplay();
+  frames[91].hands.extension = 0.10;
+  frames[112].hands.thumbGap = 0.06;
+  const score = bankheadScore(frames, bankheadReplay());
+  expect(score.meanErrorCm).toBeCloseTo(0);
+  expect(score.maxFingerExtensionCm).toBeCloseTo(10);
+  expect(score.maxThumbGapCm).toBeCloseTo(6);
 });
 
 it("detects a late shrug and a dropped hand", () => {

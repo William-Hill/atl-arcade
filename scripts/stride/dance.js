@@ -6,6 +6,7 @@ import { STYLE, dancesFor } from "../../src/sim/skate/constants.js";
 import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { createSkater, stepSkater } from "../../src/sim/skate/skater.js";
 import { bankheadAccent } from "./bankhead.js";
+import { bankheadHands } from "./bankhead-hands.js";
 import { rotate } from "./correction.js";
 import { truck } from "./replay.js";
 
@@ -59,6 +60,8 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
   const head = bone("Head");
   const fixed = variant === "fixed" || variant === "model" ? fit.fixed : 0;
   const weights = variant === "model" ? fit.weights : [];
+  const measureHands = clip === "dance_bankhead"
+    ? bankheadHands(model, bone, variant !== "original" && !small) : null;
   const correct = clip === "dance_bankhead"
     ? bankheadAccent(bone, arms, fixed, weights)
     : snapLeanAccent(bone, arms, fixed, weights);
@@ -88,6 +91,7 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
     const pelvis = position(hips).sub(origin);
     frames.push({
       tick, phase, hip: pelvis.y, hipZ: pelvis.z, head: position(head).y,
+      hands: measureHands?.(),
       shoulders: arms.map(arm => position(arm.upper).sub(origin).toArray()),
       elbows: arms.map(arm => position(arm.elbow).sub(origin).toArray()),
       wrists: arms.map(arm => position(arm.hand).sub(origin).toArray()),

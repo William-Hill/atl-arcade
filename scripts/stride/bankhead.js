@@ -21,6 +21,13 @@ export function bankheadAccent(bone, arms, fixed, weights) {
   const spine = bone("Spine");
   const chest = bone("Spine2");
   const neck = bone("Neck");
+  const fingers = ["Left", "Right"].map(side => ({
+    thumb: bone(side + "HandThumb1"),
+    tip: bone(side + "HandThumb4"),
+    index: bone(side + "HandIndex3"),
+    knuckle: bone(side + "HandIndex1"),
+    bend: bone(side + "HandIndex2"),
+  }));
   return ({ blend, saveBone }, beat) => {
     const weight = (blend.weights.dance_bankhead ?? 0) * MathUtils.smoothstep(beat, 0, 0.65)
       * (1 - MathUtils.smoothstep(beat, 5.5, 6));
@@ -66,8 +73,12 @@ export function bankheadAccent(bone, arms, fixed, weights) {
       const prediction = weights.reduce((sum, w, i) => sum + w * inputs[i], 0);
       const turn = fixed + 0.32 * Math.tanh(prediction / 0.32);
       rotate(upper, up, side * turn * weight);
-      // Turn the open hands up so the fingertips stay apart too.
+      // Turn the fists up and rest each thumb outside the curled index.
       rotate(hand, forward, side * 0.45 * weight);
+      const { thumb, tip, index: finger, knuckle, bend } = fingers[index];
+      const outside = position(bend).sub(position(knuckle)).multiplyScalar(0.5);
+      saveBone(thumb);
+      aim(thumb, tip, position(finger).add(outside).sub(position(thumb)), weight);
       return inputs;
     });
   };

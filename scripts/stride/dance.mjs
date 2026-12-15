@@ -48,6 +48,7 @@ await withReplayPage(async page => {
           && manual.meanErrorCm < scores.original.meanErrorCm,
         ...(bankhead ? {
           separateArms: [manual, ...candidates].every(s => s.minSideMarginCm > 5),
+          fists: candidates.every(s => s.maxFingerExtensionCm < 0 && s.maxThumbGapCm < 3),
           tucked: candidates.every(s => s.meanSpanCm < 35 && s.minWristAboveElbowCm > 10),
           sideToSide: candidates.every(s => s.minTorsoRockCm > 5 && s.minHandFollowCm > 3),
           doubleTime: candidates.every(s => s.maxShrugOffsetBeats < 0.12),

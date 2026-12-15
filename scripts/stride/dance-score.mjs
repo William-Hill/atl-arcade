@@ -88,6 +88,8 @@ export function bankheadScore(frames, original) {
     handTravelCm: travel(active.map(frame => midpoint(frame.wrists) - frame.hipZ)) * 100,
     minTorsoRockCm: Math.min(...torso) * 100,
     minHandFollowCm: Math.min(...follow) * 100,
+    maxFingerExtensionCm: Math.max(...active.map(frame => frame.hands.extension)) * 100,
+    maxThumbGapCm: Math.max(...active.map(frame => frame.hands.thumbGap)) * 100,
     minSideMarginCm: Math.min(...margins) * 100,
     minWristAboveElbowCm: Math.min(...lifts) * 100,
     maxShrugOffsetBeats: Math.max(...offsets),

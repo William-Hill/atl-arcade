@@ -39,8 +39,14 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
     footIk: !small,
     sampleGround: FLAT_GROUND.sampleGround,
     strideLayer: variant === "original" ? null : pose => {
-      const envelope = MathUtils.smoothstep(phase, 0, 0.65) * (1 - MathUtils.smoothstep(phase, 5.5, 6));
-      inputs = correct(pose, phase, envelope);
+      // Snap Lean already fades with the measured lean of the blended pose.
+      // Only the scripted Bankhead sweep has a separate six-beat envelope.
+      if (clip === "dance_bankhead") {
+        const envelope = MathUtils.smoothstep(phase, 0, 0.65) * (1 - MathUtils.smoothstep(phase, 5.5, 6));
+        inputs = correct(pose, phase, envelope);
+      } else {
+        inputs = correct(pose);
+      }
     },
   });
   view.attachModel(model);

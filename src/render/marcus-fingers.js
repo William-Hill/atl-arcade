@@ -1,4 +1,29 @@
-import { Line3, MathUtils, Vector3 } from "three";
+import { BufferGeometry, Line3, MathUtils, Vector3 } from "three";
+
+// Chase detail already owns a geometry and swaps its index at distance.
+// Viewers and replays share the GLB buffers through a private wrapper.
+export function prepareFingers(mesh, bone, hasPrivateGeometry = false) {
+  if (!hasPrivateGeometry) {
+    const source = mesh.geometry;
+    const geometry = new BufferGeometry();
+    geometry.attributes = { ...source.attributes };
+    geometry.setIndex(source.index);
+    geometry.morphAttributes = source.morphAttributes;
+    geometry.morphTargetsRelative = source.morphTargetsRelative;
+    geometry.groups = source.groups.slice();
+    mesh.geometry = geometry;
+  }
+  const { geometry } = mesh;
+  for (const key of ["skinIndex", "skinWeight"]) geometry.setAttribute(key, geometry.attributes[key].clone());
+  for (const side of ["Left", "Right"]) {
+    weightFingers(mesh, bone(side + "Hand"), fingerChains(bone, side));
+  }
+}
+
+export function fingerChains(bone, side) {
+  return ["Thumb", "Index", "Middle", "Ring", "Pinky"].map(name =>
+    [1, 2, 3, 4].map(n => bone(side + "Hand" + name + n)));
+}
 
 export function bindPosition(skeleton, joint) {
   const inverse = skeleton.boneInverses[skeleton.bones.indexOf(joint)];
@@ -8,7 +33,7 @@ export function bindPosition(skeleton, joint) {
 // Marcus's desktop hand is rigidly weighted to the wrist. Reuse the
 // Bankhead clip's finger curls by splitting that weight along each digit
 // in bind space, as in skater_hands.py. Only edit the player’s private skin attributes.
-export function weightFingers(mesh, hand, chains) {
+function weightFingers(mesh, hand, chains) {
   const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
   const { bones } = mesh.skeleton;
   const wrist = bones.indexOf(hand);

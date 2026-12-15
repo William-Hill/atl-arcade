@@ -3,7 +3,7 @@ import { ANIM } from "./skater-anim.js";
 import { stompClip } from "./atown-stomp.js";
 import { bankheadAccent } from "./bankhead.js";
 import { snapLeanAccent } from "./snap-lean.js";
-import { weightFingers } from "./marcus-fingers.js";
+import { prepareFingers } from "./marcus-fingers.js";
 
 const danceCache = new WeakMap();
 
@@ -59,20 +59,7 @@ export function marcusDances(model, small, chase) {
   const { root, skinnedMesh, animations } = model;
   const bone = name => skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(name));
   const sides = ["Left", "Right"];
-  if (!small) {
-    // Chase detail already owns its geometry and swaps the index on it.
-    // Keep the downloaded skin intact for other players and source replays.
-    if (!chase) skinnedMesh.geometry = skinnedMesh.geometry.clone();
-    const geometry = skinnedMesh.geometry;
-    if (chase) {
-      for (const key of ["skinIndex", "skinWeight"]) geometry.setAttribute(key, geometry.attributes[key].clone());
-    }
-    for (const side of sides) {
-      const chains = ["Thumb", "Index", "Middle", "Ring", "Pinky"].map(name =>
-        [1, 2, 3, 4].map(n => bone(side + "Hand" + name + n)));
-      weightFingers(skinnedMesh, bone(side + "Hand"), chains);
-    }
-  }
+  if (!small) prepareFingers(skinnedMesh, bone, chase);
   if (!danceCache.has(animations)) {
     const arms = sides.map(side => ({
       shoulder: bone(side + "Shoulder"), upper: bone(side + "Arm"),

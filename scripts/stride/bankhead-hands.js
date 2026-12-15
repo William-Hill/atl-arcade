@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { bindPosition, weightFingers } from "../../src/render/marcus-fingers.js";
+import { bindPosition, fingerChains, prepareFingers } from "../../src/render/marcus-fingers.js";
 
 // A keyed finger joint can curl even when the skin stays open. Track the
 // actual vertex nearest each fingertip in the rest pose on either rig.
@@ -24,13 +24,10 @@ function fingertip(meshes, joint) {
 }
 
 export function bankheadHands(model, bone, repairWeights) {
-  const mesh = model.skinnedMesh;
-  if (repairWeights) mesh.geometry = mesh.geometry.clone();
+  if (repairWeights) prepareFingers(model.skinnedMesh, bone);
   const hands = ["Left", "Right"].map(side => {
     const hand = bone(side + "Hand");
-    const chains = ["Thumb", "Index", "Middle", "Ring", "Pinky"].map(name =>
-      [1, 2, 3, 4].map(n => bone(side + "Hand" + name + n)));
-    if (repairWeights) weightFingers(mesh, hand, chains);
+    const chains = fingerChains(bone, side);
     const [thumb, ...fingers] = chains.map(chain => ({
       base: chain[0],
       read: fingertip(model.skinnedMeshes, chain[3]),

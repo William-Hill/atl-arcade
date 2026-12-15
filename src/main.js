@@ -1003,6 +1003,10 @@ if (prepareTrailArt && streetSigns?.count && (quality === "high" || quality === 
   firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
 }
 if (prepareTrailArt && quality === "high") {
+  // Each template arrives inside the load margin, before its first draw.
+  // Warm it independently: the Krog sign enters view at Highland Steel
+  // even on rides that never load the Ponce template.
+  landmarks?.root.addEventListener("childadded", ({ child }) => prepareTrailArt(child));
   for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
     if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
   }
@@ -1963,7 +1967,7 @@ function frame(now) {
       zone7Art?.update(viewPosition);
       eastsideZone3?.update(skater.position[0], skater.position[2], prepareTrailArt);
       zone2Art?.update(viewPosition);
-      zone4Art?.update(viewPosition);
+      zone4Art?.update(viewPosition, quality === "high" ? prepareTrailArt : null);
       zone5Art?.update(viewPosition, prepareTrailArt);
       zone6Art?.update(viewPosition, prepareTrailArt);
     }

@@ -4561,6 +4561,19 @@ Score desktop FPS on the unstepped Tesla T4 run and count cold encoded bytes fro
 
 Use public CDP transfer for the 25 MB gate. The same bundle serves Brotli GLBs and WASM in production. The final public run measured 48,465,069 bytes including response overhead, compared with 60,757,411 on loopback. Check the inventory against browser encoded body sizes (48,408,663 bytes) and wait for all requests plus a fresh second of quiet after each ride.
 
+## 2026-12-15 — Prepare the Krog sign before it enters view at Highland Steel
+
+The [Eastside audit](../reports/eastside-continuity/README.md) found a southbound freeze at 1,307 m. On `806756eb` it took 416.2 ms for Nia and 399.3 ms for Marcus. The distant Krog Street Market sign enters the camera frustum there. Separate WebGL traces on the 1,160 m approach linked three synchronous program queries to meshes under `landmark-krog-street-market`. The opaque MARKET card appeared first, then Three drew the transparent KROG STREET card in back and front passes.
+
+On Eastside High PBR, queue each landmark template for trail-art preparation as it joins the scene. The 150 m load margin gives the shaders time to link. Waiting for every template could leave Krog cold when the camera never visits Ponce. Use the same queue for Zone 4 before attaching each chunk. The Highland bridge's first visible draw still coincided with a 119.5 ms gap after warming only the sign. Preparing textures a frame at a time keeps the fallback in place while they upload.
+
+| Player | MARKET / back / front waits before (ms) | After (ms) |
+| --- | --- | --- |
+| Nia | 164.8 / 172.4 / 190.9 | 1.0 / 0.9 / 0.8 |
+| Marcus | 167.8 / 171.8 / 206.3 | 0.8 / 0.6 / 0.6 |
+
+The diagnostic rides timed `getProgramInfoLog` with the active mesh and material. Both retained 21 visible meshes and 67,658 triangles in the Steel group, 7,932 prop instances, eight landmark GLBs and the eight-pose crowd bake. Score the uninstrumented full rides separately with the [continuity benchmark](../scripts/zones/continuity.mjs).
+
 ## 2026-12-14 — Stream the Eastside opening ride in small pieces (#613)
 
 In separate instrumented T4 runs the frames introducing landmark and pedestrian draws spent 1,363 and 1,152 ms (Nia) and 1,235 and 1,033 ms (Marcus) in slow `getProgramInfoLog` calls. The landmark frame also introduced skatepark and prop programs. Resolving links alone left tree atlas readback, model assembly, pose baking and texture uploads competing for the first few frames. On High PBR with parallel compile, submit representative Three programs during level construction and exercise the walker and sign layouts offscreen. Keep downloads behind the existing first-frame gate. Budget GLTF parsing, shared texture uploads and prop assembly across frames, read the tree atlas asynchronously where supported, and draw each baked walker kind as it becomes available. Reserve the audio context during construction and start playback on the gesture.

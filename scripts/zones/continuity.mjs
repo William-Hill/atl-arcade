@@ -158,7 +158,11 @@ async function inventory(page, requests) {
 }
 
 async function benchmark(browser, skater) {
-  const rides = ["south", "north"].map(name => mainRide(name, skater));
+  // Run once with CONTINUITY_LEG=south and once with CONTINUITY_LEG=north in separate output
+  // directories for two independent cold loads. Default to the round trip.
+  const legs = process.env.CONTINUITY_LEG ? [process.env.CONTINUITY_LEG] : ["south", "north"];
+  assert.ok(legs.every(name => name === "south" || name === "north"));
+  const rides = legs.map(name => mainRide(name, skater));
   const { page, requests, errors, meta, settle, workers } = await open(browser, skater);
   const results = {};
   for (const { name, script, start, expected } of rides) {

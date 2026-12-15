@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { parseGlb } from "../scripts/assets/glb-anim-dedup.js";
 import { createLevelEnv } from "../src/level/ground.js";
 import { withCanopy } from "../src/level/levels.js";
 import { RALPH_BRIDGE } from "../src/level/geo/zone3/placements.js";
@@ -208,4 +209,33 @@ test("#475: a blocked and a slow approach package keep the ride on a surface", a
   expect(log.warnings.some((w) => /Eastside zone 3 corridor could not load/.test(w))).toBe(true);
   expect(log.warnings.some((w) => /Eastside zone 3 ralph-mcgill got no bytes for 4000 ms/.test(w))).toBe(true);
   expect(log.errors.filter((text) => !NETWORK_ERROR.test(text))).toEqual([]);
+});
+
+// The two packages at the spawn use some of the same maps. Derive their
+// content-addressed URLs from the packed assets so a repack can rename them.
+test("#477: shared maps retry a failed download and reuse a successful one", async ({ page }) => {
+  test.setTimeout(300000);
+  function maps(name) {
+    const glb = new URL(`../assets/eastside/eastside-zone3/${name}.glb`, import.meta.url);
+    const { json } = parseGlb(readFileSync(glb));
+    return json.images.filter(image => image.uri).map(image => image.uri.split("/").pop());
+  }
+  const corridor = new Set(maps("corridor"));
+  const [retry, shared] = maps("skatepark").filter(file => corridor.has(file));
+  expect(shared).toBeTruthy();
+
+  const requests = [];
+  await page.route(url => url.pathname.includes("/eastside/shared/") && !url.searchParams.has("import"), route => {
+    const name = new URL(route.request().url()).pathname.split("/").pop();
+    const fail = name === retry && !requests.includes(name);
+    requests.push(name);
+    return fail ? route.abort("failed") : route.continue();
+  });
+  await page.goto(`/?${QUERY}`);
+  await page.waitForFunction(() => {
+    const zone = window.__atl?.level.zone3;
+    return zone?.corridor === "ready" && zone.skatepark === "ready";
+  }, null, { timeout: 240000 });
+  expect(requests.filter(file => file === retry)).toHaveLength(2);
+  expect(requests.filter(file => file === shared)).toHaveLength(1);
 });

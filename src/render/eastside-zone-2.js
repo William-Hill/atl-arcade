@@ -5,16 +5,16 @@ import { disposeArt, loadApproachArt } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const compact = [
-  { id: "legacy-angier", bounds: [-54, 76, -602, -518], url: new URL("../../assets/landmarks/eastside-zone-2/legacy-angier.glb", import.meta.url) },
-  { id: "legacy-junction", bounds: [-9, 147, -534, -411], url: new URL("../../assets/landmarks/eastside-zone-2/legacy-junction.glb", import.meta.url) },
-  { id: "legacy-common-ground", bounds: [76, 161, -475, -403], url: new URL("../../assets/landmarks/eastside-zone-2/legacy-common-ground.glb", import.meta.url) },
-  { id: "legacy-factory", bounds: [133, 236, -414, -322], url: new URL("../../assets/landmarks/eastside-zone-2/legacy-factory.glb", import.meta.url) },
+  { id: "legacy-angier", bounds: [-54, 76, -602, -518], url: new URL("../../assets/eastside/eastside-zone-2/legacy-angier.glb", import.meta.url) },
+  { id: "legacy-junction", bounds: [-9, 147, -534, -411], url: new URL("../../assets/eastside/eastside-zone-2/legacy-junction.glb", import.meta.url) },
+  { id: "legacy-common-ground", bounds: [76, 161, -475, -403], url: new URL("../../assets/eastside/eastside-zone-2/legacy-common-ground.glb", import.meta.url) },
+  { id: "legacy-factory", bounds: [133, 236, -414, -322], url: new URL("../../assets/eastside/eastside-zone-2/legacy-factory.glb", import.meta.url) },
 ];
 const packages = [
-  { id: "west", bounds: [-485.31, -220, ...ZONE_2_BOUNDS], url: new URL("../../assets/landmarks/eastside-zone-2/west.glb", import.meta.url) },
-  { id: "park", bounds: [-220, -84, ...ZONE_2_BOUNDS], url: new URL("../../assets/landmarks/eastside-zone-2/park.glb", import.meta.url) },
-  { id: "gateway", bounds: [-84, 175, ...ZONE_2_BOUNDS], url: new URL("../../assets/landmarks/eastside-zone-2/gateway.glb", import.meta.url) },
-  { id: "east", bounds: [175, 485.31, ...ZONE_2_BOUNDS], url: new URL("../../assets/landmarks/eastside-zone-2/east.glb", import.meta.url) },
+  { id: "west", bounds: [-485.31, -220, ...ZONE_2_BOUNDS], url: new URL("../../assets/eastside/eastside-zone-2/west.glb", import.meta.url) },
+  { id: "park", bounds: [-220, -84, ...ZONE_2_BOUNDS], url: new URL("../../assets/eastside/eastside-zone-2/park.glb", import.meta.url) },
+  { id: "gateway", bounds: [-84, 175, ...ZONE_2_BOUNDS], url: new URL("../../assets/eastside/eastside-zone-2/gateway.glb", import.meta.url) },
+  { id: "east", bounds: [175, 485.31, ...ZONE_2_BOUNDS], url: new URL("../../assets/eastside/eastside-zone-2/east.glb", import.meta.url) },
 ];
 
 const loadAhead = 96;

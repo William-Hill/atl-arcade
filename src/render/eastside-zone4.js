@@ -7,13 +7,13 @@ import { disposeArt, loadApproachArt } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const PACKAGES = [
-  { id: "bernina", bounds: [269, 312, ZONE4_NORTH, 223], url: new URL("../../assets/landmarks/eastside-zone4/bernina-south.glb", import.meta.url) },
-  { id: "steel", bounds: [231, 307, 208, 294], url: new URL("../../assets/landmarks/highland-steel/highland-steel-pbr.glb", import.meta.url) },
-  { id: "painted-park", bounds: [174, 285, 260, 367], url: new URL("../../assets/landmarks/painted-park/painted-park-pbr.glb", import.meta.url) },
-  { id: "highland", bounds: [70, 218, 335, 391], url: new URL("../../assets/landmarks/eastside-zone4/highland-current.glb", import.meta.url) },
-  { id: "landings", bounds: [14, 301, ZONE4_NORTH, 427], url: new URL("../../assets/landmarks/eastside-zone4/highland-landings.glb", import.meta.url) },
-  { id: "south-trail", bounds: [40, 181, 387, ZONE4_SOUTH], url: new URL("../../assets/landmarks/eastside-zone4/south-trail.glb", import.meta.url) },
-  { id: "freedom-west", bounds: [-462, 65, ZONE4_NORTH, ZONE4_SOUTH], url: new URL("../../assets/landmarks/eastside-zone4/freedom-west.glb", import.meta.url), prefetch: 60 },
+  { id: "bernina", bounds: [269, 312, ZONE4_NORTH, 223], url: new URL("../../assets/eastside/eastside-zone4/bernina-south.glb", import.meta.url) },
+  { id: "steel", bounds: [231, 307, 208, 294], url: new URL("../../assets/eastside/highland-steel/highland-steel-pbr.glb", import.meta.url) },
+  { id: "painted-park", bounds: [174, 285, 260, 367], url: new URL("../../assets/eastside/painted-park/painted-park-pbr.glb", import.meta.url) },
+  { id: "highland", bounds: [70, 218, 335, 391], url: new URL("../../assets/eastside/eastside-zone4/highland-current.glb", import.meta.url) },
+  { id: "landings", bounds: [14, 301, ZONE4_NORTH, 427], url: new URL("../../assets/eastside/eastside-zone4/highland-landings.glb", import.meta.url) },
+  { id: "south-trail", bounds: [40, 181, 387, ZONE4_SOUTH], url: new URL("../../assets/eastside/eastside-zone4/south-trail.glb", import.meta.url) },
+  { id: "freedom-west", bounds: [-462, 65, ZONE4_NORTH, ZONE4_SOUTH], url: new URL("../../assets/eastside/eastside-zone4/freedom-west.glb", import.meta.url), prefetch: 60 },
 ];
 
 const SHARED_PAVEMENT = {

@@ -4704,3 +4704,11 @@ Keep a moving rider in the lane plan when the pilot can stay on its own side. Fo
 ## 2026-12-15 — Cyclist grip and contact (#483)
 
 The shared pedestrian has wrist joints and fixed fingers. Shape a cyclist-only copy of each LOD in bind pose and align both palms with the swept grips. Reuse the ride clip with shorter crank arms, level treads and separate sole heights so the seated rider can reach the pedals through a revolution.
+
+## 2026-12-15 — Share repeated Eastside maps between ride packages (#477)
+
+Keep the landmark exports as the source for art review. Run `npm i --no-save sharp@0.35.5` and `node scripts/assets/pack-eastside.mjs` to rebuild the 35 ride packages, including five accessed off the main line. Exact source image matches share a WebP download. Each GLTFLoader parse gets its own object URLs and textures so discarding a late retry is safe. The approach loader tracks progress through the last map and waits for a stream turn before decoding. All prefetch distances still come from the zone definitions.
+
+The ride uses the source texture dimensions, material slots and 2,286,541 triangles across the full set. Ponce and Ralph retain their original Draco streams. For the JPEG packages we keep a new stream only when it saves bytes and preserves the index count. The 30 main-route packages and 41 shared maps cost 18.69 MB together on local Brotli quality 4, down from 30.51 MB for those packages at 806756eb. The remaining route assets cost another 17.72 MB with Nia. The 25 MB budget stays open.
+
+For independent cold loads, run `node scripts/zones/continuity.mjs bench nia` or `bench marcus` with `EASTSIDE_URL` pointing to the production build, `CONTINUITY_LEG` set to `south` or `north`, and a separate `CONTINUITY_OUT` directory per leg. Both builds need the same server and content encoding. The recorded public 48.47 MB baseline uses another host.

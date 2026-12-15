@@ -13,11 +13,11 @@ const up = new Vector3(0, 1, 0);
 
 // Same rigid support geometry as compactSkateHeight, split by foot so
 // lifting one skate cannot hide a loss of contact on the other.
-function supportProbe(model, foot) {
+export function supportProbe(model, foot) {
   const vertices = [];
   const point = new Vector3();
   for (const mesh of model.skinnedMeshes) {
-    if (model.controls && mesh.material.name !== "Skates - teal urethane") continue;
+    if (model.controls && !mesh.material.name.includes("urethane")) continue;
     const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
     const index = mesh.skeleton.bones.indexOf(foot);
     if (index < 0) continue;

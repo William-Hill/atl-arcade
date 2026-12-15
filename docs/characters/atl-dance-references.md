@@ -150,13 +150,9 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **BPM.** Estimate 70 to 80. Not verified.
 
-**Animator spec (2 bars, solo version).** The video checks above supersede the arm and sway lines below: the shipped clip keeps the arms near shoulder height with the forearms hanging down (first pass), and a later pass can add the per-count turn of 30 to 45 degrees, the forward drop, and the infinity-sign hand trace (second pass).
-- Arms: both arms up and out at about 45 degrees, elbows soft, as if over the shoulders of friends. Or one arm up and one arm out.
-- Beats 1 and 2: Hips and Spine sway to the left. Weight goes on the LeftFoot. Knees dip on beat 2.
-- Beats 3 and 4: sway to the right. Dip on beat 4.
-- Beats 5 to 8: repeat.
-- Torso: a side bend of about 10 degrees into each sway. The arms tilt with the torso like a surfboard.
-- Head: tilts with the sway. Relaxed.
+**Atlanta crowd reference (#626).** At 0:02.6–0:04.4 the linked row dips forward, comes up and sways together. The elbows ride near the neighboring shoulders and the forearms hang loose. [Atlanta Hawks crowd, Renee Montgomery](https://giphy.com/gifs/reneemontgomery-atlanta-hawks-state-farm-areba-b6wgPEF88UUnodLEkR)
+
+**Solo player adaptation (two beats).** On count one, shift the hips over the right skate, bend the knees and tip the chest forward into the dip. Rise through center. Mirror on the left on count two. The shoulders follow the hips and the head stays relaxed. Keep the elbows out and wrists below them as if leaning on the people beside you. Both skates track straight to carry the glide through the wave.
 
 **Skates.** Works in a straight glide. The side sway on skates reads as a slow carve. Good for a group of NPC skaters in a line.
 

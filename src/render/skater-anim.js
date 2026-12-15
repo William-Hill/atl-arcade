@@ -123,6 +123,7 @@ export const FADES = [
   ["trick", "trick", 0.15],
   ["*", "land", 0.05], // The impact reads at once.
   ["land", "*", 0.25],
+  ["dance_swagsurf", "jump", 0.24], // Give both outstretched arms time to fold.
   ["*", "jump", 0.06], // The pop reads at once.
   ["grind", "grind", 0.12],
   ["*", "grind", 0.08],

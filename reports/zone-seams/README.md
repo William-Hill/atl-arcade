@@ -73,7 +73,7 @@ The spec samples the heights on a 1 m grid at the north approach (x 190 to 245, 
 | `Trail_Angier_Bank` | 350 | 325 | 207 mm | 915 mm |
 | `Trail_Zone3_brushed_concrete` | 199 | 0 | -24 mm | -16 mm |
 
-The zone 2 Angier trail lies under the geodata ground, so the geodata trail covers it. The zone 3 corridor concrete lies above it and shows. The edge between the two is the gray wedge. It is a height fault of the art, not a depth fault: no depth offset can repair a gap of 0.2 m. The spec records the heights with no pass limit.
+The original Angier trail lay below the geodata ground, creating the gray wedge at the corridor edge. After the [north approach rebuild](../../assets/landmarks/ponce-trial/ralph-mcgill/provenance.json), all 96 concrete samples cleared the ground by a median of 19 mm. All 375 bank and shoulder samples cleared it too. The current seam test rejects buried concrete.
 
 ### Decal gaps in the art
 

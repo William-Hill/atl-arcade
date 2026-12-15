@@ -5,14 +5,15 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
+import { prepareMarcusDetail } from "./marcus-detail.js";
 import { marcusControls } from "./marcus-model.js";
 import { attachFace } from "./skater-face.js";
 import { alignNiaClips, attachNia } from "./nia.js";
 
 // The shipped skater models. Vite bundles each GLB as an asset.
 export const SKATER_MODELS = {
-  nia: new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url).href,
-  marcus: new URL("../../assets/skaters/marcus/skater.glb", import.meta.url).href,
+  nia: new URL("../../assets/skaters/nia/hero/skater-transfer.glb", import.meta.url).href,
+  marcus: new URL("../../assets/skaters/marcus/skater-transfer.glb", import.meta.url).href,
 };
 
 // Phone models (#74) keep the compact body and the same skeleton and clip names.
@@ -106,6 +107,48 @@ export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) 
 const parsedDownloads = new WeakMap();
 const parsedUrls = new Map();
 
+// The packer puts the position decode in the inverse bind matrices. Put it
+// back on the geometry once, before sharing it across clones. The shaders
+// and close-up attachments use the same metre coordinates as the export.
+function restoreBindSpace({ scene, userData }) {
+  if (!userData.positionDecode) return;
+  const decode = new THREE.Matrix4().fromArray(userData.positionDecode);
+  const inverseDecode = decode.clone().invert();
+  const deltaDecode = new THREE.Matrix3().setFromMatrix4(decode);
+  const point = new THREE.Vector3();
+  function restore(attribute, relative) {
+    const output = new THREE.Float32BufferAttribute(attribute.count * 3, 3);
+    for (let i = 0; i < attribute.count; i++) {
+      point.fromBufferAttribute(attribute, i);
+      if (relative) point.applyMatrix3(deltaDecode);
+      else point.applyMatrix4(decode);
+      output.setXYZ(i, point.x, point.y, point.z);
+    }
+    return output;
+  }
+  const geometries = new Set();
+  const skeletons = new Set();
+  scene.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh) return;
+    const { geometry, skeleton } = mesh;
+    if (!geometries.has(geometry)) {
+      geometries.add(geometry);
+      geometry.setAttribute("position", restore(geometry.attributes.position, false));
+      if (geometry.morphAttributes.position) {
+        geometry.morphAttributes.position = geometry.morphAttributes.position.map(
+          (attribute) => restore(attribute, geometry.morphTargetsRelative)
+        );
+      }
+      geometry.boundingBox?.applyMatrix4(decode);
+      geometry.boundingSphere?.applyMatrix4(decode);
+    }
+    if (!skeletons.has(skeleton)) {
+      skeletons.add(skeleton);
+      for (const bind of skeleton.boneInverses) bind.multiply(inverseDecode);
+    }
+  });
+}
+
 // Parses a skater GLB once. Returns a promise of { gltf, pristine }.
 // `bytes` is an optional promise from fetchSkaterModel().
 export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
@@ -117,7 +160,13 @@ export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
   const loader = new GLTFLoader();
   loader.setDRACOLoader(getDracoLoader());
   const promise = (async () => {
-    const gltf = bytes ? await loader.parseAsync(await bytes, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
+    // Download the decoder alongside the packed player. Compact models
+    // and NPCs use only Draco.
+    const decoder = url === SKATER_MODELS[name] ? import("three/examples/jsm/libs/meshopt_decoder.module.js") : null;
+    const [module, data] = await Promise.all([decoder, bytes]);
+    if (module) loader.setMeshoptDecoder(module.MeshoptDecoder);
+    const gltf = data ? await loader.parseAsync(data, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
+    restoreBindSpace(gltf);
     if (name === "nia") alignNiaClips(gltf.animations);
     return { gltf, pristine: cloneSkinned(gltf.scene) };
   })();
@@ -229,7 +278,7 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
 // the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null, { small = false } = {}) {
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false } = {}) {
   const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
@@ -238,14 +287,15 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   const skinnedMeshes = skinnedMeshesOf(scene);
   const skinnedMesh = skinnedMeshes[0];
   if (!skinnedMesh) throw new Error(`Skater model ${name} has no skinned mesh`);
+  const updateDetail = chase && name === "marcus" && !small ? await prepareMarcusDetail(gltf, skinnedMeshes) : null;
   // The face decals are a bonus: if one fails to load, keep the model with
   // its painted face rather than drop to the capsule.
-  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes);
+  const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes, chase);
   let face = null;
   try {
     face = controls?.face ?? (await attachFace(skinnedMeshes, name));
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }
-  return { root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls };
+  return { name, root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
 }

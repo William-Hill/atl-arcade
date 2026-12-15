@@ -101,6 +101,15 @@ describe("dedupAnimationAccessors (#413)", () => {
     expect(out.accessors[out.skins[0].inverseBindMatrices]).toEqual(json.accessors[2]);
   });
 
+  it("keeps and renumbers the chase camera's alternate indices", () => {
+    const { json, bin } = sample();
+    json.extras = { chaseIndices: { jacket: json.accessors.length } };
+    json.accessors.push({ bufferView: 1, type: "SCALAR", count: 3, componentType: 5123 });
+    const { json: out } = dedupAnimationAccessors(json, bin);
+    expect(out.extras.chaseIndices.jacket).toBe(7);
+    expect(out.accessors[out.extras.chaseIndices.jacket]).toEqual(json.accessors[9]);
+  });
+
   it("does not point an input at an output with the same bytes (the input keeps its min and max)", () => {
     const { json, bin } = sample();
     // Sampler 2 outputs the key times of sampler 0 as SCALAR values, with no min and max.

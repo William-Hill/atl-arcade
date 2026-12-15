@@ -323,7 +323,8 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
   if (style) {
     style.time += dt;
     style.held = held[BUTTONS[style.button]]; // style.button is the index 0 (TRICK) or 1 (SPIN)
-    if (style.time >= style.duration) {
+    // 288 fixed steps can sum to just under 4.8 s. Keep held repeats on beat.
+    if (style.time + EPS >= style.duration) {
       s.justStyled = { id: style.id, name: style.name, points: style.points, dir: style.dir ?? "n" };
       stats.styles += 1;
       // Hold to repeat (R7). In one-button mode a TRICK dance starts at the

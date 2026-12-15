@@ -13,7 +13,30 @@ import { buildingSpan, terrainOf } from "../src/level/geo/terrain.js";
 // shell, Nia skates on the trail, and the camera shows the real block.
 
 const LEVEL = JSON.parse(readFileSync(new URL("../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
-const BUDGET = JSON.parse(readFileSync(new URL("../docs/perf/budget.json", import.meta.url), "utf8")).tiers;
+
+// The look of the game when the address has no ?look flag: pbr on the
+// Eastside on every tier since #497 (lookFor() in src/render/look.js).
+const DEFAULT_LOOK = "pbr";
+
+// The draw call caps of the fixed view of the first test, on the low tier
+// (the test sets ?quality=low). Each cap is about 10 % over a measured run
+// of the same view, tier and look, on SwiftShader with the config of this
+// repository (docs/decisions.md, 2026-12-13, #519). The 2026-12-13 run on
+// main 1517d59b gave pbr 120 and toon 93 calls. The toon cap is the cap of
+// 120 from before #525. On the low tier the governor is off, so the frame
+// rate of the GPU does not change the draw calls.
+const FIXED_VIEW_CALLS = { pbr: 132, toon: 120 };
+
+// In SwiftShader (the config of this repository) the pbr look draws about 1
+// frame a second, and its landmark and prop loads take about 20 s after the
+// first frame. The 30 s default is too short for that (#519).
+test.describe.configure({ timeout: 120000 });
+
+// The tests that play a script with runScript() use the toon look: the page
+// plays one simulation tick for each drawn frame, so a 600-frame script in
+// the pbr look takes about 11 minutes in SwiftShader. The script and the
+// controller do not depend on the look.
+const RIDE_LOOK = "toon";
 
 function collectErrors(page) {
   const errors = [];
@@ -37,13 +60,14 @@ function insidePoint(b) {
   throw new Error(`no inside point for ${b.id}`);
 }
 
-async function open(page, query) {
-  // landmarkload=all: the tests check both landmark models, and they stand
-  // out of load range of the spawn (#431). look=toon: the pbr look (the
-  // default since #497) draws about 1 frame a second in SwiftShader, too slow
-  // for the 30 s test timeout (#519).
-  await page.goto(`/?level=beltline-eastside&mute=1&look=toon&landmarkload=all&${query}`);
+// Opens the block. With no `look` the page runs the default look of the
+// game (pbr), and the test checks that it does. landmarkload=all: the tests
+// check both landmark models, and they stand out of load range of the spawn
+// (#431).
+async function open(page, query, { look = null } = {}) {
+  await page.goto(`/?level=beltline-eastside&mute=1${look ? `&look=${look}` : ""}&landmarkload=all&${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
+  expect(await page.evaluate(() => window.__atl.look)).toBe(look ?? DEFAULT_LOOK);
   // The landmark models load after the level; wait for them unless ?landmarks=0.
   if (!query.includes("landmarks=0")) {
     await page.waitForFunction(() => window.__atl.level.landmarks && window.__atl.level.landmarks.loaded, null, { timeout: 60000 });
@@ -54,9 +78,12 @@ async function open(page, query) {
   }
 }
 
-test("the BeltLine block loads with Rapier colliders on every merged mesh", async ({ page }) => {
+// The default look (pbr) and the toon look (a choice in the settings menu,
+// and the look after the governor steps down from pbr lite).
+for (const look of [null, "toon"]) {
+test(`the BeltLine block loads with Rapier colliders on every merged mesh (${look ?? `default look, ${DEFAULT_LOOK}`})`, async ({ page }) => {
   const errors = collectErrors(page);
-  await open(page, "view=fixed");
+  await open(page, "view=fixed&quality=low", { look });
   const info = await page.evaluate(() => ({
     level: { name: window.__atl.level.name, format: window.__atl.level.format, ids: window.__atl.level.ids, stats: window.__atl.level.stats },
     collidersById: window.__atl.physics.collidersById,
@@ -86,13 +113,14 @@ test("the BeltLine block loads with Rapier colliders on every merged mesh", asyn
   const landmarks = await page.evaluate(() => ({ ...window.__atl.level.landmarks, look: window.__atl.look }));
   expect(landmarks).toMatchObject(landmarks.look === "pbr" ? { towers: 1, signs: 0 } : { towers: 2, signs: 1 });
   expect(landmarks.triangles).toBeGreaterThan(1000);
-  // Merged meshes: the draw calls stay far under one per building, in the
-  // budget of the tier and the look (docs/perf/budget.json). The old cap of
-  // 120 was for the low tier toon look; the high tier pbr look draws 212 (#519).
-  expect(info.renderer.calls).toBeLessThanOrEqual(BUDGET[info.tier]?.calls ?? BUDGET[info.tier.split("/")[0]].calls);
-  await page.screenshot({ path: "e2e/__screenshots__/beltline-fixed.png" });
+  // Merged meshes: the draw calls stay far under one per building (more
+  // than 500), under the measured cap of this view, tier and look.
+  expect(info.tier).toBe(`low/${landmarks.look}`);
+  expect(info.renderer.calls).toBeLessThanOrEqual(FIXED_VIEW_CALLS[landmarks.look]);
+  if (!look) await page.screenshot({ path: "e2e/__screenshots__/beltline-fixed.png" });
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
+}
 
 test("the ground sampler finds the trail, a street, a sidewalk, and a building wall", async ({ page }) => {
   const errors = collectErrors(page);
@@ -132,11 +160,8 @@ test("the ground sampler finds the trail, a street, a sidewalk, and a building w
 // North along the trail from the spawn. The script comes from the pure
 // controller with a trail follower; the browser replays it.
 test("Nia skates north on the Eastside Trail and the run matches the pure controller", async ({ page }) => {
-  // The page plays the 600-frame script at its frame rate, after a load that
-  // can use the 60 s waits. 30 s is too short on a busy or software GPU (#519).
-  test.setTimeout(120000);
   const errors = collectErrors(page);
-  await open(page, "view=follow");
+  await open(page, "view=follow", { look: RIDE_LOOK });
   await page.waitForFunction(() => window.__atl.skaterModel.loaded || window.__atl.skaterModel.error, null, { timeout: 60000 });
   expect(await page.evaluate(() => window.__atl.skaterModel.error)).toBeNull();
 
@@ -233,7 +258,7 @@ for (const { kind, filter } of [
 ]) {
   test(`Nia skates along a real ${kind}`, async ({ page }) => {
     const errors = collectErrors(page);
-    await open(page, "view=follow");
+    await open(page, "view=follow", { look: RIDE_LOOK });
     const strip = LEVEL.strips.filter(filter).sort((a, b) => length(b.points) - length(a.points))[0];
     const [a, b] = strip.points;
     const env = createLevelEnv(LEVEL);

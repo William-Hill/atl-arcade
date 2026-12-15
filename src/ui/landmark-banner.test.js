@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BANNER, bannerLines, bannerLook, claimedFill, contrast, districtAccent } from "./landmark-banner.js";
 import { DISTRICT_LOOKS } from "../render/pbr-palette.js";
+import { canvasTokens } from "./canvas-tokens.js";
 import { isRed } from "../render/landmark-rings-math.js";
 
 describe("the banner on show", () => {
@@ -53,7 +54,7 @@ describe("the Claimed fill", () => {
   it("reads with dark ink at 4.5:1 or more in every district, and is never red", () => {
     for (const id of Object.keys(DISTRICT_LOOKS)) {
       const fill = claimedFill(districtAccent(0, 0, id === "trail" ? [] : [{ id, x: 0, z: 0, radius: 100 }]));
-      expect(contrast(fill, BANNER.ink)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(fill, canvasTokens().ink)).toBeGreaterThanOrEqual(4.5);
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(fill.slice(i, i + 2), 16));
       expect(isRed(r, g, b)).toBe(false);
     }
@@ -62,7 +63,7 @@ describe("the Claimed fill", () => {
   it("makes a dark accent lighter until the ink reads on it", () => {
     const fill = claimedFill("#2e3f66");
     expect(fill).not.toBe("#2e3f66");
-    expect(contrast(fill, BANNER.ink)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(fill, canvasTokens().ink)).toBeGreaterThanOrEqual(4.5);
     expect(claimedFill("#c9962e")).toBe("#c9962e");
   });
 

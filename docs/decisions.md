@@ -4585,3 +4585,11 @@ The largest gap through the loader transition was 133.91 ms and the largest star
 First-frame transfers peaked at 4.8685 / 4.6397 / 4.2090 MiB on High / Low / Phone across intro and free skate, charging the HTTP body for each requested mesh worker even when Chrome reused a response (one desktop, three Phone). Desktop had the chosen skater on frame one. Compact detail arrived later. These are local compressed builds. The #612 deployed peaks were 4.9045 / 4.6727 / 4.2349 MiB.
 
 The separate #489 populated route runs for 28 s with seed 1, five skaters and governor off. Using the harness's five-frame trim, Nia’s p95 / worst was 34.0 / 83.8 ms on the control and 34.1 / 83.4 ms here. Marcus had 34.0 / 100.1 ms on the control, 38.1 / 116.0 ms here with three frames above 100 ms, and 34.1 / 99.9 ms on a repeat. This route measures animation frames after loading. The opening numbers above use compositor presentations from cold starts.
+
+## 2026-12-12 · Optional held keys and beat retiming for Nia (#505)
+
+Keep linear interpolation as the default. For experiments, `skater_reclip.py --on-twos` keys every second source frame and holds each pose. It also keys the last frame. For a single clip, `--beat HIT_FRAME TIME_SECONDS` moves the source pose to a time measured from the start of the clip. It scales the time on each side of the hit and keeps the total duration. With held keys, it adds the hit pose when it falls between the regular keys.
+
+Both versions of `air_liukang` (0.8 s) and `manual` (1.0 s) pass the joint gate. The held `air_liukang` export also retains its 0.8 s duration with source frame 11 moved to 0.467 s. Chromium on the Tesla T4 recorded both timing variants in the viewer and at the game camera.
+
+Two blind judges scored the still frames from each capture. Both gave Side Grab 5/10, Manual 4/10, and the reference Mute Grab 3/10. Smooth and stepped variants tied on all five criteria. Side Grab lacks a visible release in the captured poses. Manual still shows the leading skate pitched toward the toe stop. Keep smooth timing for the game clips. The optional bake settings can support a later motion review. [Raw judge scores](characters/clip-scorecard/stepped-comparison.json)

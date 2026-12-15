@@ -1,3 +1,4 @@
+import { budgetPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -100,7 +101,7 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
   const loaderFor = (keep) => {
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((url) => trimTextureUrl(url, textures, keep));
-    return new GLTFLoader(manager).setDRACOLoader(getDracoLoader());
+    return new GLTFLoader(manager).register(budgetPlugin).setDRACOLoader(getDracoLoader());
   };
   const first = loaderFor(look === "pbr" ? ["color", "normal", "orm"] : ["color"]);
   const rest = loaderFor([]);
@@ -120,7 +121,12 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
     const parts = [];
     let source = null;
     const spare = new Set();
+    let start = performance.now();
     for (const p of skatepark.placements) {
+      if (performance.now() - start > 10) {
+        await streamTurn();
+        start = performance.now();
+      }
       const node = featureLodNode(scenes.get(p.file), low);
       node.traverse((o) => {
         if (!o.isMesh) return;
@@ -129,6 +135,7 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
       });
       parts.push(...placedGeometries(node, p));
     }
+    await streamTurn();
     const indexed = parts.every((g) => g.index);
     const geometry = mergeGeometries(indexed ? parts : parts.map((g) => (g.index ? g.toNonIndexed() : g)));
     for (const g of parts) g.dispose();

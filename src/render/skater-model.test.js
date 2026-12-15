@@ -56,10 +56,28 @@ describe.each(Object.entries(SKATERS))("the %s skater GLB", (name, [minH, maxH])
   });
 });
 
+it("closes every joint track at the wrap of desktop Nia's Smooth Quad", () => {
+  const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
+  const model = readGlbJson(hero);
+  const bytes = readFileSync(hero);
+  const binary = 28 + bytes.readUInt32LE(12);
+  const clip = model.animations.find((a) => a.name === "dance_smoothquad");
+  for (const { output } of clip.samplers) {
+    const track = model.accessors[output];
+    const view = model.bufferViews[track.bufferView];
+    const start = binary + (view.byteOffset ?? 0) + (track.byteOffset ?? 0);
+    const size = track.type === "VEC4" ? 4 : 3;
+    const end = start + (track.count - 1) * (view.byteStride ?? 4 * size);
+    for (let i = 0; i < size; i++) {
+      expect(bytes.readFloatLE(start + i * 4)).toBeCloseTo(bytes.readFloatLE(end + i * 4), 5);
+    }
+  }
+});
+
 it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
   const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
   const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
-  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater\.glb$/);
+  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater-transfer\.glb$/);
   expect(statSync(hero).size).toBeLessThan(10_000_000);
   expect(createHash("sha256").update(readFileSync(hero)).digest("hex")).toBe(origin.candidate_sha256);
   const model = readGlbJson(hero);
@@ -69,8 +87,51 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const joints = (g) => g.skins[0].joints.map((i) => g.nodes[i].name);
   expect(joints(model)).toEqual(joints(compact));
   expect(model.meshes[0].extras.targetNames).toEqual(origin.controls);
-  expect(origin.controls).toHaveLength(14);
+  expect(origin.controls).toHaveLength(28);
+  const mesh = model.meshes[0];
+  for (const side of ["L", "R"]) {
+    for (const shape of ["CuffPitch", "CuffSide", "AnkleFold", "KneeFold"]) {
+      const index = origin.controls.indexOf(shape + "." + side);
+      expect(index).toBeGreaterThanOrEqual(0);
+      const affected = mesh.primitives.filter((p) => {
+        const delta = model.accessors[p.targets[index].POSITION];
+        return delta.min.some((v) => v < 0) || delta.max.some((v) => v > 0);
+      }).map((p) => model.materials[p.material].name);
+      expect(affected).toContain("Warm cream rib cotton and forest joggers");
+      if (shape.startsWith("Cuff")) expect(affected).toContainEqual(expect.stringContaining("cream leather"));
+      expect(affected.join(" ")).not.toMatch(/sole|welt|axle|urethane|toe stop|webbing/);
+    }
+  }
+  expect(origin.controls).toEqual(expect.arrayContaining(["HemDrop", "HemTrail", "Sleeve.L", "Sleeve.R"]));
+  expect(origin.controls).toEqual(expect.arrayContaining(["RLHalf", "RLGrin", "RLCheer", "RLFocus"]));
+  expect(model.animations.map((a) => a.name).sort()).toEqual(compact.animations.map((a) => a.name).sort());
+  const fibers = readFileSync(new URL("roots.bin", hero));
+  expect(createHash("sha256").update(fibers).digest("hex")).toBe(origin.fibers_sha256);
   expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
+});
+
+describe.each(Object.keys(SKATERS))("packed desktop %s", (name) => {
+  it("matches the current export, rig, controls, geometry and clips", () => {
+    const folder = name === "nia" ? "nia/hero" : "marcus";
+    const input = new URL(`../../assets/skaters/${folder}/skater.glb`, import.meta.url);
+    const provenance = JSON.parse(readFileSync(new URL("provenance.json", input), "utf8"));
+    const variant = (provenance.desktopPlayer ?? provenance).transfer_packaging;
+    const url = new URL(SKATER_MODELS[name]);
+    const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+    const original = readGlbJson(input);
+    const packed = readGlbJson(url);
+    expect(url.href).toBe(new URL(variant.file, input).href);
+    // A new authoring export must be repacked with scripts/assets/pack-skater-transfer.mjs.
+    expect(hash(input)).toBe(variant.input_sha256);
+    expect(hash(url)).toBe(variant.sha256);
+    expect(statSync(url).size).toBeLessThan(statSync(input).size);
+    expect(packed.extensionsRequired).toEqual(expect.arrayContaining(["EXT_texture_webp", "EXT_meshopt_compression"]));
+    const joints = (model) => model.skins[0].joints.map((index) => model.nodes[index].name);
+    expect(joints(packed)).toEqual(joints(original));
+    expect(packed.meshes[0].extras.targetNames).toEqual(original.meshes[0].extras.targetNames);
+    expect(tris(packed)).toBe(tris(original));
+    expect(packed.animations.map((clip) => clip.name).sort()).toEqual(original.animations.map((clip) => clip.name).sort());
+  });
 });
 
 // The 1024 px phone variant (#74): compact geometry, same rig and clip names.

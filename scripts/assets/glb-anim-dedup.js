@@ -93,6 +93,9 @@ function accessorKey(json, bin, index) {
 // Calls visit(holder, key) for every place in the JSON that holds an
 // accessor index.
 function eachAccessorRef(json, visit) {
+  // Marcus's follow camera selects alternate index buffers by material.
+  const chase = json.extras?.chaseIndices;
+  for (const material of Object.keys(chase ?? {})) visit(chase, material);
   for (const mesh of json.meshes ?? []) {
     for (const prim of mesh.primitives ?? []) {
       for (const name of Object.keys(prim.attributes ?? {})) visit(prim.attributes, name);

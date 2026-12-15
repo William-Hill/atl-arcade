@@ -1,3 +1,4 @@
+import { budgetPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { getDracoLoader } from "./skater-model.js";
@@ -173,22 +174,22 @@ export async function loadCarModels(
   kinds = Object.keys(CAR_MODEL_URLS),
   { lod0 = !lowTierParam() } = {},
 ) {
-  const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
+  const loader = new GLTFLoader().register(budgetPlugin).setDRACOLoader(getDracoLoader());
   const want = kinds.filter((k) => CAR_MODEL_URLS[k]);
   const [lods, ...near] = await Promise.all([
     loader.loadAsync(CAR_LOD_URL),
     ...(lod0 ? want.map((k) => loader.loadAsync(CAR_MODEL_URLS[k])) : []),
   ]);
-  return Object.fromEntries(
-    want.map((k, j) => [
-      k,
-      {
-        lod0: lod0 ? vehicleModel(k, near[j].scene) : null,
-        lod1: vehicleModel(k, lods.scene, `${k}_lod1_`),
-        lod2: vehicleLod2(k, lods.scene),
-      },
-    ]),
-  );
+  const models = {};
+  for (const [j, k] of want.entries()) {
+    await streamTurn();
+    models[k] = {
+      lod0: lod0 ? vehicleModel(k, near[j].scene) : null,
+      lod1: vehicleModel(k, lods.scene, `${k}_lod1_`),
+      lod2: vehicleLod2(k, lods.scene),
+    };
+  }
+  return models;
 }
 
 const indexCount = (g) =>

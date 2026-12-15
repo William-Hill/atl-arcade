@@ -159,7 +159,7 @@ def self_test(data, src):
     the side, an arm that points straight to the back, an ankle flip, a wheel
     flip of the toe bone, and a skate 2 cm in the ground."""
     import bpy
-    from mathutils import Quaternion
+    from mathutils import Quaternion, Vector
     arm, mesh = load(src)
     skate = skate_vertices(mesh)
     pb = arm.pose.bones
@@ -171,12 +171,17 @@ def self_test(data, src):
         r0 = arm.data.bones[P + bone].matrix_local.to_3x3()
         return (r0.inverted() @ q @ r0).to_quaternion()
 
+    # The desktop Nia rig rests with her arms down. Aim the test arm
+    # straight back from its actual rest direction in each rig.
+    right_arm = Vector(rest["RightArm"][:, 1])
+    arm_back = right_arm.rotation_difference(Vector((0, 1, 0)))
+
     # (text, [pose at frame 0, pose at frame 1], hips drop in m, wanted status, wanted check)
     cases = [
         ("rest pose", [{}, {}], 0.0, "PASS", None),
         ("knee bent 90, elbow bent 80", [{"LeftLeg": ((1, 0, 0), 90), "LeftUpLeg": ((1, 0, 0), -90), "LeftForeArm": ((0, 0, 1), -80)}] * 2, 0.0, "PASS", None),
         ("knee bent 60 to the side", [{"LeftLeg": ((0, 1, 0), -60)}] * 2, 0.0, "FAIL", "joint limit"),
-        ("arm straight to the back", [{"RightArm": ((0, 0, 1), -90)}] * 2, 0.0, "FAIL", "joint limit"),
+        ("arm straight to the back", [{"RightArm": (arm_back.axis, math.degrees(arm_back.angle))}] * 2, 0.0, "FAIL", "joint limit"),
         ("ankle flip of 175 between 2 frames", [{}, {"LeftFoot": ((0, 0, 1), 175)}], 0.0, "FAIL", "ankle flip"),
         ("toe (wheel) flip of 120 between 2 frames", [{}, {"RightToeBase": ((0, 1, 0), 120)}], 0.0, "FAIL", "wheel flip"),
         ("skates 2 cm in the ground", [{}, {}], 0.02, "FAIL", "ground"),

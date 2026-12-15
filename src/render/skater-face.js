@@ -123,7 +123,11 @@ export async function attachFace(meshes, name = "nia") {
   }
 
   const face = { eyes: spec.eyes.states[0], mouth: spec.mouth.states[0], meshes: targets };
-  face.set = (eyes, mouth) => {
+  face.set = (eyes, mouth, dt, state) => {
+    // Use the closest painted pose for the modeled lids on the compact rig.
+    if (state?.blink) eyes = state.blink;
+    else if (state?.squint > 0.75) eyes = "closed";
+    else if (state?.squint > 0.25 || state?.intent > 0.5) eyes = "half";
     const e = spec.eyes.states.indexOf(eyes);
     const m = spec.mouth.states.indexOf(mouth);
     if (e < 0) throw new Error(`Unknown eye state: ${eyes}`);

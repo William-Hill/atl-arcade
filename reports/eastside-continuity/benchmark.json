@@ -1,0 +1,1214 @@
+{
+  "meta": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA Tesla T4 (0x00001EB8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "firstFrameMs": 24600.399999999907,
+    "render": {
+      "quality": "high",
+      "look": "pbr",
+      "lite": false,
+      "pixelRatio": 1,
+      "post": "full",
+      "rung": null,
+      "ladder": null,
+      "lastMedianMs": null,
+      "lookDown": null
+    },
+    "crowd": 40,
+    "peds": 90,
+    "cars": 68,
+    "parked": 450,
+    "skaters": 5
+  },
+  "results": {
+    "south": {
+      "stats": {
+        "frames": 12211,
+        "meanMs": 19.1,
+        "p95Ms": 33.1,
+        "medianFps": 58.8
+      },
+      "ms": 233433.39999999997,
+      "bytes": 60757411,
+      "start": {
+        "position": [
+          -111.13157390293142,
+          12.638323192565629,
+          -893.9720909957432
+        ],
+        "yaw": -1.3617778315760427
+      },
+      "finish": [
+        -159.99681809661482,
+        34.18773196922104,
+        846.5844977794758
+      ],
+      "expected": [
+        -159.99681809661482,
+        34.18773196922104,
+        846.5844977794758
+      ],
+      "events": [
+        {
+          "tick": 1,
+          "type": "landmark-found",
+          "id": "ponce-city-market"
+        },
+        {
+          "tick": 1,
+          "type": "landmark-found",
+          "id": "ford-factory-lofts"
+        },
+        {
+          "tick": 1215,
+          "type": "landmark-found",
+          "id": "north-avenue-bridge"
+        },
+        {
+          "tick": 3301,
+          "type": "landmark-found",
+          "id": "new-realm-brewing"
+        },
+        {
+          "tick": 4357,
+          "type": "landmark-found",
+          "id": "telephone-factory-lofts"
+        },
+        {
+          "tick": 4625,
+          "type": "landmark-found",
+          "id": "ralph-mcgill-bridge"
+        },
+        {
+          "tick": 7409,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 1
+        },
+        {
+          "tick": 8592,
+          "type": "fact",
+          "id": "freedom-park",
+          "count": 2
+        },
+        {
+          "tick": 12420,
+          "type": "fact",
+          "id": "marta-rail",
+          "count": 3
+        }
+      ],
+      "over50": 49,
+      "worst": [
+        {
+          "dt": 416.29999999998836,
+          "ms": 149850.19999999998,
+          "position": [
+            256.66003510432074,
+            26.443858348682358,
+            264.03966620327344
+          ],
+          "station": 1307.3194991080666
+        },
+        {
+          "dt": 283.6999999999971,
+          "ms": 300.3000000000029,
+          "position": [
+            -111.12983644977673,
+            12.638240929035947,
+            -893.9638911662447
+          ],
+          "station": 0.008381881885070112
+        },
+        {
+          "dt": 267.1000000000058,
+          "ms": 149167.19999999998,
+          "position": [
+            258.6090738101855,
+            26.406170018145485,
+            261.33929139465283
+          ],
+          "station": 1303.9893495505423
+        },
+        {
+          "dt": 249.1999999999971,
+          "ms": 44583.2,
+          "position": [
+            29.104899810333617,
+            17.340710339075343,
+            -546.4285058691858
+          ],
+          "station": 380.95555944730916
+        },
+        {
+          "dt": 233.39999999999418,
+          "ms": 206016.69999999998,
+          "position": [
+            -86.85791778238469,
+            31.658265363092873,
+            617.2451831546498
+          ],
+          "station": 1803.0459904809743
+        },
+        {
+          "dt": 233.29999999999563,
+          "ms": 17833,
+          "position": [
+            -72.10870152242317,
+            14.045489568602731,
+            -755.2163072687671
+          ],
+          "station": 144.4333678063677
+        },
+        {
+          "dt": 199.89999999999418,
+          "ms": 3666.5,
+          "position": [
+            -106.99791917153011,
+            14.137316154286745,
+            -874.7029466015308
+          ],
+          "station": 19.707850754106413
+        },
+        {
+          "dt": 183.60000000000582,
+          "ms": 1816.6000000000058,
+          "position": [
+            -109.9209931426044,
+            13.424705835581046,
+            -888.3966014084054
+          ],
+          "station": 5.7053346593604015
+        },
+        {
+          "dt": 183.5,
+          "ms": 135333.8,
+          "position": [
+            312.3779549749031,
+            25.2244404018861,
+            153.89601457927938
+          ],
+          "station": 1183.2677289869596
+        },
+        {
+          "dt": 133.79999999998836,
+          "ms": 197867.3,
+          "position": [
+            -47.030501348648855,
+            30.741896034851628,
+            558.7711344919699
+          ],
+          "station": 1732.1858408240496
+        }
+      ]
+    },
+    "north": {
+      "stats": {
+        "frames": 11069,
+        "meanMs": 20.7,
+        "p95Ms": 34,
+        "medianFps": 58.8
+      },
+      "ms": 229650.10000000003,
+      "bytes": 60757411,
+      "start": {
+        "position": [
+          -160.01,
+          34.18851305961609,
+          846.67
+        ],
+        "yaw": 1.402559947239826
+      },
+      "finish": [
+        -111.13529741315084,
+        12.638391089384179,
+        -893.9679837210551
+      ],
+      "expected": [
+        -111.13529741315082,
+        12.63839108938418,
+        -893.9679837210552
+      ],
+      "events": [
+        {
+          "tick": 1483,
+          "type": "fact",
+          "id": "marta-rail",
+          "count": 1
+        },
+        {
+          "tick": 5283,
+          "type": "fact",
+          "id": "freedom-park",
+          "count": 2
+        },
+        {
+          "tick": 6458,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 3
+        }
+      ],
+      "over50": 20,
+      "worst": [
+        {
+          "dt": 134,
+          "ms": 150,
+          "position": [
+            -160.00936910528935,
+            34.188478978234336,
+            846.6662851941239
+          ],
+          "station": 2045.5373844067215
+        },
+        {
+          "dt": 82.89999999996508,
+          "ms": 104049.5,
+          "position": [
+            329.0829218198528,
+            24.80007681232683,
+            96.48801867529282
+          ],
+          "station": 1123.4636677428675
+        },
+        {
+          "dt": 65.90000000002328,
+          "ms": 131382.60000000003,
+          "position": [
+            319.00306156133723,
+            22.825865785445043,
+            -144.3349513910207
+          ],
+          "station": 879.7614355512294
+        },
+        {
+          "dt": 58.79999999998836,
+          "ms": 45225.20000000001,
+          "position": [
+            10.323460596957679,
+            29.475955932768002,
+            497.8546906917503
+          ],
+          "station": 1648.3705020797324
+        },
+        {
+          "dt": 55.09999999997672,
+          "ms": 19955.20000000001,
+          "position": [
+            -118.31511990555883,
+            32.192254762741925,
+            680.9610892083398
+          ],
+          "station": 1874.1589646658808
+        },
+        {
+          "dt": 51.600000000034925,
+          "ms": 55885.100000000035,
+          "position": [
+            83.98431712496256,
+            28.346853474487283,
+            437.2209745841273
+          ],
+          "station": 1552.9390430113338
+        },
+        {
+          "dt": 51.5,
+          "ms": 141334.7,
+          "position": [
+            283.2291601448096,
+            22.178133521293333,
+            -224.85343347262437
+          ],
+          "station": 791.3439379984414
+        },
+        {
+          "dt": 50.600000000034925,
+          "ms": 60000.100000000035,
+          "position": [
+            112.72900057008205,
+            28.06541737629626,
+            414.3936364715121
+          ],
+          "station": 1516.232855685301
+        },
+        {
+          "dt": 50.59999999997672,
+          "ms": 179500,
+          "position": [
+            69.33644235737378,
+            18.487881200258165,
+            -488.2324040780566
+          ],
+          "station": 451.73471995905896
+        },
+        {
+          "dt": 50.20000000001164,
+          "ms": 113449.70000000001,
+          "position": [
+            335.8969879042985,
+            24.771623908942242,
+            13.497913000762754
+          ],
+          "station": 1039.7861516820456
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "files": [
+    {
+      "path": "/assets/ponce-trail-SAqmbEs3.glb",
+      "status": 200,
+      "bytes": 5229759
+    },
+    {
+      "path": "/assets/skater-transfer-B4sFHOdp.glb",
+      "status": 200,
+      "bytes": 4849259
+    },
+    {
+      "path": "/assets/ralph-mcgill-bridge-BiAsjCgQ.glb",
+      "status": 200,
+      "bytes": 3091963
+    },
+    {
+      "path": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+      "status": 200,
+      "bytes": 3082381
+    },
+    {
+      "path": "/assets/mariposa-C8SbS6A_.glb",
+      "status": 200,
+      "bytes": 2292303
+    },
+    {
+      "path": "/assets/inman-village-B9PH7Aow.glb",
+      "status": 200,
+      "bytes": 2084183
+    },
+    {
+      "path": "/assets/skater-npc-DHGYv-NK.glb",
+      "status": 200,
+      "bytes": 2067327
+    },
+    {
+      "path": "/assets/irwin-krog-BLQ6mIMf.glb",
+      "status": 200,
+      "bytes": 1893039
+    },
+    {
+      "path": "/assets/freedom-spawn-wIyihUHZ.glb",
+      "status": 200,
+      "bytes": 1864487
+    },
+    {
+      "path": "/assets/painted-park-pbr-D7OTltve.glb",
+      "status": 200,
+      "bytes": 1753563
+    },
+    {
+      "path": "/assets/freedom-south-pbr-FywIw7eb.glb",
+      "status": 200,
+      "bytes": 1661851
+    },
+    {
+      "path": "/assets/mcgruder-pbr-DAxBPckC.glb",
+      "status": 200,
+      "bytes": 1597403
+    },
+    {
+      "path": "/assets/skater-npc-D7btRGAB.glb",
+      "status": 200,
+      "bytes": 1544215
+    },
+    {
+      "path": "/assets/dobbs-CNpPyoMn.glb",
+      "status": 200,
+      "bytes": 1455863
+    },
+    {
+      "path": "/assets/highland-steel-pbr-ydW4mU9x.glb",
+      "status": 200,
+      "bytes": 1366267
+    },
+    {
+      "path": "/assets/legacy-angier-BKU0x2Cp.glb",
+      "status": 200,
+      "bytes": 1101883
+    },
+    {
+      "path": "/assets/legacy-factory-CnYf2qs9.glb",
+      "status": 200,
+      "bytes": 1091791
+    },
+    {
+      "path": "/assets/legacy-junction-DlCI7Hcg.glb",
+      "status": 200,
+      "bytes": 1071003
+    },
+    {
+      "path": "/assets/legacy-common-ground-BUwLeqvw.glb",
+      "status": 200,
+      "bytes": 959629
+    },
+    {
+      "path": "/assets/highland-current-pUMNhMdJ.glb",
+      "status": 200,
+      "bytes": 923293
+    },
+    {
+      "path": "/assets/vehicles_lod-BE1gXgF8.glb",
+      "status": 200,
+      "bytes": 778445
+    },
+    {
+      "path": "/assets/north-approaches-h9JpLAYY.glb",
+      "status": 200,
+      "bytes": 753193
+    },
+    {
+      "path": "/assets/corridor-Ch9THh8g.glb",
+      "status": 200,
+      "bytes": 689953
+    },
+    {
+      "path": "/assets/mural-atlas-CtIctWYb.webp",
+      "status": 200,
+      "bytes": 660190
+    },
+    {
+      "path": "/assets/ladybird-grove-ClbO8HWW.glb",
+      "status": 200,
+      "bytes": 657061
+    },
+    {
+      "path": "/assets/bernina-south-SxePIst9.glb",
+      "status": 200,
+      "bytes": 631277
+    },
+    {
+      "path": "/assets/ponce-approaches-Dqp6oxj6.glb",
+      "status": 200,
+      "bytes": 625421
+    },
+    {
+      "path": "/assets/park-BfWbp9sc.glb",
+      "status": 200,
+      "bytes": 625413
+    },
+    {
+      "path": "/assets/east-CdK-l2j_.glb",
+      "status": 200,
+      "bytes": 621221
+    },
+    {
+      "path": "/assets/jogger-QRKfkcWI.glb",
+      "status": 200,
+      "bytes": 526757
+    },
+    {
+      "path": "/assets/ponce-city-market-D093VQas.glb",
+      "status": 200,
+      "bytes": 509801
+    },
+    {
+      "path": "/assets/dog_walker-C4YhlVhv.glb",
+      "status": 200,
+      "bytes": 487445
+    },
+    {
+      "path": "/assets/elder_polo-W6L17oLX.glb",
+      "status": 200,
+      "bytes": 432677
+    },
+    {
+      "path": "/assets/skatepark-C12tVVRh.glb",
+      "status": 200,
+      "bytes": 424733
+    },
+    {
+      "path": "/assets/stroller_dad-Dj76RCV6.glb",
+      "status": 200,
+      "bytes": 420093
+    },
+    {
+      "path": "/assets/walker_sundress-DcUPYaPS.glb",
+      "status": 200,
+      "bytes": 399681
+    },
+    {
+      "path": "/assets/main-DyvU5uhX.js",
+      "status": 200,
+      "bytes": 373372
+    },
+    {
+      "path": "/assets/gateway-DyPRdJwG.glb",
+      "status": 200,
+      "bytes": 341597
+    },
+    {
+      "path": "/assets/lake-avenue-mid-DzucJ6bD.glb",
+      "status": 200,
+      "bytes": 334257
+    },
+    {
+      "path": "/assets/south-join-CZiU3FxR.glb",
+      "status": 200,
+      "bytes": 314405
+    },
+    {
+      "path": "/assets/telephone-factory-lofts-CERsImqr.glb",
+      "status": 200,
+      "bytes": 306045
+    },
+    {
+      "path": "/assets/south-trail-SD-1X2dZ.glb",
+      "status": 200,
+      "bytes": 275197
+    },
+    {
+      "path": "/assets/normal-512-DVcdaJAb.webp",
+      "status": 200,
+      "bytes": 273566
+    },
+    {
+      "path": "/assets/highland-landings-BzM8NMBn.glb",
+      "status": 200,
+      "bytes": 261205
+    },
+    {
+      "path": "/assets/studioplex-BteTaU7W.glb",
+      "status": 200,
+      "bytes": 259637
+    },
+    {
+      "path": "/assets/new-realm-brewing-DtbtyIcW.glb",
+      "status": 200,
+      "bytes": 243677
+    },
+    {
+      "path": "/assets/city_bike-D-sClH5p.glb",
+      "status": 200,
+      "bytes": 237249
+    },
+    {
+      "path": "/assets/box_truck-rlktim2L.glb",
+      "status": 200,
+      "bytes": 223437
+    },
+    {
+      "path": "/assets/facade-kit-BPFEyRLI.glb",
+      "status": 200,
+      "bytes": 216213
+    },
+    {
+      "path": "/assets/skate_trim_normal-CuO8s4f4.jpg",
+      "status": 200,
+      "bytes": 214995
+    },
+    {
+      "path": "/assets/magnolia-DLSxodB6.glb",
+      "status": 200,
+      "bytes": 202861
+    },
+    {
+      "path": "/assets/taxi-BRpWIBj9.glb",
+      "status": 200,
+      "bytes": 202093
+    },
+    {
+      "path": "/assets/oak-BqKxyhcO.glb",
+      "status": 200,
+      "bytes": 199753
+    },
+    {
+      "path": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+      "status": 200,
+      "bytes": 192696
+    },
+    {
+      "path": "/assets/van-CvooQYwU.glb",
+      "status": 200,
+      "bytes": 183429
+    },
+    {
+      "path": "/assets/bus-Rcc8zsrC.glb",
+      "status": 200,
+      "bytes": 182669
+    },
+    {
+      "path": "/assets/sedan-C_GEG-y2.glb",
+      "status": 200,
+      "bytes": 182185
+    },
+    {
+      "path": "/assets/street-DbOGjA0p.glb",
+      "status": 200,
+      "bytes": 180281
+    },
+    {
+      "path": "/assets/street-kit-CEVzTpPi.glb",
+      "status": 200,
+      "bytes": 175693
+    },
+    {
+      "path": "/assets/albedo-512-CVkYzdCy.webp",
+      "status": 200,
+      "bytes": 175576
+    },
+    {
+      "path": "/assets/dogwood-bAl_mhrW.glb",
+      "status": 200,
+      "bytes": 174913
+    },
+    {
+      "path": "/assets/myrtle-BeI4adI5.glb",
+      "status": 200,
+      "bytes": 170633
+    },
+    {
+      "path": "/assets/hatchback-BR_S1dSF.glb",
+      "status": 200,
+      "bytes": 163873
+    },
+    {
+      "path": "/assets/skate_trim_color-DbAZlesM.jpg",
+      "status": 200,
+      "bytes": 162453
+    },
+    {
+      "path": "/assets/pickup-u2_Y0CVX.glb",
+      "status": 200,
+      "bytes": 161729
+    },
+    {
+      "path": "/assets/level-DS4ui9VW.js",
+      "status": 200,
+      "bytes": 157109
+    },
+    {
+      "path": "/assets/orm-512-DdVlRKVR.webp",
+      "status": 200,
+      "bytes": 145964
+    },
+    {
+      "path": "/assets/drinking_fountain-fJffefrf.glb",
+      "status": 200,
+      "bytes": 145517
+    },
+    {
+      "path": "/assets/food_cart-ORA-njsd.glb",
+      "status": 200,
+      "bytes": 138149
+    },
+    {
+      "path": "/assets/pine-DsyQCneN.glb",
+      "status": 200,
+      "bytes": 136253
+    },
+    {
+      "path": "/assets/e_scooter-DLKGHIs4.glb",
+      "status": 200,
+      "bytes": 126721
+    },
+    {
+      "path": "/assets/sculpture_ribbon-CmaZmN7b.glb",
+      "status": 200,
+      "bytes": 123209
+    },
+    {
+      "path": "/assets/stroller-CyRb16SQ.glb",
+      "status": 200,
+      "bytes": 122009
+    },
+    {
+      "path": "/assets/dog-CIEtSyfv.glb",
+      "status": 200,
+      "bytes": 119301
+    },
+    {
+      "path": "/assets/picnic_table-DB9GnjIv.glb",
+      "status": 200,
+      "bytes": 109313
+    },
+    {
+      "path": "/assets/three.core-CVy_Bt7O.js",
+      "status": 200,
+      "bytes": 100331
+    },
+    {
+      "path": "/assets/ledge_planter-Cz7vd93c.glb",
+      "status": 200,
+      "bytes": 99751
+    },
+    {
+      "path": "/assets/ledge_planter-Cz7vd93c.glb",
+      "status": 200,
+      "bytes": 99751
+    },
+    {
+      "path": "/assets/bike_dock-7gVh7EsC.glb",
+      "status": 200,
+      "bytes": 99571
+    },
+    {
+      "path": "/assets/toon-Dc68LYBd.js",
+      "status": 200,
+      "bytes": 94500
+    },
+    {
+      "path": "/assets/patio_umbrella-DxRH0H_H.glb",
+      "status": 200,
+      "bytes": 94419
+    },
+    {
+      "path": "/assets/freedom-west-Ca0Yih43.glb",
+      "status": 200,
+      "bytes": 93371
+    },
+    {
+      "path": "/assets/normal-D4GkI7qp.jpg",
+      "status": 200,
+      "bytes": 87165
+    },
+    {
+      "path": "/assets/krog-street-market-front-D5o4CyQn.js",
+      "status": 200,
+      "bytes": 84108
+    },
+    {
+      "path": "/assets/bridge-freedom-parkway-DoYPFtES.glb",
+      "status": 200,
+      "bytes": 71235
+    },
+    {
+      "path": "/assets/color-BtNklngQ.jpg",
+      "status": 200,
+      "bytes": 63399
+    },
+    {
+      "path": "/assets/skater-lod1-BXx4Fb1y.glb",
+      "status": 200,
+      "bytes": 59611
+    },
+    {
+      "path": "/assets/skater-lod1-BZ2AWxKg.glb",
+      "status": 200,
+      "bytes": 59539
+    },
+    {
+      "path": "/assets/elder_polo_v2-BtetTzos.webp",
+      "status": 200,
+      "bytes": 56948
+    },
+    {
+      "path": "/assets/walker_sundress_v2-BFE8lGNV.webp",
+      "status": 200,
+      "bytes": 54838
+    },
+    {
+      "path": "/assets/jogger_v2-C9gzgaTT.webp",
+      "status": 200,
+      "bytes": 54380
+    },
+    {
+      "path": "/assets/color-BV2rtnvG.jpg",
+      "status": 200,
+      "bytes": 53866
+    },
+    {
+      "path": "/assets/walker_sundress_v3-Cr_URpFD.webp",
+      "status": 200,
+      "bytes": 52946
+    },
+    {
+      "path": "/assets/elder_polo_v1-CSYkiwPP.webp",
+      "status": 200,
+      "bytes": 51396
+    },
+    {
+      "path": "/assets/dog_walker_v2-OqKOFc9M.webp",
+      "status": 200,
+      "bytes": 51022
+    },
+    {
+      "path": "/assets/walker_sundress_v1-DXI2Q-eX.webp",
+      "status": 200,
+      "bytes": 50300
+    },
+    {
+      "path": "/assets/jogger_v1-DiCCNpN-.webp",
+      "status": 200,
+      "bytes": 49136
+    },
+    {
+      "path": "/assets/elder_polo_v3-CcQ2LKVt.webp",
+      "status": 200,
+      "bytes": 49118
+    },
+    {
+      "path": "/assets/dog_walker_v1-CyCHxIXa.webp",
+      "status": 200,
+      "bytes": 46456
+    },
+    {
+      "path": "/assets/jogger_v3-C3WGfilQ.webp",
+      "status": 200,
+      "bytes": 46408
+    },
+    {
+      "path": "/assets/mural-roughness-DD_SFCYm.jpg",
+      "status": 200,
+      "bytes": 46408
+    },
+    {
+      "path": "/assets/normal-CYUCL9bN.jpg",
+      "status": 200,
+      "bytes": 45951
+    },
+    {
+      "path": "/assets/geo-mesh-worker-BGe_pMtl.js",
+      "status": 200,
+      "bytes": 45701
+    },
+    {
+      "path": "/assets/sites-DbZ0lCcz.js",
+      "status": 200,
+      "bytes": 41269
+    },
+    {
+      "path": "/assets/stroller_dad_v3-VUksnLWr.webp",
+      "status": 200,
+      "bytes": 40690
+    },
+    {
+      "path": "/assets/ground-C6JJZxMM.js",
+      "status": 200,
+      "bytes": 39922
+    },
+    {
+      "path": "/assets/bridge-north-ave-BgJsj2sY.glb",
+      "status": 200,
+      "bytes": 38775
+    },
+    {
+      "path": "/assets/stroller_dad_v2-Dt8HldOp.webp",
+      "status": 200,
+      "bytes": 37864
+    },
+    {
+      "path": "/assets/rough-DRyqwfIO.jpg",
+      "status": 200,
+      "bytes": 37429
+    },
+    {
+      "path": "/assets/rough-BXNYb3II.jpg",
+      "status": 200,
+      "bytes": 37124
+    },
+    {
+      "path": "/assets/bridge-ralph-mcgill-CsdmIq88.glb",
+      "status": 200,
+      "bytes": 35655
+    },
+    {
+      "path": "/assets/bridge-ponce-JSUkFFcb.glb",
+      "status": 200,
+      "bytes": 35631
+    },
+    {
+      "path": "/assets/dog_walker_v3-D2eLPEzF.webp",
+      "status": 200,
+      "bytes": 35342
+    },
+    {
+      "path": "/assets/skater-model-f-NB0sww.js",
+      "status": 200,
+      "bytes": 34420
+    },
+    {
+      "path": "/assets/normal-Ixg8iKIY.jpg",
+      "status": 200,
+      "bytes": 31552
+    },
+    {
+      "path": "/assets/impostors-lc3Vpa3f.png",
+      "status": 200,
+      "bytes": 31198
+    },
+    {
+      "path": "/assets/painted_wooden_bench-CHJUVtri.glb",
+      "status": 200,
+      "bytes": 31079
+    },
+    {
+      "path": "/assets/canopy-1cYdyB7n.js",
+      "status": 200,
+      "bytes": 28185
+    },
+    {
+      "path": "/assets/color-BuU1_ljC.jpg",
+      "status": 200,
+      "bytes": 27546
+    },
+    {
+      "path": "/assets/skate_trim_orm-BF0XH5X_.jpg",
+      "status": 200,
+      "bytes": 19336
+    },
+    {
+      "path": "/assets/rough-E-6uzbhF.jpg",
+      "status": 200,
+      "bytes": 16849
+    },
+    {
+      "path": "/assets/bollard-CpV2BZKX.glb",
+      "status": 200,
+      "bytes": 13423
+    },
+    {
+      "path": "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+      "status": 200,
+      "bytes": 12068
+    },
+    {
+      "path": "/assets/main-DqUyID0L.css",
+      "status": 200,
+      "bytes": 10034
+    },
+    {
+      "path": "/assets/geo-ground-xIoWfaYt.js",
+      "status": 200,
+      "bytes": 9630
+    },
+    {
+      "path": "/assets/polygon-clipping.umd-1gY3_54w.js",
+      "status": 200,
+      "bytes": 8976
+    },
+    {
+      "path": "/assets/trees-LRf-Kxcl.js",
+      "status": 200,
+      "bytes": 8092
+    },
+    {
+      "path": "/assets/highland-bridge-route-2nmkofJe.js",
+      "status": 200,
+      "bytes": 7854
+    },
+    {
+      "path": "/assets/meshopt_decoder.module-DXTYc6wn.js",
+      "status": 200,
+      "bytes": 7620
+    },
+    {
+      "path": "/assets/landmarks-p2vBVw-H.js",
+      "status": 200,
+      "bytes": 5659
+    },
+    {
+      "path": "/assets/renderer-DU-AJPQ7.js",
+      "status": 200,
+      "bytes": 5235
+    },
+    {
+      "path": "/assets/extrude-A8zeKvKL.js",
+      "status": 200,
+      "bytes": 5187
+    },
+    {
+      "path": "/assets/ramp_quarter-CCZyZ-gi.glb",
+      "status": 200,
+      "bytes": 5081
+    },
+    {
+      "path": "/assets/trail-script-BFxBLRbV.js",
+      "status": 200,
+      "bytes": 4785
+    },
+    {
+      "path": "/assets/bench_trail-aRtx1exp.glb",
+      "status": 200,
+      "bytes": 4753
+    },
+    {
+      "path": "/assets/terrain-D1r89cXw.js",
+      "status": 200,
+      "bytes": 4502
+    },
+    {
+      "path": "/assets/features-DlyzSIhB.js",
+      "status": 200,
+      "bytes": 3719
+    },
+    {
+      "path": "/assets/approach-art-Dl3qtLed.js",
+      "status": 200,
+      "bytes": 3330
+    },
+    {
+      "path": "/assets/bridges-Dd5BEuZf.js",
+      "status": 200,
+      "bytes": 2687
+    },
+    {
+      "path": "/assets/historic-districts-BZe07URH.js",
+      "status": 200,
+      "bytes": 2549
+    },
+    {
+      "path": "/brand/loader-art.svg",
+      "status": 200,
+      "bytes": 2540
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "bytes": 2276
+    },
+    {
+      "path": "/assets/eastside-zone-2-DWuwUMsO.js",
+      "status": 200,
+      "bytes": 2233
+    },
+    {
+      "path": "/assets/skate-objects-DNehMfQU.js",
+      "status": 200,
+      "bytes": 1839
+    },
+    {
+      "path": "/assets/constants-DVyGWqL-.js",
+      "status": 200,
+      "bytes": 1822
+    },
+    {
+      "path": "/assets/park-24zGpLE0.js",
+      "status": 200,
+      "bytes": 1796
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "bytes": 1502
+    },
+    {
+      "path": "/assets/streets-CviwE77d.js",
+      "status": 200,
+      "bytes": 1484
+    },
+    {
+      "path": "/assets/skatepark-DB7GBMfA.js",
+      "status": 200,
+      "bytes": 1404
+    },
+    {
+      "path": "/assets/RoomEnvironment-BC0Mq_S6.js",
+      "status": 200,
+      "bytes": 1255
+    },
+    {
+      "path": "/assets/zone7-DGmVqrFH.js",
+      "status": 200,
+      "bytes": 1241
+    },
+    {
+      "path": "/assets/zone7-view-DqF-7p-O.js",
+      "status": 200,
+      "bytes": 1213
+    },
+    {
+      "path": "/assets/placements-B1qgsQIu.js",
+      "status": 200,
+      "bytes": 1189
+    },
+    {
+      "path": "/assets/eastside-zone-6-BQNeqTje.js",
+      "status": 200,
+      "bytes": 1172
+    },
+    {
+      "path": "/assets/inman-junction-EuiGj0K_.js",
+      "status": 200,
+      "bytes": 1172
+    },
+    {
+      "path": "/assets/eastside-zone-1-BbaDUDv5.js",
+      "status": 200,
+      "bytes": 1107
+    },
+    {
+      "path": "/assets/mcgruder-access-BfuiE33r.js",
+      "status": 200,
+      "bytes": 1106
+    },
+    {
+      "path": "/assets/inman-south-paving-CTcYIrVR.js",
+      "status": 200,
+      "bytes": 1052
+    },
+    {
+      "path": "/assets/beltline-eastside-DARaoZtw.js",
+      "status": 200,
+      "bytes": 1052
+    },
+    {
+      "path": "/assets/rolldown-runtime-XKyaHtl9.js",
+      "status": 200,
+      "bytes": 1047
+    },
+    {
+      "path": "/assets/eastside-zone-5-DlRHI20r.js",
+      "status": 200,
+      "bytes": 1013
+    },
+    {
+      "path": "/assets/facts-bGIMEI3D.js",
+      "status": 200,
+      "bytes": 996
+    },
+    {
+      "path": "/assets/dobbs-access-qcbY63ib.js",
+      "status": 200,
+      "bytes": 988
+    },
+    {
+      "path": "/assets/facade-rules-0tjBs7z4.js",
+      "status": 200,
+      "bytes": 807
+    },
+    {
+      "path": "/assets/zone7-VQur7LjY.js",
+      "status": 200,
+      "bytes": 573
+    },
+    {
+      "path": "/assets/eastside-zone-2-CiFeEUjN.js",
+      "status": 200,
+      "bytes": 519
+    },
+    {
+      "path": "/assets/eastside-zone-6-CW30_GKy.js",
+      "status": 200,
+      "bytes": 515
+    },
+    {
+      "path": "/assets/eastside-zone-1-DQfHbWOc.js",
+      "status": 200,
+      "bytes": 470
+    },
+    {
+      "path": "/assets/streets-CVB33AXR.js",
+      "status": 200,
+      "bytes": 469
+    },
+    {
+      "path": "/assets/dobbs-access-sXptYfNi.js",
+      "status": 200,
+      "bytes": 444
+    },
+    {
+      "path": "/assets/RoomEnvironment-DHS0y444.js",
+      "status": 200,
+      "bytes": 383
+    }
+  ]
+}

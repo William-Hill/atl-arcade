@@ -1,6 +1,6 @@
 # Zone seams and view tests · Ralph McGill bridge, connector, look-back turn
 
-December 8 and 9, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entries are in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test; December 9, 2026 · Zone seam flicker limits on a hardware GPU).
+December 8, 9 and 12, 2026. Evidence for #484 and #490. The spec `e2e/zone-seams.spec.js` made all captures and both JSON reports. The decision entries are in `docs/decisions.md` (December 8, 2026 · Zone decal depth order and box view test; December 9, 2026 · Zone seam flicker limits on a hardware GPU).
 
 All runs used headless Chromium at 1280 × 720, `quality=high`, with pedestrians, cars and wind off. The #484 captures are from the December 9 Tesla T4 run. [seams.json](seams.json) has the December 12 Tesla T4 measurements (ANGLE, Vulkan) with the new mask and shadow settings. The #490 captures and [culling.json](culling.json) are from the software GPU (SwiftShader, December 8).
 
@@ -28,6 +28,8 @@ Checks that passed ([seams.json](seams.json)):
 - A failed load of the bridge file keeps the geodata bridge in view and the collision the same: [capture](north-approach-failed-load.jpg).
 
 ### Stability of the surface
+
+These Vulkan measurements predate the bridge and corridor rebuild. For the rebuilt geometry and the coplanar control, see the [December 14 measurements](../../docs/decisions.md#2026-12-14--ralph-mcgill-fallback-and-corridor-depth-484).
 
 The spec moves the camera by 0.8 mm and 1.6 mm. At each of the three places it takes four shots with different layers visible. The skater is hidden and the cloud clock is stopped. The test switches off shadow casting during the four-shot measurements and restores it for the report captures. In control measurements at 12 m, ground flips ranged from 0.76 % to 3.27 % with shadows, reached 0 % with no camera move and fell to 0.40 % in a run with the camera move and shadows off.
 

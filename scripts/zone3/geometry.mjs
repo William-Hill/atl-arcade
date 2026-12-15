@@ -49,12 +49,24 @@ function ribbon(points, lo, hi, lift) {
   return jsonMesh(drapeMesh(flatPolygon([...left, ...right.reverse()], [], lift), terrain));
 }
 
+// A single polygon for the whole sawcut sheet produces long slivers
+// along the bends. Clipping those against terrain can yield duplicate
+// faces after compression. Adjacent quads share the same miter points.
+function jointSheet(points) {
+  const { left, right } = ribbonEdges(points, half);
+  const mesh = { positions: [], indices: [] };
+  for (let i = 1; i < points.length; i++) {
+    flatPolygon([left[i - 1], left[i], right[i], right[i - 1]], [], trailTop + 0.019, { mesh });
+  }
+  return jsonMesh(drapeMesh(mesh, terrain));
+}
+
 function trailPart(start, end) {
   const gutter = [];
   const slabs = [];
   const skirts = [];
   const section = (a, b) => densify(slicePolyline(trail.points, a, b), 1.0);
-  const base = ribbon(section(start, end), -half, half, trailTop + 0.019);
+  const base = jointSheet(section(start, end));
   for (let s = start; s < end - 0.05; s += 3.67) {
     const line = section(s + 0.009, Math.min(s + 3.661, end));
     slabs.push(ribbon(line, -half, -0.009, trailTop + 0.028), ribbon(line, 0.009, half, trailTop + 0.028));

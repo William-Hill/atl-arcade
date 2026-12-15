@@ -1,9 +1,9 @@
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MCGRUDER_BUILDINGS } from "../level/geo/mcgruder-route.js";
 import { ZONE7_BUILDINGS } from "../level/geo/zone7.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { getDracoLoader } from "./skater-model.js";
+import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { createApproachLoader } from "./approach-loader.js";
 
 const KROG_REPLACEMENTS = [
   ZONE7_BUILDINGS.gravel, ZONE7_BUILDINGS.junction, ZONE7_BUILDINGS.stove, ZONE7_BUILDINGS.southRetail,
@@ -19,41 +19,40 @@ const PACKAGES = [
 ];
 
 export function createZone7View(scene, { showProps, approaches = true }) {
-  const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
-  const chunks = PACKAGES.filter(chunk => approaches || chunk.id === "mcgruder").map(chunk => ({ ...chunk, state: "idle" }));
-
-  function update({ x, z }) {
-    for (const chunk of chunks) {
-      if (chunk.state !== "idle") continue;
-      const [left, right, north, south] = chunk.bounds;
-      if (Math.hypot(Math.max(left - x, 0, x - right), Math.max(north - z, 0, z - south)) > chunk.prefetch) continue;
-      chunk.state = "loading";
-      loader.loadAsync(chunk.url.href).then(({ scene: art }) => {
-        art.name = "Eastside Zone 7 " + chunk.id;
-        art.traverse(object => {
-          if (!object.isMesh) return;
-          if (object.name.startsWith("Landscape_")) object.visible = showProps;
-          object.castShadow = !object.name.startsWith("Trail_");
-          object.receiveShadow = true;
-        });
-        applyDecalDepth(art);
-        scene.add(art);
-        groundCull.add(art);
-        chunk.state = "ready";
-      }).catch(error => {
-        chunk.state = "failed";
-        console.error("Eastside Zone 7 " + chunk.id, error);
+  const chunks = PACKAGES.map(chunk => ({ ...chunk, enabled: approaches || chunk.id === "mcgruder" }));
+  const loader = createApproachLoader(chunks, {
+    label: "Eastside Zone 7",
+    async load(chunk, info) {
+      const art = await loadApproachArt(chunk.url.href, info);
+      art.name = "Eastside Zone 7 " + chunk.id;
+      art.traverse(object => {
+        if (!object.isMesh) return;
+        if (object.name.startsWith("Landscape_")) object.visible = showProps;
+        object.castShadow = !object.name.startsWith("Trail_");
+        object.receiveShadow = true;
       });
-    }
-  }
+      applyDecalDepth(art);
+      return art;
+    },
+    attach(chunk, art) {
+      scene.add(art);
+      groundCull.add(art);
+    },
+    discard: (chunk, art) => disposeArt(art),
+  });
 
   return {
-    update,
+    update({ x, z }) {
+      loader.update(x, z);
+    },
     get replacedBuildings() {
-      return chunks.flatMap(chunk => chunk.state === "ready" ? chunk.buildings ?? [] : []);
+      return loader.entries.flatMap(chunk => chunk.state === "ready" ? chunk.buildings ?? [] : []);
     },
     get status() {
-      return Object.fromEntries(chunks.map(({ id, state }) => [id, state]));
+      return Object.fromEntries(loader.entries.filter(chunk => chunk.enabled).map(({ id, state }) => [id, state]));
+    },
+    get attempts() {
+      return loader.attempts;
     },
   };
 }

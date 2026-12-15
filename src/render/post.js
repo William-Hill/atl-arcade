@@ -330,6 +330,9 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
   return {
     kind: "full",
     composer,
+    get sceneTarget() {
+      return composer.readBuffer;
+    },
     gtao,
     ink,
     grade,
@@ -504,6 +507,7 @@ export function createLitePost(renderer, scene, camera, { fadeNear, fadeFar, hal
   }
   return {
     kind: "lite",
+    sceneTarget: target,
     // src/render/pbr-look.js writes the grade uniforms each frame.
     ink: pbr ? null : { uniforms: u },
     grade: pbr ? { uniforms: u } : null,

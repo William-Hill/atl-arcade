@@ -6,7 +6,7 @@ const scale = modelScale(bodyFor("marcus"));
 const clamp = (x, limit) => MathUtils.clamp(x, -limit, limit);
 const dot = (x, w) => x.reduce((sum, value, i) => sum + value * w[i], 0);
 
-function rotate(bone, axis, angle) {
+export function rotate(bone, axis, angle) {
   bone.parent.updateWorldMatrix(true, false);
   const local = axis.clone().transformDirection(bone.parent.matrixWorld.clone().invert());
   bone.rotateOnWorldAxis(local, angle);

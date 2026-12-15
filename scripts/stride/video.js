@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { skateContacts } from "../../src/render/marcus-detail.js";
 import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
+import { danceReplay } from "./dance.js";
 import { replay } from "./replay.js";
 
 // The camera follows only the simulated path. A pose change cannot
 // reframe one of the columns or change which ticks are shown.
-export async function renderComparison(scenario, weights) {
-  const count = scenario.steps.reduce((sum, step) => sum + step[0], 0) / 2;
+export async function renderComparison({ scenario, weights, fit, variants }) {
+  const play = fit ? danceReplay : replay;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(416, 540);
   const camera = new THREE.PerspectiveCamera(33, 416 / 540, 0.05, 60);
@@ -21,9 +22,11 @@ export async function renderComparison(scenario, weights) {
   floor.position.y = -0.006;
   scene.add(floor, new THREE.GridHelper(100, 50, 0x8da1af, 0x8da1af));
 
-  for (const variant of ["original", "manual", "model"]) {
+  for (const variant of variants) {
+    let index = 0;
     let player;
-    await replay(false, scenario, variant, variant === "model" ? weights : null, async (group, state, tick, model) => {
+    const params = fit ?? (variant === "model" ? weights : null);
+    await play(false, scenario, variant, params, async (group, state, tick, model) => {
       if (!player) {
         player = group;
         scene.add(group);
@@ -32,22 +35,24 @@ export async function renderComparison(scenario, weights) {
       }
       if (tick % 2) return;
       const target = new THREE.Vector3(...state.position);
-      // Widen the full-body take for the outside arm on a deep bank.
-      target.y = 0.94;
-      const look = new THREE.Vector3(-5.08, 0.93, 1.34).applyAxisAngle(scene.up, state.yaw);
-      camera.position.copy(target).add(look);
-      camera.lookAt(target);
-      sun.target.position.copy(target);
-      sun.position.copy(camera.position).add(new THREE.Vector3(1, 4, 1));
-      renderer.render(scene, camera);
-      const save = index => window.saveFrame(variant, index, renderer.domElement.toDataURL("image/jpeg", 0.96).split(",")[1]);
-      await save(tick / 2);
-      // Repeat the same transitions from the front to see the skate heading.
-      target.y = 0.39;
-      camera.position.copy(target).add(new THREE.Vector3(2.5, 1.26, 0.39).applyAxisAngle(scene.up, state.yaw));
-      camera.lookAt(target);
-      renderer.render(scene, camera);
-      await save(count + tick / 2);
+      const take = async (name, height, offset) => {
+        target.y = height;
+        camera.position.copy(target).add(offset.applyAxisAngle(scene.up, state.yaw));
+        camera.lookAt(target);
+        sun.target.position.copy(target);
+        sun.position.copy(camera.position).add(new THREE.Vector3(1, 4, 1));
+        renderer.render(scene, camera);
+        const jpeg = renderer.domElement.toDataURL("image/jpeg", 0.96).split(",")[1];
+        await window.saveFrame(variant, name, index, jpeg);
+      };
+      if (fit) {
+        await take("front", 0.93, new THREE.Vector3(3.94, 0.42, 0.30));
+        await take("back", 0.93, new THREE.Vector3(-3.9, 0.56, -0.92));
+      } else {
+        await take("back", 0.94, new THREE.Vector3(-5.08, 0.93, 1.34));
+        await take("front", 0.39, new THREE.Vector3(2.5, 1.26, 0.39));
+      }
+      index++;
     });
     scene.remove(player);
   }

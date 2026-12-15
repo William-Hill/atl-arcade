@@ -1,0 +1,60 @@
+const mean = values => values.reduce((sum, x) => sum + x, 0) / values.length;
+const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+
+// Pick the lowest hip on each beat from the original take. Skip entry,
+// which starts partway through the first dip. Include transitions in guards.
+export function accents(original, bpm) {
+  const dips = [];
+  for (let beat = 1; beat < 6; beat++) {
+    const start = Math.round(beat * 3600 / bpm);
+    const end = Math.round((beat + 1) * 3600 / bpm);
+    const indices = original.flatMap(({ tick }, i) => tick >= start && tick < end ? [i] : []);
+    const dip = indices.reduce((a, b) => original[a].hip < original[b].hip ? a : b);
+    dips.push({ indices, dip, side: beat % 2 });
+  }
+  return dips;
+}
+
+export function danceScore(frames, original, bpm) {
+  if (frames.length !== original.length) throw Error("Mismatched dance replays");
+  const errors = [];
+  const lifts = [];
+  const offsets = [];
+  for (const { indices, dip, side } of accents(original, bpm)) {
+    const height = i => frames[i].wrists[side][1];
+    lifts.push(height(dip) - original[dip].wrists[side][1]);
+    const peak = indices.reduce((a, b) => height(a) > height(b) ? a : b);
+    offsets.push(Math.abs(peak - dip) / 60);
+    // A 100 ms window centred on each dip. The artistic target is a
+    // wrist 10 cm above the head joint throughout that accent.
+    for (let i = dip - 3; i <= dip + 3; i++) {
+      errors.push(Math.abs(height(i) - frames[i].head - 0.10));
+    }
+  }
+  let peakSpeed = 0;
+  let peakAcceleration = 0;
+  let skateDelta = 0;
+  let yawDelta = 0;
+  for (const [i, frame] of frames.entries()) {
+    if (frame.tick !== original[i].tick) throw Error("Dance ticks out of sync");
+    for (const [side, wrist] of frame.wrists.entries()) {
+      const foot = frame.feet[side];
+      const base = original[i].feet[side];
+      skateDelta = Math.max(skateDelta, Math.hypot(foot.x - base.x, foot.z - base.z, foot.gap - base.gap));
+      yawDelta = Math.max(yawDelta, Math.abs(foot.yaw - base.yaw));
+      if (i < 1) continue;
+      const last = frames[i - 1].wrists[side];
+      peakSpeed = Math.max(peakSpeed, distance(wrist, last) * 60);
+      if (i < 2) continue;
+      const prev = frames[i - 2].wrists[side];
+      const predicted = last.map((x, j) => 2 * x - prev[j]);
+      peakAcceleration = Math.max(peakAcceleration, distance(wrist, predicted) * 3600);
+    }
+  }
+  const result = {
+    meanErrorCm: mean(errors) * 100, meanLiftCm: mean(lifts) * 100, peakOffsetMs: mean(offsets) * 1000,
+    peakSpeed, peakAcceleration, skateDeltaMm: skateDelta * 1000, yawDelta,
+  };
+  if (!Object.values(result).every(Number.isFinite)) throw Error("Invalid dance score");
+  return result;
+}

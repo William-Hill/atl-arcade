@@ -38,7 +38,7 @@ function supportProbe(model, foot) {
 
 // Marcus bind-space ankle to truck midpoint, as in marcus-strides.mjs.
 // Track a rolling wheel's axis, not the direction of the player capsule.
-function truck(model, foot) {
+export function truck(model, foot) {
   const bind = foot.getWorldQuaternion(new Quaternion()).normalize().invert();
   const center = new Vector3(0.053, -0.290815, 0).multiplyScalar(modelScale(body));
   const gap = supportProbe(model, foot);

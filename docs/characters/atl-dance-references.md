@@ -107,7 +107,7 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Animator spec (1 bar loop).**
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
-- Shoulders: rise once through center on each sweep and settle at the side. Let the fists crest slightly later, following the same rounded arc.
+- Shoulders: rise through center on each sweep. For Marcus, add a smaller second lift as the hands change direction. Let the fists follow the shoulders slightly later.
 - Arms: keep both elbows close to the ribs and below the wrists. Curl the fingers into fists with the thumbs resting outside. Sweep both fists together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
 - Torso: rock from one side to the other each beat, leaning forward slightly into the low point.
 - Head: a small nod in time with the shoulder lift.

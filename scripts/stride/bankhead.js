@@ -60,10 +60,10 @@ export function bankheadAccent(bone, arms, fixed, weights) {
       joint.position.copy(joint.parent.worldToLocal(target));
     }
 
-    // In Kia Barnes's loop the shoulders crest through center and settle
-    // at the sides. Aim the clavicles at that arc to absorb the clip's
-    // double bounce while keeping the tilt across the chest.
-    const height = ankles + 1.06 + 0.04 * rise;
+    // Keep the main lift through center from Kia Barnes's loop. Layer a
+    // smaller rebound at the side without speeding up the head or torso.
+    const rebound = Math.cos(4 * Math.PI * beat);
+    const height = ankles + 1.044 + 0.028 * rise + 0.029 * rebound;
     const shoulderY = (position(arms[0].upper).y + position(arms[1].upper).y) / 2;
     for (const { shoulder, upper } of arms) {
       saveBone(shoulder);
@@ -73,7 +73,8 @@ export function bankheadAccent(bone, arms, fixed, weights) {
     }
     // Both hands follow the same lateral arc just behind the torso.
     const follow = Math.sin(Math.PI * (beat - 0.12));
-    const pulse = Math.cos(2 * Math.PI * (beat - 0.14));
+    const pulse = 0.55 * Math.cos(2 * Math.PI * (beat - 0.14))
+      + 0.6 * Math.cos(4 * Math.PI * (beat - 0.06));
     const center = (position(arms[0].upper).z + position(arms[1].upper).z) / 2;
     return arms.map(({ upper, elbow, hand }, index) => {
       const side = index === 0 ? -1 : 1;

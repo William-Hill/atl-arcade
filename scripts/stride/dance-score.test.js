@@ -101,18 +101,37 @@ it("measures each wrist's delay and a flared elbow independently of spacing", ()
   expect(missed.meanErrorCm).toBeCloseTo(0);
 });
 
+it("requires a smaller shoulder rebound at every side turn", () => {
+  const frames = bankheadReplay();
+  const original = bankheadReplay();
+  expect(bankheadScore(frames, original).maxReboundCm).toBeLessThan(1);
+  for (const frame of frames) {
+    for (const shoulder of frame.shoulders) {
+      shoulder[1] += 0.03 * Math.cos(4 * Math.PI * frame.phase);
+    }
+  }
+  const score = bankheadScore(frames, original);
+  expect(score.minReboundCm).toBeGreaterThan(2);
+  expect(score.maxReboundCm).toBeLessThan(4);
+
+  for (const frame of frames) {
+    if (frame.phase >= 3 && frame.phase < 4) frame.shoulders = original[frame.tick].shoulders;
+  }
+  expect(bankheadScore(frames, original).minReboundCm).toBeLessThan(1);
+});
+
 it("catches the old double bounce and a hitch in just one wrist", () => {
   const frames = bankheadReplay();
   for (const frame of frames) {
     for (const shoulder of frame.shoulders) {
-      shoulder[1] = 1.5 - 0.03 * Math.cos(4 * Math.PI * frame.phase);
+      shoulder[1] = 1.5 - 0.045 * Math.cos(4 * Math.PI * frame.phase);
     }
   }
-  frames[95].wrists[1][1] += 0.02;
+  frames[95].wrists[1][1] += 0.03;
   const score = bankheadScore(frames, bankheadReplay());
   expect(score.minArcCm).toBeCloseTo(0);
-  expect(score.shoulderRmsPerBeat2).toBeGreaterThan(2);
-  expect(score.wristRmsPerBeat2).toBeGreaterThan(2.5);
+  expect(score.shoulderRmsPerBeat2).toBeGreaterThan(3.8);
+  expect(score.wristRmsPerBeat2).toBeGreaterThan(5);
 });
 
 it("detects a late shrug and a dropped hand", () => {

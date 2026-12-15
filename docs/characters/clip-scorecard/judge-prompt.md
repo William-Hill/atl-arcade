@@ -75,7 +75,7 @@ The baseline prompt above did not say that the game turns the skater in code for
 
 For the next run, replace the Bankhead Bounce glossary entry with the movement from [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592).
 
-> Bankhead Bounce (dance): the torso rocks side to side. The shoulders rise once through center and settle at the side on each sweep. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and tucked. Each forearm stays on its own side.
+> Bankhead Bounce (dance): the torso rocks side to side. The shoulders rise through center and give a lighter bounce at each side. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and tucked. Each forearm stays on its own side.
 
 ## Notes on the design
 

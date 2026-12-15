@@ -90,6 +90,7 @@ export function bankheadScore(frames, original) {
   const wristHeights = [0, 1].map(i => frame => frame.wrists[i][1]);
   const arcs = [];
   const shrugs = [];
+  const rebounds = [];
   const delays = [];
   for (let beat = 1; beat < 5; beat++) {
     const side = beat % 2 ? -1 : 1;
@@ -100,6 +101,11 @@ export function bankheadScore(frames, original) {
     const drop = height => mean(centerFrames.map(height)) - mean(accent.map(height));
     arcs.push(drop(shoulderY), ...wristHeights.map(drop));
     shrugs.push(drop(frame => shoulderY(frame) - frame.hip));
+    // A rebound has a valley on both sides of the smaller crest.
+    const valley = start => Math.min(...active
+      .filter(frame => Math.abs(frame.phase - beat - start) <= 0.125)
+      .map(shoulderY));
+    rebounds.push(Math.max(...accent.map(shoulderY)) - Math.max(valley(0.25), valley(0.75)));
     const sweep = frames.filter(frame => Math.abs(frame.phase - beat) <= 0.25);
     torso.push(side * mean(accent.map(torsoZ)));
     // Check each hand. One sweeping wrist can mask a stationary one.
@@ -125,6 +131,8 @@ export function bankheadScore(frames, original) {
     maxWristDelayBeats: Math.max(...delays),
     minArcCm: Math.min(...arcs) * 100,
     minShrugCm: Math.min(...shrugs) * 100,
+    minReboundCm: Math.min(...rebounds) * 100,
+    maxReboundCm: Math.max(...rebounds) * 100,
     shoulderRmsPerBeat2: rmsBounce(active, shoulderY),
     wristRmsPerBeat2: Math.max(...wristHeights.map(height => rmsBounce(active, height))),
     ...guards,

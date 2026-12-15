@@ -5,23 +5,23 @@ import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { STYLE, dancesFor } from "../../src/sim/skate/constants.js";
 import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { createSkater, stepSkater } from "../../src/sim/skate/skater.js";
+import { bankheadAccent } from "./bankhead.js";
 import { rotate } from "./correction.js";
 import { truck } from "./replay.js";
 
 const position = bone => bone.getWorldPosition(new Vector3());
-const clip = "dance_snaplean";
-const slot = dancesFor(STYLE.moves[0], "marcus").findIndex(dance => dance.clip === clip);
+
 const step = 1 / 60;
 const forward = new Vector3(1, 0, 0);
 const across = new Vector3(0, 0, 1);
 
 // Straight-line replay. Marcus faces +X, and his left hand is on -Z.
 // Read the actual lean so the lift follows a blended pose on entry and exit.
-function accent(bone, arms, fixed, weights) {
+function snapLeanAccent(bone, arms, fixed, weights) {
   const chest = bone("Spine1");
   const head = bone("Head");
   return ({ blend, legs, saveBone }) => {
-    const weight = blend.weights[clip] ?? 0;
+    const weight = blend.weights.dance_snaplean ?? 0;
     if (!weight) return null;
     const lean = position(head).z - position(legs.hips).z;
     const side = Math.sign(lean);
@@ -45,22 +45,29 @@ function accent(bone, arms, fixed, weights) {
   };
 }
 
-export async function danceReplay(small, { bpm, speed }, variant, fit, draw) {
+export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }, variant, fit, draw) {
+  const slot = dancesFor(STYLE.moves[0], "marcus").findIndex(dance => dance.clip === clip);
+  if (slot < 0) throw Error("Unknown dance " + clip);
   const model = await loadSkaterModel("marcus", null, { small });
   const bone = name => model.skinnedMesh.skeleton.bones.find(b => b.name.endsWith(name));
   const arms = ["Left", "Right"].map(side => ({
-    upper: bone(side + "Arm"), elbow: bone(side + "ForeArm"), hand: bone(side + "Hand"),
+    shoulder: bone(side + "Shoulder"), upper: bone(side + "Arm"),
+    elbow: bone(side + "ForeArm"), hand: bone(side + "Hand"),
   }));
   const feet = ["Left", "Right"].map(side => truck(model, bone(side + "Foot")));
   const hips = bone("Hips");
   const head = bone("Head");
   const fixed = variant === "fixed" || variant === "model" ? fit.fixed : 0;
-  const correct = accent(bone, arms, fixed, variant === "model" ? fit.weights : []);
+  const weights = variant === "model" ? fit.weights : [];
+  const correct = clip === "dance_bankhead"
+    ? bankheadAccent(arms, fixed, weights)
+    : snapLeanAccent(bone, arms, fixed, weights);
+  let phase;
   let inputs;
   const view = createSkaterView({
     footIk: !small,
     sampleGround: FLAT_GROUND.sampleGround,
-    strideLayer: variant === "original" ? null : pose => { inputs = correct(pose); },
+    strideLayer: variant === "original" ? null : pose => { inputs = correct(pose, phase); },
   });
   view.attachModel(model);
   const env = { skater: "marcus", bpm, skate: skateFor(bodyFor("marcus")) };
@@ -70,15 +77,17 @@ export async function danceReplay(small, { bpm, speed }, variant, fit, draw) {
   const beat = 3600 / bpm;
   // Start from coast, hold for three two-beat loops, then coast out.
   for (let tick = -30; tick < Math.ceil(6 * beat) + 42; tick++) {
+    phase = tick / beat;
     state = stepSkater(state, { style1: tick >= 0 && tick < 5 * beat }, step, FLAT_GROUND, env);
     view.sync(state, step, { time: (tick + 30) * step, bpm });
     if (tick >= 0 && tick < 6 * beat && view.clip !== clip) {
-      throw Error(`Expected Snap Lean at ${bpm} BPM, tick ${tick}. Got ${view.clip}`);
+      throw Error(`Expected ${clip} at ${bpm} BPM, tick ${tick}. Got ${view.clip}`);
     }
     // Remove horizontal travel while retaining the contact solver's height.
     const origin = new Vector3(state.position[0], 0, state.position[2]);
     frames.push({
-      tick, hip: position(hips).y, head: position(head).y,
+      tick, phase, hip: position(hips).y, head: position(head).y,
+      shoulderY: arms.map(arm => position(arm.upper).y),
       wrists: arms.map(arm => position(arm.hand).sub(origin).toArray()),
       feet: feet.map(read => read(true)), inputs,
     });

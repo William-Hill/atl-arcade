@@ -5,8 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = "reports/capture/stride";
-const dance = process.argv.includes("--dance");
-const { holdout, weights, fit } = JSON.parse(readFileSync(dir + (dance ? "/dance.json" : "/eval.json")));
+const bankhead = process.argv.includes("--bankhead");
+const dance = bankhead || process.argv.includes("--dance");
+const report = bankhead ? "bankhead" : dance ? "dance" : "eval";
+const movie = bankhead ? "bankhead" : dance ? "snap-lean" : "marcus";
+const { holdout, weights, fit, clip } = JSON.parse(readFileSync(join(dir, report + ".json")));
 const scenario = holdout.find(run => dance ? run.bpm === 90 : run.name === "carve");
 const variants = ["original", dance ? "fixed" : "manual", "model"];
 const takes = dance ? ["front", "back"] : ["back", "front"];
@@ -20,15 +23,18 @@ try {
     await page.evaluate(async args => {
       const { renderComparison } = await import("/scripts/stride/video.js");
       await renderComparison(args);
-    }, { scenario, weights, fit, variants });
+    }, { scenario: { ...scenario, clip }, weights, fit, variants });
   });
 
   const inputs = takes.flatMap(name => variants.flatMap(variant =>
     ["-framerate", "30", "-i", join(frames, variant + "-" + name + "-%d.jpg")]));
+  const danceName = bankhead ? "Bankhead Bounce" : "Snap Lean";
   const titles = dance
-    ? ["Snap Lean    /    90 BPM    /    Front", "Snap Lean    /    90 BPM    /    Back"]
+    ? takes.map(view => danceName + "    /    90 BPM    /    " + view)
     : ["Push into a turn    /    Normal speed", "Push into a turn    /    Half speed"];
-  const labels = dance
+  const labels = bankhead
+    ? ["BEFORE  /  Current gameplay", "AFTER  /  Fixed arm sweep", "AFTER  /  Fixed sweep + ML"]
+    : dance
     ? ["BEFORE  /  Current gameplay", "AFTER  /  Fixed elbow bend", "AFTER  /  Fixed bend + ML"]
     : ["Before  /  Current gameplay", "After  /  Hand corrections", "After  /  Hand corrections + ML"];
   const compose = titles.map((title, i) => {
@@ -43,7 +49,7 @@ try {
   });
   compose.push("[take0][take1]concat=n=2:v=1:a=0,fps=30");
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...inputs, "-filter_complex", compose.join(";"), "-pix_fmt", "yuv420p",
-    "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", dir + (dance ? "/snap-lean.mp4" : "/marcus.mp4")]);
+    "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", join(dir, movie + ".mp4")]);
 } finally {
   rmSync(frames, { recursive: true, force: true });
 }

@@ -171,24 +171,27 @@ export function vehicleLod2(kind, scene) {
 // ?quality=low|phone) skips the 1024 px rigged GLBs.
 export async function loadCarModels(
   kinds = Object.keys(CAR_MODEL_URLS),
-  { lod0 = !lowTierParam() } = {},
+  { paceModels = null, lod0 = !lowTierParam() } = {},
 ) {
   const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
+  if (paceModels) loader.register(paceModels);
   const want = kinds.filter((k) => CAR_MODEL_URLS[k]);
   const [lods, ...near] = await Promise.all([
     loader.loadAsync(CAR_LOD_URL),
     ...(lod0 ? want.map((k) => loader.loadAsync(CAR_MODEL_URLS[k])) : []),
   ]);
-  return Object.fromEntries(
-    want.map((k, j) => [
-      k,
-      {
-        lod0: lod0 ? vehicleModel(k, near[j].scene) : null,
-        lod1: vehicleModel(k, lods.scene, `${k}_lod1_`),
-        lod2: vehicleLod2(k, lods.scene),
-      },
-    ]),
-  );
+  const models = {};
+  for (const [j, k] of want.entries()) {
+    if (paceModels) await new Promise(requestAnimationFrame);
+    models[k] = {
+      lod0: lod0 ? vehicleModel(k, near[j].scene) : null,
+      lod1: vehicleModel(k, lods.scene, `${k}_lod1_`),
+      lod2: vehicleLod2(k, lods.scene),
+    };
+  }
+  // Leave a frame between the final geometry transform and building all the car batches.
+  if (paceModels) await new Promise(requestAnimationFrame);
+  return models;
 }
 
 const indexCount = (g) =>

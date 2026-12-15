@@ -64,7 +64,23 @@ export function fadeLodsFor(distance, lod0Distance, drawDistance, band) {
 // reads ?lodfade=0). `clock` gives the time in seconds.
 // `tint(p)` gives a placement its own color ([r, g, b] times the template
 // colors), or null.
-export function createPropBatch(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}) {
+export function createPropBatch(placements, templates, material, options) {
+  return batchSteps(placements, templates, material, options, false).next().value;
+}
+
+// Yield between geometry, placement and bounds. Publish the complete batch
+// in one step so culling never observes a partial set of instances.
+export async function buildPropBatch(placements, templates, material, options) {
+  const steps = batchSteps(placements, templates, material, options, true);
+  let step = steps.next();
+  while (!step.done) {
+    await new Promise(requestAnimationFrame);
+    step = steps.next();
+  }
+  return step.value;
+}
+
+function* batchSteps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}, sliced) {
   const fading = new Set(fade ? fade.kinds.filter((k) => templates[k] && templates[`${k}_lod1`]) : []);
   const kinds = [...new Set(placements.map((p) => p.kind))].filter((k) => templates[k]).sort();
   const geoms = new Map();
@@ -100,6 +116,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
     const [g0, g1 = g0] = pair.map((g) => mesh.addGeometry(g));
     ids.set(kind, [g0, g1]);
   }
+  if (sliced) yield;
   const lodIds = new Int32Array(used.length * 2);
   // The instance of each placement, and its far instance (-1 for none).
   const inst = new Int32Array(used.length * 2).fill(-1);
@@ -132,8 +149,11 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
   // For the tests and the console: the fade count now.
   mesh.userData.lodFade = fader.info;
   // The bounds of the whole batch, for the culling of the batch itself.
+  if (sliced) yield;
   mesh.computeBoundingBox();
+  if (sliced) yield;
   mesh.computeBoundingSphere();
+  if (sliced) yield;
   for (const pair of geoms.values()) for (const g of pair) g.dispose();
 
   const band = fade?.band ?? 0;

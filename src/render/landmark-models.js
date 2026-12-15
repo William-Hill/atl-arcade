@@ -212,13 +212,17 @@ function shadowLights(scene) {
 
 export function createLandmarkModels(
   levelName,
-  { keys = LANDMARK_MODEL_KEYS, after = null } = {},
+  { paceModels = null, keys = LANDMARK_MODEL_KEYS, after = null } = {},
 ) {
   const root = new THREE.Group();
   root.name = "landmark-models";
   const info = { models: 0, triangles: 0, textures: 0, sections: 0, shadowTriangles: 0 };
   const cache = new Map();
+  // A single shared texture can resolve several buildings together. Spread
+  // their first draws out even when all their decodes finish in one frame.
+  let placement = Promise.resolve();
   const loader = new GLTFLoader();
+  if (paceModels) loader.register(paceModels);
   loader.setDRACOLoader(getDracoLoader());
   // First in the list: GLTFLoader asks its plugins in order, and its own
   // EXT_texture_webp plugin would take a WebP texture before this one (#190).
@@ -254,6 +258,10 @@ export function createLandmarkModels(
       keys.map(async (k) => {
         const site = sites.buildings[k] ?? sites.bridges[k];
         const gltf = await loader.loadAsync(URLS[k]);
+        if (paceModels) {
+          placement = placement.then(() => new Promise(requestAnimationFrame));
+          await placement;
+        }
         const shadowParts = [];
         for (const [name, levels] of lodGroups(gltf.scene.children)) {
           // Each group (a building, or a section of one) switches from its

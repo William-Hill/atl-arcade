@@ -539,13 +539,14 @@ function cardTree(species, sp, rand, grow, crown, halfW, halfH, top, swayOf, col
 // cards under `<name>_lod1` (the street kit convention). `season` is one of
 // SEASONS; another value gives summer. With `cards`, the detailed trees get
 // the leaf cards (the pbr look).
-export function treeTemplates({ season = "summer", cards = false } = {}) {
+export function treeTemplates({ season = "summer", cards = false, available = {} } = {}) {
   const s = SEASONS.includes(season) ? season : "summer";
   const out = {};
   for (const species of Object.keys(TREE_SPECIES)) {
     for (let v = 0; v < TREE_VARIANTS; v += 1) {
-      out[`tree:${species}:${v}`] = treeTemplate(species, v, 0, s, { cards });
-      out[`tree:${species}:${v}_lod1`] = treeTemplate(species, v, 1, s);
+      const kind = `tree:${species}:${v}`;
+      if (!available[kind]) out[kind] = treeTemplate(species, v, 0, s, { cards });
+      if (!available[`${kind}_lod1`]) out[`${kind}_lod1`] = treeTemplate(species, v, 1, s);
     }
   }
   return out;

@@ -88,7 +88,7 @@ function toonRamp() {
 // (#518): this view uses that material, so it loads no trim texture. When
 // that view is not there or fails, this view loads its own trim sheet.
 // The result has `material`: a promise of the material of this view.
-export function createSkateparkView(skatepark, { look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM, shared = null } = {}) {
+export function createSkateparkView(skatepark, { paceModels = null, look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM, shared = null } = {}) {
   const group = new THREE.Group();
   group.name = `skatepark-${skatepark.id}`;
   const files = [...new Set(skatepark.placements.map((p) => p.file))];
@@ -100,7 +100,9 @@ export function createSkateparkView(skatepark, { look = "toon", after = null, lo
   const loaderFor = (keep) => {
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((url) => trimTextureUrl(url, textures, keep));
-    return new GLTFLoader(manager).setDRACOLoader(getDracoLoader());
+    const loader = new GLTFLoader(manager).setDRACOLoader(getDracoLoader());
+    if (paceModels) loader.register(paceModels);
+    return loader;
   };
   const first = loaderFor(look === "pbr" ? ["color", "normal", "orm"] : ["color"]);
   const rest = loaderFor([]);

@@ -87,7 +87,7 @@ export function poseClip(pose) {
 // `crowd` (the walker pool size, needs WEBGL_multi_draw) draws the other
 // walkers as baked people too; figureSkip then hides every instanced figure
 // of peds-view.js, also while the GLBs load (unless they fail).
-export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
+export function createPedModels({ paceModels = null, prepare = null, count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
   const group = new THREE.Group();
   group.name = "ped-models";
   const skip = new Set();
@@ -97,6 +97,7 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
   const gltfs = {};
   const images = {};
   const loader = new GLTFLoader();
+  if (paceModels) loader.register(paceModels);
   loader.setDRACOLoader(getDracoLoader());
   const imageLoader = new THREE.ImageLoader();
   // The looks (ped-variants.js): a person and an outfit variant per walker.
@@ -126,6 +127,7 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
     }
     return variantMats.get(key);
   }
+  let readyRigs = 0;
   const ready = Promise.resolve(after)
     .then(() =>
       Promise.all([
@@ -144,7 +146,15 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
           if (base && variants[kind]?.length) atlases[kind] = (material) => atlasMaterial(material, lookAtlas(base, variants[kind].map((f) => images[f])));
         }
         const tile = new THREE.Color();
-        crowdView = await createPedCrowd(gltfs, {
+        const baked = await createPedCrowd(gltfs, {
+          renderer: prepare,
+          async prepareLooks(kind, material) {
+            for (let i = 1; i <= (variants[kind]?.length ?? 0); i++) {
+              await new Promise(requestAnimationFrame);
+              const variant = variantMaterial(material, kind, i);
+              if (variant.map) prepare.initTexture(variant.map);
+            }
+          },
           people: PED_MODEL_KINDS,
           kindOf: (id) => looks.of(id)?.kind ?? personFor(id),
           // The batch color of a walker: its atlas tile (atlasMaterial).
@@ -158,8 +168,20 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
           size: crowd,
           frames: crowdFramesFor(crowdFrames),
         });
+        if (prepare) {
+          // The first skinned draw also initializes its driver pipeline.
+          // Attach the closest rig first, then the remaining rigs and the
+          // baked walkers on separate draws.
+          for (const limit of new Set([Math.min(1, count), count])) {
+            readyRigs = limit;
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+          }
+        }
+        crowdView = baked;
         group.add(crowdView.group);
       }
+      readyRigs = count;
       stats.loaded = true;
     })
     .catch((err) => {
@@ -294,9 +316,9 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
       skip.clear();
       stats.drawn = 0;
       stats.crowd = 0;
-      if (!stats.loaded || !state) return;
+      if ((!readyRigs && !stats.loaded) || !state) return;
       looks.refresh(state);
-      const want = nearestWalkers(state.peds, camera.x, camera.z, count);
+      const want = nearestWalkers(state.peds, camera.x, camera.z, readyRigs);
       const byId = new Map(state.peds.map((w) => [w.id, w]));
       const people = new Map(want.map((id) => [id, looks.of(id) ?? { kind: personFor(id), v: 0 }]));
       for (const slot of pool) if (people.get(slot.id)?.kind !== slot.kind) slot.id = -1;

@@ -13,7 +13,7 @@ import { mergeMeshes } from "../level/geo/extrude.js";
 import { seasonColors, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
 import { createMuralAtlas, createMuralMaterial } from "./murals.js";
 import { ALBEDO, ALBEDO_GLSL, CONCRETE, FACADE_CALIBRATION, FACADE_FADE, PLASTER_SCAN, WALL_GRAIN, windowColorGlsl, windowMean } from "./pbr-palette.js";
-import { createPropBatch } from "./prop-batch.js";
+import { buildPropBatch, createPropBatch } from "./prop-batch.js";
 import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOOKS, ROUGHNESS, WALL_AO, litMaterial } from "./look.js";
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
 import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
@@ -837,11 +837,11 @@ export const TREE_GLB_URLS = {
 // `glbTrees` the Blender tree templates come too; a species that fails
 // keeps its procedural tree.
 // `timeoutMs` is the limit for each extra GLB and tree GLB.
-export async function loadPropTemplates({ glbTrees = false, timeoutMs = EXTRA_PROP_TIMEOUT_MS } = {}) {
+export async function loadPropTemplates({ paceTrees = null, glbTrees = false, timeoutMs = EXTRA_PROP_TIMEOUT_MS } = {}) {
   const kinds = Object.keys(EXTRA_PROP_URLS);
   const extras = kinds.map((k) => withTimeout(loadKitTemplates(EXTRA_PROP_URLS[k]), timeoutMs, k));
   const species = glbTrees ? Object.keys(TREE_GLB_URLS) : [];
-  const treeLoads = species.map((k) => withTimeout(loadKitTemplates(TREE_GLB_URLS[k]), timeoutMs, `tree ${k}`));
+  const treeLoads = species.map((k) => withTimeout(loadKitTemplates(TREE_GLB_URLS[k], paceTrees), timeoutMs, `tree ${k}`));
   const [kit, results, treeResults] = await Promise.all([loadKitTemplates(), Promise.allSettled(extras), Promise.allSettled(treeLoads)]);
   for (const problem of addExtraTemplates(kit, kinds, results)) console.warn(`extra prop: ${problem}`);
   treeResults.forEach((r, i) => {
@@ -933,8 +933,10 @@ export function treeTint(p) {
 }
 
 // Reads the kit GLB into plain templates: { kind: { positions, indices, colors } }.
-export async function loadKitTemplates(url = KIT_URL) {
-  const gltf = await new GLTFLoader().setDRACOLoader(getDracoLoader()).loadAsync(url);
+export async function loadKitTemplates(url = KIT_URL, paceTrees = null) {
+  const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
+  if (paceTrees) loader.register(paceTrees);
+  const gltf = await loader.loadAsync(url);
   const templates = {};
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
@@ -1255,15 +1257,20 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // `impostors` is false) and the baked leaf cut.
   const treeCost = { impostorKinds: 0, atlasBytes: 0, bakeMs: 0, leafCut: "procedural", leafBakeBytes: 0, leafBakeMs: 0 };
   const treeAtlas = { pixels: null, size: 0 };
-  function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
+  function prepareGroundLight(placements) {
+    const groundLight = materials.surface.userData.setGroundLight?.(placements);
+    if (groundLight) props.groundLight = groundLight;
+  }
+  async function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
     // in the colors of the season.
+    if (prepared) await new Promise(requestAnimationFrame);
     const glb = leaves && !lightTrees ? glbTreeTemplates(templates, season) : {};
     let far = {};
     if (renderer && impostors && Object.keys(glb).length) {
       const t0 = performance.now();
-      const baked = bakeTreeImpostors(renderer, glb, { material: prepared?.atlas });
+      const baked = await bakeTreeImpostors(renderer, glb, { material: prepared?.atlas, sliced: Boolean(prepared) });
       far = baked.templates;
       treeCost.impostorKinds = Object.keys(far).length;
       treeCost.atlasBytes = baked.bytes;
@@ -1282,7 +1289,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       treeCost.leafCut = "baked";
       propMaterial.material.userData.leafBaked = true;
     }
-    const all = trees ? { ...templates, ...treeTemplates({ season, cards: leaves ? leafCards : false }), ...glb, ...far } : templates;
+    const available = { ...glb, ...far };
+    const all = trees ? { ...templates, ...treeTemplates({ season, cards: leaves ? leafCards : false, available }), ...available } : templates;
     const glbKinds = new Set(Object.keys(glb));
     // Each GLB tree gets its own turn when the data gives none.
     const placed = (trees ? withProceduralTrees(placements) : placements).map((prop) => {
@@ -1293,9 +1301,11 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (fade) TREE_UNIFORMS.uLodFade.value.set(lod0Distance - TREE_FADE_BAND, lod0Distance);
     // The lamp pools and the mulch under the trees on the pbr ground
     // (ground-light.js): one map, baked once from the same placements.
-    const groundLight = materials.surface.userData.setGroundLight?.(placed);
-    if (groundLight) props.groundLight = groundLight;
-    propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
+    if (!props.groundLight) prepareGroundLight(placed);
+    const batchOptions = { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null };
+    propBatch = prepared
+      ? await buildPropBatch(placed, all, materials.props, batchOptions)
+      : createPropBatch(placed, all, materials.props, batchOptions);
     if (leaves) propBatch.mesh.customDepthMaterial = prepared?.depth ?? createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
     // The props are the meshes of the gated sight cut in the AO normal pass.
     if (sightCut) markSightCut(propBatch.mesh.geometry);
@@ -1345,6 +1355,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     buildIn: buildInState,
     // The sight cut of the props: { uCutTarget, uCutStrength }, or null.
     sightCut,
+    prepareGroundLight,
     addProps,
     // Shows each prop at one level of detail by its distance from the
     // camera, and hides the far props and depth tiles.

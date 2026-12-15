@@ -77,7 +77,7 @@ export function createTreeImpostorMaterial() {
 
 // Draws the atlas with `renderer` and returns { templates: { `${kind}_lod1` },
 // atlas, bytes }. The atlas becomes TREE_UNIFORMS.uTreeAtlas.
-export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views, material = createTreeImpostorMaterial() } = {}) {
+export async function bakeTreeImpostors(renderer, templates, { sliced = false, cell = IMPOSTOR.cell, views = IMPOSTOR.views, material = createTreeImpostorMaterial() } = {}) {
   const kinds = Object.keys(templates).sort();
   const grid = atlasGrid(kinds.length * views);
   const px = grid * cell;
@@ -85,10 +85,20 @@ export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, v
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera();
   const saved = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), autoClear: renderer.autoClear };
+  const restore = () => {
+    renderer.setRenderTarget(saved.target);
+    renderer.setClearColor(saved.color, saved.alpha);
+    renderer.autoClear = saved.autoClear;
+  };
   renderer.autoClear = false;
   const out = {};
   let n = 0;
   for (const kind of kinds) {
+    if (sliced && n > 0 && n % (6 * views) === 0) {
+      restore();
+      await new Promise(requestAnimationFrame);
+      renderer.autoClear = false;
+    }
     const t = templates[kind];
     const ext = impostorExtent(t);
     const geom = templateGeometry(t);
@@ -134,16 +144,18 @@ export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, v
     geom.dispose();
     out[`${kind}_lod1`] = impostorTemplate(ext, cells);
   }
-  renderer.setRenderTarget(saved.target);
-  renderer.setClearColor(saved.color, saved.alpha);
-  renderer.autoClear = saved.autoClear;
+  restore();
   material.dispose();
   // Read back once into a plain texture with mips: sampling the render
   // target itself gave black on some GPUs (SwiftShader).
   const pixels = new Uint8Array(px * px * 4);
-  renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
-  renderer.setRenderTarget(saved.target);
-  target.dispose();
+  try {
+    if (sliced) await renderer.readRenderTargetPixelsAsync(target, 0, 0, px, px, pixels);
+    else renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+  } finally {
+    renderer.setRenderTarget(saved.target);
+    target.dispose();
+  }
   const atlas = new THREE.DataTexture(pixels, px, px, THREE.RGBAFormat);
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.generateMipmaps = true;

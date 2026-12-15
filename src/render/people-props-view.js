@@ -44,7 +44,7 @@ function placement(p, m) {
 
 // `after` (a promise) holds the downloads back, for example until the first
 // frame (#190).
-export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = null } = {}) {
+export function createMeshyPropsView(props, { renderer = null, paceModels = null, urls = MESHY_PROP_URLS, after = null } = {}) {
   const group = new THREE.Group();
   group.name = "meshy-props";
   const byKind = new Map();
@@ -52,11 +52,24 @@ export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = nu
   const kinds = [];
   const stats = { kinds: byKind.size, placed: [...byKind.values()].reduce((n, l) => n + l.length, 0), loaded: 0, drawn: 0, drawCalls: 0, triangles: 0, error: null };
   const loader = new GLTFLoader();
+  if (paceModels) loader.register(paceModels);
   loader.setDRACOLoader(getDracoLoader());
   const ready = Promise.all(
     [...byKind].map(async ([kind, list]) => {
       await after;
       const gltf = await loader.loadAsync(urls[kind]);
+      // Separate the large color and normal uploads from the first draw.
+      if (renderer) {
+        const maps = new Set();
+        gltf.scene.traverse((node) => {
+          if (node.material?.map) maps.add(node.material.map);
+          if (node.material?.normalMap) maps.add(node.material.normalMap);
+        });
+        for (const map of maps) {
+          renderer.initTexture(map);
+          await new Promise(requestAnimationFrame);
+        }
+      }
       gltf.scene.updateMatrixWorld(true);
       const levels = [0, 1].map((lod) => {
         const node = gltf.scene.getObjectByName(`${kind}_lod${lod}`);

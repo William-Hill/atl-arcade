@@ -116,7 +116,7 @@ export function bakePose(mesh, root) {
 // cheer] (a GLB with no sit or cheer clip, the dog, takes the idle pose), and
 // the distance (m) from which each LOD shows (the node's lodDistance).
 // A mesh with no skin (the stroller) gives one pose for all frames.
-function bakeKind(gltf, walkName, frames) {
+function* bakeKind(gltf, walkName, frames) {
   const scene = gltf.scene;
   const meshes = [];
   scene.traverse((o) => {
@@ -138,20 +138,28 @@ function bakeKind(gltf, walkName, frames) {
     scene.updateMatrixWorld(true);
     return bakePose(mesh, scene);
   };
-  const levels = lods.map((mesh) => {
+  const levels = [];
+  for (const mesh of lods) {
     if (!mesh.isSkinnedMesh) {
       const g = staticMeshes(mesh, scene);
-      return Array.from({ length: frames + 3 }, () => g);
+      levels.push(Array.from({ length: frames + 3 }, () => g));
+      continue;
     }
     const poses = [];
-    for (let f = 0; f < frames; f += 1) poses.push(at(mesh, walk, walk ? (f / frames) * walk.duration : 0));
+    for (let f = 0; f < frames; f += 1) {
+      poses.push(at(mesh, walk, walk ? (f / frames) * walk.duration : 0));
+      yield;
+    }
     const still = at(mesh, idle ?? walk, 0);
     poses.push(still);
+    yield;
     // The seat at the start of its idle loop; the cheer with the arms up.
     poses.push(sit ? at(mesh, sit, 0) : still);
+    yield;
     poses.push(cheer ? at(mesh, cheer, cheer.duration * 0.35) : still);
-    return poses;
-  });
+    levels.push(poses);
+    yield;
+  }
   mixer.stopAllAction();
   mixer.uncacheRoot(scene);
   return { material: lods[0].material, levels, distances: lods.map((m) => m.userData.lodDistance ?? 0) };
@@ -190,7 +198,7 @@ export function crowdLod(d, distances) {
 // colorOf(id) (optional): the batch color of walker `id`; materials (optional):
 // { kind: (material) => material } for the batch of a kind (the look atlas
 // of ped-variants.js reads its tile from the batch color).
-export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, materials = {}, companions = {}, walkClip = {}, size, frames = CROWD_FRAMES }) {
+export async function createPedCrowd(gltfs, { renderer = null, prepareLooks, people, kindOf, colorOf = null, materials = {}, companions = {}, walkClip = {}, size, frames = CROWD_FRAMES }) {
   const group = new THREE.Group();
   group.name = "ped-crowd";
   const kinds = new Set(people);
@@ -201,15 +209,31 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
   for (const kind of kinds) {
     if (!gltfs[kind]) continue;
     if (bakeMs > 0) await new Promise((done) => setTimeout(done, 0));
-    const t0 = performance.now();
-    const baked = bakeKind(gltfs[kind], walkClip[kind] ?? "walk", frames);
-    bakeMs += performance.now() - t0;
+    const steps = bakeKind(gltfs[kind], walkClip[kind] ?? "walk", frames);
+    let step;
+    do {
+      if (renderer) await new Promise(requestAnimationFrame);
+      const start = performance.now();
+      do {
+        step = steps.next();
+      } while (!step.done && (!renderer || performance.now() - start < 8));
+      bakeMs += performance.now() - start;
+    } while (!step.done);
+    const baked = step.value;
     if (!baked) continue;
     const unique = [...new Set(baked.levels.flat())];
     const verts = unique.reduce((n, g) => n + g.attributes.position.count, 0);
     bakedVerts += verts;
     const idx = unique.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0);
     const mesh = new THREE.BatchedMesh(size, verts, idx, materials[kind] ? materials[kind](baked.material) : baked.material);
+    if (renderer) {
+      await prepareLooks?.(kind, baked.material);
+      await new Promise(requestAnimationFrame);
+      for (const texture of new Set([baked.material.map, mesh.material.map, mesh.material.normalMap, mesh.material.roughnessMap, mesh.material.metalnessMap])) {
+        if (texture) renderer.initTexture(texture);
+      }
+      await new Promise(requestAnimationFrame);
+    }
     mesh.name = `ped-crowd-${kind}`;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -221,6 +245,26 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
     mesh.frustumCulled = false;
     const ids = new Map(unique.map((g) => [g, mesh.addGeometry(g)]));
     const geometry = baked.levels.map((poses) => poses.map((g) => ids.get(g)));
+    if (renderer) {
+      // A depth draw uploads both the vertex attributes and the index
+      // buffer (Three binds the latter only when submitting a draw).
+      const target = new THREE.WebGLRenderTarget(1, 1);
+      const previous = renderer.getRenderTarget();
+      const material = mesh.material;
+      const depth = new THREE.MeshDepthMaterial();
+      const slot = mesh.addInstance(geometry[0][0]);
+      try {
+        mesh.material = depth;
+        renderer.setRenderTarget(target);
+        renderer.render(mesh, new THREE.PerspectiveCamera());
+      } finally {
+        mesh.deleteInstance(slot);
+        mesh.material = material;
+        renderer.setRenderTarget(previous);
+        depth.dispose();
+        target.dispose();
+      }
+    }
     group.add(mesh);
     batches.set(kind, { mesh, geometry, distances: baked.distances, slot: new Map(), seen: new Set(), tinted: Boolean(materials[kind] && colorOf) });
   }

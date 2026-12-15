@@ -129,6 +129,7 @@ import { createViewCull } from "./render/view-cull.js";
 import { groundCull } from "./render/ground-cull.js";
 import { createEffects } from "./render/effects/effects-view.js";
 import { createLateLoads, lateLoadPlan, propTimeoutFor } from "./render/late-load.js";
+import { openingPacer, prepareOpeningPrograms, prepareLevel, prepareScene } from "./render/opening-programs.js";
 import { medalScore } from "./sim/landmarks.js";
 import { landmarkStepArgs, withClaimMedal, withGapGoal } from "./landmarks/play.js";
 import { createLandmarkRings } from "./render/landmark-rings.js";
@@ -498,13 +499,16 @@ const buildInOn = geo && buildInMode(params.get("buildin"), { webdriver: Boolean
   && (params.get("buildin") === "1" || (!startReducedMotion && !trialKey && (params.get("view") ?? "follow") === "follow" && !params.get("cam") && !params.get("lab")));
 // Pbr lite draws procedural trees without the Blender tree GLBs.
 const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
-const warmProps = eastsidePhoto && quality === "high" && glbTrees && params.get("props") !== "0"
-  && params.get("impostors") !== "0" && renderer.extensions.has("KHR_parallel_shader_compile")
+const warmOpening = eastsidePhoto && quality === "high" && renderer.extensions.has("KHR_parallel_shader_compile");
+const paceModels = warmOpening ? openingPacer() : null;
+const warmProps = warmOpening && glbTrees && params.get("props") !== "0" && params.get("impostors") !== "0"
   ? { renderer, scene, lights: geoLights.group } : null;
 // Install the same shader chunks as createPbrLook before compiling props.
-if (warmProps && params.get("pbrgrade") !== "0") installMaterialGrade();
+if (warmOpening && params.get("pbrgrade") !== "0") installMaterialGrade();
+if (warmOpening) prepareOpeningPrograms(renderer, scene, geoLights.group);
 const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
 scene.add(levelView.root);
+if (warmOpening) prepareLevel(renderer, scene, levelView.root);
 performance.mark("atl:view");
 
 // The day and season weather (src/sim/weather.js, render/weather-view.js):
@@ -565,7 +569,7 @@ if (landmarks) {
 }
 // The skatepark features (#222): the models of level.skatepark, one draw
 // call. ?skatepark=0 hides the models (the ground and the rails stay).
-const skateparkView = geo && level.skatepark && params.get("skatepark") !== "0" ? createSkateparkView(level.skatepark, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows }) : null;
+const skateparkView = geo && level.skatepark && params.get("skatepark") !== "0" ? createSkateparkView(level.skatepark, { paceModels, look, after: firstFrame, low: quality !== "high", shadows: tier.shadows }) : null;
 if (skateparkView) {
   scene.add(skateparkView.group);
   skateparkView.ready.catch((err) => console.error(err));
@@ -574,7 +578,7 @@ if (skateparkView) {
 // placements of level.skateObjects, one more draw call. ?skateobjects=0 hides
 // the models (the ground and the grind edges stay). The two views share one
 // material, so the trim textures load one time (#518).
-const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { look, after: firstFrame, low: quality !== "high", shadows: tier.shadows, shared: skateparkView?.material }) : null;
+const skateObjectsView = geo && level.skateObjects?.placements.length && params.get("skateobjects") !== "0" ? createSkateparkView(level.skateObjects, { paceModels, look, after: firstFrame, low: quality !== "high", shadows: tier.shadows, shared: skateparkView?.material }) : null;
 if (skateObjectsView) {
   scene.add(skateObjectsView.group);
   skateObjectsView.ready.catch((err) => console.error(err));
@@ -621,7 +625,7 @@ if (landmarkRim) scene.add(landmarkRim.mesh);
 // of a Found grind claim, near its zone. ?rings=0 leaves it out too.
 const claimTargets = landmarkRings ? createClaimTargets({ look, reducedMotion: () => effects.reducedMotion }) : null;
 if (claimTargets) scene.add(claimTargets.group);
-const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame }) : null;
+const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame, paceModels }) : null;
 if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));
@@ -643,7 +647,8 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 // after the first frame: the impostor bake is long (#190).
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
-  Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
+  if (warmOpening) levelView.prepareGroundLight(renderProps);
+  Promise.all([lateLoads.run("props", () => loadPropTemplates({ paceTrees: warmProps ? openingPacer(2) : null, glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
     .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
@@ -700,14 +705,14 @@ if (pedsView) scene.add(pedsView.group);
 // ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
 // how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ paceModels, prepare: warmOpening ? renderer : null, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
 }
 // The Meshy fountains, bollards and BeltLine props at their placements in
 // env.props (src/render/people-props-view.js); ?meshyprops=0 hides them.
-const meshyProps = geo && params.get("props") !== "0" && params.get("meshyprops") !== "0" ? createMeshyPropsView(env.props, { after: firstFrame }) : null;
+const meshyProps = geo && params.get("props") !== "0" && params.get("meshyprops") !== "0" ? createMeshyPropsView(env.props, { after: firstFrame, paceModels, renderer: warmOpening ? renderer : null }) : null;
 if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
@@ -723,7 +728,7 @@ if (carView) {
   if (look === "pbr" && params.get("carglb") !== "0") {
     const cars = [...parked, ...(traffic ? traffic.cars : [])];
     firstFrame
-      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))]))
+      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))], { paceModels }))
       .then((models) => {
         const view = createCarModelView(models, cars);
         scene.add(view.group);
@@ -999,6 +1004,7 @@ const effects = createEffects({ scene, camera, renderer, tier: quality, anchors:
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
+if (warmOpening) prepareScene(renderer, scene, camera, post?.sceneTarget, firstFrame);
 // ?perf=1: the draw calls of each frame by pass and object kind (#188).
 const drawSplit = perf.enabled ? createDrawSplit(renderer) : null;
 function labelPostPasses() {

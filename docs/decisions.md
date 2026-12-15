@@ -4551,6 +4551,14 @@ Submit the atlas, leaf shadow and batched prop shaders during existing level con
 
 The first Push pose (~5 cm) still catches the prop work when it falls on frame eight. It fell there in four of six early-submission rides and on frame seven in every baseline ride. Median W to Push rose from 270 to 438 ms for Nia and 229 to 469 ms for Marcus. With W aligned to put Push on frame eight in one additional pair each, it fell from 1189 to 493 ms and 1234 to 449 ms. The other two long gaps come from landmark and pedestrian materials on both builds. Both 28-second populated #609 routes finished with zero frames above 100 ms.
 
+## 2026-12-14 · Measure the whole Eastside ride separately from capture (#477, #564)
+
+Use the [baseline stations](../reports/eastside-baseline/replay.json) for both directions and the actual follow camera at high PBR. Replay the same inputs with location GLBs blocked to check ground and camera continuity. Keep the original Willoughby entrance and downhill Ralph turn alongside the lines that complete them.
+
+Score desktop FPS on the unstepped Tesla T4 run and count cold encoded bytes from navigation through Krog, including spawn, actors and streamed packages. The stepped video and 75 m screenshots have readback and encoding costs. The [audit](../reports/eastside-continuity/README.md) records 58.8 median FPS both ways and follow-up findings for the location and gameplay owners. Physical-phone timing belongs to #469 and five-person validation to #266.
+
+Use public CDP transfer for the 25 MB gate. The same bundle serves Brotli GLBs and WASM in production. The final public run measured 48,465,069 bytes including response overhead, compared with 60,757,411 on loopback. Check the inventory against browser encoded body sizes (48,408,663 bytes) and wait for all requests plus a fresh second of quiet after each ride.
+
 ## 2026-12-15 — Opening strokes on Eastside High/PBR (#613)
 
 On devices with parallel shader compilation, submit the landmarks, trail, crowd and shadow variants during level construction. Prime uniforms for completed programs, including a second check after the first draw. The landmark and pedestrian freezes spent about a second each in WebGL program queries. Keep the late downloads concurrent and spread decode, placement, tree atlas readback, prop bounds, crowd poses and GPU uploads over frames. The full crowd follows the first rigs.

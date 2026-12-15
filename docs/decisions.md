@@ -4619,3 +4619,7 @@ Keep the trail shoulder minimum for ordinary passing. A pedestrian yielding to a
 ## 2026-12-15 — Detailed trail crowd on High PBR (#483)
 
 Use the pedestrian pool's decoded people, outfit textures, animations and dog, and clone the city bike that the prop layer already loads. Fit the hoodie rig to the crank and grips or to a quad skate stride. This avoids requesting a separate cyclist at startup. Prepare the 40 actors nearest first through the stream budget. Draw the rigs inside 75 m and keep the instanced figures for the distance, missing assets, loading and other presets.
+
+## 2026-12-15 — Closely spaced trail overtakes (#483)
+
+Keep a moving rider in the lane plan when the pilot can stay on its own side. For a shoulder crossing, wait only if the time after the last upcoming opposing pass covers both the crossing and the rider clearance at the pilot's lateral speed. Apply the contact limit to the NPC during turns and tricks.

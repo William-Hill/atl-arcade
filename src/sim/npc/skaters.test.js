@@ -275,32 +275,59 @@ describe("the body of an NPC skater", () => {
 });
 
 describe("the moving player as an obstacle (#483)", () => {
-  it.each([-1.5, 1.5])("keeps opposing pilots apart during a fast shoulder pass at offset %s", (offset) => {
+  // On the southbound ride Tasha predicts Jalen and the rider only
+  // 0.23 s apart. Deferring the dodge let her cross the rider's line.
+  it.each([
+    { offset: -1.5, from: 0, dir: 1, wait: 0, cruise: 12, frames: 600 },
+    { offset: 1.5, from: 0, dir: 1, wait: 0, cruise: 12, frames: 600 },
+    { offset: 0, from: 139, dir: -1, wait: 240, cruise: 7, frames: 1800 },
+  ])("keeps the rider and all pilots apart on the $cruise m/s pass at offset $offset", ({ offset, from, dir, wait, cruise, frames }) => {
     const { env, skaterEnv } = worlds.beltline;
     let crowd = createCrowd(BELTLINE, { seed: 1 });
     let pilots = createNpcSkaters(BELTLINE, { env, avoid: crowd.npcs });
     const { path, base } = pilots.npcs[0].route;
-    const line = Array.from({ length: 181 }, (_, i) => pathOffsetPoint(path, base + i, offset));
+    const s = base + from;
+    const line = Array.from({ length: 321 }, (_, i) => pathOffsetPoint(path, s + dir * i, offset));
     const [x, z] = line[0];
-    const start = { position: [x, env.sampleGround(x, z).height, z], yaw: yawFromHeading(...pathTangent(path, base)) };
+    const start = { position: [x, env.sampleGround(x, z).height, z], yaw: yawFromHeading(...pathTangent(path, s).map((v) => dir * v)) };
     const k = skateFor(bodyFor("nia"));
-    const { script } = followLineScript(line, start, env, { frames: 600, cruise: 12, k });
+    const { script } = followLineScript(line, start, env, { frames, cruise, k });
     let rider = createSkateState(start);
     let gap = Infinity;
-    for (const { frames, input } of script) {
+    let nearest = Infinity;
+    for (const { frames, input } of [{ frames: wait }, ...script]) {
       for (let tick = 0; tick < frames; tick++) {
-        rider = stepSkate(rider, input, DT, env, k);
+        if (input) rider = stepSkate(rider, input, DT, env, k);
         const player = rider.position;
         const focus = [player[0], player[2]];
         crowd = stepCrowd(crowd, DT, player, skaterObstacles(pilots), { focus });
         pilots = stepNpcSkaters(pilots, DT, env, skaterEnv, { player, crowd: crowd.npcs, focus });
+        const tasha = pilots.npcs.find((n) => n.id === "tasha").skater.position;
+        nearest = Math.min(nearest, Math.hypot(tasha[0] - player[0], tasha[2] - player[2]));
         const bodies = [...skaterObstacles(pilots), { x: player[0], z: player[2], radius: PILOT.playerRadius }];
         for (const [i, a] of bodies.entries()) {
           for (const b of bodies.slice(i + 1)) gap = Math.min(gap, Math.hypot(a.x - b.x, a.z - b.z) - a.radius - b.radius);
         }
       }
     }
+    if (wait) {
+      expect(nearest).toBeLessThan(3);
+      expect(nearest).toBeGreaterThan(1); // Steer clear before reaching the contact limit.
+    }
     expect(gap).toBeGreaterThan(0);
+  });
+
+  it("reserves the crossing and sidestep after the last opposing pass", () => {
+    const spec = { ...GREYBOX_SKATERS[0], lane: 1.9, halfWidth: 2 };
+    const [pilot] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;
+    const [x, , z] = pilot.skater.position;
+    const rider = { x: x + 10, z: z - 0.4, player: true, steer: true, time: 2.21, r: PILOT.playerRadius };
+    const opposing = (time) => ({ x: x + 5 * time, z: z - 3, oncoming: 5 });
+    const lane = (...times) => pilotInput(pilot, DT, { obstacles: [rider, ...times.map(opposing)] }).npc.pass;
+    expect(lane(1)).toBeCloseTo(1.9);
+    expect(lane(1, 1.98)).toBeLessThan(1.5);
+    expect(lane(1.45)).toBeLessThan(1.5); // 0.76 s fits the sidestep alone.
+    expect(lane(-0.1)).toBeLessThan(1.5);
   });
 
   // An NPC skater on a straight route to +x, at x 50, at 7 m/s.

@@ -258,13 +258,28 @@ function obstaclesAhead(npc, obstacles, k) {
     if (Math.abs(offset) > npc.route.halfWidth + k.sideRoom + reach) continue;
     list.push({ along, offset, reach, yields: Boolean(o.yields), steer: Boolean(o.steer), time: o.time, oncoming: o.oncoming });
   }
-  // Wait for an earlier head-on pass before steering across the trail
-  // for a predicted overtake. Reserve time for the rider sidestep.
-  const rider = list.find((o) => o.steer);
-  if (rider && rider.time > rider.reach / k.lateralSpeed && list.some((o) => o.oncoming && o.along / (npc.skater.speed + o.oncoming) < rider.time)) {
-    list.splice(list.indexOf(rider), 1);
-  }
   return { here, list };
+}
+
+// Stay on this side of the rider unless the outer lane is too narrow.
+// Only a crossing needs to wait for opposing traffic.
+function passSide(here, dir, rider, maxOff, k, list, speed) {
+  const side = Math.sign(here - rider.offset) || dir;
+  const width = k.playerRadius + SKATER_RADIUS;
+  const cross = Math.abs(here - rider.offset);
+  if (side * rider.offset + width <= maxOff || cross + width >= rider.time * k.lateralSpeed) return side;
+
+  // Wait for an opposing skater only if we can still dodge after the
+  // last head-on pass before the rider. A shoulder pass may require
+  // crossing the rider's line before moving the full clearance beyond it.
+  let lastPass = 0;
+  for (const o of list) {
+    if (!o.oncoming || o.along <= 0) continue;
+    const pass = o.along / (speed + o.oncoming);
+    if (pass < rider.time) lastPass = Math.max(lastPass, pass);
+  }
+  if (lastPass > 0 && (rider.time - lastPass) * k.lateralSpeed >= rider.reach + cross) return null;
+  return -side;
 }
 
 // The lane offset that keeps clear of every obstacle, nearest to the
@@ -325,6 +340,9 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
   let want = lane;
   let speedCap = Infinity;
   const { here, list } = obstaclesAhead(n, obstacles, k);
+  const rider = list.find((o) => o.steer);
+  const side = rider && passSide(here, dir, rider, maxOff, k, list, sk.speed);
+  if (side === null) list.splice(list.indexOf(rider), 1);
   if (!list.length) n.pass = null;
   if (list.length) {
     // The line of a moving player is a wish: when the crowd leaves no lane
@@ -337,21 +355,13 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     // her line. A lane target on the far side of her line moves back to the
     // NPC, so the lane does not sweep across her. A crowd NPC in that spot
     // farther ahead gets the normal brake below.
-    const player = list.find((o) => o.steer);
-    if (player) {
-      let side = Math.sign(here - player.offset) || dir;
-      // If the outer lane cannot fit both bodies, cross early enough
-      // to clear the rider on the inside instead.
-      const width = k.playerRadius + SKATER_RADIUS;
-      if (side * player.offset + width > maxOff && Math.abs(here - player.offset) + width < player.time * k.lateralSpeed) {
-        side = -side;
-      }
+    if (side) {
       // Keep steering until the rider clears our flank, even if every
       // lane is occupied. Braking for a blocker still applies below.
-      if (fit === null || side * (fit - player.offset) < player.reach) {
-        fit = clamp(player.offset + side * player.reach, -maxOff, maxOff);
+      if (fit === null || side * (fit - rider.offset) < rider.reach) {
+        fit = clamp(rider.offset + side * rider.reach, -maxOff, maxOff);
       }
-      if (Math.sign(n.offset - player.offset) !== side) n.offset = here;
+      if (Math.sign(n.offset - rider.offset) !== side) n.offset = here;
     }
     n.pass = fit;
     let held = null;
@@ -520,11 +530,12 @@ function npcEnv(skaterEnv, model) {
 // Trim only the part of the step that would enter the other skater's
 // circle. The pilot can keep carving out of a close turn. Leave a
 // millimeter between circles and resample the surface at the new feet.
-function slidePast(skater, [px, py, pz], env) {
+function slidePast(skater, [px, py, pz], env, radius = SKATER_RADIUS) {
+  const clearance = SKATER_RADIUS + radius;
   const [x, y, z] = skater.position;
   const d = Math.hypot(x - px, z - pz);
-  if (d > 2 * SKATER_RADIUS || !d || Math.abs(y - py) > 1 || skater.state === "grind") return;
-  const scale = (2 * SKATER_RADIUS + 0.001) / d;
+  if (d > clearance || !d || Math.abs(y - py) > 1 || skater.state === "grind") return;
+  const scale = (clearance + 0.001) / d;
   const nx = px + (x - px) * scale;
   const nz = pz + (z - pz) * scale;
   if (skater.state === "air") {
@@ -572,6 +583,9 @@ export function stepNpcSkaters(state, dt, env = FLAT_GROUND, skaterEnv = { grind
     for (let j = 0; j < positions.length; j += 1) {
       if (i !== j) slidePast(skater, positions[j], env);
     }
+    // A turn or trick can carry a pilot past its chosen lane. Apply
+    // the same contact limit to the pilot, leaving the player untouched.
+    if (player) slidePast(skater, player, env, PILOT.playerRadius);
     positions[i] = skater.position;
     if (skater.bonked) n.stats.bonks += 1;
     if (skater.wallSlide) n.stats.slides += 1;

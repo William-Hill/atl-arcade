@@ -47,6 +47,76 @@ function spokeWheel() {
   return mergeGeometries(parts);
 }
 
+// Stroller dad has wrist joints but no finger joints. Curl the fingers
+// in the bind pose once per LOD. The walking and skating rigs still
+// share the original geometry. +X points along the left arm in bind pose.
+const GRIP_CENTER = new THREE.Vector3(0.704, 1.39, -0.04);
+const gripMeshes = new WeakMap();
+function gripMesh(geometry) {
+  if (gripMeshes.has(geometry)) return gripMeshes.get(geometry);
+  const curled = geometry.clone();
+  const p = curled.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = Math.abs(p.getX(i));
+    if (x < 0.65) continue;
+    const sign = Math.sign(p.getX(i));
+    const y = p.getY(i) - 1.362;
+    const z = p.getZ(i) + 0.034;
+    // Resolve the slant of the open palm. The thumb lies deeper
+    // than the fingers and wraps under the grip from the other side.
+    const across = z - y * 0.38;
+    const depth = y + z * 0.38;
+    const thumb = THREE.MathUtils.smoothstep(depth, 0.02, 0.043);
+    const angle = (x - GRIP_CENTER.x) * 35;
+    const radius = 0.026 - 0.65 * (depth - thumb * 0.065);
+    const bend = THREE.MathUtils.lerp(angle, -2.65, thumb);
+    const weight = THREE.MathUtils.smoothstep(x, 0.65, GRIP_CENTER.x);
+    p.setXYZ(i,
+      sign * THREE.MathUtils.lerp(x, GRIP_CENTER.x + radius * Math.sin(bend), weight),
+      THREE.MathUtils.lerp(p.getY(i), GRIP_CENTER.y - radius * Math.cos(bend), weight),
+      THREE.MathUtils.lerp(p.getZ(i), across + GRIP_CENTER.z, weight));
+  }
+  curled.computeVertexNormals();
+  gripMeshes.set(geometry, curled);
+  return curled;
+}
+
+// The parked bike's rotating part only has the two pedal spindles.
+// Connect them to the chainring and retain the clip's rotation.
+const CRANK_LENGTH = 0.106; // Keep both knees bent at the bottom of the stroke.
+
+function crankArms() {
+  const axle = (length) => new THREE.CylinderGeometry(0.01, 0.01, length, 10).rotateZ(Math.PI / 2);
+  const parts = [axle(0.17)];
+  for (const sign of [-1, 1]) {
+    parts.push(new THREE.BoxGeometry(0.014, 0.021, CRANK_LENGTH + 0.014).translate(sign * 0.083, 0, -sign * CRANK_LENGTH / 2));
+    parts.push(axle(0.1).translate(sign * 0.13, 0, -sign * CRANK_LENGTH));
+  }
+  return mergeGeometries(parts);
+}
+
+function gripBars(root, sides) {
+  const body = root.getObjectByName("stroller_dad_lod0");
+  root.traverse((o) => {
+    if (o.isSkinnedMesh) o.geometry = gripMesh(o.geometry);
+  });
+  for (const { hand, sign } of sides) {
+    // The grips sweep back towards the rider. Map the bind pose palm
+    // to the top of the bar and place the wrist behind the fingers.
+    const along = new THREE.Vector3(0.68, 0, 0.733 * sign).normalize();
+    const down = new THREE.Vector3(0, -1, 0);
+    const orientation = new THREE.Matrix4().makeBasis(along, down, along.clone().cross(down));
+    const bind = body.skeleton.boneInverses[body.skeleton.bones.indexOf(hand)].clone().invert();
+    const center = new THREE.Vector3(0.256 * sign, 1.077, 0.218);
+    const palm = GRIP_CENTER.clone();
+    palm.x *= sign;
+    const wrist = new THREE.Vector3().setFromMatrixPosition(bind).sub(palm).applyMatrix4(orientation).add(center);
+    reach(hand, wrist.toArray(), [0.7 * sign, 0.4, -0.6]);
+    const local = hand.parent.matrixWorld.clone().invert().multiply(orientation).multiply(bind);
+    hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().extractRotation(local));
+  }
+}
+
 function helmet(head, color) {
   // The Meshy joints use centimeters.
   const shell = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, 1.64);
@@ -92,14 +162,19 @@ export function equipRider(person, bike, id) {
       part.scale.setScalar(part.position.y / 0.349);
     }
     gear.add(bike.root);
-    hips.position.set(0, 94, -30);
-    // Target the wrists just behind and above the grips. This rig has
-    // a single joint per hand, so turn the whole palm down onto the bar.
-    root.updateMatrixWorld(true);
-    for (const { sign, hand } of sides) {
-      reach(hand, [0.26 * sign, 1.09, 0.18], [0.7 * sign, 0.4, -0.6]);
-      hand.rotateY(Math.PI);
+    crank.position.z = 0.052;
+    crank.geometry = crankArms();
+    crank.material = tire;
+    hips.position.set(0, 106.5, -26);
+    // The crank clip rotates the narrow pedal spindles. Keep the
+    // tread level under the sole while its spindle goes around.
+    const tread = new THREE.BoxGeometry(0.092, 0.021, 0.096);
+    for (const side of sides) {
+      side.tread = new THREE.Mesh(tread, tire);
+      bike.lods[0].mesh.add(side.tread);
     }
+    root.updateMatrixWorld(true);
+    gripBars(root, sides);
   } else {
     const geometry = skateGeometry();
     const material = new THREE.MeshStandardMaterial({ color: 0xf65b31, roughness: 0.48 });
@@ -131,12 +206,16 @@ export function equipRider(person, bike, id) {
       }
     }
     for (const child of root.children) child.updateMatrixWorld(true);
-    for (const { sign, foot, skate, sole } of sides) {
+    for (const { sign, foot, skate, sole, tread } of sides) {
       let target;
       if (bike) {
         // Follow the animated crank, with the shoe's ball on the pedal.
-        pedal.set(0.14 * sign, 0, -0.137 * sign).applyQuaternion(crank.quaternion).add(crank.position);
-        target = [pedal.x, pedal.y + 0.108, pedal.z - 0.055];
+        pedal.set(0.14 * sign, 0, -CRANK_LENGTH * sign).applyQuaternion(crank.quaternion).add(crank.position);
+        tread.position.copy(pedal);
+        tread.position.y += 0.017;
+        // The two shoes have slightly different ankle-to-sole distances.
+        const ankleHeight = sign > 0 ? 0.12 : 0.1245;
+        target = [pedal.x, pedal.y + 0.0275 + ankleHeight, pedal.z - 0.055];
       } else {
         const outward = Math.max(0, push * sign);
         const lift = Math.max(0, -sign * Math.cos(phase)) * outward * 0.12;

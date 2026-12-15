@@ -4623,3 +4623,7 @@ Use the pedestrian pool's decoded people, outfit textures, animations and dog, a
 ## 2026-12-15 — Closely spaced trail overtakes (#483)
 
 Keep a moving rider in the lane plan when the pilot can stay on its own side. For a shoulder crossing, wait only if the time after the last upcoming opposing pass covers both the crossing and the rider clearance at the pilot's lateral speed. Apply the contact limit to the NPC during turns and tricks.
+
+## 2026-12-15 — Cyclist grip and contact (#483)
+
+The shared pedestrian has wrist joints and fixed fingers. Shape a cyclist-only copy of each LOD in bind pose and align both palms with the swept grips. Reuse the ride clip with shorter crank arms, level treads and separate sole heights so the seated rider can reach the pedals through a revolution.

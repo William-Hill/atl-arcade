@@ -23,12 +23,13 @@ export const LOOK_NAMES = ["toon", "pbr"];
 export const PED_CHOICES = [0, 25, 50, 120, 200];
 // `reduceMotion` (#97): "auto" follows prefers-reduced-motion; true or
 // false is the player's choice.
-// `fxTime` (#502): the effect time, "smooth" or "stepped". It has no row in
-// the menu; the URL flag ?fxtime wins over the saved value.
+// `fxTime` (#502): the effect time, "smooth" or "stepped". The menu row
+// applies it at once (#302); the URL flag ?fxtime wins over the saved value.
 export const DEFAULT_SETTINGS = { quality: "auto", look: "auto", peds: "auto", shadows: "auto", ink: true, bloom: true, reduceMotion: "auto", fxTime: "smooth" };
-// The settings that need a reload, and the URL flag of each.
+// The settings that need a reload. Then the URL flag of each setting that
+// has one (the effect time has a flag and needs no reload).
 export const RELOAD_KEYS = ["quality", "look", "peds", "shadows"];
-export const URL_FLAGS = { quality: "quality", look: "look", peds: "peds" };
+export const URL_FLAGS = { quality: "quality", look: "look", peds: "peds", fxTime: "fxtime" };
 
 // Pure: a clean settings object from any value (a parsed JSON, a partial
 // object, garbage). Unknown values fall back to the default.

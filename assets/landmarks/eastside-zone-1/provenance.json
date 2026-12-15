@@ -1,4 +1,11 @@
 {
+  "jointHeightRebuild": {
+    "date": "2026-12-12",
+    "tool": "Blender 5.3.0, scripts/zones/eastside-zone-1/bake.py, scripts/assets/compress-glb.mjs",
+    "prompt": "Keep the joint finish above the north and Ponce approach pavement.",
+    "method": "Fit bridge joint vertices to the exported deck triangles. Pack both GLBs with --position-bits 20 to preserve millimeter gaps.",
+    "credits": "Use the original sources listed below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

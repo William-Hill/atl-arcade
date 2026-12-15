@@ -171,10 +171,10 @@ park.deckRails = ["w182470306", "w182470293", "w741961713"].map((id) => {
 
 const references = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/raw/overpass.json", import.meta.url)));
 const projection = createProjection(level.origin);
-const stairs = (id, width, count) => {
+const stairs = (id, width, count, landing = 0) => {
   const map = references.elements.find((way) => way.type === "way" && way.id === id);
   const line = map.geometry.map(({ lat, lon }) => projection.toLocal(lat, lon));
-  const span = cumulative(line).at(-1);
+  const span = cumulative(line).at(-1) - landing;
   const first = terrain.height(...line[0]);
   const last = terrain.height(...line.at(-1));
   return { id, width, stations: Array.from({ length: count + 1 }, (_, i) => {
@@ -185,7 +185,11 @@ const stairs = (id, width, count) => {
 park.stairs = [[496236710, 2.0, 23], [496236712, 2.0, 23], [496236716, 2.4, 35],
   [182470298, 2.95, 24], [496236706, 1.8, 13]].map((args) => stairs(...args));
 gateway.stairs = [[1229184083, 6.2, 56], [1409591698, 2.4, 16]].map((args) => stairs(...args));
-east.stairs = [stairs(496238155, 2.2, 40)];
+// The mapped Beltline Access Line ends on the trail centerline for routing.
+// Finish all 40 steps at trail height on the shoulder. Allow 0.6 m for the
+// skew of the top tread and rails relative to the edge of the concrete.
+const landing = byId.get("w83294499").width / 2 + 0.6;
+east.stairs = [stairs(496238155, 2.2, 40, landing)];
 
 const plantWays = [...GATEWAY_WAYS.slice(1), "w182470303", "w496236708", "w496236682", "w824056110", "w1229184089"].map((id) => byId.get(id));
 const nearby = level.strips.filter(({ points }) => points.some(([x, z]) => x > -230 && x < 190 && z > -670 && z < -275))

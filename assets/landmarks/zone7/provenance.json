@@ -1,4 +1,11 @@
 {
+  "tactileHeightRebuild": {
+    "date": "2026-12-12",
+    "tool": "Blender 5.3.0, scripts/blender/zone7.py, scripts/assets/compress-glb.mjs",
+    "prompt": "Keep the Irwin crossing tactile plates above the crossing table and the sidewalk landings.",
+    "method": "Raise the plate geometry by 10 mm. Pack irwin-krog.glb with --position-bits 20 to preserve millimeter gaps.",
+    "credits": "Use the original sources listed below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

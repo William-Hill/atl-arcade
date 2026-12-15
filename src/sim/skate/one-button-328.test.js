@@ -184,6 +184,8 @@ describe("#328 one-button intent in the sim (R12.1)", () => {
     for (let i = 0; i < 11; i += 1) {
       tap(r);
       names.push(r.s.style?.name ?? null);
+      if (i === 8) expect(r.s.style).toMatchObject({ clip: "dance_atlrydin", duration: 4.8, points: 600 });
+      if (i === 9) expect(r.s.style).toMatchObject({ clip: "dance_sitspin", duration: 0.6, points: 160 });
       // Let the dance end before the next tap.
       r.obSteps(600, false, { push: true }, (run) => run.skater.style == null);
     }
@@ -196,6 +198,8 @@ describe("#328 one-button intent in the sim (R12.1)", () => {
     for (let i = 0; i < 13; i += 1) {
       tap(r);
       names.push(r.s.style?.name ?? null);
+      if (i === 8) expect(r.s.style).toMatchObject({ clip: "dance_atlrydin", duration: 4.8, points: 600 });
+      if (i === 9) expect(r.s.style).toMatchObject({ clip: "dance_sitspin", duration: 0.6, points: 160 });
       r.obSteps(600, false, { push: true }, (run) => run.skater.style == null);
     }
     expect(names.slice(10)).toEqual(["Jam Groove", "Bankhead Bounce", "Snap Lean"]);

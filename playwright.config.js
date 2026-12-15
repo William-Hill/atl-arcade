@@ -32,8 +32,10 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, grepInvert: BEAT_TIMING },
     { name: "beat-timing", use: { ...devices["Desktop Chrome"] }, grep: BEAT_TIMING, retries: 1 },
   ],
+  // e2e/vite-e2e.config.js: the game config with no file watch and no HMR,
+  // so a change in the checkout during a run does not reload the page (#562).
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    command: `npm run dev -- --config e2e/vite-e2e.config.js --port ${PORT} --strictPort`,
     port: PORT,
     reuseExistingServer: false,
     timeout: 120000,

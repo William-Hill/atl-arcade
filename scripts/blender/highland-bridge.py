@@ -24,10 +24,13 @@ def surfaces(meshes, data):
     shoulders = scan("Trail_Highland fine aggregate PBR", "trail", "908574", 0.69, 0.62)
     earth = scan("Trail_Highland planted bank PBR", "grass", "788153", 0.83, 0.54)
     kit["surface_alpha"](earth)
-    joint = material("Trail_Highland sawcuts", "80776B", 0.94)
+    recess = material("Trail_Highland recessed joints", "80776B", 0.94)
+    center_cut = material("Trail_Highland center sawcut", "80776B", 0.94)
 
-    tint(meshes, joint, data["seam"], grain=0.75, variation=0.039)
-    tint(meshes, joint, data["sawcut"], grain=1.3, variation=0.10)
+    # The recess lies under the slabs. The center line sits on top.
+    # Different materials keep them in separate meshes during the bake.
+    tint(meshes, recess, data["seam"], grain=0.75, variation=0.039)
+    tint(meshes, center_cut, data["sawcut"], grain=1.3, variation=0.10)
     for i, slab in enumerate(data["slabs"]):
         tint(meshes, concrete, slab, grain=0.74, variation=0.085, pour=0.019 * (1 + math.sin(i * 3.4)))
     for piece in [data["roadway"]["surface"], *data["roadway"]["approaches"]]:

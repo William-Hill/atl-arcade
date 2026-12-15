@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { placeTemplate } from "../level/geo/extrude.js";
-import { buildPropBatch, createPropBatch, fadeLodsFor, placementMatrix, propLodFor } from "./prop-batch.js";
+import { createPropBatch, fadeLodsFor, placementMatrix, propLodFor } from "./prop-batch.js";
 
 const box = (size, color) => ({
   positions: [0, 0, 0, size, 0, 0, size, size, 0, 0, size, 1],
@@ -44,30 +44,6 @@ describe("createPropBatch", () => {
     { kind: "street_sign", x: 5, y: 0, z: 5 },
   ];
   const material = new THREE.MeshBasicMaterial();
-
-  it("preserves bounds and LOD selection when assembly yields across frames", async () => {
-    const options = { lod0Distance: 60, drawDistance: 200 };
-    const reference = createPropBatch(placements, templates, material, options);
-    const frame = vi.fn((callback) => queueMicrotask(callback));
-    vi.stubGlobal("requestAnimationFrame", frame);
-    try {
-      const batch = await buildPropBatch(placements, templates, material, options);
-      expect(frame.mock.calls.length).toBeGreaterThan(1);
-      expect(batch.mesh.boundingBox).toEqual(reference.mesh.boundingBox);
-      expect(batch.mesh.boundingSphere).toEqual(reference.mesh.boundingSphere);
-      for (const view of [{ x: 0, z: 0 }, { x: 0, z: 290 }]) {
-        batch.update(view, 1);
-        reference.update(view, 1);
-        expect(batch.info).toEqual(reference.info);
-        for (let i = 0; i < reference.info.instances; i++) {
-          expect(batch.mesh.getVisibleAt(i)).toBe(reference.mesh.getVisibleAt(i));
-          expect(batch.mesh.getGeometryIdAt(i)).toBe(reference.mesh.getGeometryIdAt(i));
-        }
-      }
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
 
   it("makes one instance per placement with a template, in one mesh", () => {
     const batch = createPropBatch(placements, templates, material, { lod0Distance: 60, drawDistance: 200 });

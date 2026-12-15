@@ -77,7 +77,7 @@ export function createTreeImpostorMaterial() {
 
 // Draws the atlas with `renderer` and returns { templates: { `${kind}_lod1` },
 // atlas, bytes }. The atlas becomes TREE_UNIFORMS.uTreeAtlas.
-export async function bakeTreeImpostors(renderer, templates, { sliced = false, cell = IMPOSTOR.cell, views = IMPOSTOR.views, material = createTreeImpostorMaterial() } = {}) {
+export async function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views, next = null, material = createTreeImpostorMaterial() } = {}) {
   const kinds = Object.keys(templates).sort();
   const grid = atlasGrid(kinds.length * views);
   const px = grid * cell;
@@ -85,19 +85,18 @@ export async function bakeTreeImpostors(renderer, templates, { sliced = false, c
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera();
   const saved = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), autoClear: renderer.autoClear };
-  const restore = () => {
-    renderer.setRenderTarget(saved.target);
-    renderer.setClearColor(saved.color, saved.alpha);
-    renderer.autoClear = saved.autoClear;
-  };
   renderer.autoClear = false;
   const out = {};
   let n = 0;
+  let slice = performance.now();
   for (const kind of kinds) {
-    if (sliced && n > 0 && n % (6 * views) === 0) {
-      restore();
-      await new Promise(requestAnimationFrame);
+    if (next && performance.now() - slice > 10) {
+      renderer.setRenderTarget(saved.target);
+      renderer.setClearColor(saved.color, saved.alpha);
+      renderer.autoClear = saved.autoClear;
+      await next();
       renderer.autoClear = false;
+      slice = performance.now();
     }
     const t = templates[kind];
     const ext = impostorExtent(t);
@@ -144,14 +143,24 @@ export async function bakeTreeImpostors(renderer, templates, { sliced = false, c
     geom.dispose();
     out[`${kind}_lod1`] = impostorTemplate(ext, cells);
   }
-  restore();
+  renderer.setRenderTarget(saved.target);
+  renderer.setClearColor(saved.color, saved.alpha);
+  renderer.autoClear = saved.autoClear;
   material.dispose();
   // Read back once into a plain texture with mips: sampling the render
   // target itself gave black on some GPUs (SwiftShader).
   const pixels = new Uint8Array(px * px * 4);
   try {
-    if (sliced) await renderer.readRenderTargetPixelsAsync(target, 0, 0, px, px, pixels);
-    else renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+    if (next && renderer.readRenderTargetPixelsAsync) {
+      try {
+        await renderer.readRenderTargetPixelsAsync(target, 0, 0, px, px, pixels);
+      } catch {
+        // Some drivers reject the fence. Keep the existing readback path.
+        renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+      }
+    } else {
+      renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+    }
   } finally {
     renderer.setRenderTarget(saved.target);
     target.dispose();

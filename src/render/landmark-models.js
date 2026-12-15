@@ -1,3 +1,4 @@
+import { assemblyPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { getDracoLoader } from "./skater-model.js";
@@ -212,17 +213,34 @@ function shadowLights(scene) {
 
 export function createLandmarkModels(
   levelName,
-  { paceModels = null, keys = LANDMARK_MODEL_KEYS, after = null } = {},
+  { keys = LANDMARK_MODEL_KEYS, after = null, prepareTexture = null } = {},
 ) {
   const root = new THREE.Group();
   root.name = "landmark-models";
   const info = { models: 0, triangles: 0, textures: 0, sections: 0, shadowTriangles: 0 };
+  // GLTFLoader assigns color spaces while building the materials. Upload
+  // after parse, sharing each upload promise across all eight sites.
+  const uploads = new WeakMap();
+  async function prepareSite(scene) {
+    const pending = new Set();
+    scene.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        for (const texture of Object.values(material)) {
+          if (!texture?.isTexture) continue;
+          if (!uploads.has(texture)) {
+            uploads.set(texture, Promise.resolve(streamTurn()).then(() => prepareTexture(texture)));
+          }
+          pending.add(uploads.get(texture));
+        }
+      }
+    });
+    await Promise.all(pending);
+    await streamTurn();
+  }
   const cache = new Map();
-  // A single shared texture can resolve several buildings together. Spread
-  // their first draws out even when all their decodes finish in one frame.
-  let placement = Promise.resolve();
-  const loader = new GLTFLoader();
-  if (paceModels) loader.register(paceModels);
+  const loader = new GLTFLoader().register(assemblyPlugin);
   loader.setDRACOLoader(getDracoLoader());
   // First in the list: GLTFLoader asks its plugins in order, and its own
   // EXT_texture_webp plugin would take a WebP texture before this one (#190).
@@ -258,10 +276,7 @@ export function createLandmarkModels(
       keys.map(async (k) => {
         const site = sites.buildings[k] ?? sites.bridges[k];
         const gltf = await loader.loadAsync(URLS[k]);
-        if (paceModels) {
-          placement = placement.then(() => new Promise(requestAnimationFrame));
-          await placement;
-        }
+        if (prepareTexture) await prepareSite(gltf.scene);
         const shadowParts = [];
         for (const [name, levels] of lodGroups(gltf.scene.children)) {
           // Each group (a building, or a section of one) switches from its

@@ -1,3 +1,4 @@
+import { budgetPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -88,7 +89,7 @@ function toonRamp() {
 // (#518): this view uses that material, so it loads no trim texture. When
 // that view is not there or fails, this view loads its own trim sheet.
 // The result has `material`: a promise of the material of this view.
-export function createSkateparkView(skatepark, { paceModels = null, look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM, shared = null } = {}) {
+export function createSkateparkView(skatepark, { look = "toon", after = null, low = false, shadows = true, urls = GLBS, textures = TRIM, shared = null } = {}) {
   const group = new THREE.Group();
   group.name = `skatepark-${skatepark.id}`;
   const files = [...new Set(skatepark.placements.map((p) => p.file))];
@@ -100,9 +101,7 @@ export function createSkateparkView(skatepark, { paceModels = null, look = "toon
   const loaderFor = (keep) => {
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((url) => trimTextureUrl(url, textures, keep));
-    const loader = new GLTFLoader(manager).setDRACOLoader(getDracoLoader());
-    if (paceModels) loader.register(paceModels);
-    return loader;
+    return new GLTFLoader(manager).register(budgetPlugin).setDRACOLoader(getDracoLoader());
   };
   const first = loaderFor(look === "pbr" ? ["color", "normal", "orm"] : ["color"]);
   const rest = loaderFor([]);
@@ -122,7 +121,12 @@ export function createSkateparkView(skatepark, { paceModels = null, look = "toon
     const parts = [];
     let source = null;
     const spare = new Set();
+    let start = performance.now();
     for (const p of skatepark.placements) {
+      if (performance.now() - start > 10) {
+        await streamTurn();
+        start = performance.now();
+      }
       const node = featureLodNode(scenes.get(p.file), low);
       node.traverse((o) => {
         if (!o.isMesh) return;
@@ -131,6 +135,7 @@ export function createSkateparkView(skatepark, { paceModels = null, look = "toon
       });
       parts.push(...placedGeometries(node, p));
     }
+    await streamTurn();
     const indexed = parts.every((g) => g.index);
     const geometry = mergeGeometries(indexed ? parts : parts.map((g) => (g.index ? g.toNonIndexed() : g)));
     for (const g of parts) g.dispose();

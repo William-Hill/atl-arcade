@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { CROWD_FRAMES, CROWD_FRAMES_MAX, CROWD_POSE, bakePose, createPedCrowd, crowdFrame, crowdFramesFor, crowdGrow, crowdLod, staticMeshes } from "./ped-crowd.js";
 import { POSE } from "../sim/ped-activity.js";
@@ -95,6 +95,24 @@ describe("the baked walker crowd", () => {
     expect(crowd.stats.drawn).toBe(3);
   });
 
+  it("draws each walker as its kind becomes ready, including late companions", async () => {
+    const peds = [{ id: 0, live: true, x: 0, y: 0, z: 0, fx: 0, fz: 1, speed: 1, phase: 0 }];
+    const ready = [];
+    const gltf = () => ({ scene: strip().root, animations: [] });
+    const crowd = await createPedCrowd({ walker: gltf(), dog: gltf() }, {
+      people: ["walker"],
+      kindOf: () => "walker",
+      companions: { walker: { kind: "dog", x: 1, z: 0 } },
+      size: 1,
+      onProgress(view, kind) {
+        view.update({ peds, focus: [0, 0], radius: 200 }, new Set(), { x: 0, z: 1 });
+        ready.push([kind, view.group.children.map((mesh) => mesh.instanceCount)]);
+      },
+    });
+    expect(ready).toEqual([["walker", [1]], ["dog", [1, 1]]]);
+    expect(crowd.stats.kinds).toBe(2);
+  });
+
   it("bakes a static LOD with its child meshes (the stroller wheels)", () => {
     const root = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
@@ -118,29 +136,5 @@ describe("the baked walker crowd", () => {
     const mesh = crowd.group.children[0];
     expect(mesh.frustumCulled).toBe(false);
     expect(mesh.perObjectFrustumCulled).toBe(true);
-  });
-
-  it("returns the upload instance to a full crowd and restores the render target", async () => {
-    const { root, mesh } = strip();
-    const target = {};
-    const renderer = {
-      getRenderTarget: () => target,
-      setRenderTarget: vi.fn(),
-      render: vi.fn((batch) => expect(batch.material.isMeshDepthMaterial).toBe(true)),
-    };
-    vi.stubGlobal("requestAnimationFrame", queueMicrotask);
-    try {
-      const crowd = await createPedCrowd({ walker: { scene: root, animations: [] } }, {
-        renderer, people: ["walker"], kindOf: () => "walker", size: 1,
-      });
-      expect(renderer.render).toHaveBeenCalledOnce();
-      expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(target);
-      expect(crowd.group.children[0].material).toBe(mesh.material);
-      const peds = [{ id: 1, live: true, x: 0, y: 0, z: 0, fx: 0, fz: 1, speed: 1, phase: 0 }];
-      crowd.update({ peds, focus: [0, 0], radius: 10 }, new Set(), new THREE.Vector3());
-      expect(crowd.stats.drawn).toBe(1);
-    } finally {
-      vi.unstubAllGlobals();
-    }
   });
 });

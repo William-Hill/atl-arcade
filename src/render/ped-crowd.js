@@ -1,3 +1,4 @@
+import { streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { POSE } from "../sim/ped-activity.js";
@@ -107,8 +108,10 @@ export function bakePose(mesh, root) {
   const out = new THREE.BufferGeometry();
   out.setAttribute("position", new THREE.BufferAttribute(outP, 3));
   if (outN) out.setAttribute("normal", new THREE.BufferAttribute(outN, 3));
-  if (g.attributes.uv) out.setAttribute("uv", g.attributes.uv.clone());
-  if (g.index) out.setIndex(g.index.clone());
+  // Only positions and normals change with the pose. BatchedMesh
+  // copies the shared UVs and indices into its own buffers.
+  if (g.attributes.uv) out.setAttribute("uv", g.attributes.uv);
+  if (g.index) out.setIndex(g.index);
   return out;
 }
 
@@ -116,7 +119,7 @@ export function bakePose(mesh, root) {
 // cheer] (a GLB with no sit or cheer clip, the dog, takes the idle pose), and
 // the distance (m) from which each LOD shows (the node's lodDistance).
 // A mesh with no skin (the stroller) gives one pose for all frames.
-function* bakeKind(gltf, walkName, frames) {
+async function bakeKind(gltf, walkName, frames, pause) {
   const scene = gltf.scene;
   const meshes = [];
   scene.traverse((o) => {
@@ -148,17 +151,16 @@ function* bakeKind(gltf, walkName, frames) {
     const poses = [];
     for (let f = 0; f < frames; f += 1) {
       poses.push(at(mesh, walk, walk ? (f / frames) * walk.duration : 0));
-      yield;
+      await pause();
     }
     const still = at(mesh, idle ?? walk, 0);
     poses.push(still);
-    yield;
+    await pause();
     // The seat at the start of its idle loop; the cheer with the arms up.
     poses.push(sit ? at(mesh, sit, 0) : still);
-    yield;
     poses.push(cheer ? at(mesh, cheer, cheer.duration * 0.35) : still);
     levels.push(poses);
-    yield;
+    await pause();
   }
   mixer.stopAllAction();
   mixer.uncacheRoot(scene);
@@ -198,76 +200,12 @@ export function crowdLod(d, distances) {
 // colorOf(id) (optional): the batch color of walker `id`; materials (optional):
 // { kind: (material) => material } for the batch of a kind (the look atlas
 // of ped-variants.js reads its tile from the batch color).
-export async function createPedCrowd(gltfs, { renderer = null, prepareLooks, people, kindOf, colorOf = null, materials = {}, companions = {}, walkClip = {}, size, frames = CROWD_FRAMES }) {
+export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, materials = {}, companions = {}, walkClip = {}, size, onProgress, prepare, frames = CROWD_FRAMES }) {
   const group = new THREE.Group();
   group.name = "ped-crowd";
   const kinds = new Set(people);
   for (const p of people) if (companions[p]) kinds.add(companions[p].kind);
   const batches = new Map();
-  let bakeMs = 0;
-  let bakedVerts = 0;
-  for (const kind of kinds) {
-    if (!gltfs[kind]) continue;
-    if (bakeMs > 0) await new Promise((done) => setTimeout(done, 0));
-    const steps = bakeKind(gltfs[kind], walkClip[kind] ?? "walk", frames);
-    let step;
-    do {
-      if (renderer) await new Promise(requestAnimationFrame);
-      const start = performance.now();
-      do {
-        step = steps.next();
-      } while (!step.done && (!renderer || performance.now() - start < 8));
-      bakeMs += performance.now() - start;
-    } while (!step.done);
-    const baked = step.value;
-    if (!baked) continue;
-    const unique = [...new Set(baked.levels.flat())];
-    const verts = unique.reduce((n, g) => n + g.attributes.position.count, 0);
-    bakedVerts += verts;
-    const idx = unique.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0);
-    const mesh = new THREE.BatchedMesh(size, verts, idx, materials[kind] ? materials[kind](baked.material) : baked.material);
-    if (renderer) {
-      await prepareLooks?.(kind, baked.material);
-      await new Promise(requestAnimationFrame);
-      for (const texture of new Set([baked.material.map, mesh.material.map, mesh.material.normalMap, mesh.material.roughnessMap, mesh.material.metalnessMap])) {
-        if (texture) renderer.initTexture(texture);
-      }
-      await new Promise(requestAnimationFrame);
-    }
-    mesh.name = `ped-crowd-${kind}`;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    // A character: out of the pbr AO depth, as the rigs (post.js).
-    mesh.userData.character = true;
-    // The instances move over the whole walker pool and the batch keeps its
-    // first bounds, so only the per-instance culling (perObjectFrustumCulled)
-    // runs, as for the moving car batches.
-    mesh.frustumCulled = false;
-    const ids = new Map(unique.map((g) => [g, mesh.addGeometry(g)]));
-    const geometry = baked.levels.map((poses) => poses.map((g) => ids.get(g)));
-    if (renderer) {
-      // A depth draw uploads both the vertex attributes and the index
-      // buffer (Three binds the latter only when submitting a draw).
-      const target = new THREE.WebGLRenderTarget(1, 1);
-      const previous = renderer.getRenderTarget();
-      const material = mesh.material;
-      const depth = new THREE.MeshDepthMaterial();
-      const slot = mesh.addInstance(geometry[0][0]);
-      try {
-        mesh.material = depth;
-        renderer.setRenderTarget(target);
-        renderer.render(mesh, new THREE.PerspectiveCamera());
-      } finally {
-        mesh.deleteInstance(slot);
-        mesh.material = material;
-        renderer.setRenderTarget(previous);
-        depth.dispose();
-        target.dispose();
-      }
-    }
-    group.add(mesh);
-    batches.set(kind, { mesh, geometry, distances: baked.distances, slot: new Map(), seen: new Set(), tinted: Boolean(materials[kind] && colorOf) });
-  }
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const s = new THREE.Vector3();
@@ -275,7 +213,7 @@ export async function createPedCrowd(gltfs, { renderer = null, prepareLooks, peo
   const up = new THREE.Vector3(0, 1, 0);
   // bakeMs: the main-thread time of the bake, at load; verts: the baked
   // vertices of all poses (the batch memory grows with them).
-  const stats = { drawn: 0, kinds: batches.size, frames, bakeMs: Math.round(bakeMs), verts: bakedVerts };
+  const stats = { drawn: 0, kinds: 0, frames, bakeMs: 0, verts: 0 };
 
   // The instance of walker `id` in a batch, made on first use.
   function instance(b, id) {
@@ -296,7 +234,7 @@ export async function createPedCrowd(gltfs, { renderer = null, prepareLooks, peo
     b.seen.add(id);
     return k;
   }
-  return {
+  const view = {
     group,
     stats,
     // state: the walker pool (src/sim/peds.js); skip: walker ids drawn as
@@ -332,4 +270,64 @@ export async function createPedCrowd(gltfs, { renderer = null, prepareLooks, peo
       return batches.has(kind);
     },
   };
+  let bakeMs = 0;
+  let bakedVerts = 0;
+  for (const kind of kinds) {
+    if (!gltfs[kind]) continue;
+    if (onProgress) await streamTurn();
+    else if (bakeMs > 0) await new Promise((done) => setTimeout(done, 0));
+    let start = performance.now();
+    const pause = async () => {
+      const elapsed = performance.now() - start;
+      if (elapsed < 9 || !onProgress) return;
+      bakeMs += elapsed;
+      await streamTurn();
+      start = performance.now();
+    };
+    const baked = await bakeKind(gltfs[kind], walkClip[kind] ?? "walk", frames, pause);
+    bakeMs += performance.now() - start;
+    if (!baked) continue;
+    const unique = [...new Set(baked.levels.flat())];
+    const verts = unique.reduce((n, g) => n + g.attributes.position.count, 0);
+    bakedVerts += verts;
+    const idx = unique.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0);
+    if (onProgress) await streamTurn();
+    const mesh = new THREE.BatchedMesh(size, verts, idx, materials[kind] ? materials[kind](baked.material) : baked.material);
+    mesh.name = `ped-crowd-${kind}`;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    // A character: out of the pbr AO depth, as the rigs (post.js).
+    mesh.userData.character = true;
+    // The instances move over the whole walker pool and the batch keeps its
+    // first bounds, so only the per-instance culling (perObjectFrustumCulled)
+    // runs, as for the moving car batches.
+    mesh.frustumCulled = false;
+    const ids = new Map();
+    let uploadedAt = performance.now();
+    for (const g of unique) {
+      // Otherwise the first visible walker on each frame of its stride
+      // has to scan all the pose's indices for BatchedMesh culling.
+      if (onProgress) g.computeBoundingSphere();
+      ids.set(g, mesh.addGeometry(g));
+      if (onProgress && performance.now() - uploadedAt >= 9) {
+        await streamTurn();
+        uploadedAt = performance.now();
+      }
+    }
+    const geometry = baked.levels.map((poses) => poses.map((g) => ids.get(g)));
+    if (prepare) {
+      await streamTurn();
+      for (const texture of new Set([mesh.material.map, mesh.material.normalMap, mesh.material.roughnessMap, mesh.material.metalnessMap])) {
+        if (texture) prepare(texture);
+      }
+      await streamTurn();
+    }
+    group.add(mesh);
+    batches.set(kind, { mesh, geometry, distances: baked.distances, slot: new Map(), seen: new Set(), tinted: Boolean(materials[kind] && colorOf) });
+    stats.kinds = batches.size;
+    stats.verts = bakedVerts;
+    stats.bakeMs = Math.round(bakeMs);
+    await onProgress?.(view, kind);
+  }
+  return view;
 }

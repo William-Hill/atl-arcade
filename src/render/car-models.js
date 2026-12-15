@@ -1,3 +1,4 @@
+import { budgetPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { getDracoLoader } from "./skater-model.js";
@@ -171,10 +172,9 @@ export function vehicleLod2(kind, scene) {
 // ?quality=low|phone) skips the 1024 px rigged GLBs.
 export async function loadCarModels(
   kinds = Object.keys(CAR_MODEL_URLS),
-  { paceModels = null, lod0 = !lowTierParam() } = {},
+  { lod0 = !lowTierParam() } = {},
 ) {
-  const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
-  if (paceModels) loader.register(paceModels);
+  const loader = new GLTFLoader().register(budgetPlugin).setDRACOLoader(getDracoLoader());
   const want = kinds.filter((k) => CAR_MODEL_URLS[k]);
   const [lods, ...near] = await Promise.all([
     loader.loadAsync(CAR_LOD_URL),
@@ -182,15 +182,13 @@ export async function loadCarModels(
   ]);
   const models = {};
   for (const [j, k] of want.entries()) {
-    if (paceModels) await new Promise(requestAnimationFrame);
+    await streamTurn();
     models[k] = {
       lod0: lod0 ? vehicleModel(k, near[j].scene) : null,
       lod1: vehicleModel(k, lods.scene, `${k}_lod1_`),
       lod2: vehicleLod2(k, lods.scene),
     };
   }
-  // Leave a frame between the final geometry transform and building all the car batches.
-  if (paceModels) await new Promise(requestAnimationFrame);
   return models;
 }
 

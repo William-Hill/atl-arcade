@@ -1,5 +1,20 @@
 # Eastside opening strokes on High/PBR (#613)
 
+The ride probe in [scripts/opening-ride.mjs](../../../scripts/opening-ride.mjs) measures the time between game draws and between Chrome presentations. The runtime on main comes from [#616](https://github.com/William-Hill/atl-arcade/pull/616). Its acceptance measurements are in the [Eastside streaming decision](../../decisions.md#2026-12-14--stream-the-eastside-opening-ride-in-small-pieces-613).
+
+## Probe check on main (7c0c2ce9)
+
+One cold run per player using the procedure below, with Chromium 153 on the Tesla T4. Both players drew in detail on frame one, appeared before W and reached the movement, prop, landmark and walker milestones without page errors. The intervals here use Chrome presentations.
+
+| Player | 0–6 s p95 / worst (ms) | 6–16 s p95 / worst (ms) | Gaps over 100 ms | Matched / total draws |
+| --- | ---: | ---: | ---: | ---: |
+| Nia | 42.5 / 70.8 | 18.1 / 27.6 | 0 | 849 / 850 |
+| Marcus | 38.9 / 80.5 | 18.1 / 28.3 | 0 | 849 / 851 |
+
+## Historical comparison
+
+The remaining tables compare the baseline d4d94e2b with the experimental implementation 0c5d0e79 from [#617](https://github.com/William-Hill/atl-arcade/pull/617/commits/0c5d0e7932aa8748a25c2dc6c4543b96f6be129d). All “after” results and transfer totals refer to that experiment. This probe presses W after the first uncovered draw and groups gaps by their end time, including the gap across W. The #616 benchmark waited 180 ms and grouped gaps by start time. Use the same probe for both builds when comparing results.
+
 ## What blocked the frame
 
 In separate instrumented rides, Chromium spent most of the landmark and walker frames waiting for ANGLE to answer WebGL program queries. The timing below sums seven `getProgramInfoLog` calls per group on d4d94e2b. Texture times sum the CPU duration of `texSubImage2D` calls in the same frame. They exclude asynchronous GPU work.
@@ -13,11 +28,11 @@ Marcus's eight landmark assemblies spanned about 14 ms. Both groups also paid fo
 
 Submit those program variants during level construction with the scene lights and offscreen output. Query uniforms only for completed programs. Keep late requests concurrent and pace GLTFLoader's `beforeRoot` work across frames. Trees use a separate queue so they can assemble while the street models decode. Read the atlas asynchronously and yield between the prop batch stages. Bake crowd poses in slices with an 8 ms soft limit checked between poses, upload outfit maps separately, and prepare each crowd batch before attaching the group.
 
-An intermediate build still stalled at frame 35. At about 1.54 s from W the first uniform lookup called `getProgramInfoLog` for 47.9 ms with Nia and 40.8 ms with Marcus. A separate shader trace matched the double-sided shaded program to submissions about ten seconds before W. The final build checks completed programs again when the first frame resolves. In a follow-up Nia WebGL trace, the 1.15–1.73 s window had zero such queries. Other work still overlaps this window.
+An intermediate build still stalled at frame 35. At about 1.54 s from W the first uniform lookup called `getProgramInfoLog` for 47.9 ms with Nia and 40.8 ms with Marcus. A separate shader trace matched the double-sided shaded program to submissions about ten seconds before W. The experimental build checks completed programs again when the first frame resolves. In a follow-up Nia WebGL trace, the 1.15–1.73 s window had zero such queries. Other work still overlaps this window.
 
 ## Repeating the ride
 
-Build d4d94e2b and this revision separately with Node 24 and `npm run build`. Serve each dist at the origin root. These runs used local HTTP with Brotli quality 4 for code, WASM and GLBs and original image files. Run the probe from this revision against each build, e.g. `node scripts/opening-ride.mjs http://127.0.0.1:4191 3 --trace`. Check the GPU field before comparing timings.
+Build d4d94e2b and 0c5d0e79 separately with Node 24 and `npm run build`. Serve each dist at the origin root. These runs used local HTTP with Brotli quality 4 for code, WASM and GLBs and original image files. Run the probe from this repository against each build, e.g. `node scripts/opening-ride.mjs http://127.0.0.1:4191 3 --trace`. Check the GPU field before comparing timings.
 
 Each ride used a fresh headless Playwright Chromium 153.0.8010.12 process, disabled HTTP cache, 1280×720 at DPR 1, ANGLE D3D11 on a Tesla T4, and the normal follow camera. Open Eastside High/PBR with `run=free` and the named skater. Hold W after loader DOM removal and the first uncovered detailed-player draw. The first matched presentation of that draw preceded W in all twelve samples.
 
@@ -63,7 +78,7 @@ Scene counters in the six new rides and six baseline detail checks retained 7,93
 
 ## First-frame transfers and opening modes
 
-Use `scripts/first-frame-bytes.mjs` and `scripts/first-frame-lib.mjs` from a2d3a56e (#573) with `node scripts/first-frame-bytes.mjs --preview --budget docs/perf/budget.json`. This run added the Low and Phone intro queries (replace `run=free` with `intro=1`), used ANGLE D3D11, and recorded player state on frame one. Each path ran in a fresh context with cache disabled. The table counts encoded bytes for every request started before `atl:first-frame`, including late completions. Desktop workers shared one 46,849-byte module transfer. Each Pixel 7 emulation included three worker requests, each estimated at 46,621 bytes by refetching the script as in #573. All requests were accounted for.
+For the 0c5d0e79 build, use `scripts/first-frame-bytes.mjs` and `scripts/first-frame-lib.mjs` from a2d3a56e (#573) with `node scripts/first-frame-bytes.mjs --preview --budget docs/perf/budget.json`. This run added the Low and Phone intro queries (replace `run=free` with `intro=1`), used ANGLE D3D11, and recorded player state on frame one. Each path ran in a fresh context with cache disabled. The table counts encoded bytes for every request started before `atl:first-frame`, including late completions. Desktop workers shared one 46,849-byte module transfer. Each Pixel 7 emulation included three worker requests, each estimated at 46,621 bytes by refetching the script as in #573. All requests were accounted for.
 
 | Path | Free MiB / requests | Intro MiB / requests | Cap MiB |
 | --- | ---: | ---: | ---: |

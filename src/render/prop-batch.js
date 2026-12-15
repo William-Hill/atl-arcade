@@ -65,22 +65,23 @@ export function fadeLodsFor(distance, lod0Distance, drawDistance, band) {
 // `tint(p)` gives a placement its own color ([r, g, b] times the template
 // colors), or null.
 export function createPropBatch(placements, templates, material, options) {
-  return batchSteps(placements, templates, material, options, false).next().value;
+  const steps = assembleProps(placements, templates, material, options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
-// Yield between geometry, placement and bounds. Publish the complete batch
-// in one step so culling never observes a partial set of instances.
-export async function buildPropBatch(placements, templates, material, options) {
-  const steps = batchSteps(placements, templates, material, options, true);
+export async function assemblePropBatch(placements, templates, material, options, next) {
+  const steps = assembleProps(placements, templates, material, options);
   let step = steps.next();
   while (!step.done) {
-    await new Promise(requestAnimationFrame);
+    await next();
     step = steps.next();
   }
   return step.value;
 }
 
-function* batchSteps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}, sliced) {
+function* assembleProps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}) {
   const fading = new Set(fade ? fade.kinds.filter((k) => templates[k] && templates[`${k}_lod1`]) : []);
   const kinds = [...new Set(placements.map((p) => p.kind))].filter((k) => templates[k]).sort();
   const geoms = new Map();
@@ -96,6 +97,7 @@ function* batchSteps(placements, templates, material, { lod0Distance, drawDistan
     }
     geoms.set(kind, pair);
   }
+  yield;
   // The props with one instance come first: their instance id is their
   // index, as the timed fade needs (createBatchFade). The cross-fading props
   // follow, with two instances each.
@@ -116,7 +118,7 @@ function* batchSteps(placements, templates, material, { lod0Distance, drawDistan
     const [g0, g1 = g0] = pair.map((g) => mesh.addGeometry(g));
     ids.set(kind, [g0, g1]);
   }
-  if (sliced) yield;
+  yield;
   const lodIds = new Int32Array(used.length * 2);
   // The instance of each placement, and its far instance (-1 for none).
   const inst = new Int32Array(used.length * 2).fill(-1);
@@ -148,12 +150,10 @@ function* batchSteps(placements, templates, material, { lod0Distance, drawDistan
   if (lodFade) ditherBatch(mesh, fader.uniform);
   // For the tests and the console: the fade count now.
   mesh.userData.lodFade = fader.info;
+  yield;
   // The bounds of the whole batch, for the culling of the batch itself.
-  if (sliced) yield;
   mesh.computeBoundingBox();
-  if (sliced) yield;
   mesh.computeBoundingSphere();
-  if (sliced) yield;
   for (const pair of geoms.values()) for (const g of pair) g.dispose();
 
   const band = fade?.band ?? 0;
@@ -174,6 +174,9 @@ function* batchSteps(placements, templates, material, { lod0Distance, drawDistan
       for (let i = 0; i < used.length; i += 1) {
         const d = overlayVisible && replaced?.[i] ? Infinity : Math.hypot(xz[i * 2] - cx, xz[i * 2 + 1] - cz);
         if (i >= plainCount) {
+          // Most trees stay hidden. Avoid allocating thousands of LOD
+          // pairs per frame once their instances are already switched off.
+          if (state[i] === 0 && d >= drawDistance) continue;
           const [a, b] = fadeLodsFor(d, lod0Distance, drawDistance, band);
           if (a || b) drawn += 1;
           if (a) lod0 += 1;

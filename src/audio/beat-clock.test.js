@@ -11,6 +11,10 @@ function fakeContext({ unlockOnCall = 2 } = {}) {
     sampleRate: 48000,
     outputLatency: 0,
     baseLatency: 0,
+    suspend() {
+      this.state = "suspended";
+      return Promise.resolve();
+    },
     resume() {
       calls += 1;
       if (calls >= unlockOnCall) this.state = "running";
@@ -31,6 +35,31 @@ afterEach(() => {
 });
 
 describe("BeatClock start", () => {
+  it("reserves one device without starting the clock before the gesture", async () => {
+    let made = 0;
+    clock = new BeatClock({ audioContextFactory: () => {
+      made += 1;
+      return fakeContext({ unlockOnCall: 1 });
+    } });
+    clock.muted = true;
+    clock.prepare();
+    clock.prepare();
+    expect(made).toBe(1);
+    expect(clock.running).toBe(false);
+    expect(clock.judgeNow()).toBeNull();
+    await clock.start();
+    expect(made).toBe(1);
+    expect(clock.running).toBe(true);
+  });
+
+  it("closes a reserved device even without a gesture", () => {
+    const ctx = fakeContext();
+    clock = new BeatClock({ audioContextFactory: () => ctx });
+    clock.prepare();
+    clock.stop();
+    expect(ctx.state).toBe("closed");
+  });
+
   it("is not running while the audio context stays suspended", async () => {
     const ctx = fakeContext();
     clock = new BeatClock({ audioContextFactory: () => ctx });

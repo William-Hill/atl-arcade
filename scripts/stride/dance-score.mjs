@@ -1,4 +1,4 @@
-import { targetSpan } from "./bankhead.js";
+import { wristOffset } from "./bankhead.js";
 
 const mean = values => values.reduce((sum, x) => sum + x, 0) / values.length;
 const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
@@ -42,30 +42,34 @@ export function danceScore(frames, original, bpm) {
 export function bankheadScore(frames, original) {
   const guards = motionGuards(frames, original);
   const active = frames.filter(frame => frame.phase >= 1 && frame.phase < 5);
-  const span = frame => frame.wrists[1][2] - frame.wrists[0][2];
-  const errors = active.map(frame => Math.abs(span(frame) - targetSpan(frame.phase)));
-  // Subtract the knee dip. Expect one shoulder peak in the middle of
-  // each half-beat, including both the cross and the open counts.
+  // Both endpoints of each forearm must stay on their side of the
+  // moving chest, including the blends into and out of the dance.
+  const margins = frames.flatMap(({ shoulders, elbows, wrists }) => {
+    const center = mean(shoulders.map(point => point[2]));
+    return wrists.map((wrist, side) => {
+      const sign = side === 0 ? -1 : 1;
+      return Math.min(sign * (wrist[2] - center), sign * (elbows[side][2] - center));
+    });
+  });
+  const spans = active.map(frame => frame.wrists[1][2] - frame.wrists[0][2]);
+  const lifts = active.flatMap(frame => frame.wrists.map((wrist, i) => wrist[1] - frame.elbows[i][1]));
+  // Remove the knee bounce and measure each half-beat separately.
   const pulses = [];
   const offsets = [];
   for (let start = 1; start < 5; start += 0.5) {
     const window = active.filter(frame => frame.phase >= start && frame.phase < start + 0.5);
-    const heights = window.map(frame => mean(frame.shoulderY) - frame.hip);
+    const heights = window.map(frame => mean(frame.shoulders.map(point => point[1])) - frame.hip);
     const peak = Math.max(...heights);
     pulses.push(peak - Math.min(...heights));
     offsets.push(Math.abs(window[heights.indexOf(peak)].phase - start - 0.25));
   }
-  const atCount = beat => mean(active
-    .filter(frame => Math.abs(frame.phase - beat - 0.125) < 0.06)
-    .map(span));
   return validate({
-    meanErrorCm: mean(errors) * 100,
-    // Score the weaker accent so a single good cross cannot hide a missed one.
-    crossCm: -Math.max(atCount(2), atCount(4)) * 100,
-    openCm: Math.min(atCount(1), atCount(3)) * 100,
+    meanErrorCm: mean(spans.map(span => Math.abs(span - 2 * wristOffset))) * 100,
+    meanSpanCm: mean(spans) * 100,
+    minSideMarginCm: Math.min(...margins) * 100,
+    minWristAboveElbowCm: Math.min(...lifts) * 100,
     maxShrugOffsetBeats: Math.max(...offsets),
     shoulderRangeCm: mean(pulses) * 100,
-    minWristDistanceCm: Math.min(...frames.map(frame => distance(...frame.wrists))) * 100,
     ...guards,
   });
 }

@@ -14,46 +14,45 @@ function aim(joint, end, direction, weight) {
   joint.quaternion.premultiply(parent.clone().invert().multiply(swing).multiply(parent));
 }
 
-// Follow through an eighth of a beat after each count.
-// Positive span means open. Negative span puts the left wrist past the right.
-function crossAmount(beat) {
-  return (1 + Math.cos(Math.PI * (beat - 0.125))) / 2;
-}
-
-export function targetSpan(beat) {
-  return 0.60 - 0.76 * crossAmount(beat);
-}
+// Art direction for Marcus, measured laterally from the middle of his chest.
+export const wristOffset = 0.155;
 
 export function bankheadAccent(arms, fixed, weights) {
   return ({ blend, saveBone }, beat) => {
     const weight = (blend.weights.dance_bankhead ?? 0) * MathUtils.smoothstep(beat, 0, 0.65)
       * (1 - MathUtils.smoothstep(beat, 5.5, 6));
     if (!weight) return null;
-    const cross = crossAmount(beat);
     const shrug = (1 - Math.cos(4 * Math.PI * beat)) / 2;
-    const target = targetSpan(beat) / 2;
-    return arms.map(({ shoulder, upper, elbow, hand }, index) => {
+    for (const [index, { shoulder }] of arms.entries()) {
+      saveBone(shoulder);
+      rotate(shoulder, forward, (index === 0 ? 1 : -1) * 0.15 * shrug * weight);
+    }
+    const center = (position(arms[0].upper).z + position(arms[1].upper).z) / 2;
+    return arms.map(({ upper, elbow, hand }, index) => {
       const side = index === 0 ? -1 : 1;
-      for (const joint of [shoulder, upper, elbow]) saveBone(joint);
-      rotate(shoulder, forward, -side * 0.15 * shrug * weight);
+      saveBone(upper);
+      saveBone(elbow);
+      saveBone(hand);
 
-      // Stagger the crossed arms in height and depth so they pass each other.
-      const reach = new Vector3(0.12, -0.15, side * 0.18);
-      const fold = new Vector3(0.20, -0.07 - index * 0.09, -side * 0.12);
-      aim(upper, elbow, reach.lerp(fold, cross), weight);
-      const guard = new Vector3(0.12 - index * 0.06, 0.18, -side * 0.08);
-      const inward = new Vector3(0.14 - index * 0.14, 0.12, -side * 0.17);
-      aim(elbow, hand, guard.lerp(inward, cross), weight);
+      // Keep the elbows down by the ribs. Let the wrists follow the
+      // shoulder pulse with a small delay, one hand higher than the other.
+      const pulse = Math.sin(4 * Math.PI * (beat - 0.16));
+      const reach = new Vector3(0.10 + 0.025 * pulse, -0.25, side * 0.03);
+      const forearm = new Vector3(0.16 - 0.04 * side, 0.18 + 0.03 * pulse, -side * 0.125);
+      aim(upper, elbow, reach, weight);
+      aim(elbow, hand, forearm, weight);
 
       const pivot = position(upper);
       const wrist = position(hand);
       const depth = wrist.x - pivot.x;
       const lateral = side * (wrist.z - pivot.z);
-      const error = side * wrist.z - target;
-      const inputs = [1, error, depth, lateral, cross];
+      const error = side * (wrist.z - center) - wristOffset;
+      const inputs = [1, error, depth, lateral, pulse];
       const prediction = weights.reduce((sum, w, i) => sum + w * inputs[i], 0);
       const turn = fixed + 0.32 * Math.tanh(prediction / 0.32);
       rotate(upper, up, side * turn * weight);
+      // Turn the open hands up so the fingertips stay apart too.
+      rotate(hand, forward, side * 0.45 * weight);
       return inputs;
     });
   };

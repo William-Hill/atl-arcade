@@ -47,8 +47,8 @@ await withReplayPage(async page => {
         pose: model.meanErrorCm < fixed.meanErrorCm && fixed.meanErrorCm < manual.meanErrorCm
           && manual.meanErrorCm < scores.original.meanErrorCm,
         ...(bankhead ? {
-          cross: candidates.every(s => s.crossCm > 3 && s.openCm > 45),
-          wristClearance: candidates.every(s => s.minWristDistanceCm > 10),
+          separateArms: [manual, ...candidates].every(s => s.minSideMarginCm > 5),
+          tucked: candidates.every(s => s.meanSpanCm < 35 && s.minWristAboveElbowCm > 10),
           doubleTime: candidates.every(s => s.maxShrugOffsetBeats < 0.12),
           shrug: candidates.every(s => s.shoulderRangeCm > scores.original.shoulderRangeCm),
         } : { timing: candidates.every(s => s.peakOffsetMs <= 100) }),

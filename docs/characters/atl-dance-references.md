@@ -101,17 +101,14 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Origin.** From Bankhead, a neighborhood on the west side of Atlanta. Popularized in 1995 by "Wassup Wassup" (A-Town Players, with L. "Diamond" Atkins and D-Roc). D-Roc does it in the OutKast "Benz or Beamer" video (1995). Michael Jackson did it at the 1995 MTV VMAs. Sources: https://en.wikipedia.org/wiki/Bankhead_Bounce and https://www.ajc.com/life/arts-culture/hip-hop-50/evolution-of-atlantas-hip-hop-dance-crazes/BOICXZM72JD5PF4TQI4D4SWL24/
 
-**Verified.** Shoulders move up and down, arms bent toward the chest (Wikipedia). STEEZY tutorial: forearms up near the face, fists closed and in line with the shoulders. Shoulders bounce at double time. Count 1: arms cross. Count 2: arms open. Source: https://steezy.co/posts/how-to-do-the-bankhead-bounce
+**Movement reference.** Follow the dancer in white in [Diamond ft. D-Roc, Bankhead Bounce at 0:28](https://www.youtube.com/watch?v=4qXcDfmjLIY&t=28s) and the [short loop](https://tenor.com/view/bankhead-bounce-dancing-gif-15379323). The shoulders drive the bounce. Elbows stay low and bent, with the hands close to the chest on their own sides.
 
 **BPM.** Estimate 90 to 100. Not verified.
 
 **Animator spec (1 bar loop).**
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
-- Shoulders: up on each "&", down on each beat (two shrugs per beat). Rotate LeftShoulder and RightShoulder about 8 to 10 degrees up.
-- Beat 1: forearms cross in front of the face. Fists closed.
-- Beat 2: forearms open to each side. Fists stay at shoulder height.
-- Beats 3 and 4: repeat.
-- Variation (from STEEZY): one forearm points up, the other points to the side. They switch each beat.
+- Shoulders: two quick lifts and drops per beat. Rotate LeftShoulder and RightShoulder about 8 to 10 degrees up.
+- Arms: keep both elbows close to the ribs and below the wrists. Let the hands ride the bounce with a slight difference in height. Keep each forearm on its own side of the chest through the whole loop.
 - Torso: an optional small rock forward and back.
 - Head: a small nod in time with the shrugs.
 

@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { targetSpan } from "./bankhead.js";
 import { bankheadScore, danceScore } from "./dance-score.mjs";
 
 function replay(lift) {
@@ -36,37 +35,47 @@ it("includes a skate change on exit and rejects out-of-sync replays", () => {
 function bankheadReplay() {
   return replay(0).map(frame => {
     const phase = frame.tick / 30;
-    const span = targetSpan(phase);
-    const shoulder = frame.hip + 0.5 - 0.03 * Math.cos(4 * Math.PI * phase);
+    const center = 0.05 * Math.sin(Math.PI * phase);
+    const height = frame.hip + 0.5 - 0.03 * Math.cos(4 * Math.PI * phase);
     return {
-      ...frame, phase, shoulderY: [shoulder, shoulder],
-      wrists: [[0.2, 1, -span / 2], [0.4, 1, span / 2]],
+      ...frame, phase,
+      shoulders: [-1, 1].map(sign => [0, height, center + sign * 0.2]),
+      elbows: [-1, 1].map(sign => [0.1, height - 0.25, center + sign * 0.22]),
+      wrists: [-1, 1].map(sign => [0.25, height - 0.1, center + sign * 0.155]),
     };
   });
 }
 
-it("measures signed Bankhead spacing separately from depth and isolates double-time shrugs", () => {
+it("scores a compact Bankhead Bounce relative to the moving chest and hips", () => {
   const frames = bankheadReplay();
   const score = bankheadScore(frames, frames);
   expect(score.meanErrorCm).toBeCloseTo(0);
-  expect(score.openCm).toBeCloseTo(60, 0);
-  expect(score.crossCm).toBeCloseTo(16, 0);
-  expect(score.minWristDistanceCm).toBeGreaterThanOrEqual(20);
+  expect(score.meanSpanCm).toBeCloseTo(31);
+  expect(score.minSideMarginCm).toBeCloseTo(15.5);
+  expect(score.minWristAboveElbowCm).toBeCloseTo(15);
   expect(score.shoulderRangeCm).toBeCloseTo(6, 0);
   expect(score.maxShrugOffsetBeats).toBeLessThan(1 / 30);
 });
 
-it("detects a skipped second cross, a late shrug and wrists touching on exit", () => {
+it("detects either forearm crossing even with correct wrist spacing and during exit", () => {
+  const frames = bankheadReplay();
+  frames[60].wrists.forEach(wrist => { wrist[2] += 0.2; });
+  const score = bankheadScore(frames, bankheadReplay());
+  expect(score.meanErrorCm).toBeCloseTo(0);
+  expect(score.minSideMarginCm).toBeCloseTo(-4.5);
+  frames.at(-1).elbows[1][2] = -0.1;
+  expect(bankheadScore(frames, bankheadReplay()).minSideMarginCm).toBeLessThan(-5);
+});
+
+it("detects a late shrug and a dropped hand", () => {
   const frames = bankheadReplay();
   for (const frame of frames) {
     if (frame.phase >= 4 && frame.phase < 4.5) {
-      frame.wrists.reverse();
-      frame.shoulderY.fill(frame.hip + frame.phase);
+      for (const shoulder of frame.shoulders) shoulder[1] = frame.hip + frame.phase;
     }
   }
-  frames.at(-1).wrists[1] = frames.at(-1).wrists[0];
+  frames[90].wrists[0][1] = frames[90].elbows[0][1] - 0.01;
   const score = bankheadScore(frames, bankheadReplay());
-  expect(score.crossCm).toBeLessThan(0);
   expect(score.maxShrugOffsetBeats).toBeGreaterThan(0.2);
-  expect(score.minWristDistanceCm).toBe(0);
+  expect(score.minWristAboveElbowCm).toBeCloseTo(-1);
 });

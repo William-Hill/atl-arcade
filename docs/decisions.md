@@ -4603,3 +4603,7 @@ The largest gap through the loader transition was 133.91 ms and the largest star
 First-frame transfers peaked at 4.8685 / 4.6397 / 4.2090 MiB on High / Low / Phone across intro and free skate, charging the HTTP body for each requested mesh worker even when Chrome reused a response (one desktop, three Phone). Desktop had the chosen skater on frame one. Compact detail arrived later. These are local compressed builds. The #612 deployed peaks were 4.9045 / 4.6727 / 4.2349 MiB.
 
 The separate #489 populated route runs for 28 s with seed 1, five skaters and governor off. Using the harness's five-frame trim, Nia’s p95 / worst was 34.0 / 83.8 ms on the control and 34.1 / 83.4 ms here. Marcus had 34.0 / 100.1 ms on the control, 38.1 / 116.0 ms here with three frames above 100 ms, and 34.1 / 99.9 ms on a repeat. This route measures animation frames after loading. The opening numbers above use compositor presentations from cold starts.
+
+## 2026-12-15 — Off-centre shoulder passes (#483)
+
+Keep the trail shoulder minimum for ordinary passing. A pedestrian yielding to a rider can use the inside lane and leave a conversation or group to get there. At speed allow a longer look and a brisk step. For opposing NPC skaters compare encounter times before reacting to a projected player position, leaving time for the final sidestep. On the seed-1 Eastside regressions the walker's closest distance rose from 0.55 to 1.40 m and the minimum opposing skater distance across the two fast shoulder passes rose from 0.16 to 0.87 m.

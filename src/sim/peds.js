@@ -934,6 +934,11 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
   state.tick += 1;
   state.movers = moverGrid(others, nia);
   state.player = niaMotion(state.player, nia, dt);
+  const playerSpeed = state.player ? Math.hypot(state.player.vx, state.player.vz) : 0;
+  // A fast shoulder pass can require crossing to the inside of the
+  // rider. Allow 2.5 seconds of warning and a brisk sidestep at speed.
+  const trailLook = Math.max(PEDS.trailLook, playerSpeed * 2.5);
+  const lateralSpeed = playerSpeed > 8 ? 1.8 : CROWD.lateralSpeed;
   if (focus) {
     const jumped = Math.hypot(focus[0] - state.focus[0], focus[1] - state.focus[1]) > PEDS.jump;
     state.focus = [focus[0], focus[1]];
@@ -975,9 +980,10 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       stepGoal(state, p, dt);
       continue;
     }
-    // A talk: stand and face the partner.
+    const trailNear = route.kind === "trail" && nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < trailLook;
+    // Resume walking in time to yield, facing along the path again.
     if (p.talk > 0) {
-      p.talk -= dt;
+      p.talk = trailNear && playerSpeed > 1 ? 0 : p.talk - dt;
       p.speed = 0;
       const o = boundTo(state, p.with, p.withSpawns);
       if (o) face(p, o.x, o.z);
@@ -990,17 +996,20 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         // Walk on the way the route goes (face it again).
         placePed(state, p);
       }
-      continue;
+      if (p.talk > 0) continue;
     }
     // The camera pool also walks the trail. Read overtakes from behind
     // and give the player priority over a group slot or a passing lane.
     const room = roomAt(route, p.s);
     let yielding = null;
-    if (route.kind === "trail" && nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < PEDS.trailLook) {
+    if (trailNear) {
       yielding = giveWay({ ...p, radius: PEDS.radius }, state.player, {
         maxOff: room,
         niaRadius: PEDS.niaRadius,
-        lateralSpeed: CROWD.lateralSpeed,
+        lateralSpeed,
+        // A blocked outer step leaves the inside as a passing option.
+        passedLeft: p.stuck > 0 && p.offset < 0,
+        passedRight: p.stuck > 0 && p.offset > 0,
       });
     }
     p.yieldSide = yielding?.side ?? 0;
@@ -1070,13 +1079,13 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     if (yielding) want = Math.min(want, yielding.want);
     target = yielding?.target ?? target;
     // A blocked jogger can stop mid-pass. Keep even the passing lane
-    // clear of the centre, including after a turnaround.
-    if (route.kind === "trail") {
+    // clear of the centre, except when yielding to a rider on that shoulder.
+    if (route.kind === "trail" && !yielding) {
       const side = Math.sign(p.offset) || p.dir;
       target = side * Math.max(PEDS.trailClear, side * target);
     }
     target = clamp(target, -room, room);
-    const step = (yielding ? CROWD.lateralSpeed : PEDS.asideSpeed) * dt;
+    const step = (yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
     const offset = p.offset + clamp(target - p.offset, -step, step);
     p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
     let s = p.s + p.dir * p.speed * dt;

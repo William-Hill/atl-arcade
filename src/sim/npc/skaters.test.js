@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { createLevelEnv } from "../../level/ground.js";
 import { GREYBOX } from "../../level/greybox.js";
 import { createSkaterEnv } from "../skate/skater.js";
-import { createSkateState, stepSkate } from "../skate/controller.js";
+import { createSkateState, stepSkate, yawFromHeading } from "../skate/controller.js";
+import { bodyFor, skateFor } from "../skate/body.js";
 import { BEAT } from "../skate/constants.js";
 import { chainStrips, followLineScript, pointAt } from "../../playtest/trail-script.js";
 import { BELTLINE_SKATERS, GREYBOX_SKATERS, PILOT, beatPhase, createNpcSkaters, pilotInput, playerObstacle, projectNear, skaterObstacles, stepNpcSkaters } from "./skaters.js";
-import { createPath } from "./path.js";
+import { createPath, pathOffsetPoint, pathTangent } from "./path.js";
 import { createCrowd, stepCrowd } from "./crowd.js";
 
 const BELTLINE = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
@@ -262,6 +263,34 @@ describe("the body of an NPC skater", () => {
 });
 
 describe("the moving player as an obstacle (#483)", () => {
+  it.each([-1.5, 1.5])("keeps opposing pilots apart during a fast shoulder pass at offset %s", (offset) => {
+    const { env, skaterEnv } = worlds.beltline;
+    let crowd = createCrowd(BELTLINE, { seed: 1 });
+    let pilots = createNpcSkaters(BELTLINE, { env, avoid: crowd.npcs });
+    const { path, base } = pilots.npcs[0].route;
+    const line = Array.from({ length: 181 }, (_, i) => pathOffsetPoint(path, base + i, offset));
+    const [x, z] = line[0];
+    const start = { position: [x, env.sampleGround(x, z).height, z], yaw: yawFromHeading(...pathTangent(path, base)) };
+    const k = skateFor(bodyFor("nia"));
+    const { script } = followLineScript(line, start, env, { frames: 600, cruise: 12, k });
+    let rider = createSkateState(start);
+    let gap = Infinity;
+    for (const { frames, input } of script) {
+      for (let tick = 0; tick < frames; tick++) {
+        rider = stepSkate(rider, input, DT, env, k);
+        const player = rider.position;
+        const focus = [player[0], player[2]];
+        crowd = stepCrowd(crowd, DT, player, skaterObstacles(pilots), { focus });
+        pilots = stepNpcSkaters(pilots, DT, env, skaterEnv, { player, crowd: crowd.npcs, focus });
+        const bodies = [...skaterObstacles(pilots), { x: player[0], z: player[2], radius: PILOT.playerRadius }];
+        for (const [i, a] of bodies.entries()) {
+          for (const b of bodies.slice(i + 1)) gap = Math.min(gap, Math.hypot(a.x - b.x, a.z - b.z) - a.radius - b.radius);
+        }
+      }
+    }
+    expect(gap).toBeGreaterThan(0);
+  });
+
   // An NPC skater on a straight route to +x, at x 50, at 7 m/s.
   const route = { path: createPath([[0, 0], [200, 0]]), halfWidth: 2 };
   const npc = { skater: { position: [50, 0, 0], velocity: [7, 0, 0] }, route, s: 50, dir: 1 };

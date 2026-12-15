@@ -254,7 +254,13 @@ function obstaclesAhead(npc, obstacles, k) {
     const offset = offsetAt(path, so, o.x, o.z);
     const reach = (o.r ?? 0.4) + (o.player ? k.clearance : k.passClearance);
     if (Math.abs(offset) > npc.route.halfWidth + k.sideRoom + reach) continue;
-    list.push({ along, offset, reach, yields: Boolean(o.yields), steer: Boolean(o.steer) });
+    list.push({ along, offset, reach, yields: Boolean(o.yields), steer: Boolean(o.steer), time: o.time, oncoming: o.oncoming });
+  }
+  // Wait for an earlier head-on pass before steering across the trail
+  // for a predicted overtake. Reserve time for the rider sidestep.
+  const rider = list.find((o) => o.steer);
+  if (rider && rider.time > rider.reach / k.lateralSpeed && list.some((o) => o.oncoming && o.along / (npc.skater.speed + o.oncoming) < rider.time)) {
+    list.splice(list.indexOf(rider), 1);
   }
   return { here, list };
 }
@@ -326,7 +332,13 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     // farther ahead gets the normal brake below.
     const player = list.find((o) => o.steer);
     if (player) {
-      const side = Math.sign(here - player.offset) || dir;
+      let side = Math.sign(here - player.offset) || dir;
+      // If the outer lane cannot fit both bodies, cross early enough
+      // to clear the rider on the inside instead.
+      const width = k.playerRadius + 0.4;
+      if (side * player.offset + width > maxOff && Math.abs(here - player.offset) + width < player.time * k.lateralSpeed) {
+        side = -side;
+      }
       // Keep steering until the rider clears our flank, even if every
       // lane is occupied. Braking for a blocker still applies below.
       if (fit === null || side * (fit - player.offset) < player.reach) {
@@ -465,7 +477,7 @@ export function playerObstacle(npc, motion, k = PILOT) {
   const [tx, tz] = pathTangent(path, sNow);
   const follows = Math.abs(motion.vx * tx + motion.vz * tz) >= Math.abs(motion.vx * -tz + motion.vz * tx);
   if (follows && Math.abs(offNow) <= halfWidth + k.sideRoom) [px, pz] = pathOffsetPoint(path, projectNear(path, px, pz, npc.s, span), offNow);
-  return { x: px, z: pz, r: k.playerRadius, player: true, steer: true };
+  return { x: px, z: pz, r: k.playerRadius, player: true, steer: true, time: t };
 }
 
 // The NPC skaters as obstacles for the crowd (stepCrowd `others`).
@@ -515,7 +527,9 @@ export function stepNpcSkaters(state, dt, env = FLAT_GROUND, skaterEnv = { grind
     state.npcs.forEach((o, j) => {
       // Two NPC skaters that meet head-on must not both stop: an NPC
       // stops only for an NPC before it in the list. It steps around the rest.
-      if (j !== i) obstacles.push({ x: o.skater.position[0], z: o.skater.position[2], r: 0.4, yields: j > i });
+      if (j === i) return;
+      const oncoming = npc.dir !== o.dir && npc.spec.line === o.spec.line ? o.skater.speed : 0;
+      obstacles.push({ x: o.skater.position[0], z: o.skater.position[2], r: 0.4, yields: j > i, oncoming });
     });
     const { input, npc: n } = pilotInput(npc, h, { obstacles, beat });
     const prev = npc.skater;

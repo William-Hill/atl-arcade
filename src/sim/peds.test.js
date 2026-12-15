@@ -158,6 +158,25 @@ describe("stepPeds", () => {
     expect(Math.abs(p.offset - offset0) > 0.3 || p.dir !== Math.sign(offset0) || closest > 1).toBe(true);
   });
 
+  it("lets a walker step inside the normal shoulder when a rider takes that shoulder", () => {
+    const state = createPeds(level, { seed: 1, count: 90, radius: 150 });
+    const p = state.peds[0];
+    const route = state.routes[p.route];
+    expect(route.kind).toBe("trail");
+    expect(p.offset).toBeLessThan(-PEDS.trailClear);
+    const start = p.s - 12;
+    let closest = Infinity;
+    let inner = p.offset;
+    for (let i = 0; i < 150; i++) {
+      const [x, z] = pathOffsetPoint(route.path, start + 7 * i / 60, -1.7);
+      stepPeds(state, 1 / 60, { focus: [x, z], nia: [x, 0, z] });
+      closest = Math.min(closest, Math.hypot(p.x - x, p.z - z));
+      inner = Math.max(inner, p.offset);
+    }
+    expect(inner).toBeGreaterThan(-PEDS.trailClear);
+    expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  });
+
   it("keeps joggers and group members out of the middle when passing on the trail", () => {
     const state = createPeds(level, { seed: 5, count: 200, radius: 150 });
     const roles = new Set();

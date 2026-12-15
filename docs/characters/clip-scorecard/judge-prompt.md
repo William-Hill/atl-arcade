@@ -30,7 +30,7 @@ The move glossary (what each named move must show):
 - Royale Grind (grind): a T shape; the front skate goes along the rail on the inside edge; the back skate goes across the rail, on the plate between the wheels; the body stays square to the travel, in a low crouch.
 - Manual (manual): the skater rolls on the rear wheels only; the front skate is out with the toe up; the body leans back.
 - Toe Roll (manual): the skater rolls on the front wheels only; the heels go up; the toe stops do not touch the ground; the body leans forward.
-- Bankhead Bounce (dance): quick shoulder bounces, low bent elbows, hands near the chest. Each forearm stays on its own side.
+- Bankhead Bounce (dance): the torso rocks side to side and both hands sweep with it in front of the chest while the shoulders bounce twice per beat. Elbows stay low and bent. Each forearm stays on its own side.
 - Walk It Out (dance): a wide, low stance; feet, knees and hips twist about 30 degrees to one side, then the other; forearms level in front of the chest with closed fists; the arm on the side of the twist pushes out a little.
 - The Prep (dance, rink move): a short, repeated stutter step going forward; one leg crosses behind the other; a clap keeps the move going.
 - Swag Surf (dance): arms near shoulder height with bent elbows, as if over the shoulders of people beside you; deep knee bend; the body leans to one side, then to the other.

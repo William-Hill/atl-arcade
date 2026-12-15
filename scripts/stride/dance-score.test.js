@@ -38,7 +38,7 @@ function bankheadReplay() {
     const center = 0.05 * Math.sin(Math.PI * phase);
     const height = frame.hip + 0.5 - 0.03 * Math.cos(4 * Math.PI * phase);
     return {
-      ...frame, phase,
+      ...frame, phase, hipZ: 0,
       shoulders: [-1, 1].map(sign => [0, height, center + sign * 0.2]),
       elbows: [-1, 1].map(sign => [0.1, height - 0.25, center + sign * 0.22]),
       wrists: [-1, 1].map(sign => [0.25, height - 0.1, center + sign * 0.155]),
@@ -78,4 +78,39 @@ it("detects a late shrug and a dropped hand", () => {
   const score = bankheadScore(frames, bankheadReplay());
   expect(score.maxShrugOffsetBeats).toBeGreaterThan(0.2);
   expect(score.minWristAboveElbowCm).toBeCloseTo(-1);
+});
+
+it("requires the wrists to travel with the torso on every alternating beat", () => {
+  const frames = bankheadReplay();
+  const original = bankheadReplay();
+  expect(bankheadScore(frames, original).minHandFollowCm).toBeCloseTo(0);
+  for (const frame of frames) {
+    const rock = Math.sin(Math.PI * frame.phase);
+    for (const wrist of frame.wrists) wrist[2] += 0.04 * rock;
+  }
+  const score = bankheadScore(frames, original);
+  expect(score.torsoTravelCm).toBeCloseTo(10);
+  expect(score.handTravelCm).toBeCloseTo(18);
+  expect(score.minTorsoRockCm).toBeGreaterThan(4);
+  expect(score.minHandFollowCm).toBeGreaterThan(3);
+
+  const oneHand = bankheadReplay();
+  for (const frame of oneHand) {
+    const rock = Math.sin(Math.PI * frame.phase);
+    frame.hipZ = 0.05 * rock;
+    frame.wrists[0][2] += 0.08 * rock;
+  }
+  const translated = bankheadScore(oneHand, original);
+  expect(translated.minHandFollowCm).toBeCloseTo(0);
+  expect(translated.torsoTravelCm).toBeCloseTo(0);
+
+  // Missing one beat can leave the overall range undisturbed.
+  for (const frame of frames) {
+    if (frame.phase >= 3 && frame.phase < 4) {
+      for (const shoulder of frame.shoulders) shoulder[2] = 0;
+    }
+  }
+  const missed = bankheadScore(frames, original);
+  expect(missed.torsoTravelCm).toBeCloseTo(10);
+  expect(missed.minTorsoRockCm).toBeCloseTo(0);
 });

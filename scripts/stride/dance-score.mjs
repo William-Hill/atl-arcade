@@ -44,8 +44,9 @@ export function bankheadScore(frames, original) {
   const active = frames.filter(frame => frame.phase >= 1 && frame.phase < 5);
   // Both endpoints of each forearm must stay on their side of the
   // moving chest, including the blends into and out of the dance.
+  const midpoint = pair => mean(pair.map(point => point[2]));
   const margins = frames.flatMap(({ shoulders, elbows, wrists }) => {
-    const center = mean(shoulders.map(point => point[2]));
+    const center = midpoint(shoulders);
     return wrists.map((wrist, side) => {
       const sign = side === 0 ? -1 : 1;
       return Math.min(sign * (wrist[2] - center), sign * (elbows[side][2] - center));
@@ -53,6 +54,23 @@ export function bankheadScore(frames, original) {
   });
   const spans = active.map(frame => frame.wrists[1][2] - frame.wrists[0][2]);
   const lifts = active.flatMap(frame => frame.wrists.map((wrist, i) => wrist[1] - frame.elbows[i][1]));
+  // The replay faces +X. Measure lateral travel relative to the pelvis
+  // so a whole-body translation cannot stand in for the rock.
+  const torsoZ = frame => midpoint(frame.shoulders) - frame.hipZ;
+  const wristZ = (frame, i) => frame.wrists[i][2] - midpoint(frame.shoulders);
+  const neutral = [0, 1].map(i => mean(active.map(frame => wristZ(frame, i))));
+  const travel = points => Math.max(...points) - Math.min(...points);
+  const torso = [];
+  const follow = [];
+  for (let beat = 1; beat < 5; beat++) {
+    const side = beat % 2 ? -1 : 1;
+    const accent = active.filter(frame => Math.abs(frame.phase - beat - 0.5) <= 0.125);
+    torso.push(side * mean(accent.map(torsoZ)));
+    // Check each hand. One sweeping wrist can mask a stationary one.
+    for (const [i, center] of neutral.entries()) {
+      follow.push(side * (mean(accent.map(frame => wristZ(frame, i))) - center));
+    }
+  }
   // Remove the knee bounce and measure each half-beat separately.
   const pulses = [];
   const offsets = [];
@@ -66,6 +84,10 @@ export function bankheadScore(frames, original) {
   return validate({
     meanErrorCm: mean(spans.map(span => Math.abs(span - 2 * wristOffset))) * 100,
     meanSpanCm: mean(spans) * 100,
+    torsoTravelCm: travel(active.map(torsoZ)) * 100,
+    handTravelCm: travel(active.map(frame => midpoint(frame.wrists) - frame.hipZ)) * 100,
+    minTorsoRockCm: Math.min(...torso) * 100,
+    minHandFollowCm: Math.min(...follow) * 100,
     minSideMarginCm: Math.min(...margins) * 100,
     minWristAboveElbowCm: Math.min(...lifts) * 100,
     maxShrugOffsetBeats: Math.max(...offsets),

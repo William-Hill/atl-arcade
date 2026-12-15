@@ -60,7 +60,7 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
   const fixed = variant === "fixed" || variant === "model" ? fit.fixed : 0;
   const weights = variant === "model" ? fit.weights : [];
   const correct = clip === "dance_bankhead"
-    ? bankheadAccent(arms, fixed, weights)
+    ? bankheadAccent(bone, arms, fixed, weights)
     : snapLeanAccent(bone, arms, fixed, weights);
   let phase;
   let inputs;
@@ -85,8 +85,9 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
     }
     // Remove horizontal travel while retaining the contact solver's height.
     const origin = new Vector3(state.position[0], 0, state.position[2]);
+    const pelvis = position(hips).sub(origin);
     frames.push({
-      tick, phase, hip: position(hips).y, head: position(head).y,
+      tick, phase, hip: pelvis.y, hipZ: pelvis.z, head: position(head).y,
       shoulders: arms.map(arm => position(arm.upper).sub(origin).toArray()),
       elbows: arms.map(arm => position(arm.elbow).sub(origin).toArray()),
       wrists: arms.map(arm => position(arm.hand).sub(origin).toArray()),

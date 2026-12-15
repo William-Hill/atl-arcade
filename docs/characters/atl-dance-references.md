@@ -101,15 +101,15 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Origin.** From Bankhead, a neighborhood on the west side of Atlanta. Popularized in 1995 by "Wassup Wassup" (A-Town Players, with L. "Diamond" Atkins and D-Roc). D-Roc does it in the OutKast "Benz or Beamer" video (1995). Michael Jackson did it at the 1995 MTV VMAs. Sources: https://en.wikipedia.org/wiki/Bankhead_Bounce and https://www.ajc.com/life/arts-culture/hip-hop-50/evolution-of-atlantas-hip-hop-dance-crazes/BOICXZM72JD5PF4TQI4D4SWL24/
 
-**Movement reference.** Follow the dancer in white in [Diamond ft. D-Roc, Bankhead Bounce at 0:28](https://www.youtube.com/watch?v=4qXcDfmjLIY&t=28s) and the [short loop](https://tenor.com/view/bankhead-bounce-dancing-gif-15379323). The shoulders drive the bounce. Elbows stay low and bent, with the hands close to the chest on their own sides.
+**Movement reference.** Watch how both hands travel side to side across the shirt in [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592). The torso rocks with them while the shoulders bounce faster. For the low, bent elbows and compact pose, see the dancer in white in [Diamond ft. D-Roc, Bankhead Bounce at 0:28](https://www.youtube.com/watch?v=4qXcDfmjLIY&t=28s) and the [short loop](https://tenor.com/view/bankhead-bounce-dancing-gif-15379323).
 
 **BPM.** Estimate 90 to 100. Not verified.
 
 **Animator spec (1 bar loop).**
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
 - Shoulders: two quick lifts and drops per beat. Rotate LeftShoulder and RightShoulder about 8 to 10 degrees up.
-- Arms: keep both elbows close to the ribs and below the wrists. Let the hands ride the bounce with a slight difference in height. Keep each forearm on its own side of the chest through the whole loop.
-- Torso: an optional small rock forward and back.
+- Arms: keep both elbows close to the ribs and below the wrists. Sweep the hands together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
+- Torso: rock from one side to the other each beat, leading the hands slightly.
 - Head: a small nod in time with the shrugs.
 
 **Skates.** Upper-body only, so it works in a straight glide. Lock the legs in a slight bend and let the root roll. Also works standing on toe stops.

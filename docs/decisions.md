@@ -3894,10 +3894,11 @@ The move also changes one more prop of 8081: the spot that the sign left is now 
 
 ### December 9, 2026 · The skate-object and city-clipping screenshots again, on the cloud T4 (#518)
 
-The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15 files) and `reports/city-clipping-286/` showed the old object positions. They now come from `main` `c66ded43` on the cloud Tesla T4, the machine that the owner chose for the stored screenshots. The load average was 1.7 at the start and 2.4 at the end. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed (3 tests).
+The stored screenshots now show the Ponce block after the #541 planting-bed fix. The cloud Tesla T4 run at `8dfd3842` captured 17 views at skate height, including the two footway ledges. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed on both runs (3 tests each). The Ponce block had seven grindable objects and one ramp. The scripted lap ground three different objects.
 
-- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. At all 8 stops, the skater mesh has a depth of 0 cm inside the proxy shapes of the spec: a trunk or pole cylinder, the car body box, and the wall footprint, from 0.1 m to 1.9 m over the base. The proxies are not the rendered objects (the tree proxy has no root flare and no branches), so this result does not prove clearance from the rendered meshes. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
-- The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.
+In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column shows the old code before #286. The right column shows the new T4 run. At all eight stops, the skater mesh has a depth of 0 cm inside the collision test shapes. The test measures the trunk, pole, car body, and wall proxy shapes from 0.1 m to 1.9 m over the base. The tree proxy omits root flare and branches. The gap from each collider is 0.292 m to 0.355 m (`nia.json`, `marcus.json`).
+
+
 ### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
 
 The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.

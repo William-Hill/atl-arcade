@@ -184,7 +184,12 @@ function place(npc, lines) {
   const line = lines[npc.line];
   const [x, z] = pathOffsetPoint(line.path, npc.s, npc.offset);
   const [tx, tz] = pathTangent(line.path, npc.s);
-  return { ...npc, x, z, y: heightAt(line, npc.s), fx: tx * npc.dir, fz: tz * npc.dir };
+  // The profile picks the correct level at a bridge. Sample at the feet
+  // as well: the verge can be considerably steeper than the centre line.
+  const profile = heightAt(line, npc.s);
+  const ground = line.ground?.(x, z, profile + 0.1);
+  const y = ground && line.ids.has(ground.id) ? ground.height : profile;
+  return { ...npc, x, z, y, fx: tx * npc.dir, fz: tz * npc.dir };
 }
 
 // True when a step from (fx, fz) to (x, z) goes deeper into one of the
@@ -222,6 +227,8 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null 
   if (ground) {
     for (const line of lines) {
       const ids = new Set(level.strips.filter((st) => st.kind === line.kind).map((st) => st.id));
+      line.ids = ids;
+      line.ground = ground;
       line.heights = lineHeights(line.path, ground, ids, line.height);
     }
   }
@@ -359,7 +366,14 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     // Give way to Nia: when her line comes near, step to the side away from
     // it and slow down. This comes after the pass, so an NPC does not pass
     // into her line.
-    const plan = giveWay(n, motion, { maxOff, niaRadius: CROWD.niaRadius, lateralSpeed: CROWD.lateralSpeed });
+    const plan = giveWay(n, motion, {
+      maxOff,
+      niaRadius: CROWD.niaRadius,
+      lateralSpeed: CROWD.lateralSpeed,
+      path: line.path,
+      passedLeft,
+      passedRight,
+    });
     n.yieldSide = plan ? plan.side : 0;
     if (plan) {
       target = plan.target;
@@ -369,7 +383,8 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
 
     const accel = CROWD.accel * dt;
     n.speed = clamp(want, n.speed - accel, n.speed + accel);
-    const latStep = clamp(target - n.offset, -CROWD.lateralSpeed * dt, CROWD.lateralSpeed * dt);
+    const step = (plan?.turning ? 1.5 : CROWD.lateralSpeed) * dt;
+    const latStep = clamp(target - n.offset, -step, step);
     let s = n.s + n.dir * n.speed * dt;
     let dir = n.dir;
     if (s > line.path.length - 1 || s < 1) {
@@ -424,7 +439,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     n.lean = (n.bump / CROWD.bumpTime) * CROWD.maxLean;
     n.phase += dt * (1 + n.speed * 2);
   }
-  return { lines, npcs: list, tick: crowd.tick + 1, bumps, nia: motion ? { x: motion.x, z: motion.z } : null };
+  return { lines, npcs: list, tick: crowd.tick + 1, bumps, nia: motion };
 }
 
 // The smallest gap between two NPC circles (m). Negative means an overlap.

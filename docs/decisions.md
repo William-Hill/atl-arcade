@@ -4476,6 +4476,12 @@ On the 3 m west Freedom connector, the crowd overlapped Nia 3 to 5 times in each
 - The crowd stands on the ground. Before, each crowd NPC stood at the flat height of its line (0.05 m to 0.15 m), but the Eastside ground near the spawn is about 24 m high, so the crowd was under the ground and not visible. Now each line has a height profile from the level ground sampler. `src/main.js` passes the sampler to `createCrowd` (a one-line hook in two places).
 - Evidence: 3 seeds, 2 lines, both directions, with a 3 s crowd warm-up and with none. Overlaps 23 → 0, NPC skater brakes near Nia 36 → 12, stuck turns 1 → 0. Browser rides show the crowd on the path. [Report](../reports/crowd-line-483/README.md)
 
+### 2026-12-15 follow-up to #483 after the continuity audit (#615)
+
+The steering replay rounds corners that a constant-speed ride on the polyline misses. Wide groups use the outside of a bend when they have time to cross. Joggers allow time to slow at a junction, and NPC skaters hold their side until the rider clears their flank. Walkers in the camera pool also read overtakes, including a wait before crossing the trail to a bench.
+
+The line profile selects the deck. A sample at the feet follows the slope across that deck. A reset reuses the initial seeded crowd and profiles built with the level sampler before the cars are added. Each simulation step copies the NPCs.
+
 ## 2026-12-14 — Prepare near NPC outfits before the first close-up (#489)
 
 Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GIVE_WAY, closestApproach, giveWay, niaMotion } from "./give-way.js";
 import { CROWD, chainWidth, createCrowd, crowdLines, minGap, stepCrowd } from "./crowd.js";
+import { createPath } from "./path.js";
 
 const DT = 1 / 60;
 const NIA_R = CROWD.niaRadius;
@@ -38,6 +39,15 @@ describe("closestApproach", () => {
 });
 
 describe("giveWay (#483)", () => {
+  it("moves a wide group outside a bend while it can still cross at North Avenue", () => {
+    const path = createPath([[4, 20], [0, 0], [4, -20]]);
+    const group = { ...npcAt({ radius: 0.8, speed: 1, offset: 1.1 }), s: path.length / 2 - 2 };
+    const plan = giveWay(group, { x: 0, z: -20, vx: 0, vz: 7 }, { ...room, path, maxOff: 1.35 });
+    expect(plan.target).toBeLessThan(0);
+    expect(plan.want).toBe(group.cruise);
+    expect(Math.abs(plan.target - group.offset)).toBeLessThan(plan.t * CROWD.lateralSpeed);
+  });
+
   it("clears Nia's line on the keep-right side before a fast Nia arrives", () => {
     // A walker on the center of a 3 m path; Nia 18 m ahead on the same line at 7 m/s.
     const npc = npcAt();

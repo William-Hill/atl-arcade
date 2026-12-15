@@ -94,6 +94,16 @@ describe("NPC skaters", () => {
     expect(minGap).toBeGreaterThan(0.8);
   });
 
+  it("holds its side through an overtake even when the crowd fills both lanes", () => {
+    const spec = { ...GREYBOX_SKATERS[1], dir: 1 };
+    const [start] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;
+    const [x, , z] = start.skater.position;
+    const obstacles = [-0.75, 0.75].map((side) => ({ x: x + 3, z: z + side, r: 0.4 }));
+    obstacles.push({ x: x - 0.2, z: z - 0.4, r: 0.35, player: true, steer: true });
+    const { npc } = pilotInput(start, DT, { obstacles });
+    expect(npc.pass).toBeGreaterThan(start.offset);
+  });
+
   it("turns around for a blocked lane ahead but rides away from one behind", () => {
     const spec = { ...GREYBOX_SKATERS[1], dir: 1 };
     const [start] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;

@@ -158,6 +158,43 @@ describe("stepPeds", () => {
     expect(Math.abs(p.offset - offset0) > 0.3 || p.dir !== Math.sign(offset0) || closest > 1).toBe(true);
   });
 
+  it("keeps joggers and group members out of the middle when passing on the trail", () => {
+    const state = createPeds(level, { seed: 5, count: 200, radius: 150 });
+    const roles = new Set();
+    let closest = Infinity;
+    for (let i = 0; i < 240; i++) {
+      stepPeds(state, 1 / 30, { focus: spawnAt, nia: level.spawn.position });
+      for (const p of state.peds) {
+        if (!p.live || p.goal || state.routes[p.route].kind !== "trail") continue;
+        roles.add(p.role);
+        closest = Math.min(closest, Math.abs(p.offset));
+      }
+    }
+    expect(roles.has("jog")).toBe(true);
+    expect(roles.has("member")).toBe(true);
+    expect(closest).toBeGreaterThanOrEqual(PEDS.niaRadius + PEDS.radius);
+  });
+
+  it("waits at the trail edge on a bench trip, then crosses after the skater passes", () => {
+    const state = createPeds(level, { seed: 5, count: 80, radius: 150 });
+    const p = state.peds.find((q) => q.live && !q.goal && q.role === "walk" && state.routes[q.route].kind === "trail");
+    const route = state.routes[p.route];
+    const [x, z] = pathOffsetPoint(route.path, p.s, -p.offset);
+    p.home = { s: p.s, offset: p.offset };
+    p.goal = { kind: "bench", x, z, user: p.id };
+    p.leg = "to";
+    const start = [p.x, p.z];
+    const [cx, cz] = pathOffsetPoint(route.path, p.s, 0);
+    const { fx, fz } = p;
+    for (let tick = -60; tick < 0; tick += 1) {
+      const d = tick * 8 / 60;
+      stepPeds(state, 1 / 60, { focus: spawnAt, nia: [cx + d * fx, 0, cz + d * fz] });
+    }
+    expect(Math.hypot(p.x - start[0], p.z - start[1])).toBeLessThan(0.05);
+    run(state, 0.5, { focus: spawnAt });
+    expect(Math.hypot(p.x - start[0], p.z - start[1])).toBeGreaterThan(0.2);
+  });
+
   it("keeps clear of the crowd and the NPC skaters", () => {
     const state = createPeds(level, { seed: 4, count: 200, radius: 150 });
     run(state, 1, { focus: spawnAt });

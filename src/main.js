@@ -671,8 +671,10 @@ if (geo && params.get("props") !== "0") {
 // and ?npcseed=<n> picks another seeded crowd.
 const npcSeed = Number(params.get("npcseed") ?? 1) || 1;
 const npcsOn = geo && params.get("npcs") !== "0";
-// The crowd stands on the same ground as the skater (#483).
-let crowd = npcsOn ? createCrowd(level, { seed: npcSeed, ground: env.sampleGround }) : null;
+// stepCrowd is pure. Reuse the seeded start and its ground profiles on
+// reset, before parked and moving cars are added to the ground sampler.
+const initialCrowd = npcsOn ? createCrowd(level, { seed: npcSeed, ground: env.sampleGround }) : null;
+let crowd = initialCrowd;
 const npcView = crowd ? createNpcView(crowd, { look }) : null;
 if (npcView) {
   npcView.sync(crowd);
@@ -1478,7 +1480,7 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
     roundEndedFor = 0;
     roundEndCalled = false;
   }
-  if (crowd) crowd = createCrowd(level, { seed: npcSeed, ground: env.sampleGround });
+  crowd = initialCrowd;
   if (traffic) traffic = makeTraffic();
   if (peds) peds = makePeds();
   if (npcSkaters) npcSkaters = createNpcSkaters(level, { env, avoid: crowd ? crowd.npcs : [] });

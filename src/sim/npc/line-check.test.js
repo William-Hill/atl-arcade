@@ -7,9 +7,10 @@ import { writeFileSync } from "node:fs";
 import { LEVELS } from "../../level/levels.js";
 import { zone3Ways } from "../../level/geo/zone3/park.js";
 import { createLevelEnv } from "../../level/ground.js";
-import { projectOnLine } from "../../playtest/trail-script.js";
+import { followLineScript, projectOnLine } from "../../playtest/trail-script.js";
+import { createSkateState, stepSkate, yawFromHeading } from "../skate/controller.js";
 import { createSkaterEnv } from "../skate/skater.js";
-import { createCrowd, crowdLines } from "./crowd.js";
+import { createCrowd, crowdLines, stepCrowd } from "./crowd.js";
 import { LINE_CHECK, joinLines, ridePass, slicePath } from "./line-check.js";
 import { pathPoint } from "./path.js";
 
@@ -98,6 +99,29 @@ describe("crowd line check on the Eastside level (#483)", () => {
       });
     }
     expect(samples).toBeGreaterThan(1500);
+  });
+
+  it("clears the jogger when steering off the west connector onto the trail", () => {
+    // Steering rounds this corner. A constant-speed pass along the
+    // polyline misses the collision at 22 s.
+    const line = lines.connector.slice().reverse();
+    const [x, z] = line[0];
+    const start = { position: [x, env.sampleGround(x, z).height, z], yaw: yawFromHeading(line[3][0] - x, line[3][1] - z) };
+    const { script } = followLineScript(line, start, env, { frames: 24 * 60, cruise: 7, lookAhead: 5 });
+    let player = createSkateState(start);
+    let crowd = createCrowd(level, { seed: 1 });
+    let closest = Infinity;
+    for (const { input, frames } of script) {
+      for (let i = 0; i < frames; i += 1) {
+        player = stepSkate(player, input, 1 / 60, env);
+        const [px, , pz] = player.position;
+        crowd = stepCrowd(crowd, 1 / 60, player.position, [], { focus: [px, pz] });
+        const jogger = crowd.npcs[7];
+        closest = Math.min(closest, Math.hypot(jogger.x - px, jogger.z - pz));
+      }
+    }
+    expect(closest).toBeLessThan(3);
+    expect(crowd.bumps).toBe(0);
   });
 
   for (const seed of SEEDS) {

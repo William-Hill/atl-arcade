@@ -11,6 +11,8 @@
 // place and slows down, so she goes by in front of it or behind it. An NPC
 // that Nia has passed, or that she rides away from, does not slow down.
 
+import { pathPoint, pathTangent } from "./path.js";
+
 export const GIVE_WAY = {
   // s ahead that the NPC reads Nia's motion.
   horizon: 3,
@@ -30,6 +32,11 @@ export const GIVE_WAY = {
   maxNiaSpeed: 30,
   // s before the closest approach at which the NPC slows down.
   slowTime: 1.5,
+  // At a crossing allow one second of travel for the player to turn
+  // onto the line. Faster runners need more time to slow to a walk.
+  crossingTime: 1,
+  crossingSpeed: 0.4,
+  crossingDecel: 4,
   // Cruise fraction while the NPC gives way with room at the side.
   slow: 0.8,
   // Cruise fraction when the line has no room: the NPC waits at the edge.
@@ -53,6 +60,11 @@ export function niaMotion(prev, nia, dt, k = GIVE_WAY) {
   if (Math.hypot(vx, vz) > k.maxNiaSpeed) {
     vx = 0;
     vz = 0;
+  }
+  // Signed turn rate from consecutive velocities. Ignore jitter at rest.
+  if (prev.vx != null && Math.hypot(prev.vx, prev.vz) > 1 && Math.hypot(vx, vz) > 1) {
+    const turn = Math.atan2(prev.vx * vz - prev.vz * vx, prev.vx * vx + prev.vz * vz) / dt;
+    return { x, z, vx, vz, turn };
   }
   return { x, z, vx, vz };
 }
@@ -85,12 +97,40 @@ export function closestApproach(npc, nia, k = GIVE_WAY) {
 // changes its offset. Returns { target, want, side, room, t }: the line
 // offset to go to, the speed cap, the side (+1 is the + side of the line),
 // whether the spot clears Nia's line, and the time to the closest approach.
-export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_WAY) {
+export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed, path, passedLeft, passedRight }, k = GIVE_WAY) {
   if (!nia) return null;
   const need = npc.radius + niaRadius + k.margin;
   if (Math.hypot(nia.x - npc.x, nia.z - npc.z) > k.reach + k.maxLook * (Math.hypot(nia.vx, nia.vz) + npc.speed) + need) return null;
-  const { t, gap, cx, cz } = closestApproach(npc, nia, k);
-  if (gap >= need + (npc.yieldSide ? k.hold : 0)) return null;
+  let approach = closestApproach(npc, nia, k);
+  // For a tight turn, use the heading at the midpoint of the arc.
+  // Limit extrapolation to the next second at a junction.
+  const turning = Math.abs(nia.turn) > 0.8 && approach.t < 1;
+  if (turning) {
+    const angle = clamp(nia.turn * approach.t / 2, -0.7, 0.7);
+    const vx = nia.vx * Math.cos(angle) - nia.vz * Math.sin(angle);
+    const vz = nia.vz * Math.cos(angle) + nia.vx * Math.sin(angle);
+    approach = closestApproach(npc, { ...nia, vx, vz }, k);
+  }
+  const { t, gap, cx, cz } = approach;
+  // A skater cuts inside a bend. Where a group barely fits next to the
+  // centre line, start moving to the outside while there is time to cross.
+  if (path && maxOff < need && t > 0 && gap < need + maxOff && Math.abs(nia.vx * npc.fx + nia.vz * npc.fz) > 3) {
+    const s = npc.s + npc.dir * npc.speed * t;
+    const [x, z] = pathPoint(path, s);
+    const [tx, tz] = pathTangent(path, s);
+    const a = pathPoint(path, s - 7);
+    const b = pathPoint(path, s + 7);
+    const bend = ((a[1] + b[1]) / 2 - z) * tx - ((a[0] + b[0]) / 2 - x) * tz;
+    const side = -Math.sign(bend);
+    if (Math.abs(bend) > maxOff - npc.radius - niaRadius && Math.abs(side * maxOff - npc.offset) < lateralSpeed * t) {
+      return { target: side * maxOff, want: npc.cruise, side, room: true, t };
+    }
+  }
+  const along = Math.abs(nia.vx * npc.fx + nia.vz * npc.fz);
+  const across = Math.abs(nia.vx * -npc.fz + nia.vz * npc.fx);
+  const crossing = across > along;
+  const crossingRoom = crossing ? npc.cruise * k.crossingTime : 0;
+  if (gap >= need + crossingRoom + (npc.yieldSide ? k.hold : 0)) return null;
   // A moving Nia who goes away from the NPC has passed it: the NPC does not
   // slow down. An NPC that gives way keeps its spot at the side until the
   // gap is open, so it does not step back into her line beside her. A Nia
@@ -112,10 +152,8 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   const keepRight = npc.dir >= 0 ? 1 : -1;
   let want = npc.cruise;
   // Nia moves more across the NPC line than along it: hold and let her by.
-  const along = Math.abs(nia.vx * npc.fx + nia.vz * npc.fz);
-  const across = Math.abs(nia.vx * -npc.fz + nia.vz * npc.fx);
-  if (across > along) {
-    if (t < k.slowTime) want = npc.cruise * k.wait;
+  if (crossing) {
+    if (t < k.slowTime + npc.cruise / k.crossingDecel) want = Math.min(npc.cruise * k.wait, k.crossingSpeed);
     const side = npc.yieldSide || Math.sign(npc.offset) || keepRight;
     return { target: npc.offset, want, side, room: false, t };
   }
@@ -126,7 +164,11 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   const here = Math.sign(away) || keepRight;
   const prefer = Math.abs(away) > k.onLine ? here : keepRight;
   // A side across her line is a choice only when the NPC gets there first.
-  const reaches = (side) => side === here || Math.abs(spot(side) - npc.offset) < lateralSpeed * t;
+  const reaches = (side) => {
+    const move = spot(side) - npc.offset;
+    if ((move > 0 && passedRight) || (move < 0 && passedLeft)) return false;
+    return side === here || Math.abs(move) < lateralSpeed * t;
+  };
   // Keep the side of the last tick, then the preferred side, then the side
   // the NPC is on, then the other side. With no side that clears, stay on
   // this side and wait.
@@ -140,5 +182,5 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed }, k = GIVE_
   const target = spot(side);
   const room = clears(side);
   if (t < k.slowTime) want = npc.cruise * (room ? k.slow : k.wait);
-  return { target, want, side, room, t };
+  return { target, want, side, room, t, turning };
 }

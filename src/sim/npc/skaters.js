@@ -324,11 +324,14 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
     // her line. A lane target on the far side of her line moves back to the
     // NPC, so the lane does not sweep across her. A crowd NPC in that spot
     // farther ahead gets the normal brake below.
-    const player = list.find((o) => o.steer && o.along > 0);
-    if (player && fit !== null) {
+    const player = list.find((o) => o.steer);
+    if (player) {
       const side = Math.sign(here - player.offset) || dir;
-      const crosses = Math.sign(fit - player.offset) !== side;
-      if (Math.abs(fit - player.offset) < player.reach || crosses) fit = clamp(player.offset + side * player.reach, -maxOff, maxOff);
+      // Keep steering until the rider clears our flank, even if every
+      // lane is occupied. Braking for a blocker still applies below.
+      if (fit === null || side * (fit - player.offset) < player.reach) {
+        fit = clamp(player.offset + side * player.reach, -maxOff, maxOff);
+      }
       if (Math.sign(n.offset - player.offset) !== side) n.offset = here;
     }
     n.pass = fit;

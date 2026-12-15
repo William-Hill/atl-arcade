@@ -192,17 +192,18 @@ describe("#328 one-button intent in the sim (R12.1)", () => {
     expect(names).toEqual(["Bankhead Bounce", "Walk It Out", "The Prep", "Swag Surf", "Snap Lean", "Cross Step", "Toe Spin", "Smooth Quad", "ATL Rydin", "Sit Spin", "Bankhead Bounce"]);
   });
 
-  it("Marcus: the 3 extra dances of his set play by name (Jam Groove, Bankhead Bounce, Snap Lean)", () => {
+  it("Marcus plays all four extra dances by name before returning to Swag Surf", () => {
     const r = obRig({ speed: 6, skater: "marcus" });
     const names = [];
-    for (let i = 0; i < 13; i += 1) {
+    for (let i = 0; i < 15; i += 1) {
       tap(r);
       names.push(r.s.style?.name ?? null);
+      if (i === 13) expect(r.s.style).toMatchObject({ clip: "dance_atownstomp", duration: 2.4, points: 300 });
       if (i === 8) expect(r.s.style).toMatchObject({ clip: "dance_atlrydin", duration: 4.8, points: 600 });
       if (i === 9) expect(r.s.style).toMatchObject({ clip: "dance_sitspin", duration: 0.6, points: 160 });
       r.obSteps(600, false, { push: true }, (run) => run.skater.style == null);
     }
-    expect(names.slice(10)).toEqual(["Jam Groove", "Bankhead Bounce", "Snap Lean"]);
+    expect(names.slice(10)).toEqual(["Jam Groove", "Bankhead Bounce", "Snap Lean", "A-Town Stomp", "Swag Surf"]);
   });
 
   it("a TRICK held at the end of a dance does not repeat it (the next tap takes the next item)", () => {

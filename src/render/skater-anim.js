@@ -59,9 +59,10 @@ export const CLIPS = {
   dance_jamgroove: { tempo: true, skaters: ["marcus"] },
   dance_drumline: { tempo: true, skaters: ["marcus"] },
   dance_jamstep: { tempo: true, skaters: ["marcus"] },
+  dance_atownstomp: { tempo: true, skaters: ["marcus"], generated: true },
 };
 
-// The clip names in the GLB of one skater.
+// The playable clips, including those built from the rig at load time.
 export const clipNamesFor = (skater) => Object.keys(CLIPS).filter((n) => !CLIPS[n].skaters || CLIPS[n].skaters.includes(skater));
 
 // The clip groups of the trick input (docs/gdd/trick-input.md). The sim

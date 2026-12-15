@@ -27,11 +27,11 @@ describe("the state -> clip table", () => {
         const buf = readFileSync(new URL(`../../assets/skaters/${skater}/${file}`, import.meta.url));
         const json = JSON.parse(buf.toString("utf8", 20, 20 + buf.readUInt32LE(12)));
         const names = json.animations.map((a) => a.name).sort();
-        expect(names, `${skater}/${file}`).toEqual(clipNamesFor(skater).sort());
+        expect(names, `${skater}/${file}`).toEqual(clipNamesFor(skater).filter(name => !CLIPS[name].generated).sort());
       }
     }
     expect(clipNamesFor("marcus").filter((name) => !clipNamesFor("nia").includes(name))).toEqual([
-      "push_relaxed", "dance_jamgroove", "dance_drumline", "dance_jamstep",
+      "push_relaxed", "dance_jamgroove", "dance_drumline", "dance_jamstep", "dance_atownstomp",
     ]);
   });
 

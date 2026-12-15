@@ -4593,3 +4593,67 @@ Keep linear interpolation as the default. For experiments, `skater_reclip.py --o
 Both versions of `air_liukang` (0.8 s) and `manual` (1.0 s) pass the joint gate. The held `air_liukang` export also retains its 0.8 s duration with source frame 11 moved to 0.467 s. Chromium on the Tesla T4 recorded both timing variants in the viewer and at the game camera.
 
 Two blind judges scored the still frames from each capture. Both gave Side Grab 5/10, Manual 4/10, and the reference Mute Grab 3/10. Smooth and stepped variants tied on all five criteria. Side Grab lacks a visible release in the captured poses. Manual still shows the leading skate pitched toward the toe stop. Keep smooth timing for the game clips. The optional bake settings can support a later motion review. [Raw judge scores](characters/clip-scorecard/stepped-comparison.json)
+
+## 2026-12-15 — Evaluate Marcus’s stride corrections offline
+
+Run `npm run eval:stride` with Node 24, Playwright Chromium and Python 3 with NumPy. The command uses the game controller, the two shipped Marcus rigs and their usual ground contact passes on a flat surface at 60 Hz. It writes the fitted coefficients and measurements to `reports/capture/stride/eval.json`. Run `node scripts/stride/video.mjs` afterward with FFmpeg including drawtext to render the three-way carve replay at normal and half speed. Only the replay supplies the optional pose layer to the skater view.
+
+The hand pass shifts weight toward the lower skate, smooths the hips, counterbalances the upper body and steers each skate along its recent path. A simple hip filter beat a learned hip offset on development runs. The model therefore learns just the remaining skate heading error. On nine desktop runs (1,845 ticks), ridge regression fits 11 coefficients shared between feet. Its target uses the direction of the truck path two ticks either side of contact after the hand pass. Inference uses the current and previous poses. Both corrected versions limit ankle rotation and cap the rate of heading change after a quick release produced a spike.
+
+The command scores four held-out runs and six earlier regression runs separately on each rig. For each pair of ticks with wheel clearance at most 5 mm, slip is the absolute truck velocity perpendicular to its mean rolling axis. Report it in m/s on both the original contacts and each variant’s own contacts. Hip acceleration uses lateral displacement relative to the controller in m/s². Swivel uses world heading in rad/s. The check requires at least 10% less mean slip than hand corrections and 25% less than the original, with guards for the tail, contact, hip motion, heading spikes and CPU time. A failed check exits nonzero. The 0.5 ms p95 budget measures just the correction callback in Chromium.
+
+On the four held-out runs, mean slip went from 0.501 to 0.079 to 0.049 m/s on desktop and 0.332 to 0.062 to 0.036 m/s on the phone rig. Hand corrections reduced p95 hip acceleration by 27% on both. These simulated measurements cover forward rolling on flat ground. Visual preference, variable frame rates, uneven terrain and real device costs still need evaluation before enabling this in gameplay.
+
+## 2026-12-15 — Compare Marcus’s Snap Lean wrist accent with a fixed bend
+
+Use the fixed bend for visual review. Both corrections stay in the offline replay. Run `npm run eval:dance` with the stride dependencies for `reports/capture/stride/dance.json` and `node scripts/stride/video.mjs --dance` for the synchronized 90 BPM front and rear views. The outer columns show current gameplay and fixed bend plus ML. The middle column shows the fixed bend.
+
+A hand pass tilts the chest and raises the opposite arm with the existing lean. The artistic target places the raised wrist 10 cm above the head joint for 100 ms around each hip dip after entry. Fit one extra elbow bend (0.42 rad at full lift) and a five-coefficient regression for the remaining angle on the same 105 desktop poses at 85, 110 and 135 BPM. Bound the learned adjustment smoothly to ±0.15 rad to avoid abrupt changes outside the training poses.
+
+At 90, 115 and 130 BPM on both Marcus rigs, the fixed treatment raised the wrist 26.8 cm on average at the dip. The model cut mean absolute target error by 3.7–7.2 mm. The fixed wrist peak was closer to the dip, with mean absolute offsets of 10–17 ms versus 33–43 ms. The eval checks the error ordering, timing, peak wrist speed and acceleration, and skate position and heading through entry and exit. These tests cover one two-beat clip at new tempos on flat ground. Dance style and player preference still need human review.
+
+## 2026-12-15 — Rock side to side under Marcus’s double-time Bankhead Bounce
+
+The first experiment crossed the arms. The second kept them apart but moved the wrist midpoint only 0.4 cm side to side at 90 BPM. Use [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592) for the torso rock and paired hand sweep, and the dancer in white at [0:28 in Diamond ft. D-Roc’s video](https://www.youtube.com/watch?v=4qXcDfmjLIY&t=28s) for the low elbows. Run `npm run eval:dance -- --bankhead` for `reports/capture/stride/bankhead.json`, then `node scripts/stride/video.mjs --bankhead` for synchronized 90 BPM front and rear views.
+
+Author one change of side and two shoulder pulses per beat. For Marcus, target a 6 cm hand sweep to either side of the chest, trailing the torso by 0.08 beats, with 31 cm between wrists. These are artistic choices. Fit a constant inward turn (0.095 rad) and a five-coefficient residual on 814 desktop arm samples at 85, 110 and 135 BPM. On each of four alternating accents require the shoulder midpoint to move over 5 cm from the hips and each wrist to move over 3 cm from its average position relative to the chest in the same direction. Check every elbow and wrist against the moving shoulder midpoint through entry and exit.
+
+At 90, 115 and 130 BPM on both rigs the shoulder midpoint traveled about 14 cm laterally and bounced 6.2–6.3 cm per half beat relative to the hips. The wrist midpoint traveled about 24 cm with a fixed turn and 26 cm with ML. Mean absolute wrist spacing error fell from about 10 mm to 2.6 mm. Both treatments kept the arms apart and preserved skate positions, contact gaps and headings. Favor the fixed version for visual review. The score measures adherence to the authored pose.
+
+The reference shows closed fists. The clip already curls the fingers, but Marcus’s desktop mesh assigns the fingers to the wrist. In the corrected desktop takes, split rigid wrist weights along the five finger chains on a private geometry copy. The phone rig already has finger weights. Guide both thumbs toward the outside of the curled index fingers on both rigs. Sample a skin vertex near each fingertip in the bind pose and track it through the two middle loops. Require each non-thumb tip to curl behind its knuckle along the wrist-to-knuckle axis and each thumb tip to stay within 3 cm of the index finger’s last joint. The minimum curl was 1.59 cm on desktop and 1.72 cm on the phone rig. The largest thumb gap was 1.83 cm.
+
+## 2026-12-15 — Give Marcus one rounded rise per Bankhead sweep
+
+On a second look at [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592), the shoulders and fists rise through center and settle at each side. The previous replay lifted twice during that sweep. Use one rise per beat, let the fists follow the shoulders, and absorb the extra knee bounce across three spine joints. Measure heights from the ankles because the wheel solver moves the entire rig after the correction.
+
+For each sweep require the shoulder midpoint and each wrist to drop over 4 cm from center to side. Check the shoulder drop relative to the hips too. Bound RMS vertical acceleration in metres per beat squared to compare the same movement at different tempos. At 90 BPM on desktop the fixed correction reduced that value from 5.28 to 1.10 at the shoulder midpoint and from 7.66 to 1.48 at the more abrupt wrist. The hands still traveled about 24 cm side to side. Across both rigs and all three held-out tempos, the refitted model reduced wrist spacing error from about 9 mm to 2.6 mm. The hand-authored motion supplies the rhythm.
+
+## 2026-12-15 — Add a lighter second lift to the Bankhead sweep
+
+For a rhythm between the double bounce and the single rise, keep the head and torso on the smoother arc and let the shoulders rebound when the fists turn back. Keep the main rise through center. The second lift is an artistic adjustment to the reference. Measure it from the higher of the two neighboring low points and require 2–4 cm on each sweep.
+
+At 90 BPM on desktop, RMS vertical acceleration at the shoulder midpoint was 5.28 for the double bounce, 3.22 for this version and 1.10 for the single rise, in metres per beat squared. The corresponding wrist values were 7.66, 4.20 and 1.48. Cap the shoulder and wrist values at 3.8 and 5 respectively to catch a return to the abrupt double bounce. Across both rigs and three held-out tempos the secondary lift measured 3.17–3.24 cm.
+
+## 2026-12-15 — Rock forward and back during the Bankhead sweep
+
+Use [Link’s side view at 0:41](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s) for the chest pulling back on the rise and folding forward on the dip. Keep the motion compact for Marcus. Rotate the spine above the hips and let the forearms reach a little farther forward after the chest moves. The profile replay shows the rock while the front view shows the paired sweep.
+
+At 90 BPM on desktop the hand correction increased front-to-back travel relative to the hips from 3.1 to 13.9 cm at the shoulder midpoint and from 2.5 to 16.0 cm at the wrist midpoint. Lateral hand travel stayed near 24 cm. Require the shoulder midpoint and each wrist to be over 10 cm farther forward at each side than at both adjacent center rises. This is a replay target chosen for Marcus. The reference provides timing and direction.
+
+## 2026-12-15 — Preview a four-count A-Town Stomp on Marcus
+
+Use [Ceech Hsu’s counts](https://dancewithceech.com/blog/mastering-the-atl-stomp-rhythm-of-the-south) for two diagonal kicks on 1-and, a lateral hop landing on 2 and a mirrored repeat on 3-and-4. Use the arm spread and folded catch from [PSK Studios](https://www.youtube.com/watch?v=IgOApAXrRpA&t=22s). Give Marcus 38 cm of lateral travel and room between the skates at touchdown.
+
+ATL Rydin is a rolling stride. The Stomp needs a planted support skate and a moment with both feet off the floor. Author a new clip in memory and play it directly in the offline mixer on both rigs. Run `npm run eval:stomp -- --video` for the two views at 100 BPM and the 60 Hz contact and timing checks at 90, 100, 115 and 130 BPM. Check the first frame on or after each landing, including the loop boundary. At 130 BPM the nearest sample to beat two is still in flight.
+
+## 2026-12-15 — Lead the A-Town Stomp hop with the hips
+
+Settle over the supporting skate on the first kick. Start traveling toward the landing during the second, lower kick. Continue that motion through touchdown as the knees absorb the hop. Let the elbows lead the hands back toward the chest.
+
+At 100 BPM on desktop, lateral hip travel between kicks rose from 0.6 to 11.7 cm. The second truck position reached another 9.4 cm forward and 8.4 cm outward. Peak wrist speed fell from 6.49 to 3.39 metres per beat. The stronger second kick is an artistic choice for Marcus. Guard it on both sides along with the hip shift and peak lateral hip and wrist speeds, including the loop boundary.
+
+## 2026-12-15 — Play Marcus’s three reviewed dances through the game mixer
+
+Use the fixed versions of Bankhead Bounce and Snap Lean. Sample the accents in local space once per player asset so they follow Marcus through turns and crossfades. The learned residuals stay in the offline evaluation, which can load the original GLB tracks for comparison. Give each desktop player private finger weights so the Bankhead curls show up in the mesh.
+
+Add A-Town Stomp after Snap Lean in Marcus’s one-button set and at the end of his legacy groove cycle. The ten directional slots are full. Score the four counts at 75 points per beat. Keep the hop in the pose and carry its height through both wheel solvers. The controller still treats it as a rolling dance.

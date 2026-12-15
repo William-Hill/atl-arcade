@@ -3858,12 +3858,12 @@ The old count (the art ground pixels that change when the camera moves by 1 mm) 
 
 The new count:
 
-- The page holds still: the skater is hidden and the sky gets a fixed time.
-- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This mask change came after the T4 run: the T4 numbers below come from the earlier mask, and the new mask was not measured on the T4.
+- The page holds still: the skater is hidden and the sky gets a fixed time. Changes in shadows can also change the brightness count. Switch off shadow casting for the measurement and restore it for the report captures.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel.
 - Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
 - A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
 
-Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. The T4 gave at most 1.2 % decal and 1.4 % ground flips, and 0.36 at the steep view (970 to 349 pixels). The other views gave the same count with and without the offset: their remaining flips are thin saw cut lines and edges less than one pixel wide.
+Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. With the new mask, the T4 gave at most 1.14 % decal and 1.55 % ground flips, both at 12 m. At the steep view, the offset cut decal flips from 735 to 171. The spec writes new captures and reports to the Playwright output directory.
 
 On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
 

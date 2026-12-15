@@ -4559,6 +4559,30 @@ Score desktop FPS on the unstepped Tesla T4 run and count cold encoded bytes fro
 
 Use public CDP transfer for the 25 MB gate. The same bundle serves Brotli GLBs and WASM in production. The final public run measured 48,465,069 bytes including response overhead, compared with 60,757,411 on loopback. Check the inventory against browser encoded body sizes (48,408,663 bytes) and wait for all requests plus a fresh second of quiet after each ride.
 
+## 2026-12-14 — Stream the Eastside opening ride in small pieces (#613)
+
+In separate instrumented T4 runs the frames introducing landmark and pedestrian draws spent 1,363 and 1,152 ms (Nia) and 1,235 and 1,033 ms (Marcus) in slow `getProgramInfoLog` calls. The landmark frame also introduced skatepark and prop programs. Resolving links alone left tree atlas readback, model assembly, pose baking and texture uploads competing for the first few frames. On High PBR with parallel compile, submit representative Three programs during level construction and exercise the walker and sign layouts offscreen. Keep downloads behind the existing first-frame gate. Budget GLTF parsing, shared texture uploads and prop assembly across frames, read the tree atlas asynchronously where supported, and draw each baked walker kind as it becomes available. Reserve the audio context during construction and start playback on the gesture.
+
+Use a fresh headless Chrome process per ride, ANGLE D3D11 on Tesla T4 at 1280×720 DPR 1, local production builds with Brotli quality 4 and HTTP cache disabled. Open `?level=beltline-eastside&look=pbr&quality=high&run=free&mute=1&skater=nia` or `marcus` with the follow camera and governor defaults. Mark game draws and match Chrome AnimationFrame IDs to AnimationFrame::Presentation. Request W 180 ms after the first draw with detail and no loader node, hold for 16.5 s past displacement and verify the key timestamp followed compositor presentation in every trace. Group presentation gaps by start relative to W. Each cell below gives the highest per-ride nearest-rank p95, worst gap in ms and total count strictly over 100 ms.
+
+| Skater | d4d94e2b 0–6 s (one ride) | 0–6 s (three rides) | 6–16 s (three rides) |
+| --- | ---: | ---: | ---: |
+| Nia | 1166.07 / 1432.95 / 12 | 50.05 / 99.94 / 0 | 33.00 / 67.22 / 0 |
+| Marcus | 1217.26 / 1433.01 / 13 | 50.45 / 83.93 / 0 | 33.06 / 49.98 / 0 |
+
+Navigation times in ms show the control → median. Scenery uses the first presented frame with evidence of a mesh draw in the corresponding group. Movement is displacement over 1 mm.
+
+| Skater | Loader removed | Detailed without loader | Movement | Props | Landmark | Crowd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nia | 24828 → 19992 | 25105 → 20072 | 25389 → 20389 | 26072 → 21106 | 29155 → 21922 | 30489 → 23039 |
+| Marcus | 23647 → 19245 | 23879 → 19279 | 24162 → 19646 | 24862 → 20312 | 28179 → 21063 | 29463 → 22401 |
+
+The largest gap through the loader transition was 133.91 ms and the largest starting after clear presentation before W was 83.49 ms. W to movement was 103 → 98 ms for Nia and 116 → 174 ms for Marcus. W to Push was 253 → 188 and 233 → 191 ms respectively. First props relative to W took 787 → 814 and 816 → 840 ms. Both players drew on frame one. All six rides kept full post, 7,932 prop placements with templates and eight landmarks.
+
+First-frame transfers peaked at 4.8685 / 4.6397 / 4.2090 MiB on High / Low / Phone across intro and free skate, charging the HTTP body for each requested mesh worker even when Chrome reused a response (one desktop, three Phone). Desktop had the chosen skater on frame one. Compact detail arrived later. These are local compressed builds. The #612 deployed peaks were 4.9045 / 4.6727 / 4.2349 MiB.
+
+The separate #489 populated route runs for 28 s with seed 1, five skaters and governor off. Using the harness's five-frame trim, Nia’s p95 / worst was 34.0 / 83.8 ms on the control and 34.1 / 83.4 ms here. Marcus had 34.0 / 100.1 ms on the control, 38.1 / 116.0 ms here with three frames above 100 ms, and 34.1 / 99.9 ms on a repeat. This route measures animation frames after loading. The opening numbers above use compositor presentations from cold starts.
+
 ## 2026-12-15 — Evaluate Marcus’s stride corrections offline
 
 Run `npm run eval:stride` with Node 24, Playwright Chromium and Python 3 with NumPy. The command uses the game controller, the two shipped Marcus rigs and their usual ground contact passes on a flat surface at 60 Hz. It writes the fitted coefficients and measurements to `reports/capture/stride/eval.json`. Run `node scripts/stride/video.mjs` afterward with FFmpeg including drawtext to render the three-way carve replay at normal and half speed. Only the replay supplies the optional pose layer to the skater view.

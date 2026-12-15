@@ -64,7 +64,24 @@ export function fadeLodsFor(distance, lod0Distance, drawDistance, band) {
 // reads ?lodfade=0). `clock` gives the time in seconds.
 // `tint(p)` gives a placement its own color ([r, g, b] times the template
 // colors), or null.
-export function createPropBatch(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}) {
+export function createPropBatch(placements, templates, material, options) {
+  const steps = assembleProps(placements, templates, material, options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+export async function assemblePropBatch(placements, templates, material, options, next) {
+  const steps = assembleProps(placements, templates, material, options);
+  let step = steps.next();
+  while (!step.done) {
+    await next();
+    step = steps.next();
+  }
+  return step.value;
+}
+
+function* assembleProps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}) {
   const fading = new Set(fade ? fade.kinds.filter((k) => templates[k] && templates[`${k}_lod1`]) : []);
   const kinds = [...new Set(placements.map((p) => p.kind))].filter((k) => templates[k]).sort();
   const geoms = new Map();
@@ -80,6 +97,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
     }
     geoms.set(kind, pair);
   }
+  yield;
   // The props with one instance come first: their instance id is their
   // index, as the timed fade needs (createBatchFade). The cross-fading props
   // follow, with two instances each.
@@ -100,6 +118,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
     const [g0, g1 = g0] = pair.map((g) => mesh.addGeometry(g));
     ids.set(kind, [g0, g1]);
   }
+  yield;
   const lodIds = new Int32Array(used.length * 2);
   // The instance of each placement, and its far instance (-1 for none).
   const inst = new Int32Array(used.length * 2).fill(-1);
@@ -131,6 +150,7 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
   if (lodFade) ditherBatch(mesh, fader.uniform);
   // For the tests and the console: the fade count now.
   mesh.userData.lodFade = fader.info;
+  yield;
   // The bounds of the whole batch, for the culling of the batch itself.
   mesh.computeBoundingBox();
   mesh.computeBoundingSphere();
@@ -154,6 +174,9 @@ export function createPropBatch(placements, templates, material, { lod0Distance,
       for (let i = 0; i < used.length; i += 1) {
         const d = overlayVisible && replaced?.[i] ? Infinity : Math.hypot(xz[i * 2] - cx, xz[i * 2 + 1] - cz);
         if (i >= plainCount) {
+          // Most trees stay hidden. Avoid allocating thousands of LOD
+          // pairs per frame once their instances are already switched off.
+          if (state[i] === 0 && d >= drawDistance) continue;
           const [a, b] = fadeLodsFor(d, lod0Distance, drawDistance, band);
           if (a || b) drawn += 1;
           if (a) lod0 += 1;

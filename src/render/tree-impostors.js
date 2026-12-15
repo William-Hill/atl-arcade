@@ -77,7 +77,7 @@ export function createTreeImpostorMaterial() {
 
 // Draws the atlas with `renderer` and returns { templates: { `${kind}_lod1` },
 // atlas, bytes }. The atlas becomes TREE_UNIFORMS.uTreeAtlas.
-export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views, material = createTreeImpostorMaterial() } = {}) {
+export async function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, views = IMPOSTOR.views, next = null, material = createTreeImpostorMaterial() } = {}) {
   const kinds = Object.keys(templates).sort();
   const grid = atlasGrid(kinds.length * views);
   const px = grid * cell;
@@ -88,7 +88,16 @@ export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, v
   renderer.autoClear = false;
   const out = {};
   let n = 0;
+  let slice = performance.now();
   for (const kind of kinds) {
+    if (next && performance.now() - slice > 10) {
+      renderer.setRenderTarget(saved.target);
+      renderer.setClearColor(saved.color, saved.alpha);
+      renderer.autoClear = saved.autoClear;
+      await next();
+      renderer.autoClear = false;
+      slice = performance.now();
+    }
     const t = templates[kind];
     const ext = impostorExtent(t);
     const geom = templateGeometry(t);
@@ -141,9 +150,21 @@ export function bakeTreeImpostors(renderer, templates, { cell = IMPOSTOR.cell, v
   // Read back once into a plain texture with mips: sampling the render
   // target itself gave black on some GPUs (SwiftShader).
   const pixels = new Uint8Array(px * px * 4);
-  renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
-  renderer.setRenderTarget(saved.target);
-  target.dispose();
+  try {
+    if (next && renderer.readRenderTargetPixelsAsync) {
+      try {
+        await renderer.readRenderTargetPixelsAsync(target, 0, 0, px, px, pixels);
+      } catch {
+        // Some drivers reject the fence. Keep the existing readback path.
+        renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+      }
+    } else {
+      renderer.readRenderTargetPixels(target, 0, 0, px, px, pixels);
+    }
+  } finally {
+    renderer.setRenderTarget(saved.target);
+    target.dispose();
+  }
   const atlas = new THREE.DataTexture(pixels, px, px, THREE.RGBAFormat);
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.generateMipmaps = true;

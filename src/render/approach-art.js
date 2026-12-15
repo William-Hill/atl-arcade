@@ -1,3 +1,4 @@
+import { budgetPlugin } from "./stream-budget.js";
 // The Three.js side of the approach loader (#475): one GLTF loader for the
 // zone packages, and the clean-up of a package that arrived twice. The
 // states, the timeout and the retry are in approach-loader.js (pure).
@@ -13,7 +14,7 @@ let files;
 // approach loader, which fails it when it stalls; the decode has no limit.
 // A retry after a stall asks for a new URL.
 export async function loadApproachArt(href, info) {
-  loader ??= new GLTFLoader().setDRACOLoader(getDracoLoader());
+  loader ??= new GLTFLoader().register(budgetPlugin).setDRACOLoader(getDracoLoader());
   files ??= new FileLoader().setResponseType("arraybuffer");
   const data = await files.loadAsync(attemptUrl(href, info), () => info.alive?.());
   info.fetched?.();

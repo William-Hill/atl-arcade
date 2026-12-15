@@ -78,6 +78,8 @@ import { labBuildings, labCamera } from "./level/geo/lab.js";
 import { loadFacadeKit } from "./render/facade-kit-view.js";
 import { createLitePost, createPost } from "./render/post.js";
 import { createTrailArtPreparation } from "./render/prepare-trail-art.js";
+import { enableStreamBudget, sceneryTurn } from "./render/stream-budget.js";
+import { prepareOpeningPrograms } from "./render/opening-programs.js";
 import { createWeatherView, weatherClock } from "./render/weather-view.js";
 import { createRain } from "./render/rain.js";
 import { ATLANTA } from "./sim/weather.js";
@@ -500,10 +502,24 @@ const buildInOn = geo && buildInMode(params.get("buildin"), { webdriver: Boolean
 const glbTrees = look === "pbr" && params.get("glbtrees") !== "0" && typeof liteNum("leafcards", lite?.leafCards) !== "number";
 const warmProps = eastsidePhoto && quality === "high" && glbTrees && params.get("props") !== "0"
   && params.get("impostors") !== "0" && renderer.extensions.has("KHR_parallel_shader_compile")
-  ? { renderer, scene, lights: geoLights.group } : null;
+  ? { renderer, scene, lights: geoLights.group, placements: env.props, next: sceneryTurn } : null;
 // Install the same shader chunks as createPbrLook before compiling props.
 if (warmProps && params.get("pbrgrade") !== "0") installMaterialGrade();
-const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer: { ground: (load) => lateLoads.run("ground", load), murals: (load) => lateLoads.run("murals", load) } , farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+if (warmProps) enableStreamBudget();
+let drawOpeningSamples = warmProps && tier.post === "full" ? prepareOpeningPrograms(warmProps) : null;
+// Upload decoded murals as their own work item. Otherwise the 2048px
+// atlas, ground arrays and an entire model assembly can share one draw.
+const prepareTexture = warmProps ? (texture) => renderer.initTexture(texture) : null;
+const defer = {
+  prepareTexture,
+  ground: (load) => lateLoads.run("ground", load),
+  murals: (load) => lateLoads.run("murals", async () => {
+    const texture = await load();
+    prepareTexture?.(texture);
+    return texture;
+  }),
+};
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -621,7 +637,7 @@ if (landmarkRim) scene.add(landmarkRim.mesh);
 // of a Found grind claim, near its zone. ?rings=0 leaves it out too.
 const claimTargets = landmarkRings ? createClaimTargets({ look, reducedMotion: () => effects.reducedMotion }) : null;
 if (claimTargets) scene.add(claimTargets.group);
-const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame }) : null;
+const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame, prepareTexture }) : null;
 if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));
@@ -700,7 +716,7 @@ if (pedsView) scene.add(pedsView.group);
 // ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
 // how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
@@ -868,6 +884,16 @@ if (skaterName !== "capsule") {
       if (skaterModel.swaps > 0) return;
       skaterView.attachModel(loaded);
       skaterModel.loaded = true;
+      if (warmProps && post?.sceneTarget) {
+        const previous = renderer.getRenderTarget();
+        try {
+          renderer.setRenderTarget(post.sceneTarget);
+          renderer.compile(skaterView.group, camera, scene);
+          renderer.getContext().flush();
+        } finally {
+          renderer.setRenderTarget(previous);
+        }
+      }
     })
     .catch((err) => {
       skaterModel.error = String(err);
@@ -999,6 +1025,22 @@ const effects = createEffects({ scene, camera, renderer, tier: quality, anchors:
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
+if (warmProps && post?.sceneTarget) {
+  const previous = renderer.getRenderTarget();
+  try {
+    renderer.setRenderTarget(post.sceneTarget);
+    for (const object of [...effects.meshes, edgeFence?.group, pedsView?.group, npcView?.group, carView?.mesh, sky?.mesh]) {
+      if (object) renderer.compile(object, camera, scene);
+    }
+    // Resolve the deferred ANGLE links here, before the much larger
+    // skater compile, so streamed draws need no blocking GL queries.
+    for (const program of renderer.info.programs) program.getUniforms();
+    drawOpeningSamples?.(streetSigns?.group.children[0]);
+    drawOpeningSamples = null;
+  } finally {
+    renderer.setRenderTarget(previous);
+  }
+}
 // ?perf=1: the draw calls of each frame by pass and object kind (#188).
 const drawSplit = perf.enabled ? createDrawSplit(renderer) : null;
 function labelPostPasses() {
@@ -1050,7 +1092,11 @@ function stepLookDown(to) {
 }
 function applyRung(rung) {
   if (isLookDown(rung, look)) return stepLookDown(rung.look);
-  renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, rung.pixelRatio));
+  // At DPR 1 the first High rungs have identical backing buffers.
+  // Reapplying the ratio clears and reallocates the canvas mid-ride.
+  const ratio = pixelRatioFor(window.devicePixelRatio, rung.pixelRatio);
+  if (ratio === renderer.getPixelRatio() && rung.post === post?.kind) return;
+  renderer.setPixelRatio(ratio);
   if (post && rung.post !== post.kind) {
     post.dispose();
     post = rung.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
@@ -1164,6 +1210,7 @@ function collectFactCard(id) {
 // the results screen picks it and localStorage keeps the choice.
 const beat = new BeatClock(beatClockOptions(params, settingsStorage));
 beat.muted = params.get("mute") === "1";
+if (warmProps) beat.prepare();
 beat.preload();
 // Game-feel sounds (#105): bonk, landing and wall scrape on the beat clock's context.
 const sfx = createSfx(beat);

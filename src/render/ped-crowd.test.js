@@ -95,6 +95,24 @@ describe("the baked walker crowd", () => {
     expect(crowd.stats.drawn).toBe(3);
   });
 
+  it("draws each walker as its kind becomes ready, including late companions", async () => {
+    const peds = [{ id: 0, live: true, x: 0, y: 0, z: 0, fx: 0, fz: 1, speed: 1, phase: 0 }];
+    const ready = [];
+    const gltf = () => ({ scene: strip().root, animations: [] });
+    const crowd = await createPedCrowd({ walker: gltf(), dog: gltf() }, {
+      people: ["walker"],
+      kindOf: () => "walker",
+      companions: { walker: { kind: "dog", x: 1, z: 0 } },
+      size: 1,
+      onProgress(view, kind) {
+        view.update({ peds, focus: [0, 0], radius: 200 }, new Set(), { x: 0, z: 1 });
+        ready.push([kind, view.group.children.map((mesh) => mesh.instanceCount)]);
+      },
+    });
+    expect(ready).toEqual([["walker", [1]], ["dog", [1, 1]]]);
+    expect(crowd.stats.kinds).toBe(2);
+  });
+
   it("bakes a static LOD with its child meshes (the stroller wheels)", () => {
     const root = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));

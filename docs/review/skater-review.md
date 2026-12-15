@@ -60,9 +60,10 @@ Source: `src/sim/skate/constants.js` (`STYLE`), `src/sim/skate/run.js`, `src/inp
 | Drumline Count | Q (Groove) | Marcus | No Atlanta source (Meshy text to motion) | | |
 | Jam Step | Q (Groove) | Marcus | No Atlanta source (Meshy text to motion) | | |
 | Toe Spin | E (Spin) | Nia, Marcus | Rink move | | |
-| Sit Spin | E (Spin) | Nia, Marcus | Rink move | | |
+| Sit Spin | Down + E (Spin) | Nia, Marcus | Rink move | | |
+| ATL Rydin | Up + E (Spin) | Nia, Marcus | USA Roller Sports (name), [Marcus eight-count review](marcus-atl-rydin.md) | | |
 
-Moves that are not in the game, by decision: Whoop Rico (no source for the steps), Nae Nae (clip exists, not in `STYLE`), and the moves with a content flag in `docs/characters/atl-dance-references.md`. Ask the reviewers which ATL moves are missing (for example ATL Rydin, the snake walk).
+Moves that are not in the game, by decision: Whoop Rico (no source for the steps), Nae Nae (clip exists, not in `STYLE`), and the moves with a content flag in `docs/characters/atl-dance-references.md`. Ask the reviewers which ATL moves are missing (for example the snake walk).
 
 ### The rink and the run
 

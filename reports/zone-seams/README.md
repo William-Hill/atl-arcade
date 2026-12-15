@@ -81,12 +81,14 @@ The original Angier trail lay below the geodata ground, creating the gray wedge 
 
 `node scripts/zones/decal-gaps.mjs` measures each decal mesh in each zone package against its pavement: [decal-gaps.json](decal-gaps.json). Saw cut and joint meshes of zones 3, 4, 5 and 7 are dark sheets with a median position 5 mm to 11 mm below the pavement. The joints, paint and tactile panels of zones 1 and 2 are 6 mm to 41 mm above it.
 
-Art faults that this change does not repair (the GLB files are not changed here):
+Art faults in the original audit:
 
 - Some sheets have triangles above the pavement, and those triangles show as dark marks. The largest: `Trail_Highland sawcuts` in `eastside-zone4/highland-current.glb` (2702 of 6425 triangles), `Trail_McGruder fine concrete joints` (987 of 3663), `Trail_South saw cut` (527 of 3928), `Trail_Painted saw cuts` (476 of 3408), `Trail_Z7 control joints` (371 of 13526), `Trail_Highland saw cuts` (345 of 2829), `Trail_Bernina saw cuts` (276 of 1238), `Trail_Zone3 sawcut` in `corridor.glb` (260 of 10052).
 - `Trail_Zone1 recessed control joints` has 1710 of 4855 triangles below the pavement in `north-approaches.glb`, and 448 of 1276 in `ponce-approaches.glb`.
 - One `Trail_Angier ochre tactile panels` triangle in `eastside-zone-2/park.glb` is 97 mm below the pavement.
 - North approach of the bridge: `Trail_Angier_Concrete` lies under the geodata trail surface (see the gray wedge above), and the corridor concrete ends in an uneven edge. The captures show a gray wedge on the tan trail.
+
+The updated gap audit covers the rebuilt Highland, zone 1 and Irwin packages. Of the triangles with pavement below their centers, 2,702 Highland center-cut samples are above the pavement and 3,723 recessed-joint samples are below it. All 4,864 north-approach, 1,276 Ponce-approach, and six Irwin tactile samples clear the pavement. The audit still shows mixed samples elsewhere, including McGruder and the south trail.
 
 ## #490 · View tests
 

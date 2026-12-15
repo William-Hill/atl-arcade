@@ -9,7 +9,10 @@
 # Run:
 #   blender -b --factory-startup -P scripts/blender/skater_reclip.py -- \
 #     --in assets/skaters/nia/skater.glb --name nia --out /tmp/nia-clips.glb
+# Add --on-twos for held poses. To retime one clip, pass for example
+# --clips air_mute --beat 12 0.5 (source frame 12 at 0.5 s into the clip).
 import argparse
+import math
 import os
 import sys
 
@@ -25,11 +28,49 @@ def args():
     p.add_argument("--name", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--clips", default="", help="comma-separated clip names (default: all)")
+    p.add_argument("--on-twos", action="store_true", help="hold each pose for two source frames")
+    p.add_argument(
+        "--beat", nargs=2, type=float, metavar=("HIT_FRAME", "TIME_SECONDS"),
+        help="move one clip's hit frame to this time without changing its duration",
+    )
     return p.parse_args(argv)
+
+
+def set_clip_timing(action, curve_bags, on_twos, beat, fps):
+    start, end = map(round, action.frame_range)
+    frames = list(range(start, end + 1, 2 if on_twos else 1))
+    if frames[-1] != end:
+        frames.append(end)
+    times = frames
+    if beat:
+        hit, seconds = beat
+        target = start + seconds * fps
+        if not (math.isfinite(hit) and hit.is_integer() and start < hit < end and start < target < end):
+            raise SystemExit(f"{action.name}: the hit frame and beat time must be inside the clip")
+        # Keep the hit pose even when it falls between two held poses.
+        # Scale the time on either side separately to keep both endpoints.
+        frames = sorted(set(frames) | {int(hit)})
+        times = [
+            start + (frame - start) * (target - start) / (hit - start) if frame <= hit
+            else target + (frame - hit) * (end - target) / (end - hit)
+            for frame in frames
+        ]
+    for bag in curve_bags:
+        for curve in bag.fcurves:
+            values = [curve.evaluate(frame) for frame in frames]
+            curve.keyframe_points.clear()
+            curve.keyframe_points.add(len(frames))
+            for point, time, value in zip(curve.keyframe_points, times, values):
+                point.co = (time, value)
+                point.interpolation = "CONSTANT" if on_twos else "LINEAR"
+            curve.update()
 
 
 def main():
     a = args()
+    names = [n for n in a.clips.split(",") if n] or None
+    if a.beat and (not names or len(names) != 1):
+        raise SystemExit("--beat needs one clip in --clips")
     title = a.name.capitalize()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.src))
@@ -57,9 +98,11 @@ def main():
     g = {"__name__": "skater_clips", "SKATER_CFG": {"arm": arm.name, "mesh": mesh.name, "feet": feet}}
     with open(os.path.join(HERE, "nia_clips.py")) as f:
         exec(compile(f.read(), "nia_clips.py", "exec"), g)
-    names = [n for n in a.clips.split(",") if n] or None
     clips = g["build_all"](names)
     removed = g["prune_static_channels"]()
+    if a.on_twos or a.beat:
+        for clip in clips:
+            set_clip_timing(clip, g["action_fcurves"](clip), a.on_twos, a.beat, g["FPS"])
     print(f"[reclip] {len(clips)} clips, removed {removed} static curves")
 
     out = os.path.abspath(a.out)

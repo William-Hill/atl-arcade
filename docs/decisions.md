@@ -4651,3 +4651,9 @@ ATL Rydin is a rolling stride. The Stomp needs a planted support skate and a mom
 Settle over the supporting skate on the first kick. Start traveling toward the landing during the second, lower kick. Continue that motion through touchdown as the knees absorb the hop. Let the elbows lead the hands back toward the chest.
 
 At 100 BPM on desktop, lateral hip travel between kicks rose from 0.6 to 11.7 cm. The second truck position reached another 9.4 cm forward and 8.4 cm outward. Peak wrist speed fell from 6.49 to 3.39 metres per beat. The stronger second kick is an artistic choice for Marcus. Guard it on both sides along with the hip shift and peak lateral hip and wrist speeds, including the loop boundary.
+
+## 2026-12-15 — Play Marcus’s three reviewed dances through the game mixer
+
+Use the fixed versions of Bankhead Bounce and Snap Lean. Sample the accents in local space once per player asset so they follow Marcus through turns and crossfades. The learned residuals stay in the offline evaluation, which can load the original GLB tracks for comparison. Give each desktop player private finger weights so the Bankhead curls show up in the mesh.
+
+Add A-Town Stomp after Snap Lean in Marcus’s one-button set and at the end of his legacy groove cycle. The ten directional slots are full. Score the four counts at 75 points per beat. Keep the hop in the pose and carry its height through both wheel solvers. The controller still treats it as a rolling dance.

@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from "three";
-import { aim, rotate } from "./correction.js";
+import { aim, rotate } from "./pose.js";
 
 const forward = new Vector3(1, 0, 0);
 const up = new Vector3(0, 1, 0);
@@ -22,9 +22,8 @@ export function bankheadAccent(bone, arms, fixed, weights) {
     knuckle: bone(side + "HandIndex1"),
     bend: bone(side + "HandIndex2"),
   }));
-  return ({ blend, legs, saveBone }, beat) => {
-    const weight = (blend.weights.dance_bankhead ?? 0) * MathUtils.smoothstep(beat, 0, 0.65)
-      * (1 - MathUtils.smoothstep(beat, 5.5, 6));
+  return ({ blend, legs, saveBone }, beat, envelope = 1) => {
+    const weight = (blend.weights.dance_bankhead ?? 0) * envelope;
     if (!weight) return null;
     // Rock to the other side each beat.
     // Counter-rotate through the upper spine so the head stays upright.

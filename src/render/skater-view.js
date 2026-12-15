@@ -3,7 +3,8 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
@@ -356,6 +357,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return gap > -lift && gap < 0.16;
   }
 
+  // The Stomp has a short flight inside a grounded dance. Follow the
+  // mixer clock through speed changes, interruptions and crossfades.
+  function danceLift() {
+    const weight = blend.weights.dance_atownstomp;
+    return weight ? weight * stompLift(actions.get("dance_atownstomp").time / ANIM.clipBeat) : 0;
+  }
+
   // The compact rig skips terrain IK. Carry its lowest wheel along the
   // controller floor and ease the correction out on other moves.
   function settleCompactRoll(state) {
@@ -368,7 +376,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // Even a late grab can still carry a little air weight at contact.
     if (marcus && groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
-    if (canSettle(gap)) group.position.y += (0.0005 - gap) * rolling;
+    if (canSettle(gap)) group.position.y += (0.0005 + danceLift() - gap) * rolling;
   }
 
   // After clip blending, lean and ankle tilt, place the lowest wheel
@@ -398,10 +406,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         moveAnkle(low, target);
       }
     }
-    group.position.y += 0.0005 - gap - lower;
+    const lift = danceLift();
+    group.position.y += 0.0005 + lift - gap - lower;
     // Remaining clearance above the support skate after the glide correction.
     const clearance = difference - correction;
-    return left > right ? [clearance, 0] : [0, clearance];
+    return left > right ? [clearance + lift, lift] : [lift, clearance + lift];
   }
 
   function applyFootIk(state) {

@@ -74,8 +74,8 @@ describe("#328 one-button mode (R12.1)", () => {
     expect(names).toEqual([...ONE_BUTTON_SETS.nia.map((d) => d.name), "Bankhead Bounce"]);
   });
 
-  it("Marcus has 13 items: the 10 slots, then Jam Groove, Bankhead Bounce, Snap Lean", () => {
-    expect(ONE_BUTTON_SETS.marcus.map((d) => d.name).slice(10)).toEqual(["Jam Groove", "Bankhead Bounce", "Snap Lean"]);
+  it("Marcus has four extra dances after the 10 directional slots", () => {
+    expect(ONE_BUTTON_SETS.marcus.map((d) => d.name).slice(10)).toEqual(["Jam Groove", "Bankhead Bounce", "Snap Lean", "A-Town Stomp"]);
     const r = stepOneButton(stepOneButton(createOneButton(), { ...ground, skater: "marcus" }, true, 0).ob, { ...ground, skater: "marcus" }, false, 0.1);
     expect(r.start.name).toBe("Swag Surf");
   });

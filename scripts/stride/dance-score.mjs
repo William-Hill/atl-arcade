@@ -1,4 +1,4 @@
-import { wristOffset } from "./bankhead.js";
+import { wristOffset } from "../../src/render/bankhead.js";
 
 const mean = values => values.reduce((sum, x) => sum + x, 0) / values.length;
 const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));

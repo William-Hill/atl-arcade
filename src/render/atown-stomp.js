@@ -1,8 +1,8 @@
 import {
   AnimationClip, Euler, MathUtils, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack,
 } from "three";
-import { solveTwoBone } from "../../src/render/foot-ik.js";
-import { aim, rotate } from "./correction.js";
+import { solveTwoBone } from "./foot-ik.js";
+import { aim, rotate } from "./pose.js";
 
 const forward = new Vector3(1, 0, 0);
 const up = new Vector3(0, 1, 0);
@@ -30,6 +30,11 @@ function hipHeight(t, hop) {
   return 1.04 + hop;
 }
 
+export function stompLift(beat) {
+  const flight = MathUtils.clamp((beat % 2 - takeoff) / flightTime, 0, 1);
+  return hopHeight * 4 * flight * (1 - flight);
+}
+
 // Time since the last two-skate landing. One side takes two beats.
 function phrase(beat) {
   const t = beat % 2;
@@ -38,8 +43,7 @@ function phrase(beat) {
   const second = ease(t, 1.25, 1.5) - ease(t, 1.5, 1.87);
   const kick = 0.84 * first + second;
   const lifted = ease(t, 0.30, 0.73) - ease(t, takeoff, 2);
-  const flight = MathUtils.clamp((t - takeoff) / flightTime, 0, 1);
-  const hop = hopHeight * 4 * flight * (1 - flight);
+  const hop = stompLift(beat);
   const landing = ease(t, 0, 0.25) - ease(t, 0.25, 0.76);
   const open = ease(t, 0.16, 0.96) - ease(t, 1.35, 2);
   const shift = side * (2 * ease(t, takeoff, 2) - 1) * 0.19;
@@ -89,8 +93,7 @@ function sweep(arm, motion) {
   rotate(hand, across, 0.58 * follow);
 }
 
-// Author one seamless four-count on a freshly loaded Marcus rig. The
-// preview plays this clip directly so the glide solver cannot pin a hop.
+// Author one seamless four-count on a freshly loaded Marcus rig.
 export function stompClip(model, bpm) {
   const bones = model.skinnedMesh.skeleton.bones;
   const bone = name => bones.find(joint => joint.name.endsWith(name));

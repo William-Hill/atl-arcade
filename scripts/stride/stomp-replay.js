@@ -3,11 +3,11 @@ import { skateContacts } from "../../src/render/marcus-detail.js";
 import { loadSkaterModel } from "../../src/render/skater-model.js";
 import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { truck } from "./replay.js";
-import { stompClip } from "./stomp.js";
+import { stompClip } from "../../src/render/atown-stomp.js";
 import { replayStudio } from "./video.js";
 
 export async function stompReplay(small, bpm, render) {
-  const model = await loadSkaterModel("marcus", null, { small });
+  const model = await loadSkaterModel("marcus", null, { small, sourceClips: true });
   const bone = name => model.skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(name));
   const feet = ["Left", "Right"].map(side => truck(model, bone(side + "Foot")));
   const wrists = ["Left", "Right"].map(side => bone(side + "Hand"));

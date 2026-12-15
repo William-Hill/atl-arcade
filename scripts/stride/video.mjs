@@ -33,9 +33,9 @@ try {
     ? takes.map(view => danceName + "    /    90 BPM    /    " + view)
     : ["Push into a turn    /    Normal speed", "Push into a turn    /    Half speed"];
   const labels = bankhead
-    ? ["BEFORE  /  Current gameplay", "AFTER  /  Forward and back", "AFTER  /  Forward and back + ML"]
+    ? ["BEFORE  /  Original clip", "AFTER  /  Forward and back", "AFTER  /  Forward and back + ML"]
     : dance
-    ? ["BEFORE  /  Current gameplay", "AFTER  /  Fixed elbow bend", "AFTER  /  Fixed bend + ML"]
+    ? ["BEFORE  /  Original clip", "AFTER  /  Fixed elbow bend", "AFTER  /  Fixed bend + ML"]
     : ["Before  /  Current gameplay", "After  /  Hand corrections", "After  /  Hand corrections + ML"];
   const compose = titles.map((title, i) => {
     const streams = variants.map((_, j) => "[" + (i * 3 + j) + ":v]").join("");

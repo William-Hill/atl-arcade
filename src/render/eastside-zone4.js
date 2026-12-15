@@ -30,10 +30,9 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
   const packages = PACKAGES.map((entry) => ({ ...entry, prefetch: entry.prefetch ?? 95, enabled: approaches }));
   const loader = createApproachLoader(packages, {
     label: "Eastside Zone 4",
-    async load(entry, info) {
+    async load(entry, info, prepare) {
       const chunk = await loadApproachArt(entry.url.href, info);
       chunk.name = entry.id;
-      chunk.visible = false;
       chunk.traverse((object) => {
         if (!object.isMesh) return;
         const name = object.userData.name ?? object.name;
@@ -46,6 +45,9 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
         object.receiveShadow = true;
       });
       applyDecalDepth(chunk);
+      // Preparation visits visible textures while the chunk is off-scene.
+      await prepare?.(chunk);
+      chunk.visible = false;
       return chunk;
     },
     attach(entry, chunk) {
@@ -57,8 +59,8 @@ export function createEastsideZone4Art(scene, { approaches = true }) {
   const bridge = loader.get("highland");
 
   return {
-    update({ x, z }) {
-      loader.update(x, z);
+    update({ x, z }, prepare) {
+      loader.update(x, z, prepare);
       for (const entry of loader.entries) {
         if (entry.art) entry.art.visible = entry.distance <= entry.prefetch + PADDING;
       }

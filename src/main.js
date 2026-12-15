@@ -101,6 +101,7 @@ import { mapLook } from "./sim/camera.js";
 import { createScriptPlayer } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
+import { createTrailModels } from "./render/trail-models.js";
 import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
 import { createPedsView } from "./render/peds-view.js";
 import { createPedModels, PED_MODEL_COUNT } from "./render/ped-models.js";
@@ -671,7 +672,10 @@ if (geo && params.get("props") !== "0") {
 // and ?npcseed=<n> picks another seeded crowd.
 const npcSeed = Number(params.get("npcseed") ?? 1) || 1;
 const npcsOn = geo && params.get("npcs") !== "0";
-let crowd = npcsOn ? createCrowd(level, { seed: npcSeed }) : null;
+// stepCrowd is pure. Reuse the seeded start and its ground profiles on
+// reset, before parked and moving cars are added to the ground sampler.
+const initialCrowd = npcsOn ? createCrowd(level, { seed: npcSeed, ground: env.sampleGround }) : null;
+let crowd = initialCrowd;
 const npcView = crowd ? createNpcView(crowd, { look }) : null;
 if (npcView) {
   npcView.sync(crowd);
@@ -728,6 +732,8 @@ if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
 }
+const trailModels = npcView && pedModels && quality === "high" ? createTrailModels(pedModels, meshyProps) : null;
+if (trailModels) scene.add(trailModels.group);
 let traffic = trafficNetwork ? makeTraffic() : null;
 const carView = carsOn ? createCarView(parked, traffic ? traffic.cars : [], { pitchAt: cachedPitch((c) => (x, z) => carHeight(x, z, c.y)), look }) : null;
 if (carView) {
@@ -1003,6 +1009,10 @@ if (prepareTrailArt && streetSigns?.count && (quality === "high" || quality === 
   firstFrame.then(() => prepareTrailArt(streetSigns.group.children[0]));
 }
 if (prepareTrailArt && quality === "high") {
+  // Each template arrives inside the load margin, before its first draw.
+  // Warm it independently: the Krog sign enters view at Highland Steel
+  // even on rides that never load the Ponce template.
+  landmarks?.root.addEventListener("childadded", ({ child }) => prepareTrailArt(child));
   for (const view of [skateparkView, skateObjectsView, landmarkModels]) {
     if (view) view.ready.then(() => prepareTrailArt(view.group ?? view.root), () => {});
   }
@@ -1477,7 +1487,7 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
     roundEndedFor = 0;
     roundEndCalled = false;
   }
-  if (crowd) crowd = createCrowd(level, { seed: npcSeed });
+  crowd = initialCrowd;
   if (traffic) traffic = makeTraffic();
   if (peds) peds = makePeds();
   if (npcSkaters) npcSkaters = createNpcSkaters(level, { env, avoid: crowd ? crowd.npcs : [] });
@@ -1963,7 +1973,7 @@ function frame(now) {
       zone7Art?.update(viewPosition);
       eastsideZone3?.update(skater.position[0], skater.position[2], prepareTrailArt);
       zone2Art?.update(viewPosition);
-      zone4Art?.update(viewPosition);
+      zone4Art?.update(viewPosition, quality === "high" ? prepareTrailArt : null);
       zone5Art?.update(viewPosition, prepareTrailArt);
       zone6Art?.update(viewPosition, prepareTrailArt);
     }
@@ -1993,7 +2003,8 @@ function frame(now) {
   // The box view test of the ground meshes (#490). ?groundcull=0 leaves it out.
   if (groundCullOn) groundCull.update(viewCull);
   perf.begin("crowdView");
-  if (npcView) npcView.sync(crowd, camera.position);
+  trailModels?.update(crowd, camera.position, paused ? 0 : Math.min(elapsed, 0.1), viewCull);
+  if (npcView) npcView.sync(crowd, camera.position, trailModels?.drawn);
   perf.end("crowdView");
   perf.begin("walkersView");
   if (pedModels) pedModels.update(peds, camera.position, paused ? 0 : Math.min(elapsed, 0.1), viewCull);

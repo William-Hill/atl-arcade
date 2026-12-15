@@ -105,6 +105,18 @@ describe("NPC skaters", () => {
     expect(npc.pass).toBeGreaterThan(start.offset);
   });
 
+  it("lets an overtaking rider clear the end of a patrol before carving across it", () => {
+    const spec = { ...GREYBOX_SKATERS[0], start: GREYBOX_SKATERS[0].to, dir: 1, lane: 1.5 };
+    const [start] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;
+    const [x, , z] = start.skater.position;
+    const rider = (dx) => playerObstacle(start, { x: x + dx, z: z - 1.5, vx: 10, vz: 0 });
+    const approaching = pilotInput(start, DT, { obstacles: [rider(-4)] });
+    expect(approaching.npc.dir).toBe(1);
+    expect(approaching.input.brake).toBe(true);
+    const passed = pilotInput(start, DT, { obstacles: [rider(2)] });
+    expect(passed.npc.dir).toBe(-1);
+  });
+
   it("turns around for a blocked lane ahead but rides away from one behind", () => {
     const spec = { ...GREYBOX_SKATERS[1], dir: 1 };
     const [start] = createNpcSkaters(GREYBOX, { specs: [spec] }).npcs;

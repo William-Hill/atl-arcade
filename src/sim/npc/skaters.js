@@ -299,6 +299,11 @@ export function pilotInput(npc, dt, { obstacles = [], beat = null, k = PILOT } =
   if (dir > 0 && n.s >= route.to) dir = -1;
   else if (dir < 0 && n.s <= route.from) dir = 1;
   if (dir !== n.dir) {
+    // A U-turn sweeps across both lanes. Slow on the current shoulder
+    // until a rider overtaking from behind has passed the turn.
+    if (sk.state === "rolling" && obstacles.some((o) => o.overtaking)) {
+      return { input: { brake: true }, npc: n };
+    }
     n.stats.turns += 1;
     n.turning = true;
   }
@@ -479,7 +484,10 @@ export function playerObstacle(npc, motion, k = PILOT) {
   const [tx, tz] = pathTangent(path, sNow);
   const follows = Math.abs(motion.vx * tx + motion.vz * tz) >= Math.abs(motion.vx * -tz + motion.vz * tx);
   if (follows && Math.abs(offNow) <= halfWidth + k.sideRoom) [px, pz] = pathOffsetPoint(path, projectNear(path, px, pz, npc.s, span), offNow);
-  return { x: px, z: pz, r: k.playerRadius, player: true, steer: true, time: t };
+  const behind = (npc.s - sNow) * npc.dir;
+  const closing = (motion.vx * tx + motion.vz * tz) * npc.dir > npc.skater.speed;
+  const overtaking = follows && closing && behind > -k.avoidBehind && behind < k.lookAhead;
+  return { x: px, z: pz, r: k.playerRadius, player: true, steer: true, time: t, overtaking };
 }
 
 // The NPC skaters as obstacles for the crowd (stepCrowd `others`).

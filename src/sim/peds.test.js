@@ -158,6 +158,25 @@ describe("stepPeds", () => {
     expect(Math.abs(p.offset - offset0) > 0.3 || p.dir !== Math.sign(offset0) || closest > 1).toBe(true);
   });
 
+  it("waits on the North Avenue sidewalk for a crossing rider, then walks on", () => {
+    const state = createPeds(level, { seed: 1, count: 1, radius: 150, focus: [-58.26, -697.32] });
+    const p = state.peds[0];
+    const route = state.routes[33];
+    expect(route.kind).toBe("sidewalk");
+    const s = 322.22 - 1.5;
+    const [x, z] = pathOffsetPoint(route.path, s, route.lane);
+    Object.assign(p, { route: 33, s, offset: route.lane, x, z, fx: 1, fz: 0, dir: 1, speed: 1, cruise: 1, pause: 0 });
+    let closest = Infinity;
+    // Marcus's position and tangent at 205.78 seconds on the northbound ride.
+    for (let i = -90; i <= 90; i++) {
+      const nia = [-58.424 - 5.43 * i / 60, 0, -697.251 - 11.3 * i / 60];
+      stepPeds(state, 1 / 60, { nia });
+      closest = Math.min(closest, Math.hypot(nia[0] - p.x, nia[2] - p.z));
+    }
+    expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+    expect(p.s).toBeGreaterThan(s + 1);
+  });
+
   it("lets a walker step inside the normal shoulder when a rider takes that shoulder", () => {
     const state = createPeds(level, { seed: 1, count: 90, radius: 150 });
     const p = state.peds[0];

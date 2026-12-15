@@ -183,3 +183,40 @@ function validate(result) {
   if (!Object.values(result).every(Number.isFinite)) throw Error("Invalid dance score");
   return result;
 }
+
+// The cycle starts on the preceding landing. Each new lead kicks on
+// 1-and and lands on 2. Measure the played clip, including interpolation.
+export function stompScore(frames) {
+  const checks = {
+    floor: frames.every(f => f.feet.every(foot => foot.gap >= -0.002)),
+    kicks: true, support: true, hop: true, catch: true,
+  };
+  const at = beat => frames.reduce((a, b) =>
+    Math.abs(a.beat - beat) < Math.abs(b.beat - beat) ? a : b);
+  for (const start of [0, 2]) {
+    const side = start === 0 ? 1 : -1;
+    const lead = start === 0 ? 1 : 0;
+    // At fractional ticks the closest frame can still be airborne.
+    const base = frames.find(f => f.beat >= start);
+    const recoil = at(start + 1.25).feet[lead];
+    for (const beat of [start + 1, start + 1.5]) {
+      const { feet, span } = at(beat);
+      const advance = feet[lead].x - recoil.x;
+      const lateral = side * (feet[lead].z - recoil.z);
+      checks.kicks &&= advance > 0.25 && lateral > 0.22 && Math.abs(advance - lateral) < 0.12 && span > 1;
+    }
+    const kicks = frames.filter(f => f.beat >= start + 0.8 && f.beat <= start + 1.55);
+    const planted = base.feet[1 - lead];
+    checks.support &&= kicks.every(f => {
+      const foot = f.feet[1 - lead];
+      return f.feet[lead].gap > 0.10 && foot.gap < 0.005
+        && Math.hypot(foot.x - planted.x, foot.z - planted.z) < 0.005;
+    });
+    checks.hop &&= at(start + 1.8).feet.every(foot => foot.gap > 0.06);
+    const landing = frames.find(f => f.beat >= start + 2);
+    checks.catch &&= base.height - at(start + 0.26).height > 0.08;
+    checks.catch &&= landing.span < 0 && landing.feet.every((foot, i) =>
+      foot.gap < 0.005 && side * (foot.z - base.feet[i].z) > 0.3);
+  }
+  return checks;
+}

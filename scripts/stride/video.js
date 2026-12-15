@@ -4,13 +4,10 @@ import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { danceReplay } from "./dance.js";
 import { replay } from "./replay.js";
 
-// The camera follows only the simulated path. A pose change cannot
-// reframe one of the columns or change which ticks are shown.
-export async function renderComparison({ scenario, weights, fit, variants }) {
-  const play = fit ? danceReplay : replay;
+export function replayStudio(width = 416) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(416, 540);
-  const camera = new THREE.PerspectiveCamera(33, 416 / 540, 0.05, 60);
+  renderer.setSize(width, 540);
+  const camera = new THREE.PerspectiveCamera(33, width / 540, 0.05, 60);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xd4e1e6);
   scene.fog = new THREE.Fog(0xd4e1e6, 4, 14);
@@ -22,6 +19,22 @@ export async function renderComparison({ scenario, weights, fit, variants }) {
   floor.position.y = -0.006;
   scene.add(floor, new THREE.GridHelper(100, 50, 0x8da1af, 0x8da1af));
 
+  function capture(target, offset) {
+    camera.position.copy(target).add(offset);
+    camera.lookAt(target);
+    sun.target.position.copy(target);
+    sun.position.copy(camera.position).add(new THREE.Vector3(1, 4, 1));
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL("image/jpeg", 0.96).split(",")[1];
+  }
+  return { scene, renderer, capture };
+}
+
+// The camera follows only the simulated path. A pose change cannot
+// reframe one of the columns or change which ticks are shown.
+export async function renderComparison({ scenario, weights, fit, variants }) {
+  const play = fit ? danceReplay : replay;
+  const { scene, renderer, capture } = replayStudio();
   for (const variant of variants) {
     let index = 0;
     let player;
@@ -37,12 +50,7 @@ export async function renderComparison({ scenario, weights, fit, variants }) {
       const target = new THREE.Vector3(...state.position);
       const take = async (name, height, offset) => {
         target.y = height;
-        camera.position.copy(target).add(offset.applyAxisAngle(scene.up, state.yaw));
-        camera.lookAt(target);
-        sun.target.position.copy(target);
-        sun.position.copy(camera.position).add(new THREE.Vector3(1, 4, 1));
-        renderer.render(scene, camera);
-        const jpeg = renderer.domElement.toDataURL("image/jpeg", 0.96).split(",")[1];
+        const jpeg = capture(target, offset.applyAxisAngle(scene.up, state.yaw));
         await window.saveFrame(variant, name, index, jpeg);
       };
       if (fit) {

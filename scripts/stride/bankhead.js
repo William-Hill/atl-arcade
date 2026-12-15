@@ -1,19 +1,10 @@
-import { MathUtils, Quaternion, Vector3 } from "three";
-import { rotate } from "./correction.js";
+import { MathUtils, Vector3 } from "three";
+import { aim, rotate } from "./correction.js";
 
 const forward = new Vector3(1, 0, 0);
 const up = new Vector3(0, 1, 0);
 const across = new Vector3(0, 0, 1);
 const position = joint => joint.getWorldPosition(new Vector3());
-
-// Swing the existing limb into the pose, preserving its length and twist.
-function aim(joint, end, direction, weight) {
-  const from = position(end).sub(position(joint)).normalize();
-  const turn = new Quaternion().setFromUnitVectors(from, direction.normalize());
-  const swing = new Quaternion().slerp(turn, weight);
-  const parent = joint.parent.getWorldQuaternion(new Quaternion()).normalize();
-  joint.quaternion.premultiply(parent.clone().invert().multiply(swing).multiply(parent));
-}
 
 // Art direction for Marcus, measured laterally from the middle of his chest.
 export const wristOffset = 0.155;

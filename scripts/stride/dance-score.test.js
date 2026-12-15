@@ -1,5 +1,25 @@
 import { expect, it } from "vitest";
-import { bankheadScore, danceScore } from "./dance-score.mjs";
+import { bankheadScore, danceScore, stompScore } from "./dance-score.mjs";
+
+it("checks both Stomp kicks and the first two-skate contact after a fractional beat", () => {
+  // At 130 BPM tick 55 is closer to beat two than tick 56, but precedes it.
+  const frames = Array.from({ length: 112 }, (_, tick) => {
+    const beat = tick * 130 / 3600;
+    const phase = beat % 2;
+    const side = beat < 2 || beat >= 4 ? 1 : -1;
+    const reach = Math.abs(phase - 1) < 0.06 || Math.abs(phase - 1.5) < 0.06 ? 0.32 : 0;
+    const feet = [-1, 1].map(sign => ({
+      x: sign === side ? reach : 0,
+      z: -side * 0.19 + sign * (0.11 + (sign === side ? reach : 0)),
+      gap: phase > 1.6 || (sign === side && phase > 0.7) ? 0.16 : 0,
+    }));
+    return { beat, feet, span: reach ? 1.3 : -0.1, height: Math.abs(phase - 0.26) < 0.05 ? 0.9 : 1 };
+  });
+  expect(stompScore(frames)).toEqual({ floor: true, kicks: true, support: true, hop: true, catch: true });
+  frames[97].feet[0].x = 0;
+  frames[56].feet[1].gap = 0.03;
+  expect(stompScore(frames)).toMatchObject({ kicks: false, catch: false });
+});
 
 function replay(lift) {
   return Array.from({ length: 180 }, (_, tick) => {

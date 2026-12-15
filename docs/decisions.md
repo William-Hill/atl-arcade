@@ -4639,3 +4639,9 @@ At 90 BPM on desktop, RMS vertical acceleration at the shoulder midpoint was 5.2
 Use [Link’s side view at 0:41](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s) for the chest pulling back on the rise and folding forward on the dip. Keep the motion compact for Marcus. Rotate the spine above the hips and let the forearms reach a little farther forward after the chest moves. The profile replay shows the rock while the front view shows the paired sweep.
 
 At 90 BPM on desktop the hand correction increased front-to-back travel relative to the hips from 3.1 to 13.9 cm at the shoulder midpoint and from 2.5 to 16.0 cm at the wrist midpoint. Lateral hand travel stayed near 24 cm. Require the shoulder midpoint and each wrist to be over 10 cm farther forward at each side than at both adjacent center rises. This is a replay target chosen for Marcus. The reference provides timing and direction.
+
+## 2026-12-15 — Preview a four-count A-Town Stomp on Marcus
+
+Use [Ceech Hsu’s counts](https://dancewithceech.com/blog/mastering-the-atl-stomp-rhythm-of-the-south) for two diagonal kicks on 1-and, a lateral hop landing on 2 and a mirrored repeat on 3-and-4. Use the arm spread and folded catch from [PSK Studios](https://www.youtube.com/watch?v=IgOApAXrRpA&t=22s). Give Marcus 38 cm of lateral travel and room between the skates at touchdown.
+
+ATL Rydin is a rolling stride. The Stomp needs a planted support skate and a moment with both feet off the floor. Author a new clip in memory and play it directly in the offline mixer on both rigs. Run `npm run eval:stomp -- --video` for the two views at 100 BPM and the 60 Hz contact and timing checks at 90, 100, 115 and 130 BPM. Check the first frame on or after each landing, including the loop boundary. At 130 BPM the nearest sample to beat two is still in flight.

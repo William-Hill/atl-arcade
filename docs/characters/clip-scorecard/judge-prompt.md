@@ -30,7 +30,7 @@ The move glossary (what each named move must show):
 - Royale Grind (grind): a T shape; the front skate goes along the rail on the inside edge; the back skate goes across the rail, on the plate between the wheels; the body stays square to the travel, in a low crouch.
 - Manual (manual): the skater rolls on the rear wheels only; the front skate is out with the toe up; the body leans back.
 - Toe Roll (manual): the skater rolls on the front wheels only; the heels go up; the toe stops do not touch the ground; the body leans forward.
-- Bankhead Bounce (dance): the torso rocks side to side. The shoulders rise once through center and settle at the side on each sweep. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and bent. Each forearm stays on its own side.
+- Bankhead Bounce (dance): shoulders bounce up and down; forearms up near the face, fists closed; beat 1 the forearms cross in front of the face, beat 2 they open.
 - Walk It Out (dance): a wide, low stance; feet, knees and hips twist about 30 degrees to one side, then the other; forearms level in front of the chest with closed fists; the arm on the side of the twist pushes out a little.
 - The Prep (dance, rink move): a short, repeated stutter step going forward; one leg crosses behind the other; a clap keeps the move going.
 - Swag Surf (dance): arms near shoulder height with bent elbows, as if over the shoulders of people beside you; deep knee bend; the body leans to one side, then to the other.
@@ -72,6 +72,10 @@ The film script writes `<dir>/strips/<skater>-<clip>.png` and `<dir>/close/<skat
 The baseline prompt above did not say that the game turns the skater in code for Toe Spin and Sit Spin (`src/render/skater-view.js:381`). The film shows the clip only, so all judges wrote "no spin". The report marks that fault false. For the next run, add this line after the glossary:
 
 > Toe Spin and Sit Spin: the game turns the whole skater in code, and these images do not show that turn. A missing turn is not a fault. Score the pose, the toe stop, the held pose, and the entry.
+
+For the next run, replace the Bankhead Bounce glossary entry with the movement from [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592).
+
+> Bankhead Bounce (dance): the torso rocks side to side. The shoulders rise once through center and settle at the side on each sweep. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and tucked. Each forearm stays on its own side.
 
 ## Notes on the design
 

@@ -79,6 +79,28 @@ it("catches an open hand even with the wrists in position", () => {
   expect(score.maxThumbGapCm).toBeCloseTo(6);
 });
 
+it("measures each wrist's delay and a flared elbow independently of spacing", () => {
+  const frames = bankheadReplay();
+  const original = bankheadReplay();
+  expect(bankheadScore(frames, original).minWristDelayBeats).toBeCloseTo(0);
+  for (const frame of frames) {
+    for (const wrist of frame.wrists) {
+      wrist[1] = 1.4 + 0.03 * Math.cos(2 * Math.PI * (frame.phase - 0.05));
+    }
+  }
+  const score = bankheadScore(frames, original);
+  expect(score.minWristDelayBeats).toBeCloseTo(0.05);
+  expect(score.maxWristDelayBeats).toBeCloseTo(0.05);
+  expect(score.maxElbowReachCm).toBeCloseTo(22);
+
+  frames[60].elbows[0][2] = -0.36;
+  frames[59].wrists[1][1] = 1.45;
+  const missed = bankheadScore(frames, original);
+  expect(missed.minWristDelayBeats).toBeLessThan(0);
+  expect(missed.maxElbowReachCm).toBeCloseTo(36);
+  expect(missed.meanErrorCm).toBeCloseTo(0);
+});
+
 it("catches the old double bounce and a hitch in just one wrist", () => {
   const frames = bankheadReplay();
   for (const frame of frames) {

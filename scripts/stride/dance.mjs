@@ -49,7 +49,8 @@ await withReplayPage(async page => {
         ...(bankhead ? {
           separateArms: [manual, ...candidates].every(s => s.minSideMarginCm > 5),
           fists: candidates.every(s => s.maxFingerExtensionCm < 0 && s.maxThumbGapCm < 3),
-          tucked: candidates.every(s => s.meanSpanCm < 35 && s.minWristAboveElbowCm > 10),
+          tucked: candidates.every(s => s.meanSpanCm < 35 && s.minWristAboveElbowCm > 10 && s.maxElbowReachCm < 30),
+          followThrough: candidates.every(s => s.minWristDelayBeats > 0.01 && s.maxWristDelayBeats < 0.15),
           sideToSide: candidates.every(s => s.minTorsoRockCm > 5 && s.minHandFollowCm > 3),
           centerRise: candidates.every(s => s.minArcCm > 4 && s.minShrugCm > 4),
           smooth: candidates.every(s => s.shoulderRmsPerBeat2 < 2 && s.wristRmsPerBeat2 < 2.5),

@@ -51,6 +51,16 @@ function rmsBounce(frames, height) {
   return Math.sqrt(mean(squared));
 }
 
+// At 60 Hz a shoulder and wrist can peak in the same sampled frame.
+// Estimate the crest between ticks with a parabola through three samples.
+function crestPhase(frames, height) {
+  const y = frames.map(height);
+  const i = y.indexOf(Math.max(...y));
+  if (i === 0 || i === y.length - 1) return frames[i].phase;
+  const offset = (y[i + 1] - y[i - 1]) / (2 * (2 * y[i] - y[i - 1] - y[i + 1]));
+  return frames[i].phase + offset * (frames[i + 1].phase - frames[i].phase);
+}
+
 export function bankheadScore(frames, original) {
   const guards = motionGuards(frames, original);
   const active = frames.filter(frame => frame.phase >= 1 && frame.phase < 5);
@@ -66,6 +76,8 @@ export function bankheadScore(frames, original) {
   });
   const spans = active.map(frame => frame.wrists[1][2] - frame.wrists[0][2]);
   const lifts = active.flatMap(frame => frame.wrists.map((wrist, i) => wrist[1] - frame.elbows[i][1]));
+  const elbowReach = active.flatMap(frame =>
+    frame.elbows.map(elbow => Math.abs(elbow[2] - midpoint(frame.shoulders))));
   // The replay faces +X. Measure lateral travel relative to the pelvis
   // so a whole-body translation cannot stand in for the rock.
   const torsoZ = frame => midpoint(frame.shoulders) - frame.hipZ;
@@ -78,6 +90,7 @@ export function bankheadScore(frames, original) {
   const wristHeights = [0, 1].map(i => frame => frame.wrists[i][1]);
   const arcs = [];
   const shrugs = [];
+  const delays = [];
   for (let beat = 1; beat < 5; beat++) {
     const side = beat % 2 ? -1 : 1;
     const accent = active.filter(frame => Math.abs(frame.phase - beat - 0.5) <= 0.125);
@@ -87,10 +100,13 @@ export function bankheadScore(frames, original) {
     const drop = height => mean(centerFrames.map(height)) - mean(accent.map(height));
     arcs.push(drop(shoulderY), ...wristHeights.map(drop));
     shrugs.push(drop(frame => shoulderY(frame) - frame.hip));
+    const sweep = frames.filter(frame => Math.abs(frame.phase - beat) <= 0.25);
     torso.push(side * mean(accent.map(torsoZ)));
     // Check each hand. One sweeping wrist can mask a stationary one.
     for (const [i, center] of neutral.entries()) {
       follow.push(side * (mean(accent.map(frame => wristZ(frame, i))) - center));
+      const shoulder = crestPhase(sweep, frame => frame.shoulders[i][1]);
+      delays.push(crestPhase(sweep, wristHeights[i]) - shoulder);
     }
   }
   return validate({
@@ -104,6 +120,9 @@ export function bankheadScore(frames, original) {
     maxThumbGapCm: Math.max(...active.map(frame => frame.hands.thumbGap)) * 100,
     minSideMarginCm: Math.min(...margins) * 100,
     minWristAboveElbowCm: Math.min(...lifts) * 100,
+    maxElbowReachCm: Math.max(...elbowReach) * 100,
+    minWristDelayBeats: Math.min(...delays),
+    maxWristDelayBeats: Math.max(...delays),
     minArcCm: Math.min(...arcs) * 100,
     minShrugCm: Math.min(...shrugs) * 100,
     shoulderRmsPerBeat2: rmsBounce(active, shoulderY),

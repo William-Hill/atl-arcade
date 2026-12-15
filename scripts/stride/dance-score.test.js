@@ -1,24 +1,43 @@
 import { expect, it } from "vitest";
 import { bankheadScore, danceScore, stompScore } from "./dance-score.mjs";
 
-it("checks both Stomp kicks and the first two-skate contact after a fractional beat", () => {
+function stompFrames() {
   // At 130 BPM tick 55 is closer to beat two than tick 56, but precedes it.
-  const frames = Array.from({ length: 112 }, (_, tick) => {
+  return Array.from({ length: 112 }, (_, tick) => {
     const beat = tick * 130 / 3600;
     const phase = beat % 2;
     const side = beat < 2 || beat >= 4 ? 1 : -1;
-    const reach = Math.abs(phase - 1) < 0.06 || Math.abs(phase - 1.5) < 0.06 ? 0.32 : 0;
+    let reach = 0;
+    if (Math.abs(phase - 1) < 0.06) reach = 0.32;
+    if (Math.abs(phase - 1.5) < 0.06) reach = 0.4;
     const feet = [-1, 1].map(sign => ({
       x: sign === side ? reach : 0,
       z: -side * 0.19 + sign * (0.11 + (sign === side ? reach : 0)),
       gap: phase > 1.6 || (sign === side && phase > 0.7) ? 0.16 : 0,
     }));
-    return { beat, feet, span: reach ? 1.3 : -0.1, height: Math.abs(phase - 0.26) < 0.05 ? 0.9 : 1 };
+    const hipZ = -0.30 * Math.sin(Math.PI * beat / 2);
+    const spread = 0.8 * Math.sin(Math.PI * phase / 2) - 0.05;
+    return {
+      beat, feet, hipZ, height: Math.abs(phase - 0.26) < 0.05 ? 0.9 : 1,
+      span: 2 * spread, wrists: [[0, 1, -spread], [0, 1, spread]],
+    };
   });
-  expect(stompScore(frames)).toEqual({ floor: true, kicks: true, support: true, hop: true, catch: true });
+}
+
+it("checks both Stomp kicks and the first two-skate contact after a fractional beat", () => {
+  const frames = stompFrames();
+  expect(Object.values(stompScore(frames)).every(Boolean)).toBe(true);
   frames[97].feet[0].x = 0;
   frames[56].feet[1].gap = 0.03;
   expect(stompScore(frames)).toMatchObject({ kicks: false, catch: false });
+});
+
+it("rejects repeated identical kicks, stationary hips and a wrist snap on the Stomp loop", () => {
+  const frames = stompFrames();
+  for (const frame of frames) frame.hipZ = 0;
+  frames[42].feet[1].x = frames[28].feet[1].x;
+  frames.at(-1).wrists[0][0] += 0.2;
+  expect(stompScore(frames)).toMatchObject({ kicks: true, accent: false, transfer: false, smooth: false });
 });
 
 function replay(lift) {

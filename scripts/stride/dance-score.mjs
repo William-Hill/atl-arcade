@@ -187,9 +187,16 @@ function validate(result) {
 // The cycle starts on the preceding landing. Each new lead kicks on
 // 1-and and lands on 2. Measure the played clip, including interpolation.
 export function stompScore(frames) {
+  // Use metres per beat so the same limits apply at every tempo.
+  const smooth = frames.slice(1).every((frame, i) => {
+    const prev = frames[i];
+    const dt = frame.beat - prev.beat;
+    return Math.abs(frame.hipZ - prev.hipZ) < 0.9 * dt
+      && frame.wrists.every((point, j) => distance(point, prev.wrists[j]) < 4 * dt);
+  });
   const checks = {
     floor: frames.every(f => f.feet.every(foot => foot.gap >= -0.002)),
-    kicks: true, support: true, hop: true, catch: true,
+    kicks: true, support: true, hop: true, catch: true, accent: true, transfer: true, smooth,
   };
   const at = beat => frames.reduce((a, b) =>
     Math.abs(a.beat - beat) < Math.abs(b.beat - beat) ? a : b);
@@ -198,15 +205,20 @@ export function stompScore(frames) {
     const lead = start === 0 ? 1 : 0;
     // At fractional ticks the closest frame can still be airborne.
     const base = frames.find(f => f.beat >= start);
+    const first = at(start + 1);
+    const second = at(start + 1.5);
     const recoil = at(start + 1.25).feet[lead];
-    for (const beat of [start + 1, start + 1.5]) {
-      const { feet, span } = at(beat);
+    for (const { feet, span } of [first, second]) {
       const advance = feet[lead].x - recoil.x;
       const lateral = side * (feet[lead].z - recoil.z);
       checks.kicks &&= advance > 0.25 && lateral > 0.22 && Math.abs(advance - lateral) < 0.12 && span > 1;
     }
     const kicks = frames.filter(f => f.beat >= start + 0.8 && f.beat <= start + 1.55);
     const planted = base.feet[1 - lead];
+    checks.accent &&= second.feet[lead].x - first.feet[lead].x > 0.05
+      && side * (second.feet[lead].z - first.feet[lead].z) > 0.05;
+    checks.transfer &&= Math.abs(first.hipZ - planted.z) < 0.04
+      && side * (second.hipZ - first.hipZ) > 0.08;
     checks.support &&= kicks.every(f => {
       const foot = f.feet[1 - lead];
       return f.feet[lead].gap > 0.10 && foot.gap < 0.005

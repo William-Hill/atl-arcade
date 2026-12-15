@@ -26,9 +26,10 @@ export async function stompReplay(small, bpm, render) {
     mixer.setTime(tick / 60);
     model.controls?.flexBoots();
     const [left, right] = wrists.map(wrist => wrist.getWorldPosition(new Vector3()));
+    const pelvis = hips.getWorldPosition(new Vector3());
     frames.push({
       beat: tick * bpm / 3600, feet: feet.map(read => read(true)), span: right.z - left.z,
-      height: hips.getWorldPosition(new Vector3()).y,
+      height: pelvis.y, hipZ: pelvis.z, wrists: [left.toArray(), right.toArray()],
     });
     if (studio && tick < duration) {
       contacts(FLAT_GROUND.sampleGround);

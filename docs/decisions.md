@@ -4645,3 +4645,9 @@ At 90 BPM on desktop the hand correction increased front-to-back travel relative
 Use [Ceech Hsu’s counts](https://dancewithceech.com/blog/mastering-the-atl-stomp-rhythm-of-the-south) for two diagonal kicks on 1-and, a lateral hop landing on 2 and a mirrored repeat on 3-and-4. Use the arm spread and folded catch from [PSK Studios](https://www.youtube.com/watch?v=IgOApAXrRpA&t=22s). Give Marcus 38 cm of lateral travel and room between the skates at touchdown.
 
 ATL Rydin is a rolling stride. The Stomp needs a planted support skate and a moment with both feet off the floor. Author a new clip in memory and play it directly in the offline mixer on both rigs. Run `npm run eval:stomp -- --video` for the two views at 100 BPM and the 60 Hz contact and timing checks at 90, 100, 115 and 130 BPM. Check the first frame on or after each landing, including the loop boundary. At 130 BPM the nearest sample to beat two is still in flight.
+
+## 2026-12-15 — Lead the A-Town Stomp hop with the hips
+
+Settle over the supporting skate on the first kick. Start traveling toward the landing during the second, lower kick. Continue that motion through touchdown as the knees absorb the hop. Let the elbows lead the hands back toward the chest.
+
+At 100 BPM on desktop, lateral hip travel between kicks rose from 0.6 to 11.7 cm. The second truck position reached another 9.4 cm forward and 8.4 cm outward. Peak wrist speed fell from 6.49 to 3.39 metres per beat. The stronger second kick is an artistic choice for Marcus. Guard it on both sides along with the hip shift and peak lateral hip and wrist speeds, including the loop boundary.

@@ -30,9 +30,19 @@ const provenance = new Map();
 function save(file, bytes, inputs) {
   const folder = path.dirname(file);
   mkdirSync(folder, { recursive: true });
-  writeFileSync(file, bytes);
   if (!provenance.has(folder)) provenance.set(folder, {});
-  provenance.get(folder)[path.basename(file)] = { sha256: hash("sha256", bytes), inputs };
+  const files = provenance.get(folder);
+  const name = path.basename(file);
+  const sha256 = hash("sha256", bytes);
+  // Distinct originals can encode to the same WebP. Each source GLB
+  // contributes one input object shared by all of its images.
+  if (files[name]) {
+    assert.equal(files[name].sha256, sha256);
+    files[name].inputs = [...new Set([...files[name].inputs, ...inputs])];
+    return;
+  }
+  writeFileSync(file, bytes);
+  files[name] = { sha256, inputs };
 }
 
 // Try a tighter Draco encoding on the JPEG exports. The WebP studies

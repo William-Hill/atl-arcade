@@ -43,6 +43,16 @@
       "sha256": "31b94e80fdd7f22c0a10fec601b8644659979ffa5fa3eae5bfcf7d17009bc256",
       "inputs": [
         {
+          "source": "assets/landmarks/eastside-zone-2/east.glb",
+          "sha256": "b3dc319c6eaa4f1a36854048ff96efbd8b697dc8c8b6086855c732d868712003",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/west.glb",
+          "sha256": "427341e02dacef2e49d4345854f8f479cad12fbefa8bf322cc76d67beb1b8839",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
           "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
           "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
           "credits": "assets/landmarks/eastside-zone-5/provenance.json"

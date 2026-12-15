@@ -104,7 +104,7 @@ export function lookAtlas(base, images) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   // A variant that failed to load shows the person's own texture in its
   // tile, as the rigs do (ped-models.js), not an empty (black) tile.
   [base, ...images].forEach((img, v) => {

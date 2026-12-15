@@ -6,7 +6,7 @@
 // Free skate uses Atlanta rink style, and rails and air use X Games style.
 // The sources are in docs/characters/skate-style-references.md.
 
-import { BEAT, STYLE } from "../sim/skate/constants.js";
+import { BEAT } from "../sim/skate/constants.js";
 import { FIXED_DT } from "../sim/fixed-step.js";
 
 // Clip names in assets/skaters/nia/skater.glb.
@@ -53,7 +53,9 @@ export const CLIPS = {
   dance_smoothquad: { tempo: true },
   dance_spin: { tempo: true },
   dance_sitspin: { tempo: true },
+  dance_atlrydin: { tempo: true },
   // Marcus only: the clips are in his GLB alone.
+  push_relaxed: { skaters: ["marcus"] },
   dance_jamgroove: { tempo: true, skaters: ["marcus"] },
   dance_drumline: { tempo: true, skaters: ["marcus"] },
   dance_jamstep: { tempo: true, skaters: ["marcus"] },
@@ -70,8 +72,8 @@ export const GRIND_CLIPS = ["grind_frontside", "grind_soul", "grind_unity", "gri
 export const MANUAL_CLIPS = ["manual", "manual_toe"];
 export const LAND_CLIPS = ["land", "land_stumble"];
 
-// The dance clips of all style moves (src/sim/skate/constants.js STYLE).
-export const DANCE_CLIPS = STYLE.moves.flatMap((m) => m.dances.map((d) => d.clip));
+// Include slot-specific dances as well as the style move lists.
+export const DANCE_CLIPS = Object.keys(CLIPS).filter((name) => CLIPS[name].tempo);
 
 export const ANIM = {
   clipBeat: 0.8, // s. The clips are keyed at 24 frames (30 fps) per beat. The renderer scales them to the game beat.
@@ -93,7 +95,7 @@ const GROUND = new Set(["idle", "push", "brake", "coast", "ride_back", "carve_le
 
 const GROUPS = {
   idle: ["idle"],
-  roll: ["push", "coast", ...MANUAL_CLIPS],
+  roll: ["push", "push_relaxed", "coast", ...MANUAL_CLIPS],
   brake: ["brake"],
   carve: ["carve_left", "carve_right"],
   back: ["ride_back"],

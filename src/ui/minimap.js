@@ -9,21 +9,14 @@
 // (src/ui/fullmap.js); the expand button and a click on the map open it too.
 // The × button hides the minimap.
 
+import { canvasTokens, onCanvasTokens } from "./canvas-tokens.js";
 import { createIconSource, looksOf, mapSummary, minimapIconSize, newlyClaimed, pulseAt } from "./landmark-icons.js";
 import { drawSpotIcon } from "./spot-icon.js";
 import { MINIMAP, cropRect, mapFrame, needsRedraw, projectToView, stripWidth, stripsInOrder, viewTransform, worldToMap } from "./minimap-math.js";
 
-export const COLORS = {
-  ground: "#1d2033",
-  park: "#2f6b45",
-  sidewalk: "#3a3e55",
-  street: "#565b78",
-  path: "#9a8d63",
-  trail: "#ff5fb2",
-  building: "#c3c6dd",
-  ink: "#0b0b12",
-  paper: "#f3f3f7",
-};
+// The map colors are the style tokens (src/ui/canvas-tokens.js, #302).
+// `COLORS` is the live set: it changes with the theme.
+export const COLORS = new Proxy({}, { get: (_, key) => canvasTokens()[key] });
 
 const STORE_KEY = "atl.minimap";
 
@@ -60,6 +53,7 @@ export function drawMapBase(level, frame) {
   base.width = frame.width;
   base.height = frame.height;
   const ctx = base.getContext("2d");
+  const COLORS = canvasTokens();
   ctx.fillStyle = COLORS.ground;
   ctx.fillRect(0, 0, frame.width, frame.height);
 
@@ -107,7 +101,7 @@ export function drawIcon(ctx, icon, x, y, s) {
   ctx.translate(x, y);
   ctx.lineWidth = 2 * s;
   ctx.strokeStyle = COLORS.ink;
-  ctx.fillStyle = "#7ef0a0";
+  ctx.fillStyle = COLORS.tree;
   ctx.beginPath();
   ctx.moveTo(0, -8 * s);
   ctx.lineTo(7 * s, 5 * s);
@@ -159,9 +153,10 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
     draws: 0,
     iconPx: 0, // the size of a spot icon, in CSS pixels
     pulses: 0, // the count of claim pulses that started
+    themes: 0, // the count of theme changes that drew a new base image
   };
   const frame = mapFrame(level.bounds);
-  const base = drawMapBase(level, frame);
+  let base = drawMapBase(level, frame);
   let version = -1;
   let looks = null;
   // The start time (ms) of the pulse of each newly claimed icon.
@@ -253,6 +248,13 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
   }
 
   sync();
+
+  // A theme change: a new base image with the new colors, and a redraw.
+  const stopTokens = onCanvasTokens(() => {
+    base = drawMapBase(level, frame);
+    state.themes += 1;
+    last = null;
+  });
 
   return {
     root,
@@ -356,7 +358,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
         ctx.arc(nx, ny, 8 * s, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = COLORS.paper;
-        ctx.font = `700 ${Math.round(10 * s)}px system-ui, sans-serif`;
+        ctx.font = `700 ${Math.round(10 * s)}px ${COLORS.font}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("N", nx, ny + 0.5 * s);
@@ -365,6 +367,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
     },
     dispose() {
       window.removeEventListener("keydown", onKey);
+      stopTokens();
       root.remove();
     },
   };

@@ -97,11 +97,23 @@ export class BeatClock {
     return this.ctx.decodeAudioData(data.slice(0));
   }
 
-  // Safe to call on every gesture: the first call makes the context and the
-  // scheduler, every call asks the browser to resume it.
+  // Creating a device can stall the first keydown on Windows. Reserve
+  // the context while the level builds. Only the gesture starts the clock.
+  prepare() {
+    if (this.ctx || this.pendingContext) return;
+    try {
+      this.pendingContext = this.factory();
+      this.pendingContext.suspend().catch(() => {});
+    } catch {
+      // A browser requiring activation can retry inside start().
+    }
+  }
+
+  // The first gesture starts the scheduler. Later gestures can resume it.
   async start() {
     if (!this.ctx) {
-      this.ctx = this.factory();
+      this.ctx = this.pendingContext ?? this.factory();
+      this.pendingContext = null;
       this.noise = this.makeNoise();
       this.startTime = this.ctx.currentTime + this.k.startDelaySec;
       const music = this.wantsMusic;
@@ -229,6 +241,8 @@ export class BeatClock {
       }
     }
     this.music = null;
+    this.pendingContext?.close();
+    this.pendingContext = null;
     if (this.ctx) this.ctx.close();
     this.ctx = null;
     this.anchorSamples = [];

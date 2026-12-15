@@ -258,17 +258,17 @@
     "file": "eastside-zone3/corridor.glb",
     "mesh": "Trail_Zone3 sawcut",
     "side": "under",
-    "triangles": 10166,
-    "areaM2": 1184.2,
-    "overPavement": 10052,
-    "below": 9792,
-    "above": 260,
+    "triangles": 1846,
+    "areaM2": 1184.1,
+    "overPavement": 1828,
+    "below": 1828,
+    "above": 0,
     "gapMm": {
-      "min": -23.6,
-      "p10": -15.7,
-      "median": -9.4,
-      "p90": -3.2,
-      "max": 63.4
+      "min": -9.2,
+      "p10": -9.1,
+      "median": -9,
+      "p90": -8.9,
+      "max": -4.9
     }
   },
   {

@@ -1,0 +1,3405 @@
+{
+  "issue": 473,
+  "date": "2026-12-13T18:58:52.343Z",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "query": "level=beltline&skater=nia&quality=low&governor=0&run=free&mute=1&npcs=0&peds=0&cars=0&skaters=0&wind=0",
+  "art": {
+    "groups": {
+      "ralph-mcgill": 41,
+      "corridor": 15,
+      "skatepark": 21,
+      "south-join": 9
+    },
+    "baseMeshes": 260,
+    "artTriangles": 103049,
+    "baseTriangles": 93706,
+    "tooLarge": 12,
+    "meshes": [
+      {
+        "name": "Landscape_Lamp_Lens",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 60,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Landscape_Lamp_Mount",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 60,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Landscape_Lamp_Pole",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 180,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Landscape_Tree_Bark",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 168,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Branch",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 19104,
+        "degenerate": 141,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Leaf_1",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 3908,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Leaf_2",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 8100,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Leaf_3",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 7946,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Leaf_4",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 6526,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Landscape_Tree_Leaf_5",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 4012,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Railroad_bridge_ochre_side_plates",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 24,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_rail_heads",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 24,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_rail_steel",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 48,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_timber_1",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1176,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_timber_2",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1284,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_timber_3",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1224,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_timber_4",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1200,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_timber_5",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1116,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Railroad_bridge_wire_gate",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 888,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_black_window_frames",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 684,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_buff_brick",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 36,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_cast_concrete",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1128,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_dark_galvanized_steel",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 2064,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_limestone_accents",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 720,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_oxide_red_girders",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 108,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_side_window_glass_1",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 2112,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_side_window_glass_2",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 2112,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_side_window_glass_3",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 2112,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_McGill_welded_wire",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 10500,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Angier_Bank",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 3218,
+        "degenerate": 222,
+        "flipped": 3,
+        "flippedArea": 0.0024150646756786855,
+        "faceDown": 3,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Angier_Concrete",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 469,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Angier_Gold_Blooms",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1496,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Grass_1",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 5685,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Grass_2",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 5433,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Grass_3",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 5490,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Grass_Seeds",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 2768,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 1226,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Porous_Shoulder",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 1521,
+        "degenerate": 147,
+        "flipped": 5,
+        "flippedArea": 0.0036609459282442337,
+        "faceDown": 4,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Angier_Shrub_1",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 8034,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Shrub_2",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 8346,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Angier_Shrub_3",
+        "group": "ralph-mcgill",
+        "visible": true,
+        "triangles": 8148,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Trail_Ralph_McGill_Deck",
+        "group": "ralph-mcgill",
+        "visible": false,
+        "triangles": 1670,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Block_Lofts_gray_masonry",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 828,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Block_Lofts_limestone_white",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 1104,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Block_Lofts_oxide_siding",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 216,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Block_Lofts_window_in_shade",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 1392,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Bunchgrass_seed_heads",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 3472,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_0",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 5175,
+        "degenerate": 42,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_1",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 5283,
+        "degenerate": 62,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_2",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 5160,
+        "degenerate": 50,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_3",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 5214,
+        "degenerate": 44,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Park_path_concrete",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 857,
+        "degenerate": 15,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Powder-coated_and_galvanized_steel",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 9900,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Ralph_landing_cast_retaining_wall",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 312,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_aggregate",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 2185,
+        "degenerate": 23,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_brushed_concrete",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 3651,
+        "degenerate": 30,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_sawcut",
+        "group": "corridor",
+        "visible": true,
+        "triangles": 10166,
+        "degenerate": 1208,
+        "flipped": 6,
+        "flippedArea": 0.06348313729633268,
+        "faceDown": 6,
+        "decal": true,
+        "pavement": false,
+        "ground": true,
+        "offset": true,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "ATHLETIC_FIELD",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 568,
+        "degenerate": 4,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "ATHLETIC_FIELD001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 568,
+        "degenerate": 4,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "MEMORIAL_SKATEPARK",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 1264,
+        "degenerate": 69,
+        "flipped": 1,
+        "flippedArea": 0.0003662290521068999,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "MEMORIAL_SKATEPARK001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 1264,
+        "degenerate": 69,
+        "flipped": 1,
+        "flippedArea": 0.00036622900773109987,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_cast_concrete_detail",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 72,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_forest_green_enamel",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 36,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_lantern_diffusers",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 120,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_oiled_cedar",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 300,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_path_concrete001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 8392,
+        "degenerate": 711,
+        "flipped": 47,
+        "flippedArea": 0.2852296805456222,
+        "faceDown": 47,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_Deck_1",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 5184,
+        "degenerate": 9,
+        "flipped": 98,
+        "flippedArea": 0.10275359692270614,
+        "faceDown": 94,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Park_Deck_2",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 1594,
+        "degenerate": 1,
+        "flipped": 9,
+        "flippedArea": 0.001278819957935402,
+        "faceDown": 11,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Powder-coated_and_galvanized_steel001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 2388,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "SKATEPARK",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 742,
+        "degenerate": 54,
+        "flipped": 1,
+        "flippedArea": 0.0003634653669774819,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "SKATEPARK001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 742,
+        "degenerate": 54,
+        "flipped": 1,
+        "flippedArea": 0.0003634653904733761,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "SKATEPARK002",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 734,
+        "degenerate": 57,
+        "flipped": 1,
+        "flippedArea": 0.0005170595522147671,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "SKATEPARK003",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 734,
+        "degenerate": 57,
+        "flipped": 1,
+        "flippedArea": 0.0005170595579012314,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "THOMAS_TAYLOR",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 930,
+        "degenerate": 40,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "THOMAS_TAYLOR001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 930,
+        "degenerate": 40,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "THOMAS_TAYLOR002",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 930,
+        "degenerate": 40,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "THOMAS_TAYLOR003",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 930,
+        "degenerate": 40,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_aggregate001",
+        "group": "skatepark",
+        "visible": true,
+        "triangles": 6294,
+        "degenerate": 809,
+        "flipped": 169,
+        "flippedArea": 0.38411256484833534,
+        "faceDown": 170,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Bunchgrass_seed_heads001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 448,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_0001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 675,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_1001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 693,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_2001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 717,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Native_bunchgrass_3001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 603,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": true
+      },
+      {
+        "name": "Park_path_concrete002",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 3690,
+        "degenerate": 603,
+        "flipped": 57,
+        "flippedArea": 0.5169687114094472,
+        "faceDown": 57,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_aggregate002",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 266,
+        "degenerate": 0,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_brushed_concrete001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 682,
+        "degenerate": 2,
+        "flipped": 4,
+        "flippedArea": 0.005204850196792508,
+        "faceDown": 4,
+        "decal": false,
+        "pavement": true,
+        "ground": true,
+        "offset": false,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "Trail_Zone3_sawcut001",
+        "group": "south-join",
+        "visible": true,
+        "triangles": 1682,
+        "degenerate": 28,
+        "flipped": 4,
+        "flippedArea": 0.006550224773926657,
+        "faceDown": 4,
+        "decal": true,
+        "pavement": false,
+        "ground": true,
+        "offset": true,
+        "side": [
+          2
+        ],
+        "plant": false
+      },
+      {
+        "name": "surface-1,-3",
+        "group": "geodata",
+        "visible": true,
+        "triangles": 2776,
+        "degenerate": 1,
+        "flipped": 0,
+        "flippedArea": 0,
+        "faceDown": 0,
+        "decal": false,
+        "pavement": false,
+        "ground": false,
+        "offset": false,
+        "side": [
+          0
+        ],
+        "plant": false
+      }
+    ],
+    "duplicates": [],
+    "coplanar": [
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "Trail_Ralph_McGill_Deck"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 1439,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.58,
+          22.396,
+          -314.12
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_limestone_white",
+          "Block_Lofts_limestone_white"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 758,
+        "offset": false,
+        "decal": false,
+        "at": [
+          236.41,
+          25.333,
+          -154.1
+        ]
+      },
+      {
+        "meshes": [
+          "MEMORIAL_SKATEPARK",
+          "MEMORIAL_SKATEPARK"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 316,
+        "offset": false,
+        "decal": false,
+        "at": [
+          308,
+          27.19,
+          -13.18
+        ]
+      },
+      {
+        "meshes": [
+          "MEMORIAL_SKATEPARK001",
+          "MEMORIAL_SKATEPARK001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 316,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.72,
+          27.278,
+          -13
+        ]
+      },
+      {
+        "meshes": [
+          "ATHLETIC_FIELD",
+          "ATHLETIC_FIELD"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 208,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.15,
+          21.931,
+          -8.37
+        ]
+      },
+      {
+        "meshes": [
+          "ATHLETIC_FIELD001",
+          "ATHLETIC_FIELD001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 208,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.08,
+          22.021,
+          -9
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK",
+          "SKATEPARK"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 145,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.94,
+          24.227,
+          -129
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK001",
+          "SKATEPARK001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 145,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.46,
+          24.227,
+          -129.21
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK002",
+          "SKATEPARK002"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 135,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.2,
+          22.119,
+          -8.39
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK003",
+          "SKATEPARK003"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 135,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.08,
+          22.159,
+          -8.99
+        ]
+      },
+      {
+        "meshes": [
+          "THOMAS_TAYLOR002",
+          "THOMAS_TAYLOR002"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 118,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.99,
+          27.344,
+          -13.17
+        ]
+      },
+      {
+        "meshes": [
+          "THOMAS_TAYLOR003",
+          "THOMAS_TAYLOR003"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 118,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.7,
+          27.463,
+          -13.05
+        ]
+      },
+      {
+        "meshes": [
+          "THOMAS_TAYLOR",
+          "THOMAS_TAYLOR"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 116,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.95,
+          24.451,
+          -128.99
+        ]
+      },
+      {
+        "meshes": [
+          "THOMAS_TAYLOR001",
+          "THOMAS_TAYLOR001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 116,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.22,
+          24.486,
+          -129.32
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_limestone_white",
+          "Block_Lofts_oxide_siding"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 115,
+        "offset": false,
+        "decal": false,
+        "at": [
+          233.69,
+          25.333,
+          -153.09
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_oxide_siding",
+          "Block_Lofts_oxide_siding"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 96,
+        "offset": false,
+        "decal": false,
+        "at": [
+          236.37,
+          30.044,
+          -154.15
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_brushed_concrete",
+          "Trail_Zone3_sawcut"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 80,
+        "offset": true,
+        "decal": true,
+        "at": [
+          326.25,
+          23.098,
+          -109.79
+        ]
+      },
+      {
+        "meshes": [
+          "Ralph_landing_cast_retaining_wall",
+          "Ralph_landing_cast_retaining_wall"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 75,
+        "offset": false,
+        "decal": false,
+        "at": [
+          245.77,
+          22.582,
+          -282.38
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_window_in_shade",
+          "Powder-coated_and_galvanized_steel"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 58,
+        "offset": false,
+        "decal": false,
+        "at": [
+          229.98,
+          28.087,
+          -151.7
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "Park_path_concrete001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 33,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.75,
+          25.871,
+          -15.99
+        ]
+      },
+      {
+        "meshes": [
+          "Powder-coated_and_galvanized_steel",
+          "Powder-coated_and_galvanized_steel"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 24,
+        "offset": false,
+        "decal": false,
+        "at": [
+          228.63,
+          28.848,
+          -192.79
+        ]
+      },
+      {
+        "meshes": [
+          "Powder-coated_and_galvanized_steel001",
+          "Powder-coated_and_galvanized_steel001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 23,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.62,
+          29.618,
+          25.06
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Block_Lofts_limestone_white"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 21,
+        "offset": false,
+        "decal": false,
+        "at": [
+          237.75,
+          22.181,
+          -154.57
+        ]
+      },
+      {
+        "meshes": [
+          "Ralph_McGill_cast_concrete",
+          "Ralph_McGill_cast_concrete"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 20,
+        "offset": false,
+        "decal": false,
+        "at": [
+          214.55,
+          22.377,
+          -311.99
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "Trail_Zone3_brushed_concrete"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "corridor"
+        ],
+        "pairs": 14,
+        "offset": false,
+        "decal": false,
+        "at": [
+          233.83,
+          22.964,
+          -292.04
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Block_Lofts_oxide_siding"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 14,
+        "offset": false,
+        "decal": false,
+        "at": [
+          239.08,
+          25.334,
+          -155.16
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Block_Lofts_gray_masonry"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          228.41,
+          27.965,
+          -193.34
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_aggregate",
+          "Trail_Zone3_aggregate"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 11,
+        "offset": false,
+        "decal": false,
+        "at": [
+          273.38,
+          21.874,
+          -244.85
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete",
+          "Park_path_concrete"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 7,
+        "offset": false,
+        "decal": false,
+        "at": [
+          293.94,
+          23.269,
+          -139.8
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "Trail_Zone3_aggregate001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 1,
+        "offset": false,
+        "decal": false,
+        "at": [
+          225.31,
+          20.306,
+          -106.2
+        ]
+      }
+    ],
+    "thin": [
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "Trail_Ralph_McGill_Deck"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 6603,
+        "offset": false,
+        "decal": false,
+        "at": [
+          215.92,
+          22.329,
+          -313.99
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_brushed_concrete",
+          "Trail_Zone3_sawcut"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 2307,
+        "offset": true,
+        "decal": true,
+        "at": [
+          243.26,
+          23.152,
+          -281.87
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "Trail_Zone3_brushed_concrete"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "corridor"
+        ],
+        "pairs": 1626,
+        "offset": false,
+        "decal": false,
+        "at": [
+          236.44,
+          23,
+          -286.95
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_limestone_white",
+          "Block_Lofts_limestone_white"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 449,
+        "offset": false,
+        "decal": false,
+        "at": [
+          229.61,
+          25.333,
+          -151.67
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_window_in_shade",
+          "Powder-coated_and_galvanized_steel"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 406,
+        "offset": false,
+        "decal": false,
+        "at": [
+          229.98,
+          32.798,
+          -151.7
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_limestone_white",
+          "Block_Lofts_oxide_siding"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 353,
+        "offset": false,
+        "decal": false,
+        "at": [
+          235,
+          25.333,
+          -153.73
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "Park_path_concrete001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 221,
+        "offset": false,
+        "decal": false,
+        "at": [
+          247.14,
+          24.183,
+          -6.99
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Block_Lofts_limestone_white"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 112,
+        "offset": false,
+        "decal": false,
+        "at": [
+          239.08,
+          25.334,
+          -155.16
+        ]
+      },
+      {
+        "meshes": [
+          "Ralph_McGill_cast_concrete",
+          "Ralph_McGill_cast_concrete"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 107,
+        "offset": false,
+        "decal": false,
+        "at": [
+          235.02,
+          22.894,
+          -287.93
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Concrete",
+          "Trail_Angier_Porous_Shoulder"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 87,
+        "offset": false,
+        "decal": false,
+        "at": [
+          191.05,
+          21.885,
+          -340.69
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete002",
+          "Park_path_concrete002"
+        ],
+        "groups": [
+          "south-join"
+        ],
+        "pairs": 81,
+        "offset": false,
+        "decal": false,
+        "at": [
+          327.04,
+          23.867,
+          159.61
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Powder-coated_and_galvanized_steel"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 42,
+        "offset": false,
+        "decal": false,
+        "at": [
+          246.52,
+          27.915,
+          -204.43
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete",
+          "Park_path_concrete"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 42,
+        "offset": false,
+        "decal": false,
+        "at": [
+          294.44,
+          23.274,
+          -138.6
+        ]
+      },
+      {
+        "meshes": [
+          "Powder-coated_and_galvanized_steel",
+          "Ralph_landing_cast_retaining_wall"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 38,
+        "offset": false,
+        "decal": false,
+        "at": [
+          247.2,
+          22.791,
+          -280.97
+        ]
+      },
+      {
+        "meshes": [
+          "Block_Lofts_gray_masonry",
+          "Block_Lofts_oxide_siding"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 34,
+        "offset": false,
+        "decal": false,
+        "at": [
+          237.77,
+          25.334,
+          -154.52
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete",
+          "Park_path_concrete001"
+        ],
+        "groups": [
+          "corridor",
+          "skatepark"
+        ],
+        "pairs": 27,
+        "offset": false,
+        "decal": false,
+        "at": [
+          309.07,
+          22.933,
+          -123.54
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "Trail_Zone3_aggregate001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 24,
+        "offset": false,
+        "decal": false,
+        "at": [
+          232.7,
+          20.774,
+          -111.57
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Concrete",
+          "Trail_Ralph_McGill_Deck"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 22,
+        "offset": false,
+        "decal": false,
+        "at": [
+          208.37,
+          22.247,
+          -325.12
+        ]
+      },
+      {
+        "meshes": [
+          "Ralph_landing_cast_retaining_wall",
+          "Ralph_landing_cast_retaining_wall"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 22,
+        "offset": false,
+        "decal": false,
+        "at": [
+          245.97,
+          22.798,
+          -282.54
+        ]
+      },
+      {
+        "meshes": [
+          "Park_cast_concrete_detail",
+          "Powder-coated_and_galvanized_steel001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 22,
+        "offset": false,
+        "decal": false,
+        "at": [
+          290.95,
+          24.518,
+          -9.27
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "surface-1,-3"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 21,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.91,
+          22.763,
+          -311.38
+        ],
+        "mappedId": "w83291376"
+      },
+      {
+        "meshes": [
+          "Trail_Ralph_McGill_Deck",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 21,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.91,
+          22.763,
+          -311.38
+        ],
+        "mappedId": "w83291376"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete002",
+          "surface-far-2,1"
+        ],
+        "groups": [
+          "south-join",
+          "geodata"
+        ],
+        "pairs": 20,
+        "offset": false,
+        "decal": false,
+        "at": [
+          301.52,
+          25.474,
+          174.93
+        ],
+        "mappedId": "w1431135523"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete002",
+          "surface-1,-3"
+        ],
+        "groups": [
+          "south-join",
+          "geodata"
+        ],
+        "pairs": 20,
+        "offset": false,
+        "decal": false,
+        "at": [
+          314.93,
+          25.13,
+          148.68
+        ],
+        "mappedId": "w83291377"
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Concrete",
+          "surface-1,-3"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 15,
+        "offset": false,
+        "decal": false,
+        "at": [
+          208.7,
+          22.252,
+          -325.12
+        ],
+        "mappedId": "w83291376"
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Concrete",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 15,
+        "offset": false,
+        "decal": false,
+        "at": [
+          208.7,
+          22.252,
+          -325.12
+        ],
+        "mappedId": "w83291376"
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_sawcut",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "corridor",
+          "geodata"
+        ],
+        "pairs": 13,
+        "offset": true,
+        "decal": true,
+        "at": [
+          330.11,
+          23.311,
+          -90.9
+        ],
+        "mappedId": "w83291377"
+      },
+      {
+        "meshes": [
+          "Landscape_Lamp_Lens",
+          "Landscape_Lamp_Pole"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          210.42,
+          23.279,
+          -308.63
+        ]
+      },
+      {
+        "meshes": [
+          "Powder-coated_and_galvanized_steel",
+          "Powder-coated_and_galvanized_steel"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          230.63,
+          28.81,
+          -193.58
+        ]
+      },
+      {
+        "meshes": [
+          "ATHLETIC_FIELD",
+          "ATHLETIC_FIELD"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.16,
+          21.945,
+          -8.64
+        ]
+      },
+      {
+        "meshes": [
+          "ATHLETIC_FIELD001",
+          "ATHLETIC_FIELD001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.04,
+          21.945,
+          -8.76
+        ]
+      },
+      {
+        "meshes": [
+          "MEMORIAL_SKATEPARK",
+          "MEMORIAL_SKATEPARK"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.87,
+          27.204,
+          -13.17
+        ]
+      },
+      {
+        "meshes": [
+          "MEMORIAL_SKATEPARK001",
+          "MEMORIAL_SKATEPARK001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 12,
+        "offset": false,
+        "decal": false,
+        "at": [
+          307.79,
+          27.204,
+          -13.05
+        ]
+      },
+      {
+        "meshes": [
+          "Railroad_bridge_rail_heads",
+          "Railroad_bridge_rail_steel"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 11,
+        "offset": false,
+        "decal": false,
+        "at": [
+          231.8,
+          22.818,
+          -288.06
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_brushed_concrete",
+          "Trail_Zone3_brushed_concrete"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 9,
+        "offset": false,
+        "decal": false,
+        "at": [
+          243.26,
+          23.104,
+          -280.26
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_sawcut001",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "south-join",
+          "geodata"
+        ],
+        "pairs": 9,
+        "offset": true,
+        "decal": true,
+        "at": [
+          313.7,
+          25.185,
+          147.54
+        ],
+        "mappedId": "w83291377"
+      },
+      {
+        "meshes": [
+          "Railroad_bridge_rail_steel",
+          "Railroad_bridge_rail_steel"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 8,
+        "offset": false,
+        "decal": false,
+        "at": [
+          230.71,
+          22.735,
+          -287.13
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_aggregate",
+          "Trail_Zone3_aggregate"
+        ],
+        "groups": [
+          "corridor"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          254.11,
+          22.659,
+          -270.88
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK002",
+          "SKATEPARK002"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.15,
+          22.099,
+          -8.74
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK003",
+          "SKATEPARK003"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.05,
+          22.099,
+          -8.66
+        ]
+      },
+      {
+        "meshes": [
+          "Park_forest_green_enamel",
+          "Powder-coated_and_galvanized_steel001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.42,
+          24.432,
+          -129.19
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK",
+          "SKATEPARK"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.68,
+          24.228,
+          -129.13
+        ]
+      },
+      {
+        "meshes": [
+          "SKATEPARK001",
+          "SKATEPARK001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          321.68,
+          24.228,
+          -129.01
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_brushed_concrete001",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "south-join",
+          "geodata"
+        ],
+        "pairs": 6,
+        "offset": false,
+        "decal": false,
+        "at": [
+          313.14,
+          25.205,
+          147.43
+        ],
+        "mappedId": "w83291377"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-far-2,-2"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 5,
+        "offset": false,
+        "decal": false,
+        "at": [
+          280.21,
+          22.777,
+          -124.78
+        ],
+        "mappedId": "w1431135526"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-1,0"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 5,
+        "offset": false,
+        "decal": false,
+        "at": [
+          294.84,
+          25.084,
+          -13.59
+        ],
+        "mappedId": "zone3:skatepark:street-course"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-far-1,0"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 5,
+        "offset": false,
+        "decal": false,
+        "at": [
+          294.84,
+          25.084,
+          -13.59
+        ],
+        "mappedId": "zone3:skatepark:street-course"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-1,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 5,
+        "offset": false,
+        "decal": false,
+        "at": [
+          232.24,
+          22.601,
+          -5.93
+        ],
+        "mappedId": "zone3:skatepark:lawn-walk"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-far-1,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 5,
+        "offset": false,
+        "decal": false,
+        "at": [
+          232.24,
+          22.601,
+          -5.93
+        ],
+        "mappedId": "zone3:skatepark:lawn-walk"
+      },
+      {
+        "meshes": [
+          "Powder-coated_and_galvanized_steel001",
+          "Powder-coated_and_galvanized_steel001"
+        ],
+        "groups": [
+          "skatepark"
+        ],
+        "pairs": 4,
+        "offset": false,
+        "decal": false,
+        "at": [
+          227.99,
+          23.455,
+          10.27
+        ]
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Bank",
+          "surface--1,-6"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 3,
+        "offset": false,
+        "decal": false,
+        "at": [
+          210.59,
+          22.236,
+          -324.53
+        ],
+        "mappedId": "w187955939"
+      },
+      {
+        "meshes": [
+          "Park_Deck_2",
+          "surface-1,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 3,
+        "offset": false,
+        "decal": false,
+        "at": [
+          223.34,
+          21.142,
+          -15.17
+        ],
+        "mappedId": "zone3:skatepark:practice-bowl"
+      },
+      {
+        "meshes": [
+          "Park_Deck_2",
+          "surface-far-1,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 3,
+        "offset": false,
+        "decal": false,
+        "at": [
+          223.34,
+          21.142,
+          -15.17
+        ],
+        "mappedId": "zone3:skatepark:practice-bowl"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete002",
+          "surface-far-2,0"
+        ],
+        "groups": [
+          "south-join",
+          "geodata"
+        ],
+        "pairs": 3,
+        "offset": false,
+        "decal": false,
+        "at": [
+          441.72,
+          28.467,
+          67.26
+        ],
+        "mappedId": "w186814444"
+      },
+      {
+        "meshes": [
+          "Trail_Angier_Concrete",
+          "surface--1,-6"
+        ],
+        "groups": [
+          "ralph-mcgill",
+          "geodata"
+        ],
+        "pairs": 2,
+        "offset": false,
+        "decal": false,
+        "at": [
+          208.61,
+          22.145,
+          -324.49
+        ],
+        "mappedId": "w83291376"
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_brushed_concrete",
+          "surface-far-1,-3"
+        ],
+        "groups": [
+          "corridor",
+          "geodata"
+        ],
+        "pairs": 2,
+        "offset": false,
+        "decal": false,
+        "at": [
+          326.31,
+          23.085,
+          -113.91
+        ],
+        "mappedId": "w83291377"
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-1,-3"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 2,
+        "offset": false,
+        "decal": false,
+        "at": [
+          335.56,
+          24.09,
+          -11.77
+        ],
+        "mappedId": "w186813134"
+      },
+      {
+        "meshes": [
+          "Ralph_McGill_dark_galvanized_steel",
+          "Ralph_McGill_dark_galvanized_steel"
+        ],
+        "groups": [
+          "ralph-mcgill"
+        ],
+        "pairs": 1,
+        "offset": false,
+        "decal": false,
+        "at": [
+          216.82,
+          22.518,
+          -315.96
+        ]
+      },
+      {
+        "meshes": [
+          "Park_path_concrete001",
+          "surface-far-2,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 1,
+        "offset": false,
+        "decal": false,
+        "at": [
+          314.56,
+          25.91,
+          -10.71
+        ],
+        "mappedId": "w182470305"
+      },
+      {
+        "meshes": [
+          "Trail_Zone3_aggregate001",
+          "surface-far-1,-1"
+        ],
+        "groups": [
+          "skatepark",
+          "geodata"
+        ],
+        "pairs": 1,
+        "offset": false,
+        "decal": false,
+        "at": [
+          221.26,
+          19.585,
+          -49.29
+        ],
+        "mappedId": "w182470299"
+      }
+    ]
+  },
+  "known": [
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "ralph-mcgill/Trail_Angier_Bank",
+      "value": 3,
+      "area": 0.002
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "ralph-mcgill/Trail_Angier_Bank",
+      "value": 3
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "ralph-mcgill/Trail_Angier_Grass_Seeds",
+      "value": 1226
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "ralph-mcgill/Trail_Angier_Porous_Shoulder",
+      "value": 5,
+      "area": 0.004
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "ralph-mcgill/Trail_Angier_Porous_Shoulder",
+      "value": 4
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "corridor/Trail_Zone3_sawcut",
+      "value": 6,
+      "area": 0.063
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "corridor/Trail_Zone3_sawcut",
+      "value": 6
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/MEMORIAL_SKATEPARK",
+      "value": 1,
+      "area": 0
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/MEMORIAL_SKATEPARK001",
+      "value": 1,
+      "area": 0
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/Park_path_concrete001",
+      "value": 47,
+      "area": 0.285
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "skatepark/Park_path_concrete001",
+      "value": 47
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/Park_Deck_1",
+      "value": 98,
+      "area": 0.103
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "skatepark/Park_Deck_1",
+      "value": 94
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/Park_Deck_2",
+      "value": 9,
+      "area": 0.001
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "skatepark/Park_Deck_2",
+      "value": 11
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/SKATEPARK",
+      "value": 1,
+      "area": 0
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/SKATEPARK001",
+      "value": 1,
+      "area": 0
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/SKATEPARK002",
+      "value": 1,
+      "area": 0.001
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/SKATEPARK003",
+      "value": 1,
+      "area": 0.001
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "skatepark/Trail_Zone3_aggregate001",
+      "value": 169,
+      "area": 0.384
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "skatepark/Trail_Zone3_aggregate001",
+      "value": 170
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "south-join/Park_path_concrete002",
+      "value": 57,
+      "area": 0.517
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "south-join/Park_path_concrete002",
+      "value": 57
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "south-join/Trail_Zone3_brushed_concrete001",
+      "value": 4,
+      "area": 0.005
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "south-join/Trail_Zone3_brushed_concrete001",
+      "value": 4
+    },
+    {
+      "finding": "F4",
+      "check": "flipped normals",
+      "id": "south-join/Trail_Zone3_sawcut001",
+      "value": 4,
+      "area": 0.007
+    },
+    {
+      "finding": "F4",
+      "check": "ground faces that face down",
+      "id": "south-join/Trail_Zone3_sawcut001",
+      "value": 4
+    },
+    {
+      "finding": "F4",
+      "check": "coplanar faces with no offset",
+      "id": "Block_Lofts_limestone_white + Block_Lofts_oxide_siding",
+      "at": [
+        233.69,
+        -153.09
+      ],
+      "value": 115
+    },
+    {
+      "finding": "F4",
+      "check": "coplanar faces with no offset",
+      "id": "Block_Lofts_window_in_shade + Powder-coated_and_galvanized_steel",
+      "at": [
+        229.98,
+        -151.7
+      ],
+      "value": 58
+    },
+    {
+      "finding": "F4",
+      "check": "coplanar faces with no offset",
+      "id": "Block_Lofts_gray_masonry + Block_Lofts_limestone_white",
+      "at": [
+        237.75,
+        -154.57
+      ],
+      "value": 21
+    },
+    {
+      "finding": "F4",
+      "check": "coplanar faces with no offset",
+      "id": "Block_Lofts_gray_masonry + Block_Lofts_oxide_siding",
+      "at": [
+        239.08,
+        -155.16
+      ],
+      "value": 14
+    },
+    {
+      "finding": "F4",
+      "check": "coplanar faces with no offset",
+      "id": "Park_path_concrete001 + Trail_Zone3_aggregate001",
+      "at": [
+        225.31,
+        -106.2
+      ],
+      "value": 1
+    }
+  ],
+  "fresh": [],
+  "errors": []
+}

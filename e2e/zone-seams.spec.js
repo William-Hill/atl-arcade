@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // #484 and #490: the join of the geodata level and the streamed Ralph McGill
@@ -7,15 +7,14 @@ import { expect, test } from "@playwright/test";
 //
 // The spec holds the two art files of the bridge (a delayed load), so it
 // sees the fallback and the swap in one page. It writes its captures and its
-// numbers to reports/zone-seams/.
+// numbers to the Playwright output directory.
 
-const OUT = "reports/zone-seams";
 const QUERY = "level=beltline&skater=nia&quality=high&governor=0&run=free&mute=1&view=fixed&npcs=0&peds=0&cars=0&skaters=0&wind=0";
 const RALPH_BRIDGE = "w83291376";
 // Only the two GLB files. A card image has the same name as the bridge
 // file, and the dev server serves "<file>.glb?import&url" as a module of the
 // page: a hold on that request stops the page load.
-const HELD = /(ralph-mcgill-bridge|eastside-zone3\/corridor)\.glb$/;
+const HELD = /(ralph-mcgill-bridge|eastside-zone3\/corridor)\.glb(?:\?retry=\d+)?$/;
 
 // Each shot: the skater place (the art loads by it), the camera place and
 // height above the ground, and the look point.
@@ -39,16 +38,15 @@ const ANGLES = {
 // The collision samples: the bridge deck, both landings, the trail and the
 // connector mouth.
 const SAMPLES = [
-  [205, -326], [212, -318], [218, -311], [225, -303], [231, -296], [236, -290], [241, -284], [248, -275],
+  [201.73, -330.77], [205, -326], [212, -318], [218, -311], [225, -303], [231, -296], [236, -290], [241, -284], [248, -275],
   [256, -265], [265, -253], [276, -236], [288, -218], [320, -126], [311, -122.5], [300, -122.5],
 ];
 
 // The flicker limits on a hardware GPU, as a part of the art ground pixels
-// in the view. steepGain: the most decal flicker at the steep view with the
-// offset, as a part of the flicker without it. Measured on a Tesla T4: at
-// most 1.2 % decal and 1.4 % ground flicker, and a steep gain of 0.36.
+// in the view. steepGain: the most decal flicker at the steep view as a
+// fraction of a deliberately coplanar control.
 const LIMITS = { decal: 0.02, ground: 0.025, steepGain: 0.6 };
-// The ride: the camera places along the north approach view, in meters.
+// The ride: the camera places along each approach view, in meters.
 const RIDE = [0, 4, 8, 12, 16, 20, 24];
 
 // A progress line: one run takes many minutes on a software GPU.
@@ -113,6 +111,7 @@ async function openLevel(page, extra = "") {
       return { cam, look };
     };
     const boxes = new WeakMap();
+    const shadowLights = [];
     window.__seams = {
       frames,
       pose,
@@ -226,6 +225,20 @@ async function openLevel(page, extra = "") {
           sky.seamsStill = true;
         }
       },
+      // Shadow-map changes can look like a decal flip in paired captures.
+      // Keep the lighting, but disable shadow casting while measuring depth.
+      depthShadows(on) {
+        if (on) {
+          for (const light of shadowLights.splice(0)) light.castShadow = true;
+          return;
+        }
+        scene.traverse((o) => {
+          if (o.isLight && o.castShadow) {
+            shadowLights.push(o);
+            o.castShadow = false;
+          }
+        });
+      },
       // Turns the depth offset of the decals off (as before #484) or on.
       decalDepth(on) {
         scene.traverse((o) => {
@@ -260,7 +273,7 @@ async function openLevel(page, extra = "") {
 }
 
 const rendererName = (page) => page.evaluate(() => {
-  const gl = document.createElement("canvas").getContext("webgl2");
+  const gl = document.querySelector("canvas").getContext("webgl2");
   return gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);
 });
 
@@ -274,11 +287,9 @@ async function waitForArt(page, names, state = "ready") {
 
 async function capture(page, name) {
   step(`capture ${name}`);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 88, timeout: 180000 });
+  await page.evaluate(() => window.__seams.frames(3));
+  await page.screenshot({ path: test.info().outputPath(`${name}.jpg`), type: "jpeg", quality: 88, timeout: 180000 });
 }
-
-const png = async (page) => (await page.screenshot({ type: "png", timeout: 180000 })).toString("base64");
 
 // The flicker when the camera moves by about 1 mm. A stable surface gives
 // few changed pixels: the picture moves by much less than one pixel, so
@@ -295,33 +306,32 @@ const png = async (page) => (await page.screenshot({ type: "png", timeout: 18000
 //   decalPixels: art ground pixels where a decal shows in a place.
 //   decalFlips: decal pixels where the decal shows in some places only.
 async function flicker(page, shot) {
-  const places = [];
-  for (const nudge of [0, 0.0008, 0.0016]) {
-    const shots = [];
-    for (const [hide, geodata] of [[null, false], ["decal", false], [null, true], ["ground", true]]) {
-      await page.evaluate(async ([s, d, h, g]) => {
-        window.__seams.hideGround(h, g);
-        const { cam, look } = window.__seams.pose(s);
+  return page.evaluate(async (shot) => {
+    const tools = window.__seams;
+    const frames = [];
+    const canvas = document.querySelector("canvas");
+    const { width, height } = canvas;
+    const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
+    const { cam, look } = tools.pose(shot);
+    tools.depthShadows(false);
+    try {
+      for (const d of [0, 0.0008, 0.0016]) {
         window.__atl.setFixedCamera(cam[0] + d, cam[1] + d, cam[2], look[0] + d, look[1] + d, look[2]);
-        await window.__seams.frames(4);
-      }, [shot, nudge, hide, geodata]);
-      await page.waitForTimeout(300);
-      shots.push(await png(page));
+        const shots = [];
+        for (const [hide, geodata] of [[null, false], ["decal", false], [null, true], ["ground", true]]) {
+          tools.hideGround(hide, geodata);
+          // Read the rendered canvas in the frame callback, before the
+          // browser clears its drawing buffer. Exclude the animated HUD.
+          await tools.frames(3);
+          context.drawImage(canvas, 0, 0);
+          shots.push(context.getImageData(0, 0, width, height).data);
+        }
+        frames.push(shots);
+      }
+    } finally {
+      tools.hideGround(null);
+      tools.depthShadows(true);
     }
-    places.push(shots);
-  }
-  await page.evaluate(() => window.__seams.hideGround(null));
-  return page.evaluate(async (places) => {
-    const read = async (data) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${data}`;
-      await img.decode();
-      const canvas = new OffscreenCanvas(img.width, img.height);
-      const context = canvas.getContext("2d");
-      context.drawImage(img, 0, 0);
-      return context.getImageData(0, 0, img.width, img.height).data;
-    };
-    const frames = await Promise.all(places.map((shots) => Promise.all(shots.map(read))));
     const differ = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24;
     const out = { artGroundPixels: 0, groundFlips: 0, decalPixels: 0, decalFlips: 0 };
     for (let i = 0; i < frames[0][0].length; i += 4) {
@@ -342,7 +352,7 @@ async function flicker(page, shot) {
       }
     }
     return out;
-  }, places);
+  }, shot);
 }
 
 // The height of the geodata ground over the art pavement, on a 1 m grid
@@ -361,8 +371,11 @@ async function groundOverArt(page, box) {
     };
     // The ground cull takes a mesh out of the view layer; the ray test needs it.
     const culled = [];
+    const ground = [];
     scene.traverse((o) => {
-      if (o.isMesh && o.layers.mask === 0) {
+      if (!o.isMesh || !shown(o) || !(/^surface-/.test(o.name) || isPavement(o.name))) return;
+      ground.push(o);
+      if (o.layers.mask === 0) {
         culled.push(o);
         o.layers.mask = 1;
       }
@@ -373,7 +386,7 @@ async function groundOverArt(page, box) {
     for (let z = north; z <= south; z += 1) {
       for (let x = west; x <= east; x += 1) {
         ray.set(new THREE.Vector3(x, 80, z), down);
-        const hits = ray.intersectObjects(scene.children, true).filter((h) => h.object.isMesh && shown(h.object));
+        const hits = ray.intersectObjects(ground, false);
         const geo = hits.find((h) => /^surface-/.test(h.object.name));
         if (!geo) continue;
         for (const h of hits) {
@@ -393,10 +406,45 @@ async function groundOverArt(page, box) {
   }, box);
 }
 
-test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
+// Check every measured triangle in the shipped package. The material's
+// offset alone cannot detect a mesh with triangles on both sides.
+async function checkDecals(page, expected) {
+  const depths = await page.evaluate(async (names) => {
+    const { decalGaps, isPavement, triangleGrid, worldTriangles } = await import("/src/render/overlay-depth.js");
+    const results = [];
+    window.__atl.scene.traverse((mesh) => {
+      if (!mesh.isMesh || !names.includes(mesh.name)) return;
+      const pavement = mesh.parent.children.filter((o) => o.isMesh && isPavement(o.name));
+      const grid = triangleGrid(pavement.map(worldTriangles));
+      const gaps = decalGaps(worldTriangles(mesh), grid);
+      const material = mesh.material;
+      results.push({
+        name: mesh.name,
+        side: mesh.userData.groundDecal,
+        units: material.polygonOffset && material.polygonOffsetUnits,
+        min: gaps[0],
+        max: gaps.at(-1),
+        samples: gaps.length,
+      });
+    });
+    return results;
+  }, Object.keys(expected));
+  for (const [name, { side, count = 1 }] of Object.entries(expected)) {
+    const matches = depths.filter((row) => row.name === name);
+    expect(matches, name).toHaveLength(count);
+    for (const row of matches) {
+      expect(row.samples, name).toBeGreaterThan(0);
+      expect(row.side, name).toBe(side);
+      expect(row.units, name).toBe(side === "under" ? 2 : -2);
+      if (side === "under") expect(row.max, name).toBeLessThan(0);
+      else expect(row.min, name).toBeGreaterThan(0);
+    }
+  }
+  step(JSON.stringify(depths));
+}
 
 test("#484: the Ralph McGill join holds its surface and its collision through a delayed swap", async ({ page }) => {
-  test.setTimeout(2700000);
+  test.setTimeout(900000);
   const errors = collectErrors(page);
   const gate = await holdFiles(page, HELD);
   await openLevel(page);
@@ -404,9 +452,32 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
 
   // 1. The delayed load: the art files do not arrive. The geodata bridge
   // and trail stay in view, with no missing piece.
-  await page.evaluate((shot) => window.__seams.place(shot), SHOTS["north-approach"]);
+  await page.evaluate(async (shot) => {
+    window.__seams.place(shot);
+    await window.__seams.aim(shot);
+  }, SHOTS["north-approach"]);
   await waitForArt(page, ["ralph-mcgill", "corridor"], "loading");
   expect(await page.evaluate((id) => window.__seams.shown(`building-${id}`), RALPH_BRIDGE)).toBe(true);
+  // The top tread and both handrails used to reach the centerline of
+  // w83294499. Check the stair landing before the bridge art can cover it.
+  await page.waitForFunction(() => window.__atl.level.zone2.east === "ready", null, { timeout: 120000 });
+  const clearance = await page.evaluate(async () => {
+    window.__atl.scene.updateMatrixWorld(true);
+    const { worldTriangles } = await import("/src/render/overlay-depth.js");
+    const { projectOnLine } = await import("/src/playtest/trail-script.js");
+    const approach = [[179.55, -355.9], [201.73, -330.77], [215.45, -314.33]];
+    const east = window.__atl.scene.getObjectByName("Eastside Zone 2 east");
+    return ["Angier_architectural_cast_concrete", "Angier_dark_galvanized_stair_rails"].map((name) => {
+      const vertices = worldTriangles(east.getObjectByName(name));
+      let nearest = Infinity;
+      for (let i = 0; i < vertices.length; i += 3) {
+        nearest = Math.min(nearest, projectOnLine(approach, vertices[i], vertices[i + 2]).d);
+      }
+      return nearest;
+    });
+  });
+  for (const distance of clearance) expect(distance).toBeGreaterThan(4.3 / 2);
+  report.stairClearance = clearance;
   const fallback = await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES);
   expect(fallback.ground.every(Boolean)).toBe(true);
   for (const name of ["north-approach", "south-approach"]) {
@@ -436,6 +507,7 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
   // has a constant offset away from the camera. The pavement keeps its depth.
   const order = await page.evaluate(() => window.__seams.depthOrder());
   report.depthOrder = order;
+  await checkDecals(page, { Trail_Zone3_sawcut: { side: "under" } });
   expect(order["Eastside zone 3/corridor/Trail_Zone3_sawcut"]).toEqual({ decal: "under", offset: true, factor: 0, units: 2 });
   expect(order["Eastside zone 3/corridor/Trail_Zone3_brushed_concrete"]).toMatchObject({ decal: null, offset: false });
   for (const [name, entry] of Object.entries(order)) {
@@ -444,12 +516,25 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
     if (entry.decal) expect(entry.units, name).toBe(entry.decal === "under" ? 2 : -2);
   }
 
+  // Reject both missing art and the old approach buried under the
+  // geodata trail. Check the same 1 m grid as the original wedge report.
+  report.groundOverArt = await groundOverArt(page, [190, 245, -340, -290]);
+  for (const [mesh, minimum] of Object.entries({
+    Trail_Angier_Concrete: 90,
+    Trail_Angier_Porous_Shoulder: 20,
+    Trail_Zone3_brushed_concrete: 190,
+  })) {
+    const surface = report.groundOverArt[mesh];
+    expect(surface?.points, mesh).toBeGreaterThanOrEqual(minimum);
+    expect(surface.under, mesh).toBe(0);
+  }
+
   // 4. Before and after at each view: the same page and camera, with the
   // decal offset off (as before this change) and on. The flicker count needs
   // a hardware GPU: on the software GPU (SwiftShader) one count takes about
   // 15 minutes, and its noise is larger than the limits. There the spec
   // makes the captures only.
-  const hardware = !/SwiftShader|llvmpipe/i.test(report.renderer);
+  const hardware = !/SwiftShader|llvmpipe|Basic Render Driver|WARP/i.test(report.renderer);
   if (!hardware) test.info().annotations.push({ type: "skip", description: "#484 flicker limits: no hardware GPU" });
   await page.evaluate(() => window.__seams.still());
   for (const [name, shot] of Object.entries(SHOTS)) {
@@ -468,45 +553,59 @@ test("#484: the Ralph McGill join holds its surface and its collision through a 
     report.flips[name] = flips;
     const { after } = flips;
     expect(after.artGroundPixels, `${name}: the art ground is in the view`).toBeGreaterThan(20000);
+    expect(after.decalPixels, name).toBeGreaterThan(0);
     expect(after.decalFlips, `${name}: decal pixels that flicker`).toBeLessThanOrEqual(after.artGroundPixels * LIMITS.decal);
     expect(after.groundFlips, `${name}: art ground pixels that flicker`).toBeLessThanOrEqual(after.artGroundPixels * LIMITS.ground);
   }
-  // The steep view is where the offset settles the saw cut sheet.
+  // A clean 9 mm recess can be stable even with the offset off. Raise
+  // the sheet flush with the panels for a known-bad depth control.
   const steep = report.flips["landing-overhead"];
-  if (hardware) expect(steep.after.decalFlips).toBeLessThanOrEqual(steep.before.decalFlips * LIMITS.steepGain);
-
-  // 5. In motion: the camera rides from the north approach over the
-  // bridge deck, with the offset on (hardware GPU only).
-  const { cam, look } = SHOTS["north-approach"];
-  const ahead = [look[0] - cam[0], look[2] - cam[2]];
-  const length = Math.hypot(...ahead);
-  report.ride = [];
-  for (const meters of hardware ? RIDE : []) {
-    const t = meters / length;
-    const at = (p, y) => [p[0] + ahead[0] * t, y, p[2] + ahead[1] * t];
-    const shot = { skater: [cam[0] + ahead[0] * t, cam[2] + ahead[1] * t], cam: at(cam, cam[1]), look: at(look, look[1]) };
-    await page.evaluate((s) => window.__seams.place(s), shot);
-    await waitForArt(page, ["ralph-mcgill", "corridor"]);
-    const flips = await flicker(page, shot);
-    report.ride.push({ meters, ...flips });
-    expect(flips.artGroundPixels, `ride ${meters} m: the art ground is in the view`).toBeGreaterThan(20000);
-    expect(flips.decalFlips, `ride ${meters} m: decal pixels that flicker`).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.decal);
-    expect(flips.groundFlips, `ride ${meters} m: art ground pixels that flicker`).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.ground);
+  if (hardware) {
+    const moveSheet = (dy) => page.evaluate((dy) => {
+      const sheet = window.__atl.scene.getObjectByName("Trail_Zone3_sawcut");
+      sheet.position.y += dy;
+      sheet.material.polygonOffset = dy < 0;
+    }, dy);
+    await moveSheet(0.009);
+    try {
+      steep.coplanar = await flicker(page, SHOTS["landing-overhead"]);
+    } finally {
+      await moveSheet(-0.009);
+    }
+    expect(steep.coplanar.decalFlips).toBeGreaterThan(steep.coplanar.artGroundPixels * LIMITS.decal);
+    expect(steep.after.decalFlips).toBeLessThanOrEqual(steep.coplanar.decalFlips * LIMITS.steepGain);
   }
 
-  // 6. The geodata ground over the art at the north approach (the gray
-  // wedge of #484). No pass limit yet: the zone 2 Angier trail art lies
-  // under the geodata ground there, and the fix is in the art.
-  report.groundOverArt = await groundOverArt(page, [190, 245, -340, -290]);
+  // 5. Sample both directions with depth offsets active.
+  report.ride = [];
+  for (const approach of hardware ? ["north-approach", "south-approach"] : []) {
+    const { cam, look } = SHOTS[approach];
+    const ahead = [look[0] - cam[0], look[2] - cam[2]];
+    const length = Math.hypot(...ahead);
+    for (const meters of RIDE) {
+      const t = meters / length;
+      const at = ([x, y, z]) => [x + ahead[0] * t, y, z + ahead[1] * t];
+      const [x, , z] = at(cam);
+      const shot = { skater: [x, z], cam: at(cam), look: at(look) };
+      await page.evaluate((s) => window.__seams.place(s), shot);
+      const flips = await flicker(page, shot);
+      report.ride.push({ approach, meters, ...flips });
+      const label = approach + " at " + meters + " m";
+      expect(flips.artGroundPixels, label).toBeGreaterThan(20000);
+      expect(flips.decalPixels, label).toBeGreaterThan(0);
+      expect(flips.decalFlips, label).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.decal);
+      expect(flips.groundFlips, label).toBeLessThanOrEqual(flips.artGroundPixels * LIMITS.ground);
+    }
+  }
 
   expect(await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES)).toEqual(fallback);
-  writeFileSync(`${OUT}/seams.json`, `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(test.info().outputPath("seams.json"), `${JSON.stringify(report, null, 2)}\n`);
   expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
 });
 
 test("#484: a failed art load keeps the geodata bridge and the collision", async ({ page }) => {
   test.setTimeout(600000);
-  await page.route(/ralph-mcgill-bridge\.glb$/, (route) => route.abort());
+  await page.route(/ralph-mcgill-bridge\.glb(?:\?retry=\d+)?$/, (route) => route.abort());
   await openLevel(page);
   await page.evaluate((shot) => window.__seams.place(shot), SHOTS["north-approach"]);
   const before = await page.evaluate((samples) => window.__seams.collision(samples), SAMPLES);
@@ -518,7 +617,7 @@ test("#484: a failed art load keeps the geodata bridge and the collision", async
 });
 
 test("#490: the view tests at the bridge, the connector and the look-back turn", async ({ page }) => {
-  test.setTimeout(2700000);
+  test.setTimeout(900000);
   const errors = collectErrors(page);
   await openLevel(page);
   const report = { angles: {}, turn: [] };
@@ -585,6 +684,67 @@ test("#490: the view tests at the bridge, the connector and the look-back turn",
   // The view away from the bridge hides ground that the view of it shows.
   expect(report.turn[0].hidden).toBeGreaterThan(0);
 
-  writeFileSync(`${OUT}/culling.json`, `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(test.info().outputPath("culling.json"), `${JSON.stringify(report, null, 2)}\n`);
   expect(errors.filter((text) => /zone 3|Eastside|WebGL/i.test(text))).toEqual([]);
+});
+
+test("#484: the loaded approach joints, Highland cuts and Irwin tactile plates keep their depth", async ({ page }) => {
+  test.setTimeout(600000);
+  await openLevel(page);
+  await page.evaluate(() => window.__seams.still());
+  const shots = [
+    { skater: [-95.31, -822.05], decals: { Trail_Zone1_recessed_control_joints: { side: "over", count: 2 } } },
+    { skater: [198, 336], decals: { Trail_Highland_center_sawcut: { side: "over" }, Trail_Highland_recessed_joints: { side: "under" } } },
+    { skater: [-151.81, 799.3], decals: { Trail_Z7_tactile_plates: { side: "over" } } },
+  ];
+  for (const { skater, decals } of shots) {
+    await page.evaluate(([x, z]) => {
+      window.__seams.place({ skater: [x, z] });
+      const y = window.__atl.level.sample(x, z).height;
+      window.__atl.setFixedCamera(x, y + 8, z - 2, x, y, z);
+    }, skater);
+    await page.waitForFunction((decals) => Object.entries(decals).every(([name, { count = 1 }]) =>
+      window.__atl.scene.getObjectsByProperty("name", name).length >= count
+    ), decals, { timeout: 120000, polling: 250 });
+    await checkDecals(page, decals);
+  }
+
+  const visible = await page.evaluate(async () => {
+    const game = window.__atl;
+    const plates = game.scene.getObjectByName("Trail_Z7_tactile_plates");
+    const x = -151.81, z = 799.3;
+    const y = game.level.sample(x, z).height;
+    const canvas = document.querySelector("canvas");
+    const size = 320;
+    const ctx = new OffscreenCanvas(size, size).getContext("2d", { willReadFrequently: true });
+    const read = async (show) => {
+      plates.visible = show;
+      await window.__seams.frames(4);
+      ctx.drawImage(canvas, (canvas.width - size) / 2, (canvas.height - size) / 2, size, size, 0, 0, size, size);
+      return ctx.getImageData(0, 0, size, size).data;
+    };
+    const counts = [];
+    window.__seams.depthShadows(false);
+    try {
+      for (const height of [30, 110]) {
+        game.setFixedCamera(x, y + height, z - 1, x, y, z);
+        const a = await read(true);
+        const b = await read(false);
+        const c = await read(true);
+        // Each end of the crossing has its own plate.
+        const countsByEnd = [0, 0];
+        for (let i = 0; i < a.length; i += 4) {
+          const diff = (p, q) => Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]);
+          if (diff(a, b) > 60 && diff(a, c) < 8) countsByEnd[i < a.length / 2 ? 0 : 1] += 1;
+        }
+        counts.push(countsByEnd);
+      }
+    } finally {
+      plates.visible = true;
+      window.__seams.depthShadows(true);
+    }
+    return counts;
+  });
+  step("Irwin plate pixels at 30 m and 110 m: " + JSON.stringify(visible));
+  for (const pixels of visible.flat()) expect(pixels).toBeGreaterThan(5);
 });

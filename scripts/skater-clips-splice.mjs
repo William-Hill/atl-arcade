@@ -49,7 +49,7 @@ export function writeGlb(path, { json, bin }) {
   fs.writeFileSync(path, Buffer.concat([header, h1, text, h2, binChunk]));
 }
 
-function accessorBytes({ json, bin }, index) {
+export function accessorBytes({ json, bin }, index) {
   const acc = json.accessors[index];
   const bv = json.bufferViews[acc.bufferView];
   const elem = COMP_SIZE[acc.componentType] * COMP_COUNT[acc.type];
@@ -74,6 +74,7 @@ function animationAccessors(json) {
 // Every accessor index that a part other than the clips uses.
 function otherAccessors(json) {
   const out = new Set();
+  for (const index of Object.values(json.extras?.chaseIndices ?? {})) out.add(index);
   for (const m of json.meshes || []) {
     for (const p of m.primitives) {
       for (const i of Object.values(p.attributes || {})) out.add(i);
@@ -85,9 +86,14 @@ function otherAccessors(json) {
   return out;
 }
 
-// The bufferViews that images and extensions (Draco) use directly.
+// Images, Draco and sparse morph targets reference bufferViews directly.
 function directViews(json) {
   const out = new Set();
+  for (const { sparse } of json.accessors) {
+    if (!sparse) continue;
+    out.add(sparse.indices.bufferView);
+    out.add(sparse.values.bufferView);
+  }
   for (const img of json.images || []) if (img.bufferView !== undefined) out.add(img.bufferView);
   for (const m of json.meshes || []) {
     for (const p of m.primitives) {
@@ -143,7 +149,7 @@ export function splice(target, source) {
       views.push({ ...rest, buffer: 0, byteOffset: add(target.bin.subarray(start, start + bv.byteLength)) });
       return;
     }
-    if (direct.has(i)) throw new Error(`bufferView ${i} holds clip data and image or Draco data`);
+    if (direct.has(i)) throw new Error(`bufferView ${i} holds clip data and directly referenced data`);
     for (const u of users) {
       if (anim.has(u)) continue;
       const bytes = accessorBytes(target, u);
@@ -159,6 +165,14 @@ export function splice(target, source) {
   tj.accessors.forEach((acc, i) => {
     if (anim.has(i)) return;
     const out = { ...acc };
+    if (acc.sparse) {
+      const { indices, values } = acc.sparse;
+      out.sparse = {
+        ...acc.sparse,
+        indices: { ...indices, bufferView: viewMap.get(indices.bufferView) },
+        values: { ...values, bufferView: viewMap.get(values.bufferView) },
+      };
+    }
     if (acc.bufferView !== undefined) {
       if (accessorView.has(i)) {
         out.bufferView = accessorView.get(i);
@@ -184,6 +198,7 @@ export function splice(target, source) {
     }
   }
   for (const s of tj.skins || []) if (s.inverseBindMatrices !== undefined) s.inverseBindMatrices = accMap.get(s.inverseBindMatrices);
+  if (tj.extras?.chaseIndices) remap(tj.extras.chaseIndices);
   for (const img of tj.images || []) if (img.bufferView !== undefined) img.bufferView = viewMap.get(img.bufferView);
 
   // The clips of the source. A channel finds its node by name.

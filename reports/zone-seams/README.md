@@ -86,7 +86,7 @@ Art faults in the original audit:
 - One `Trail_Angier ochre tactile panels` triangle in `eastside-zone-2/park.glb` is 97 mm below the pavement.
 - North approach of the bridge: `Trail_Angier_Concrete` lies under the geodata trail surface (see the gray wedge above), and the corridor concrete ends in an uneven edge. The captures show a gray wedge on the tan trail.
 
-The Highland, zone 1 and Irwin follow-up replaces the affected packages in the gap audit. Of the triangles with pavement below their centers, 2,702 Highland center-cut samples are above the pavement and 3,723 recessed-joint samples are below it. All 4,864 north-approach, 1,276 Ponce-approach, and six Irwin tactile samples clear the pavement. The audit still shows mixed samples elsewhere, including McGruder and the south trail.
+The updated gap audit covers the rebuilt Highland, zone 1 and Irwin packages. Of the triangles with pavement below their centers, 2,702 Highland center-cut samples are above the pavement and 3,723 recessed-joint samples are below it. All 4,864 north-approach, 1,276 Ponce-approach, and six Irwin tactile samples clear the pavement. The audit still shows mixed samples elsewhere, including McGruder and the south trail.
 
 ## #490 · View tests
 

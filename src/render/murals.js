@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sceneryTurn } from "./stream-budget.js";
 import { seededRandom } from "../level/geo/styles.js";
 
 // The mural atlas: 16 original designs (4 x 4) drawn on a canvas from a
@@ -169,22 +170,24 @@ const now = (load) => load();
 // Loads an image into `tex` when `defer` starts the load (late-load.js
 // run(); by default at once). Until then the texture has no image.
 function loadInto(tex, url, defer, onError) {
-  const load = () =>
-    new Promise((resolve, reject) => {
-      new THREE.ImageLoader().load(
-        url,
-        (image) => {
-          tex.image = image;
-          tex.needsUpdate = true;
-          resolve(tex);
-        },
-        undefined,
-        (err) => {
-          onError?.();
-          reject(err);
-        },
-      );
-    });
+  const load = async () => {
+    // ImageLoader leaves a synchronous WebP decode at the first WebGL
+    // upload. Decode the blob before handing it to the renderer. WebGL
+    // ignores flipY on ImageBitmaps, so flip the rows in the decoder.
+    try {
+      if (typeof createImageBitmap === "function") {
+        const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
+        tex.image = await loader.loadAsync(url).catch(() => null);
+      }
+      tex.image ??= await new THREE.ImageLoader().loadAsync(url);
+      await sceneryTurn();
+      tex.needsUpdate = true;
+      return tex;
+    } catch (err) {
+      onError?.();
+      throw err;
+    }
+  };
   Promise.resolve(defer(load)).catch((err) => console.warn(`mural: ${url}: ${err?.message ?? err}`));
   return tex;
 }

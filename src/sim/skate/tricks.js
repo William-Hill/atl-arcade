@@ -37,9 +37,8 @@ const byName = (name) => {
   if (!d) throw new Error(`tricks: no dance "${name}" in STYLE.moves`);
   return d;
 };
-// ATL Rydin (R7): 8 beats (the 2-bar spec), 600 points (75 per beat). Its
-// clip `dance_atlrydin` is new (#329); Sit Spin plays in its slot until then.
-export const ATL_RYDIN = { clip: "dance_sitspin", name: "ATL Rydin", beats: 8, points: 600, futureClip: "dance_atlrydin" };
+// Both rigs carry their own stride on the same two-bar clock.
+export const ATL_RYDIN = { clip: "dance_atlrydin", name: "ATL Rydin", beats: 8, points: 600 };
 
 // The dance slots: button (`style1` TRICK, `style2` SPIN), skater, direction.
 export const DANCE_SLOTS = {

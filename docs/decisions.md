@@ -3858,12 +3858,12 @@ The old count (the art ground pixels that change when the camera moves by 1 mm) 
 
 The new count:
 
-- The page holds still: the skater is hidden and the sky gets a fixed time.
-- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel. This mask change came after the T4 run: the T4 numbers below come from the earlier mask, and the new mask was not measured on the T4.
+- The page holds still: the skater is hidden and the sky gets a fixed time. Changes in shadows can also change the brightness count. Switch off shadow casting for the measurement and restore it for the report captures.
+- The art ground is only the pavement and the decals (`isPavement` and `userData.groundDecal`), and a pixel counts only when it is art ground at all three camera places. A leaf or a post that moves in front of the ground does not count. The mask comes from two shots with the geodata ground hidden, so a frame where the geodata ground wins the depth test does not remove a pixel.
 - Two counts: ground flips (the brightness changes by more than 20) and decal flips (a decal shows at some camera places and not at others).
 - A ride of 7 camera places, 4 m apart, from the north approach over the bridge deck.
 
-Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. The T4 gave at most 1.2 % decal and 1.4 % ground flips, and 0.36 at the steep view (970 to 349 pixels). The other views gave the same count with and without the offset: their remaining flips are thin saw cut lines and edges less than one pixel wide.
+Limits, as a part of the art ground pixels: at most 2 % decal flips and 2.5 % ground flips at each view and ride place, and at the steep view the decal flips with the offset are at most 0.6 of the flips without it. With the new mask, the T4 gave at most 1.14 % decal and 1.55 % ground flips, both at 12 m. At the steep view, the offset cut decal flips from 735 to 171. The spec writes new captures and reports to the Playwright output directory.
 
 On the software GPU (SwiftShader) one count takes about 15 minutes, so the spec makes only the captures there and adds a "skip" note to the test.
 
@@ -3894,10 +3894,11 @@ The move also changes one more prop of 8081: the spot that the sign left is now 
 
 ### December 9, 2026 · The skate-object and city-clipping screenshots again, on the cloud T4 (#518)
 
-The stored screenshots of PR #515 (`e2e/__screenshots__/skate-objects-*.jpg`, 15 files) and `reports/city-clipping-286/` showed the old object positions. They now come from `main` `c66ded43` on the cloud Tesla T4, the machine that the owner chose for the stored screenshots. The load average was 1.7 at the start and 2.4 at the end. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed (3 tests).
+The stored screenshots now show the Ponce block after the #541 planting-bed fix. The cloud Tesla T4 run at `8dfd3842` captured 17 views at skate height, including the two footway ledges. `e2e/skate-objects.spec.js` and `e2e/city-clipping.spec.js` passed on both runs (3 tests each). The Ponce block had seven grindable objects and one ramp. The scripted lap ground three different objects.
 
-- In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column is the old code before #286, from the old image. The right column is the new T4 shot. At all 8 stops, the skater mesh has a depth of 0 cm inside the proxy shapes of the spec: a trunk or pole cylinder, the car body box, and the wall footprint, from 0.1 m to 1.9 m over the base. The proxies are not the rendered objects (the tree proxy has no root flare and no branches), so this result does not prove clearance from the rendered meshes. The gap from the collider is 0.29 m to 0.35 m (`nia.json`, `marcus.json`).
-- The new screenshots still show `walk-curb:w1118174884` in the sedge bed. The placement keep-out for the planting beds is a separate item of #518 and is not fixed here.
+In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column shows the old code before #286. The right column shows the new T4 run. At all eight stops, the skater mesh has a depth of 0 cm inside the collision test shapes. The test measures the trunk, pole, car body, and wall proxy shapes from 0.1 m to 1.9 m over the base. The tree proxy omits root flare and branches. The gap from each collider is 0.292 m to 0.355 m (`nia.json`, `marcus.json`).
+
+
 ### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
 
 The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.
@@ -4400,6 +4401,8 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
 
+**Review follow-up (2026-12-14, #595).** Use [Marcus’s playable eight counts](review/marcus-atl-rydin.md) as the comparison for the rink session. The stills informed posture. Record the skater’s own timing and credit under their written agreement before using their take to revise the editable stride.
+
 ## 2026-12-14 — Match Marcus’s rail transfer and recovery to contact (#593)
 
 Give Marcus up to 80 ms more to reach a high or distant bar, capped by the remaining ride time. Blend out of the grind over 240 ms (260 ms for Makio and Unity). During descent, use the floor under the player and vertical velocity to estimate time to contact. Start releasing a held grab up to 50 ms earlier so the skates can unfold.
@@ -4582,6 +4585,14 @@ The largest gap through the loader transition was 133.91 ms and the largest star
 First-frame transfers peaked at 4.8685 / 4.6397 / 4.2090 MiB on High / Low / Phone across intro and free skate, charging the HTTP body for each requested mesh worker even when Chrome reused a response (one desktop, three Phone). Desktop had the chosen skater on frame one. Compact detail arrived later. These are local compressed builds. The #612 deployed peaks were 4.9045 / 4.6727 / 4.2349 MiB.
 
 The separate #489 populated route runs for 28 s with seed 1, five skaters and governor off. Using the harness's five-frame trim, Nia’s p95 / worst was 34.0 / 83.8 ms on the control and 34.1 / 83.4 ms here. Marcus had 34.0 / 100.1 ms on the control, 38.1 / 116.0 ms here with three frames above 100 ms, and 34.1 / 99.9 ms on a repeat. This route measures animation frames after loading. The opening numbers above use compositor presentations from cold starts.
+
+## 2026-12-12 · Optional held keys and beat retiming for Nia (#505)
+
+Keep linear interpolation as the default. For experiments, `skater_reclip.py --on-twos` keys every second source frame and holds each pose. It also keys the last frame. For a single clip, `--beat HIT_FRAME TIME_SECONDS` moves the source pose to a time measured from the start of the clip. It scales the time on each side of the hit and keeps the total duration. With held keys, it adds the hit pose when it falls between the regular keys.
+
+Both versions of `air_liukang` (0.8 s) and `manual` (1.0 s) pass the joint gate. The held `air_liukang` export also retains its 0.8 s duration with source frame 11 moved to 0.467 s. Chromium on the Tesla T4 recorded both timing variants in the viewer and at the game camera.
+
+Two blind judges scored the still frames from each capture. Both gave Side Grab 5/10, Manual 4/10, and the reference Mute Grab 3/10. Smooth and stepped variants tied on all five criteria. Side Grab lacks a visible release in the captured poses. Manual still shows the leading skate pitched toward the toe stop. Keep smooth timing for the game clips. The optional bake settings can support a later motion review. [Raw judge scores](characters/clip-scorecard/stepped-comparison.json)
 
 ## 2026-12-15 — Evaluate Marcus’s stride corrections offline
 

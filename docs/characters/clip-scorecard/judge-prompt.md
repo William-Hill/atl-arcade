@@ -73,9 +73,9 @@ The baseline prompt above did not say that the game turns the skater in code for
 
 > Toe Spin and Sit Spin: the game turns the whole skater in code, and these images do not show that turn. A missing turn is not a fault. Score the pose, the toe stop, the held pose, and the entry.
 
-For the next run, replace the Bankhead Bounce glossary entry with the movement from [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592).
+For the next run, use [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592) for the side sweep and [Link’s demonstration](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s) for the forward and backward rock.
 
-> Bankhead Bounce (dance): the torso rocks side to side. The shoulders rise through center and give a lighter bounce at each side. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and tucked. Each forearm stays on its own side.
+> Bankhead Bounce (dance): the torso rocks side to side. The chest draws back over the hips on the rise through center and tips forward on the dip. The shoulders give a lighter bounce at each side. Both closed fists follow slightly behind in a smooth arc in front of the chest. Elbows stay low and tucked. Each forearm stays on its own side.
 
 ## Notes on the design
 

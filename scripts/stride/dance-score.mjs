@@ -81,11 +81,15 @@ export function bankheadScore(frames, original) {
   // The replay faces +X. Measure lateral travel relative to the pelvis
   // so a whole-body translation cannot stand in for the rock.
   const torsoZ = frame => midpoint(frame.shoulders) - frame.hipZ;
+  const torsoX = frame => mean(frame.shoulders.map(point => point[0])) - frame.hipX;
+  const wristX = frame => mean(frame.wrists.map(point => point[0])) - frame.hipX;
   const wristZ = (frame, i) => frame.wrists[i][2] - midpoint(frame.shoulders);
   const neutral = [0, 1].map(i => mean(active.map(frame => wristZ(frame, i))));
   const travel = points => Math.max(...points) - Math.min(...points);
   const torso = [];
   const follow = [];
+  const torsoDepth = [];
+  const wristDepth = [];
   const shoulderY = frame => mean(frame.shoulders.map(point => point[1]));
   const wristHeights = [0, 1].map(i => frame => frame.wrists[i][1]);
   const arcs = [];
@@ -98,6 +102,12 @@ export function bankheadScore(frames, original) {
     // High through center, low at each side. Check both the visible arc
     // and the shoulder lift relative to the hips on every sweep.
     const centerFrames = frames.filter(frame => Math.abs(frame.phase - beat) <= 0.125);
+    // The chest and each fist move forward on the dip and draw back
+    // on the next rise. Use the nearer of the two bracketing rises.
+    const nextCenter = frames.filter(frame => Math.abs(frame.phase - (beat + 1)) <= 0.125);
+    const advance = depth => mean(accent.map(depth))
+      - Math.max(mean(centerFrames.map(depth)), mean(nextCenter.map(depth)));
+    torsoDepth.push(advance(torsoX));
     const drop = height => mean(centerFrames.map(height)) - mean(accent.map(height));
     arcs.push(drop(shoulderY), ...wristHeights.map(drop));
     shrugs.push(drop(frame => shoulderY(frame) - frame.hip));
@@ -110,6 +120,7 @@ export function bankheadScore(frames, original) {
     torso.push(side * mean(accent.map(torsoZ)));
     // Check each hand. One sweeping wrist can mask a stationary one.
     for (const [i, center] of neutral.entries()) {
+      wristDepth.push(advance(frame => frame.wrists[i][0] - frame.hipX));
       follow.push(side * (mean(accent.map(frame => wristZ(frame, i))) - center));
       const shoulder = crestPhase(sweep, frame => frame.shoulders[i][1]);
       delays.push(crestPhase(sweep, wristHeights[i]) - shoulder);
@@ -120,6 +131,10 @@ export function bankheadScore(frames, original) {
     meanSpanCm: mean(spans) * 100,
     torsoTravelCm: travel(active.map(torsoZ)) * 100,
     handTravelCm: travel(active.map(frame => midpoint(frame.wrists) - frame.hipZ)) * 100,
+    torsoDepthCm: travel(active.map(torsoX)) * 100,
+    handDepthCm: travel(active.map(wristX)) * 100,
+    minTorsoAdvanceCm: Math.min(...torsoDepth) * 100,
+    minWristAdvanceCm: Math.min(...wristDepth) * 100,
     minTorsoRockCm: Math.min(...torso) * 100,
     minHandFollowCm: Math.min(...follow) * 100,
     maxFingerExtensionCm: Math.max(...active.map(frame => frame.hands.extension)) * 100,

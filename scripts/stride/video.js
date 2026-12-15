@@ -47,7 +47,11 @@ export async function renderComparison({ scenario, weights, fit, variants }) {
       };
       if (fit) {
         await take("front", 0.93, new THREE.Vector3(3.94, 0.42, 0.30));
-        await take("back", 0.93, new THREE.Vector3(-3.9, 0.56, -0.92));
+        if (scenario.clip === "dance_bankhead") {
+          await take("side", 0.93, new THREE.Vector3(0.55, 0.24, 3.94));
+        } else {
+          await take("back", 0.93, new THREE.Vector3(-3.9, 0.56, -0.92));
+        }
       } else {
         await take("back", 0.94, new THREE.Vector3(-5.08, 0.93, 1.34));
         await take("front", 0.39, new THREE.Vector3(2.5, 1.26, 0.39));

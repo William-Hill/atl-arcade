@@ -109,7 +109,7 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
 - Shoulders: rise through center on each sweep. For Marcus, add a smaller second lift as the hands change direction. Let the fists follow the shoulders slightly later.
 - Arms: keep both elbows close to the ribs and below the wrists. Curl the fingers into fists with the thumbs resting outside. Sweep both fists together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
-- Torso: rock from one side to the other each beat, leaning forward slightly into the low point.
+- Torso: rock from one side to the other each beat. Draw the chest back over the hips on the rise, then hinge forward with the fists on the dip. Use a smaller version of [Link’s rock at 0:41–0:45](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s).
 - Head: a small nod in time with the shoulder lift.
 
 **Skates.** Upper-body only, so it works in a straight glide. Lock the legs in a slight bend and let the root roll. Also works standing on toe stops.

@@ -12,7 +12,7 @@ const movie = bankhead ? "bankhead" : dance ? "snap-lean" : "marcus";
 const { holdout, weights, fit, clip } = JSON.parse(readFileSync(join(dir, report + ".json")));
 const scenario = holdout.find(run => dance ? run.bpm === 90 : run.name === "carve");
 const variants = ["original", dance ? "fixed" : "manual", "model"];
-const takes = dance ? ["front", "back"] : ["back", "front"];
+const takes = bankhead ? ["side", "front"] : dance ? ["front", "back"] : ["back", "front"];
 const frames = mkdtempSync(join(tmpdir(), "stride-"));
 try {
   await withReplayPage(async page => {
@@ -33,7 +33,7 @@ try {
     ? takes.map(view => danceName + "    /    90 BPM    /    " + view)
     : ["Push into a turn    /    Normal speed", "Push into a turn    /    Half speed"];
   const labels = bankhead
-    ? ["BEFORE  /  Current gameplay", "AFTER  /  Soft second bounce", "AFTER  /  Soft second bounce + ML"]
+    ? ["BEFORE  /  Current gameplay", "AFTER  /  Forward and back", "AFTER  /  Forward and back + ML"]
     : dance
     ? ["BEFORE  /  Current gameplay", "AFTER  /  Fixed elbow bend", "AFTER  /  Fixed bend + ML"]
     : ["Before  /  Current gameplay", "After  /  Hand corrections", "After  /  Hand corrections + ML"];

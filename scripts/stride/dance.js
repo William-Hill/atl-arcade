@@ -90,7 +90,7 @@ export async function danceReplay(small, { bpm, speed, clip = "dance_snaplean" }
     const origin = new Vector3(state.position[0], 0, state.position[2]);
     const pelvis = position(hips).sub(origin);
     frames.push({
-      tick, phase, hip: pelvis.y, hipZ: pelvis.z, head: position(head).y,
+      tick, phase, hip: pelvis.y, hipX: pelvis.x, hipZ: pelvis.z, head: position(head).y,
       hands: measureHands?.(),
       shoulders: arms.map(arm => position(arm.upper).sub(origin).toArray()),
       elbows: arms.map(arm => position(arm.elbow).sub(origin).toArray()),

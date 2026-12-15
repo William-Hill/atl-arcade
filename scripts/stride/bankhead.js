@@ -40,9 +40,11 @@ export function bankheadAccent(bone, arms, fixed, weights) {
     const rock = Math.sin(Math.PI * beat);
     const rise = Math.cos(2 * Math.PI * beat);
     for (const joint of [spine, middle, chest, neck]) saveBone(joint);
-    const lean = (0.10 - 0.05 * rise) * weight;
+    // Sit back through center, then hinge forward at each side. Let the
+    // head follow part of the pitch while the skates keep rolling.
+    const lean = (0.045 - 0.23 * rise) * weight;
     rotate(spine, across, -lean);
-    rotate(neck, across, lean);
+    rotate(neck, across, 0.7 * lean);
     rotate(spine, forward, 0.27 * rock * weight);
     rotate(chest, forward, -0.20 * rock * weight);
     rotate(chest, up, -0.12 * rock * weight);
@@ -73,6 +75,7 @@ export function bankheadAccent(bone, arms, fixed, weights) {
     }
     // Both hands follow the same lateral arc just behind the torso.
     const follow = Math.sin(Math.PI * (beat - 0.12));
+    const reachForward = -Math.cos(2 * Math.PI * (beat - 0.05));
     const pulse = 0.55 * Math.cos(2 * Math.PI * (beat - 0.14))
       + 0.6 * Math.cos(4 * Math.PI * (beat - 0.06));
     const center = (position(arms[0].upper).z + position(arms[1].upper).z) / 2;
@@ -85,7 +88,7 @@ export function bankheadAccent(bone, arms, fixed, weights) {
       // Keep the elbows down by the ribs. Let the wrists follow the
       // shoulder pulse with a small delay, one hand higher than the other.
       const reach = new Vector3(0.11 + 0.014 * pulse, -0.25, -side * 0.006);
-      const forearm = new Vector3(0.16 - 0.03 * side, 0.19 + 0.03 * pulse, -side * 0.125);
+      const forearm = new Vector3(0.16 - 0.03 * side + 0.03 * reachForward, 0.19 + 0.03 * pulse, -side * 0.125);
       aim(upper, elbow, reach, weight);
       aim(elbow, hand, forearm, weight);
 

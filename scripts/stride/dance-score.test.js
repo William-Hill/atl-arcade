@@ -38,7 +38,7 @@ function bankheadReplay() {
     const center = 0.05 * Math.sin(Math.PI * phase);
     const height = 1.5 + 0.03 * Math.cos(2 * Math.PI * phase);
     return {
-      ...frame, phase, hip: 1, hipZ: 0, hands: { extension: -0.02, thumbGap: 0.015 },
+      ...frame, phase, hip: 1, hipX: 0, hipZ: 0, hands: { extension: -0.02, thumbGap: 0.015 },
       shoulders: [-1, 1].map(sign => [0, height, center + sign * 0.2]),
       elbows: [-1, 1].map(sign => [0.1, height - 0.25, center + sign * 0.22]),
       wrists: [-1, 1].map(sign => [0.25, height - 0.1, center + sign * 0.155]),
@@ -99,6 +99,29 @@ it("measures each wrist's delay and a flared elbow independently of spacing", ()
   expect(missed.minWristDelayBeats).toBeLessThan(0);
   expect(missed.maxElbowReachCm).toBeCloseTo(36);
   expect(missed.meanErrorCm).toBeCloseTo(0);
+});
+
+it("requires the chest and both fists to advance and return relative to the hips", () => {
+  const frames = bankheadReplay();
+  const original = bankheadReplay();
+  for (const frame of frames) {
+    const dip = -Math.cos(2 * Math.PI * frame.phase);
+    frame.hipX = 0.15 * dip;
+    for (const shoulder of frame.shoulders) shoulder[0] = frame.hipX;
+    for (const wrist of frame.wrists) wrist[0] += frame.hipX + 0.08 * dip;
+  }
+  const translated = bankheadScore(frames, original);
+  expect(translated.minTorsoAdvanceCm).toBeCloseTo(0);
+  expect(translated.minWristAdvanceCm).toBeGreaterThan(10);
+
+  for (const frame of frames) {
+    for (const shoulder of frame.shoulders) shoulder[0] -= 0.07 * Math.cos(2 * Math.PI * frame.phase);
+    // One fist stays forward through the final rise.
+    if (frame.phase >= 4.75) frame.wrists[0][0] = frame.hipX + 0.33;
+  }
+  const missed = bankheadScore(frames, original);
+  expect(missed.minTorsoAdvanceCm).toBeGreaterThan(10);
+  expect(missed.minWristAdvanceCm).toBeLessThan(0);
 });
 
 it("requires a smaller shoulder rebound at every side turn", () => {

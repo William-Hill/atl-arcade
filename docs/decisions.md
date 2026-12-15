@@ -4633,3 +4633,9 @@ For each sweep require the shoulder midpoint and each wrist to drop over 4 cm fr
 For a rhythm between the double bounce and the single rise, keep the head and torso on the smoother arc and let the shoulders rebound when the fists turn back. Keep the main rise through center. The second lift is an artistic adjustment to the reference. Measure it from the higher of the two neighboring low points and require 2–4 cm on each sweep.
 
 At 90 BPM on desktop, RMS vertical acceleration at the shoulder midpoint was 5.28 for the double bounce, 3.22 for this version and 1.10 for the single rise, in metres per beat squared. The corresponding wrist values were 7.66, 4.20 and 1.48. Cap the shoulder and wrist values at 3.8 and 5 respectively to catch a return to the abrupt double bounce. Across both rigs and three held-out tempos the secondary lift measured 3.17–3.24 cm.
+
+## 2026-12-15 — Rock forward and back during the Bankhead sweep
+
+Use [Link’s side view at 0:41](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s) for the chest pulling back on the rise and folding forward on the dip. Keep the motion compact for Marcus. Rotate the spine above the hips and let the forearms reach a little farther forward after the chest moves. The profile replay shows the rock while the front view shows the paired sweep.
+
+At 90 BPM on desktop the hand correction increased front-to-back travel relative to the hips from 3.1 to 13.9 cm at the shoulder midpoint and from 2.5 to 16.0 cm at the wrist midpoint. Lateral hand travel stayed near 24 cm. Require the shoulder midpoint and each wrist to be over 10 cm farther forward at each side than at both adjacent center rises. This is a replay target chosen for Marcus. The reference provides timing and direction.

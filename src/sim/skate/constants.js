@@ -129,7 +129,7 @@ export const GRIND = {
 // BEAT.bpm) and `points` (GDD R7, #337). `clip` names the skater clip, and
 // `anim` names the placeholder capsule animation of the move.
 // The sources for the dances are in docs/characters/atl-dance-references.md.
-// A dance with `skaters` plays only for those skaters (their GLB has the clip).
+// A dance with `skaters` plays only for those skaters.
 const groove = (clip, name, skaters) => ({ clip, name, beats: 2, points: 150, ...(skaters ? { skaters } : {}) });
 const spin = (clip, name) => ({ clip, name, beats: 1, points: 160 });
 export const STYLE = {
@@ -152,6 +152,7 @@ export const STYLE = {
         // The clip dance_crisscross is the Cross Step (docs/decisions.md, 2026-11-03; GDD R7).
         groove("dance_crisscross", "Cross Step"),
         groove("dance_smoothquad", "Smooth Quad"),
+        { clip: "dance_atownstomp", name: "A-Town Stomp", beats: 4, points: 300, skaters: ["marcus"] },
       ],
     },
     {

@@ -101,19 +101,16 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Origin.** From Bankhead, a neighborhood on the west side of Atlanta. Popularized in 1995 by "Wassup Wassup" (A-Town Players, with L. "Diamond" Atkins and D-Roc). D-Roc does it in the OutKast "Benz or Beamer" video (1995). Michael Jackson did it at the 1995 MTV VMAs. Sources: https://en.wikipedia.org/wiki/Bankhead_Bounce and https://www.ajc.com/life/arts-culture/hip-hop-50/evolution-of-atlantas-hip-hop-dance-crazes/BOICXZM72JD5PF4TQI4D4SWL24/
 
-**Verified.** Shoulders move up and down, arms bent toward the chest (Wikipedia). STEEZY tutorial: forearms up near the face, fists closed and in line with the shoulders. Shoulders bounce at double time. Count 1: arms cross. Count 2: arms open. Source: https://steezy.co/posts/how-to-do-the-bankhead-bounce
+**Movement reference.** Watch how both hands travel side to side across the shirt in [Kia Barnes’s loop](https://tenor.com/view/bankhead-bounce-kia-barnes-its-a404thing-dancing-grooving-gif-19095592). The torso rocks with them while the shoulders bounce faster. For the low, bent elbows and compact pose, see the dancer in white in [Diamond ft. D-Roc, Bankhead Bounce at 0:28](https://www.youtube.com/watch?v=4qXcDfmjLIY&t=28s) and the [short loop](https://tenor.com/view/bankhead-bounce-dancing-gif-15379323).
 
 **BPM.** Estimate 90 to 100. Not verified.
 
 **Animator spec (1 bar loop).**
 - Feet: shoulder width, weight even. A small knee bounce down on each beat.
-- Shoulders: up on each "&", down on each beat (two shrugs per beat). Rotate LeftShoulder and RightShoulder about 8 to 10 degrees up.
-- Beat 1: forearms cross in front of the face. Fists closed.
-- Beat 2: forearms open to each side. Fists stay at shoulder height.
-- Beats 3 and 4: repeat.
-- Variation (from STEEZY): one forearm points up, the other points to the side. They switch each beat.
-- Torso: an optional small rock forward and back.
-- Head: a small nod in time with the shrugs.
+- Shoulders: rise through center on each sweep. For Marcus, add a smaller second lift as the hands change direction. Let the fists follow the shoulders slightly later.
+- Arms: keep both elbows close to the ribs and below the wrists. Curl the fingers into fists with the thumbs resting outside. Sweep both fists together in front of the chest a little farther than the torso travels. Keep each forearm on its own side of the moving chest.
+- Torso: rock from one side to the other each beat. Draw the chest back over the hips on the rise, then hinge forward with the fists on the dip. Use a smaller version of [Link’s rock at 0:41–0:45](https://www.youtube.com/watch?v=D_kJjBnDMuo&t=41s).
+- Head: a small nod in time with the shoulder lift.
 
 **Skates.** Upper-body only, so it works in a straight glide. Lock the legs in a slight bend and let the root roll. Also works standing on toe stops.
 

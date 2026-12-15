@@ -7,6 +7,7 @@ import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapp
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import { prepareMarcusDetail } from "./marcus-detail.js";
 import { marcusControls } from "./marcus-model.js";
+import { marcusDances } from "./marcus-dances.js";
 import { attachFace } from "./skater-face.js";
 import { alignNiaClips, attachNia } from "./nia.js";
 
@@ -278,7 +279,7 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
 // the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false } = {}) {
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false, sourceClips = false } = {}) {
   const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
@@ -297,5 +298,7 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }
-  return { name, root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
+  const model = { name, root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
+  if (name === "marcus" && !sourceClips) model.animations = marcusDances(model, small, Boolean(updateDetail));
+  return model;
 }

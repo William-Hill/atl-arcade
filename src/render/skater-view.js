@@ -39,7 +39,7 @@ const MAX_TURN_STEP = 0.5;
 //   `sampleGround(x, z, y)`, the level ground sampler.
 // - fxScale: the scale of the procedural layers (#291). The default reads
 //   the page.
-export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale() } = {}) {
+export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale(), strideLayer = null } = {}) {
   const group = new THREE.Group();
   group.name = "skater";
   const bodyLength = SKATER_BODY.height - 2 * SKATER_BODY.radius;
@@ -702,6 +702,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           rig.apply(fx);
         }
         marcus?.transfer(dt * timeScale);
+        // The offline stride eval can add a pose before the normal contact solve.
+        if (stride && strideLayer) strideLayer({ state, stride, blend, lean, legs, saveBone, moveAnkle });
         const ikReady = ikOn && legs && ground;
         let wheelClearance;
         ikWeight = ikReady && state.state !== "grind" ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;

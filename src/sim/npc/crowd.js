@@ -5,13 +5,17 @@
 // Each NPC rides a center line from the level (the trail or a sidewalk) at
 // an arc length `s` and a side offset. A positive offset is on the right of
 // the +s direction. NPCs keep right, pass slower NPCs in the middle, and
-// give way to Nia. A move that would overlap another NPC does not happen,
+// give way to Nia: they read her motion and clear her line before she
+// arrives (src/sim/npc/give-way.js, #483). A move that would overlap another
+// NPC does not happen,
 // so NPCs never overlap. Nia bumps them softly: they step aside and wobble,
 // and they never fall. The crowd does not change Nia's motion.
 
 import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathTangent } from "./path.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
+import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
+import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
 
 // radius: the circle that must not overlap (m). speed: the cruise speed
 // (m/s). lane: the keep-right offset from the center line (m).
@@ -27,10 +31,16 @@ export const NPC_TYPES = {
 export const CROWD = {
   // Nia's contact radius (m), the same as the skater capsule.
   niaRadius: 0.35,
-  // NPCs give way when Nia is closer than this (m).
-  giveWayDistance: 9,
+  // NPCs give way when Nia is closer than this (m) and her line comes near
+  // them. A fast Nia is seen earlier: GIVE_WAY in src/sim/npc/give-way.js.
+  giveWayDistance: GIVE_WAY.reach,
   // NPCs look this far ahead for a slower NPC (m).
   lookAhead: 12,
+  // An NPC does not step toward an NPC beside it or a faster NPC that comes
+  // by: from this far behind (m), and this much wider (m) than the contact
+  // distance.
+  passBehind: 4,
+  passSide: 1,
   accel: 2.5,
   lateralSpeed: 1.2,
   // The bump wobble time (s). The lean in the render stays under maxLean.
@@ -54,6 +64,10 @@ export const DEFAULT_MIX = {
   sidewalk: { lines: 4, perLine: 3, types: ["walker", "jogger"] },
 };
 
+// The walk lines (sidewalks and paths): the widest lane room (m) and the
+// keep-right lane (m) on the narrowest walk.
+export const WALK = { maxWidth: 3.5, minLane: 0.45 };
+
 // A small seeded random generator (mulberry32).
 export function seededRandom(seed) {
   let a = seed >>> 0;
@@ -70,8 +84,31 @@ function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
 }
 
+const pointKey = (p) => `${p[0]},${p[1]}`;
+
+// The paved width of a chain of strips (src/playtest/trail-script.js
+// chainStrips): the narrowest strip of the kind that forms a part of the
+// chain, that is, all its points are a run of the chain points (in either
+// order). A strip that only touches the chain at two of its points is not a
+// part of it. A chain with no such strip gets `fallback`.
+export function chainWidth(strips, kind, points, fallback) {
+  const keys = points.map(pointKey);
+  const at = new Map();
+  keys.forEach((key, i) => at.set(key, [...(at.get(key) ?? []), i]));
+  const runAt = (sk, i, step) => sk.every((key, j) => keys[i + j * step] === key);
+  let width = Infinity;
+  for (const s of strips) {
+    if (s.kind !== kind || !s.points.length) continue;
+    const sk = s.points.map(pointKey);
+    if ((at.get(sk[0]) ?? []).some((i) => runAt(sk, i, 1) || runAt(sk, i, -1))) width = Math.min(width, s.width);
+  }
+  return Number.isFinite(width) ? width : fallback;
+}
+
 // The lines NPCs use: the longest trail chain, and the sidewalk and park
-// path chains nearest to the spawn (longer than 80 m).
+// path chains nearest to the spawn (longer than 80 m). Each walk line gets
+// the width of its own strips (#483), so a 3 m connector has room for Nia
+// and a walker side by side.
 export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, near = 200 } = {}) {
   const lines = [];
   const trailWidth = level.strips.find((s) => s.kind === "trail")?.width ?? 4.3;
@@ -80,26 +117,79 @@ export function crowdLines(level, { sidewalkLines = DEFAULT_MIX.sidewalk.lines, 
   const [sx, , sz] = level.spawn.position;
   const walks = [];
   for (const kind of ["sidewalk", "path"]) {
-    // The narrowest strip of the kind sets the lane room.
-    const width = Math.min(...level.strips.filter((s) => s.kind === kind).map((s) => s.width), 2);
+    // The narrowest strip of the kind is the width of a chain with no strip of its own.
+    const narrowest = Math.min(...level.strips.filter((s) => s.kind === kind).map((s) => s.width), 2);
     for (const points of chainStrips(level.strips, kind)) {
       const path = createPath(points);
       const d = projectOnLine(points, sx, sz).d;
-      if (path.length > 80 && d < near) walks.push({ kind, path, d, width });
+      if (path.length > 80 && d < near) walks.push({ kind, path, d, width: Math.min(chainWidth(level.strips, kind, points, narrowest), WALK.maxWidth) });
     }
   }
   walks.sort((a, b) => a.d - b.d);
   for (const l of walks.slice(0, sidewalkLines)) {
-    lines.push({ kind: l.kind, path: l.path, halfWidth: l.width / 2, lane: 0.45, passLane: 0.45, height: level.surfaces?.[l.kind] ?? 0 });
+    // Keep right at a quarter of the width: the other half is free for Nia.
+    const lane = Math.max(WALK.minLane, l.width / 4);
+    lines.push({ kind: l.kind, path: l.path, halfWidth: l.width / 2, lane, passLane: lane, height: level.surfaces?.[l.kind] ?? 0 });
   }
   return lines;
+}
+
+// The ground height along a crowd line, one sample every `step` m (#483).
+// `ground` is the level ground sampler (createLevelEnv().sampleGround:
+// (x, z, probe) => { height, id }). The sampler gives the highest surface
+// at (x, z), but it leaves out a bridge deck more than BRIDGE_HEADROOM over
+// `probe`. So each look under a surface probes `drop` m under it, more than
+// the headroom.
+// - The first sample takes the top surface that is a strip of `ids` (a
+//   trail under a road bridge stays on the trail).
+// - Each next sample probes 1 m over the last height, so the line follows
+//   its own surface onto a deck and off it. A surface that is not a strip of
+//   `ids` (a deck over the line) does not set the height when a strip of
+//   `ids` is under it, at most `drop` m under the last height.
+// Returns { step, heights }.
+export function lineHeights(path, ground, ids, fallback = 0, step = 2, drop = BRIDGE_HEADROOM + 0.5) {
+  const n = Math.max(1, Math.ceil(path.length / step));
+  const heights = [];
+  let y = null;
+  for (let i = 0; i <= n; i += 1) {
+    const [x, z] = pathPoint(path, (path.length * i) / n);
+    let g = y === null ? ground(x, z) : ground(x, z, y + 1);
+    if (g && !ids.has(g.id)) {
+      // Look under it for the surface of the line.
+      let h = g;
+      for (let k = 0; k < 8 && h && !ids.has(h.id); k += 1) {
+        const next = ground(x, z, h.height - drop);
+        h = next && next.height < h.height ? next : null;
+      }
+      if (h && ids.has(h.id) && (y === null || h.height > y - drop)) g = h;
+    }
+    y = g ? g.height : (y ?? fallback);
+    heights.push(y);
+  }
+  return { step: path.length / n, heights };
+}
+
+// The height of a line at arc length s: its profile, or its flat surface
+// height when it has no profile.
+function heightAt(line, s) {
+  const h = line.heights;
+  if (!h) return line.height;
+  const f = clamp(s / h.step, 0, h.heights.length - 1);
+  const i = Math.min(Math.floor(f), h.heights.length - 2);
+  if (i < 0) return h.heights[0];
+  return h.heights[i] + (h.heights[i + 1] - h.heights[i]) * (f - i);
 }
 
 function place(npc, lines) {
   const line = lines[npc.line];
   const [x, z] = pathOffsetPoint(line.path, npc.s, npc.offset);
   const [tx, tz] = pathTangent(line.path, npc.s);
-  return { ...npc, x, z, y: line.height, fx: tx * npc.dir, fz: tz * npc.dir };
+  // The profile picks the correct level at a bridge. Sample at the feet
+  // as well: the verge can be considerably steeper than the centre line.
+  const profile = heightAt(line, npc.s);
+  const ground = line.ground?.(x, z, profile + 0.1);
+  const y = ground && line.ids.has(ground.id) ? ground.height : profile;
+  return { ...npc, x, z, y, fx: tx * npc.dir, fz: tz * npc.dir };
 }
 
 // True when a step from (fx, fz) to (x, z) goes deeper into one of the
@@ -128,9 +218,20 @@ function overlapsAny(list, i, x, z, r) {
 }
 
 // Spawns a seeded crowd. Returns { lines, npcs, tick, bumps }.
-export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
+// `ground` is the level ground sampler (see lineHeights). With it, the NPCs
+// stand on the ground of their line; without it, at the flat surface height
+// of the line (the tests).
+export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null } = {}) {
   const rand = seededRandom(seed);
   const lines = crowdLines(level, { sidewalkLines: mix.sidewalk?.lines ?? 0 });
+  if (ground) {
+    for (const line of lines) {
+      const ids = new Set(level.strips.filter((st) => st.kind === line.kind).map((st) => st.id));
+      line.ids = ids;
+      line.ground = ground;
+      line.heights = lineHeights(line.path, ground, ids, line.height);
+    }
+  }
   const npcs = [];
   const add = (type, lineIndex, sFor) => {
     const line = lines[lineIndex];
@@ -153,6 +254,7 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
           vz: 0,
           bump: 0,
           stuck: 0,
+          yieldSide: 0,
           phase: rand() * Math.PI * 2,
         },
         lines,
@@ -191,7 +293,9 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX } = {}) {
   return { lines, npcs, tick: 0, bumps: 0 };
 }
 
-// Steps the crowd by dt. `nia` is Nia's position [x, y, z] (or null).
+// Steps the crowd by dt. `nia` is Nia's position [x, y, z] (or null). The
+// crowd keeps her position of the last step (crowd.nia), so it reads her
+// motion with no change to the callers.
 // The NPCs move in order and each move checks the NPCs that moved before
 // it, so no two NPCs overlap after a step. `others` is an optional list of
 // { x, z, radius, vx, vz }: the NPC skaters (#134). The crowd sees them in
@@ -209,6 +313,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
   let bumps = crowd.bumps;
   const nx = nia ? nia[0] : 0;
   const nz = nia ? nia[2] : 0;
+  const motion = niaMotion(crowd.nia ?? null, nia, full);
 
   for (let i = 0; i < list.length; i += 1) {
     const n = list[i];
@@ -225,15 +330,26 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     // Slower NPCs ahead, and NPCs that come the other way in this lane.
     let blocked = false;
     let oncoming = false;
+    // The sides (line frame) where a faster NPC comes by from behind.
+    let passedLeft = false;
+    let passedRight = false;
     for (let j = 0; j < seen.length; j += 1) {
       if (j === i) continue;
       const o = seen[j];
       const dx = o.x - n.x;
       const dz = o.z - n.z;
       const along = dx * n.fx + dz * n.fz;
-      if (along <= 0 || along > CROWD.lookAhead) continue;
       const side = dx * rx + dz * rz;
       const clear = n.radius + o.radius + 0.3;
+      // An NPC beside this one, or a faster NPC that comes by from behind,
+      // near this NPC's side: this NPC does not step toward it.
+      const beside = along < n.radius + o.radius && along > -CROWD.passBehind && Math.abs(side) < clear + CROWD.passSide;
+      if (beside && (along > 0 || o.vx * n.fx + o.vz * n.fz > n.speed + 0.3)) {
+        if (n.dir * side > 0) passedRight = true;
+        else passedLeft = true;
+      }
+      if (along <= 0) continue;
+      if (along > CROWD.lookAhead) continue;
       if (Math.abs(side) >= clear) continue;
       const gap = along - n.radius - o.radius;
       const otherAlong = o.vx * n.fx + o.vz * n.fz;
@@ -244,24 +360,31 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     // Pass in the middle lane, but not when an NPC comes the other way.
     if (blocked && !oncoming) target = n.dir * line.passLane;
     if (oncoming) target = n.dir * maxOff;
+    // Do not step toward an NPC beside, or a faster NPC that comes by.
+    if ((target > n.offset && passedRight) || (target < n.offset && passedLeft)) target = n.offset;
 
-    // Give way to Nia: step to the side away from her and slow down.
-    let niaOffset = null;
-    if (nia) {
-      const dx = nx - n.x;
-      const dz = nz - n.z;
-      const d = Math.hypot(dx, dz);
-      if (d < CROWD.giveWayDistance) {
-        niaOffset = n.offset + n.dir * (dx * rx + dz * rz);
-        target = niaOffset >= n.offset ? -maxOff : maxOff;
-        want = Math.min(want, n.cruise * 0.6);
-      }
+    // Give way to Nia: when her line comes near, step to the side away from
+    // it and slow down. This comes after the pass, so an NPC does not pass
+    // into her line.
+    const plan = giveWay(n, motion, {
+      maxOff,
+      niaRadius: CROWD.niaRadius,
+      lateralSpeed: CROWD.lateralSpeed,
+      path: line.path,
+      passedLeft,
+      passedRight,
+    });
+    n.yieldSide = plan ? plan.side : 0;
+    if (plan) {
+      target = plan.target;
+      want = Math.min(want, plan.want);
     }
     target = clamp(target, -maxOff, maxOff);
 
     const accel = CROWD.accel * dt;
     n.speed = clamp(want, n.speed - accel, n.speed + accel);
-    const latStep = clamp(target - n.offset, -CROWD.lateralSpeed * dt, CROWD.lateralSpeed * dt);
+    const step = (plan?.turning ? 1.5 : CROWD.lateralSpeed) * dt;
+    const latStep = clamp(target - n.offset, -step, step);
     let s = n.s + n.dir * n.speed * dt;
     let dir = n.dir;
     if (s > line.path.length - 1 || s < 1) {
@@ -289,8 +412,9 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     if (!moved) n.speed = 0;
     n.vx = (n.x - ox) / dt;
     n.vz = (n.z - oz) / dt;
+    // An NPC that waits for Nia is not stuck: it does not turn around.
     const progressed = Math.hypot(n.vx, n.vz) > 0.05;
-    n.stuck = progressed ? 0 : n.stuck + dt;
+    n.stuck = progressed || plan ? 0 : n.stuck + dt;
     if (n.stuck > CROWD.stuckTime) {
       Object.assign(n, place({ ...n, dir: -n.dir }, lines));
       n.stuck = 0;
@@ -315,7 +439,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     n.lean = (n.bump / CROWD.bumpTime) * CROWD.maxLean;
     n.phase += dt * (1 + n.speed * 2);
   }
-  return { lines, npcs: list, tick: crowd.tick + 1, bumps };
+  return { lines, npcs: list, tick: crowd.tick + 1, bumps, nia: motion };
 }
 
 // The smallest gap between two NPC circles (m). Negative means an overlap.

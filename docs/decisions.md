@@ -4465,6 +4465,24 @@ Use the 30 Hz MetaHuman Animator Color take already sampled for Marcus. The sour
 
 To compare, run the Eastside sequence in `e2e/skater-face.spec.js` at 60 Hz with clear afternoon light. Hold TRICK through the first landing and release it before the second. Replay the same clip changes, pending inputs and bank in the PBR model viewer with the body still, from the front and 38 degrees off-axis. Check the lashes against both lids, the teeth as the lips close, and the hairline as the brows move.
 
+## 2026-12-13 — The crowd reads Nia's motion and clears her line (#483)
+
+On the 3 m west Freedom connector, the crowd overlapped Nia 3 to 5 times in each pass, and the NPC skaters braked hard in front of her on the Eastside Trail.
+
+- Each walk line (sidewalk or path) gets the width of its own strips, at most 3.5 m. Before, every walk line got the width of the narrowest path of the level (1.8 m). Walkers keep right at a quarter of the width, at least 0.45 m.
+- The crowd gives way when Nia's line will come within the two radii plus 0.4 m in the next 3 s (or within 9 m for a slow approach). The NPC goes to the side of its line away from her line and keeps that side until she has passed. It crosses her line only when it can get there first. It does not slow down for a Nia who has passed. The rule is `src/sim/npc/give-way.js`. The crowd and the NPC skaters read her motion from her last position.
+- When Nia moves more across the line of a crowd NPC than along it (she turns at a junction), the NPC holds its place and slows down. It does not try to step out of her way, because the step can go into her new line.
+- An NPC skater sees a moving Nia at the point where she will meet it, on its route at her offset. It steers clear early and does not brake for her. Her line comes first: its lane stays on its own side of her line and never crosses it. A Nia who stands still is an obstacle at her position, as before.
+- A crowd NPC does not step sideways toward an NPC beside it, or toward a faster NPC that comes by from behind (found by the line check after the review fixes).
+- The crowd stands on the ground. Before, each crowd NPC stood at the flat height of its line (0.05 m to 0.15 m), but the Eastside ground near the spawn is about 24 m high, so the crowd was under the ground and not visible. Now each line has a height profile from the level ground sampler. `src/main.js` passes the sampler to `createCrowd` (a one-line hook in two places).
+- Evidence: 3 seeds, 2 lines, both directions, with a 3 s crowd warm-up and with none. Overlaps 23 → 0, NPC skater brakes near Nia 36 → 12, stuck turns 1 → 0. Browser rides show the crowd on the path. [Report](../reports/crowd-line-483/README.md)
+
+### 2026-12-15 follow-up to #483 after the continuity audit (#615)
+
+The steering replay rounds corners that a constant-speed ride on the polyline misses. Wide groups use the outside of a bend when they have time to cross. Joggers allow time to slow at a junction, and NPC skaters hold their side until the rider clears their flank. Walkers in the camera pool also read overtakes, including a wait before crossing the trail to a bench.
+
+The line profile selects the deck. A sample at the feet follows the slope across that deck. A reset reuses the initial seeded crowd and profiles built with the level sampler before the cars are added. Each simulation step copies the NPCs.
+
 ## 2026-12-14 — Prepare near NPC outfits before the first close-up (#489)
 
 Compile both skater detail levels against the scene pass's render target. Three selects a different program when drawing straight to the canvas, so repeat the warm-up if the governor drops post-processing. Feed the renderer one shared near-model texture per frame after the NPCs settle.
@@ -4670,3 +4688,19 @@ At 100 BPM on desktop, lateral hip travel between kicks rose from 0.6 to 11.7 cm
 Use the fixed versions of Bankhead Bounce and Snap Lean. Sample the accents in local space once per player asset so they follow Marcus through turns and crossfades. The learned residuals stay in the offline evaluation, which can load the original GLB tracks for comparison. Give each desktop player private finger weights so the Bankhead curls show up in the mesh.
 
 Add A-Town Stomp after Snap Lean in Marcus’s one-button set and at the end of his legacy groove cycle. The ten directional slots are full. Score the four counts at 75 points per beat. Keep the hop in the pose and carry its height through both wheel solvers. The controller still treats it as a rolling dance.
+
+## 2026-12-15 — Off-centre shoulder passes (#483)
+
+Keep the trail shoulder minimum for ordinary passing. A pedestrian yielding to a rider can use the inside lane and leave a conversation or group to get there. At speed allow a longer look and a brisk step. For opposing NPC skaters compare encounter times before reacting to a projected player position, leaving time for the final sidestep. On the seed-1 Eastside regressions the walker's closest distance rose from 0.55 to 1.40 m and the minimum opposing skater distance across the two fast shoulder passes rose from 0.16 to 0.87 m.
+
+## 2026-12-15 — Detailed trail crowd on High PBR (#483)
+
+Use the pedestrian pool's decoded people, outfit textures, animations and dog, and clone the city bike that the prop layer already loads. Fit the hoodie rig to the crank and grips or to a quad skate stride. This avoids requesting a separate cyclist at startup. Prepare the 40 actors nearest first through the stream budget. Draw the rigs inside 75 m and keep the instanced figures for the distance, missing assets, loading and other presets.
+
+## 2026-12-15 — Closely spaced trail overtakes (#483)
+
+Keep a moving rider in the lane plan when the pilot can stay on its own side. For a shoulder crossing, wait only if the time after the last upcoming opposing pass covers both the crossing and the rider clearance at the pilot's lateral speed. Apply the contact limit to the NPC during turns and tricks.
+
+## 2026-12-15 — Cyclist grip and contact (#483)
+
+The shared pedestrian has wrist joints and fixed fingers. Shape a cyclist-only copy of each LOD in bind pose and align both palms with the swept grips. Reuse the ride clip with shorter crank arms, level treads and separate sole heights so the seated rider can reach the pedals through a revolution.

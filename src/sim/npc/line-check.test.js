@@ -140,6 +140,9 @@ describe("crowd line check on the Eastside level (#483)", () => {
       for (const r of [...rides, ...fresh]) {
         const where = `${r.line} ${r.dir} seed ${seed}`;
         expect(r.overlaps, where).toEqual([]);
+        // On the seed-3 Willoughby return two pilots crossed during
+        // their turnaround even though both missed the player.
+        expect(r.skaterPairGap, where).toBeGreaterThan(0);
         expect(r.stops, where).toEqual([]);
         expect(r.turns, where).toEqual([]);
         expect(r.bumps, where).toBe(0);

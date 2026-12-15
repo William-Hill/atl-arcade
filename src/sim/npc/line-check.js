@@ -64,7 +64,7 @@ const round = (v, k = 100) => Math.round(v * k) / k;
 // One ride. `points` is Nia's line ([x, z] list). Options: `seed` (the crowd
 // seed), `speed`, `skaters` (true: add the NPC skaters of the level), `env`
 // and `skaterEnv` (the skate env of the NPC skaters). Returns
-// { length, duration, overlaps, stops, turns, brakes, closest, bumps }.
+// { length, duration, overlaps, stops, turns, brakes, closest, skaterPairGap, bumps }.
 export function ridePass(level, points, { seed = 1, speed = LINE_CHECK.speed, dt = LINE_CHECK.dt, warmup = LINE_CHECK.warmup, near = LINE_CHECK.near, skaters = false, env = FLAT_GROUND, skaterEnv = { grindables: [] } } = {}) {
   const line = createPath(points);
   let crowd = createCrowd(level, { seed });
@@ -83,6 +83,7 @@ export function ridePass(level, points, { seed = 1, speed = LINE_CHECK.speed, dt
   const open = { overlap: new Map(), stop: new Map(), turn: new Map(), brake: new Map() };
   const bumps0 = crowd.bumps;
   let closest = Infinity;
+  let skaterPairGap = Infinity;
   const ticks = Math.ceil(line.length / speed / dt);
   for (let k = 0; k <= ticks; k += 1) {
     const t = k * dt;
@@ -110,8 +111,13 @@ export function ridePass(level, points, { seed = 1, speed = LINE_CHECK.speed, dt
         addEvent(turns, open.turn, key, round(t), { id: key, type: n.type, s: round(s, 10) });
       }
     });
-    for (const n of npcSkaters?.npcs ?? []) {
+    const pilots = npcSkaters?.npcs ?? [];
+    for (const [i, n] of pilots.entries()) {
       const [sx, , sz] = n.skater.position;
+      for (let j = 0; j < i; j += 1) {
+        const [px, , pz] = pilots[j].skater.position;
+        skaterPairGap = Math.min(skaterPairGap, Math.hypot(px - sx, pz - sz) - 2 * LINE_CHECK.skaterRadius);
+      }
       const d = Math.hypot(sx - x, sz - z);
       const gap = d - LINE_CHECK.skaterRadius - CROWD.niaRadius;
       closest = Math.min(closest, gap);
@@ -124,5 +130,5 @@ export function ridePass(level, points, { seed = 1, speed = LINE_CHECK.speed, dt
       }
     }
   }
-  return { length: round(line.length, 10), duration: round(ticks * dt), overlaps, stops, turns, brakes, closest: round(closest), bumps: crowd.bumps - bumps0 };
+  return { length: round(line.length, 10), duration: round(ticks * dt), overlaps, stops, turns, brakes, closest: round(closest), skaterPairGap, bumps: crowd.bumps - bumps0 };
 }

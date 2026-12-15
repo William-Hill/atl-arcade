@@ -1,5 +1,7 @@
 # Crowd line on the Willoughby line and the west connector (#483)
 
+See [matched T4 rides](T4.md) for the December 15 steering replays after #615, including both riders, North Avenue, delayed loading and event timestamps.
+
 December 14, 2026. Before: `main` at `1517d59`. After: this branch on `main` at `58cb8d1` (with the #475 work), with the fixes from the CodeRabbit review. Lane L5 of train 3 (#564).
 
 ## Method

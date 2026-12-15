@@ -33,7 +33,7 @@ try {
     ? takes.map(view => danceName + "    /    90 BPM    /    " + view)
     : ["Push into a turn    /    Normal speed", "Push into a turn    /    Half speed"];
   const labels = bankhead
-    ? ["BEFORE  /  Current gameplay", "AFTER  /  Side-to-side bounce", "AFTER  /  Side-to-side bounce + ML"]
+    ? ["BEFORE  /  Current gameplay", "AFTER  /  One rise per sweep", "AFTER  /  One rise per sweep + ML"]
     : dance
     ? ["BEFORE  /  Current gameplay", "AFTER  /  Fixed elbow bend", "AFTER  /  Fixed bend + ML"]
     : ["Before  /  Current gameplay", "After  /  Hand corrections", "After  /  Hand corrections + ML"];

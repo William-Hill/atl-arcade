@@ -39,6 +39,18 @@ export function danceScore(frames, original, bpm) {
   });
 }
 
+// Measure vertical acceleration per beat so the same arc scores alike
+// at different tempos. Keep the entry/exit speed guards separate.
+function rmsBounce(frames, height) {
+  const step = frames[1].phase - frames[0].phase;
+  const y = frames.map(height);
+  const squared = y.slice(2).map((next, i) => {
+    const acceleration = (next - 2 * y[i + 1] + y[i]) / (step * step);
+    return acceleration ** 2;
+  });
+  return Math.sqrt(mean(squared));
+}
+
 export function bankheadScore(frames, original) {
   const guards = motionGuards(frames, original);
   const active = frames.filter(frame => frame.phase >= 1 && frame.phase < 5);
@@ -62,24 +74,24 @@ export function bankheadScore(frames, original) {
   const travel = points => Math.max(...points) - Math.min(...points);
   const torso = [];
   const follow = [];
+  const shoulderY = frame => mean(frame.shoulders.map(point => point[1]));
+  const wristHeights = [0, 1].map(i => frame => frame.wrists[i][1]);
+  const arcs = [];
+  const shrugs = [];
   for (let beat = 1; beat < 5; beat++) {
     const side = beat % 2 ? -1 : 1;
     const accent = active.filter(frame => Math.abs(frame.phase - beat - 0.5) <= 0.125);
+    // High through center, low at each side. Check both the visible arc
+    // and the shoulder lift relative to the hips on every sweep.
+    const centerFrames = frames.filter(frame => Math.abs(frame.phase - beat) <= 0.125);
+    const drop = height => mean(centerFrames.map(height)) - mean(accent.map(height));
+    arcs.push(drop(shoulderY), ...wristHeights.map(drop));
+    shrugs.push(drop(frame => shoulderY(frame) - frame.hip));
     torso.push(side * mean(accent.map(torsoZ)));
     // Check each hand. One sweeping wrist can mask a stationary one.
     for (const [i, center] of neutral.entries()) {
       follow.push(side * (mean(accent.map(frame => wristZ(frame, i))) - center));
     }
-  }
-  // Remove the knee bounce and measure each half-beat separately.
-  const pulses = [];
-  const offsets = [];
-  for (let start = 1; start < 5; start += 0.5) {
-    const window = active.filter(frame => frame.phase >= start && frame.phase < start + 0.5);
-    const heights = window.map(frame => mean(frame.shoulders.map(point => point[1])) - frame.hip);
-    const peak = Math.max(...heights);
-    pulses.push(peak - Math.min(...heights));
-    offsets.push(Math.abs(window[heights.indexOf(peak)].phase - start - 0.25));
   }
   return validate({
     meanErrorCm: mean(spans.map(span => Math.abs(span - 2 * wristOffset))) * 100,
@@ -92,8 +104,10 @@ export function bankheadScore(frames, original) {
     maxThumbGapCm: Math.max(...active.map(frame => frame.hands.thumbGap)) * 100,
     minSideMarginCm: Math.min(...margins) * 100,
     minWristAboveElbowCm: Math.min(...lifts) * 100,
-    maxShrugOffsetBeats: Math.max(...offsets),
-    shoulderRangeCm: mean(pulses) * 100,
+    minArcCm: Math.min(...arcs) * 100,
+    minShrugCm: Math.min(...shrugs) * 100,
+    shoulderRmsPerBeat2: rmsBounce(active, shoulderY),
+    wristRmsPerBeat2: Math.max(...wristHeights.map(height => rmsBounce(active, height))),
     ...guards,
   });
 }

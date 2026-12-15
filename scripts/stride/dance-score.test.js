@@ -36,9 +36,9 @@ function bankheadReplay() {
   return replay(0).map(frame => {
     const phase = frame.tick / 30;
     const center = 0.05 * Math.sin(Math.PI * phase);
-    const height = frame.hip + 0.5 - 0.03 * Math.cos(4 * Math.PI * phase);
+    const height = 1.5 + 0.03 * Math.cos(2 * Math.PI * phase);
     return {
-      ...frame, phase, hipZ: 0, hands: { extension: -0.02, thumbGap: 0.015 },
+      ...frame, phase, hip: 1, hipZ: 0, hands: { extension: -0.02, thumbGap: 0.015 },
       shoulders: [-1, 1].map(sign => [0, height, center + sign * 0.2]),
       elbows: [-1, 1].map(sign => [0.1, height - 0.25, center + sign * 0.22]),
       wrists: [-1, 1].map(sign => [0.25, height - 0.1, center + sign * 0.155]),
@@ -53,8 +53,10 @@ it("scores a compact Bankhead Bounce relative to the moving chest and hips", () 
   expect(score.meanSpanCm).toBeCloseTo(31);
   expect(score.minSideMarginCm).toBeCloseTo(15.5);
   expect(score.minWristAboveElbowCm).toBeCloseTo(15);
-  expect(score.shoulderRangeCm).toBeCloseTo(6, 0);
-  expect(score.maxShrugOffsetBeats).toBeLessThan(1 / 30);
+  expect(score.minArcCm).toBeGreaterThan(5);
+  expect(score.minShrugCm).toBeGreaterThan(5);
+  expect(score.shoulderRmsPerBeat2).toBeLessThan(1);
+  expect(score.wristRmsPerBeat2).toBeLessThan(1);
 });
 
 it("detects either forearm crossing even with correct wrist spacing and during exit", () => {
@@ -77,16 +79,32 @@ it("catches an open hand even with the wrists in position", () => {
   expect(score.maxThumbGapCm).toBeCloseTo(6);
 });
 
+it("catches the old double bounce and a hitch in just one wrist", () => {
+  const frames = bankheadReplay();
+  for (const frame of frames) {
+    for (const shoulder of frame.shoulders) {
+      shoulder[1] = 1.5 - 0.03 * Math.cos(4 * Math.PI * frame.phase);
+    }
+  }
+  frames[95].wrists[1][1] += 0.02;
+  const score = bankheadScore(frames, bankheadReplay());
+  expect(score.minArcCm).toBeCloseTo(0);
+  expect(score.shoulderRmsPerBeat2).toBeGreaterThan(2);
+  expect(score.wristRmsPerBeat2).toBeGreaterThan(2.5);
+});
+
 it("detects a late shrug and a dropped hand", () => {
   const frames = bankheadReplay();
   for (const frame of frames) {
-    if (frame.phase >= 4 && frame.phase < 4.5) {
-      for (const shoulder of frame.shoulders) shoulder[1] = frame.hip + frame.phase;
+    if (frame.phase >= 3.75 && frame.phase < 4.75) {
+      for (const shoulder of frame.shoulders) {
+        shoulder[1] = 1.5 - 0.03 * Math.cos(2 * Math.PI * frame.phase);
+      }
     }
   }
   frames[90].wrists[0][1] = frames[90].elbows[0][1] - 0.01;
   const score = bankheadScore(frames, bankheadReplay());
-  expect(score.maxShrugOffsetBeats).toBeGreaterThan(0.2);
+  expect(score.minShrugCm).toBeLessThan(0);
   expect(score.minWristAboveElbowCm).toBeCloseTo(-1);
 });
 

@@ -4400,6 +4400,8 @@ For Marcus, use the carve torso above the beat-matched Coast legs. Bank the whol
 
 SPIN up and the ninth ground tap select `dance_atlrydin` for both players. Nia glides on the left skate first and Marcus on the right. Each model supplies its own eight-beat clip. Start the weight transfer over 0.8 beats and bring both skates onto the pavement as the blend finishes. Use the controller’s time tolerance at the dance boundary so 288 steps at 60 Hz complete the 4.8-second move. Play each stride facing forward and let the animation loop on a held repeat. SPIN down selects Sit Spin. See the [beat sheet, sources and rebuild](characters/atl-dance-references.md#playable-variations-and-rebuild).
 
+**Review follow-up (2026-12-14, #595).** Use [Marcus’s playable eight counts](review/marcus-atl-rydin.md) as the comparison for the rink session. The stills informed posture. Record the skater’s own timing and credit under their written agreement before using their take to revise the editable stride.
+
 ## 2026-12-14 — Match Marcus’s rail transfer and recovery to contact (#593)
 
 Give Marcus up to 80 ms more to reach a high or distant bar, capped by the remaining ride time. Blend out of the grind over 240 ms (260 ms for Makio and Unity). During descent, use the floor under the player and vertical velocity to estimate time to contact. Start releasing a held grab up to 50 ms earlier so the skates can unfold.

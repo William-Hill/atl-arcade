@@ -1,8 +1,8 @@
 # Eastside Trail desktop audit · #477
 
-At `d4d94e2b`, the 2,045.54 m Ponce City Market to Krog District line passes #18's desktop median FPS gate in both directions. Cold transfer exceeds the 25 MB gate by **35,757,411 bytes**. The route still has local collision, camera and depth faults.
+At `d4d94e2b`, the 2,045.54 m Ponce City Market to Krog District line passes #18's desktop median FPS gate in both directions at **58.8 FPS**. Public cold transfer exceeds the 25 MB gate by **23,465,069 bytes** using the repo's CDP metric. The route still has local collision, camera and depth faults.
 
-## Uncaptured benchmark
+## Original loopback benchmark
 
 Windows Chrome 156.0.8078.47, headless Playwright, ANGLE NVIDIA Tesla T4 Direct3D11, Vite production preview on loopback. High PBR, full post, 1280 × 720 at DPR 1, fixed quality, normal follow camera, free skate, muted, Nia, seed 1. The scene had 40 crowd members, 90 pedestrians, five loaded NPC skaters, 68 moving and 450 parked vehicles.
 
@@ -13,7 +13,9 @@ Windows Chrome 156.0.8078.47, headless Playwright, ANGLE NVIDIA Tesla T4 Direct3
 
 The page reached `atl:first-frame` at 24,600.4 ms from navigation. Loading starts at the usual Freedom spawn. The clock for each leg starts with the scripted reset after the models settle. Each leg uses one input sequence without resets, screenshots or video. `frameStats` skips the first five samples per leg. The stall counts and worst ten per leg include them. North's worst after those five was 82.9 ms at 01:44.0495, station 1,123.46 m. Timing comes from the game's frame clock, paired with positions from the recorder. These are single traversals. The cold start and load times depend on this host.
 
-CDP summed `Network.loadingFinished.encodedDataLength` with cache disabled, from navigation through network idle at Krog. All 171 responses succeeded. South transferred **60,757,411 bytes**. Returning on the same page added zero bytes. GLBs account for 53,537,400 bytes, including 36,086,584 bytes across 30 location files intercepted in the fallback pass. The other major groups were WASM (3,275,077), WebP (1,932,140) and JS (1,121,171). This includes spawn, player, props and the whole main route. Independently restarted side tests are excluded from this sum.
+The original local trace predates the player assertion. It records the requested Nia run without `meta.player`. It also used Playwright's page-level `networkidle`, which can resolve on an earlier idle period. The public rerun below checks the player and waits for fresh network quiet after each leg.
+
+CDP summed `Network.loadingFinished.encodedDataLength` with cache disabled from navigation to Krog. All 171 responses succeeded. South transferred **60,757,411 bytes**. Returning on the same page added zero bytes. GLBs account for 53,537,400 bytes, including 36,086,584 bytes across 30 location files intercepted in the fallback pass. The other major groups were WASM (3,275,077), WebP (1,932,140) and JS (1,121,171). This includes spawn, player, props and the whole main route. Independently restarted side tests are excluded from this sum.
 
 | Largest responses | Encoded bytes |
 | --- | ---: |
@@ -27,6 +29,30 @@ CDP summed `Network.loadingFinished.encodedDataLength` with cache disabled, from
 | irwin-krog | 1,893,039 |
 
 [Full HTTP inventory, worst frames and coordinates](benchmark.json) · [Browser geometry samples](geometry.json)
+
+## Public production benchmark
+
+Two fresh Chrome runs on [the public deployment](https://skate-atl.vercel.app/) loaded `/assets/main-DyvU5uhX.js` with the same 171 response paths and multiplicities as loopback. The final run verified `meta.player = nia`, the bundle, Tesla T4 D3D11, high PBR and the same population and camera settings as above. First frame took 23,012 ms. The PR preview returned HTTP 302. CI's smoke job accepted the protected preview and skipped its browser steps. The geometry spec ran locally. The public benchmark used a separate Playwright browser.
+
+| Leg | Wall time | Scored frames | Median FPS | Mean / p95 ms | >50 / >100 ms | Worst frame, end time, station from Ponce |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| South, cold page | 233.3668 s | 11,278 | 58.8 | 20.6 / 33.9 | 66 / 10 | 366.3 ms at 02:29.7660, 1,307.32 m |
+| North, same page | 229.5835 s | 10,872 | 58.8 | 21.1 / 33.9 | 22 / 0 | 99.9 ms at 00:00.1171, 2,045.53 m |
+
+The southbound stall recurred at the same station as on loopback. North's worst after the five startup frames was 66.9 ms at 00:50.2672, 1,602.77 m. Each leg completed before its network wait. The script tracks HTTP request IDs from dispatch, including requests awaiting headers, through completion. It requires zero pending requests and a fresh second of quiet after movement or the last network change, whichever is later. This added 1,006 ms at Krog and 1,010 ms at Ponce outside the frame clock. The return added zero bytes.
+
+| Responses | Loopback CDP bytes | Public CDP bytes | CDP reduction | Public encoded body bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 80 GLBs | 53,537,400 | 43,308,829 | 10,228,571 | 43,269,917 |
+| 2 WASM | 3,275,077 | 1,194,194 | 2,080,883 | 1,192,861 |
+| 89 other | 3,944,934 | 3,962,046 | −17,112 | 3,945,885 |
+| **171 total** | **60,757,411** | **48,465,069** | **12,292,342** | **48,408,663** |
+
+CDP counts 56,406 bytes of response overhead above Navigation and Resource Timing's `encodedBodySize`. Both public runs matched the independent body inventory exactly, **23,408,663 bytes over budget** even before overhead. The first pass counted 48,465,090 CDP bytes, 21 more than the final pass. All 171 final responses returned HTTP 200 over HTTP/2. Chrome received 128 with Brotli and 43 with identity encoding. Brotli covered all GLBs and WASM. Their uncompressed local files totalled 53,515,240 and 3,274,523 bytes respectively, counting the two fetches of `ledge_planter`.
+
+The largest public bodies were Ponce Trail (4,302,550 bytes), Ralph McGill Bridge (2,832,074), skater transfer (2,318,388), Mariposa (1,794,856) and Inman Village (1,755,179). Rapier WASM accounted for 1,132,299 bytes. The one `geo-mesh-worker-BGe_pMtl.js` response contributed 47,335 body bytes and 47,508 CDP bytes inside the JS total. The game imports that module with `?worker&inline`. Chrome started four distinct blob workers for the two mesh shards, far terrain and props. Four more workers shared another blob URL. The browser reported no level worker failure or additional HTTP worker script.
+
+[Public inventory, worker counts and worst frames](benchmark-public.json) · [Local inventory](benchmark.json)
 
 ## Route and references
 
@@ -65,7 +91,7 @@ In the route table, metres are travelled XZ distance, so cutting bends shortens 
 
 Use the ride names with `ONLY` below. Times start at that ride's first input. Positions are local metres (x east, z south). The [observations](observations.csv) give the surface, time, station or distance into each ride, and 3D position. Each contact counter counts simulation ticks. A sustained contact can produce many ticks.
 
-* **Reduce cold Eastside transfer and investigate streaming stalls** (#18, #477, opening frames related to #613). Reproduce with `bench`. Inspect the 267.1 ms and 416.3 ms frames around 1,304–1,307 m and the first push near 0 m. Trace decoding, upload and shader work before attributing stalls to a particular file. Recheck the byte inventory against 25,000,000 bytes.
+* **Reduce cold Eastside transfer and investigate streaming stalls** (#18, #477, opening frames related to #613). Reproduce with `bench`. Inspect the local 267.1 ms and 416.3 ms frames around 1,304–1,307 m and the first push near 0 m. Trace decoding, upload and shader work before attributing stalls to a particular file. Recheck the public byte inventory against 25,000,000 bytes.
 * **Keep the follow camera clear of the North Avenue approach** (zone 1). Take `1-approach` west around (−46.77, −724.68). At 60 Hz the projected skater leaves the frustum for 11 samples (12.233–12.400 s) and the camera cuts into the model. Reverse on `1-return` near (−39.72, −724.36) at 9.633–9.783 s, or use `1-comparison` at 5.217–5.400 s. Check both directions with and without the package.
 * **Smooth the Ralph McGill north landing** (zone 3, [F1](../zone3-geometry/README.md), #611). Ride `south` to 675.89 m, 01:17.267. Probe the deck `w83291376` from (213.528, −316.633) to (214.169, −315.865). The height drops 0.469089 m over one metre, **46.91%**. Normal Y is 0.95783, below the 0.97 ramp threshold. Regrade and repeat the 25 cm sweep in both travel directions. The scoped test caps regression at the measured envelope.
 * **Let a stopped skater turn uphill south of Ralph** (zone 3). In `turn--275`, ride south past z = −275 and brake at (253.3, −268.2). Hold brake and steer through a half turn, then push. Nia moves south again and bonks near (281.4, −232.5) at 19.733 s in the 60 Hz replay. The route ends 81.57 m from the intended return, with 17 bonk ticks. In `ralph-deck`, approach from the south and turn on the deck at (236.6, −289.3). Nia recrosses and ends within 0.26 m. Check the heading through the brake release on the grade.
@@ -83,6 +109,8 @@ Two other glancing contacts cleared without a bonk. `4-steel-at-grade-access-ret
 Use Node 24 with LF checkout. Run `npm run build` and serve `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`. Set `CHROME` to the Windows Chrome executable. Run these individually, with the benchmark on an otherwise idle GPU.
 
 ```sh
+EASTSIDE_URL=https://skate-atl.vercel.app/ EXPECT_BUNDLE=main-DyvU5uhX.js \
+  CONTINUITY_OUT=reports/capture/production node scripts/zones/continuity.mjs bench
 node scripts/zones/continuity.mjs bench
 node scripts/zones/continuity.mjs loaded
 node scripts/zones/continuity.mjs fallback
@@ -93,6 +121,8 @@ node scripts/zones/continuity-summary.mjs
 npx playwright test e2e/eastside-continuity.spec.js --project=chromium
 ```
 
-Outputs go to `reports/capture/continuity`. Each run has a manifest with screenshots, per-shot package states for zones 2–7, events, renderer, network and timings. Each ride has a sample trace. To focus on one or more names, set `ONLY` to a regular expression and `SIDE_FPS=60` for a tick-by-tick side or turn replay. These writes use a `-subset` suffix. The normal main pass renders at 30 Hz and the side sweep at 12 Hz with 60 Hz physics. The continuous film uses the stage in the render callback. The matched screenshots include the HUD. Map data © OpenStreetMap contributors.
+The first command targets the public deployment and stops on a different main bundle. It writes `nia-bench.json` and both frame logs under `reports/capture/production`. Use the manifest as `benchmark-public.json` for the live report. The other commands default to loopback and `reports/capture/continuity`. The summary script copies its local benchmark to `benchmark.json`.
+
+The capture manifests include screenshots, per-shot package states for zones 2–7, events, renderer, network and timings. Each ride has a sample trace. To focus on one or more names, set `ONLY` to a regular expression and `SIDE_FPS=60` for a tick-by-tick side or turn replay. These writes use a `-subset` suffix. The normal main pass renders at 30 Hz and the side sweep at 12 Hz with 60 Hz physics. The continuous film uses the stage in the render callback. The matched screenshots include the HUD. Map data © OpenStreetMap contributors.
 
 Encode the numbered stage frames with `ffmpeg -framerate 30 -start_number 1 -i reports/capture/continuity/frames/%d.jpg -c:v libx264 -pix_fmt yuv420p -movflags +faststart Ponce-to-Krog.mp4`. Use a fresh output directory per build. The geometry spec runs against the repository's separate development server and attaches the JSON probe to the Playwright result. Physical phones and the five-person cold start remain with [#469](https://github.com/William-Hill/atl-arcade/issues/469) and [#266](https://github.com/William-Hill/atl-arcade/issues/266).

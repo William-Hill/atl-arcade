@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 import baseline from "../../reports/eastside-baseline/replay.json" with { type: "json" };
 import { createLevelEnv } from "../../src/level/ground.js";
@@ -34,13 +35,66 @@ function packageNames() {
   }));
 }
 
+// A previous page-load idle event cannot certify a later ride. Count HTTP
+// requests from dispatch (including time before headers) through completion.
+async function network(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const requests = new Map();
+  const pending = new Map();
+  const failures = [];
+  let lastChange = 0;
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  cdp.on("Network.requestWillBeSent", ({ requestId, request, redirectResponse }) => {
+    if (!/^https?:/.test(request.url)) return;
+    // Redirects reuse an ID and would overwrite the first response.
+    if (redirectResponse) failures.push("Redirect to " + new URL(request.url).pathname);
+    pending.set(requestId, new URL(request.url).pathname);
+    lastChange = performance.now();
+  });
+  cdp.on("Network.responseReceived", ({ requestId, response }) => {
+    if (!pending.has(requestId)) return;
+    const encoding = response.headers["content-encoding"] ?? response.headers["Content-Encoding"] ?? "identity";
+    requests.set(requestId, {
+      path: pending.get(requestId), status: response.status, encoding, protocol: response.protocol,
+    });
+  });
+  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
+    if (!pending.delete(requestId)) return;
+    lastChange = performance.now();
+    const file = requests.get(requestId);
+    if (file) file.bytes = encodedDataLength;
+    else failures.push("Missing response " + requestId);
+  });
+  cdp.on("Network.loadingFailed", ({ requestId, errorText }) => {
+    if (!pending.has(requestId)) return;
+    failures.push(pending.get(requestId) + " " + errorText);
+    pending.delete(requestId);
+    lastChange = performance.now();
+  });
+  async function settle() {
+    const start = performance.now();
+    lastChange = start;
+    while (pending.size || performance.now() - lastChange < 1000) {
+      assert.ok(performance.now() - start < 60000, "Network did not settle: " + [...pending.values()]);
+      await delay(100);
+    }
+    assert.deepEqual(failures, []);
+    return Math.round(performance.now() - start);
+  }
+  return { requests, settle };
+}
+
 async function open(browser, skater, fallback = false) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => {
+    performance.setResourceTimingBufferSize(2000);
     document.addEventListener("webglcontextlost", () => { window.lostContext = true; }, true);
   });
+  const workers = new Map();
+  page.on("worker", worker => workers.set(worker.url(), (workers.get(worker.url()) ?? 0) + 1));
   const blocked = new Set();
   if (fallback) {
     const names = packageNames();
@@ -53,34 +107,29 @@ async function open(browser, skater, fallback = false) {
     });
   }
   page.on("console", msg => {
+    if (msg.text().includes("level worker failed")) errors.push(msg.text());
     if (msg.type() !== "error") return;
     const path = new URL(msg.location().url || "about:blank").pathname;
     if (!blocked.has(path)) errors.push(msg.text());
   });
-  const cdp = await page.context().newCDPSession(page);
-  const requests = new Map();
-  await cdp.send("Network.enable");
-  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  cdp.on("Network.responseReceived", ({ requestId, response }) => {
-    if (response.url.startsWith("http")) requests.set(requestId, { path: new URL(response.url).pathname, status: response.status });
-  });
-  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
-    const file = requests.get(requestId);
-    if (file) file.bytes = encodedDataLength;
-  });
+  const { requests, settle } = await network(page);
   const url = process.env.EASTSIDE_URL || "http://127.0.0.1:4173/";
-  await page.goto(url + "?level=beltline&run=free&quality=high&look=pbr&governor=0&mute=1&npcseed=1&skaters=1&skater=" + skater);
+  await page.goto(url + "?level=beltline&run=free&quality=high&look=pbr&governor=0&mute=1&npcseed=1&skaters=1&skater=" + skater, { timeout: 120000 });
   await page.waitForFunction(() => window.__atl?.level.props?.loaded && __atl.skaterModel.loaded &&
     __atl.frames > 30 && __atl.skaters?.settled, null, { timeout: 180000 });
   const meta = await page.evaluate(() => {
     const gl = document.querySelector("#stage").getContext("webgl2");
     return {
+      origin: location.origin,
+      bundle: new URL(document.querySelector('script[type="module"][src*="main-"]').src).pathname,
       renderer: gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL),
       firstFrameMs: performance.getEntriesByName("atl:first-frame")[0].startTime,
       player: __atl.skaterModel.name, render: __atl.render, crowd: __atl.npcs.count, peds: __atl.peds.count, cars: __atl.cars.moving,
       parked: __atl.cars.parked, skaters: __atl.skaters.loaded,
     };
   });
+  meta.chrome = browser.version();
+  if (process.env.EXPECT_BUNDLE) assert.equal(meta.bundle, "/assets/" + process.env.EXPECT_BUNDLE);
   console.log(meta);
   assert.match(meta.renderer, /Tesla T4.*D3D11/i);
   assert.equal(meta.player, skater);
@@ -88,12 +137,29 @@ async function open(browser, skater, fallback = false) {
   assert.equal(meta.render.quality, "high");
   assert.ok(meta.crowd && meta.peds && meta.cars && meta.skaters);
   await page.waitForTimeout(2000);
-  return { page, meta, errors, requests, blocked };
+  return { page, meta, errors, requests, blocked, settle, workers };
+}
+
+// CDP includes protocol overhead. Resource Timing supplies the encoded
+// body size. Preserve repeated fetches of the same path in request order.
+async function inventory(page, requests) {
+  const timings = await page.evaluate(() => ["navigation", "resource"]
+    .flatMap(type => performance.getEntriesByType(type))
+    .filter(e => /^https?:/.test(e.name) && e.encodedBodySize > 0)
+    .map(e => ({ path: new URL(e.name).pathname, bodyBytes: e.encodedBodySize })));
+  const bodies = Map.groupBy(timings, t => t.path);
+  const files = [...requests.values()].map(file => {
+    const timing = bodies.get(file.path)?.shift();
+    assert.ok(timing, "Missing encoded body size: " + file.path);
+    return { ...file, bodyBytes: timing.bodyBytes };
+  });
+  assert.deepEqual([...bodies.values()].flat(), [], "Resource Timing entries missing from CDP");
+  return files.sort((a, b) => b.bytes - a.bytes);
 }
 
 async function benchmark(browser, skater) {
   const rides = ["south", "north"].map(name => mainRide(name, skater));
-  const { page, requests, errors, meta } = await open(browser, skater);
+  const { page, requests, errors, meta, settle, workers } = await open(browser, skater);
   const results = {};
   for (const { name, script, start, expected } of rides) {
     console.log("Starting", name);
@@ -111,15 +177,22 @@ async function benchmark(browser, skater) {
       ms += dt;
       return { dt, ms, position: positions[i], station: station(positions[i]).s };
     });
-    await page.waitForLoadState("networkidle");
+    const settleMs = await settle();
     assert.deepEqual(errors, []);
-    const files = [...requests.values()].sort((a, b) => b.bytes - a.bytes);
-    assert.ok(files.every(f => f.bytes != null && f.status < 400));
+    const files = await inventory(page, requests);
+    assert.ok(files.every(f => f.bytes > 0 && f.status === 200));
+    // This build ships the mesh workers inline in one shared JS module.
+    // A change to external workers would need separate CDP target accounting.
+    assert.equal(files.filter(f => f.path.includes("/geo-mesh-worker-")).length, 1);
+    assert.ok(workers.size && [...workers.keys()].every(url => url.startsWith("blob:")));
+    meta.blobWorkerCountsByURL = [...workers.values()];
     const bytes = files.reduce((n, f) => n + f.bytes, 0);
+    const bodyBytes = files.reduce((n, f) => n + f.bodyBytes, 0);
     const stats = frameStats(times);
-    results[name] = { stats, ms, bytes, start, finish, expected, events, over50: times.filter(t => t > 50).length,
+    results[name] = { stats, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
+      over50: times.filter(t => t > 50).length, over100: times.filter(t => t > 100).length,
       worst: frames.toSorted((a, b) => b.dt - a.dt).slice(0, 10) };
-    console.log(name, stats, bytes, finish, expected, errors);
+    console.log(name, stats, { bytes, bodyBytes, settleMs }, finish, expected, errors);
     save(skater + "-" + name + "-frames", frames);
     save(skater + "-bench", { meta, results, errors, files });
     assert.ok(Math.hypot(...finish.map((v, i) => v - expected[i])) < 0.5);

@@ -40,7 +40,7 @@ Show the same skater the final game footage at 1×. Record the approved credit, 
 
 ## Reproduce the game comparison
 
-On `d4d94e2b`, use headless Chromium on BeltLine Eastside with `?capture=1&view=fixed&level=beltline-eastside&skater=marcus&quality=low&weather=clear&time=14&npcs=0&peds=0&cars=0`. Hold `__atl.capture` at 30 fps. From spawn, give `__atl.runScript` 84 ticks of Push, one tick of `{ style2: true, flick: { style2: "u" } }`, then 305 empty ticks. Advance two simulation ticks per frame. Render both angles on the same tick before stepping. Set the right camera near plane at 1.18 m to clear foreground grass. The capture adds count labels and a metronome in editing.
+On `d4d94e2b`, use headless Chromium on BeltLine Eastside with `?capture=1&view=fixed&level=beltline-eastside&skater=marcus&quality=low&weather=clear&time=14&npcs=0&peds=0&cars=0`. Hold `__atl.capture` at 30 fps. From spawn, give `__atl.runScript` 84 ticks of Push, one tick of `{ style2: true, flick: { style2: "u" } }`, then 305 empty ticks. Advance two simulation ticks per frame. Skip the 42 Push frames. Save frames 1 through 144 of the move (ticks 86 through 372 inclusive), rendering both angles before each step. Check the award on the next step at tick 374. Set the right camera near plane at 1.18 m to clear foreground grass. The capture adds count labels and a metronome in editing.
 
 Sample the animated skeleton in player space after each view update. Infer support from the lateral distance between hips and ankles. Both skates can be on the pavement. Measure shoulder turn by the forward separation of the upper arm joints at the ends of the clavicles.
 

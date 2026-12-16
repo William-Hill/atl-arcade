@@ -6,7 +6,7 @@ import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { createSkater, stepSkater } from "../../src/sim/skate/skater.js";
 import { supportProbe } from "./replay.js";
 
-export async function surfReplay({ skater, small, bpm, original = false, push = false, interrupt = false, speed = 10 }, draw) {
+export async function surfReplay({ skater, small, bpm, original = false, push = false, interrupt = false, tap = false, speed = 10 }, draw) {
   const model = await loadSkaterModel(skater, null, { small, chase: true, sourceClips: original });
   const bone = name => model.skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(name));
   const sides = ["Left", "Right"];
@@ -19,11 +19,11 @@ export async function surfReplay({ skater, small, bpm, original = false, push = 
   view.respawn(state);
   const frames = [];
   const beat = 3600 / bpm;
-  const end = interrupt ? Math.ceil(1.4 * beat) : 3 * Math.ceil(2 * beat);
+  const end = interrupt ? Math.ceil(1.4 * beat) : (tap ? 1 : 3) * Math.ceil(2 * beat);
   for (let tick = -36; tick < end + 36; tick++) {
     const phase = tick / beat;
     const input = {
-      push: push && tick < 0, style1: phase >= 0 && phase < 5,
+      push: push && tick < 0, style1: tap ? tick === 0 : phase >= 0 && phase < 5,
       flick: tick === 0 ? { style1: skater === "nia" ? "u" : "n" } : null,
       jump: interrupt && tick === end,
     };

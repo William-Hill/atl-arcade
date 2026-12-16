@@ -86,7 +86,9 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     const pose = entries[to]?.[useLeft ? 0 : 1];
     root.worldToLocal(anchor.copy(useLeft ? a : b));
     // Sit Spin needs the second half of its single beat for the low seat.
-    const duration = beat * (to === "dance_sitspin" ? 0.55 : 0.8);
+    // Swag Surf raises both hands on its first half beat.
+    const early = to === "dance_sitspin" || to === "dance_swagsurf";
+    const duration = beat * (early ? 0.55 : 0.8);
     entry = { support: useLeft ? left : right, duration, elapsed: 0 };
     // The three authored moves also pass through a Control Rig pose.
     if (pose) {

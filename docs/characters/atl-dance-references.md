@@ -146,13 +146,15 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Video check (2026-11-01, second pass).** The HAS Dance University lesson "Beginner Dance Moves: The Swag Surf" (https://www.youtube.com/watch?v=tUE5PJgSmiI) gives the steps. Each side takes one count: stand up with the arms up, turn 30 to 45 degrees to the side, then drop down and bend forward. Pivot on the balls of the feet on each rise. The hand on the side of the turn leads a "wave over", and the hands trace an infinity sign. The upper body and the head follow the hands.
 
-**Video check (2026-11-01, first pass).** Frames of "Hip-Hop Social Dances | Swag Surfin'" (https://www.youtube.com/watch?v=GsCgfAfk_hg) show the dancers with their arms over the shoulders of the dancers beside them. The arms are near shoulder height, the elbows bend, and the forearms hang down. The knees bend deep, and the group leans to one side, then to the other. The clip uses this form, not raised arms.
+**Video check (2026-11-01, first pass).** Frames of "Hip-Hop Social Dances | Swag Surfin'" (https://www.youtube.com/watch?v=GsCgfAfk_hg) show the dancers with their arms over the shoulders of the dancers beside them. The arms are near shoulder height, the elbows bend, and the forearms hang down. The knees bend deep, and the group leans to one side, then to the other.
 
 **BPM.** Estimate 70 to 80. Not verified.
 
 **Atlanta crowd reference (#626).** At 0:02.6–0:04.4 the linked row dips forward, comes up and sways together. The elbows ride near the neighboring shoulders and the forearms hang loose. [Atlanta Hawks crowd, Renee Montgomery](https://giphy.com/gifs/reneemontgomery-atlanta-hawks-state-farm-areba-b6wgPEF88UUnodLEkR)
 
-**Solo player adaptation (two beats).** On count one, shift the hips over the right skate, bend the knees and tip the chest forward into the dip. Rise through center. Mirror on the left on count two. The shoulders follow the hips and the head stays relaxed. Keep the elbows out and wrists below them as if leaning on the people beside you. Both skates track straight to carry the glide through the wave.
+**Free arms (#626).** Watch the yellow sleeves in the risers at 0:01.4, 0:02.4 and 0:03.4. Arms rise above the shoulders, sweep down with the forward bend and rise across the body. The bleacher view shows both hands moving together across the torso at 0:00.3–0:01.3. [Stage performance](https://tenor.com/view/beyonce-swag-surf-gif-11665069) · [Loyola crowd](https://tenor.com/view/swag-surfin-loyola-ramblers-fans-basketball-gif-150450794796590370)
+
+**Solo player adaptation (two beats per sweep).** Rise over one skate with both hands high on the first count. Bend the knees and pitch forward through center on the second. The wrists reach the bottom just after the hips. Turn the chest into the opposite side as the arms come back up. Holding the move carries this into a mirrored sweep. Both skates track straight through the turn.
 
 **Skates.** Works in a straight glide. The side sway on skates reads as a slow carve. Good for a group of NPC skaters in a line.
 

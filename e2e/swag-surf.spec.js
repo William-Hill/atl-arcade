@@ -15,21 +15,45 @@ function acceleration(frames, index) {
   }));
 }
 
-function measure(frames) {
+function measure(frames, beatsPerSide) {
   const cycle = frames.filter(f => f.phase >= 2 && f.phase < 6);
   const hip = f => f.hips.z - midpoint(f, "foot");
   const shoulder = f => midpoint(f, "shoulder") - midpoint(f, "foot");
-  const turns = [2, 3, 4, 5].map(beat => {
-    const side = cycle.filter(f => Math.floor(f.phase) === beat);
+  const turns = [];
+  for (let beat = 2; beat < 6; beat += beatsPerSide) {
+    const side = cycle.filter(f => f.phase >= beat && f.phase < beat + beatsPerSide);
     const low = side.reduce((a, b) => a.hips.y < b.hips.y ? a : b);
     const peak = side.reduce((a, b) => Math.abs(hip(a)) > Math.abs(hip(b)) ? a : b);
     const reversal = side.filter(f => Math.abs(f.phase - peak.phase) <= 0.1);
-    return {
+    turns.push({
       dip: low.phase - beat, hip: hip(peak), shoulder: shoulder(peak),
       acceleration: Math.max(...reversal.map(f => acceleration(frames, frames.indexOf(f)))),
-    };
-  });
+    });
+  }
   return { hips: span(cycle.map(hip)), shoulders: span(cycle.map(shoulder)), turns };
+}
+
+// The hand pair rises on one side, trails the knee dip through center,
+// then rises on the opposite side during the following two-beat score.
+function checkSweep(frames, beat, sign) {
+  const sweep = frames.filter(f => f.phase >= beat && f.phase < beat + 2);
+  const height = f => (f.limbs[0].hand.y + f.limbs[1].hand.y) / 2;
+  const crest = sweep.reduce((a, b) => height(a) > height(b) ? a : b);
+  // The hands can start below the dip in the incoming Coast pose.
+  const second = sweep.filter(f => f.phase >= beat + 1);
+  const dip = second.reduce((a, b) => height(a) < height(b) ? a : b);
+  const low = second.reduce((a, b) => a.hips.y < b.hips.y ? a : b);
+  expect(low.phase - beat).toBeCloseTo(1.3, 1);
+  expect(crest.phase - beat).toBeGreaterThan(0.3);
+  expect(crest.phase - beat).toBeLessThan(0.6);
+  expect(dip.phase - low.phase).toBeGreaterThan(0.03);
+  expect(dip.phase - low.phase).toBeLessThan(0.15);
+  expect(height(crest) - height(dip)).toBeGreaterThan(0.6);
+  expect(sign * midpoint(crest, "hand")).toBeGreaterThan(0.25);
+  expect(Math.abs(midpoint(dip, "hand"))).toBeLessThan(0.2);
+  for (const arm of crest.limbs) expect(arm.hand.y - arm.shoulder.y).toBeGreaterThan(0.15);
+  for (const arm of dip.limbs) expect(arm.hand.y - arm.shoulder.y).toBeLessThan(-0.24);
+  return { crest: crest.phase - beat, dip: dip.phase - beat, wristDrop: height(crest) - height(dip) };
 }
 
 async function replay(page, options) {
@@ -39,13 +63,13 @@ async function replay(page, options) {
   }, options);
 }
 
-function checkTransitions(frames, push, exit) {
+function checkTransitions(frames, push, exit, scores = 3) {
   const interrupt = exit === "jump";
   const start = frames.findIndex(f => f.clip === surf);
   const end = frames.findIndex(f => f.phase > 0 && f.clip !== surf);
   expect(frames[start - 1].clip).toBe(push ? "push" : "coast");
   expect(frames[end].clip).toBe(exit);
-  expect(frames.filter(f => f.points).map(f => f.points)).toEqual(interrupt ? [] : [150, 150, 150]);
+  expect(frames.filter(f => f.points).map(f => f.points)).toEqual(interrupt ? [] : Array(scores).fill(150));
   expect(Math.min(...frames.map(support))).toBeGreaterThanOrEqual(-0.005);
   const grounded = interrupt ? frames.slice(start, end) : frames.slice(start);
   expect(Math.max(...grounded.map(support))).toBeLessThan(0.005);
@@ -64,32 +88,34 @@ for (const skater of ["nia", "marcus"]) {
       expect(stop.at(-1).clip).toBe("idle");
       for (const bpm of [90, 115, 130]) {
         const options = { skater, small, bpm };
-        const before = measure(await replay(page, { ...options, original: true }));
+        const tap = await replay(page, { ...options, tap: true });
+        checkTransitions(tap, false, "coast", 1);
+        checkSweep(tap, 0, 1);
+        const before = measure(await replay(page, { ...options, original: true }), 1);
         for (const push of [false, true]) {
           const frames = await replay(page, { ...options, push });
           checkTransitions(frames, push, "coast");
           checkTransitions(await replay(page, { ...options, push, interrupt: true }), push, "jump");
-          const after = measure(frames);
+          const after = measure(frames, 2);
+          const sweeps = [checkSweep(frames, 0, 1), checkSweep(frames, 2, -1), checkSweep(frames, 4, 1)];
           if (!push) {
             const rounded = (_, value) => typeof value === "number" ? Number(value.toFixed(3)) : value;
-            console.log(skater, small, bpm, JSON.stringify({ before, after }, rounded));
+            console.log(skater, small, bpm, JSON.stringify({ before, after, sweeps }, rounded));
           }
           expect(after.hips).toBeGreaterThan(0.22);
           expect(after.shoulders).toBeGreaterThan(0.40);
           for (const [index, turn] of after.turns.entries()) {
-            const sign = index % 2 === 0 ? 1 : -1;
+            const sign = index === 0 ? -1 : 1;
+            const sameSide = before.turns.filter(original => original.hip * sign > 0);
             expect(turn.hip * sign).toBeGreaterThan(0.10);
             expect(turn.shoulder * sign).toBeGreaterThan(0.18);
-            expect(turn.dip).toBeCloseTo(0.4, 1);
-            expect(turn.acceleration).toBeLessThan(before.turns[index].acceleration);
+            expect(turn.acceleration).toBeLessThan(Math.max(...sameSide.map(original => original.acceleration)));
           }
           const steady = frames.filter(f => f.phase >= 1 && f.phase < 6);
           const limbs = steady.flatMap(f => f.limbs);
           expect(Math.max(...limbs.map(l => l.gap))).toBeLessThan(0.005);
           expect(limbs.every(l => l.kneeBend > 40 && l.kneeBend < 100)).toBe(true);
-          expect(limbs.every(l => l.elbowBend > 45 && l.elbowBend < 105)).toBe(true);
-          expect(Math.max(...limbs.map(l => Math.abs(l.elbow.y - l.shoulder.y)))).toBeLessThan(0.10);
-          expect(Math.min(...limbs.map(l => l.elbow.y - l.hand.y))).toBeGreaterThan(0.05);
+          expect(limbs.every(l => l.elbowBend > 25 && l.elbowBend < 105)).toBe(true);
           // Include both repeat seams. Express acceleration in metres per beat squared.
           const peak = Math.max(...steady.slice(1, -1).map((_, i) => acceleration(steady, i + 1)));
           expect(peak * (60 / bpm) ** 2).toBeLessThan(10);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { CROWD_FRAMES, CROWD_FRAMES_MAX, CROWD_POSE, bakePose, createPedCrowd, crowdFrame, crowdFramesFor, crowdGrow, crowdLod, staticMeshes } from "./ped-crowd.js";
+import { CROWD_FRAMES, CROWD_FRAMES_MAX, CROWD_POSE, bakedPose, bakePose, createPedCrowd, crowdFrame, crowdFramesFor, crowdGrow, crowdLod, staticMeshes } from "./ped-crowd.js";
 import { POSE } from "../sim/ped-activity.js";
 
 // A two-bone strip: the lower vertices follow bone 0, the upper ones bone 1.
@@ -49,6 +49,16 @@ describe("the baked walker crowd", () => {
     expect(crowdFrame(1, 0, CROWD_FRAMES, POSE.talk)).toBe(CROWD_FRAMES + CROWD_POSE.idle);
     expect(crowdFrame(Math.PI, 2.8, CROWD_FRAMES, POSE.jog)).toBe(CROWD_FRAMES / 2);
     expect(crowdFrame(Math.PI, 1.2, CROWD_FRAMES, POSE.walk)).toBe(CROWD_FRAMES / 2);
+  });
+
+  it("uses the arms-up pose only during each shipped gesture", () => {
+    const at = (kind, elapsed, weight = 1) => bakedPose(kind, { pose: POSE.cheer, reaction: { elapsed, weight } });
+    expect(at("elder_polo", 0.2)).toBe(POSE.walk);
+    expect(at("elder_polo", 0.7)).toBe(POSE.cheer);
+    expect(at("elder_polo", 1.4)).toBe(POSE.walk);
+    expect(at("dog_walker", 1.4)).toBe(POSE.cheer);
+    expect(at("jogger", 1.4, 0.2)).toBe(POSE.walk);
+    expect(bakedPose("elder_polo", { pose: POSE.sit })).toBe(POSE.sit);
   });
 
   it("grows the walkers in over the outer band of the pool", () => {

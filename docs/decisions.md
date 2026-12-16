@@ -4737,6 +4737,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Give BeltLine walkers time to notice a bank (pass 7)
+
+Keep the 1,000-point threshold, 22 m audience and seeded hold. Let one standing spectator respond first. Stagger the others by distance, individual variation and the order in a group or conversation. Turn over the shortest arc, then face the route or partner again before walking. Keep spectators on their benches and leave dogs and strollers in place. Both rigged and baked views use the same gesture clock so coming closer does not restart the cheer.
+
+A spectator who stopped in a path entrance could block the Willoughby turn. When the rider is moving, leave walkers in that opening under the existing yielding rules. The [paired rides and three-seed replays](art-loop/reports/pass-7-pedestrians/README.md) distinguish this from an existing no-bank overlap. Leave route choice, distant updates, eight walk poses, crowd size, audio and scoring unchanged.
+
 ## 2026-12-16 — Recover interrupted player moves on the mixer clock (#638)
 
 Keep the skater state and scoring clock authoritative. Use the same shortest-arc recovery for Nia and Marcus when a jump, manual or grind cuts a spin. Give Nia 220 ms to bring her arms and free leg into Jump. During a descending grab blend toward the paused first landing pose. Ease desktop Nia’s left hand around the knee during the Mute and Side releases. Count compact carve weight when settling the lowest wheel. Mirror Marcus’s Manual head keys after the midpoint once on load to preserve the glance across repeats.

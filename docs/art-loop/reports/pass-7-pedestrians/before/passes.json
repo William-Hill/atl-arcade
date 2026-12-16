@@ -1,0 +1,972 @@
+[
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 1,
+  "decision": "continue",
+  "gap": 0.2004,
+  "closest": [
+   "n23",
+   25,
+   false,
+   null,
+   330.9098,
+   -89.4211,
+   0.3126
+  ],
+  "jump": [
+   "p17",
+   648,
+   false,
+   1
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.1185,
+  "stops": 2,
+  "bankStops": 5,
+  "maxYaw": 177.0032,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "a26cb74f7828a31c90807b9b0c3a28bd4827fdc73fe100d01747539b65fcfc72"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 1,
+  "decision": "turn",
+  "gap": -0.0633,
+  "closest": [
+   "p39",
+   358,
+   true,
+   2,
+   322.8145,
+   -124.8109,
+   0
+  ],
+  "jump": [
+   "n14",
+   280,
+   false,
+   null
+  ],
+  "overlaps": 4,
+  "bumps": 0,
+  "maxStep": 0.097,
+  "stops": 0,
+  "bankStops": 5,
+  "maxYaw": 177.0032,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "36d3303a6d8a2ab6c862cc10912c4ef75551c102337048738f9454660098aa99"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 1,
+  "decision": "continue",
+  "gap": 0.6004,
+  "closest": [
+   "n20",
+   517,
+   false,
+   null,
+   334.6546,
+   6.6714,
+   1.1306
+  ],
+  "jump": [
+   "p42",
+   619,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0499,
+  "stops": 0,
+  "bankStops": 5,
+  "maxYaw": 143.8357,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "4049fd1149046daafc19b4f1a86a1634ea4c7a36a762e53263a27e00204bd57b"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 1,
+  "decision": "turn",
+  "gap": 1.05,
+  "closest": [
+   "p44",
+   189,
+   false,
+   0,
+   336.5201,
+   -31.3539,
+   1.0937
+  ],
+  "jump": [
+   "p42",
+   643,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0495,
+  "stops": 0,
+  "bankStops": 5,
+  "maxYaw": 143.8357,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "b0bd4169e3d4b5f00b5d928569af993663243cf3d879ade3fc1f292caaa3a236"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 2,
+  "decision": "continue",
+  "gap": 0.6003,
+  "closest": [
+   "n20",
+   481,
+   false,
+   null,
+   318.3689,
+   -140.9086,
+   1.0082
+  ],
+  "jump": [
+   "p40",
+   629,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0576,
+  "stops": 3,
+  "bankStops": 10,
+  "maxYaw": 174.5655,
+  "seats": 1,
+  "seatPops": 1,
+  "cheers": 11,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "9f00160e5b2538de9a4056730236ab8a227e44cce189d2fcb024605a1d77cbd5"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 2,
+  "decision": "turn",
+  "gap": 1.05,
+  "closest": [
+   "p20",
+   131,
+   false,
+   0,
+   328.4538,
+   -101.3708,
+   1.1489
+  ],
+  "jump": [
+   "p13",
+   666,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0513,
+  "stops": 4,
+  "bankStops": 10,
+  "maxYaw": 174.5655,
+  "seats": 1,
+  "seatPops": 1,
+  "cheers": 11,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "ca64ce6ffa7e8e3d7695d2c12cb8d7872be9874cef17a5dc8a6e476ed3e8648e"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 2,
+  "decision": "continue",
+  "gap": 0.2006,
+  "closest": [
+   "n26",
+   163,
+   false,
+   null,
+   336.8837,
+   -34.4263,
+   0.3733
+  ],
+  "jump": [
+   "n16",
+   549,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0817,
+  "stops": 0,
+  "bankStops": 2,
+  "maxYaw": 165.2722,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 3,
+  "starts": [
+   0,
+   0,
+   0
+  ],
+  "trace": "fd8c72c465fbef9b4655ff3f0dce64cb11534eb5e76120e359d536affcde16aa"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 2,
+  "decision": "turn",
+  "gap": 0.2006,
+  "closest": [
+   "n26",
+   163,
+   false,
+   null,
+   336.8837,
+   -34.4263,
+   0.3733
+  ],
+  "jump": [
+   "n8",
+   405,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0483,
+  "stops": 0,
+  "bankStops": 2,
+  "maxYaw": 165.2722,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 3,
+  "starts": [
+   0,
+   0,
+   0
+  ],
+  "trace": "b066717524740c6e7288e9862cead45843eaa802c0bbf5a9ecfa8cea1729ce8a"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 3,
+  "decision": "continue",
+  "gap": 1.0487,
+  "closest": [
+   "p39",
+   126,
+   false,
+   0,
+   328.5797,
+   -100.8488,
+   1.4158
+  ],
+  "jump": [
+   "n4",
+   1,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.073,
+  "stops": 2,
+  "bankStops": 7,
+  "maxYaw": 175.928,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 9,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "8313f0b053fc52e16286d5732e0332bbf0ee4df880f5ee3cb27aa39a94e746e0"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "phone",
+  "seed": 3,
+  "decision": "turn",
+  "gap": 1.0487,
+  "closest": [
+   "p39",
+   126,
+   false,
+   0,
+   328.5797,
+   -100.8488,
+   1.4158
+  ],
+  "jump": [
+   "n4",
+   1,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.073,
+  "stops": 0,
+  "bankStops": 7,
+  "maxYaw": 175.928,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 9,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "a6f7fb4091265d61928b8b7edda52e4592d3e90bb201487315bab4d85441abe5"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 3,
+  "decision": "continue",
+  "gap": 0.2,
+  "closest": [
+   "n26",
+   420,
+   false,
+   null,
+   336.0667,
+   -4.5988,
+   0.3399
+  ],
+  "jump": [
+   "n16",
+   57,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0944,
+  "stops": 0,
+  "bankStops": 6,
+  "maxYaw": 172.5147,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "b964cb32edaece97d1fc8ba9b06a013f33f8908f0b794a635caf149bac19d232"
+ },
+ {
+  "name": "Freedom",
+  "tier": "phone",
+  "seed": 3,
+  "decision": "turn",
+  "gap": 0.3502,
+  "closest": [
+   "n30",
+   514,
+   false,
+   null,
+   318.6881,
+   -9.52,
+   2.7254
+  ],
+  "jump": [
+   "n16",
+   415,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.1007,
+  "stops": 0,
+  "bankStops": 6,
+  "maxYaw": 172.5147,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "7164b06517e3527b6797754c8f5919bf8a63ff37e78228a4e040a2b933a2aeff"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 1,
+  "decision": "continue",
+  "gap": 0.2004,
+  "closest": [
+   "n23",
+   25,
+   false,
+   null,
+   330.9098,
+   -89.4211,
+   0.3126
+  ],
+  "jump": [
+   "p37",
+   674,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.1788,
+  "stops": 0,
+  "bankStops": 2,
+  "maxYaw": 177.3239,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "f3bd04850af1a6f24ab4ca6e1f2605cbd092022861b10083d3d70448fa98e99d"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 1,
+  "decision": "turn",
+  "gap": 0.2004,
+  "closest": [
+   "n23",
+   25,
+   false,
+   null,
+   330.9098,
+   -89.4211,
+   0.3126
+  ],
+  "jump": [
+   "n14",
+   280,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.097,
+  "stops": 0,
+  "bankStops": 2,
+  "maxYaw": 177.3239,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "2cded91ace0d41193164a688b69b4aa0f14774c26222a541dc01307cf77d6984"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 1,
+  "decision": "continue",
+  "gap": 0.6004,
+  "closest": [
+   "n20",
+   517,
+   false,
+   null,
+   334.6546,
+   6.6714,
+   1.1306
+  ],
+  "jump": [
+   "p43",
+   584,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0904,
+  "stops": 0,
+  "bankStops": 1,
+  "maxYaw": 179.8877,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "9898e0786295af953cbb45529750d8946d1ce0c9c55fbef8a66a8f992631a206"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 1,
+  "decision": "turn",
+  "gap": 1.0492,
+  "closest": [
+   "p9",
+   64,
+   false,
+   0,
+   336.4892,
+   -45.7332,
+   1.3384
+  ],
+  "jump": [
+   "p43",
+   616,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0904,
+  "stops": 0,
+  "bankStops": 1,
+  "maxYaw": 179.8877,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "80373e1371fb9ffd63030113008873a68b7acb064ec14bda37176f9e4af2f605"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 2,
+  "decision": "continue",
+  "gap": 0.6003,
+  "closest": [
+   "n20",
+   481,
+   false,
+   null,
+   318.3689,
+   -140.9086,
+   1.0082
+  ],
+  "jump": [
+   "p10",
+   685,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.108,
+  "stops": 0,
+  "bankStops": 4,
+  "maxYaw": 118.8869,
+  "seats": 1,
+  "seatPops": 1,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "59f709c02ef43d303f6d95b0928b285ceaa366f5ae761ce43885d6a3199b7176"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 2,
+  "decision": "turn",
+  "gap": 1.0163,
+  "closest": [
+   "p36",
+   249,
+   true,
+   2,
+   328.5012,
+   -115.5644,
+   0
+  ],
+  "jump": [
+   "p4",
+   673,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.1112,
+  "stops": 0,
+  "bankStops": 4,
+  "maxYaw": 118.8869,
+  "seats": 1,
+  "seatPops": 1,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "758e4bbd0f7c77c2e681d86d72f8f56d227122facdbcdfe99d0ba43a354a529f"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 2,
+  "decision": "continue",
+  "gap": 0.2006,
+  "closest": [
+   "n26",
+   163,
+   false,
+   null,
+   336.8837,
+   -34.4263,
+   0.3733
+  ],
+  "jump": [
+   "p66",
+   685,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.1137,
+  "stops": 4,
+  "bankStops": 5,
+  "maxYaw": 172.1398,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "ae0dc5202df63dfc91bbe16551b907fcf18b5acf447f27a661de04acd2d5a414"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 2,
+  "decision": "turn",
+  "gap": 0.2006,
+  "closest": [
+   "n26",
+   163,
+   false,
+   null,
+   336.8837,
+   -34.4263,
+   0.3733
+  ],
+  "jump": [
+   "p29",
+   590,
+   false,
+   4
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.0965,
+  "stops": 3,
+  "bankStops": 5,
+  "maxYaw": 172.1398,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 8,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "7a8e564e2a369db3ac1b5f6311a7f642bc65964be309ff9667df9023873cc899"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 3,
+  "decision": "continue",
+  "gap": 1.05,
+  "closest": [
+   "p68",
+   192,
+   false,
+   0,
+   326.7819,
+   -108.3195,
+   1.3361
+  ],
+  "jump": [
+   "n4",
+   1,
+   false,
+   null
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.073,
+  "stops": 0,
+  "bankStops": 3,
+  "maxYaw": 171.9344,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "dbcda2950b469b8355f167d91bbd43644f9dfc039f179cd2578a62d95600092c"
+ },
+ {
+  "name": "Willoughby",
+  "tier": "high",
+  "seed": 3,
+  "decision": "turn",
+  "gap": -0.4953,
+  "closest": [
+   "p59",
+   357,
+   true,
+   2,
+   322.6379,
+   -125.5194,
+   0
+  ],
+  "jump": [
+   "n4",
+   1,
+   false,
+   null
+  ],
+  "overlaps": 10,
+  "bumps": 0,
+  "maxStep": 0.073,
+  "stops": 0,
+  "bankStops": 3,
+  "maxYaw": 171.9344,
+  "seats": 2,
+  "seatPops": 2,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "caed371419c3938f2e69200a26fb00235cc5138cdba2ce164719c2ff4368f4ac"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 3,
+  "decision": "continue",
+  "gap": 0.2,
+  "closest": [
+   "n26",
+   420,
+   false,
+   null,
+   336.0667,
+   -4.5988,
+   0.3399
+  ],
+  "jump": [
+   "p4",
+   434,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.55,
+  "stops": 1,
+  "bankStops": 4,
+  "maxYaw": 179.855,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "f6909d6d392211f6672f61fde1d387a75bb8f94ed8c863b210e673439529e127"
+ },
+ {
+  "name": "Freedom",
+  "tier": "high",
+  "seed": 3,
+  "decision": "turn",
+  "gap": 0.3502,
+  "closest": [
+   "n30",
+   514,
+   false,
+   null,
+   318.6881,
+   -9.52,
+   2.7254
+  ],
+  "jump": [
+   "p4",
+   434,
+   false,
+   0
+  ],
+  "overlaps": 0,
+  "bumps": 0,
+  "maxStep": 0.55,
+  "stops": 1,
+  "bankStops": 4,
+  "maxYaw": 179.855,
+  "seats": 0,
+  "seatPops": 0,
+  "cheers": 5,
+  "starts": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trace": "6753e65bfdb0821059a416797fb60d6847279a79a467e9896421735663039714"
+ }
+]

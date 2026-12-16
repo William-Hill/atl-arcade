@@ -6,7 +6,7 @@ import { getDracoLoader } from "./skater-model.js";
 import { PEDS } from "../sim/peds.js";
 import { ACT, POSE } from "../sim/ped-activity.js";
 import { leashPoints } from "./leash.js";
-import { CROWD_FRAMES, createPedCrowd, crowdFramesFor } from "./ped-crowd.js";
+import { CROWD_FRAMES, cheerTime, createPedCrowd, crowdFramesFor } from "./ped-crowd.js";
 import { PED_VARIANTS, PED_VARIANT_URLS, atlasMaterial, createLookPicker, lookAtlas, lookTile, pedLooks } from "./ped-variants.js";
 
 // The Meshy people (assets/people/; docs/people-props.md) for the walkers
@@ -264,19 +264,26 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
     if (slot.companion) slot.companion.root.visible = on;
     if (slot.leash) slot.leash.mesh.visible = on;
   };
-  function pace(r, speed, dt, d, pose = POSE.walk) {
+  function pace(r, speed, dt, d, pose = POSE.walk, reaction = null) {
     const pc = r.poseAction ? poseClip(pose) : null;
     const act = pc ? r.poseAction(pc.name) : null;
     if (r.pose && r.pose !== act && r.pose !== r.idle && r.pose !== r.walk) r.pose.setEffectiveWeight(0);
     if (act && r.pose !== act && act !== r.idle) act.reset();
     r.pose = act;
     if (act) {
-      // A pose clip alone; the run keeps pace with the jog.
-      act.setEffectiveWeight(1);
+      // A walker can enter the nearest pool halfway through a cheer.
+      // Sample that gesture on its own clock, even after a rig handoff.
+      const cheer = pose === POSE.cheer && reaction !== null;
+      const weight = cheer && r.idle ? reaction.weight : 1;
+      act.setEffectiveWeight(weight);
       act.timeScale = pc.pace ? walkTimeScale(speed, act.getClip().duration, ACT.jogStride) : 1;
+      if (cheer) {
+        act.time = Math.min(cheerTime(r.kind, reaction.elapsed), act.getClip().duration);
+        act.timeScale = 0;
+      }
       // The talk pose is the idle action itself (one action per clip).
       if (r.walk && r.walk !== act) r.walk.setEffectiveWeight(0);
-      if (r.idle && r.idle !== act) r.idle.setEffectiveWeight(0);
+      if (r.idle && r.idle !== act) r.idle.setEffectiveWeight(1 - weight);
     }
     const w = Math.min(1, speed / 0.3);
     if (r.walk && !act) {
@@ -359,12 +366,13 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
         const seen = !view || view.sees(w.x, w.y + 0.9, w.z, slot.companion ? 2 : 1);
         // An unseen dog walker has no leash geometry until its first pose.
         if (slot.leash) slot.leash.mesh.visible = seen;
-        if (seen) pace(slot.person, w.speed, dt, d, w.pose);
+        if (seen) pace(slot.person, w.speed, dt, d, w.pose, w.reaction);
         if (slot.companion) {
           const c = PED_COMPANION[slot.kind];
-          off.set(c.x, 0, c.z).applyAxisAngle(up, yaw);
+          const heading = w.reaction?.home ?? yaw;
+          off.set(c.x, 0, c.z).applyAxisAngle(up, heading);
           slot.companion.root.position.set(w.x + off.x, w.y, w.z + off.z);
-          slot.companion.root.rotation.y = yaw;
+          slot.companion.root.rotation.y = heading;
           if (seen) pace(slot.companion, w.speed, dt, d);
         }
         if (seen && slot.leash?.hand && slot.leash.collar) {

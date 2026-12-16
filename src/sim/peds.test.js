@@ -158,6 +158,28 @@ describe("stepPeds", () => {
     expect(Math.abs(p.offset - offset0) > 0.3 || p.dir !== Math.sign(offset0) || closest > 1).toBe(true);
   });
 
+  it("keeps walking across the Willoughby entrance during a moving bank", () => {
+    const state = createPeds(level, { seed: 1, count: 1, radius: 140, focus: [324, -125] });
+    const p = state.peds[0];
+    const route = state.routes[p.route];
+    expect(route.kind).toBe("trail");
+    // The west shoulder crosses w1431135526 here. Nia approaches from the south.
+    const s = 1274.724;
+    const [x, z] = pathOffsetPoint(route.path, s, -1.7);
+    Object.assign(p, { s, offset: -1.7, x, z });
+    stepPeds(state, 1 / 60, { nia: [327, 0, -112] });
+    stepPeds(state, 1 / 60, { nia: [327, 0, -112.12], banked: 5000 });
+    expect(p.cheer).toBe(0);
+    expect(p.speed).toBeGreaterThan(0);
+    expect(p.s).toBeLessThan(s);
+    // Farther down the shoulder there is room to react.
+    for (let i = 0; i < 100; i++) stepPeds(state, 1 / 60, { nia: [327, 0, -112.24 - i * 0.1] });
+    stepPeds(state, 1 / 60, { nia: [327, 0, -122.24], banked: 5000 });
+    expect(p.cheer).toBeGreaterThan(0);
+    stepPeds(state, 1 / 60, { focus: [-98, -812] });
+    expect(p.reaction).toBeNull();
+  });
+
   it("waits on the North Avenue sidewalk for a crossing rider, then walks on", () => {
     const state = createPeds(level, { seed: 1, count: 1, radius: 150, focus: [-58.26, -697.32] });
     const p = state.peds[0];

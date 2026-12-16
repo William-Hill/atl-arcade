@@ -91,13 +91,19 @@ function checkSweep(frames, beat, sign) {
   checkStep(sweep, beat, sign, crest);
   checkWave(sweep, beat);
   checkFingers(crest, second);
-  expect(low.phase - beat).toBeCloseTo(1.71, 1);
+  // The shoulders keep descending as the hips rise through center.
+  const shoulders = f => (f.limbs[0].shoulder.y + f.limbs[1].shoulder.y) / 2;
+  const fold = second.reduce((a, b) => shoulders(a) < shoulders(b) ? a : b);
+  expect(low.phase - beat).toBeCloseTo(1.62, 1);
   expect(crest.phase - beat).toBeGreaterThan(0.7);
   expect(crest.phase - beat).toBeLessThan(0.9);
-  expect(crest.hips.y - low.hips.y).toBeGreaterThan(0.19);
+  expect(crest.hips.y - low.hips.y).toBeGreaterThan(0.24);
+  expect(shoulders(crest) - shoulders(fold)).toBeGreaterThan(0.28);
   expect(Math.abs(low.hips.z)).toBeLessThan(0.04);
-  expect(dip.phase - low.phase).toBeGreaterThan(0.03);
-  expect(dip.phase - low.phase).toBeLessThan(0.15);
+  expect(fold.phase - low.phase).toBeGreaterThan(0.05);
+  expect(fold.phase - low.phase).toBeLessThan(0.15);
+  expect(dip.phase - fold.phase).toBeGreaterThan(0.05);
+  expect(dip.phase - fold.phase).toBeLessThan(0.17);
   expect(height(crest) - height(dip)).toBeGreaterThan(0.6);
   expect(sign * midpoint(crest, "hand")).toBeGreaterThan(0.55);
   expect(Math.abs(midpoint(dip, "hand"))).toBeLessThan(0.10);

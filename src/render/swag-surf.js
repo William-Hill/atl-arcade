@@ -20,7 +20,7 @@ function step(limb, beat) {
   const turn = 4 * back * (1 - back);
   const ankle = new Vector3(0.08 * lift, floor + 0.125 * lift, sign * (0.10 + 0.27 * (out - back)));
   const toe = new Euler(0, sign * (0.10 * turn - 0.14 * lift), 0);
-  placeSkate(limb, ankle, new Vector3(0.3, 0, sign * 0.08), toe);
+  placeSkate(limb, ankle, new Vector3(0.3, 0, sign * 0.04), toe);
 }
 
 // Work from the fingertips back toward the wrist in the resting hand's
@@ -55,13 +55,13 @@ function armWave(limb, chains, phase) {
 
   // Delay the elbow most at the crest. As the fingertips turn down,
   // the wrist still rises, then the elbow follows it over the top.
-  const delay = 0.72 + 0.25 * Math.cos(2 * arc);
+  const delay = 0.67 + 0.19 * Math.cos(2 * arc);
   const lift = Math.cos(2 * arc - delay);
-  const reach = new Vector3(0.80, 0.18 + 0.74 * lift, sign * (0.85 + 0.10 * lift));
+  const reach = new Vector3(0.80, 0.20 + 0.89 * lift, sign * (0.85 + 0.10 * lift));
   rotate(elbow, up, sign * (1.01 + 0.25 * lift));
   aim(upper, elbow, reach);
   const restRoll = bent ? 0.98 : 0.57;
-  const roll = restRoll + 0.78 * Math.cos(2 * arc + 0.78);
+  const roll = restRoll + 0.78 * Math.cos(2 * arc + 0.84);
   rotate(upper, reach, sign * roll);
 }
 
@@ -69,10 +69,11 @@ function wave({ hips, spine, chest, neck, limbs, height }, beat, fingers) {
   const phase = Math.PI * (beat - 0.82) / 2;
   // Delay the weight transfer until the leading skate has opened out.
   const rock = Math.cos(phase + 0.09);
-  const shift = 0.4 * rock + 0.6 * rock ** 3;
+  const shift = 0.65 * rock + 0.35 * rock ** 3;
   const sway = Math.cos(phase);
-  const dip = Math.sin(phase + 0.13) ** 2;
-  const center = new Vector3(-0.05 - 0.13 * dip, height - 0.08 - 0.21 * dip, 0.255 * shift);
+  // Sit back early on the descent, then rise through the next step.
+  const dip = Math.sin(phase + 0.2 - 0.08 * Math.cos(2 * phase)) ** 2;
+  const center = new Vector3(-0.05 - 0.21 * dip, height - 0.08 - 0.26 * dip, 0.255 * shift);
   hips.position.copy(hips.parent.worldToLocal(center));
 
   for (const [index, limb] of limbs.entries()) {
@@ -80,12 +81,16 @@ function wave({ hips, spine, chest, neck, limbs, height }, beat, fingers) {
     armWave(limb, fingers[index], phase);
   }
 
+  // Keep the shoulders sinking as the hips rebound. Open the chest
+  // against the fold so the arms still carry the wave out in front.
+  const fold = Math.sin(phase - 0.14) ** 2;
   rotate(spine, forward, 0.44 * sway);
-  rotate(spine, across, -0.07 - 0.63 * dip);
-  rotate(chest, forward, 0.14 * Math.cos(phase - 0.12));
+  rotate(spine, across, -0.07 - 0.92 * fold);
+  rotate(chest, forward, 0.14 * Math.cos(phase - 0.28));
+  rotate(chest, across, 0.22 * fold);
   rotate(chest, up, -0.56 * Math.cos(phase + 0.22));
   rotate(neck, forward, -0.15 * sway);
-  rotate(neck, across, 0.09 + 0.24 * dip);
+  rotate(neck, across, 0.09 + 0.31 * fold);
 }
 
 export function withSwagSurf(model) {

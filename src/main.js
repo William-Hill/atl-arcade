@@ -1627,7 +1627,10 @@ const remapScreen = createRemapScreen({
 });
 const runningSettings = { quality, look, peds: pedTotal, shadows: tier.shadows, ink: savedSettings.ink, bloom: savedSettings.bloom };
 function switchLevel(toPark, lesson = false) {
-  const next = new URL(location.pathname, location.origin);
+  // Keep the origin fixed even when the current path starts with two slashes.
+  const next = new URL(location.href);
+  next.search = "";
+  next.hash = "";
   next.searchParams.set("level", toPark ? "greybox" : "beltline");
   if (lesson) next.searchParams.set("teach", "park");
   next.searchParams.set("skater", skaterModel.name);

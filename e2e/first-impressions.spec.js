@@ -97,9 +97,13 @@ for (const { width, height, touch } of views) {
 
 test("practice park from the title, settings, retry and skip on touch", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-  await load(page, "level=beltline&intro=1&run=free&skater=marcus");
+  await load(page, "level=beltline&intro=1&run=free&skater=marcus&unrelated=1#discard");
+  const origin = new URL(page.url()).origin;
   await page.getByRole("button", { name: /practice park/i }).tap();
   await page.waitForURL(/level=greybox/);
+  expect(new URL(page.url()).origin).toBe(origin);
+  expect(new URL(page.url()).hash).toBe("");
+  expect(page.url()).not.toContain("unrelated");
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.teach.visible);
   expect(await page.evaluate(() => window.__atl.skaterModel.name)).toBe("marcus");
   await expect(page.locator("#teach")).toHaveAttribute("data-rm", "1");

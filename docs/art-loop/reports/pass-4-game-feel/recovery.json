@@ -1,0 +1,259 @@
+{
+  "query": "?level=beltline-eastside&capture=1&quality=high&skater=marcus&npcseed=1&run=free&music=0&time=14&weather=clear&traffic=0&peds=0&skaters=0",
+  "A": [
+    {
+      "tick": 62,
+      "speed": 8.36150981547342,
+      "state": "rolling",
+      "result": "clean",
+      "from": "edge",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 67,
+      "speed": 9.107425255342047,
+      "state": "grind",
+      "clip": "grind_frontside",
+      "bank": 0
+    },
+    {
+      "tick": 100,
+      "speed": 8.777425255342054,
+      "state": "grind",
+      "clip": "grind_frontside",
+      "bank": 0
+    },
+    {
+      "tick": 106,
+      "speed": 10.043979096798076,
+      "state": "air",
+      "clip": "jump",
+      "bank": 0
+    },
+    {
+      "tick": 139,
+      "speed": 8.717425255342055,
+      "state": "rolling",
+      "result": "clean",
+      "from": "grind",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 145,
+      "speed": 8.417370556704826,
+      "state": "rolling",
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 186,
+      "speed": 6.650814858614676,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 706
+    },
+    {
+      "tick": 217,
+      "speed": 6.575055998463144,
+      "state": "rolling",
+      "result": "clean",
+      "from": "jump",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 223,
+      "speed": 6.352569682598804,
+      "state": "rolling",
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 264,
+      "speed": 4.994422529884164,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 50
+    },
+    {
+      "tick": 297,
+      "speed": 3.412211737182191,
+      "state": "rolling",
+      "result": "stumble",
+      "from": "jump",
+      "cue": {
+        "kind": "hard",
+        "phase": "touchdown",
+        "parts": 2
+      },
+      "clip": "land_stumble",
+      "bank": 0
+    },
+    {
+      "tick": 303,
+      "speed": 3.264824382737609,
+      "state": "rolling",
+      "clip": "land_stumble",
+      "bank": 0
+    },
+    {
+      "tick": 344,
+      "speed": 2.3135114480605896,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 72
+    },
+    {
+      "tick": 390,
+      "speed": 1.3296080140585687,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 0
+    }
+  ],
+  "B": [
+    {
+      "tick": 62,
+      "speed": 8.36150981547342,
+      "state": "rolling",
+      "result": "clean",
+      "from": "edge",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 67,
+      "speed": 9.107425255342047,
+      "state": "grind",
+      "clip": "grind_frontside",
+      "bank": 0
+    },
+    {
+      "tick": 100,
+      "speed": 8.777425255342054,
+      "state": "grind",
+      "clip": "grind_frontside",
+      "bank": 0
+    },
+    {
+      "tick": 106,
+      "speed": 10.043979096798076,
+      "state": "air",
+      "clip": "jump",
+      "bank": 0
+    },
+    {
+      "tick": 139,
+      "speed": 8.717425255342055,
+      "state": "rolling",
+      "result": "clean",
+      "from": "grind",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 145,
+      "speed": 8.417370556704826,
+      "state": "rolling",
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 186,
+      "speed": 6.650814858614676,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 706
+    },
+    {
+      "tick": 217,
+      "speed": 6.575055998463144,
+      "state": "rolling",
+      "result": "clean",
+      "from": "jump",
+      "cue": {
+        "kind": "clean",
+        "phase": "touchdown",
+        "parts": 3
+      },
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 223,
+      "speed": 6.352569682598804,
+      "state": "rolling",
+      "clip": "land",
+      "bank": 0
+    },
+    {
+      "tick": 264,
+      "speed": 4.994422529884164,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 50
+    },
+    {
+      "tick": 297,
+      "speed": 3.412211737182191,
+      "state": "rolling",
+      "result": "stumble",
+      "from": "jump",
+      "cue": {
+        "kind": "hard",
+        "phase": "touchdown",
+        "parts": 2
+      },
+      "clip": "land_stumble",
+      "bank": 0
+    },
+    {
+      "tick": 303,
+      "speed": 3.264824382737609,
+      "state": "rolling",
+      "clip": "land_stumble",
+      "bank": 0
+    },
+    {
+      "tick": 344,
+      "speed": 2.3135114480605896,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 72
+    },
+    {
+      "tick": 390,
+      "speed": 1.3296080140585687,
+      "state": "rolling",
+      "clip": "coast",
+      "bank": 0
+    }
+  ]
+}

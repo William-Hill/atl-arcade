@@ -1,0 +1,9 @@
+{
+  "tool": "Playwright 1.63.0, Chromium on ANGLE Metal, local Skate ATL runtime",
+  "date": "2026-12-16",
+  "credits": 0,
+  "prompt": "Record the Marcus continuous ride from pass 2 with the HUD hidden and compare both motion settings for #596.",
+  "source": "recovery.mjs",
+  "revision": "0745b7ae",
+  "notes": "Gameplay screenshots and telemetry only. No new art assets. The existing films and audio are linked to the pass 2 report."
+}

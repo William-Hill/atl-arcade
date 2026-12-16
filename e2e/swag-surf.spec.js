@@ -49,6 +49,23 @@ function checkStep(sweep, beat, sign, crest) {
   if (beat > 0) expect(Math.max(...opening.map(f => f.limbs[1 - lead].gap))).toBeLessThan(0.005);
 }
 
+// The fingers point up during the rise, then fold over the crest while
+// the elbow is still rising. Check each arm on both sides of the sway.
+function checkWave(sweep, beat) {
+  const rising = sweep.find(frame => frame.phase >= beat + 0.45);
+  const falling = sweep.find(frame => frame.phase >= beat + 1.25);
+  for (const [side, arm] of rising.limbs.entries()) {
+    const down = falling.limbs[side];
+    expect(arm.tipHeight - arm.hand.y).toBeGreaterThan(0.075);
+    expect(down.hand.y - down.tipHeight).toBeGreaterThan(0.065);
+    const peak = height => sweep.reduce((a, b) =>
+      height(a.limbs[side]) > height(b.limbs[side]) ? a : b).phase;
+    const wrist = peak(limb => limb.hand.y);
+    expect(wrist - peak(limb => limb.tipHeight)).toBeGreaterThan(0.03);
+    expect(peak(limb => limb.elbow.y)).toBeGreaterThan(wrist);
+  }
+}
+
 // Each visible fingertip moves relative to its own wrist. A rotating
 // palm with rigid fingers would still pass the hand-height checks.
 function checkFingers(crest, second) {
@@ -72,6 +89,7 @@ function checkSweep(frames, beat, sign) {
   const dip = second.reduce((a, b) => height(a) < height(b) ? a : b);
   const low = second.reduce((a, b) => a.hips.y < b.hips.y ? a : b);
   checkStep(sweep, beat, sign, crest);
+  checkWave(sweep, beat);
   checkFingers(crest, second);
   expect(low.phase - beat).toBeCloseTo(1.71, 1);
   expect(crest.phase - beat).toBeGreaterThan(0.7);

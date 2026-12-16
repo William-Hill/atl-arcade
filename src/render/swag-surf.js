@@ -25,17 +25,44 @@ function step(limb, beat) {
 
 // Work from the fingertips back toward the wrist in the resting hand's
 // frame. The pinky opens last and the fingers soften as the hand falls.
-function ripple(chains, hand, sign, arc) {
+function ripple(chains, sign, arc) {
   const knuckle = i => chains[i][0].getWorldPosition(new Vector3());
   const hinge = knuckle(1).sub(knuckle(4)).normalize().multiplyScalar(sign);
   for (const [i, chain] of chains.entries()) {
-    const curl = 0.5 - 0.5 * Math.cos(2 * arc - 0.43 - i * 0.18);
+    const curl = 0.5 - 0.5 * Math.cos(2 * arc + 1.32 - i * 0.18);
     const bend = i === 0 ? 0.13 * curl : 0.47 * curl;
     rotate(chain[2], hinge, bend * 0.6);
     rotate(chain[1], hinge, bend);
     rotate(chain[0], hinge, bend * 0.75 - 0.10);
   }
-  rotate(hand, hinge, 0.46 * Math.sin(2 * arc - 0.35));
+}
+
+function armWave(limb, chains, phase) {
+  const { upper, elbow, hand, sign } = limb;
+
+  const arc = phase + sign * 0.12 * Math.sin(phase);
+  ripple(chains, sign, arc);
+
+  // Tip the fingers up first. Roll around the forearm to turn the
+  // palm over without bending the wrist sideways.
+  const forearm = hand.getWorldPosition(new Vector3()).sub(elbow.getWorldPosition(new Vector3())).normalize();
+  const pitch = forearm.clone().cross(up).normalize();
+  rotate(hand, pitch, -1.07 * Math.sin(2 * phase + 0.51));
+  const bent = limb.elbowDrop > 0.1; // Desktop Nia starts with bent arms.
+  const restTurn = bent ? -0.26 : 0.36;
+  const turn = -sign * (restTurn + 0.72 * Math.cos(2 * arc + 1.25)) - 0.37 * Math.cos(phase + 0.6);
+  rotate(elbow, forearm, turn);
+
+  // Delay the elbow most at the crest. As the fingertips turn down,
+  // the wrist still rises, then the elbow follows it over the top.
+  const delay = 0.72 + 0.25 * Math.cos(2 * arc);
+  const lift = Math.cos(2 * arc - delay);
+  const reach = new Vector3(0.80, 0.18 + 0.74 * lift, sign * (0.85 + 0.10 * lift));
+  rotate(elbow, up, sign * (1.01 + 0.25 * lift));
+  aim(upper, elbow, reach);
+  const restRoll = bent ? 0.98 : 0.57;
+  const roll = restRoll + 0.78 * Math.cos(2 * arc + 0.78);
+  rotate(upper, reach, sign * roll);
 }
 
 function wave({ hips, spine, chest, neck, limbs, height }, beat, fingers) {
@@ -49,21 +76,8 @@ function wave({ hips, spine, chest, neck, limbs, height }, beat, fingers) {
   hips.position.copy(hips.parent.worldToLocal(center));
 
   for (const [index, limb] of limbs.entries()) {
-    const { upper, elbow, hand, sign } = limb;
     step(limb, beat);
-
-    // The outside hand leads. Let the elbow lift before the wrist, then
-    // sweep both hands down and across as the knees compress.
-    const arc = phase + sign * 0.20 * Math.sin(phase);
-    ripple(fingers[index], hand, sign, arc);
-    const lift = Math.cos(2 * arc);
-    const reach = new Vector3(0.80, 0.14 + 0.55 * lift, sign * (0.85 + 0.10 * lift));
-    rotate(elbow, up, sign * (0.97 + 0.29 * lift));
-    aim(upper, elbow, reach);
-    const restRoll = limb.elbowDrop > 0.1 ? 0.98 : 0.57;
-    const roll = restRoll + 0.78 * Math.cos(2 * arc - 0.42);
-    rotate(upper, reach, sign * roll);
-    rotate(hand, across, -0.14 + 0.22 * Math.cos(2 * arc - 0.6));
+    armWave(limb, fingers[index], phase);
   }
 
   rotate(spine, forward, 0.44 * sway);

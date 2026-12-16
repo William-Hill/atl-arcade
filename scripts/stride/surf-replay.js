@@ -47,8 +47,10 @@ export async function surfReplay({ skater, small, bpm, original = false, push = 
       const foot = pos(side + "Foot");
       const bend = (a, b, c) => a.clone().sub(b).angleTo(b.clone().sub(c)) * 180 / Math.PI;
       const inverse = bone(side + "Hand").getWorldQuaternion(new Quaternion()).invert();
-      const fingers = tips[i].map(read => read().clone().sub(origin).sub(hand).applyQuaternion(inverse));
-      return { shoulder, elbow, hand, fingers, foot, gap: probes[i](),
+      const visible = tips[i].map(read => read().clone().sub(origin));
+      const tipHeight = visible.reduce((sum, tip) => sum + tip.y, 0) / visible.length;
+      const fingers = visible.map(tip => tip.sub(hand).applyQuaternion(inverse));
+      return { shoulder, elbow, hand, fingers, tipHeight, foot, gap: probes[i](),
         kneeBend: bend(thigh, knee, foot), elbowBend: bend(shoulder, elbow, hand) };
     });
     frames.push({ phase, hips, limbs, clip: view.clip, points: state.justStyled?.points });

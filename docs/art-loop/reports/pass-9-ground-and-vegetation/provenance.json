@@ -1,0 +1,8 @@
+{
+  "tool": "Node 24.22.2, Playwright headless Chromium 153.0.8010.12, Three.js on Apple M4 Max (ANGLE Metal), FFmpeg for the paired motion sequences.",
+  "prompt": "Compare Eastside ground contact, shrub outlines and tree crowns on seeded southbound Nia rides. Hold the same camera, daylight, season, route, prop ranges and tier between versions.",
+  "credits": "Skate ATL game assets and procedural planting. Map data © OpenStreetMap contributors (ODbL 1.0). City of Atlanta Department of City Planning Urban Tree Canopy 2018. Full level credits in rides.json. No imported reference pixels.",
+  "date": "2026-12-16",
+  "source": "Before uses 3f702c2e5974cb018460caa91f0fe324b6dac067. Trial shows the first pointed shrub design. After uses local Pass 9 source.",
+  "method": "capture.mjs and compare.mjs. JPEG names give version, quality, trail station in metres from Ponce and tick. The phone film stacks before over after. High places before at left. Each pair covers ticks 180–298 in steps of two at stations 225, 812 and 1610. Playback is 30 fps. Timings come from separate rides. High film scaled to 1920 × 540. Spring and fall stills are from e2e/eastside-vegetation.spec.js at camera z = -6. The trial uses the capture script in shots mode."
+}

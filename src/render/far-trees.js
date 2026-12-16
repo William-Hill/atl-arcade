@@ -113,7 +113,8 @@ export function cardColors(t) {
   let nl = 0;
   let nb = 0;
   for (let i = 0; i < t.colors.length / 3; i += 1) {
-    const isBark = i % CARD_SIDE.size < CARD_SIDE.trunk;
+    // PBR hulls mark the foliage with the core code, toon uses crossed cards.
+    const isBark = t.leaf ? t.leaf[i * 3 + 2] === 0 : i % CARD_SIDE.size < CARD_SIDE.trunk;
     const sum = isBark ? bark : leaf;
     for (let c = 0; c < 3; c += 1) sum[c] += t.colors[i * 3 + c];
     if (isBark) nb += 1;

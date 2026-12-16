@@ -8,7 +8,6 @@ import { seededRandom } from "../level/geo/styles.js";
 
 // Keep all of the planting in the existing street prop batch.
 export function gardenTemplates(season) {
-  const rand = seededRandom(822);
   const templates = {};
   for (const far of [false, true]) {
     const suffix = far ? "_lod1" : "";
@@ -18,7 +17,7 @@ export function gardenTemplates(season) {
       templates["bloom" + i + "b" + suffix] = meadowTemplate(i, season, far, true);
     }
     for (const [kind, height, width] of SHRUBS) {
-      templates[kind + suffix] = shrubTemplate(far, rand, height, width);
+      templates[kind + suffix] = shrubTemplate(far, seededRandom(Math.round(height * 1000)), height, width);
     }
   }
   return templates;
@@ -46,39 +45,75 @@ function shrubTemplate(far, rand, height, width) {
     m.sway.push(Math.max(0, y) * 0.36);
     return m.sway.length - 1;
   }
-  function mound(x, y, z, r, h, color, n) {
-    const round = !far;
-    const top = vertex(x + 0.16 * r, y + h, z - 0.12 * r, color, 1.2, 0, 0);
-    const base = vertex(x, y - h, z, color, 0.34, 0, 0);
-    for (let j = 0; j < n; j++) {
-      const a = j * Math.PI * 2 / n;
-      const u = Math.cos(a), v = Math.sin(a);
-      const reach = r * (0.78 + 0.22 * rand());
-      vertex(x + u * reach, y + (rand() - 0.5) * h * 0.32, z + v * reach, color, 0.7 + rand() * 0.35, u, v);
-    }
-    if (round) {
-      for (let j = 0; j < n; j++) {
-        const a = (j + 0.3) * Math.PI * 2 / n;
-        const u = Math.cos(a), v = Math.sin(a);
-        vertex(x + u * r * 0.69, y + h * (0.61 + rand() * 0.24), z + v * r * 0.69, color, 1 + rand() * 0.3, u * 0.5, v * 0.5);
-      }
-    }
-    for (let j = 0; j < n; j++) {
-      const i = base + 1 + j;
-      const next = j === n - 1 ? base + 1 : i + 1;
-      m.indices.push(base, i, next);
-      if (round) m.indices.push(top, next + n, i + n, i, i + n, next, next, i + n, next + n);
-      else m.indices.push(top, next, i);
+  // One irregular shoulder shared by both levels. The high side leans
+  // into the sun, with a shorter skirt and cooler tips on the other side.
+  const phase = rand() * Math.PI * 2;
+  const dx = Math.cos(phase), dz = Math.sin(phase);
+  const top = vertex(0.17 * width * dx, height, 0.17 * width * dz, 0x548e49, 1.14, dx * 0.3, dz * 0.3);
+  const base = far && vertex(0, -0.56, 0, 0x335738, 0.45, 0, 0);
+  const rim = [];
+  for (let j = 0; j < 7; j++) {
+    const a = j * Math.PI * 2 / 7 + rand() * 0.22;
+    const u = Math.cos(a), v = Math.sin(a);
+    const sun = (1 + u * dx + v * dz) / 2;
+    const r = width * (0.59 + rand() * 0.12 + (far ? 0.06 : 0));
+    const y = height * (0.19 + 0.26 * sun + rand() * 0.15);
+    const i = vertex(u * r, y, v * r, 0x367247, 0.74 + sun * 0.4, u, v);
+    rim.push({i, u, v, r, sun, y});
+  }
+  if (!far) {
+    for (const p of rim) {
+      const {u, v, r, sun} = p;
+      const h = height * (0.52 + sun * 0.22 + rand() * 0.19);
+      p.foot = vertex(u * r * 0.79, -0.18, v * r * 0.79, 0x335738, 0.55, u, v);
+      p.shoulder = vertex(u * r * 0.7, h, v * r * 0.7, sun > 0.6 ? 0x679c46 : 0x418053, 1.12, u * 0.7, v * 0.7);
     }
   }
-  mound(0, 0.16, 0, width * (far ? 0.74 : 0.58), height - 0.16, 0x356e53, 7);
-  if (!far) {
-    for (let i = 0; i < 5; i++) {
-      const a = i * 2.4 + rand() * 0.56;
-      const spread = width * (0.28 + 0.15 * rand());
-      const r = width * 0.75 - spread;
-      const h = height * (0.62 + 0.36 * rand());
-      mound(Math.cos(a) * spread, h * 0.32, Math.sin(a) * spread, r, h * 0.68, i % 2 ? 0x538b46 : 0x387350, 6);
+  for (let j = 0; j < rim.length; j++) {
+    const p = rim[j], q = rim[(j + 1) % rim.length];
+    if (far) m.indices.push(base, p.i, q.i, top, q.i, p.i);
+    else {
+      m.indices.push(p.foot, p.i, q.foot, q.foot, p.i, q.i);
+      m.indices.push(top, q.shoulder, p.shoulder, p.i, p.shoulder, q.i, q.i, p.shoulder, q.shoulder);
+    }
+  }
+  if (far) return m;
+
+  // Four unequal side lobes. Sink their bases and the skirt above
+  // into sloping turf. Leave breaks between the taller sprays.
+  for (const j of [0, 1, 3, 5]) {
+    const { u, v, sun } = rim[j];
+    const spread = width * (0.39 + 0.13 * rand());
+    const radius = 0.76 * width - spread;
+    const h = height * (0.41 + sun * 0.21 + rand() * 0.32);
+    const x = u * spread, z = v * spread;
+    const color = j % 3 ? 0x4b8247 : 0x367351;
+    const peak = vertex(x, h, z, color, 1.25, u * 0.3, v * 0.3);
+    const foot = vertex(x, -0.26, z, color, 0.48, u, v);
+    for (let k = 0; k < 5; k++) {
+      const a = (k + rand() * 0.28) * Math.PI * 2 / 5;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      vertex(x + dx * radius, h * (0.21 + 0.27 * rand()), z + dz * radius, color, 0.86, dx, dz);
+      const r = radius * (0.54 + rand() * 0.3);
+      vertex(x + dx * r, h * (0.62 + rand() * 0.28), z + dz * r, color, 1.16, dx * 0.62, dz * 0.62);
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = foot + 1 + 2 * k, b = foot + 1 + 2 * ((k + 1) % 5);
+      m.indices.push(foot, a, b, a, a + 1, b, b, a + 1, b + 1, peak, b + 1, a + 1);
+    }
+  }
+  // Short, leaf-cut shoots break the contour without a second batch.
+  for (const { u, v, y, r, sun } of rim) {
+    for (const side of [-1, 1]) {
+      const h = height * (0.37 + sun * 0.25 + rand() * 0.26);
+      const w = side * 0.12 * width;
+      const color = sun > 0.5 ? 0x629849 : 0x42805a;
+      const i = vertex(u * r * 0.7, y * 0.54, v * r * 0.7, color, 0.69, u, v);
+      vertex(u * r, h * 0.78, v * r, color, 1.17, u, v);
+      vertex(u * r - v * w, h * 0.69, v * r + u * w, color, 1, u, v);
+      vertex(u * r * 1.04 - v * w, h, v * r * 1.04 + u * w, color, 1.21, u, v);
+      if (side > 0) m.indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
+      else m.indices.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
     }
   }
   return m;

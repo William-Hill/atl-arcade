@@ -4,7 +4,7 @@ import { SURFACE_COLORS } from "../level/geo/geo-mesh.js";
 import { MATERIAL_CLASSES } from "./pbr-palette.js";
 import { DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, GROUND_ALBEDO, ROUGHNESS, litMaterial } from "./look.js";
 import groundSets from "../../assets/ground/pbr/sets.json";
-import { LAMP_POOL, bakeGroundLight, stampShrubs } from "./ground-light.js";
+import { LAMP_POOL, bakeGroundLight, stampGardenShade } from "./ground-light.js";
 import { WET_MAP_CODE, WHEEL_TRACKS, bakeWetMap } from "./wet-map.js";
 
 // The ground of the pbr look (#158): five PBR sets (asphalt, concrete,
@@ -303,10 +303,10 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
     uniforms.uGroundLight.value = t;
     uniforms.uGroundLightBox.value.set(x0, z0, 1 / (width * texel), 1 / (height * texel));
     mat.userData.groundLight = { pools: map.pools, patches: map.patches, width, height, texel, gpuBytes: width * height * 2 };
-    mat.userData.shadeShrubs = (beds) => {
-      const count = stampShrubs(map, beds);
-      if (count) t.needsUpdate = true;
-      mat.userData.groundLight.shrubs = count;
+    mat.userData.shadeGardens = (beds) => {
+      const counts = stampGardenShade(map, beds);
+      if (counts.shrubs || counts.meadow) t.needsUpdate = true;
+      Object.assign(mat.userData.groundLight, counts);
     };
     return mat.userData.groundLight;
   };

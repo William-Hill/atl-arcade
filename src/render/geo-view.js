@@ -10,7 +10,7 @@ import { shopSigns } from "../level/geo/shop-signs.js";
 import { createShopSigns } from "./shop-signs-view.js";
 import { drapeMesh, terrainOf } from "../level/geo/terrain.js";
 import { mergeMeshes } from "../level/geo/extrude.js";
-import { seasonColors, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
+import { seasonColors, shapeCrown, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
 import { createMuralAtlas, createMuralMaterial } from "./murals.js";
 import { ALBEDO, ALBEDO_GLSL, CONCRETE, FACADE_CALIBRATION, FACADE_FADE, PLASTER_SCAN, WALL_GRAIN, windowColorGlsl, windowMean } from "./pbr-palette.js";
 import { assemblePropBatch, createPropBatch } from "./prop-batch.js";
@@ -858,10 +858,15 @@ export function glbTreeTemplates(templates, season = "summer") {
   const out = {};
   for (const [k, t] of Object.entries(templates)) {
     // The far shapes are the impostors (tree-impostors.js), or the
-    // procedural crown cards (trees.js) with no renderer to draw them.
+    // fitted procedural crowns (trees.js) with no renderer to draw them.
     const m = GLB_TREE_NAME.exec(k);
     // The crown cores get their own leaf code (leaf-cut.js markCrownCores()).
-    if (m && !m[3]) out[`tree:${m[1]}:${m[2]}`] = markCrownCores(seasonalGlbTree(t, m[1], season));
+    if (!m || m[3]) continue;
+    const [, species, variant] = m;
+    const seasonal = seasonalGlbTree(t, species, season);
+    // The Blender trees already have distinct sprays. Use a lighter touch
+    // here, before the same template is baked into the three atlas views.
+    out[`tree:${species}:${variant}`] = markCrownCores(shapeCrown(seasonal, species, variant, 0.65));
   }
   return out;
 }
@@ -1342,7 +1347,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     // reuse the props' wind, LOD fade, shadow and depth materials.
     const planting = garden && await garden;
     if (planting) {
-      materials.surface.userData.shadeShrubs?.(planting.beds);
+      materials.surface.userData.shadeGardens?.(planting.beds);
       Object.assign(all, planting.templates);
       placed.push(...planting.beds);
       props.beds = planting.beds.length;

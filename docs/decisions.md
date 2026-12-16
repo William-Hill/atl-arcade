@@ -4758,3 +4758,9 @@ Keep discovery, challenge credit and scoring on the simulation clock. Hold the b
 Offer the untimed combo lesson from the title and Settings. Start eight metres from the straight rail in the painted park. Teach a grind, a jump off and a dance after landing. Read the three scored links and the actual bank. Retry starts the line again and Skip leaves the ride running. Both the regular location switch and the existing move bindings remain available.
 
 The [opening comparisons and practice route](art-loop/reports/pass-1-first-impressions/README.md) cover scripted input. Reserve the three-minute learning verdict for #266 and sustained device measurements for #597.
+
+## 2026-12-16 — Hold the upcoming rail to one side through a turn (#636)
+
+On an angled rail the skater can face the midpoint before the chase camera catches up. In that crossing, frame the middle on the side where it will settle. Retain the existing lead limits, blocker checks and zero lead under reduced motion. On the portrait Ponce U-turn this cut Nia’s body obstruction from 56 to 12 ticks. The 15-tick entry at the edge of the screen remains. Marcus still has a 9-tick carve gap. The camera proxy also misses low foliage in the Ponce replacement mesh.
+
+Keep the current input and scoring rules. All 56 scripted taps on or after contact started a dance. Earlier TRICK taps include valid grabs and intentional late-grab exclusions. There is no player evidence for a style queue. The [matched rides, timing sweep and HUD-hidden review](art-loop/reports/pass-4-game-feel/README.md) leave human learning, cue recognition and sustained device tests open under #266, #596 and #597.

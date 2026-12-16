@@ -1,16 +1,19 @@
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
 import { loadSkaterModel } from "../../src/render/skater-model.js";
 import { createSkaterView } from "../../src/render/skater-view.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { FLAT_GROUND } from "../../src/sim/skate/controller.js";
 import { createSkater, stepSkater } from "../../src/sim/skate/skater.js";
 import { supportProbe } from "./replay.js";
+import { fingertip } from "./bankhead-hands.js";
 
 export async function surfReplay({ skater, small, bpm, original = false, push = false, interrupt = false, tap = false, speed = 10 }, draw) {
   const model = await loadSkaterModel(skater, null, { small, chase: true, sourceClips: original });
   const bone = name => model.skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(name));
   const sides = ["Left", "Right"];
   const probes = sides.map(side => supportProbe(model, bone(side + "Foot")));
+  const tips = sides.map(side => ["Index", "Middle", "Ring", "Pinky"].map(name =>
+    fingertip(model.skinnedMeshes, bone(side + "Hand" + name + "4"))));
   const view = createSkaterView({ footIk: !small, sampleGround: FLAT_GROUND.sampleGround });
   view.attachModel(model);
   const env = { skater, bpm, skate: skateFor(bodyFor(skater)), tricks: true };
@@ -29,6 +32,8 @@ export async function surfReplay({ skater, small, bpm, original = false, push = 
     };
     state = stepSkater(state, input, 1 / 60, FLAT_GROUND, env);
     view.sync(state, 1 / 60, { time: (tick + 36) / 60, bpm });
+    // Refresh the skinned meshes as a renderer would before reading vertices.
+    view.group.updateMatrixWorld(true);
     if (tick >= 0 && tick < end && view.clip !== clip) throw Error("Unexpected clip " + view.clip);
     const origin = new Vector3(...state.position);
     const pos = name => bone(name).getWorldPosition(new Vector3()).sub(origin);
@@ -41,7 +46,9 @@ export async function surfReplay({ skater, small, bpm, original = false, push = 
       const knee = pos(side + "Leg");
       const foot = pos(side + "Foot");
       const bend = (a, b, c) => a.clone().sub(b).angleTo(b.clone().sub(c)) * 180 / Math.PI;
-      return { shoulder, elbow, hand, foot, gap: probes[i](),
+      const inverse = bone(side + "Hand").getWorldQuaternion(new Quaternion()).invert();
+      const fingers = tips[i].map(read => read().clone().sub(origin).sub(hand).applyQuaternion(inverse));
+      return { shoulder, elbow, hand, fingers, foot, gap: probes[i](),
         kneeBend: bend(thigh, knee, foot), elbowBend: bend(shoulder, elbow, hand) };
     });
     frames.push({ phase, hips, limbs, clip: view.clip, points: state.justStyled?.points });

@@ -1,6 +1,9 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { DANCE_CLIPS, stepFacing } from "./skater-anim.js";
 
+// Release the rolling skate in time for the step or the low seat.
+const entryBeats = { dance_swagsurf: 0.45, dance_sitspin: 0.55 };
+
 // The compact rig has rigid wheels but no terrain IK or separate wheel
 // material. Cache the rigid vertices in foot space once on model load.
 // Only the height row of each foot matrix changes the contact height.
@@ -85,10 +88,7 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     const useLeft = Math.abs(a.y - b.y) > 0.02 ? a.y < b.y : a.distanceToSquared(pelvis) < b.distanceToSquared(pelvis);
     const pose = entries[to]?.[useLeft ? 0 : 1];
     root.worldToLocal(anchor.copy(useLeft ? a : b));
-    // Sit Spin needs the second half of its single beat for the low seat.
-    // Swag Surf raises both hands on its first half beat.
-    const early = to === "dance_sitspin" || to === "dance_swagsurf";
-    const duration = beat * (early ? 0.55 : 0.8);
+    const duration = beat * (entryBeats[to] ?? 0.8);
     entry = { support: useLeft ? left : right, duration, elapsed: 0 };
     // The three authored moves also pass through a Control Rig pose.
     if (pose) {

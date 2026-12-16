@@ -8,6 +8,7 @@ import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?
 import { prepareMarcusDetail } from "./marcus-detail.js";
 import { marcusControls } from "./marcus-model.js";
 import { marcusDances } from "./marcus-dances.js";
+import { prepareFingers } from "./marcus-fingers.js";
 import { withSwagSurf } from "./swag-surf.js";
 import { attachFace } from "./skater-face.js";
 import { alignNiaClips, attachNia } from "./nia.js";
@@ -301,6 +302,11 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   }
   const model = { name, root: wrapModel(scene, name), skinnedMesh, skinnedMeshes, animations: gltf.animations, face, controls, updateDetail };
   if (!sourceClips) {
+    const skin = name === "nia" && !small && skinnedMeshes.find(mesh => /^Nia .*continuous body/.test(mesh.material.name));
+    if (skin) {
+      const bone = suffix => skin.skeleton.bones.find(joint => joint.name.endsWith(suffix));
+      prepareFingers(skin, bone, chase && Boolean(skin.morphTargetDictionary));
+    }
     model.animations = withSwagSurf(model);
     if (name === "marcus") model.animations = marcusDances(model, small, Boolean(updateDetail));
   }

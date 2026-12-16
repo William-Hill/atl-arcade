@@ -33,8 +33,36 @@ function measure(frames, beatsPerSide) {
   return { hips: span(cycle.map(hip)), shoulders: span(cycle.map(shoulder)), turns };
 }
 
-// The hand pair rises on one side, trails the knee dip through center,
-// then rises on the opposite side during the following two-beat score.
+function checkStep(sweep, beat, sign, crest) {
+  const lead = sign === 1 ? 1 : 0;
+  const opening = sweep.filter(f => f.phase < beat + 0.6);
+  const lift = Math.max(...opening.map(f => f.limbs[lead].gap));
+  // The first step blends out of Push or Coast, sometimes already wide.
+  expect(lift).toBeGreaterThan(beat === 0 ? 0.06 : 0.10);
+  const reach = sign * crest.limbs[lead].foot.z;
+  expect(reach).toBeGreaterThan(0.34);
+  expect(reach - sign * sweep.at(-1).limbs[lead].foot.z).toBeGreaterThan(0.24);
+  expect(sign * crest.hips.z).toBeGreaterThan(0.23);
+  expect(sign * midpoint(crest, "shoulder")).toBeGreaterThan(0.34);
+  const planted = sweep.filter(f => f.phase >= beat + 0.6).flatMap(f => f.limbs);
+  expect(Math.max(...planted.map(l => l.gap))).toBeLessThan(0.005);
+  if (beat > 0) expect(Math.max(...opening.map(f => f.limbs[1 - lead].gap))).toBeLessThan(0.005);
+}
+
+// Each visible fingertip moves relative to its own wrist. A rotating
+// palm with rigid fingers would still pass the hand-height checks.
+function checkFingers(crest, second) {
+  for (const [side, arm] of crest.limbs.entries()) {
+    for (const [index, tip] of arm.fingers.entries()) {
+      const travel = second.map(frame => {
+        const end = frame.limbs[side].fingers[index];
+        return Math.hypot(end.x - tip.x, end.y - tip.y, end.z - tip.z);
+      });
+      expect(Math.max(...travel)).toBeGreaterThan(0.015);
+    }
+  }
+}
+
 function checkSweep(frames, beat, sign) {
   const sweep = frames.filter(f => f.phase >= beat && f.phase < beat + 2);
   const height = f => (f.limbs[0].hand.y + f.limbs[1].hand.y) / 2;
@@ -43,14 +71,18 @@ function checkSweep(frames, beat, sign) {
   const second = sweep.filter(f => f.phase >= beat + 1);
   const dip = second.reduce((a, b) => height(a) < height(b) ? a : b);
   const low = second.reduce((a, b) => a.hips.y < b.hips.y ? a : b);
-  expect(low.phase - beat).toBeCloseTo(1.3, 1);
-  expect(crest.phase - beat).toBeGreaterThan(0.3);
-  expect(crest.phase - beat).toBeLessThan(0.6);
+  checkStep(sweep, beat, sign, crest);
+  checkFingers(crest, second);
+  expect(low.phase - beat).toBeCloseTo(1.71, 1);
+  expect(crest.phase - beat).toBeGreaterThan(0.7);
+  expect(crest.phase - beat).toBeLessThan(0.9);
+  expect(crest.hips.y - low.hips.y).toBeGreaterThan(0.19);
+  expect(Math.abs(low.hips.z)).toBeLessThan(0.04);
   expect(dip.phase - low.phase).toBeGreaterThan(0.03);
   expect(dip.phase - low.phase).toBeLessThan(0.15);
   expect(height(crest) - height(dip)).toBeGreaterThan(0.6);
-  expect(sign * midpoint(crest, "hand")).toBeGreaterThan(0.25);
-  expect(Math.abs(midpoint(dip, "hand"))).toBeLessThan(0.2);
+  expect(sign * midpoint(crest, "hand")).toBeGreaterThan(0.55);
+  expect(Math.abs(midpoint(dip, "hand"))).toBeLessThan(0.10);
   for (const arm of crest.limbs) expect(arm.hand.y - arm.shoulder.y).toBeGreaterThan(0.15);
   for (const arm of dip.limbs) expect(arm.hand.y - arm.shoulder.y).toBeLessThan(-0.24);
   return { crest: crest.phase - beat, dip: dip.phase - beat, wristDrop: height(crest) - height(dip) };
@@ -113,8 +145,7 @@ for (const skater of ["nia", "marcus"]) {
           }
           const steady = frames.filter(f => f.phase >= 1 && f.phase < 6);
           const limbs = steady.flatMap(f => f.limbs);
-          expect(Math.max(...limbs.map(l => l.gap))).toBeLessThan(0.005);
-          expect(limbs.every(l => l.kneeBend > 40 && l.kneeBend < 100)).toBe(true);
+          expect(limbs.every(l => l.kneeBend > 30 && l.kneeBend < 105)).toBe(true);
           expect(limbs.every(l => l.elbowBend > 25 && l.elbowBend < 105)).toBe(true);
           // Include both repeat seams. Express acceleration in metres per beat squared.
           const peak = Math.max(...steady.slice(1, -1).map((_, i) => acceleration(steady, i + 1)));

@@ -23,7 +23,7 @@ export function placeSkate({ thigh, shin, foot, bind }, ankle, pole, turn) {
 
 // Sample a periodic pose on the freshly loaded rig. Every sample starts
 // in bind pose, including the wrap key at the end of the last beat.
-export function generatedDance(model, name, beats, secondsPerBeat, pose) {
+export function generatedDance(model, name, beats, secondsPerBeat, pose, extraJoints = []) {
   const bones = model.skinnedMesh.skeleton.bones;
   const bone = name => bones.find(joint => joint.name.endsWith(name));
   const hips = bone("Hips");
@@ -42,7 +42,7 @@ export function generatedDance(model, name, beats, secondsPerBeat, pose) {
     };
   });
   const joints = [spine, chest, neck, ...limbs.flatMap(limb =>
-    [limb.thigh, limb.shin, limb.foot, limb.shoulder, limb.upper, limb.elbow, limb.hand])];
+    [limb.thigh, limb.shin, limb.foot, limb.shoulder, limb.upper, limb.elbow, limb.hand]), ...extraJoints];
   const rest = joints.map(joint => joint.quaternion.clone());
   const origin = hips.position.clone();
   const rig = { hips, spine, chest, neck, limbs, height: position(hips).y };

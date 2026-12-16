@@ -3,7 +3,7 @@ import { bindPosition, fingerChains, prepareFingers } from "../../src/render/mar
 
 // A keyed finger joint can curl even when the skin stays open. Track the
 // actual vertex nearest each fingertip in the rest pose on either rig.
-function fingertip(meshes, joint) {
+export function fingertip(meshes, joint) {
   const target = bindPosition(meshes[0].skeleton, joint);
   const point = new Vector3();
   let closest;

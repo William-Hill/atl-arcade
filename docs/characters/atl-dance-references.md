@@ -154,7 +154,9 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Free arms (#626).** Watch the yellow sleeves in the risers at 0:01.4, 0:02.4 and 0:03.4. Arms rise above the shoulders, sweep down with the forward bend and rise across the body. The bleacher view shows both hands moving together across the torso at 0:00.3–0:01.3. [Stage performance](https://tenor.com/view/beyonce-swag-surf-gif-11665069) · [Loyola crowd](https://tenor.com/view/swag-surfin-loyola-ramblers-fans-basketball-gif-150450794796590370)
 
-**Solo player adaptation (two beats per sweep).** Rise over one skate with both hands high on the first count. Bend the knees and pitch forward through center on the second. The wrists reach the bottom just after the hips. Turn the chest into the opposite side as the arms come back up. Holding the move carries this into a mirrored sweep. Both skates track straight through the turn.
+**Weight shift (#626).** Watch the shoulders and hips from 0:03.9 to 0:05.2. The dancers sink into the knees, then push up and across together. [Clemson Swag Surfin’](https://tenor.com/view/clemson-football-swag-surfin-gif-10121113)
+
+**Solo player adaptation (two beats per sweep).** Step out on the side of the lean, transfer the hips over the stepping skate and let the shoulders follow. Roll the wrists and open the fingers in sequence as both hands rise. Turn the skate back in and gather the feet while bending the knees and folding forward through center. The hands soften and reach the bottom just after the hips. Holding the move mirrors the step and wave on the other side. The skate step and fingertip timing are adaptations from owner feedback.
 
 **Skates.** Works in a straight glide. The side sway on skates reads as a slow carve. Good for a group of NPC skaters in a line.
 

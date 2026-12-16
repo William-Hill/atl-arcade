@@ -1,5 +1,6 @@
-import { Vector3 } from "three";
+import { Euler, MathUtils, Vector3 } from "three";
 import { generatedDance, placeSkate } from "./generated-dance.js";
+import { fingerChains } from "./marcus-fingers.js";
 import { aim, rotate } from "./pose.js";
 import { ANIM } from "./skater-anim.js";
 
@@ -8,23 +9,53 @@ const up = new Vector3(0, 1, 0);
 const across = new Vector3(0, 0, 1);
 const cache = new WeakMap();
 
-// One two-beat sweep from crest to crest. Holding TRICK mirrors the
-// next sweep so the hands can keep travelling across the repeat.
-function wave({ hips, spine, chest, neck, limbs, height }, beat) {
-  const phase = Math.PI * (beat - 0.33) / 2;
-  const shift = Math.cos(phase + 0.2);
+// Step out on the rising side. The other skate rolls straight under the
+// body until the stepping skate turns inward and gathers on the dip.
+function step(limb, beat) {
+  const { sign, floor } = limb;
+  const time = sign > 0 ? beat : (beat + 2) % 4;
+  const out = MathUtils.smootherstep(time, 0, 0.58);
+  const back = MathUtils.smootherstep(time, 0.98, 2);
+  const lift = 4 * out * (1 - out);
+  const turn = 4 * back * (1 - back);
+  const ankle = new Vector3(0.08 * lift, floor + 0.125 * lift, sign * (0.10 + 0.27 * (out - back)));
+  const toe = new Euler(0, sign * (0.10 * turn - 0.14 * lift), 0);
+  placeSkate(limb, ankle, new Vector3(0.3, 0, sign * 0.08), toe);
+}
+
+// Work from the fingertips back toward the wrist in the resting hand's
+// frame. The pinky opens last and the fingers soften as the hand falls.
+function ripple(chains, hand, sign, arc) {
+  const knuckle = i => chains[i][0].getWorldPosition(new Vector3());
+  const hinge = knuckle(1).sub(knuckle(4)).normalize().multiplyScalar(sign);
+  for (const [i, chain] of chains.entries()) {
+    const curl = 0.5 - 0.5 * Math.cos(2 * arc - 0.43 - i * 0.18);
+    const bend = i === 0 ? 0.13 * curl : 0.47 * curl;
+    rotate(chain[2], hinge, bend * 0.6);
+    rotate(chain[1], hinge, bend);
+    rotate(chain[0], hinge, bend * 0.75 - 0.10);
+  }
+  rotate(hand, hinge, 0.46 * Math.sin(2 * arc - 0.35));
+}
+
+function wave({ hips, spine, chest, neck, limbs, height }, beat, fingers) {
+  const phase = Math.PI * (beat - 0.82) / 2;
+  // Delay the weight transfer until the leading skate has opened out.
+  const rock = Math.cos(phase + 0.09);
+  const shift = 0.4 * rock + 0.6 * rock ** 3;
   const sway = Math.cos(phase);
-  const dip = Math.sin(phase) ** 2;
-  const center = new Vector3(-0.06 - 0.10 * dip, height - 0.10 - 0.135 * dip, 0.128 * shift);
+  const dip = Math.sin(phase + 0.13) ** 2;
+  const center = new Vector3(-0.05 - 0.13 * dip, height - 0.08 - 0.21 * dip, 0.255 * shift);
   hips.position.copy(hips.parent.worldToLocal(center));
 
-  for (const limb of limbs) {
-    const { upper, elbow, hand, sign, floor } = limb;
-    placeSkate(limb, new Vector3(0, floor, sign * 0.225), new Vector3(0.3, 0, sign * 0.08));
+  for (const [index, limb] of limbs.entries()) {
+    const { upper, elbow, hand, sign } = limb;
+    step(limb, beat);
 
     // The outside hand leads. Let the elbow lift before the wrist, then
     // sweep both hands down and across as the knees compress.
-    const arc = phase + sign * 0.13 * Math.sin(phase);
+    const arc = phase + sign * 0.20 * Math.sin(phase);
+    ripple(fingers[index], hand, sign, arc);
     const lift = Math.cos(2 * arc);
     const reach = new Vector3(0.80, 0.14 + 0.55 * lift, sign * (0.85 + 0.10 * lift));
     rotate(elbow, up, sign * (0.97 + 0.29 * lift));
@@ -32,13 +63,13 @@ function wave({ hips, spine, chest, neck, limbs, height }, beat) {
     const restRoll = limb.elbowDrop > 0.1 ? 0.98 : 0.57;
     const roll = restRoll + 0.78 * Math.cos(2 * arc - 0.42);
     rotate(upper, reach, sign * roll);
-    rotate(hand, across, -0.20);
+    rotate(hand, across, -0.14 + 0.22 * Math.cos(2 * arc - 0.6));
   }
 
-  rotate(spine, forward, 0.30 * sway);
+  rotate(spine, forward, 0.44 * sway);
   rotate(spine, across, -0.07 - 0.63 * dip);
-  rotate(chest, forward, 0.12 * sway);
-  rotate(chest, up, -0.56 * Math.cos(phase + 0.35));
+  rotate(chest, forward, 0.14 * Math.cos(phase - 0.12));
+  rotate(chest, up, -0.56 * Math.cos(phase + 0.22));
   rotate(neck, forward, -0.15 * sway);
   rotate(neck, across, 0.09 + 0.24 * dip);
 }
@@ -46,8 +77,12 @@ function wave({ hips, spine, chest, neck, limbs, height }, beat) {
 export function withSwagSurf(model) {
   const { animations } = model;
   if (!cache.has(animations)) {
+    const bone = suffix => model.skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(suffix));
+    const fingers = ["Left", "Right"].map(side => fingerChains(bone, side));
+    const joints = fingers.flatMap(hand => hand.flatMap(chain => chain.slice(0, 3)));
+    const pose = (rig, beat) => wave(rig, beat, fingers);
     const clips = animations.map(clip => clip.name === "dance_swagsurf"
-      ? generatedDance(model, clip.name, 4, ANIM.clipBeat, wave) : clip);
+      ? generatedDance(model, clip.name, 4, ANIM.clipBeat, pose, joints) : clip);
     cache.set(animations, clips);
     model.root.updateMatrixWorld(true);
   }

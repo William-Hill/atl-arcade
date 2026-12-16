@@ -30,8 +30,8 @@ export function bindPosition(skeleton, joint) {
   return new Vector3().setFromMatrixPosition(inverse.clone().invert());
 }
 
-// Marcus's desktop hand is rigidly weighted to the wrist. Reuse the
-// Bankhead clip's finger curls by splitting that weight along each digit
+// Both desktop hands are rigidly weighted to the wrist. Let dance
+// clips articulate the fingers by splitting that weight along each digit
 // in bind space, as in skater_hands.py. Only edit the player’s private skin attributes.
 function weightFingers(mesh, hand, chains) {
   const { position, skinIndex, skinWeight } = mesh.geometry.attributes;

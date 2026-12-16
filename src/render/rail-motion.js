@@ -110,6 +110,12 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
   }
 
   function balance(state, blend, rail) {
+    // Desktop Nia's left hand sweeps through the raised knee on the
+    // release. Open the shoulder only while both poses contribute.
+    if (model.name === "nia" && model.controls && blend.weights.land) {
+      const reach = 0.39 * (blend.weights.air_mute ?? 0) + 0.22 * (blend.weights.air_liukang ?? 0);
+      if (reach) rock(upper.LeftArm, 4 * reach * blend.weights.land);
+    }
     let weight = 0;
     for (const clip of GRIND_CLIPS) weight += blend.weights[clip] ?? 0;
     const depth = compression(blend);

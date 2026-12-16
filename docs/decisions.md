@@ -4737,6 +4737,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Recover interrupted player moves on the mixer clock (#638)
+
+Keep the skater state and scoring clock authoritative. Use the same shortest-arc recovery for Nia and Marcus when a jump, manual or grind cuts a spin. Give Nia 220 ms to bring her arms and free leg into Jump. During a descending grab blend toward the paused first landing pose. Ease desktop Nia’s left hand around the knee during the Mute and Side releases. Count compact carve weight when settling the lowest wheel. Mirror Marcus’s Manual head keys after the midpoint once on load to preserve the glance across repeats.
+
+The [matched Eastside rides and replay measurements](art-loop/reports/pass-6-character-polish/README.md) cover both rigs. No GLB or controller change. Keep the independent #451 scores, rink review under #595 and sustained phone checks under #597 open.
+
 ## 2026-12-16 — Follow the skater’s ground and nearby places with sound (#634)
 
 Use the controller’s ground ID and the loaded level to color one wheel loop. Count axle clicks from the same 4.5 m Freedom panels and 2 m practice park joints as the art. Keep unknown ground on the previous pavement sound. Place birds beside the Freedom trail and voices at the two practice balconies. Pan from the skater’s heading. Use the positive bank event for one clap answer and lower it during jumps and impacts. Leave landing, rail, beat and landmark timing with their existing owners.

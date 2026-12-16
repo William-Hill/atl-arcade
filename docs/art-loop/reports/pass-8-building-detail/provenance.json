@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "tool": "Skate ATL procedural facade kit, Three.js and headless Playwright Chromium 153.0.8010.12",
+  "prompt": "Give the low storefronts at the Eastside Trail crossing of Irwin Street and Lake Avenue distinct window depth while retaining mapped footprints, sign and mural clearances, and existing entrances.",
+  "credits": "Original procedural trim and gameplay screenshots. No third-party pixels, logos, signage or source artwork imported. All JPEGs are unmodified game captures, including the two first drafts. No paid generation.",
+  "baseline": "3f702c2e5974cb018460caa91f0fe324b6dac067",
+  "map": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). City of Atlanta Department of City Planning, USGS 3DEP, Overture Maps Foundation and Fulton County. See data/buildings/beltline-eastside.json.",
+  "references": [
+    {
+      "id": "w211061296",
+      "address": "660 Irwin St NE",
+      "author": "Keizers",
+      "title": "Irwin street market o4w atlanta.JPG",
+      "date": "2012-05-05",
+      "url": "https://commons.wikimedia.org/wiki/File:Irwin_street_market_o4w_atlanta.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "use": "Visual observation only. Small divided lights, red trim, tall vertical color breaks and blue at the end of the market. No pixels sampled or redistributed."
+    },
+    {
+      "id": "w211061295",
+      "address": "700 Lake Ave NE",
+      "author": "MARTA",
+      "title": "BeltLine Corridor Environmental Study, Environmental Effects Report, Northeast Zone, p. 4-46",
+      "date": "2009-05",
+      "url": "https://m.itsmarta.com/uploadedfiles/More/Future_and_Current_Projects/Current_Projects/Atlanta_Beltline/Beltline%20NE%20Zone%20Environmental%20Effects%20Report_Final%20v2-0_April%2030%202009.pdf#page=76",
+      "use": "Public factual reference for date and industrial context only. Window subdivisions, steel color and sill depth are game art estimates."
+    },
+    {
+      "id": "w211061295",
+      "author": "BiteLines Atlanta",
+      "title": "Welcome to Weirdness and Fun on the Atlanta BeltLine",
+      "date": "2020-12-30",
+      "url": "https://www.bitelinesatlantafoodtours.com/post/welcome-to-weirdness-and-fun-on-the-atlanta-beltline",
+      "use": "Caption corroborates mural location only. No image or art reproduction."
+    }
+  ],
+  "existing": [
+    "assets/landmarks/zone7/provenance.json",
+    "docs/art-loop/reports/pass-5-atlanta-authenticity/provenance.json"
+  ]
+}

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { localFlower, paintPlacePosters, posterTile } from "./eastside-posters.js";
 import { meadowTemplate } from "./wildflowers.js";
 import { CORE_CODE } from "./leaf-cut.js";
 import { gardenClumps, trailPoles } from "../level/geo/trail-gardens.js";
@@ -27,8 +28,9 @@ export function gardenTemplates(season) {
 // The seed comes from the existing random yaw, independent of placement.
 const SHRUBS = [["shrub", 0.61, 1], ["shrubUpright", 0.92, 0.72], ["shrubBroad", 0.78, 0.94]];
 
-export function gardenKind({ kind, yaw }) {
-  return kind === "shrub" ? SHRUBS[Math.floor(yaw * SHRUBS.length / (2 * Math.PI)) % SHRUBS.length][0] : kind;
+export function gardenKind(bed) {
+  if (bed.kind !== "shrub") return localFlower(bed);
+  return SHRUBS[Math.floor(bed.yaw * SHRUBS.length / (2 * Math.PI)) % SHRUBS.length][0];
 }
 
 function shrubTemplate(far, rand, height, width) {
@@ -82,7 +84,8 @@ function shrubTemplate(far, rand, height, width) {
   return m;
 }
 
-// Original festival posters. Four columns share one atlas and one draw.
+// Keep the original 1024 × 512 texture and draw. Split the four columns
+// into two rows, using the lower row for the three local illustrations.
 function posters() {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -98,6 +101,7 @@ function posters() {
   for (let i = 0; i < 4; i++) {
     c.save();
     c.translate(256 * i, 0);
+    c.scale(1, 0.5);
     c.beginPath();
     c.rect(0, 0, 256, 512);
     c.clip();
@@ -131,6 +135,7 @@ function posters() {
     }
     c.restore();
   }
+  paintPlacePosters(c);
   const atlas = new THREE.CanvasTexture(canvas);
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.anisotropy = 4;
@@ -139,10 +144,17 @@ function posters() {
 
 export function trailBanners(poles) {
   const parts = [];
-  poles.forEach(({ x, y, z, yaw }, index) => {
+  poles.forEach((pole, index) => {
+    const { x, y, z, yaw } = pole;
+    const tile = posterTile(pole, index);
     const panel = new THREE.BoxGeometry(0.82, 1.64, 0.024).translate(0.48, 2.94, 0);
     const uv = panel.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setX(i, ((index % 4) + 0.01 + uv.getX(i) * 0.98) / 4);
+    // CanvasTexture flips Y. Inset each edge to keep the next print out
+    // of the filtered sample on the approach.
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (tile % 4 + 0.01 + uv.getX(i) * 0.98) / 4,
+        (1 - Math.floor(tile / 4) + 0.01 + uv.getY(i) * 0.98) / 2);
+    }
     parts.push(panel.rotateY(yaw).translate(x, y, z));
     for (const h of [2.12, 3.76]) {
       const rod = new THREE.BoxGeometry(0.95, 0.044, 0.054).translate(0.47, h, 0);

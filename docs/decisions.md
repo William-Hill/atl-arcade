@@ -4758,3 +4758,9 @@ Keep discovery, challenge credit and scoring on the simulation clock. Hold the b
 Offer the untimed combo lesson from the title and Settings. Start eight metres from the straight rail in the painted park. Teach a grind, a jump off and a dance after landing. Read the three scored links and the actual bank. Retry starts the line again and Skip leaves the ride running. Both the regular location switch and the existing move bindings remain available.
 
 The [opening comparisons and practice route](art-loop/reports/pass-1-first-impressions/README.md) cover scripted input. Reserve the three-minute learning verdict for #266 and sustained device measurements for #597.
+
+### December 16, 2026 · Recognize Ponce, Fourth Ward and Krog from the trail (#637)
+
+The market entrances and the park basin sit to one side of the southbound chase view. Put the Ponce tower, Clear Creek fountain and Krog roof and lights on the existing two-sided lamp banners. Echo each illustration with the existing seasonal flowers. These are original festival designs. Keep all planting centres, lamp mounts, street edges, streamed buildings and skate lanes in place. Fit both poster rows into the old texture budget by halving the vertical resolution of each print.
+
+Keep the existing passing and route choices. At Willoughby and the west Freedom connector the [branch replays](art-loop/reports/pass-5-atlanta-authenticity/README.md) found no blocked destination or overlap requiring a new transfer between walking lines. Keep the wider street, facade and mural work with #319, #435, #520 and #106.

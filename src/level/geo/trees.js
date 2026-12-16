@@ -21,7 +21,7 @@
 // the whole crown as one soft shape, not as many small balls. The vertex
 // colors are darker low and inside the crown, a cheap baked occlusion.
 //
-// LOD1 is a set of 3 crossed cards: flat crown silhouettes on a thin trunk
+// Toon LOD1 is a set of 3 crossed cards: flat crown silhouettes on a thin trunk
 // card, for the trees far from the camera. The card normals point away from
 // the crown center, so the toon ramp shades a card as a round crown.
 //
@@ -30,7 +30,7 @@
 //
 // Templates have the same shape as the street kit templates: { positions,
 // indices, colors, normals } plus `sway`, with +y up and the trunk base at
-// the origin. LOD1 is the far card set.
+// the origin. For PBR, treeTemplates fits LOD1 to the near crown.
 //
 // With `cards` (the pbr look) a near tree also gets leaf cards: small quads
 // on the surface of each puff, which face out of the crown. The render cuts
@@ -221,6 +221,11 @@ function cards(m, center, radius, flatten, rand, ctx, perPuff = LEAF_CARDS.perPu
     const a = rand() * Math.PI * 2;
     const r = Math.sqrt(Math.max(0, 1 - y * y));
     const s = [Math.cos(a) * r, y, Math.sin(a) * r];
+    // With only a few cards, turn buried clusters toward the outline.
+    if (perPuff < LEAF_CARDS.perPuff && s[0] * center[0] + s[2] * center[2] < 0) {
+      s[0] *= -1;
+      s[2] *= -1;
+    }
     const p = [center[0] + s[0] * radius * LEAF_CARDS.out, center[1] + s[1] * radius * LEAF_CARDS.out * flatten, center[2] + s[2] * radius * LEAF_CARDS.out];
     const out = norm(sub(p, ctx.crown));
     const n = norm([out[0] * 0.7 + s[0] * 0.3, out[1] * 0.7 + s[1] * 0.3, out[2] * 0.7 + s[2] * 0.3]);
@@ -232,6 +237,9 @@ function cards(m, center, radius, flatten, rand, ctx, perPuff = LEAF_CARDS.perPu
     const half = (radius * LEAF_CARDS.size) / 2;
     const t = [0, 1, 2].map((k) => (t0[k] * Math.cos(turn) + b0[k] * Math.sin(turn)) * half);
     const b = [0, 1, 2].map((k) => (b0[k] * Math.cos(turn) - t0[k] * Math.sin(turn)) * half);
+    // Lift the whole quad if a turned corner would dip below the
+    // species clearance. Preserve the UVs and the full leaf cut.
+    p[1] = Math.max(p[1], ctx.clear + Math.abs(t[1]) + Math.abs(b[1]));
     const lift = clamp01((p[1] - ctx.bottom) / (ctx.top - ctx.bottom));
     const color = shade(ctx.colorAt(rand), Math.min(1.1, 0.86 + 0.2 * lift));
     // The seed (0..1, never 0) picks the leaf layout in the shader.
@@ -342,7 +350,8 @@ export const PUFF_CORE_CODE = -5;
 function puff(m, center, radius, flatten, sphere, rand, ctx, core = false) {
   const base = m.positions.length / 3;
   for (const s of sphere.verts) {
-    const k = 1 + (rand() - 0.5) * 0.18;
+    // Recess some core faces under the cards to break up round profiles.
+    const k = core ? 0.75 + rand() * 0.34 : 1 + (rand() - 0.5) * 0.18;
     const p = [center[0] + s[0] * radius * k, center[1] + s[1] * radius * k * flatten, center[2] + s[2] * radius * k];
     const out = norm(sub(p, ctx.crown));
     const n = norm([out[0] * 0.8 + s[0] * 0.2, out[1] * 0.8 + s[1] * 0.2, out[2] * 0.8 + s[2] * 0.2]);
@@ -442,6 +451,7 @@ export function treeTemplate(species, variant, lod = 0, season = "summer", { car
     bottom,
     top,
     reach: halfW + rMax,
+    clear: sp.clear,
     swayOf,
     colorAt,
   };
@@ -454,7 +464,8 @@ export function treeTemplate(species, variant, lod = 0, season = "summer", { car
     const cardRand = seededRandom(hash32(`${species}:${variant}:cards`));
     for (const c of centers) cards(m, [c[0], c[1], c[2]], c[3], sp.flatten ?? 1, cardRand, ctx, perPuff);
   }
-  return packed(m, leafy);
+  const tree = packed(m, leafy);
+  return leafy ? shapeCrown(tree, species, variant) : tree;
 }
 
 // Pure: the cards on each puff for a `cards` option: true is the full count,
@@ -535,8 +546,98 @@ function cardTree(species, sp, rand, grow, crown, halfW, halfH, top, swayOf, col
   return packed(m);
 }
 
+// Pull back one shoulder and scallop the edge between branch groups.
+// Work on the template once before the desktop atlas bake or phone LOD.
+// Positions shared across faces get the same offset. Low limbs, trunk
+// clearance and the outer reach used by the camera stay protected.
+export function shapeCrown(t, species, variant, strength = 1) {
+  if (!t.leaf) return t;
+  const { crown: [cy, width, height], clear } = TREE_SPECIES[species];
+  const rand = seededRandom(hash32(`canopy:${species}:${variant}`));
+  const phase = rand() * 2 * Math.PI;
+  const split = 3 + Math.floor(rand() * 3);
+  const positions = t.positions.slice();
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    if (y <= clear) continue;
+    const r = Math.hypot(x, z);
+    if (r <= 0.6) continue;
+    const edge = clamp01((r - 0.6) / (width - 0.6));
+    const a = Math.atan2(z, x) + phase;
+    const fork = 0.5 + 0.5 * Math.cos(split * a + (y - cy) / height);
+    const k = strength * clamp01((y - clear) / height);
+    const scale = 1 - k * edge * (0.08 * (1 + Math.cos(a)) + 0.17 * fork * fork);
+    positions[i] *= scale;
+    positions[i + 2] *= scale;
+    // Tilt the outer sprays without lowering the underside or growing
+    // beyond the original top.
+    positions[i + 1] += k * edge * (0.26 * Math.sin(a) + 0.12 * fork) * Math.min(height, y - clear, Math.max(0, cy + height - y));
+  }
+  return { ...t, positions };
+}
+
+// The double-sided PBR material used to draw both copies of each
+// crossed fan. Spend the same 60 triangles on a trunk and a single
+// closed crown instead. Fit three octagons to the actual near cores.
+// Ignore card corners, which are mostly cut away by the leaf mask.
+function distantTree(near, species) {
+  const m = newMesh();
+  const sp = TREE_SPECIES[species];
+  let low = Infinity, high = -Infinity;
+  const core = [];
+  let reach = 0;
+  for (let i = 0; i < near.positions.length; i += 3) {
+    reach = Math.max(reach, Math.hypot(near.positions[i], near.positions[i + 2]));
+    if (near.leaf[i + 2] !== PUFF_CORE_CODE) continue;
+    const y = near.positions[i + 1];
+    low = Math.min(low, y);
+    high = Math.max(high, y);
+    core.push(i);
+  }
+  const mid = (low + high) / 2, half = (high - low) / 2;
+  const sway = p => 0.8 * (Math.max(0, p[1]) / high) ** 2;
+  const radius = sp.trunk.radius * Math.max(1, sp.trunk.count * 0.7);
+  tube(m, [0, -0.2, 0], [0, mid, 0], radius, radius * 0.65, 6, BARK[species], sway);
+  function point(x, y, z, from) {
+    const n = norm([x, (y - mid) * sp.crown[1] / half, z]);
+    const j = vertex(m, [x, y, z], n, [0, 0, 0], sway([x, y, z]));
+    for (let c = 0; c < 3; c++) m.colors[3 * j + c] = near.colors[from + c];
+    m.leaf[3 * j + 2] = PUFF_CORE_CODE;
+    return j;
+  }
+  const bottom = point(0, low, 0, core.find(i => near.positions[i + 1] === low));
+  const top = point(0, high, 0, core.find(i => near.positions[i + 1] === high));
+  for (const level of [-0.65, 0, 0.65]) {
+    for (let j = 0; j < 8; j++) {
+      const a = j * Math.PI / 4;
+      const u = Math.cos(a), v = Math.sin(a);
+      let best = -Infinity, from;
+      for (const i of core) {
+        const d = near.positions[i] * u + near.positions[i + 2] * v;
+        const dy = (near.positions[i + 1] - mid) / half - level;
+        const score = d - sp.crown[1] * dy * dy;
+        if (score > best) {
+          best = score;
+          from = i;
+        }
+      }
+      // Allow for the leafy fringe and the straight chords of the
+      // octagon, bounded by the near template's actual radius.
+      const r = Math.min(reach, Math.max(0.1, best * 1.055));
+      const y = mid + level * half * 0.7 + 0.3 * (near.positions[from + 1] - mid);
+      point(r * u, y, r * v, from);
+    }
+  }
+  for (let j = 0; j < 8; j++) {
+    const a = top + 1 + j, b = top + 1 + (j + 1) % 8;
+    m.indices.push(bottom, a, b, top, b + 16, a + 16);
+    for (const d of [0, 8]) m.indices.push(a + d, a + d + 8, b + d, b + d, a + d + 8, b + d + 8);
+  }
+  return packed(m, true);
+}
+
 // Every tree template, keyed as treeKindFor() names them, with the LOD1
-// cards under `<name>_lod1` (the street kit convention). `season` is one of
+// shapes under `<name>_lod1` (the street kit convention). `season` is one of
 // SEASONS; another value gives summer. With `cards`, the detailed trees get
 // the leaf cards (the pbr look).
 export function treeTemplates({ season = "summer", cards = false } = {}) {
@@ -544,8 +645,9 @@ export function treeTemplates({ season = "summer", cards = false } = {}) {
   const out = {};
   for (const species of Object.keys(TREE_SPECIES)) {
     for (let v = 0; v < TREE_VARIANTS; v += 1) {
-      out[`tree:${species}:${v}`] = treeTemplate(species, v, 0, s, { cards });
-      out[`tree:${species}:${v}_lod1`] = treeTemplate(species, v, 1, s);
+      const near = treeTemplate(species, v, 0, s, { cards });
+      out[`tree:${species}:${v}`] = near;
+      out[`tree:${species}:${v}_lod1`] = near.leaf ? distantTree(near, species) : treeTemplate(species, v, 1, s);
     }
   }
   return out;

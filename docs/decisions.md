@@ -4776,3 +4776,9 @@ The [opening comparisons and practice route](art-loop/reports/pass-1-first-impre
 On an angled rail the skater can face the midpoint before the chase camera catches up. In that crossing, frame the middle on the side where it will settle. Retain the existing lead limits, blocker checks and zero lead under reduced motion. On the portrait Ponce U-turn this cut Nia’s body obstruction from 56 to 12 ticks. The 15-tick entry at the edge of the screen remains. Marcus still has a 9-tick carve gap. The camera proxy also misses low foliage in the Ponce replacement mesh.
 
 Keep the current input and scoring rules. All 56 scripted taps on or after contact started a dance. Earlier TRICK taps include valid grabs and intentional late-grab exclusions. There is no player evidence for a style queue. The [matched rides, timing sweep and HUD-hidden review](art-loop/reports/pass-4-game-feel/README.md) leave human learning, cue recognition and sustained device tests open under #266, #596 and #597.
+
+## 2026-12-16 — Shape the Eastside crowns and planting edges from the skating camera
+
+Vary the outer branch groups by species and variant before the desktop tree atlas bake. On phone, replace the intersecting intermediate cards with a 60-triangle trunk and crown fitted to the same near cores. Keep the leaf and bloom cuts, seasonal colors, tree positions and clearance rules. Retain the three shrub forms with uneven shoulders and a lower edge that sinks into the turf. Give sedges and flowers lighter contact on the existing ground map. Keep all 3,821 clumps, pass 5 flower choices and existing detail distances.
+
+The [Pass 9 comparison](art-loop/reports/pass-9-ground-and-vegetation/README.md) found smaller width changes at both detail switches. The matched Mac rides reached 60 FPS on both tiers. Moving green edges showed slightly more one-frame brightness reversals, especially in phone emulation. Review fine shimmer and sustained performance on a physical phone.

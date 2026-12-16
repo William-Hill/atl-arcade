@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skate ATL · Eastside planting</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0 auto;padding:clamp(12px,3vw,36px);max-width:1352px;background:#11221e;color:#f6f5eb;font:16px/1.45 system-ui,sans-serif}
+  h1 {font-size:clamp(24px,4vw,44px);font-weight:650;letter-spacing:-.04em;line-height:1.05;margin:.25em 0 .6em}
+  header {font-weight:700;color:#dfec80;font-size:13px;letter-spacing:.09em}
+  nav,footer,.switch {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  nav {justify-content:space-between;margin-bottom:16px}
+  button {border:1px solid #748f84;border-radius:7px;padding:8px 12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+  button[aria-pressed=true] {color:#11221e;background:#dfec80;border-color:#dfec80}
+  button:focus-visible,input:focus-visible {outline:3px solid white;outline-offset:3px}
+  figure {margin:0;position:relative}
+  img,video {width:100%;display:block}
+  #original {position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+  i {position:absolute;top:0;bottom:0;width:2px;background:white;left:50%;pointer-events:none}
+  label {display:flex;align-items:center;gap:1em;margin:.65em 0}
+  input {flex:1;min-width:0;accent-color:#dfec80;cursor:ew-resize}
+  p {color:#cee1d9;margin:.5em 0 1.2em}
+  footer {justify-content:space-between;font-size:.87rem}
+  a {color:#dfec80}
+  video {max-height:70vh}
+  [hidden] {display:none}
+</style>
+<header>SKATE ATL &nbsp; / &nbsp; EASTSIDE TRAIL &nbsp; / &nbsp; PASS 9</header>
+<h1>Ground cover and canopies</h1>
+<nav>
+  <div class="switch" id="tier" role="group" aria-label="Quality">
+    <button aria-pressed="true" value="phone">Phone emulation</button>
+    <button aria-pressed="false" value="high">Desktop</button>
+  </div>
+  <div class="switch" id="stop" role="group" aria-label="View">
+    <button aria-pressed="true" value="225-180">Slope</button>
+    <button aria-pressed="false" value="812-90">Willoughby</button>
+    <button aria-pressed="false" value="1610-240">Inman Lane</button>
+    <button aria-pressed="false" value="ride">Ride</button>
+  </div>
+</nav>
+<section id="stills">
+  <figure>
+    <img id="revised" alt="Revised planting from the skating camera">
+    <img id="original" alt="Original planting from the same camera">
+    <i></i>
+  </figure>
+  <label>Before <input aria-label="Share of original image" type="range" value="50" min="0" max="100"> After</label>
+</section>
+<video hidden muted controls loop playsinline aria-label="Paired chase cameras on three stretches of trail"></video>
+<p></p>
+<footer>
+  <span>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · 16 Dec 2026</span>
+  <span><a href="README.md">Review</a> · <a href="rides.json">Frame samples</a> · <a href="provenance.json">Credits</a></span>
+</footer>
+<script>
+  const get = selector => document.querySelector(selector);
+  const captions = {
+    "225-180":"Watch the distant treetops above the bend and the crown by the umbrella.",
+    "812-90":"Compare the near shrub row on the left and the flowering branches on the right.",
+    "1610-240":"Follow the handrail past the flowers and look up at the gaps between crowns."
+  };
+  function show() {
+    const tier = get('#tier [aria-pressed=true]').value;
+    const stop = get('#stop [aria-pressed=true]').value;
+    const video = get('video');
+    video.pause();
+    video.hidden = stop !== 'ride';
+    get('#stills').hidden = !video.hidden;
+    if (stop === 'ride') {
+      video.src = tier+'.mp4';
+      get('p').textContent = (tier === 'phone' ? 'Before on top, after below.' : 'Before on the left, after on the right.') + ' Three two-second excerpts at 30 fps. The cuts jump between locations.';
+    } else {
+      get('#original').src = 'before-'+tier+'-'+stop+'.jpg';
+      get('#revised').src = 'after-'+tier+'-'+stop+'.jpg';
+      get('p').textContent = captions[stop];
+    }
+  }
+  document.querySelectorAll('button').forEach(button => button.onclick=()=>{
+    button.parentElement.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
+    button.setAttribute('aria-pressed','true');
+    show();
+  });
+  get('input').oninput = event => {
+    const percentage=event.target.value;
+    get('#original').style.clipPath='inset(0 '+(100-percentage)+'% 0 0)';
+    get('i').style.left=percentage+'%';
+  };
+  show();
+</script>
+</html>

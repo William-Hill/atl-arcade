@@ -139,13 +139,18 @@ export function bakeGroundLight(placements, options = {}) {
 // Gardens arrive after the tree bake. Stamp only the green bytes of its
 // existing texture. The one-meter grid needs at least a texel of shoulder
 // even on small shrubs. Max blending keeps dense rows from turning black.
-export function stampShrubs({ grid, data }, beds) {
+export function stampGardenShade({ grid, data }, beds) {
   const { x0, z0, texel, width, height } = grid;
-  let count = 0;
+  let shrubs = 0, meadow = 0;
   for (const { kind, x, z, scale } of beds) {
-    if (!kind.startsWith("shrub")) continue;
-    count++;
-    const r = 0.75 * scale + 0.78 * texel;
+    const shrub = kind.startsWith("shrub");
+    if (shrub) shrubs++;
+    else if (kind === "sedge" || kind.startsWith("bloom")) meadow++;
+    else continue;
+    // A lighter pocket of turf between shrubs. Keep grass showing
+    // through the wildflower stems, even in dense rows.
+    const strength = shrub ? 155 : 84;
+    const r = (shrub ? 0.75 : 0.52) * scale + 0.78 * texel;
     const cx = (x - x0) / texel - 0.5;
     const cz = (z - z0) / texel - 0.5;
     const span = r / texel;
@@ -153,11 +158,11 @@ export function stampShrubs({ grid, data }, beds) {
       for (let i = Math.max(0, Math.ceil(cx - span)); i <= Math.min(width - 1, cx + span); i++) {
         const k = (j * width + i) * 2 + 1;
         const weight = poolFalloff(Math.hypot(i - cx, j - cz), span);
-        data[k] = Math.max(data[k], Math.round(155 * weight));
+        data[k] = Math.max(data[k], Math.round(strength * weight));
       }
     }
   }
-  return count;
+  return { shrubs, meadow };
 }
 
 // Pure: the value of the map at world (x, z), as the shader reads it with

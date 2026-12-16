@@ -16,7 +16,14 @@ for (const tier of ["high", "phone"]) {
     const load = async gardens => {
       const query = `capture=1&light=golden&quality=${tier}&look=pbr&level=beltline-eastside&view=fixed&cam=338.6,1.3,-6,342,1,-16&gardens=${gardens}`;
       await page.goto("/?" + query);
-      await page.waitForFunction(() => window.__atl?.level.props?.loaded, null, { timeout: 120000 });
+      // Let the same models settle as in the matched capture before
+      // holding the clock or navigating away from the first view.
+      await page.waitForFunction(() => {
+        const a = window.__atl;
+        return a?.level.props?.loaded && a.skaterModel.loaded
+          && (!a.pedModels || a.pedModels.loaded || a.pedModels.error)
+          && (a.skaters?.settled ?? true) && (a.level.landmarks?.loaded ?? true);
+      }, null, { timeout: 120000 });
       const state = await page.evaluate(async () => {
         const a = window.__atl;
         a.capture.hold();

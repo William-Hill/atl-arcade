@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-16",
+  "tool": "Three.js, Canvas 2D and Playwright Chromium. ImageMagick for frame sheets and FFmpeg for the silent time lapse.",
+  "prompt": "Distinguish Ponce, Historic Fourth Ward and the Krog approach on the Eastside Trail at skating speed.",
+  "credits": "Original coded illustrations and in-game captures for Skate ATL. No paid generation, imported image pixels, logos or copies of murals. Existing game scenery and map credits retained.",
+  "art": "src/render/eastside-posters.js, drawn into the existing trail-gardens atlas. The illustrations and coordinated wildflowers are game art, not surveyed trail furniture or a planting inventory.",
+  "references": [
+    {"name":"Atlanta Old Fourth Ward Park Fountain","author":"Jamie","date":"2015-06-28","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Atlanta_Old_Fourth_Ward_Park_Fountain_(19335873444).jpg"},
+    {"name":"Ponce City Market trail facade","author":"Marc Merlin","date":"2016-03-09","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Construction_worker_finishing_work_on_the_Ponce_City_Market_facade_facing_the_Eastside_BeltLine_Trail.jpg"},
+    {"name":"Ponce City Market from Historic Fourth Ward Park","author":"Tyler Lahti","date":"2020-11-11","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Ponce_City_Market_from_Historic_Fourth_Ward_Park.jpg"},
+    {"name":"Clear Creek Basin at Historic Fourth Ward Park","author":"Marc Merlin","date":"2015-07-20","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Clear_Creek_Basin_at_Historic_Fourth_Ward_Park_in_Atlanta,_July_2015.jpg"},
+    {"name":"Krog Street Market","author":"LittleT889","date":"2020-05-12","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Krog_Street_Market.jpg"}
+  ],
+  "map": "OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation, USGS 3DEP, City of Atlanta Department of City Planning, Fulton County GIS. https://www.openstreetmap.org/copyright",
+  "existing": ["assets/landmarks/provenance.json","assets/eastside/ponce-trial/provenance.json","assets/eastside/eastside-zone-2/provenance.json","assets/eastside/zone7/provenance.json","docs/art-loop/reports/pass-3-atmosphere/provenance.json"]
+}

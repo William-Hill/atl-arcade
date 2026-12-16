@@ -4751,6 +4751,12 @@ In the default Eastside PBR view, add seeded planting outside the 26 mapped beds
 
 The [matched views and frame timings](art-loop/reports/2026-12-16-integration/index.html) compare two 10-second Eastside rides with main after loading. On an M4 Max, the combined view averaged 60.0 and 59.9 FPS at 1280 × 720 with one 33.4 ms frame. Touch emulation averaged 60.0 FPS on both routes. These samples cover steady skating on this Mac. They do not measure startup or physical phone performance.
 
+### December 16, 2026 · Recognize Ponce, Fourth Ward and Krog from the trail (#637)
+
+The market entrances and the park basin sit to one side of the southbound chase view. Put the Ponce tower, Clear Creek fountain and Krog roof and lights on the existing two-sided lamp banners. Echo each illustration with the existing seasonal flowers. These are original festival designs. Keep all planting centres, lamp mounts, street edges, streamed buildings and skate lanes in place. Fit both poster rows into the old texture budget by halving the vertical resolution of each print.
+
+Keep the existing passing and route choices. At Willoughby and the west Freedom connector the [branch replays](art-loop/reports/pass-5-atlanta-authenticity/README.md) found no blocked destination or overlap requiring a new transfer between walking lines. Keep the wider street, facade and mural work with #319, #435, #520 and #106.
+
 ## 2026-12-16 — Give the first push priority and teach one park line (#633)
 
 Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.

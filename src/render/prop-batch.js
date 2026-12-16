@@ -123,6 +123,8 @@ function* assembleProps(placements, templates, material, { lod0Distance, drawDis
   // The instance of each placement, and its far instance (-1 for none).
   const inst = new Int32Array(used.length * 2).fill(-1);
   const xz = new Float32Array(used.length * 2);
+  const detail = new Float32Array(plainCount);
+  const visible = new Float32Array(plainCount);
   // The shown state of each cross-fading placement (bit 1 near, bit 2 far).
   const state = new Int8Array(used.length).fill(-2);
   const m = new THREE.Matrix4();
@@ -131,6 +133,10 @@ function* assembleProps(placements, templates, material, { lod0Distance, drawDis
     const [g0, g1] = ids.get(p.kind);
     lodIds[i * 2] = g0;
     lodIds[i * 2 + 1] = g1;
+    if (i < plainCount) {
+      detail[i] = Math.min(lod0Distance, p.lod0Distance ?? Infinity);
+      visible[i] = Math.min(drawDistance, p.drawDistance ?? Infinity);
+    }
     xz[i * 2] = p.x;
     xz[i * 2 + 1] = p.z;
     m.fromArray(placementMatrix(p));
@@ -188,7 +194,7 @@ function* assembleProps(placements, templates, material, { lod0Distance, drawDis
           state[i] = s;
           continue;
         }
-        const lod = propLodFor(d, lod0Distance, drawDistance);
+        const lod = propLodFor(d, detail[i], visible[i]);
         if (lod >= 0) drawn += 1;
         if (lod === 0) lod0 += 1;
         fader.set(i, lod);

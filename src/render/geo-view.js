@@ -1260,13 +1260,31 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // GLBs change tree yaw, which affects neither lamp heads nor mulch.
   let fallbackTrees = prepared ? treeTemplates({ season, cards: leafCards }) : null;
   if (prepared) props.groundLight = materials.surface.userData.setGroundLight?.(warmProps.placements);
-  async function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
+  async function addProps(placements, templates, { garden = null, renderer = null, impostors = true, replacedByOverlay } = {}) {
     if (prepared) await warmProps.next();
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
     // in the colors of the season.
     const glb = leaves && !lightTrees ? glbTreeTemplates(templates, season) : {};
     if (prepared) await warmProps.next();
+    // Both the live crown and the distant bake use the same cutouts.
+    TREE_UNIFORMS.uSprigReady.value = false;
+    if (garden && leaves) {
+      try {
+        const { leafAtlas, crownTexture } = await import("./leaf-atlas.js");
+        const textures = TREE_UNIFORMS;
+        const sprigs = await leafAtlas(prepared ? warmProps.next : null);
+        const crown = crownTexture();
+        if (textures.uSprigs.value.isCanvasTexture) textures.uSprigs.value.dispose();
+        if (textures.uCrown.value.isCanvasTexture) textures.uCrown.value.dispose();
+        textures.uSprigs.value = sprigs;
+        textures.uCrown.value = crown;
+        textures.uBloomSeason.value = season === "spring" ? 2 : season === "summer" ? 1 : 0;
+        textures.uSprigReady.value = true;
+      } catch (err) {
+        console.warn("Using the standard tree shader", err);
+      }
+    }
     let far = {};
     if (renderer && impostors && Object.keys(glb).length) {
       const t0 = performance.now();
@@ -1320,6 +1338,15 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       props.farTrees = farTreeLayer.info;
     }
     if (prepared && farTreeLayer) await warmProps.next();
+    // Append only after tree, lamp and far-layer setup. Garden meshes
+    // reuse the props' wind, LOD fade, shadow and depth materials.
+    const planting = garden && await garden;
+    if (planting) {
+      Object.assign(all, planting.templates);
+      placed.push(...planting.beds);
+      props.beds = planting.beds.length;
+      if (planting.banners) root.add(planting.banners);
+    }
     const options = { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null };
     const batch = prepared
       ? await assemblePropBatch(placed, all, materials.props, options, warmProps.next)

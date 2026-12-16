@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate ATL · Eastside &amp; the practice park</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:1100px; background:#10172c; color:#fff7e5; padding:4vh 3vw; font:16px/1.45 system-ui,sans-serif}
+header {display:flex; flex-wrap:wrap; align-items:baseline; gap:0 18px}
+h1 {font-size:clamp(26px,4vw,44px); letter-spacing:-.045em; margin:0; font-weight:900}
+strong {font-weight:900; font-style:italic; color:#67f5d6}
+nav {display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 12px}
+button {background:#25314b; color:white; border:0; border-radius:4px; padding:10px 15px; font:inherit; font-size:14px; font-weight:690; cursor:pointer}
+button[aria-pressed=true] {background:#ffbe43; color:#10172c}
+figure {margin:0; position:relative; aspect-ratio:16/9; background:#24304b; --p:30%; overflow:hidden}
+img, input {position:absolute; inset:0; width:100%; height:100%; margin:0}
+#before {clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+figure:after {content:""; position:absolute; left:var(--p); top:0; bottom:0; width:3px; background:white; pointer-events:none}
+input {opacity:0; cursor:ew-resize; touch-action:pan-y}
+figure:focus-within {outline:3px solid #67f5d6}
+footer {display:flex; justify-content:space-between; gap:8px; margin-top:10px; font-size:14px}
+span {color:#bac6d9; text-align:center}
+a {color:#67f5d6}
+table {border-collapse:collapse;width:100%; font-variant-numeric:tabular-nums}
+th,td {text-align:right;padding:8px;border-bottom:1px solid #314360}
+th:first-child,td:first-child {text-align:left}
+section {margin-top:2em;overflow:auto}
+p, small {color:#c5d3e6}
+</style>
+<header><strong>SKATE ATL</strong><h1>Eastside &amp; the practice park</h1></header>
+<nav aria-label="Camera view"></nav>
+<figure>
+  <img id="after" alt="Updated planting">
+  <img id="before" alt="Earlier planting">
+  <input aria-label="Percentage of original view" type="range" min="0" max="100" value="30">
+</figure>
+<footer><b>Main</b><span>Drag across the scene or use the arrow keys to compare.</span><b>Combined</b></footer>
+<p>Compare main at 79a060d3 with the new planting and practice park. Both views use the same camera. People and traffic move independently.</p>
+<script>
+const slider = document.querySelector('input')
+slider.oninput = () => document.querySelector('figure').style.setProperty('--p', slider.value + '%')
+for (const [key, label] of [
+  [
+    "trail",
+    "Eastside Trail"
+  ],
+  [
+    "pink",
+    "Wildflowers"
+  ],
+  [
+    "bloom",
+    "Crape myrtle"
+  ],
+  [
+    "oak",
+    "Willow oak"
+  ],
+  [
+    "park",
+    "Practice park"
+  ]
+]) {
+  const button = document.createElement('button')
+  button.textContent = label
+  button.onclick = () => {
+    for (const item of document.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button))
+    for (const img of document.images) {
+      img.alt = label + ' ' + img.id
+      img.src = img.id + '-' + key + '.png'
+    }
+  }
+  document.querySelector('nav').append(button)
+}
+document.querySelector('button').click()
+</script>
+<section>
+<h2>Frame pacing on the Eastside Trail</h2>
+<p>Two 10-second rides per view, replayed after loading on an Apple M4 Max in headless Chromium 153. Each pair used the same steering and push inputs. The skater traveled about 75 m on each route. The phone view emulates touch and resolution on the same Mac GPU. Actual phones and initial loading can perform differently.</p>
+<table>
+<thead><tr><th>View and route</th><th>Build</th><th>Mean FPS</th><th>99th percentile</th><th>Slowest frame</th><th>Frames over 25 ms</th></tr></thead>
+<tbody>
+<tr><td>Desktop · spawn</td><td>Main</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+<tr><td>Desktop · spawn</td><td>Combined</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+<tr><td>Desktop · south</td><td>Main</td><td>59.6</td><td>16.8 ms</td><td>33.4 ms</td><td>4</td></tr>
+<tr><td>Desktop · south</td><td>Combined</td><td>59.9</td><td>16.8 ms</td><td>33.4 ms</td><td>1</td></tr>
+<tr><td>Phone view · spawn</td><td>Main</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+<tr><td>Phone view · spawn</td><td>Combined</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+<tr><td>Phone view · south</td><td>Main</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+<tr><td>Phone view · south</td><td>Combined</td><td>60.0</td><td>16.8 ms</td><td>16.8 ms</td><td>0</td></tr>
+</tbody></table>
+<p>Desktop used 1280 × 720 at 1× with full effects. Phone view used 844 × 390 at a 1.5× render scale with lighter effects. Adaptive quality stayed on. Both builds used fixture facts and muted sound for these rides. <a href="rides.json">View inputs, frame times and rendering stats</a>.</p>
+</section>
+<p><small>Skate ATL · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small></p>
+</html>

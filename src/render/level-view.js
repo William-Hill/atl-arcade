@@ -1,12 +1,13 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rampMesh } from "../level/ramp.js";
 import { sampleSpline } from "../level/splines.js";
 
-// Builds Three.js meshes from level data. Greybox look: flat colors, no
-// textures. The simulation never sees any of this.
+// Builds Three.js meshes from level data. Paint is applied separately.
+// The simulation never sees any of this.
 
 function material(color) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0 });
+  return new THREE.MeshLambertMaterial({ color });
 }
 
 function boxMesh(o) {
@@ -33,23 +34,15 @@ function railCurve(spline) {
 }
 
 function railMesh(o) {
-  const group = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color: o.color ?? 0xffc857, roughness: 0.4, metalness: 0.3 });
   const radius = o.radius ?? 0.05;
-  const curve = railCurve(o.spline);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, radius, 8, false), mat);
-  tube.castShadow = true;
-  group.add(tube);
-
-  // Posts at the sampled points, down to the ground.
-  for (const p of sampleSpline(o.spline, 4)) {
-    const h = p[1];
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.7, radius * 0.7, h, 6), mat);
-    post.position.set(p[0], h / 2, p[2]);
-    post.castShadow = true;
-    group.add(post);
+  // One draw per rail, including its supports. Their narrow shadow is
+  // painted on the court so the posts do not shimmer at a distance.
+  const parts = [new THREE.TubeGeometry(railCurve(o.spline), 48, radius, 8, false)];
+  for (const [x, h, z] of sampleSpline(o.spline, 4)) {
+    parts.push(new THREE.CylinderGeometry(radius * 0.7, radius * 0.7, h, 6).translate(x, h / 2, z));
   }
-  return group;
+  return new THREE.Mesh(mergeGeometries(parts), mat);
 }
 
 function rampView(o) {
@@ -83,12 +76,14 @@ export function createLevelView(level) {
 
 export function createLevelLights() {
   const group = new THREE.Group();
-  const sky = new THREE.HemisphereLight(0x9fd0ff, 0x2a2a3a, 0.9);
+  const sky = new THREE.HemisphereLight(0xe3f5ff, 0xffd9bf, 1.85);
   group.add(sky);
-  const sun = new THREE.DirectionalLight(0xfff3e0, 1.6);
-  sun.position.set(20, 30, 12);
+  const sun = new THREE.DirectionalLight(0xffecd4, 2.35);
+  sun.name = "park-sun";
+  sun.position.set(-26, 42, 23);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.normalBias = 0.025;
   sun.shadow.camera.left = -40;
   sun.shadow.camera.right = 40;
   sun.shadow.camera.top = 40;

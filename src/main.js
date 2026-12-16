@@ -32,6 +32,7 @@ import { createSkaterSelect, createSkaterSwitch, resolveSkater, skaterUrl } from
 import { isCompact, shortAttribution } from "./ui/layout.js";
 import { BeatClock } from "./audio/beat-clock.js";
 import { beatClockOptions, trackChoices, writeChoice } from "./audio/music-tracks.js";
+import { createSkateAudio } from "./audio/skate-audio.js";
 import { createSfx } from "./audio/sfx.js";
 import { loadLandmarks, loadLevel, resolveLevelName } from "./level/levels.js";
 import { LANDMARKS, createLandmarkTracker, landmarkTestHook } from "./sim/landmarks.js";
@@ -444,9 +445,11 @@ if (geo) {
   // ?fog=0 removes the fog (for an overview screenshot).
   scene.fog = params.get("fog") === "0" ? null : new THREE.Fog(horizon, GEO_FOG_NEAR, GEO_FAR);
 } else {
-  scene.background = new THREE.Color(0x10101c);
-  scene.fog = new THREE.Fog(0x10101c, 60, 160);
-  scene.add(createLevelLights());
+  const lights = createLevelLights();
+  sky = createSky({ radius: 380, sunDirection: lights.getObjectByName("park-sun").position });
+  scene.background = sky.fogColor;
+  scene.fog = new THREE.Fog(sky.fogColor, 36, 185);
+  scene.add(lights, sky.mesh);
 }
 
 // ODbL: a level built from OpenStreetMap shows its attribution on screen.
@@ -521,6 +524,10 @@ const defer = {
   }),
 };
 const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+if (!geo) {
+  const { dressPark } = await import("./render/park.js");
+  dressPark(levelView, level, { spectators: params.get("npcs") !== "0" });
+}
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -660,8 +667,19 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 // after the first frame: the impostor bake is long (#190).
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
+  // Capture the static terrain sampler before parked cars and traffic
+  // wrap it. The beds are render-only and do not enter the physics world.
+  const sample = env.sampleGround;
+  const garden = eastsidePhoto && params.get("gardens") !== "0"
+    ? firstFrame.then(() => import("./render/trail-gardens.js"))
+      .then(({ prepareGardens }) => prepareGardens(level, sample, renderProps, params.get("season") ?? "summer"))
+      .catch(err => {
+        console.warn("Trail gardens unavailable", err);
+        return null;
+      })
+    : null;
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
-    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
+    .then(([templates]) => levelView.addProps(renderProps, templates, { garden, renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
       console.error(err);
@@ -1224,6 +1242,10 @@ if (warmProps) beat.prepare();
 beat.preload();
 // Game-feel sounds (#105): bonk, landing and wall scrape on the beat clock's context.
 const sfx = createSfx(beat);
+const skateAudio = createSkateAudio(beat);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) skateAudio.pause();
+});
 // The landmark banner and chimes (#219). The banner is its own element: it is
 // not the HUD notice line. A timed run and a tour (#260) claim spots; a free
 // run finds spots and claims none.
@@ -1373,6 +1395,8 @@ function simulate(dt) {
   if (!attract) teach.observe(before, skater, applied, run.combo, dt);
   effects.observe(before, skater, run.moves, dt);
   sfx.observe(before, skater);
+  if (!document.hidden && !attract) skateAudio.update(skater);
+  else skateAudio.pause();
   follow?.observe(before, skater);
   if (goals && goals.ended) roundEndedFor += dt;
   if (goals && !goals.ended && !attract) {
@@ -1476,6 +1500,7 @@ function fastTravel(x, z) {
 }
 
 function resetSkater(position = spawn.position, yaw = spawn.yaw) {
+  skateAudio.pause();
   run = createRun(level, { position, yaw, cards: factCardSpots() });
   skater = run.skater;
   oneButton = releaseOneButton(oneButton);
@@ -1580,6 +1605,17 @@ const remapScreen = createRemapScreen({
 const runningSettings = { quality, look, peds: pedTotal, shadows: tier.shadows, ink: savedSettings.ink, bloom: savedSettings.bloom };
 const settingsMenu = createSettingsMenu({
   running: runningSettings,
+  destination: geo ? "Practice park" : "BeltLine",
+  switchLevel: () => {
+    const next = new URL(location.pathname, location.origin);
+    next.searchParams.set("level", geo ? "greybox" : "beltline");
+    next.searchParams.set("skater", skaterModel.name);
+    for (const key of ["quality", "look", "touch", "mute", "music", "season", "intro"]) {
+      if (params.has(key)) next.searchParams.set(key, params.get(key));
+    }
+    if (params.get("run") === "free") next.searchParams.set("run", "free");
+    location.assign(next.href);
+  },
   choice: choiceFrom(params, savedSettings),
   sources: sourcesOf(params, savedSettings),
   autoQuality,
@@ -1809,6 +1845,7 @@ function frame(now) {
   }
   artTrial?.update(elapsed);
   if (renderPaused) {
+    skateAudio.pause();
     requestAnimationFrame(frame);
     return;
   }
@@ -1824,6 +1861,7 @@ function frame(now) {
   // can clear a stumble before the skater view sees it.
   let touchdown = null;
   if (paused) {
+    skateAudio.pause();
     // Photo mode and the full map stop the simulation and the skater animation.
     stepper = { ...stepper, leftover: 0 };
   } else {

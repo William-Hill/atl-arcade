@@ -55,6 +55,19 @@ describe("createPropBatch", () => {
     expect(createPropBatch(placements, templates, material, { lod0Distance: 60, drawDistance: 200, lodFade: false }).mesh.instanceCount).toBe(3);
   });
 
+  it("limits garden detail and range without hiding neighboring props", () => {
+    const batch = createPropBatch([
+      { ...placements[0], lod0Distance: 14, drawDistance: 58 },
+      placements[0],
+    ], templates, material, { lod0Distance: 60, drawDistance: 200, lodFade: false });
+    batch.update({ x: 13, z: 0 });
+    expect(batch.info).toMatchObject({ drawn: 2, lod0: 2 });
+    batch.update({ x: 14, z: 0 });
+    expect(batch.info).toMatchObject({ drawn: 2, lod0: 1 });
+    batch.update({ x: 58, z: 0 });
+    expect(batch.info).toMatchObject({ drawn: 1, lod0: 1 });
+  });
+
   it("picks the LOD of each prop by its own distance", () => {
     const batch = createPropBatch(placements, templates, material, { lod0Distance: 60, drawDistance: 200 });
     batch.update({ x: 0, z: 0 });

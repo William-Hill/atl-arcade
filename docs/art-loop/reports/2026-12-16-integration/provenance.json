@@ -1,0 +1,11 @@
+{
+  "tool": "Playwright headless Chromium, WebGL via Metal on Apple M4 Max",
+  "prompt": "Capture the same Eastside Trail camera positions and the practice park spawn on main and the combined branch. Compare planting, canopy, park and frame pacing.",
+  "credits": "Skate ATL in-game assets and original procedural art. Map data \u00a9 OpenStreetMap contributors (ODbL).",
+  "date": "2026-12-16",
+  "source": "main at 79a060d3 and codex/eastside-integration working tree",
+  "viewport": [
+    1024,
+    576
+  ]
+}

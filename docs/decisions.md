@@ -4730,3 +4730,11 @@ The two high sweeps obscured the face from the front. Lower the opening reach an
 Drive the smile from the playing clip’s beat so a held dance stays in sync across score windows. Both full portraits ease through the jaw, lip, cheek and gaze controls. Compact Nia switches mouth decals. Compact Marcus has painted lips, so lift the corners with one relative shape on the portrait mesh.
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
+
+## 2026-12-16 — Keep the Eastside simulation and layer in planting, park art and skate sounds
+
+Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls, HUD, mapped buildings, lighting, tree placement, streaming and adaptive resolution. The older controller, HUD and global shading would replace newer features. Add the painted practice park to the existing greybox layout. Use Settings to start a new run at either location with the active skater. Let the beat clock control the new wheel and rail sounds alongside the existing impact sounds.
+
+In the default Eastside PBR view, add seeded planting outside the 26 mapped beds at Ponce, skate objects and their approach and exit lanes. The 3,821 decorative clumps use the existing prop batch. Switch flowers and sedges to simpler shapes at 14 m and shrubs at 24 m. Stop drawing them by 58 m. Reuse the existing tree meshes and distance transitions with species-specific leaf textures. Keep the standard leaf shader as a fallback. Use `?gardens=0` to disable these additions for comparison.
+
+The [matched views and frame timings](art-loop/reports/2026-12-16-integration/index.html) compare two 10-second Eastside rides with main after loading. On an M4 Max, the combined view averaged 60.0 and 59.9 FPS at 1280 × 720 with one 33.4 ms frame. Touch emulation averaged 60.0 FPS on both routes. These samples cover steady skating on this Mac. They do not measure startup or physical phone performance.

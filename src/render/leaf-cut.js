@@ -141,6 +141,10 @@ const WHITE = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 WHITE.needsUpdate = true;
 export const TREE_UNIFORMS = {
   uTreeAtlas: { value: WHITE },
+  uSprigs: { value: WHITE },
+  uCrown: { value: WHITE },
+  uSprigReady: { value: false },
+  uBloomSeason: { value: 0 },
   uLodCamera: { value: new THREE.Vector3() },
   uLodFade: { value: new THREE.Vector2(1e6, 1e6 + 1) },
   // The baked leaf cut (bakeLeafCut()), with the LEAF_BAKED define only.
@@ -214,6 +218,11 @@ const LEAF_GLSL = /* glsl */ `
 varying vec3 vLeaf;
 varying float vFade;
 uniform sampler2D uTreeAtlas;
+uniform sampler2D uSprigs;
+uniform sampler2D uCrown;
+uniform bool uSprigReady;
+uniform float uBloomSeason;
+vec2 petalMask = vec2(0.0);
 #ifdef LEAF_BAKED
 uniform highp sampler2DArray uLeafBake;
 #endif
@@ -258,6 +267,10 @@ vec4 treeTexel(vec3 l) {
     return vec4(t.rgb, clamp((t.a - 0.45) / tw + 0.5, 0.0, 1.0));
   }
   if (l.z < -4.5) {
+    if (uSprigReady) {
+      float shade = texture2D(uCrown, l.xy * 0.95).r;
+      return vec4(vec3(0.84, 0.97, 1.0) * (0.51 + 0.95 * shade), 1.0);
+    }
     // A crown core: leaf clumps in the dark inside of the crown. The fine
     // noise fades out where it gets near the pixel size.
     float fine = 1.0 - smoothstep(0.25, 0.5, max(fwidth(l.x), fwidth(l.y)) * 9.0);
@@ -276,6 +289,18 @@ vec4 treeTexel(vec3 l) {
   vec2 uvDy = dFdy(l.xy);
   float px = max(max(length(uvDx), length(uvDy)), 1e-5);
   float clump = smoothstep(${LEAF_AA.lod[0].toFixed(2)}, ${LEAF_AA.lod[1].toFixed(2)}, px / size.x);
+  // Sprigs on the six Blender species. Reuse the existing fade to a
+  // soft clump for subpixel leaves. Code zero stays on the fallback path.
+  if (uSprigReady && s > 0 && clump < 0.999) {
+    vec2 cell = vec2(step(0.5, fract(l.z)), float(s - 1));
+    vec2 grid = vec2(2.0, ${Object.keys(LEAF_SHAPE_OF).length}.0);
+    vec4 sprig = textureGrad(uSprigs, (l.xy + cell) / grid, uvDx / grid, uvDy / grid);
+    float coverage = smoothstep(0.21, 0.64, sprig.a);
+    float mass = 1.0 - smoothstep(0.28, 0.41, length(l.xy - 0.5));
+    if ((s == 4 && uBloomSeason == 1.0) || ((s == 3 || s == 5) && uBloomSeason == 2.0))
+      petalMask = sprig.gb;
+    return vec4(vec3(mix(0.55 + sprig.r * 1.08, 1.0, clump)), mix(coverage, mass, clump));
+  }
   // The cost of a card pixel (#191): the field runs for every card layer of
   // a crown. A card that is one clump (clump 1) skips it: its leaf field
   // has no weight.
@@ -416,7 +441,17 @@ if (leafHit.a < ${LEAF_AA.cut.toFixed(2)}) discard;
     );
   // With alpha to coverage (high tier, MSAA) the coverage goes to the alpha:
   // the MSAA resolve then blends the leaf edge.
-  if (tone) shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= leafHit.rgb;\n#ifdef ALPHA_TO_COVERAGE\ndiffuseColor.a = leafHit.a;\n#endif");
+  if (tone) shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+// A seasonal blossom card keeps the model's own flower color. Only the
+// petals take it, leaving green leaves and warm centers underneath.
+if (uSprigReady && vLeaf.z >= 3.0 && vLeaf.z < 6.0 && uBloomSeason > 0.0 && diffuseColor.r >= 0.86 * diffuseColor.g) {
+  vec3 petals = mix(diffuseColor.rgb, vec3(1.0, 0.56, 0.04), min(1.0, 2.0 * petalMask.y));
+  diffuseColor.rgb = mix(vec3(0.105, 0.255, 0.042), petals, petalMask.x);
+}
+diffuseColor.rgb *= leafHit.rgb;
+#ifdef ALPHA_TO_COVERAGE
+diffuseColor.a = leafHit.a;
+#endif`);
   // Leaf cards and impostors are two sided but shade as the crown volume:
   // keep the crown normal on the back face too (three flips it), or half the
   // cards of a crown, and of each impostor, go dark.

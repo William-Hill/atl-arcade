@@ -73,7 +73,7 @@ node "$report/capture.mjs" /private/tmp/atl637/film-phone phone film
 | Phone emulation | Before | 2.80 / 3.58 | 1,260 | 60.00 | 16.8 | 16.8 | 16.8 | 0 |
 | Phone emulation | After | 1.86 / 2.55 | 1,260 | 60.00 | 16.7 | 16.8 | 16.8 | 0 |
 
-Both tiers met the 55 FPS floor and 60 FPS target here. Every timing run reached the same start and end coordinates as its paired run. Separate screenshot rides produced identical player and camera coordinates at all 48 sample points per tier. Both High screenshot runs and both High benchmarks logged a 3 s facade kit timeout in Vite and retained the built-in procedural fallback. The timing results therefore don't cover fully loaded GLB facades on High. No page or console errors in these comparisons. No sustained device, thermal or physical touch measurements. [#597](https://github.com/William-Hill/atl-arcade/issues/597) still needs ten-minute Android Chrome and iPhone Safari rides with compact Marcus.
+Both tiers met the 55 FPS floor and 60 FPS target here. Every timing run reached the same start and end coordinates as its paired run. Separate screenshot rides produced identical player and camera coordinates at all 48 sample points per tier. Both High screenshot runs and both High benchmarks logged a 3 s facade kit warning. The timer in `facadeKitReady` can still log after the model loads. These runs did not record `__atl.level.facadeGlb.loaded`, so the active facade model is unverified. No page or console errors in these comparisons. No sustained device, thermal or physical touch measurements. [#597](https://github.com/William-Hill/atl-arcade/issues/597) still needs ten-minute Android Chrome and iPhone Safari rides with compact Marcus.
 
 ## Through ride and streaming
 

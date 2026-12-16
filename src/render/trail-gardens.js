@@ -16,15 +16,27 @@ export function gardenTemplates(season) {
       templates["bloom" + i + suffix] = meadowTemplate(i, season, far);
       templates["bloom" + i + "b" + suffix] = meadowTemplate(i, season, far, true);
     }
-    templates["shrub" + suffix] = shrubTemplate(far, rand);
+    for (const [kind, height, width] of SHRUBS) {
+      templates[kind + suffix] = shrubTemplate(far, rand, height, width);
+    }
   }
   return templates;
 }
 
-function shrubTemplate(far, rand) {
+// Low spreading, upright, and broad. Keep the same envelope at both LODs.
+// The seed comes from the existing random yaw, independent of placement.
+const SHRUBS = [["shrub", 0.61, 1], ["shrubUpright", 0.92, 0.72], ["shrubBroad", 0.78, 0.94]];
+
+export function gardenKind({ kind, yaw }) {
+  return kind === "shrub" ? SHRUBS[Math.floor(yaw * SHRUBS.length / (2 * Math.PI)) % SHRUBS.length][0] : kind;
+}
+
+function shrubTemplate(far, rand, height, width) {
   const m = { positions: [], colors: [], normals: [], indices: [], sway: [], leaf: [] };
   function vertex(x, y, z, color, light, nx, nz) {
-    const c = new THREE.Color(color).multiplyScalar(light);
+    // The underside sits in shade even on tiers without a shadow map.
+    const contact = THREE.MathUtils.smoothstep(y / height, 0, 0.52);
+    const c = new THREE.Color(color).multiplyScalar(light * (0.48 + 0.52 * contact));
     m.positions.push(x, y, z);
     m.leaf.push((x + 0.53 * y) * 2.5, (z - 0.74 * y) * 2.5, CORE_CODE);
     m.colors.push(c.r, c.g, c.b);
@@ -34,12 +46,13 @@ function shrubTemplate(far, rand) {
   }
   function mound(x, y, z, r, h, color, n) {
     const round = !far;
-    const top = vertex(x, y + h, z, color, 1.28, 0, 0);
+    const top = vertex(x + 0.16 * r, y + h, z - 0.12 * r, color, 1.2, 0, 0);
     const base = vertex(x, y - h, z, color, 0.34, 0, 0);
     for (let j = 0; j < n; j++) {
       const a = j * Math.PI * 2 / n;
       const u = Math.cos(a), v = Math.sin(a);
-      vertex(x + u * r, y, z + v * r, color, 0.65 + rand() * 0.37, u, v);
+      const reach = r * (0.78 + 0.22 * rand());
+      vertex(x + u * reach, y + (rand() - 0.5) * h * 0.32, z + v * reach, color, 0.7 + rand() * 0.35, u, v);
     }
     if (round) {
       for (let j = 0; j < n; j++) {
@@ -56,10 +69,14 @@ function shrubTemplate(far, rand) {
       else m.indices.push(top, next, i);
     }
   }
-  mound(0, 0.12, 0, 0.6, 0.57, 0x356e53, 7);
+  mound(0, 0.16, 0, width * (far ? 0.74 : 0.58), height - 0.16, 0x356e53, 7);
   if (!far) {
     for (let i = 0; i < 5; i++) {
-      mound(Math.cos(i * 2.4) * 0.37, 0.25, Math.sin(i * 2.4) * 0.37, 0.36, 0.29 + rand() * 0.28, i % 2 ? 0x4f9348 : 0x317757, 6);
+      const a = i * 2.4 + rand() * 0.56;
+      const spread = width * (0.28 + 0.15 * rand());
+      const r = width * 0.75 - spread;
+      const h = height * (0.62 + 0.36 * rand());
+      mound(Math.cos(a) * spread, h * 0.32, Math.sin(a) * spread, r, h * 0.68, i % 2 ? 0x538b46 : 0x387350, 6);
     }
   }
   return m;
@@ -147,7 +164,7 @@ export async function prepareGardens(level, sample, placements, season) {
   let start = performance.now();
   const beds = [];
   for (const bed of gardenClumps(level, sample)) {
-    beds.push(bed);
+    beds.push({ ...bed, kind: gardenKind(bed) });
     if (performance.now() - start >= 3) {
       await new Promise(requestAnimationFrame);
       start = performance.now();

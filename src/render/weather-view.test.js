@@ -56,3 +56,23 @@ describe("weatherClock first load (#353)", () => {
     expect(weatherClock(q("time="), ISSUE_353).hour).toBe(FIRST_LOAD.hour);
   });
 });
+
+describe("golden-hour captures (#463)", () => {
+  it("pins clear October 15 at 18:30 across Atlanta dates and clock resamples", () => {
+    for (const now of [ISSUE_353, LATE_UTC, new Date("2026-01-01T05:30Z")]) {
+      const clock = weatherClock(q("light=golden"), now);
+      expect(clock).toEqual({ day: 288, hour: 18.5, override: "clear", timescale: 0 });
+      const state = weatherAt(clock);
+      expect(state.sun.elevation).toBeCloseTo(8.42, 1);
+      expect(state.wet).toBe(0);
+    }
+  });
+
+  it("keeps explicit controls independent and ignores unknown presets", () => {
+    const now = ISSUE_353;
+    expect(weatherClock(q("light=golden&weather=rain"), now)).toMatchObject({ day: 288, hour: 18.5, override: "rain" });
+    const flags = "time=now&date=02-01&weather=auto&timescale=30";
+    expect(weatherClock(q("light=golden&" + flags), now)).toEqual(weatherClock(q(flags), now));
+    expect(weatherClock(q("light=other"), now)).toEqual(weatherClock(q(""), now));
+  });
+});

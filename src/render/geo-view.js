@@ -1342,6 +1342,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     // reuse the props' wind, LOD fade, shadow and depth materials.
     const planting = garden && await garden;
     if (planting) {
+      materials.surface.userData.shadeShrubs?.(planting.beds);
       Object.assign(all, planting.templates);
       placed.push(...planting.beds);
       props.beds = planting.beds.length;

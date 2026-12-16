@@ -216,6 +216,7 @@ vec2 leafField(vec3 l, int n, vec2 size, int outline, float veinOn, float reach)
 
 const LEAF_GLSL = /* glsl */ `
 varying vec3 vLeaf;
+varying vec3 vCrownPosition;
 varying float vFade;
 uniform sampler2D uTreeAtlas;
 uniform sampler2D uSprigs;
@@ -268,8 +269,21 @@ vec4 treeTexel(vec3 l) {
   }
   if (l.z < -4.5) {
     if (uSprigReady) {
-      float shade = texture2D(uCrown, l.xy * 0.95).r;
-      return vec4(vec3(0.84, 0.97, 1.0) * (0.51 + 0.95 * shade), 1.0);
+      // The core and its shadow share one filtered leaf mask. The gaps
+      // close up in the mips, before the transition to the far shape.
+      // Project along the dominant face axis. One sample even on phone,
+      // without stretching leaf gaps into long slits on grazing faces.
+      vec3 p = vCrownPosition * (vCrownPosition.y < 1.0 ? 1.95 : 0.94);
+      vec3 dx = dFdx(p), dy = dFdy(p);
+      vec3 axis = abs(cross(dx, dy));
+      if (axis.x > max(axis.y, axis.z)) {
+        p = p.zyx; dx = dx.zyx; dy = dy.zyx;
+      } else if (axis.y > axis.z) {
+        p = p.xzy; dx = dx.xzy; dy = dy.xzy;
+      }
+      vec4 leaf = textureGrad(uCrown, p.xy, dx.xy, dy.xy);
+      float coverage = smoothstep(0.13, 0.55, leaf.a);
+      return vec4(vec3(0.84, 0.97, 1.0) * (0.55 + 1.02 * leaf.r), coverage);
     }
     // A crown core: leaf clumps in the dark inside of the crown. The fine
     // noise fades out where it gets near the pixel size.
@@ -360,11 +374,12 @@ vec4 treeTexel(vec3 l) {
 export function patchLeafVertex(shader) {
   Object.assign(shader.uniforms, TREE_UNIFORMS);
   shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", "#include <common>\nattribute vec3 leaf;\nattribute float fade;\nvarying vec3 vLeaf;\nvarying float vFade;\nuniform vec3 uLodCamera;\nuniform vec2 uLodFade;")
+    .replace("#include <common>", "#include <common>\nattribute vec3 leaf;\nattribute float fade;\nvarying vec3 vLeaf;\nvarying vec3 vCrownPosition;\nvarying float vFade;\nuniform vec3 uLodCamera;\nuniform vec2 uLodFade;")
     .replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
 vLeaf = leaf;
+vCrownPosition = position;
 vFade = 0.0;
 if (fade > 0.0) {
 #ifdef USE_BATCHING
@@ -447,6 +462,12 @@ if (leafHit.a < ${LEAF_AA.cut.toFixed(2)}) discard;
 if (uSprigReady && vLeaf.z >= 3.0 && vLeaf.z < 6.0 && uBloomSeason > 0.0 && diffuseColor.r >= 0.86 * diffuseColor.g) {
   vec3 petals = mix(diffuseColor.rgb, vec3(1.0, 0.56, 0.04), min(1.0, 2.0 * petalMask.y));
   diffuseColor.rgb = mix(vec3(0.105, 0.255, 0.042), petals, petalMask.x);
+}
+// On the procedural trees the summer flower color is interpolated
+// across a whole puff. Keep it on sunlit clusters with leaves between.
+if (uSprigReady && uBloomSeason == 1.0 && abs(vLeaf.z + 5.0) < 0.025 && diffuseColor.r > diffuseColor.g) {
+  float buds = smoothstep(0.88, 1.17, leafHit.g);
+  diffuseColor.rgb = mix(vec3(0.085, 0.215, 0.052), diffuseColor.rgb, buds);
 }
 diffuseColor.rgb *= leafHit.rgb;
 #ifdef ALPHA_TO_COVERAGE

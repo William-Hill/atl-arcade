@@ -28,20 +28,25 @@ import { ATLANTA, atlantaTime, skyState, sunState, weatherFor, weatherOverride, 
 // tests and screenshots.
 export const FIRST_LOAD = Object.freeze({ hour: 14, weather: "clear" });
 
+// ?light=golden is opt-in, including on the title orbit. Explicit clock
+// fields still win, just as they do for the ordinary clear afternoon.
+const GOLDEN = Object.freeze({ date: "10-15", hour: 18.5, weather: "clear" });
+
 // Pure: the clock for a URLSearchParams and a Date.
 export function weatherClock(params, now = new Date()) {
   const atl = atlantaTime(now);
-  const date = /^(\d{1,2})-(\d{1,2})$/.exec(params.get("date") ?? "");
+  const preset = params.get("light") === "golden" ? GOLDEN : FIRST_LOAD;
+  const date = /^(\d{1,2})-(\d{1,2})$/.exec(params.get("date") ?? preset.date ?? "");
   let day = atl.day;
   if (date) {
     day = Math.floor((Date.UTC(atl.year, Number(date[1]) - 1, Number(date[2])) - Date.UTC(atl.year, 0, 1)) / 86400000) + 1;
   }
   const time = params.get("time");
-  let hour = FIRST_LOAD.hour;
+  let hour = preset.hour;
   if (time === "now") hour = atl.hour;
   else if (time !== null && time !== "" && Number.isFinite(Number(time))) hour = Number(time);
   const ts = params.get("timescale");
-  return { day, hour, override: params.get("weather") ?? FIRST_LOAD.weather, timescale: ts !== null && Number.isFinite(Number(ts)) ? Number(ts) : 0 };
+  return { day, hour, override: params.get("weather") ?? preset.weather, timescale: ts !== null && Number.isFinite(Number(ts)) ? Number(ts) : 0 };
 }
 
 // Pure: the full render state for a clock at a place.

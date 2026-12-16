@@ -4,7 +4,7 @@ import { SURFACE_COLORS } from "../level/geo/geo-mesh.js";
 import { MATERIAL_CLASSES } from "./pbr-palette.js";
 import { DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, GROUND_ALBEDO, ROUGHNESS, litMaterial } from "./look.js";
 import groundSets from "../../assets/ground/pbr/sets.json";
-import { LAMP_POOL, bakeGroundLight } from "./ground-light.js";
+import { LAMP_POOL, bakeGroundLight, stampShrubs } from "./ground-light.js";
 import { WET_MAP_CODE, WHEEL_TRACKS, bakeWetMap } from "./wet-map.js";
 
 // The ground of the pbr look (#158): five PBR sets (asphalt, concrete,
@@ -303,6 +303,11 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
     uniforms.uGroundLight.value = t;
     uniforms.uGroundLightBox.value.set(x0, z0, 1 / (width * texel), 1 / (height * texel));
     mat.userData.groundLight = { pools: map.pools, patches: map.patches, width, height, texel, gpuBytes: width * height * 2 };
+    mat.userData.shadeShrubs = (beds) => {
+      const count = stampShrubs(map, beds);
+      if (count) t.needsUpdate = true;
+      mat.userData.groundLight.shrubs = count;
+    };
     return mat.userData.groundLight;
   };
   // Bakes the street depth map from the level strips and swaps it in
@@ -479,13 +484,15 @@ ${DETAIL_GLSL}`,
     float nh = groundNoise(vGroundXZ / ${(LAWN.scales[0] * 1.3).toFixed(1)} + 41.0);
     float hue = (nh * 2.0 - 1.0) * ${LAWN.hueSwing.toFixed(3)};
     diffuseColor.rgb *= (1.0 + (nv * 2.0 - 1.0) * ${LAWN.valueSwing.toFixed(3)}) * vec3(1.0 + hue, 1.0, 1.0 - hue * 1.4);
-    // Mulch and bare soil under the trees, with a ragged edge.
-    float edge = groundNoise(vGroundXZ * 1.7) - 0.5;
-    float m = smoothstep(0.3, 0.6, groundLightMap.g + edge * 0.4);
-    if (m > 0.0) {
+    // Keep a grassy fringe. The weaker shrub stamps mostly shade the
+    // grass, while a trunk sits in a deeper pocket of exposed earth.
+    if (groundLightMap.g > 0.0) {
+      float weight = groundLightMap.g * (1.0 - smoothstep(120.0, 300.0, length(vViewPosition)));
+      float edge = groundNoise(vGroundXZ * 1.7) - 0.5;
+      float m = smoothstep(0.18, 0.91, weight + edge * 0.31);
       float grain = 0.8 + 0.4 * groundNoise(vGroundXZ * 5.3);
       vec3 bed = mix(${glslVec3(LAWN.mulch)}, ${glslVec3(LAWN.soil)}, smoothstep(0.35, 0.65, groundNoise(vGroundXZ / 9.0 + 5.0))) * grain;
-      diffuseColor.rgb = mix(diffuseColor.rgb, bed, m * (1.0 - smoothstep(120.0, 300.0, length(vViewPosition))));
+      diffuseColor.rgb = mix(diffuseColor.rgb, bed, m) * (1.0 - 0.38 * weight);
     }
   }
   // A soaked street is darker. Standing water is darker again (#450).

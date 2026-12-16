@@ -67,6 +67,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   pivot.name = "skater-facing";
   group.add(pivot);
   let facing = 0;
+  let lastSpin = 0;
   // The beat clock (s since beat 0). Groove clips play in phase with it.
   let clock = 0;
   let bpm;
@@ -169,6 +170,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     }
     if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
     if (!marcus && blend && fade > 0) {
+      // Let the arms fold and the seated leg come in during the turn.
+      if (name === "jump" && danceMotion.get(blend.target) === "spin") fade = 0.22;
       if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
       if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
     }
@@ -204,7 +207,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   function prepareLanding(state, dt, previous) {
     let lead = timing?.descent;
     const land = actions.get("land");
-    const grab = marcus && groupOf(anim.clip) === "trick";
+    const grab = groupOf(anim.clip) === "trick";
     if (!lead || !land || !ground || (anim.clip !== "jump" && !grab) || state.state !== "air") return;
     const fallSpeed = -state.velocity?.[1];
     if (!(fallSpeed > 0)) return;
@@ -217,7 +220,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const height = floor ? Math.max(0, y - floor.height) : Infinity;
     const contactSpeed = Math.sqrt(fallSpeed ** 2 + 2 * SKATE.gravity * height);
     const remaining = (contactSpeed - fallSpeed) / SKATE.gravity;
-    if (marcus) {
+    if (marcus || grab) {
       // A grab needs time to release the skate. On small hops fit the
       // preparation into the descent from the apex, with a 140 ms floor
       // on the blend time to bound the rate over shallow steps.
@@ -371,13 +374,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     let rolling = 0;
     for (const clip in blend.weights) {
       const clipGroup = groupOf(clip);
-      if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
+      if (clipGroup === "roll" || clipGroup === "land" || clipGroup === "carve" || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
     // Keep support through a stop or the first frame of a jump out of the dip.
     if (blend.weights.dance_swagsurf && (blend.weights.idle || state.justJumped)) rolling = 1;
     // Even a late grab can still carry a little air weight at contact.
-    if (marcus && groupOf(anim.clip) === "land") rolling = 1;
+    if (groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
     if (canSettle(gap)) group.position.y += (0.0005 + danceLift() - gap) * rolling;
   }
@@ -583,6 +586,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       lean = 0;
       ikWeight = 0;
       facing = 0;
+      lastSpin = 0;
       pivot.rotation.y = 0;
       enter(anim.clip, 0);
       applyWeights();
@@ -619,6 +623,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         stride.power = null;
       }
       facing = anim.facing;
+      lastSpin = 0;
       pivot.rotation.y = facing;
       if (!mixer) return;
       restoreBones();
@@ -683,12 +688,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       const blendDt = enteringRail
         ? (state.tick - Math.max(previousTick, snapTick - 1)) * FIXED_DT
         : dt * timeScale;
-      if (marcus) {
-        // Finish an interrupted spin by plate contact, when the body
-        // and rail must share the same forward axis.
+      // A jump or manual can cut a turn mid-beat. Return by the shorter
+      // arc at the dance rate, finishing by plate contact on a rail.
+      if (timing && !spin && lastSpin) {
         const halfTurn = beatLength(bpm) / 2;
-        spin = marcus.turn(spin, blendDt, enteringRail ? Math.min(halfTurn, railEntry) : halfTurn);
+        const end = lastSpin < Math.PI ? 0 : 2 * Math.PI;
+        spin = stepFacing(lastSpin, end, blendDt, enteringRail ? Math.min(halfTurn, railEntry) : halfTurn);
+        if (spin === end) spin = 0;
       }
+      lastSpin = spin;
       const bank = railMotion && state.state === "grind" ? 0 : grindLean(state) + rollFor(lean);
       group.rotation.set(bank, state.yaw + spin, rock, "YXZ");
       if (mixer) {

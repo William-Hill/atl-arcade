@@ -327,3 +327,55 @@ describe("grind lean", () => {
     expect(grindLean({ state: "rolling", grind: null })).toBe(0);
   });
 });
+
+describe("interrupted player moves (#638)", () => {
+  it.each([
+    ["dance_spin", 90, 0.4],
+    ["dance_sitspin", 130, 0.65],
+  ])("eases Nia out of %s at %i BPM, including a held frame", (clip, bpm, phase) => {
+    const view = createSkaterView({ fxScale: 0 });
+    const model = fakeModel();
+    model.name = "nia";
+    view.attachModel(model);
+    const duration = 60 / bpm;
+    const roll = { ...spawn(0.2), speed: 6 };
+    const style = { clip, duration, time: phase * duration };
+    const air = { ...roll, state: "air", tick: 2 };
+    view.sync({ ...roll, style, tick: 1 }, 1 / 60, { time: 0, bpm });
+    const angle = 0.2 + phase * 2 * Math.PI;
+    expect(view.group.rotation.y).toBeCloseTo(angle);
+    view.sync(air, 0);
+    expect(view.group.rotation.y).toBeCloseTo(angle);
+    view.sync(air);
+    expect(view.clip).toBe("jump");
+    expect(Math.abs(view.group.rotation.y - angle)).toBeCloseTo(2 * Math.PI / (60 * duration));
+    view.sync(air, duration / 2);
+    expect(view.group.rotation.y).toBeCloseTo(0.2);
+    view.sync({ ...roll, style });
+    view.respawn(roll);
+    view.sync(roll);
+    expect(view.group.rotation.y).toBeCloseTo(0.2);
+  });
+
+  it("keeps the landing preparation when a late Rocket Grab starts, then releases on respawn", () => {
+    const view = createSkaterView({ sampleGround: () => ({ height: 0 }) });
+    const model = fakeModel();
+    model.name = "nia";
+    view.attachModel(model);
+    const air = { ...spawn(0), state: "air", speed: 6, velocity: [6, -4, 0] };
+    view.respawn(air);
+    view.sync({ ...air, position: [0, 0.42, 0] }, 0.05);
+    const initial = view.weights.land;
+    expect(initial).toBeGreaterThan(0);
+    const trick = { clip: "air_rocket" };
+    for (let i = 0; i < 6; i++) {
+      view.sync({ ...air, trick, position: [0, 0.36 - 0.07 * i, 0] });
+      expect(view.clip).toBe("air_rocket");
+      expect(view.weights.land).toBeGreaterThanOrEqual(initial);
+      expect(Object.values(view.weights).reduce((sum, w) => sum + w)).toBeCloseTo(1);
+    }
+    expect(view.weights.land).toBeGreaterThan(0.85);
+    view.respawn({ ...spawn(0), speed: 6 });
+    expect(view.weights).toEqual({ coast: 1 });
+  });
+});

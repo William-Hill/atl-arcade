@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
-import { DANCE_CLIPS, stepFacing } from "./skater-anim.js";
+import { DANCE_CLIPS } from "./skater-anim.js";
 
 // Release the rolling skate in time for the step or the low seat.
 const entryBeats = { dance_swagsurf: 0.45, dance_sitspin: 0.55 };
@@ -49,23 +49,9 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
   const anchor = new Vector3();
   let entry = null;
 
-  // If a jump or manual cuts a spin, settle along the shorter arc at
-  // the original turn rate. A full turn and a held repeat stay on beat.
-  let lastSpin = 0;
-  function turn(spin, dt, halfTurn) {
-    if (!spin && lastSpin) {
-      const end = lastSpin < Math.PI ? 0 : 2 * Math.PI;
-      spin = stepFacing(lastSpin, end, dt, halfTurn);
-      if (spin === end) spin = 0;
-    }
-    lastSpin = spin;
-    return spin;
-  }
-
   function begin(blend, to, fade, beat) {
     if (!blend) {
       entry = null;
-      lastSpin = 0;
       return fade;
     }
     const from = blend.target;
@@ -128,5 +114,5 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     moveAnkle(entry.support, a.toArray());
   }
 
-  return { begin, transfer, turn };
+  return { begin, transfer };
 }

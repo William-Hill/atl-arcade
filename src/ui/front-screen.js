@@ -41,6 +41,18 @@ const STYLE = `
 #front[data-phase="title"] .front-skip { display: none; }
 #front .front-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; cursor: default; }
 #front #skater-select { position: static; }
+#front .front-park {
+  display: grid; align-content: center; min-height: 44px; padding: 3px 14px;
+  font: var(--ui-weight-heavy) var(--ui-text-base)/1.15 var(--ui-font);
+  background: var(--ui-mint); color: var(--ui-ink); border: 2px solid var(--ui-ink);
+  border-radius: var(--ui-radius); cursor: pointer;
+}
+#front .front-park span { font-size: var(--ui-text-xs); font-weight: var(--ui-weight-medium); }
+@media (max-width: 760px) {
+  #front .front-row { gap: 6px; }
+  #front .front-facts { max-width: 166px; padding: 2px 8px; }
+  #front .front-settings, #front .front-park { padding-inline: 8px; }
+}
 #front .front-settings {
   min-width: 96px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
   background: var(--ui-pill); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-sm) var(--ui-font); letter-spacing: 0.08em; cursor: pointer;
@@ -71,7 +83,7 @@ body.front-open > :not(#stage):not(#front):not(#loader):not(#attribution):not(di
 // - settingsOpen(): true while the settings dialog is open.
 // - skaterNav: the skater select <nav>; it moves into the title screen and
 //   back to `body` when the game starts.
-export function createFrontScreen({ plan, touch = false, root = document.body, skaterNav = null, onPhase = () => {}, onSettings = () => {}, onGesture = () => {}, settingsOpen = () => false, settingsCode = "KeyO", factsHref = FACTS_PAGE, reducedMotion = () => false, win = window } = {}) {
+export function createFrontScreen({ plan, touch = false, root = document.body, skaterNav = null, onPhase = () => {}, onSettings = () => {}, onPractice = null, onGesture = () => {}, settingsOpen = () => false, settingsCode = "KeyO", factsHref = FACTS_PAGE, reducedMotion = () => false, win = window } = {}) {
   let state = createFront(plan);
   if (state.phase === "play") return null;
 
@@ -113,6 +125,12 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
     openSettings();
   });
   row.appendChild(settings);
+  if (onPractice) {
+    const park = Object.assign(document.createElement("button"), { type: "button", className: "front-park", textContent: "Practice park" });
+    park.append(Object.assign(document.createElement("span"), { textContent: "Learn a combo" }));
+    park.addEventListener("click", onPractice);
+    row.appendChild(park);
+  }
   // The accessible text page (#259): all the facts and the story cards,
   // with their sources, for a player who cannot use the 3D game.
   const facts = Object.assign(document.createElement("a"), { className: "front-facts", href: factsHref, textContent: FACTS_LINK_TEXT });
@@ -152,7 +170,7 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
   }
 
   function onKey(e) {
-    if (state.phase === "play" || settingsOpen()) return;
+    if (state.phase === "play" || settingsOpen() || e.target.closest?.("dialog")) return;
     // A key in the skater select, on the Settings button or on the text page
     // link: Enter and Space press it, Tab moves the focus.
     const inButton = e.target instanceof Element && e.target.closest?.("#front button, #front a");

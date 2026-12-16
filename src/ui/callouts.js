@@ -62,6 +62,10 @@ export function createCallouts(parent, { reducedMotion = () => false, beat = () 
   }
 
   return {
+    // Include the wait for music and the gaps between countdown beats.
+    get busy() {
+      return startWait !== null || Boolean(q.current) || q.queue.length > 0;
+    },
     start() {
       startWait = START_WAIT;
       return true;

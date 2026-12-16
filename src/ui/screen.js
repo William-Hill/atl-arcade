@@ -9,7 +9,7 @@
 export const BETTER_ORIENTATION = "landscape";
 
 // The hint text, and how long it stays (ms) when the player does nothing.
-export const TURN_HINT = "Turn your phone sideways for a bigger view.";
+export const TURN_HINT = "Turn sideways for a wider view.";
 export const TURN_HINT_MS = 8000;
 
 export function orientationOf(width, height) {

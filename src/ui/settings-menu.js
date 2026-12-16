@@ -84,10 +84,11 @@ const STYLE = `
 #settings-menu #settings-reload[hidden] { display: none; }
 #settings-menu #settings-progress-note { color: var(--ui-gold); margin: 0 0 8px; }
 #settings-menu #settings-progress-note[hidden] { display: none; }
-#settings-menu #settings-level, #settings-menu #settings-reset, #settings-menu #settings-version, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
+#settings-menu #settings-level, #settings-menu #settings-practice, #settings-menu #settings-reset, #settings-menu #settings-version, #settings-menu #settings-controls-open, #settings-menu #settings-tricks-open, #settings-reset-dialog button {
   min-height: 44px; padding: 8px 14px; border: 2px solid var(--ui-line-strong); border-radius: var(--ui-radius);
   background: var(--ui-surface-2); color: var(--ui-text); font: var(--ui-weight-medium) var(--ui-text-base) var(--ui-font); cursor: pointer;
 }
+#settings-menu #settings-practice { border-color: var(--ui-mint); margin-top: 4px; }
 #settings-reset-dialog {
   width: min(360px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 18px;
   border: 2px solid var(--ui-gold); border-radius: var(--ui-radius-lg); background: var(--ui-surface); color: var(--ui-text); font: var(--ui-text-base)/1.4 var(--ui-font);
@@ -143,7 +144,7 @@ function option(parent, { type, name, value, id, title, hint }) {
 // `version` (#453), when given, adds the version button: the newest released
 // version of src/content/changelog.js. It opens "What is new"; loadWhatsNew()
 // loads that dialog (src/ui/whats-new.js) on the first open.
-export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, onFxTime = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, destination = null, switchLevel = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
+export function createSettingsMenu({ root = document.body, running, choice, sources, autoQuality, post = () => ({ kind: null, look: running.look }), onSave = () => {}, onLive = () => {}, onMotion = () => {}, onFxTime = () => {}, deviceMotion = () => false, reload = () => {}, canOpen = () => true, onChange = () => {}, progress = null, destination = null, switchLevel = null, onPractice = null, controls = null, tricks = null, version = null, loadWhatsNew = () => import("./whats-new.js") }) {
   if (!document.getElementById("settings-menu-style")) el("style", document.head, { id: "settings-menu-style", textContent: STYLE });
 
   let state = normalizeSettings(choice);
@@ -168,6 +169,11 @@ export function createSettingsMenu({ root = document.body, running, choice, sour
     el("legend", level, { textContent: "Location" });
     const go = el("button", level, { type: "button", id: "settings-level", textContent: `New run · ${destination}` });
     go.addEventListener("click", switchLevel);
+    if (onPractice) {
+      const practice = el("button", level, { type: "button", id: "settings-practice", textContent: "Practice park · Combo lesson" });
+      practice.addEventListener("click", onPractice);
+      el("p", level, { className: "settings-note", textContent: "Learn three moves without a timer. Skip or retry anytime." });
+    }
   }
 
   const tierSet = el("fieldset", dialog, { id: "settings-quality" });

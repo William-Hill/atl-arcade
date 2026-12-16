@@ -172,13 +172,13 @@ export function createHud(root, { touch = false, fence = null, reducedMotion = (
   return {
     // `goals` is the goal state (src/sim/skate/goals.js), or null for free skate.
     // `goalLine` is the landmark goal line (src/landmarks/play.js), or null.
-    update(run, nowMs = performance.now(), beatPhase = null, goals = null, goalLine = null) {
+    update(run, nowMs = performance.now(), beatPhase = null, goals = null, goalLine = null, holdGoals = false) {
       if (goal.hidden !== !goalLine) goal.hidden = !goalLine;
       if (goalLine && goal.textContent !== goalLine) goal.textContent = goalLine;
       const c = run.combo;
       timer.hidden = !goals && !tour;
       if (!goals && tour && timer.textContent !== TOUR_LABEL) timer.textContent = TOUR_LABEL;
-      roundGoals.update(goals ? goalDef : null, goals, nowMs);
+      roundGoals.update(goals ? goalDef : null, goals, nowMs, holdGoals);
       if (goals) {
         timer.textContent = formatClock(goals.timeLeft);
         timer.dataset.low = goals.timeLeft <= 10 ? "1" : "0";

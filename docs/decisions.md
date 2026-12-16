@@ -4744,3 +4744,11 @@ Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls
 In the default Eastside PBR view, add seeded planting outside the 26 mapped beds at Ponce, skate objects and their approach and exit lanes. The 3,821 decorative clumps use the existing prop batch. Switch flowers and sedges to simpler shapes at 14 m and shrubs at 24 m. Stop drawing them by 58 m. Reuse the existing tree meshes and distance transitions with species-specific leaf textures. Keep the standard leaf shader as a fallback. Use `?gardens=0` to disable these additions for comparison.
 
 The [matched views and frame timings](art-loop/reports/2026-12-16-integration/index.html) compare two 10-second Eastside rides with main after loading. On an M4 Max, the combined view averaged 60.0 and 59.9 FPS at 1280 × 720 with one 33.4 ms frame. Touch emulation averaged 60.0 FPS on both routes. These samples cover steady skating on this Mac. They do not measure startup or physical phone performance.
+
+## 2026-12-16 — Give the first push priority and teach one park line (#633)
+
+Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.
+
+Offer the untimed combo lesson from the title and Settings. Start eight metres from the straight rail in the painted park. Teach a grind, a jump off and a dance after landing. Read the three scored links and the actual bank. Retry starts the line again and Skip leaves the ride running. Both the regular location switch and the existing move bindings remain available.
+
+The [opening comparisons and practice route](art-loop/reports/pass-1-first-impressions/README.md) cover scripted input. Reserve the three-minute learning verdict for #266 and sustained device measurements for #597.

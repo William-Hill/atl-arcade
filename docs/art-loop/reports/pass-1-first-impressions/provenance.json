@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-16",
+  "tool": "Playwright 1.63.0, headless Chromium, ANGLE Metal, JPEG screenshots",
+  "prompt": "Capture the Skate ATL title, timed and free BeltLine openings, delayed Freedom Parkway Bridge discovery, and the practice park combo from approach through bank for issue #633.",
+  "credits": "Skate ATL project game assets and UI. BeltLine map data © OpenStreetMap contributors, ODbL. See the project asset provenance files for the original skaters and scenery.",
+  "source": "Local Vite server. Files named base-* use ca3798140db0328df86955b247649d4ba235fc37. All other screenshots use the first impressions pass.",
+  "generatedArt": false
+}

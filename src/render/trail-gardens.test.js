@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { gardenTemplates } from "./trail-gardens.js";
+import { gardenKind, gardenTemplates } from "./trail-gardens.js";
 
 it("packs both garden detail levels with matching attributes and cheaper far shapes", () => {
   const templates = gardenTemplates("summer");
@@ -56,4 +56,27 @@ it("keeps the domes and petals facing the sky for lighting", () => {
     expect(heads).toBeGreaterThan(400);
     expect(up / heads).toBeGreaterThan(0.8);
   }
+});
+
+it("varies shrubs within the mapped 0.78 m clearance and keeps their height at the LOD change", () => {
+  const templates = gardenTemplates("summer");
+  const kinds = [0, 2.5, 5].map(yaw => gardenKind({ kind: "shrub", yaw }));
+  expect(new Set(kinds).size).toBe(3);
+  expect(gardenKind({ kind: "sedge", yaw: 5 })).toBe("sedge");
+  const heights = kinds.map(kind => {
+    const [near, far] = [templates[kind], templates[kind + "_lod1"]];
+    for (const m of [near, far]) {
+      for (let i = 0; i < m.positions.length; i += 3) {
+        const [x, y, z] = m.positions.slice(i, i + 3);
+        expect(Math.hypot(x, z)).toBeLessThan(0.78);
+        if (y <= 0) expect(m.sway[i / 3]).toBe(0);
+      }
+    }
+    const top = m => Math.max(...m.positions.filter((_, i) => i % 3 === 1));
+    expect(top(near)).toBeCloseTo(top(far));
+    expect(near.indices.length / 3).toBeLessThanOrEqual(148);
+    expect(far.indices.length / 3).toBeLessThanOrEqual(14);
+    return top(near);
+  });
+  expect(new Set(heights).size).toBe(3);
 });

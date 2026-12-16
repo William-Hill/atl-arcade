@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Eastside light and planting · Skate ATL</title>
+<style>
+  * { box-sizing:border-box }
+  body { background:#10172c; color:#fff7e5; font:16px/1.5 system-ui,sans-serif; max-width:1260px; margin:3vh auto; padding:0 3vw 5vh }
+  header,nav,footer { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap }
+  h1 { font-size:clamp(24px,4vw,42px); letter-spacing:-.04em; margin:0 }
+  strong,a { color:#67f5d6 }
+  strong { font-weight:900; font-style:italic }
+  nav { margin:16px 0 12px }
+  label { font-weight:600 }
+  select { font:inherit; font-size:15px; color:#fff; background:#273454; border:1px solid #526587; padding:7px; border-radius:5px }
+  figure { position:relative; margin:0; overflow:hidden; background:#273454; --split:46% }
+  figure img { width:100%; display:block }
+  #left,input { position:absolute; inset:0; width:100%; height:100%; margin:0 }
+  #left { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  figure::after { content:""; position:absolute; background:#ffbe43; width:3px; left:var(--split); top:0; bottom:0; pointer-events:none }
+  input { opacity:0; cursor:ew-resize; touch-action:pan-y }
+  figure:focus-within { outline:3px solid #67f5d6 }
+  footer { justify-content:space-between; margin-top:8px; font-size:14px }
+  p,span { color:#c5d3e6 }
+  details { margin-top:1em }
+  summary { cursor:pointer; color:#ffbe43; font-weight:700 }
+  details img { display:block; width:100%; margin:12px auto }
+</style>
+<header><strong>SKATE ATL</strong><h1>Eastside light and planting</h1></header>
+<nav aria-label="Select a comparison">
+  <label>Camera <select id="view">
+    <option value="trail">Trail</option><option value="oak">Willow oak</option><option value="myrtle">Crape myrtle</option>
+    <option value="ponce">Ponce City Market</option><option value="chase">Chase</option><option value="title">Title</option>
+  </select></label>
+  <label>Tier <select id="tier"><option value="high">Desktop</option><option value="phone">Phone emulation</option></select></label>
+  <label>Compare <select id="mode"><option value="revision">Planting at 14:00</option><option value="light">Daylight and golden hour</option></select></label>
+</nav>
+<figure>
+  <img id="right" alt="Updated view">
+  <img id="left" alt="Reference view">
+  <input type="range" value="46" min="0" max="100" aria-label="Percentage of reference view">
+</figure>
+<footer><a id="reference"></a><span>Drag or use arrow keys. Open a label for the full image.</span><a id="updated"></a></footer>
+<p>October 15 · Clear weather · Summer foliage. People and traffic can move between takes. Both tiers ran on the same M4 Max. <a href="README.md">Read the measurements and review notes</a>.</p>
+<details><summary>Compare four times on the title orbit and the ride</summary>
+  <img src="light.jpg" alt="At 18:30 the skater has warm highlights and the path retains detail. At 18:45 the foreground is in shade.">
+</details>
+<script>
+const get = id => document.getElementById(id);
+const slider = document.querySelector("input");
+slider.oninput = () => slider.parentElement.style.setProperty("--split", slider.value + "%");
+function show() {
+  const camera = get("view").value;
+  const tier = get("tier").value;
+  const title = camera === "title";
+  if (title) get("mode").value = "light";
+  get("mode").disabled = title;
+  const light = get("mode").value === "light";
+  const frame = (side, link, folder, time, label) => {
+    const url = folder + "/" + tier + "-" + time + "-" + camera + ".jpg";
+    get(side).src = get(link).href = url;
+    get(link).textContent = label;
+    get(side).alt = camera + " · " + label;
+  };
+  frame("left", "reference", light ? "after" : "before", "14", light ? "14:00" : "Before");
+  frame("right", "updated", "after", light ? "golden" : "14", light ? "18:30" : "After");
+}
+document.querySelector("nav").onchange = show;
+show();
+</script>
+</html>

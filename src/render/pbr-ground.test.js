@@ -253,3 +253,24 @@ describe("the wet ground (#450)", () => {
     expect(mat.userData.setWetMap([])).toBeNull();
   });
 });
+
+it.each(["high", "small"])("adds shrub contact to the same %s light map without changing lamp light or deepening overlaps", tier => {
+  const mat = createPbrSurfaceMaterial({ tier, defer: () => {} });
+  const { uGroundLight } = compiled(mat).uniforms;
+  const info = mat.userData.setGroundLight([{ kind: "lamp", x: 0, z: 0 }, { kind: "tree_round", x: 7, z: 0 }]);
+  const texture = uGroundLight.value;
+  const { data } = texture.image;
+  const before = data.slice();
+  const shrub = { kind: "shrubBroad", x: 0, z: 0, scale: 1 };
+  mat.userData.shadeShrubs([{ ...shrub, kind: "sedge" }]);
+  expect(data).toEqual(before);
+  mat.userData.shadeShrubs([shrub]);
+  expect(uGroundLight.value).toBe(texture);
+  expect(info.shrubs).toBe(1);
+  const delta = data.map((v, i) => v - before[i]);
+  expect(Math.max(...delta)).toBeGreaterThan(60);
+  expect(delta.every((v, i) => !v || i % 2 === 1)).toBe(true);
+  const once = data.slice();
+  mat.userData.shadeShrubs([shrub, shrub]);
+  expect(data).toEqual(once);
+});

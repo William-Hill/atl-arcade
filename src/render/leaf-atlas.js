@@ -128,12 +128,15 @@ export function crownTexture() {
   const size = 256;
   const c = surface(size, size);
   const rand = seededRandom(226);
-  c.fillStyle = "#680000";
-  c.fillRect(0, 0, size, size);
-  for (let i = 0; i < 460; i++) {
+  // Leave the gaps transparent. Mips average neighboring leaves back
+  // together once the holes are smaller than a pixel.
+  for (let i = 0; i < 515; i++) {
     const x = rand() * size, y = rand() * size;
     const a = rand() * circle, length = 12 + rand() * 25;
-    const light = 52 + rand() * 159;
+    // Group leaves into lit and shaded sprays on a periodic field, so
+    // wrapping the texture never cuts a cluster in half.
+    const spray = Math.cos(circle * (2 * x + y) / size) * Math.cos(circle * (x - 2 * y) / size);
+    const light = 71 + rand() * 112 + spray * 51;
     const offsets = t => t < length ? [0, size] : t + length > size ? [0, -size] : [0];
     for (const dx of offsets(x)) for (const dy of offsets(y)) {
       c.save();

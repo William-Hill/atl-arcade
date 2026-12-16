@@ -1,0 +1,8 @@
+{
+  "tool": "Playwright 1.63.0, headless Chromium, Three.js via ANGLE Metal on Apple M4 Max. ImageMagick montage for the labelled time comparison.",
+  "prompt": "Review the same Eastside trail, willow oak, flowering crape myrtle, Ponce City Market and chase views at both rendering tiers. Compare fixed clear light on October 15 with summer foliage. Inspect the title and ride at candidate hours.",
+  "credits": "In-game Skate ATL artwork and procedural vegetation. Map data © OpenStreetMap contributors (ODbL). No external art generated or imported.",
+  "date": "2026-12-16",
+  "source": "Before and light.jpg use ca3798140db0328df86955b247649d4ba235fc37. first-iteration.jpg is the oblique UV trial. After uses the accompanying pass 3 render code.",
+  "method": "capture.mjs. File names identify tier, time parameter or golden preset and camera. The candidate sheet uses 405 × 720 high tier hero and ride frames."
+}

@@ -1,7 +1,7 @@
 // The ground light map of the pbr look (#196, #197): one RG8 texture over
 // the level that the ground shader (pbr-ground.js) reads with one sample.
 //   R: the pool of light under each street and trail lamp (night only).
-//   G: the mulch or bare soil patch under each tree (on the lawn only).
+//   G: tree mulch and softer shrub shade (on the lawn only).
 // The map replaces one real light per lamp, so the draw calls and the
 // lights stay the same. Pure: the same placements give the same map, in
 // node and in the browser.
@@ -134,6 +134,30 @@ export function bakeGroundLight(placements, options = {}) {
     data[k * 2 + 1] = Math.round(255 * Math.min(1, g[k]));
   }
   return { grid, data, pools: pools.length, patches: patches.length };
+}
+
+// Gardens arrive after the tree bake. Stamp only the green bytes of its
+// existing texture. The one-meter grid needs at least a texel of shoulder
+// even on small shrubs. Max blending keeps dense rows from turning black.
+export function stampShrubs({ grid, data }, beds) {
+  const { x0, z0, texel, width, height } = grid;
+  let count = 0;
+  for (const { kind, x, z, scale } of beds) {
+    if (!kind.startsWith("shrub")) continue;
+    count++;
+    const r = 0.75 * scale + 0.78 * texel;
+    const cx = (x - x0) / texel - 0.5;
+    const cz = (z - z0) / texel - 0.5;
+    const span = r / texel;
+    for (let j = Math.max(0, Math.ceil(cz - span)); j <= Math.min(height - 1, cz + span); j++) {
+      for (let i = Math.max(0, Math.ceil(cx - span)); i <= Math.min(width - 1, cx + span); i++) {
+        const k = (j * width + i) * 2 + 1;
+        const weight = poolFalloff(Math.hypot(i - cx, j - cz), span);
+        data[k] = Math.max(data[k], Math.round(155 * weight));
+      }
+    }
+  }
+  return count;
 }
 
 // Pure: the value of the map at world (x, z), as the shader reads it with

@@ -806,6 +806,60 @@ export function shopEntrance(m, ring, style, si, base, floorH, front, foot = bas
   return counts;
 }
 
+// At Irwin the shader continues around the corner. The GLB dresses
+// only the four bays of the primary frontage.
+// Lake's short ground floor doesn't fit its glass module at all. Keep the
+// openings, door, awnings and boards. Project the sash around uncovered
+// panes in the same depth tile as the piers. Sources and wall audit in
+// docs/art-loop/reports/pass-8-building-detail/.
+function crossingSash(m, b, ring, style, si, base, floorH, front, covers, mural) {
+  const market = b.id === "w211061296"; // 660 Irwin St
+  if (!market && b.id !== "w211061295") return; // 700 Lake Ave
+  if (!front || b.facadeRule || style.id !== "storefront") return;
+
+  // The shop pane in geo-view.js spans 8–92% of the bay, 13–79% of
+  // the floor. Stop short of the sign band at 84%.
+  const bottom = base + 0.13 * floorH;
+  const top = base + 0.79 * floorH;
+  const rail = top - (market ? 0.72 : 0.5);
+  // South to the street and around the outer corner to the trail.
+  const edges = market ? [1, 3, 5, 7, 8, 9] : [0, 1];
+  for (const i of edges) {
+    if (i >= ring.length) continue;
+    const { o, t, n, len } = wallOf(ring, i);
+    if (len < 2) continue;
+    if (mural?.edge === i && top + 0.12 > mural.y0 - MURAL_CLEAR) continue;
+    const bays = Math.max(1, Math.round(len / style.bay));
+    const width = len / bays;
+    // Painted multi-light frames at the market, steel on the industrial
+    // frontage. Keep the center bar aligned to the shader's mullion.
+    const divided = market && n[1] > 0.95;
+    const paint = divided ? [0.46, 0.1, 0.065] : market ? [0.12, 0.24, 0.44] : [0.13, 0.22, 0.25];
+    const sill = market ? [0.96, 0.65, 0.22] : [0.6, 0.65, 0.62];
+    const box = (x0, x1, y0, y1, out, color = paint) => wallBox(m, o, t, n, x0, x1, y0, y1, out, color, si, true, true);
+    const door = i === front.edge ? doorBay(front, bays) : -1;
+    for (let k = 0; k < bays; k++) {
+      if (covers?.sign.has(`${i}:${k}`) || k === door) continue;
+      const mid = (k + 0.5) * width;
+      // The outer piers sit a half-width inside the wall (wallDepth).
+      const half = width * 0.46;
+      const inset = market ? 0 : KIT.pier.width / 2 + 0.01;
+      const l = Math.max(mid - half, k * width + inset, 2 * inset);
+      const r = Math.min(mid + half, (k + 1) * width - inset, len - 2 * inset);
+      box(l, r, bottom - 0.14, bottom, 0.2, sill);
+      box(l, r, top, top + 0.11, 0.16);
+      box(l, l + 0.12, bottom, top, 0.14);
+      box(r - 0.12, r, bottom, top, 0.14);
+      box(mid - 0.07, mid + 0.07, bottom, top, 0.09);
+      box(l + 0.12, r - 0.12, rail, rail + 0.08, 0.11);
+      for (const x of [mid - half / 2, mid + half / 2]) {
+        box(x - 0.03, x + 0.03, divided ? bottom : rail + 0.08, top, 0.055);
+      }
+      if (divided) box(l + 0.12, r - 0.12, bottom + 1, bottom + 1.065, 0.075);
+    }
+  }
+}
+
 // A flat quad on a wall (wallOf()), `d` meters out, facing out.
 function faceQuad(m, { o, t, n }, a0, a1, y0, y1, d, color, si) {
   const at = (a, y) => [o[0] + t[0] * a + n[0] * d, y, o[1] + t[1] * a + n[1] * d];
@@ -1440,6 +1494,7 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   counts.pier = d.pier;
   counts.lintel = d.lintel;
   counts.head = d.head;
+  if (level?.name === "beltline-eastside") crossingSash(depth, b, ring, style, si, base, floorH, front, covers, mural);
   if (style.id === "victorian-house" && b.height <= KIT.roof.maxHeight) return victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts);
   if (HOUSES.has(style.id) && front && !(mural && mural.edge === front.edge)) counts.porch = housePorch(depth, ring, style, si, base, floorH, top, front, foot, wallColor(style, b.id), pitch);
   if (roofForm(b, style) === "gable" && b.height <= KIT.roof.maxHeight) {

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irwin &amp; Lake · Skate ATL</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:3vh auto;padding:0 3vw;max-width:1370px;color:#fbf2de;background:#10272e;font:16px/1.45 system-ui,sans-serif}
+  header,nav,footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  h1 {font-size:clamp(2rem,5vw,4rem);letter-spacing:-.05em;line-height:1;margin:.2em 0}
+  small {color:#ffcb72;font-weight:700;letter-spacing:.13em}
+  select,button {background:transparent;border:1px solid #7c9899;color:inherit;min-height:44px;max-width:100%;font:inherit;padding:.4em .9em;border-radius:5px;cursor:pointer}
+  button[aria-pressed=true] {background:#ffcb72;color:#10272e;border-color:#ffcb72}
+  option {color:#10272e;background:#fff}
+  a {color:#ffcb72}
+  figure {margin:1em 0;background:#0b2026}
+  img {display:block;width:100%;max-height:72vh;object-fit:contain}
+  p {max-width:68ch}
+  footer {font-size:.9em}
+</style>
+<header>
+  <div><small>SKATE ATL &nbsp; / &nbsp; 08</small><h1>Irwin &amp; Lake</h1></div>
+  <a href="README.md">Field notes</a>
+</header>
+<p>Switch versions at the same camera. Compare the street windows, then follow the turns toward Krog. Phone emulation shows the unchanged lower-detail tier.</p>
+<nav aria-label="Comparison">
+  <select aria-label="Camera and render mode">
+    <optgroup label="High · PBR">
+      <option value="high-pbr-irwin">Irwin Street Market · corner</option>
+      <option value="high-pbr-market">Irwin · entrance</option>
+      <option value="high-pbr-lake">Lake Avenue · door and piers</option>
+      <option value="high-pbr-trail">Eastside · under the mural</option>
+      <option value="high-pbr-south180">Southbound · 3 seconds</option>
+      <option value="high-pbr-east360">Eastbound · 6 seconds</option>
+      <option value="high-pbr-west240">Westbound · 4 seconds</option>
+    </optgroup>
+    <optgroup label="High · Toon">
+      <option value="high-toon-irwin">Toon · Irwin</option>
+      <option value="high-toon-lake">Toon · Lake</option>
+    </optgroup>
+    <optgroup label="Phone emulation">
+      <option value="phone-pbr-south180">Phone PBR · southbound</option>
+      <option value="phone-pbr-west240">Phone PBR · westbound</option>
+      <option value="phone-toon-irwin">Phone toon · Irwin</option>
+    </optgroup>
+    <optgroup label="High · PBR · Lake detail transitions">
+      <option value="high-pbr-lod29">Lake · 29 m from bounds</option>
+      <option value="high-pbr-lod31">Lake · 31 m from bounds</option>
+      <option value="high-pbr-lod34">Lake · 34 m from bounds</option>
+      <option value="high-pbr-lod36">Lake · 36 m from bounds</option>
+      <option value="high-pbr-tile119">Lake · 119 m from tile center</option>
+      <option value="high-pbr-tile121">Lake · 121 m from tile center</option>
+    </optgroup>
+  </select>
+  <div>
+    <button aria-pressed="false">Before</button>
+    <button aria-pressed="true">After</button>
+  </div>
+</nav>
+<figure><img alt="Irwin Street Market corner"></figure>
+<footer><span aria-live="polite"></span><a href="provenance.json">Sources &amp; credits</a></footer>
+<script>
+  const view = document.querySelector("select");
+  const frame = document.querySelector("img");
+  const buttons = [...document.querySelectorAll("button")];
+  const other = new Image();
+  function show(rev) {
+    for (const b of buttons) b.setAttribute("aria-pressed", String(rev === b.textContent));
+    frame.alt = view.selectedOptions[0].text + " · " + rev;
+    frame.src = view.value + "-" + rev.toLowerCase() + ".jpg";
+    other.src = view.value + (rev === "After" ? "-before.jpg" : "-after.jpg");
+    document.querySelector("footer span").textContent = frame.alt;
+  }
+  view.onchange = () => show(document.querySelector('[aria-pressed="true"]').textContent);
+  for (const b of buttons) b.onclick = () => show(b.textContent);
+  show("After");
+</script>
+</html>

@@ -4763,6 +4763,12 @@ The market entrances and the park basin sit to one side of the southbound chase 
 
 Keep the existing passing and route choices. At Willoughby and the west Freedom connector the [branch replays](art-loop/reports/pass-5-atlanta-authenticity/README.md) found no blocked destination or overlap requiring a new transfer between walking lines. Keep the wider street, facade and mural work with #319, #435, #520 and #106.
 
+### December 16, 2026 · Frame the shop windows at Irwin and Lake (Pass 8)
+
+Keep the two existing storefronts on either side of the Eastside Trail. At 660 Irwin, take the divided red sash and strong change of color at the corner from the 2012 market photograph. At 700 Lake, use a lower steel transom and keep the mural above it clear. Preserve the existing doors, glass, boards, awnings and collision. Use the near facade tiles only. The phone and low tiers keep their shader windows.
+
+The [matched views, measurements and sources](art-loop/reports/pass-8-building-detail/README.md) cover the street and the trail. Skip bays dressed by the GLB and defer to any facade rule on these footprints. Leave the rule file, hero-street entries, material labels and baseline updates with #520, #435 and #408.
+
 ## 2026-12-16 — Give the first push priority and teach one park line (#633)
 
 Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.

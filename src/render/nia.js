@@ -270,7 +270,7 @@ export function attachNia(meshes, chase = false) {
       const wince = state?.squint ?? 0;
       const tension = landing ? .59 * impact : Math.max(gaze.focus, intent);
       const focus = happy || dt == null ? 0 : tension;
-      const timed = cheering && state?.cheer > 0;
+      const timed = cheering && (state?.cheer > 0 || state?.surf);
       const cheer = timed ? state.jawOpen : 1;
       const cheek = timed ? state.cheekRaise : 0;
       const grin = Math.max(relief, state?.cornerPull ?? 0);

@@ -10,6 +10,8 @@ import { fingertip } from "./bankhead-hands.js";
 export async function surfReplay({ skater, small, bpm, original = false, push = false, interrupt = false, tap = false, speed = 10 }, draw) {
   const model = await loadSkaterModel(skater, null, { small, chase: true, sourceClips: original });
   const bone = name => model.skinnedMesh.skeleton.bones.find(joint => joint.name.endsWith(name));
+  const shape = small ? "SurfSmile" : "Jaw";
+  const portrait = model.skinnedMeshes.find(mesh => mesh.morphTargetDictionary?.[shape] !== undefined);
   const sides = ["Left", "Right"];
   const probes = sides.map(side => supportProbe(model, bone(side + "Foot")));
   const tips = sides.map(side => ["Index", "Middle", "Ring", "Pinky"].map(name =>
@@ -53,7 +55,18 @@ export async function surfReplay({ skater, small, bpm, original = false, push = 
       return { shoulder, elbow, hand, fingers, tipHeight, foot, gap: probes[i](),
         kneeBend: bend(thigh, knee, foot), elbowBend: bend(shoulder, elbow, hand) };
     });
-    frames.push({ phase, hips, limbs, clip: view.clip, points: state.justStyled?.points });
+    const head = bone("Head").getWorldQuaternion(new Quaternion());
+    const chest = bone("Spine2").getWorldQuaternion(new Quaternion());
+    // The skater travels along +X. The side axis measures the lean,
+    // while the forward axis follows the chin through the dip.
+    const tilt = q => new Vector3(0, 0, -1).applyQuaternion(q).y;
+    const expression = portrait ? portrait.morphTargetInfluences[portrait.morphTargetDictionary[shape]]
+      : Number(model.face?.mouth === "open");
+    frames.push({
+      phase, hips, limbs, clip: view.clip, points: state.justStyled?.points,
+      headHeight: pos("Head").y, headTilt: tilt(head), chestTilt: tilt(chest),
+      chin: new Vector3(1, 0, 0).applyQuaternion(head).y, expression,
+    });
     if (draw) await draw(view.group, state, tick, model);
   }
   return frames;

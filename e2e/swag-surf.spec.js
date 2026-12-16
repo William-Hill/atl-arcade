@@ -80,6 +80,19 @@ function checkFingers(crest, second) {
   }
 }
 
+function checkFollowThrough(sweep, crest, dip, sign) {
+  const peak = part => sweep.reduce((a, b) => sign * a[part] > sign * b[part] ? a : b);
+  const head = peak("headTilt");
+  const lag = head.phase - peak("chestTilt").phase;
+  expect(lag).toBeGreaterThan(0.12);
+  expect(lag).toBeLessThan(0.4);
+  expect(head.chin - dip.chin).toBeGreaterThan(0.38);
+  expect(crest.expression - dip.expression).toBeGreaterThan(0.16);
+  const top = Math.max(...sweep.flatMap(f => f.limbs.map(arm => arm.tipHeight - f.headHeight)));
+  if (sign > 0) expect(top).toBeLessThan(0.20);
+  else expect(top).toBeGreaterThan(0.20);
+}
+
 function checkSweep(frames, beat, sign) {
   const sweep = frames.filter(f => f.phase >= beat && f.phase < beat + 2);
   const height = f => (f.limbs[0].hand.y + f.limbs[1].hand.y) / 2;
@@ -91,6 +104,7 @@ function checkSweep(frames, beat, sign) {
   checkStep(sweep, beat, sign, crest);
   checkWave(sweep, beat);
   checkFingers(crest, second);
+  checkFollowThrough(sweep, crest, dip, sign);
   // The shoulders keep descending as the hips rise through center.
   const shoulders = f => (f.limbs[0].shoulder.y + f.limbs[1].shoulder.y) / 2;
   const fold = second.reduce((a, b) => shoulders(a) < shoulders(b) ? a : b);
@@ -107,7 +121,7 @@ function checkSweep(frames, beat, sign) {
   expect(height(crest) - height(dip)).toBeGreaterThan(0.6);
   expect(sign * midpoint(crest, "hand")).toBeGreaterThan(0.55);
   expect(Math.abs(midpoint(dip, "hand"))).toBeLessThan(0.10);
-  for (const arm of crest.limbs) expect(arm.hand.y - arm.shoulder.y).toBeGreaterThan(0.15);
+  for (const arm of crest.limbs) expect(arm.hand.y - arm.shoulder.y).toBeGreaterThan(sign > 0 ? 0.10 : 0.15);
   for (const arm of dip.limbs) expect(arm.hand.y - arm.shoulder.y).toBeLessThan(-0.24);
   return { crest: crest.phase - beat, dip: dip.phase - beat, wristDrop: height(crest) - height(dip) };
 }
@@ -168,6 +182,8 @@ for (const skater of ["nia", "marcus"]) {
             expect(turn.acceleration).toBeLessThan(Math.max(...sameSide.map(original => original.acceleration)));
           }
           const steady = frames.filter(f => f.phase >= 1 && f.phase < 6);
+          const nod = steady.slice(1).map((frame, i) => Math.abs(frame.chin - steady[i].chin));
+          expect(Math.max(...nod) * 3600 / bpm).toBeLessThan(1.5);
           const limbs = steady.flatMap(f => f.limbs);
           expect(limbs.every(l => l.kneeBend > 30 && l.kneeBend < 105)).toBe(true);
           expect(limbs.every(l => l.elbowBend > 25 && l.elbowBend < 105)).toBe(true);

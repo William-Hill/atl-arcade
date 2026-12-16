@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import dracoWrapperUrl from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import dracoWasmUrl from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import { prepareMarcusDetail } from "./marcus-detail.js";
-import { marcusControls } from "./marcus-model.js";
+import { compactMarcusFace, marcusControls } from "./marcus-model.js";
 import { marcusDances } from "./marcus-dances.js";
 import { prepareFingers } from "./marcus-fingers.js";
 import { withSwagSurf } from "./swag-surf.js";
@@ -296,7 +296,9 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
   const controls = name === "marcus" ? marcusControls(skinnedMeshes) : attachNia(skinnedMeshes, chase);
   let face = null;
   try {
-    face = controls?.face ?? (await attachFace(skinnedMeshes, name));
+    face = small && name === "marcus"
+      ? compactMarcusFace(skinnedMeshes)
+      : controls?.face ?? (await attachFace(skinnedMeshes, name));
   } catch (err) {
     console.warn(`Skater ${name}: no face decals (${err?.message ?? err})`);
   }

@@ -13,6 +13,9 @@ try {
     await page.route("**/blank.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
     await page.goto("http://127.0.0.1:5226/blank.html");
     await page.exposeFunction("save", (key, frame, jpg) => {
+      if (typeof key !== "string" || !/^[a-z]+-(back|close)$/.test(key) || !Number.isSafeInteger(frame) || frame < 0) {
+        throw new Error("Invalid capture name or frame");
+      }
       mkdirSync(out + "/" + name + "/" + key, { recursive: true });
       writeFileSync(out + "/" + name + "/" + key + "/" + frame + ".jpg", Buffer.from(jpg, "base64"));
     });

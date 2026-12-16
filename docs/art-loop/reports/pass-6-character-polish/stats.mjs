@@ -27,12 +27,10 @@ for(const rev of process.argv.slice(2)){
     console.log(rev,key,clips.length);
     for(const [k,v] of Object.entries(stats))console.log(k,v.clips.join(','),v.degrees,v.foot,v.hand,v.impactGap,v.prep,v.cloth,v.beatTicks.join('/'));
     measurements[rev+'-'+key]=stats;
-    try{
-      const {trace,...data}=JSON.parse(readFileSync(path+'.json'));
-      const hash=rows=>createHash('sha256').update(JSON.stringify(rows)).digest('hex');
-      rides[rev+'-'+key]={...data,trajectory:hash(trace.map(row=>row.slice(0,5))),scores:hash(trace.map(row=>row[5])),final:trace.at(-1),
-        transition:trace.filter(r=>r[0]>=185&&r[0]<=210||r[0]>=280&&r[0]<=304)};
-    }catch(e){ if(e.code!=='ENOENT')throw e; }
+    const {trace,...data}=JSON.parse(readFileSync(path+'.json'));
+    const hash=rows=>createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+    rides[rev+'-'+key]={...data,trajectory:hash(trace.map(row=>row.slice(0,5))),scores:hash(trace.map(row=>row[5])),final:trace.at(-1),
+      transition:trace.filter(r=>r[0]>=185&&r[0]<=210||r[0]>=280&&r[0]<=304)};
   }
 }
 for(const [key,value] of Object.entries({inventory,measurements,rides}))writeFileSync(report+'/'+key+'.json',JSON.stringify(value)+'\n');

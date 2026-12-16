@@ -115,11 +115,25 @@ export function bakePose(mesh, root) {
   return out;
 }
 
+// The dog walker's nine-second clip spends the first four seconds
+// with both hands low. Share the same lift across the rig and batch.
+export function cheerTime(kind, elapsed) {
+  return (kind === "dog_walker" ? 4.1 : 0) + elapsed;
+}
+
+// Keep the single baked pose within the raised part of each clip.
+export function bakedPose(kind, w) {
+  if (w.pose !== POSE.cheer || !w.reaction) return w.pose;
+  const { elapsed, weight } = w.reaction;
+  const down = kind === "jogger" ? 2.4 : kind === "dog_walker" ? 1.9 : 1.18;
+  return elapsed >= 0.42 && elapsed < down && weight >= 0.5 ? POSE.cheer : POSE.walk;
+}
+
 // The poses of one GLB by LOD: levels[l] = [walk frames..., idle, sit,
 // cheer] (a GLB with no sit or cheer clip, the dog, takes the idle pose), and
 // the distance (m) from which each LOD shows (the node's lodDistance).
 // A mesh with no skin (the stroller) gives one pose for all frames.
-async function bakeKind(gltf, walkName, frames, pause) {
+async function bakeKind(gltf, kind, walkName, frames, pause) {
   const scene = gltf.scene;
   const meshes = [];
   scene.traverse((o) => {
@@ -158,7 +172,7 @@ async function bakeKind(gltf, walkName, frames, pause) {
     await pause();
     // The seat at the start of its idle loop; the cheer with the arms up.
     poses.push(sit ? at(mesh, sit, 0) : still);
-    poses.push(cheer ? at(mesh, cheer, cheer.duration * 0.35) : still);
+    poses.push(cheer ? at(mesh, cheer, cheerTime(kind, 0.7)) : still);
     levels.push(poses);
     await pause();
   }
@@ -249,7 +263,7 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
         const kind = kindOf(w.id);
         const b = batches.get(kind);
         if (!b) continue;
-        const frame = crowdFrame(w.phase, w.speed, frames, w.pose);
+        const frame = crowdFrame(w.phase, w.speed, frames, bakedPose(kind, w));
         const yaw = Math.atan2(w.fx, w.fz);
         const d = Math.hypot(w.x - eye.x, w.y - eye.y, w.z - eye.z);
         const k = place(b, w.id, frame, d, w.x, w.y, w.z, yaw, scale);
@@ -258,9 +272,11 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
         const c = companions[kind];
         const cb = c && batches.get(c.kind);
         if (cb) {
-          const ox = Math.cos(yaw) * c.x + Math.sin(yaw) * c.z;
-          const oz = -Math.sin(yaw) * c.x + Math.cos(yaw) * c.z;
-          place(cb, w.id, frame, d, w.x + ox * scale, w.y, w.z + oz * scale, yaw, scale);
+          // Keep the dog or stroller planted while its person turns.
+          const heading = w.reaction?.home ?? yaw;
+          const ox = Math.cos(heading) * c.x + Math.sin(heading) * c.z;
+          const oz = -Math.sin(heading) * c.x + Math.cos(heading) * c.z;
+          place(cb, w.id, frame, d, w.x + ox * scale, w.y, w.z + oz * scale, heading, scale);
         }
       }
       for (const b of batches.values()) for (const [id, k] of b.slot) if (!b.seen.has(id)) b.mesh.setVisibleAt(k, false);
@@ -284,7 +300,7 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
       await streamTurn();
       start = performance.now();
     };
-    const baked = await bakeKind(gltfs[kind], walkClip[kind] ?? "walk", frames, pause);
+    const baked = await bakeKind(gltfs[kind], kind, walkClip[kind] ?? "walk", frames, pause);
     bakeMs += performance.now() - start;
     if (!baked) continue;
     const unique = [...new Set(baked.levels.flat())];

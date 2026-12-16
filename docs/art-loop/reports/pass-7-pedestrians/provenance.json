@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-16",
+  "tool": "Skate ATL local Three.js game, Playwright Chromium 153.0.8010.12, ANGLE Metal on Apple M4 Max. See rides.mjs and passes.mjs.",
+  "prompt": "Pass 7. Compare the same Eastside bank response on Willoughby and Freedom approaches at 60 Hz on High and emulated Phone, using the normal walker populations and seed 1. Save full frames including HUD and OpenStreetMap attribution.",
+  "credits": "Existing Skate ATL people, rigs, wardrobe, animations and streets by the project contributors, including assets/people/manifest.json. Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright. No new assets or paid credits.",
+  "baseline": "3f702c2e5974cb018460caa91f0fe324b6dac067",
+  "revision": "Local codex/pass-7-pedestrians working tree",
+  "outputs": "Selected original JPEG frames in before/ and after/ from the two measure runs. Filenames end in ticks since tick 120. The logs list the full reproducible shot sequence. No compositing, synthesized imagery or audio."
+}

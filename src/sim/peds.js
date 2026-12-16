@@ -16,6 +16,7 @@
 
 import { chainStrips, projectOnLine } from "../playtest/trail-script.js";
 import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.js";
+import { cueCheers, stepCheer } from "./npc/reaction.js";
 import { CROWD, seededRandom } from "./npc/crowd.js";
 import { closestApproach, giveWay, niaMotion } from "./npc/give-way.js";
 import { sidewalkLayout, piecePoints } from "../level/geo/curbs.js";
@@ -308,6 +309,7 @@ export function pedRoutes(level, { fronts } = {}) {
   for (const e of edgeWalks(level, ground)) routes.push(routeOf("edge", e.points, 0, new Set(), surf.ground ?? 0));
   for (const r of routes) if (r.kind !== "trail") r.open = new Uint8Array(Math.ceil(r.path.length / OPEN_CHUNK) + 1);
   built.walkable = walkable;
+  built.paths = strips.filter((s) => s.kind === "path");
 
   const hubs = pedHubs(level, fronts ?? frontEdges(level));
   Object.assign(built, { routes, hubs });
@@ -478,6 +480,7 @@ function release(state, p) {
   p.talk = 0;
   p.with = -1;
   p.cheer = 0;
+  p.reaction = null;
   p.yieldSide = 0;
 }
 
@@ -947,6 +950,14 @@ function crossingRider(p, player, speed) {
   return t > 0 && gap < PEDS.radius + PEDS.niaRadius + PEDS.margin;
 }
 
+// A stopped spectator on the trail shoulder can block a turn onto a
+// connector. Only test paths that end within one trail width of the walker.
+function atPathEntrance(p, paths) {
+  const near = ([x, z]) => (x - p.x) ** 2 + (z - p.z) ** 2 <= 4 ** 2;
+  return paths.some(({ points }) => points.length > 1 && (near(points[0]) || near(points.at(-1))) &&
+    projectOnLine(points, p.x, p.z).d < PEDS.radius + PEDS.niaRadius + PEDS.margin);
+}
+
 // Steps the pool by dt. `focus` is the pool center [x, z] (the camera),
 // `nia` the skater position [x, y, z] or null, `others` the crowd and the
 // NPC skaters ({ x, z, radius }). `banked`: the points of a combo that
@@ -971,11 +982,18 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
   const r2 = state.radius * state.radius;
   const rand = state.rand;
   if (banked > 0 && nia) {
+    const ids = [];
     for (const id of cheerIds(state.peds, nia, banked)) {
       const p = state.peds[id];
-      p.cheer = lerp(rand(), ACT.cheer.time);
+      const duration = lerp(rand(), ACT.cheer.time);
+      // Leave the existing yield logic in charge at a path entrance.
+      // Draw the duration even here to preserve the next seeded choice.
+      if (playerSpeed > 1 && state.routes[p.route].kind === "trail" && atPathEntrance(p, state.built.paths)) continue;
+      p.cheer = Math.max(p.cheer, duration);
       state.cheers += 1;
+      ids.push(id);
     }
+    cueCheers(state.peds, ids, nia);
   }
   const viewers = nia ? [state.focus, [nia[0], nia[2]]] : [state.focus];
   const full = dt;
@@ -992,11 +1010,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const route = state.routes[p.route];
     // A cheer: stop, turn to Nia, and cheer (a place stays held).
     if (p.cheer > 0) {
-      p.cheer -= dt;
-      p.speed = 0;
-      if (nia) face(p, nia[0], nia[2]);
-      p.phase = (p.phase + dt * 7) % (Math.PI * 200);
-      p.pose = p.cheer > 0 ? POSE.cheer : p.leg === "stay" && p.goal?.kind === "bench" ? POSE.sit : POSE.walk;
+      stepCheer(p, nia, dt);
       continue;
     }
     if (p.goal) {

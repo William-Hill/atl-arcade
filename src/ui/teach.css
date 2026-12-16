@@ -142,7 +142,8 @@ body.touch #teach { bottom: calc(230px + env(safe-area-inset-bottom)); }
   body.touch #teach {
     left: calc(10px + env(safe-area-inset-left));
     transform: none;
-    bottom: calc(55% + 12px);
+    top: calc(204px + env(safe-area-inset-top));
+    bottom: auto;
     max-width: calc(100vw - 10px - 146px - env(safe-area-inset-left) - env(safe-area-inset-right));
   }
 }
@@ -151,12 +152,6 @@ body.touch #teach { bottom: calc(230px + env(safe-area-inset-bottom)); }
    margin for other system fonts. */
 @media (max-width: 380px) and (orientation: portrait) {
   body.touch #teach .teach-title { font-size: var(--ui-text-lg); }
-}
-/* A phone in landscape: the card sits at the top middle, under the beat
-   pulse (top 28 px), the PHOTO button (top 40 px) and the SETTINGS button
-   (top 30 px, 44 px tall), so it covers none of them. */
-@media (max-height: 500px) {
-  body.touch #teach { bottom: auto; top: calc(84px + env(safe-area-inset-top)); }
 }
 @media (max-width: 600px), (max-height: 500px) {
   .teach-title { font-size: var(--ui-text-xl); }
@@ -180,3 +175,101 @@ body.touch #teach { bottom: calc(230px + env(safe-area-inset-bottom)); }
   .teach-text { grid-area: text; min-width: 0; }
   .teach-icons[hidden] + .teach-text { grid-row: 1; }
 }
+
+/* The combo lesson keeps its controls outside the live text and out of
+   the thumb zones. Skip leaves the ride running. Retry is a fresh run. */
+#teach.practice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#teach.practice[hidden] { display: none; }
+.practice .teach-card { min-width: 290px; position: relative; }
+.practice .teach-count:empty { display: none; }
+.practice .teach-pin {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.practice .teach-pin-label {
+  position: static;
+  display: block;
+  transform: none;
+  font-size: var(--ui-text-sm);
+  padding: 4px 8px;
+  color: var(--ui-ink);
+  background: var(--ui-mint);
+}
+.practice .teach-pin-arrow { display: none; }
+.practice-actions {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.practice-actions button {
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: var(--ui-weight-bold) var(--ui-text-md)/1.2 var(--ui-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.practice-actions .practice-retry { border-color: var(--ui-mint); color: var(--ui-mint); }
+body.touch:has(#teach[data-step="push"][data-kind="touch"]:not([hidden])) .touch-stick-base {
+  opacity: 1;
+  border-color: var(--ui-mint);
+  box-shadow: 0 0 0 4px var(--ui-mint-glow);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body.touch #teach {
+    top: calc(62px + env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100vw - 2 * 246px);
+  }
+  body.touch #teach.practice { max-width: calc(100vw - 388px); }
+  body.touch .practice .teach-card { min-width: 0; gap: 6px; padding: 6px 10px; }
+  .practice .teach-count { display: none; }
+  .practice-actions button { padding-inline: 8px; font-size: var(--ui-text-sm); }
+  .practice .teach-title { font-size: var(--ui-text-lg); }
+  .practice .teach-hint { font-size: var(--ui-text-sm); }
+  .practice .teach-icon { min-width: 28px; }
+}
+@media (max-width: 740px) and (orientation: landscape) {
+  body.touch #teach { max-width: calc(100vw - 360px); }
+  body.touch #teach.practice { left: calc(50% + 84px); max-width: calc(100vw - 204px); }
+  .practice .teach-text { min-width: 0; }
+  .practice .teach-pin-label { padding-inline: 4px; }
+  body:has(#teach:not([hidden])) .hud-goals { visibility: hidden; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  /* The park has no minimap. Use its space for the meter so a two-line
+     beat grade and the bank cue can be read together. */
+  body:has(#teach.practice:not([hidden])) .hud-style {
+    position: fixed;
+    top: calc(76px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    width: 128px;
+  }
+  body:has(#teach.practice:not([hidden])) .hud-style .hud-label { white-space: nowrap; }
+  #teach.practice { align-items: stretch; flex-direction: column; gap: 6px; }
+  .practice .teach-card { min-width: 0; padding: 6px 10px; }
+  .practice .teach-count { display: none; }
+  .practice .teach-pin { grid-area: count; }
+  .practice .teach-title { font-size: var(--ui-text-lg); }
+  .practice-actions button { flex: auto; padding-inline: 8px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  body.touch #teach.practice { top: calc(186px + env(safe-area-inset-top)); }
+  body.touch #teach.practice:is([data-step="push"], [data-step="grind"], [data-step="jump"]) {
+    top: calc(148px + env(safe-area-inset-top));
+  }
+  body.touch:has(#teach.practice:not([hidden])) #hud-hint { display: none; }
+  .practice .teach-card { row-gap: 2px; padding-block: 4px; }
+}
+
+/* The optional stance diagram otherwise lands on FULL SCREEN. Keep
+   the highlighted action and the button's flick ring during the lesson. */
+body:has(#teach.practice:not([hidden])) #flick-card { visibility: hidden; }

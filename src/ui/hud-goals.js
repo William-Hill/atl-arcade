@@ -35,7 +35,7 @@ export function createHudGoals(top, root, { compact = () => isCompact(innerWidth
 
   return {
     // `def` and `state` are the goal definition and state, or null for free skate.
-    update(def, state, nowMs) {
+    update(def, state, nowMs, blocked = false) {
       if (!def || !state) {
         list.hidden = true;
         met.hidden = true;
@@ -72,6 +72,14 @@ export function createHudGoals(top, root, { compact = () => isCompact(innerWidth
           if (chip.textContent !== text) chip.textContent = text;
           chip.dataset.done = row.done ? "1" : "0";
         }
+      }
+      // Callouts and confirmations share a reading area. Put an interrupted
+      // confirmation back at the front, preserving the order of new goals.
+      if (blocked) {
+        if (!met.hidden && nowMs < until) queue.unshift(met.textContent);
+        met.hidden = true;
+        until = 0;
+        return;
       }
       if (nowMs >= until && queue.length) {
         met.textContent = queue.shift();

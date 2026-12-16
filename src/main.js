@@ -140,6 +140,7 @@ import { createClaimTargets } from "./render/claim-target.js";
 import { ringCapacity } from "./render/landmark-rings-math.js";
 import { createLandmarkBanner, districtAccent } from "./ui/landmark-banner.js";
 import { createChimes } from "./audio/chimes.js";
+import { PRACTICE_START } from "./ui/practice.js";
 import { createTeachPrompts } from "./ui/teach-prompt.js";
 import { createCallouts } from "./ui/callouts.js";
 import { flightLine, frontHeld, introPlan, introPose, introSeen, markIntroSeen, nearestDistance, titlePose } from "./ui/intro.js";
@@ -481,7 +482,8 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && Pro
 // The skate env: the ground sampler, the props, the grindables.
 const env = createLevelEnv(level, { props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
 const skaterEnv = createSkaterEnv(level, env.grindables);
-const spawn = selectedTrial?.spawn?.() ?? level.spawn;
+const practice = level.name === "greybox-block" && params.get("teach") === "park";
+const spawn = practice ? PRACTICE_START : selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
 skaterEnv.skater = skaterName;
 // The skate constants follow the skater's body (src/sim/skate/body.js and the
@@ -609,7 +611,7 @@ if (skateObjectsView) {
 // The run mode (#260, src/sim/skate/run-mode.js): ?run=tour plays the
 // landmark loop with no timer, ?run=free is free skate, and no `run` is a
 // timed round. A tour has no medal, so its claims have no run cap.
-const runRules = modeRules(runMode(params.get("run")), { hasGoals: Boolean(goalsFor(resolveLevelName(params.get("level")))) });
+const runRules = modeRules(practice ? "free" : runMode(params.get("run")), { hasGoals: Boolean(goalsFor(resolveLevelName(params.get("level")))) });
 const landmarkData = geo ? await loadLandmarks(level.name) : null;
 const landmarkTracker = landmarkData ? createLandmarkTracker({ data: landmarkData, level, storage: settingsStorage, k: runRules.capped ? LANDMARKS : { ...LANDMARKS, runCap: Infinity } }) : null;
 // The challenge rings (#219, src/render/landmark-rings.js): 1 draw call for
@@ -1206,7 +1208,23 @@ let hitStopDebt = 0;
 // The last manual balance out (#330, E4): the bar holds the marker at its end.
 let manualOut = { seq: 0, side: 0 };
 // Teach the moves in the world (#76): one prompt at a time, ?teach=1 or 0.
-const teach = createTeachPrompts({ levelName: level.name, geo, param: params.get("teach"), storage: safeStorage(), grindables: skaterEnv.grindables, touch: Boolean(touch), gamepad: () => input.gamepadId !== null, oneButton: () => Boolean(input.mode?.oneButton), reducedMotion: () => effects.reducedMotion });
+function resetMenuInput() {
+  input.reset();
+  input.skip();
+  input.latchPad();
+  oneButton = releaseOneButton(oneButton);
+}
+const teach = createTeachPrompts({
+  levelName: level.name, geo, param: params.get("teach"), storage: safeStorage(),
+  grindables: skaterEnv.grindables, touch: Boolean(touch),
+  gamepad: () => input.gamepadId !== null,
+  oneButton: () => Boolean(input.mode?.oneButton),
+  reducedMotion: () => effects.reducedMotion,
+  onRetry: () => {
+    resetMenuInput();
+    resetSkater();
+  },
+});
 // After the step from pbr lite to toon (#246): one line, one time. The flag
 // leaves the address, so a refresh does not show the line again.
 const lookNotice = lookDownNotice(window.location.href);
@@ -1271,6 +1289,11 @@ const callouts = params.get("callouts") === "0" ? null : createCallouts(document
 // The count-in plays at the first key or tap of a timed run, and after a replay. It waits
 // while the track loads (no phase), so the first card does not slow the music start.
 let calloutStart = Boolean(goalDef);
+// Hold only the notification clock. A player waiting at the start still
+// gets the find after six seconds, then the push prompt comes back.
+function holdBanner() {
+  return Boolean(factPopup?.state.visible || callouts?.busy || !hud.elements.goalMet.hidden || teach.holdOpening?.(run.time));
+}
 const replayRun = () => {
   resetSkater();
   callouts?.start();
@@ -1444,7 +1467,7 @@ function simulate(dt) {
   if (landmarkTracker && !attract) {
     const step = landmarkStepArgs(run, { timed: landmarkTimed, goals, teleported: landmarkTravel, tour: runRules.mode === "tour" });
     landmarkTravel = false;
-    const changed = landmarkTracker.step(step.obs, dt, { active: step.active, hold: Boolean(factPopup?.state.visible) });
+    const changed = landmarkTracker.step(step.obs, dt, { active: step.active, hold: holdBanner() });
     for (const id of changed.found) {
       events.push({ tick: run.tick, type: "landmark-found", id });
       chimes.play("found");
@@ -1603,19 +1626,22 @@ const remapScreen = createRemapScreen({
   },
 });
 const runningSettings = { quality, look, peds: pedTotal, shadows: tier.shadows, ink: savedSettings.ink, bloom: savedSettings.bloom };
+function switchLevel(toPark, lesson = false) {
+  const next = new URL(location.pathname, location.origin);
+  next.searchParams.set("level", toPark ? "greybox" : "beltline");
+  if (lesson) next.searchParams.set("teach", "park");
+  next.searchParams.set("skater", skaterModel.name);
+  for (const key of ["quality", "look", "touch", "mute", "music", "season", "intro"]) {
+    if (params.has(key)) next.searchParams.set(key, params.get(key));
+  }
+  if (params.get("run") === "free") next.searchParams.set("run", "free");
+  location.assign(next.href);
+}
 const settingsMenu = createSettingsMenu({
   running: runningSettings,
   destination: geo ? "Practice park" : "BeltLine",
-  switchLevel: () => {
-    const next = new URL(location.pathname, location.origin);
-    next.searchParams.set("level", geo ? "greybox" : "beltline");
-    next.searchParams.set("skater", skaterModel.name);
-    for (const key of ["quality", "look", "touch", "mute", "music", "season", "intro"]) {
-      if (params.has(key)) next.searchParams.set(key, params.get(key));
-    }
-    if (params.get("run") === "free") next.searchParams.set("run", "free");
-    location.assign(next.href);
-  },
+  switchLevel: () => switchLevel(geo),
+  onPractice: () => switchLevel(true, true),
   choice: choiceFrom(params, savedSettings),
   sources: sourcesOf(params, savedSettings),
   autoQuality,
@@ -1628,7 +1654,7 @@ const settingsMenu = createSettingsMenu({
   deviceMotion: () => effects.deviceReducedMotion,
   reload: (keys, carry) => window.location.assign(reloadHref(window.location.href, keys, carry)),
   canOpen: () => !photo.isOpen && !fullmap?.isOpen,
-  onChange: () => input.reset(),
+  onChange: resetMenuInput,
   controls: remapScreen,
   tricks: { open: () => trickList.open() },
   // "Reset progress" and the notice when the storage fails (#220, E-5, E-8).
@@ -1660,6 +1686,10 @@ const trickList = createTrickList({
 function placeTricksToggle() {
   if (!touch) return;
   const t = trickList.toggle;
+  if (window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches) {
+    t.removeAttribute("style");
+    return;
+  }
   const r = document.getElementById("settings-toggle")?.getBoundingClientRect();
   if (!r || !r.width) return;
   const w = t.getBoundingClientRect().width || 80;
@@ -1731,6 +1761,7 @@ front = createFrontScreen({
   reducedMotion: () => effects.reducedMotion,
   settingsOpen: () => settingsMenu.isOpen,
   onSettings: () => settingsMenu.open(),
+  onPractice: () => switchLevel(true, true),
   onGesture: startBeat,
   onPhase: (phase) => {
     if (phase === "title") markIntroSeen(introStorage);
@@ -1739,7 +1770,7 @@ front = createFrontScreen({
       resetSkater();
       calloutStart = false;
       if (goalDef) callouts?.start();
-      input.reset();
+      resetMenuInput();
       events.push({ tick: run.tick, type: "front-play" });
     }
   },
@@ -1927,7 +1958,7 @@ function frame(now) {
   // the reach warning of a timed round. No warning in the overtime.
   const phase = roundPhase(goals, { endedFor: roundEndedFor });
   landmarkGuide = landmarkNow ? guideLine(landmarkNow, skater.position, skater.yaw, { claims: landmarkTimed, timeLeft: phase === "play" ? goals.timeLeft : null }) : null;
-  hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (landmarkGuide?.text ?? null) : null);
+  hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (landmarkGuide?.text ?? null) : null, paused || callouts?.busy || factPopup?.state.visible);
   // The trick HUD (#330): the manual bar follows the skater hip (1 m up).
   {
     const compactHud = isCompact(window.innerWidth, window.innerHeight);
@@ -1948,11 +1979,7 @@ function frame(now) {
     roundStatusText = status;
     hud.status(status);
   }
-  teach.update({ nowMs: now, camera, source: input.source, bindings: input.bindings, position: skater.position, hidden: paused || Boolean(results?.shown) || phase === "stopping" || Boolean(front?.active) });
   if (landmarkNow) {
-    // The banner hides while the fact pop-up shows, while the game is paused
-    // (its time stops too), and under the results screen.
-    landmarkBanner.update(landmarkNow.banner, { held: Boolean(factPopup?.state.visible) || paused || Boolean(results?.shown) || Boolean(front?.active), accent: () => districtAccent(skater.position[0], skater.position[2], landmarkAnchors) });
     landmarkRings?.update(landmarkNow.spots, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed, night: weatherView?.state.night ?? 0 });
     claimTargets?.update(landmarkNow.spots, skaterEnv.grindables, skater.position, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed });
     landmarkRim?.update(rimBuildings(landmarkNow), weatherView ? weatherView.info().elevation : null);
@@ -1974,6 +2001,17 @@ function frame(now) {
   // Real time, not the 0.1 s step cap of the views: the music does not slow
   // down in a slow frame. Each card finds the beat again (callout-math.js).
   callouts?.update(paused ? 0 : Math.min(elapsed, 1), { held: paused });
+  const covered = paused || Boolean(results?.shown) || phase === "stopping" || Boolean(front?.active);
+  if (landmarkNow) {
+    landmarkBanner.update(landmarkNow.banner, { held: covered || holdBanner(), accent: () => districtAccent(skater.position[0], skater.position[2], landmarkAnchors) });
+  }
+  // A single reading area on small screens. The count-in has its own spot.
+  const message = landmarkBanner && !landmarkBanner.element.hidden;
+  const announcement = callouts && !callouts.element.hidden && callouts.element.dataset.kind !== "start";
+  teach.update({
+    nowMs: now, camera, source: input.source, bindings: input.bindings, position: skater.position,
+    hidden: covered || !hud.elements.goalMet.hidden || (isCompact(innerWidth, innerHeight) && (message || announcement || factPopup?.state.visible)),
+  });
   if (minimap) minimap.update(skater);
   if (fullmap) fullmap.update(skater);
   if (factCardsView) factCardsView.update(run.cards.collected, now / 1000);

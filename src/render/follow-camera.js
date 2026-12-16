@@ -357,9 +357,27 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
         const f = next.feature;
         const mx = (f.a[0] + f.b[0]) / 2 - current.position[0];
         const mz = (f.a[2] + f.b[2]) / 2 - current.position[2];
-        const mid = sideAngle(Math.hypot(mx, mz), wrapAngle(yawFromHeading(mx, mz) - state.yaw), range);
+        const sideSlop = 0.03;
+        const midYaw = yawFromHeading(mx, mz);
+        const midAngle = wrapAngle(midYaw - state.yaw);
+        const midDistance = Math.hypot(mx, mz);
+        const mid = sideAngle(midDistance, midAngle, range);
         const shownNow = Math.abs(lead) > 1e-3 ? Math.sign(sideAngle(target.distance, target.angle - lead, range)) : 0;
-        const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : shownNow || leadSide };
+        const halfWidth = Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect);
+        const view = { range, height: k.height, halfWidth, side: Math.abs(mid) > sideSlop ? Math.sign(mid) : shownNow || leadSide };
+        // On an oblique approach the rail's middle can cross the heading
+        // before the smoothed camera catches up. Aim for the side it will
+        // occupy, so the lead doesn't turn back through the skater (#636).
+        const bearing = wrapAngle(midYaw - current.yaw);
+        const spread = wrapAngle(bearing - next.bearing);
+        const side = Math.sign(spread);
+        if (f.kind === "rail" && Math.abs(spread) > sideSlop && side * bearing >= -sideSlop &&
+            side * mid < 0 && Math.abs(mid) < halfWidth * FEATURE_VIEW.frame) {
+          view.side = side;
+          target.distance = midDistance;
+          target.y = (f.a[1] + f.b[1]) / 2 - current.position[1];
+          target.angle = midAngle;
+        }
         // A rail dead ahead with no side yet: the side where the lead stays
         // clear nearer the rail, where the lead is largest. A tree beside
         // the line can block one side only there (#474).

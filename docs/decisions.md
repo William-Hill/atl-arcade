@@ -4712,3 +4712,21 @@ Keep the landmark exports as the source for art review. Run `npm i --no-save sha
 The ride uses the source texture dimensions, material slots and 2,286,541 triangles across the full set. Ponce and Ralph retain their original Draco streams. For the JPEG packages we keep a new stream only when it saves bytes and preserves the index count. The 30 main-route packages and 41 shared maps cost 18.69 MB together on local Brotli quality 4, down from 30.51 MB for those packages at 806756eb. The remaining route assets cost another 17.72 MB with Nia. The 25 MB budget stays open.
 
 For independent cold loads, run `node scripts/zones/continuity.mjs bench nia` or `bench marcus` with `EASTSIDE_URL` pointing to the production build, `CONTINUITY_LEG` set to `south` or `north`, and a separate `CONTINUITY_OUT` directory per leg. Both builds need the same server and content encoding. The recorded public 48.47 MB baseline uses another host.
+
+## 2026-12-15 — Step into the Swag Surf wave on both player rigs (#626)
+
+The first take copied the linked Atlanta Hawks crowd and held the elbows near shoulder height. Owner feedback called for an arm wave. Use the [free-arm references](characters/atl-dance-references.md#6-swag-surf-dance) to lift both hands, dip through center and rise on the opposite side. Give the full cycle four beats so a held move flows back across the body. Each sweep still scores 150 points over two beats.
+
+The planted version still looked stiff. On each repeat, lift the leading skate about 12 cm, step 27 cm toward the lean and roll back in through the dip. Both skates settle before the arms crest. The hips travel 51 cm across the simulated path and drop 26 cm through center. This is a visual step within the dance. The controller continues along the player's path.
+
+Bake the pose once per player asset with the Stomp sampler. Stagger finger extension from index to pinky. Desktop Nia’s hand mesh had rigid wrist weights. Reuse Marcus’s private finger weights so her skin follows the keyed fingers, including existing poses in other clips. Blend in over 0.45 beats for both skaters. Allow 0.24 seconds for the arms to fold on a jump. Maintain compact wheel support through takeoff and stops.
+
+The first stepping take lifted the elbows ahead of the hands. Lead with the fingertips on both arms, roll each forearm as the fingers tip down and delay the elbow at the crest. The replay checks the mean height of four visible fingertips per hand against the wrist and elbow. Wrist-relative motion alone could pass with the wave traveling in reverse.
+
+The first fingertip-led take used one timing curve for the knees and torso. At 90 BPM the shoulders bottomed out one frame before the hips. Sit back earlier, let the knees track closer to the skates and keep moving across center. Delay the forward fold so the hips start back up as the shoulders sink. On desktop at 90 BPM, hips, shoulders and wrists reach their low points at 1.625, 1.725 and 1.825 beats. Shoulder travel down through the dip increased from 22 to 30 cm on Nia and 23 to 32 cm on Marcus.
+
+The two high sweeps obscured the face from the front. Lower the opening reach and open the trailing arm out to the side. At 100 BPM the higher hand’s mean fingertip peak fell from 161 to 148 cm for desktop Nia and from 190 to 175 cm for Marcus. Keep the higher crest on the return. Key the neck turn and head nod separately. At 100 BPM the head leans farthest a quarter beat after the chest.
+
+Drive the smile from the playing clip’s beat so a held dance stays in sync across score windows. Both full portraits ease through the jaw, lip, cheek and gaze controls. Compact Nia switches mouth decals. Compact Marcus has painted lips, so lift the corners with one relative shape on the portrait mesh.
+
+Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.

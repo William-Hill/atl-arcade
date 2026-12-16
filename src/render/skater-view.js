@@ -168,8 +168,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     }
     if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
-    if (!marcus && blend && name === ATL_RYDIN.clip && fade > 0) {
-      fade = 0.8 * beatLength(bpm);
+    if (!marcus && blend && fade > 0) {
+      if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
+      if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
     }
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
@@ -373,6 +374,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
+    // Keep support through a stop or the first frame of a jump out of the dip.
+    if (blend.weights.dance_swagsurf && (blend.weights.idle || state.justJumped)) rolling = 1;
     // Even a late grab can still carry a little air weight at contact.
     if (marcus && groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
@@ -722,7 +725,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) wheelClearance = settleWheels(state);
           ikMs = performance.now() - t0;
         }
-        if (skateHeight && ground && state.state === "rolling") settleCompactRoll(state);
+        const surfTakeoff = state.justJumped && blend.weights.dance_swagsurf;
+        if (skateHeight && ground && (state.state === "rolling" || surfTakeoff)) settleCompactRoll(state);
         railMotion?.balance(state, blend, rail);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);
@@ -731,7 +735,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           model.controls.rollWheels?.(state, dt, wheelClearance);
         }
         if (model.face) {
-          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
+          const clipBeat = (current?.time ?? 0) / ANIM.clipBeat;
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend), clipBeat);
           if (!frozen) model.controls?.gaze?.step(anim.yawRate, state.speed, dt, faceState);
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);

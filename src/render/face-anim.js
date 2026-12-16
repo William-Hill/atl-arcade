@@ -80,7 +80,7 @@ export function createFaceState(seed = 1) {
     seed: r.seed, untilBlink: r.gap, blinkTime: -1, blink: null,
     cheer: 0, smile: 0, pendingTrick: false, focus: 0, wince: 0, grin: 0,
     intent: 0, squint: 0, cornerPull: 0, jawOpen: 0, lipRaise: 0, cheekRaise: 0, lookUp: 0,
-    clip: null, eyes: "open", mouth: "neutral",
+    clip: null, eyes: "open", mouth: "neutral", surf: false,
   };
 }
 
@@ -99,7 +99,7 @@ function blinkEyes(t) {
 const BLINK_LENGTH = FACE.blink.reduce((n, [, d]) => n + d, 0);
 
 // One frame. `clip` is the body clip that plays now.
-export function stepFace(prev, clip, dt, pendingTrick = false) {
+export function stepFace(prev, clip, dt, pendingTrick = false, beat = 0) {
   if (dt <= 0) return prev;
   const entered = clip !== prev.clip;
   const prepare = (pendingTrick && !prev.pendingTrick) || (entered && clip === "jump");
@@ -134,6 +134,17 @@ export function stepFace(prev, clip, dt, pendingTrick = false) {
   next.lookUp = sample(lookUp, next.cheer);
 
   let face = moodFor(clip);
+  // Anticipate the lift slightly so the eased jaw opens at the crest.
+  // The cheeks stay up a little longer as the chin drops.
+  next.surf = clip === "dance_swagsurf" && !next.cheer;
+  if (next.surf) {
+    const rise = Math.PI * (beat - 0.73);
+    next.jawOpen = 0.46 * (1 + Math.cos(rise));
+    next.lipRaise = 0.5 + 0.48 * Math.cos(rise - 0.16);
+    next.cheekRaise = 0.5 + 0.5 * Math.cos(rise - 0.42);
+    next.lookUp = 0.5 + 0.5 * Math.cos(rise + 0.6);
+    face = CHEER;
+  }
   if ((next.smile > 0 || next.grin > 0) && face.mouth === "neutral") face = { ...face, mouth: "smile" };
   if (next.cheer > 0) face = CHEER;
 

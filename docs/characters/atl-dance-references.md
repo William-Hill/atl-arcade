@@ -146,17 +146,21 @@ Play SPIN up at 100 BPM. Check that the 6.4-second source runs in 4.8 seconds an
 
 **Video check (2026-11-01, second pass).** The HAS Dance University lesson "Beginner Dance Moves: The Swag Surf" (https://www.youtube.com/watch?v=tUE5PJgSmiI) gives the steps. Each side takes one count: stand up with the arms up, turn 30 to 45 degrees to the side, then drop down and bend forward. Pivot on the balls of the feet on each rise. The hand on the side of the turn leads a "wave over", and the hands trace an infinity sign. The upper body and the head follow the hands.
 
-**Video check (2026-11-01, first pass).** Frames of "Hip-Hop Social Dances | Swag Surfin'" (https://www.youtube.com/watch?v=GsCgfAfk_hg) show the dancers with their arms over the shoulders of the dancers beside them. The arms are near shoulder height, the elbows bend, and the forearms hang down. The knees bend deep, and the group leans to one side, then to the other. The clip uses this form, not raised arms.
+**Video check (2026-11-01, first pass).** Frames of "Hip-Hop Social Dances | Swag Surfin'" (https://www.youtube.com/watch?v=GsCgfAfk_hg) show the dancers with their arms over the shoulders of the dancers beside them. The arms are near shoulder height, the elbows bend, and the forearms hang down. The knees bend deep, and the group leans to one side, then to the other.
 
 **BPM.** Estimate 70 to 80. Not verified.
 
-**Animator spec (2 bars, solo version).** The video checks above supersede the arm and sway lines below: the shipped clip keeps the arms near shoulder height with the forearms hanging down (first pass), and a later pass can add the per-count turn of 30 to 45 degrees, the forward drop, and the infinity-sign hand trace (second pass).
-- Arms: both arms up and out at about 45 degrees, elbows soft, as if over the shoulders of friends. Or one arm up and one arm out.
-- Beats 1 and 2: Hips and Spine sway to the left. Weight goes on the LeftFoot. Knees dip on beat 2.
-- Beats 3 and 4: sway to the right. Dip on beat 4.
-- Beats 5 to 8: repeat.
-- Torso: a side bend of about 10 degrees into each sway. The arms tilt with the torso like a surfboard.
-- Head: tilts with the sway. Relaxed.
+**Atlanta crowd reference (#626).** At 0:02.6–0:04.4 the linked row dips forward, comes up and sways together. The elbows ride near the neighboring shoulders and the forearms hang loose. [Atlanta Hawks crowd, Renee Montgomery](https://giphy.com/gifs/reneemontgomery-atlanta-hawks-state-farm-areba-b6wgPEF88UUnodLEkR)
+
+**Free arms (#626).** Watch the yellow sleeves in the risers at 0:01.4, 0:02.4 and 0:03.4. Arms rise above the shoulders, sweep down with the forward bend and rise across the body. The bleacher view shows both hands moving together across the torso at 0:00.3–0:01.3. [Stage performance](https://tenor.com/view/beyonce-swag-surf-gif-11665069) · [Loyola crowd](https://tenor.com/view/swag-surfin-loyola-ramblers-fans-basketball-gif-150450794796590370)
+
+**Weight shift (#626).** Watch the shoulders and hips from 0:03.9 to 0:05.2. The dancers sink into the knees, then push up and across together. [Clemson Swag Surfin’](https://tenor.com/view/clemson-football-swag-surfin-gif-10121113)
+
+**Arm timing (#626).** The Nets crowd shows the sweep with both arms free. For the solo hand detail, watch the isolated arm at 0:00.8–0:01.3. The fingertips turn up above a low wrist, then point down as the wrist rises. Steps 3 and 4 of the arm wave demonstration show the elbow following the wrist. [Nets crowd](https://tenor.com/view/swag-surfin-swagsurfing-brooklynnets-nets-nbafans-gif-25316978) · [Arm close-up](https://tenor.com/view/arm-wave-out-wave-waving-world-xm-gif-16263855) · [Arm wave demonstration](https://www.wikihow.com/Do-an-Arm-Wave)
+
+**Solo player adaptation (two beats per sweep).** Step out on the side of the lean, transfer the hips over the stepping skate and let the shoulders follow. Lead the rise with the fingertips, roll the palms over and let the elbows crest last. Open the trailing arm away from the face and save the higher reach for the return sweep. Let the head follow the shoulders into the lean as the smile opens.
+
+Turn the skate back in and gather the feet while bending the knees and folding forward through center. Sit back into the knees first. Keep the shoulders sinking as the hips start to rise, then let the wrists finish the dip. Nod through the bottom and soften the smile. The step, fingertip timing, lower opening reach and expression are adaptations from owner feedback.
 
 **Skates.** Works in a straight glide. The side sway on skates reads as a slow carve. Good for a group of NPC skaters in a line.
 

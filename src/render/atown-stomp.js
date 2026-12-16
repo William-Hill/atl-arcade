@@ -1,14 +1,10 @@
-import {
-  AnimationClip, Euler, MathUtils, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack,
-} from "three";
-import { solveTwoBone } from "./foot-ik.js";
+import { Euler, MathUtils, Vector3 } from "three";
+import { generatedDance, placeSkate } from "./generated-dance.js";
 import { aim, rotate } from "./pose.js";
 
 const forward = new Vector3(1, 0, 0);
 const up = new Vector3(0, 1, 0);
 const across = new Vector3(0, 0, 1);
-const position = joint => joint.getWorldPosition(new Vector3());
-const rotation = joint => joint.getWorldQuaternion(new Quaternion()).normalize();
 const ease = MathUtils.smoothstep;
 const takeoff = 1.58;
 const flightTime = 2 - takeoff;
@@ -51,7 +47,7 @@ function phrase(beat) {
 }
 
 function step(leg, motion) {
-  const { thigh, shin, foot, sign, bind, floor } = leg;
+  const { sign, floor } = leg;
   const { side, kick, second, lifted, hop, shift } = motion;
   const free = sign === side ? lifted : 0;
   // Keep the supporting truck still until takeoff. The other skate
@@ -61,14 +57,9 @@ function step(leg, motion) {
     floor + hop + free * (0.225 - 0.085 * kick - 0.025 * second),
     shift + sign * (0.11 + free * (0.085 + 0.29 * kick + 0.025 * second)),
   );
-  const hip = position(thigh);
-  const pole = hip.clone().lerp(ankle, 0.5).add(new Vector3(0.3, 0, sign * (0.04 + 0.14 * free)));
-  const target = solveTwoBone(hip.toArray(), position(shin).toArray(), position(foot).toArray(),
-    ankle.toArray(), pole.toArray());
-  aim(thigh, shin, new Vector3().fromArray(target.knee).sub(hip));
-  aim(shin, foot, new Vector3().fromArray(target.ankle).sub(position(shin)));
+  const pole = new Vector3(0.3, 0, sign * (0.04 + 0.14 * free));
   const turn = new Euler(0, -sign * free * 0.62, free * (0.46 * kick - 0.12), "YXZ");
-  foot.quaternion.copy(rotation(shin).invert().multiply(new Quaternion().setFromEuler(turn)).multiply(bind));
+  placeSkate(leg, ankle, pole, turn);
 }
 
 function sweep(arm, motion) {
@@ -95,34 +86,9 @@ function sweep(arm, motion) {
 
 // Author one seamless four-count on a freshly loaded Marcus rig.
 export function stompClip(model, bpm) {
-  const bones = model.skinnedMesh.skeleton.bones;
-  const bone = name => bones.find(joint => joint.name.endsWith(name));
-  const hips = bone("Hips");
-  const spine = bone("Spine");
-  const chest = bone("Spine2");
-  const neck = bone("Neck");
-  const limbs = ["Left", "Right"].map((name, i) => {
-    const foot = bone(name + "Foot");
-    return {
-      sign: i === 0 ? -1 : 1, foot, bind: rotation(foot), floor: position(foot).y,
-      thigh: bone(name + "UpLeg"), shin: bone(name + "Leg"),
-      shoulder: bone(name + "Shoulder"), upper: bone(name + "Arm"),
-      elbow: bone(name + "ForeArm"), hand: bone(name + "Hand"),
-    };
-  });
-  const joints = [spine, chest, neck, ...limbs.flatMap(limb =>
-    [limb.thigh, limb.shin, limb.foot, limb.shoulder, limb.upper, limb.elbow, limb.hand])];
-  const rest = joints.map(joint => joint.quaternion.clone());
-  const origin = hips.position.clone();
-  const times = [];
-  const positions = [];
-  const rotations = joints.map(() => []);
-  const samples = 36;
-  for (let i = 0; i <= 4 * samples; i++) {
-    const beat = i / samples;
-    const motion = phrase(beat % 4);
+  return generatedDance(model, "dance_atownstomp", 4, 60 / bpm, ({ hips, spine, chest, neck, limbs }, beat) => {
+    const motion = phrase(beat);
     const { t, side, kick, hop, landing, open } = motion;
-    joints.forEach((joint, j) => joint.quaternion.copy(rest[j]));
     // Move over the support leg, then lead the hop with the hips.
     // The last part of the transfer continues after the feet land.
     const load = ease(t, 0.08, 0.79) - ease(t, 1.04, 1.78);
@@ -139,14 +105,5 @@ export function stompClip(model, bpm) {
       step(limb, motion);
       sweep(limb, motion);
     }
-    times.push(beat * 60 / bpm);
-    positions.push(...hips.position.toArray());
-    joints.forEach((joint, j) => rotations[j].push(...joint.quaternion.normalize().toArray()));
-  }
-  hips.position.copy(origin);
-  joints.forEach((joint, j) => joint.quaternion.copy(rest[j]));
-  return new AnimationClip("dance_atownstomp", -1, [
-    new VectorKeyframeTrack(hips.name + ".position", times, positions),
-    ...joints.map((joint, i) => new QuaternionKeyframeTrack(joint.name + ".quaternion", times, rotations[i])),
-  ]);
+  });
 }

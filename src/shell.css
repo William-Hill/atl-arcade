@@ -488,20 +488,19 @@ body.touch #minimap {
   white-space: nowrap;
 }
 .hud-goal-chip[data-done="1"] { color: var(--ui-mint); font-weight: var(--ui-weight-bold); }
-/* A phone in portrait: the chips sit in a band just above the touch
-   controls (their top is about 175 px from the bottom), under the skater.
-   The band keeps its bottom edge, so a second row grows up. */
+/* Keep the middle of the portrait screen clear down to the skates.
+   Stack the chips across from the orientation hint, above the buttons. */
 @media (max-width: 600px) and (orientation: portrait) {
+  #hud { max-width: calc(100vw - 160px - env(safe-area-inset-left) - env(safe-area-inset-right)); gap: 2px; }
   .hud-goals {
     position: fixed;
-    left: 0;
-    right: 0;
+    right: calc(10px + env(safe-area-inset-right));
     bottom: calc(184px + env(safe-area-inset-bottom));
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
-    margin: 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
   }
+  .hud-goal-chip { padding-inline: 5px; }
+  body.touch .hud-pulse { left: calc(100% - 206px - env(safe-area-inset-right)); }
 }
 /* A phone in landscape: the HUD column is full to the stick, so the chips
    leave the score line. They stand in a column at the left of the minimap
@@ -713,7 +712,7 @@ body.results-open #touch-controls { display: none; }
 #landmark-banner {
   position: fixed;
   left: 50%;
-  top: calc(30vh + env(safe-area-inset-top));
+  top: calc(14vh + env(safe-area-inset-top));
   transform: translate(-50%, 0);
   box-sizing: border-box;
   width: max(280px, min(520px, calc(100vw - 600px)));
@@ -723,8 +722,6 @@ body.results-open #touch-controls { display: none; }
   background: var(--ui-pill);
   color: var(--ui-text);
   text-align: center;
-  /* Over the SETTINGS, PHOTO and FULL SCREEN buttons (20), which sit in its
-     band on a phone: the banner takes no pointer input, so they still work. */
   z-index: 21;
   pointer-events: none;
 }
@@ -738,49 +735,12 @@ body.results-open #touch-controls { display: none; }
 #landmark-banner[data-type="claimed"] { background: var(--lb-fill); border-color: var(--ui-ink); color: var(--ui-ink); }
 #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-3xl); letter-spacing: 0.1em; }
 @media (max-width: 600px), (max-height: 500px) {
-  #landmark-banner {
-    /* Under the minimap and the HUD column, as the fact pop-up (206 px). */
-    top: max(30vh, calc(206px + env(safe-area-inset-top)));
-    width: max(280px, min(420px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))));
-    padding: 8px 12px;
-  }
-  #landmark-banner .lb-text { font-size: var(--ui-text-base); }
-  #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-2xl); }
+  #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-xl); letter-spacing: 0.05em; }
 }
-@media (max-height: 500px) {
-  /* A phone in landscape: between the HUD column and the minimap. */
-  /* 272 px on each side: clear of the round goal chips (#268). A met chip
-     ("✓ Combo 1K/1K", 126 px) starts 264 px from the right edge (#277). */
-  /* At 84 px from the top, as the fact pop-up: a lower banner reached the
-     goal confirmation (#277). */
-  #landmark-banner { top: calc(84px + env(safe-area-inset-top)); width: max(200px, min(380px, calc(100vw - 2 * (272px + env(safe-area-inset-right))))); }
-}
-/* A short landscape phone (667 x 375, #277). The 280 px banner covered the
-   round goal chips, the goal confirmation and SWITCH. There is no room for
-   a centered banner here: the full HUD column ends at 245 px, and the widest
-   chips ("✓ Combo 1K/1K") start 251 px from the right edge. So, while a
-   banner shows (3 s at most), the chips step aside, and the banner takes the
-   band from 253 px to the left edge of the chips column (8 px from the
-   minimap). It sits under the combo line (84 px from the top) and uses
-   smaller text, so it ends above the goal confirmation. The script centers
-   the banner on `left` (translate -50%), so `left` is the middle of the
-   band. The short
-   line of a single Found banner shows 2 lines at most (screen readers still
-   get the full line). A merged banner keeps its whole list (2 names and a
-   count), and a Claimed banner keeps the name. */
+/* A short landscape phone (#277). Keep the full accessible text and
+   limit the description of a single find to two visible lines. */
 @media (max-height: 500px) and (max-width: 740px) {
-  #landmark-banner {
-    --lb-from: calc(253px + env(safe-area-inset-left));
-    /* The minimap size rule of a compact screen (see #minimap). */
-    --lb-to: calc(100vw - 18px - env(safe-area-inset-right) - clamp(72px, calc(100vh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 120px));
-    top: calc(84px + env(safe-area-inset-top));
-    left: calc((var(--lb-from) + var(--lb-to)) / 2);
-    width: min(380px, calc(var(--lb-to) - var(--lb-from)));
-    padding: 6px 10px;
-  }
   body:has(#landmark-banner:not([hidden])) .hud-goals { visibility: hidden; }
-  #landmark-banner .lb-title { font-size: var(--ui-text-xl); }
-  #landmark-banner .lb-text { font-size: var(--ui-text-md); }
   #landmark-banner[data-type="found"]:not([data-merged="1"]) .lb-text {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -789,7 +749,6 @@ body.results-open #touch-controls { display: none; }
     overflow: hidden;
   }
   #landmark-banner .lb-points { font-size: var(--ui-text-base); }
-  #landmark-banner[data-type="claimed"] .lb-title { font-size: var(--ui-text-xl); letter-spacing: 0.05em; }
 }
 
 /* The HUD goal line (#219): the challenge of the nearest Found landmark. */
@@ -1066,14 +1025,6 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
    credit and the skater select, and 8 px from the top, so it ends above
    the combo line (58 px from the top; the longest line is about 290 px
    wide). */
-/* A short portrait phone (360 x 640, #277): under the button column, the
-   hint covered the goal chips and the goal confirmation. It moves into the
-   band of the goal chips, just above the touch controls, and the chips step
-   aside while it shows (8 s at the start, or until OK). */
-@media (max-width: 600px) and (orientation: portrait) and (max-height: 700px) {
-  #turn-hint { top: auto; bottom: calc(184px + env(safe-area-inset-bottom)); }
-  body:has(#turn-hint:not([hidden])) .hud-goals { visibility: hidden; }
-}
 /* Every landscape phone (height 500 px or less) uses the pair, not only a
    short one: at 844 x 390 the centered PHOTO was 36 px high, showed its key
    letter and sat over the beat pulse (#245). */
@@ -1172,3 +1123,124 @@ body.capture { cursor: none; }
 body.capture > :not(#stage):not(#front):not(#loader):not(#attribution):not(#photo-panel):not(#photo-band-guide):not(#fullmap):not(dialog[open]):not(style):not(script) { visibility: hidden !important; }
 body.capture:has(> :is(#photo-panel:not([hidden]), #fullmap:not([hidden]), dialog[open])) { cursor: auto; }
 body.capture #front :is(.front-title, .front-skip) { display: none !important; }
+
+/* First ride (#633). Keep announcements above the rider, leaving the
+   movement prompt visible during the count-in. The banner clock waits
+   for the count-in and the lesson yields to the banner on a phone. */
+#callout:not([data-kind="end"]) {
+  top: 21vh;
+  width: min(560px, 48vw);
+}
+#callout:not([data-kind="end"]) .co-text { font-size: clamp(32px, 6vw, 88px); }
+#callout:not([data-kind="end"]) .co-sub { font-size: var(--ui-text-3xl); }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #landmark-banner {
+    top: calc(62px + env(safe-area-inset-top));
+    width: clamp(200px, calc(100vw - 544px - 2 * env(safe-area-inset-right)), 380px);
+    padding: 5px 10px;
+  }
+  #landmark-banner .lb-title { font-size: var(--ui-text-lg); }
+  #landmark-banner .lb-text { font-size: var(--ui-text-sm); }
+  #callout:not([data-kind="end"]) {
+    top: calc(100px + env(safe-area-inset-top));
+    width: min(340px, 42vw);
+  }
+  #callout:not([data-kind="end"]) .co-text { font-size: var(--ui-text-3xl); }
+  #callout:not([data-kind="end"]) .co-sub { font-size: var(--ui-text-xl); }
+  #callout[data-kind="start"] {
+    left: calc(50% - 184px);
+    width: 96px;
+    min-width: 0;
+  }
+  #callout[data-kind="start"][data-tone="count"] .co-text { font-size: var(--ui-display-short); }
+  #callout[data-kind="start"][data-tone="go"] .co-text { font-size: var(--ui-text-2xl); }
+  #hud .hud-combo { max-width: min(220px, 25vw); }
+  body:not(:has(#landmark-banner:not([hidden]))) #hud .hud-met {
+    top: calc(70px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+  body:has(.hud-combo[data-active="1"]) #callout[data-kind="start"] {
+    left: 35%;
+    top: calc(100% - 34px - env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 740px) and (max-height: 500px) {
+  body.touch #skater-select { top: calc(8px + env(safe-area-inset-top)); }
+  html body.touch :is(#photo-toggle, #settings-toggle, #tricks-toggle) { padding-inline: 7px; }
+  html body.touch #photo-toggle { left: calc(50% - 38px); }
+  html body.touch #settings-toggle { left: calc(50% - 30px); }
+  body.touch .hud-pulse { left: calc(50% - 124px); }
+  #landmark-banner { left: 50%; width: calc(100vw - 360px); }
+  #callout[data-kind="start"] { left: 35%; top: calc(100% - 34px - env(safe-area-inset-bottom)); }
+  #callout[data-kind="start"][data-tone="count"] .co-text { font-size: var(--ui-text-3xl); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  /* The score row starts next to the skater picker. Start the longer
+     combo text below both, leaving room for the style and balance bars. */
+  #hud .hud-combo:not(:empty) { margin-top: 14px; }
+  #hud:has(.hud-combo[data-active="1"]) :is(.hud-goal, #hud-hint) { display: none; }
+  /* One utility column beside the messages. The extra control is
+     positioned by placeTricksToggle on other screens. */
+  html body.touch #tricks-toggle {
+    left: auto;
+    right: calc(10px + env(safe-area-inset-right));
+    top: calc(360px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+  #landmark-banner, #callout:not([data-kind="end"]) {
+    --cue-width: calc(100vw - 156px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    width: var(--cue-width);
+    min-width: 0;
+    left: calc(10px + env(safe-area-inset-left) + var(--cue-width) / 2);
+  }
+  #landmark-banner { top: calc(206px + env(safe-area-inset-top)); padding: 6px 10px; }
+  #landmark-banner .lb-title { font-size: var(--ui-text-lg); }
+  #landmark-banner .lb-text { font-size: var(--ui-text-md); }
+  #callout:not([data-kind="end"]) { top: calc(254px + env(safe-area-inset-top)); }
+  #callout:not([data-kind="end"]) .co-text { font-size: var(--ui-text-3xl); }
+  #callout:not([data-kind="end"]) .co-sub { font-size: var(--ui-text-lg); }
+  #callout[data-kind="start"] { top: calc(165px + env(safe-area-inset-top)); }
+  #callout[data-kind="start"][data-tone="count"] .co-text { font-size: var(--ui-display-short); }
+  body:has(#callout[data-kind="start"]:not([hidden])) .hud-goal { display: none; }
+  #turn-hint {
+    top: auto;
+    transform: none;
+    left: calc(10px + env(safe-area-inset-left));
+    bottom: calc(184px + env(safe-area-inset-bottom));
+    max-width: min(144px, 35vw);
+    padding: 5px;
+    gap: 4px;
+    font-size: var(--ui-text-xs);
+  }
+  #turn-hint button { flex-shrink: 0; }
+  body:has(#landmark-banner:not([hidden])) #hud .hud-met { top: calc(336px + env(safe-area-inset-top)); }
+  #hud .hud-met {
+    left: calc(10px + env(safe-area-inset-left));
+    right: auto;
+    top: calc(204px + env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100vw - 156px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) and (max-height: 700px) {
+  .hud-goals {
+    top: calc(70px + env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(10px + env(safe-area-inset-left));
+    right: auto;
+    flex-flow: row wrap;
+    max-width: calc(100vw - 150px);
+  }
+  #landmark-banner { top: calc(184px + env(safe-area-inset-top)); }
+  #landmark-banner .lb-text { font-size: var(--ui-text-sm); }
+  .hud-goal-chip { padding-inline: 3px; }
+  #hud:has(.hud-goals:not([hidden])) .hud-top { margin-bottom: 56px; }
+  #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-goals { display: none; }
+  #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-top { margin-bottom: 0; }
+  .touch-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .touch-switch { bottom: 83px; height: 50px; }
+  #hud .hud-goal { font-size: var(--ui-text-sm); }
+  #hud:has(.hud-goals:not([hidden])) #hud-hint { display: none; }
+  #turn-hint { max-width: 136px; }
+}

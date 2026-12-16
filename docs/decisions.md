@@ -4737,6 +4737,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Follow the skater’s ground and nearby places with sound (#634)
+
+Use the controller’s ground ID and the loaded level to color one wheel loop. Count axle clicks from the same 4.5 m Freedom panels and 2 m practice park joints as the art. Keep unknown ground on the previous pavement sound. Place birds beside the Freedom trail and voices at the two practice balconies. Pan from the skater’s heading. Use the positive bank event for one clap answer and lower it during jumps and impacts. Leave landing, rail, beat and landmark timing with their existing owners.
+
+Reuse the beat clock context, cached synthetic samples and at most three simultaneous loops. Fade the mix before releasing it on pause and reuse it across immediate resets. [Matched recordings, frame times and remaining listening checks](art-loop/reports/pass-2-immersion/README.md).
+
 ## 2026-12-16 — Keep the Eastside simulation and layer in planting, park art and skate sounds
 
 Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls, HUD, mapped buildings, lighting, tree placement, streaming and adaptive resolution. The older controller, HUD and global shading would replace newer features. Add the painted practice park to the existing greybox layout. Use Settings to start a new run at either location with the active skater. Let the beat clock control the new wheel and rail sounds alongside the existing impact sounds.
@@ -4744,3 +4750,11 @@ Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls
 In the default Eastside PBR view, add seeded planting outside the 26 mapped beds at Ponce, skate objects and their approach and exit lanes. The 3,821 decorative clumps use the existing prop batch. Switch flowers and sedges to simpler shapes at 14 m and shrubs at 24 m. Stop drawing them by 58 m. Reuse the existing tree meshes and distance transitions with species-specific leaf textures. Keep the standard leaf shader as a fallback. Use `?gardens=0` to disable these additions for comparison.
 
 The [matched views and frame timings](art-loop/reports/2026-12-16-integration/index.html) compare two 10-second Eastside rides with main after loading. On an M4 Max, the combined view averaged 60.0 and 59.9 FPS at 1280 × 720 with one 33.4 ms frame. Touch emulation averaged 60.0 FPS on both routes. These samples cover steady skating on this Mac. They do not measure startup or physical phone performance.
+
+## 2026-12-16 — Give the first push priority and teach one park line (#633)
+
+Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.
+
+Offer the untimed combo lesson from the title and Settings. Start eight metres from the straight rail in the painted park. Teach a grind, a jump off and a dance after landing. Read the three scored links and the actual bank. Retry starts the line again and Skip leaves the ride running. Both the regular location switch and the existing move bindings remain available.
+
+The [opening comparisons and practice route](art-loop/reports/pass-1-first-impressions/README.md) cover scripted input. Reserve the three-minute learning verdict for #266 and sustained device measurements for #597.

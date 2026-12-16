@@ -1,0 +1,313 @@
+{
+  "base": "ca3798140db0328df86955b247649d4ba235fc37",
+  "metal": [
+    {
+      "name": "base-landscape-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 5918,
+      "sampleMs": 806.8,
+      "tutorialXYWH": [
+        305.328125,
+        84,
+        233.34375,
+        63.78125
+      ],
+      "bannerXYWH": [
+        272,
+        84,
+        300,
+        89.390625
+      ],
+      "coveredPercent": 100,
+      "ride": {
+        "position": [
+          343.98135281555096,
+          24.059642531450823,
+          -58.544632594671185
+        ],
+        "frames": 355,
+        "fps": 59.334,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 83.2,
+        "over25": 1
+      }
+    },
+    {
+      "name": "after-landscape-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 2814.8,
+      "sampleMs": 800.4,
+      "tutorialXYWH": [
+        305.328125,
+        62,
+        233.34375,
+        63.78125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0,
+      "ride": {
+        "position": [
+          343.98135281555096,
+          24.059642531450823,
+          -58.544632594671185
+        ],
+        "frames": 355,
+        "fps": 59.006,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 116.6,
+        "over25": 1
+      }
+    },
+    {
+      "name": "base-landscape-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 3760.6,
+      "sampleMs": 817.1,
+      "tutorialXYWH": [
+        305.328125,
+        84,
+        233.34375,
+        63.78125
+      ],
+      "bannerXYWH": [
+        272,
+        84,
+        300,
+        89.390625
+      ],
+      "coveredPercent": 100
+    },
+    {
+      "name": "after-landscape-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 2033.2,
+      "sampleMs": 814.3,
+      "tutorialXYWH": [
+        305.328125,
+        62,
+        233.34375,
+        63.78125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0
+    },
+    {
+      "name": "base-portrait-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 3710.1,
+      "sampleMs": 816.1,
+      "tutorialXYWH": [
+        10,
+        266.03125,
+        144.03125,
+        101.78125
+      ],
+      "bannerXYWH": [
+        12,
+        253.1875,
+        366,
+        89.390625
+      ],
+      "coveredPercent": 74.16
+    },
+    {
+      "name": "after-portrait-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 2050.2,
+      "sampleMs": 815.2,
+      "tutorialXYWH": [
+        10,
+        204,
+        144.03125,
+        101.78125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0
+    },
+    {
+      "name": "base-portrait-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 5959,
+      "sampleMs": 811.9,
+      "tutorialXYWH": [
+        10,
+        266.03125,
+        144.03125,
+        101.78125
+      ],
+      "bannerXYWH": [
+        12,
+        253.1875,
+        366,
+        89.390625
+      ],
+      "coveredPercent": 74.16
+    },
+    {
+      "name": "after-portrait-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "pixelRatio": 1,
+      "loadMs": 2002.8,
+      "sampleMs": 815.5,
+      "tutorialXYWH": [
+        10,
+        204,
+        144.03125,
+        101.78125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0
+    },
+    {
+      "name": "base-desktop-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "high",
+      "pixelRatio": 1,
+      "loadMs": 8580.8,
+      "sampleMs": 812.8,
+      "tutorialXYWH": [
+        486.3203125,
+        551.421875,
+        307.359375,
+        72.578125
+      ],
+      "bannerXYWH": [
+        380,
+        216,
+        520,
+        101.171875
+      ],
+      "coveredPercent": 0,
+      "ride": {
+        "position": [
+          343.98135281555096,
+          24.059642531450823,
+          -58.544632594671185
+        ],
+        "frames": 359,
+        "fps": 60.003,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0
+      }
+    },
+    {
+      "name": "after-desktop-timed",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "high",
+      "pixelRatio": 1,
+      "loadMs": 3297.2,
+      "sampleMs": 806.8,
+      "tutorialXYWH": [
+        486.3203125,
+        551.421875,
+        307.359375,
+        72.578125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0,
+      "ride": {
+        "position": [
+          343.98135281555096,
+          24.059642531450823,
+          -58.544632594671185
+        ],
+        "frames": 359,
+        "fps": 60.002,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0
+      }
+    },
+    {
+      "name": "base-desktop-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "high",
+      "pixelRatio": 1,
+      "loadMs": 3752,
+      "sampleMs": 815.5,
+      "tutorialXYWH": [
+        486.3203125,
+        551.421875,
+        307.359375,
+        72.578125
+      ],
+      "bannerXYWH": [
+        380,
+        216,
+        520,
+        101.171875
+      ],
+      "coveredPercent": 0
+    },
+    {
+      "name": "after-desktop-free",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "high",
+      "pixelRatio": 1,
+      "loadMs": 3474.2,
+      "sampleMs": 811.3,
+      "tutorialXYWH": [
+        486.3203125,
+        551.421875,
+        307.359375,
+        72.578125
+      ],
+      "bannerXYWH": null,
+      "coveredPercent": 0
+    }
+  ],
+  "softwareDiagnostic": {
+    "name": "before-landscape-timed",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "phone",
+    "pixelRatio": 1,
+    "loadMs": 7664,
+    "sampleMs": 1103.3,
+    "tutorialXYWH": [
+      305.328125,
+      84,
+      233.34375,
+      63.78125
+    ],
+    "bannerXYWH": [
+      272,
+      83.0999984741211,
+      300,
+      89.39063262939453
+    ],
+    "coveredPercent": 100,
+    "ride": {
+      "position": [
+        343.98135281555096,
+        24.059642531450823,
+        -58.544632594671185
+      ],
+      "frames": 71,
+      "fps": 1.03,
+      "p95": 1349.9,
+      "p99": 6199.8,
+      "worst": 6199.8,
+      "over25": 71
+    }
+  }
+}

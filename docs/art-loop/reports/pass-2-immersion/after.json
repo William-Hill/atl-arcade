@@ -1,0 +1,60 @@
+{
+  "machine": "Apple M4 Max",
+  "version": "153.0.8010.12",
+  "runs": [
+    {
+      "quality": "high",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "url": "http://127.0.0.1:5212/?level=beltline-eastside&run=free&intro=0&npcseed=1&governor=0&skater=marcus&music=0&quality=high",
+      "firstFrame": 5017.199999988079,
+      "ready": 5690.299999982119,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "model": "marcus",
+      "loaded": true,
+      "position": [
+        336.954975317579,
+        23.5836610346691,
+        -62.483039186498075
+      ],
+      "ground": "w83291377",
+      "beat": true,
+      "errors": [],
+      "count": 481,
+      "fps": 60.00274440826816,
+      "p95": 16.700000000000728,
+      "p99": 16.799999999999272,
+      "worst": 16.80000000000291,
+      "over25": 0
+    },
+    {
+      "quality": "phone",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "url": "http://127.0.0.1:5212/?level=beltline-eastside&run=free&intro=0&npcseed=1&governor=0&skater=marcus&music=0&quality=phone",
+      "firstFrame": 2194,
+      "ready": 3316,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "model": "marcus",
+      "loaded": true,
+      "position": [
+        336.954975317579,
+        23.5836610346691,
+        -62.483039186498075
+      ],
+      "ground": "w83291377",
+      "beat": true,
+      "errors": [],
+      "count": 481,
+      "fps": 60.00199590838779,
+      "p95": 16.700000000000728,
+      "p99": 16.80000000000109,
+      "worst": 16.80000000000291,
+      "over25": 0
+    }
+  ]
+}

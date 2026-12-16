@@ -4713,6 +4713,12 @@ The ride uses the source texture dimensions, material slots and 2,286,541 triang
 
 For independent cold loads, run `node scripts/zones/continuity.mjs bench nia` or `bench marcus` with `EASTSIDE_URL` pointing to the production build, `CONTINUITY_LEG` set to `south` or `north`, and a separate `CONTINUITY_OUT` directory per leg. Both builds need the same server and content encoding. The recorded public 48.47 MB baseline uses another host.
 
+## 2026-12-16 — Eastside light and planting (#635, #463)
+
+Use `?capture=1&light=golden` for a clear October 15 at 18:30 Atlanta time. Explicit clock and weather controls still win. The [four-hour study](art-loop/reports/pass-3-atmosphere/light.jpg) showed warm side light on the skater with more pavement detail than at 18:45. Keep the regular 14:00 title and gameplay default. It separates the skater, walker and dog more clearly under the bridge.
+
+Use the existing ground light texture for shrub contact, with the strongest soil shading near trunks. Give the prop batch three shrub shapes inside the existing planting radius. Reuse the crown texture for filtered openings and seasonal flower clusters. The first trial stretched gaps into diagonal lines, so the revised shader samples along each face's dominant axis. Keep the planting locations, distance changes and phone tree budget. See the [matched views](art-loop/reports/pass-3-atmosphere/index.html) and [timings and limitations](art-loop/reports/pass-3-atmosphere/README.md) for #476 and #597.
+
 ## 2026-12-15 — Step into the Swag Surf wave on both player rigs (#626)
 
 The first take copied the linked Atlanta Hawks crowd and held the elbows near shoulder height. Owner feedback called for an arm wave. Use the [free-arm references](characters/atl-dance-references.md#6-swag-surf-dance) to lift both hands, dip through center and rise on the opposite side. Give the full cycle four beats so a held move flows back across the body. Each sweep still scores 150 points over two beats.
@@ -4738,9 +4744,3 @@ Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls
 In the default Eastside PBR view, add seeded planting outside the 26 mapped beds at Ponce, skate objects and their approach and exit lanes. The 3,821 decorative clumps use the existing prop batch. Switch flowers and sedges to simpler shapes at 14 m and shrubs at 24 m. Stop drawing them by 58 m. Reuse the existing tree meshes and distance transitions with species-specific leaf textures. Keep the standard leaf shader as a fallback. Use `?gardens=0` to disable these additions for comparison.
 
 The [matched views and frame timings](art-loop/reports/2026-12-16-integration/index.html) compare two 10-second Eastside rides with main after loading. On an M4 Max, the combined view averaged 60.0 and 59.9 FPS at 1280 × 720 with one 33.4 ms frame. Touch emulation averaged 60.0 FPS on both routes. These samples cover steady skating on this Mac. They do not measure startup or physical phone performance.
-
-## 2026-12-16 — Eastside light and planting (#635, #463)
-
-Use `?capture=1&light=golden` for a clear October 15 at 18:30 Atlanta time. Explicit clock and weather controls still win. The [four-hour study](art-loop/reports/pass-3-atmosphere/light.jpg) showed warm side light on the skater with more pavement detail than at 18:45. Keep the regular 14:00 title and gameplay default. It separates the skater, walker and dog more clearly under the bridge.
-
-Use the existing ground light texture for shrub contact, with the strongest soil shading near trunks. Give the prop batch three shrub shapes inside the existing planting radius. Reuse the crown texture for filtered openings and seasonal flower clusters. The first trial stretched gaps into diagonal lines, so the revised shader samples along each face's dominant axis. Keep the planting locations, distance changes and phone tree budget. See the [matched views](art-loop/reports/pass-3-atmosphere/index.html) and [timings and limitations](art-loop/reports/pass-3-atmosphere/README.md) for #476 and #597.

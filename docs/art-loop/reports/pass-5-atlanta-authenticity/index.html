@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three stops on the Eastside Trail · Skate ATL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121e32;color:#fff4d7;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1630px;margin:auto;padding:clamp(16px,3vw,48px)}
+header,nav,fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,nav{justify-content:space-between}
+h1{font-size:clamp(28px,4vw,60px);letter-spacing:-.045em;margin:.2em 0 .4em;line-height:1}
+h2{margin:1.5em 0 .2em}
+small,figcaption{font-weight:700;color:#ffd076;letter-spacing:.07em;text-transform:uppercase}
+a{color:#a8efe5}
+fieldset{border:0;padding:0;margin:0}
+label{padding:8px 12px;border:1px solid #7891ad;cursor:pointer;border-radius:6px}
+label:has(:checked){color:#071929;background:#ffd076;border-color:#ffd076}
+input{accent-color:#0d746d}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0}
+img{display:block;width:100%;margin-top:7px}
+p{margin:6px 0 14px;color:#c2d1e4}
+@media(max-width:850px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<header><small>Skate ATL &nbsp; / &nbsp; Pass 05 &nbsp; / &nbsp; 16 Dec 2026</small><a href="ride.mp4">Watch the phone ride ↗</a></header>
+<h1>Three stops on the Eastside Trail</h1>
+<nav>
+<fieldset aria-label="Quality">
+<label><input type="radio" name="tier" value="phone" checked> Phone · emulated</label>
+<label><input type="radio" name="tier" value="high"> Desktop</label>
+</fieldset>
+<a href="README.md">Sources and frame times</a>
+</nav>
+<p>Same inputs, daylight and chase camera. Open any frame at full size. People and streamed details can vary.</p>
+<div id="stops"></div>
+</main>
+<script>
+const stops = [
+  ["Ponce City Market","The tower and gold flowers appear opposite the market lawn.","ponce"],
+  ["Historic Fourth Ward Park","The teal fountain marks the upper approach beyond the crossing.","ward"],
+  ["Irwin Street and Krog","The sawtooth roof and pendant lights appear before Irwin Street.","krog"]
+];
+function show() {
+  const tier = document.querySelector("input:checked").value;
+  document.getElementById("stops").innerHTML = stops.map(([name,note,id]) =>
+    '<h2>'+name+'</h2><p>'+note+'</p><section>'+["Before","After"].map(label=>{
+      const url = tier+"-"+id+"-"+label.toLowerCase()+".jpg";
+      return '<figure><figcaption>'+label+'</figcaption><a href="'+url+'"><img src="'+url+'" alt="'+name+', '+label+'"></a></figure>';
+    }).join("")+'</section>').join("");
+}
+document.addEventListener("change", show);
+show();
+</script>
+</html>

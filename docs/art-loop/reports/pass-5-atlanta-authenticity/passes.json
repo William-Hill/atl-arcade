@@ -1,0 +1,267 @@
+{
+ "speed": 7,
+ "warmup": 3,
+ "near": 15,
+ "passes": [
+  {
+   "seed": 1,
+   "line": "willoughby",
+   "dir": "out",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [],
+   "closest": 0.2,
+   "skaterPairGap": 0.0002576132164432421,
+   "bumps": 0
+  },
+  {
+   "seed": 1,
+   "line": "willoughby",
+   "dir": "back",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 31.62,
+     "until": 32.13,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 221.3
+    },
+    {
+     "t": 34,
+     "until": 34.03,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 238
+    }
+   ],
+   "closest": 0.1,
+   "skaterPairGap": 0.2997907374425475,
+   "bumps": 0
+  },
+  {
+   "seed": 1,
+   "line": "connector",
+   "dir": "out",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [],
+   "closest": 0.35,
+   "skaterPairGap": 0.8839104749538518,
+   "bumps": 0
+  },
+  {
+   "seed": 1,
+   "line": "connector",
+   "dir": "back",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [],
+   "closest": 0.35,
+   "skaterPairGap": 0.9130310572128273,
+   "bumps": 0
+  },
+  {
+   "seed": 2,
+   "line": "willoughby",
+   "dir": "out",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 19.6,
+     "until": 20.3,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 137.2
+    }
+   ],
+   "closest": 0.2,
+   "skaterPairGap": 0.6205340640936026,
+   "bumps": 0
+  },
+  {
+   "seed": 2,
+   "line": "willoughby",
+   "dir": "back",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 25.73,
+     "until": 26.28,
+     "id": "skater:jalen",
+     "type": "npcSkater",
+     "s": 180.1
+    },
+    {
+     "t": 44.07,
+     "until": 44.22,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 308.5
+    }
+   ],
+   "closest": 0.2,
+   "skaterPairGap": 0.26063461000236376,
+   "bumps": 0
+  },
+  {
+   "seed": 2,
+   "line": "connector",
+   "dir": "out",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 0,
+     "until": 0,
+     "id": "skater:kiana",
+     "type": "npcSkater",
+     "s": 0
+    }
+   ],
+   "closest": 0.14,
+   "skaterPairGap": 0.2841808533301666,
+   "bumps": 0
+  },
+  {
+   "seed": 2,
+   "line": "connector",
+   "dir": "back",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 25.35,
+     "until": 26.27,
+     "id": "skater:jalen",
+     "type": "npcSkater",
+     "s": 177.5
+    }
+   ],
+   "closest": 0.35,
+   "skaterPairGap": 0.2841808533301666,
+   "bumps": 0
+  },
+  {
+   "seed": 3,
+   "line": "willoughby",
+   "dir": "out",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 19.17,
+     "until": 19.5,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 134.2
+    },
+    {
+     "t": 21.07,
+     "until": 21.12,
+     "id": "skater:rae",
+     "type": "npcSkater",
+     "s": 147.5
+    }
+   ],
+   "closest": 0.2,
+   "skaterPairGap": 0.00007860709873874772,
+   "bumps": 0
+  },
+  {
+   "seed": 3,
+   "line": "willoughby",
+   "dir": "back",
+   "length": 309.5,
+   "duration": 44.22,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [],
+   "closest": 0.2,
+   "skaterPairGap": 0.0002279159774616346,
+   "bumps": 0
+  },
+  {
+   "seed": 3,
+   "line": "connector",
+   "dir": "out",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 0.55,
+     "until": 0.65,
+     "id": "skater:kiana",
+     "type": "npcSkater",
+     "s": 3.9
+    },
+    {
+     "t": 3.2,
+     "until": 3.25,
+     "id": "skater:kiana",
+     "type": "npcSkater",
+     "s": 22.4
+    }
+   ],
+   "closest": 0.06,
+   "skaterPairGap": 0.00003877682045505537,
+   "bumps": 0
+  },
+  {
+   "seed": 3,
+   "line": "connector",
+   "dir": "back",
+   "length": 192.9,
+   "duration": 27.57,
+   "overlaps": [],
+   "stops": [],
+   "turns": [],
+   "brakes": [
+    {
+     "t": 20.28,
+     "until": 21.03,
+     "id": "skater:tasha",
+     "type": "npcSkater",
+     "s": 142
+    }
+   ],
+   "closest": 0.35,
+   "skaterPairGap": 0.0001811113166998446,
+   "bumps": 0
+  }
+ ]
+}

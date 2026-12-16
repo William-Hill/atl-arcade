@@ -1242,7 +1242,7 @@ if (warmProps) beat.prepare();
 beat.preload();
 // Game-feel sounds (#105): bonk, landing and wall scrape on the beat clock's context.
 const sfx = createSfx(beat);
-const skateAudio = createSkateAudio(beat);
+const skateAudio = createSkateAudio(beat, level, { spectators: params.get("npcs") !== "0" });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) skateAudio.pause();
 });
@@ -1395,7 +1395,8 @@ function simulate(dt) {
   if (!attract) teach.observe(before, skater, applied, run.combo, dt);
   effects.observe(before, skater, run.moves, dt);
   sfx.observe(before, skater);
-  if (!document.hidden && !attract) skateAudio.update(skater);
+  if (skater.respawned) skateAudio.pause();
+  if (!document.hidden && !attract && !results?.shown) skateAudio.update(skater, run.banked);
   else skateAudio.pause();
   follow?.observe(before, skater);
   if (goals && goals.ended) roundEndedFor += dt;
@@ -1489,6 +1490,7 @@ function fastTravel(x, z) {
   // bridge, the road under it otherwise (the spot is on a strip, so never on
   // a roof).
   const y = env.sampleGround(spot.x, spot.z, landingProbe(level, spot, ground))?.height ?? ground;
+  skateAudio.pause();
   run = teleportRun(run, level, { position: [spot.x, y, spot.z], yaw: spot.yaw });
   skater = run.skater;
   oneButton = releaseOneButton(oneButton);

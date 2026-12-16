@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "tool": "Playwright, headless Chromium 153.0.8010.12, Web Audio OfflineAudioContext and FFmpeg",
+  "prompt": "Capture matched Skate ATL surface, trail and practice park sound probes and an unlabeled Marcus rail, hop and stumble run in both camera motion modes for issues 634 and 596.",
+  "credits": "Skate ATL project assets, original Web Audio synthesis in src/audio, map data © OpenStreetMap contributors under ODbL. In-game map credit retained. No third-party audio or music.",
+  "inputs": {
+    "before.m4a": "Skate audio from ca3798140db0328df86955b247649d4ba235fc37",
+    "after.m4a": "Pass 2 audio. Same probe inputs, seeded noise and simulation trace.",
+    "A.mp4": "Gameplay, HUD hidden, normal motion, 195 frames with pass 2 sound",
+    "B.mp4": "Gameplay, HUD hidden, reduced motion, 195 frames with pass 2 sound",
+    "contact.jpg": "Original Playwright frame 70 of A at the roll-out from the long rail"
+  }
+}

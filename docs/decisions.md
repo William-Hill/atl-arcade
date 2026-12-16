@@ -4731,6 +4731,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Follow the skater’s ground and nearby places with sound (#634)
+
+Use the controller’s ground ID and the loaded level to color one wheel loop. Count axle clicks from the same 4.5 m Freedom panels and 2 m practice park joints as the art. Keep unknown ground on the previous pavement sound. Place birds beside the Freedom trail and voices at the two practice balconies. Pan from the skater’s heading. Use the positive bank event for one clap answer and lower it during jumps and impacts. Leave landing, rail, beat and landmark timing with their existing owners.
+
+Reuse the beat clock context, cached synthetic samples and at most three simultaneous loops. Fade the mix before releasing it on pause and reuse it across immediate resets. [Matched recordings, frame times and remaining listening checks](art-loop/reports/pass-2-immersion/README.md).
+
 ## 2026-12-16 — Keep the Eastside simulation and layer in planting, park art and skate sounds
 
 Start from main at 79a060d3. Keep the current skaters, Swag Surf, trick controls, HUD, mapped buildings, lighting, tree placement, streaming and adaptive resolution. The older controller, HUD and global shading would replace newer features. Add the painted practice park to the existing greybox layout. Use Settings to start a new run at either location with the active skater. Let the beat clock control the new wheel and rail sounds alongside the existing impact sounds.

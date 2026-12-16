@@ -4758,3 +4758,9 @@ Keep discovery, challenge credit and scoring on the simulation clock. Hold the b
 Offer the untimed combo lesson from the title and Settings. Start eight metres from the straight rail in the painted park. Teach a grind, a jump off and a dance after landing. Read the three scored links and the actual bank. Retry starts the line again and Skip leaves the ride running. Both the regular location switch and the existing move bindings remain available.
 
 The [opening comparisons and practice route](art-loop/reports/pass-1-first-impressions/README.md) cover scripted input. Reserve the three-minute learning verdict for #266 and sustained device measurements for #597.
+
+## 2026-12-16 — Recover interrupted player moves on the mixer clock (#638)
+
+Keep the skater state and scoring clock authoritative. Use the same shortest-arc recovery for Nia and Marcus when a jump, manual or grind cuts a spin. Give Nia 220 ms to bring her arms and free leg into Jump. During a descending grab blend toward the paused first landing pose. Ease desktop Nia’s left hand around the knee during the Mute and Side releases. Count compact carve weight when settling the lowest wheel. Mirror Marcus’s Manual head keys after the midpoint once on load to preserve the glance across repeats.
+
+The [matched Eastside rides and replay measurements](art-loop/reports/pass-6-character-polish/README.md) cover both rigs. No GLB or controller change. Keep the independent #451 scores, rink review under #595 and sustained phone checks under #597 open.

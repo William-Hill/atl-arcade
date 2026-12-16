@@ -1,0 +1,2990 @@
+{
+  "before-nia-high": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 160,
+      "foot": 0.1666,
+      "hand": 0.8962,
+      "head": 0.1347,
+      "minGap": 0.0046,
+      "maxGap": 0.8781,
+      "drift": 0.141,
+      "balance": 0.0965,
+      "wrists": 0.5696,
+      "cloth": 0.0817,
+      "intersections": 0,
+      "minSpan": 0.1584,
+      "maxSpan": 0.1948,
+      "minSeparation": 0.161,
+      "endSpan": 0.1551,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 160,
+      "foot": 0.8916,
+      "hand": 0.9095,
+      "head": 0.1022,
+      "minGap": 0.0005,
+      "maxGap": 0.8781,
+      "drift": 0.1218,
+      "balance": 0.0965,
+      "wrists": 0.5696,
+      "cloth": 0.0633,
+      "intersections": 0,
+      "minSpan": 0.1596,
+      "maxSpan": 0.1948,
+      "minSeparation": 0.1759,
+      "endSpan": 0.1551,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.5602,
+      "hand": 0.3254,
+      "head": 0.1657,
+      "minGap": 0.0005,
+      "maxGap": 1.2682,
+      "drift": 0.2385,
+      "balance": 0.5403,
+      "wrists": 0.4365,
+      "cloth": 0.1121,
+      "intersections": 0,
+      "minSpan": 0.2482,
+      "maxSpan": 0.5381,
+      "minSeparation": 0.2819,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.3747,
+      "prep": 0
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.3672,
+      "hand": 0.552,
+      "head": 0.2504,
+      "minGap": 0.0005,
+      "maxGap": 1.0056,
+      "drift": 0.023,
+      "balance": 0.1597,
+      "wrists": 0.8548,
+      "cloth": 0.0512,
+      "intersections": 0,
+      "minSpan": 0.1822,
+      "maxSpan": 0.284,
+      "minSeparation": 0.2145,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.338,
+      "prep": 0
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.2805,
+      "hand": 0.2492,
+      "head": 0.1939,
+      "minGap": 0.0005,
+      "maxGap": 0.6266,
+      "drift": 0.1226,
+      "balance": 0.3607,
+      "wrists": 0.8388,
+      "cloth": 0.064,
+      "intersections": 0,
+      "minSpan": 0.2482,
+      "maxSpan": 0.5261,
+      "minSeparation": 0.2819,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.3595,
+      "hand": 0.1541,
+      "head": 0.2247,
+      "minGap": 0.0005,
+      "maxGap": 1.2774,
+      "drift": 0.052,
+      "balance": 0.2348,
+      "wrists": 0.5934,
+      "cloth": 0.0156,
+      "intersections": 0,
+      "minSpan": 0.2482,
+      "maxSpan": 0.4563,
+      "minSeparation": 0.2819,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.5444,
+      "prep": 0
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.4169,
+      "hand": 0.5631,
+      "head": 0.3226,
+      "minGap": 0.0005,
+      "maxGap": 0.9519,
+      "drift": 0.0313,
+      "balance": 0.1597,
+      "wrists": 0.8521,
+      "cloth": 0.1148,
+      "intersections": 0,
+      "minSpan": 0.126,
+      "maxSpan": 0.284,
+      "minSeparation": 0.2819,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.2803,
+      "prep": 0
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.048,
+      "hand": 0.0173,
+      "head": 0.0079,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.023,
+      "balance": 0.1684,
+      "wrists": 0.5923,
+      "cloth": 0.1075,
+      "intersections": 0,
+      "minSpan": -0.2115,
+      "maxSpan": 0.337,
+      "minSeparation": 0.2704,
+      "endSpan": 0.2188
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.015,
+      "hand": 0.0785,
+      "head": 0.0122,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0141,
+      "balance": 0.0795,
+      "wrists": 0.7502,
+      "cloth": 0.0921,
+      "intersections": 0,
+      "minSpan": -0.1563,
+      "maxSpan": 0.1589,
+      "minSeparation": 0.1563,
+      "endSpan": 0.2188
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0549,
+      "head": 0.0246,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.333,
+      "wrists": 0.3175,
+      "cloth": 0.194,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.2188
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.04,
+      "hand": 0.0208,
+      "head": 0.0104,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0357,
+      "balance": 0.464,
+      "wrists": 0.485,
+      "cloth": 0.072,
+      "intersections": 0,
+      "minSpan": 0.2257,
+      "maxSpan": 0.5317,
+      "minSeparation": 0.2584,
+      "endSpan": 0.2188
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.005,
+      "head": 0.0026,
+      "minGap": -0.0453,
+      "maxGap": -0.0453,
+      "drift": 0,
+      "balance": 0.0567,
+      "wrists": 0.7243,
+      "cloth": 0.1616,
+      "intersections": 0,
+      "minSpan": -0.0007,
+      "maxSpan": -0.0007,
+      "minSeparation": 0.3084,
+      "endSpan": 0.2188
+    }
+  },
+  "before-nia-phone": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 160,
+      "foot": 0.1553,
+      "hand": 0.6488,
+      "head": 0.1019,
+      "minGap": 0.0066,
+      "maxGap": 0.9168,
+      "drift": 0.1504,
+      "balance": 0.1222,
+      "wrists": 0.4132,
+      "cloth": -0.0143,
+      "intersections": 1,
+      "minSpan": 0.162,
+      "maxSpan": 0.2513,
+      "minSeparation": 0.1632,
+      "endSpan": 0.2164,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 160,
+      "foot": 0.9505,
+      "hand": 0.9864,
+      "head": 0.2571,
+      "minGap": -0.0018,
+      "maxGap": 0.9168,
+      "drift": 0.1411,
+      "balance": 0.1222,
+      "wrists": 0.4131,
+      "cloth": 0.0574,
+      "intersections": 0,
+      "minSpan": 0.1764,
+      "maxSpan": 0.2513,
+      "minSeparation": 0.2211,
+      "endSpan": 0.2164,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.6715,
+      "hand": 0.4281,
+      "head": 0.1533,
+      "minGap": 0.0005,
+      "maxGap": 1.3089,
+      "drift": 0.3004,
+      "balance": 0.5586,
+      "wrists": 0.3511,
+      "cloth": 0.045,
+      "intersections": 0,
+      "minSpan": 0.3561,
+      "maxSpan": 0.6307,
+      "minSeparation": 0.4029,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.3783,
+      "prep": 0
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.4216,
+      "hand": 0.7165,
+      "head": 0.2896,
+      "minGap": 0.0005,
+      "maxGap": 1.0515,
+      "drift": 0.0404,
+      "balance": 0.2129,
+      "wrists": 0.896,
+      "cloth": 0.0212,
+      "intersections": 0,
+      "minSpan": 0.1318,
+      "maxSpan": 0.3561,
+      "minSeparation": 0.1825,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.3724,
+      "prep": 0
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.2786,
+      "hand": 0.5171,
+      "head": 0.2261,
+      "minGap": -0.0018,
+      "maxGap": 0.6502,
+      "drift": 0.1367,
+      "balance": 0.4635,
+      "wrists": 0.9007,
+      "cloth": 0.0892,
+      "intersections": 0,
+      "minSpan": 0.3561,
+      "maxSpan": 0.5715,
+      "minSeparation": 0.4029,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0271,
+      "prep": 0
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.3962,
+      "hand": 0.2288,
+      "head": 0.2555,
+      "minGap": 0.0005,
+      "maxGap": 1.3154,
+      "drift": 0.0267,
+      "balance": 0.243,
+      "wrists": 0.5791,
+      "cloth": 0.0418,
+      "intersections": 0,
+      "minSpan": 0.3561,
+      "maxSpan": 0.4635,
+      "minSeparation": 0.4029,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.5604,
+      "prep": 0
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.426,
+      "hand": 0.6904,
+      "head": 0.3483,
+      "minGap": 0.0005,
+      "maxGap": 0.9912,
+      "drift": 0.0537,
+      "balance": 0.2129,
+      "wrists": 0.9011,
+      "cloth": 0.0527,
+      "intersections": 0,
+      "minSpan": 0.1241,
+      "maxSpan": 0.3561,
+      "minSeparation": 0.4029,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.3097,
+      "prep": 0
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0245,
+      "hand": 0.0065,
+      "head": 0.0063,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0235,
+      "balance": 0.2129,
+      "wrists": 0.1626,
+      "cloth": 0.0036,
+      "intersections": 0,
+      "minSpan": -0.1466,
+      "maxSpan": 0.4189,
+      "minSeparation": 0.113,
+      "endSpan": 0.2723
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0128,
+      "hand": 0.0512,
+      "head": 0.0038,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0127,
+      "balance": 0.0774,
+      "wrists": 0.8159,
+      "cloth": 0.0779,
+      "intersections": 0,
+      "minSpan": -0.1466,
+      "maxSpan": 0.1466,
+      "minSeparation": 0.1466,
+      "endSpan": 0.2723
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0624,
+      "head": 0.0216,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.326,
+      "cloth": 0.1031,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.2723
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0415,
+      "hand": 0.0112,
+      "head": 0.0073,
+      "minGap": -0.103,
+      "maxGap": -0.0423,
+      "drift": 0.0183,
+      "balance": 0.0859,
+      "wrists": 0.8244,
+      "cloth": -0.0177,
+      "intersections": 5,
+      "minSpan": 0.2578,
+      "maxSpan": 0.5622,
+      "minSeparation": 0.3038,
+      "endSpan": 0.2723
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0038,
+      "head": 0.002,
+      "minGap": -0.0754,
+      "maxGap": -0.0754,
+      "drift": 0,
+      "balance": 0.0331,
+      "wrists": 1.1317,
+      "cloth": 0.3768,
+      "intersections": 0,
+      "minSpan": -0.003,
+      "maxSpan": -0.003,
+      "minSeparation": 0.377,
+      "endSpan": 0.2723
+    }
+  },
+  "before-marcus-high": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.061,
+      "hand": 0.1434,
+      "head": 0.0578,
+      "minGap": 0.0005,
+      "maxGap": 0.912,
+      "drift": 0.0432,
+      "balance": 0.2231,
+      "wrists": 1.099,
+      "cloth": 0.3401,
+      "intersections": 0,
+      "minSpan": -0.3201,
+      "maxSpan": 0.4462,
+      "minSeparation": 0.3354,
+      "endSpan": 0.3805,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.1308,
+      "hand": 0.1804,
+      "head": 0.0728,
+      "minGap": 0.0124,
+      "maxGap": 0.912,
+      "drift": 0.123,
+      "balance": 0.5954,
+      "wrists": 0.6778,
+      "cloth": 0.1213,
+      "intersections": 0,
+      "minSpan": -0.7723,
+      "maxSpan": 0.4462,
+      "minSeparation": 0.4323,
+      "endSpan": 0.3805,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1156,
+      "hand": 0.1101,
+      "head": 0.0487,
+      "minGap": 0.0005,
+      "maxGap": 1.1032,
+      "drift": 0.0636,
+      "balance": 0.5337,
+      "wrists": 0.6224,
+      "cloth": 0.2956,
+      "intersections": 0,
+      "minSpan": 0.5647,
+      "maxSpan": 0.7653,
+      "minSeparation": 0.5922,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0621,
+      "hand": 0.1397,
+      "head": 0.0493,
+      "minGap": 0.0005,
+      "maxGap": 0.8658,
+      "drift": 0.0253,
+      "balance": 0.3928,
+      "wrists": 1.0907,
+      "cloth": -0.0172,
+      "intersections": 1,
+      "minSpan": 0.1907,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.3564,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0611,
+      "hand": 0.0943,
+      "head": 0.0514,
+      "minGap": 0.0005,
+      "maxGap": 0.71,
+      "drift": 0.0392,
+      "balance": 0.575,
+      "wrists": 1.0911,
+      "cloth": 0.2024,
+      "intersections": 0,
+      "minSpan": 0.5592,
+      "maxSpan": 0.7823,
+      "minSeparation": 0.5881,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0821,
+      "hand": 0.0767,
+      "head": 0.0489,
+      "minGap": 0.0005,
+      "maxGap": 1.2309,
+      "drift": 0.0234,
+      "balance": 0.3931,
+      "wrists": 0.8104,
+      "cloth": 0.1934,
+      "intersections": 0,
+      "minSpan": 0.5651,
+      "maxSpan": 0.798,
+      "minSeparation": 0.5927,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1013,
+      "hand": 0.1346,
+      "head": 0.0527,
+      "minGap": 0.0005,
+      "maxGap": 0.9857,
+      "drift": 0.0311,
+      "balance": 0.3928,
+      "wrists": 1.0918,
+      "cloth": 0.2065,
+      "intersections": 0,
+      "minSpan": 0.2252,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.5533,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0557,
+      "hand": 0.0177,
+      "head": 0.0142,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0523,
+      "balance": 0.3807,
+      "wrists": 0.8628,
+      "cloth": 0.223,
+      "intersections": 0,
+      "minSpan": -0.1983,
+      "maxSpan": 0.7616,
+      "minSeparation": 0.343,
+      "endSpan": 0.381
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0265,
+      "hand": 0.071,
+      "head": 0.0037,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0264,
+      "balance": 0.15,
+      "wrists": 0.873,
+      "cloth": 0.2249,
+      "intersections": 0,
+      "minSpan": -0.3039,
+      "maxSpan": 0.3039,
+      "minSeparation": 0.3039,
+      "endSpan": 0.381
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0644,
+      "head": 0.0238,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.5929,
+      "cloth": 0.1851,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.381
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0017,
+      "hand": 0.0341,
+      "head": 0.0144,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0011,
+      "balance": 0.435,
+      "wrists": 0.9038,
+      "cloth": 0.2951,
+      "intersections": 0,
+      "minSpan": 0.3582,
+      "maxSpan": 0.3605,
+      "minSeparation": 0.3886,
+      "endSpan": 0.381
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0099,
+      "head": 0.0043,
+      "minGap": -0.0657,
+      "maxGap": -0.0657,
+      "drift": 0,
+      "balance": 0.0676,
+      "wrists": 1.3193,
+      "cloth": 0.4398,
+      "intersections": 0,
+      "minSpan": 0.0487,
+      "maxSpan": 0.0487,
+      "minSeparation": 0.3552,
+      "endSpan": 0.381
+    },
+    "manual": {
+      "clips": [
+        "manual",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "headDegrees": 6.9994,
+      "foot": 0.0029,
+      "hand": 0.0004,
+      "head": 0,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0,
+      "balance": 0.2092,
+      "wrists": 0.7298,
+      "cloth": 0.1303,
+      "intersections": 0,
+      "minSpan": 0.4183,
+      "maxSpan": 0.4184,
+      "minSeparation": 0.6492,
+      "endSpan": 0.381
+    }
+  },
+  "before-marcus-phone": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0608,
+      "hand": 0.1789,
+      "head": 0.025,
+      "minGap": -0.0038,
+      "maxGap": 0.9138,
+      "drift": 0.0433,
+      "balance": 0.2231,
+      "wrists": 0.6783,
+      "cloth": 0.3036,
+      "intersections": 0,
+      "minSpan": -0.3216,
+      "maxSpan": 0.4463,
+      "minSeparation": 0.3373,
+      "endSpan": 0.38,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.1309,
+      "hand": 0.2269,
+      "head": 0.0732,
+      "minGap": -0.0058,
+      "maxGap": 0.9138,
+      "drift": 0.123,
+      "balance": 0.5946,
+      "wrists": 0.5915,
+      "cloth": 0.0747,
+      "intersections": 0,
+      "minSpan": -0.7726,
+      "maxSpan": 0.4463,
+      "minSeparation": 0.4324,
+      "endSpan": 0.38,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1268,
+      "hand": 0.1128,
+      "head": 0.0459,
+      "minGap": 0.0005,
+      "maxGap": 1.2409,
+      "drift": 0.0654,
+      "balance": 0.5194,
+      "wrists": 0.5001,
+      "cloth": 0.1976,
+      "intersections": 0,
+      "minSpan": 0.5725,
+      "maxSpan": 0.8226,
+      "minSeparation": 0.5988,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.074,
+      "hand": 0.1596,
+      "head": 0.0369,
+      "minGap": 0.0005,
+      "maxGap": 1.0255,
+      "drift": 0.0236,
+      "balance": 0.3807,
+      "wrists": 1.0681,
+      "cloth": -0.0218,
+      "intersections": 4,
+      "minSpan": 0.2517,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.2765,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0669,
+      "hand": 0.1031,
+      "head": 0.0455,
+      "minGap": 0.0005,
+      "maxGap": 0.6953,
+      "drift": 0.0403,
+      "balance": 0.5765,
+      "wrists": 1.0681,
+      "cloth": 0.1249,
+      "intersections": 0,
+      "minSpan": 0.56,
+      "maxSpan": 0.7851,
+      "minSeparation": 0.5899,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0972,
+      "hand": 0.0718,
+      "head": 0.0476,
+      "minGap": 0.0005,
+      "maxGap": 1.3325,
+      "drift": 0.0276,
+      "balance": 0.4173,
+      "wrists": 0.7981,
+      "cloth": 0.1332,
+      "intersections": 0,
+      "minSpan": 0.5684,
+      "maxSpan": 0.8323,
+      "minSeparation": 0.596,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1075,
+      "hand": 0.1452,
+      "head": 0.0577,
+      "minGap": 0.0005,
+      "maxGap": 0.9836,
+      "drift": 0.0322,
+      "balance": 0.3807,
+      "wrists": 1.0682,
+      "cloth": 0.2672,
+      "intersections": 0,
+      "minSpan": 0.2184,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.5429,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0557,
+      "hand": 0.0175,
+      "head": 0.0146,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0523,
+      "balance": 0.3808,
+      "wrists": 0.8629,
+      "cloth": 0.2479,
+      "intersections": 0,
+      "minSpan": -0.1981,
+      "maxSpan": 0.7617,
+      "minSeparation": 0.3429,
+      "endSpan": 0.381
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0265,
+      "hand": 0.071,
+      "head": 0.0037,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0264,
+      "balance": 0.1501,
+      "wrists": 0.8731,
+      "cloth": 0.2466,
+      "intersections": 0,
+      "minSpan": -0.304,
+      "maxSpan": 0.304,
+      "minSeparation": 0.304,
+      "endSpan": 0.381
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0644,
+      "head": 0.0238,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.5929,
+      "cloth": 0.1726,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.381
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.001,
+      "hand": 0.0298,
+      "head": 0.0091,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0008,
+      "balance": 0.0774,
+      "wrists": 0.8581,
+      "cloth": 0.2206,
+      "intersections": 0,
+      "minSpan": 0.3584,
+      "maxSpan": 0.3606,
+      "minSeparation": 0.3969,
+      "endSpan": 0.381
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0109,
+      "head": 0.0042,
+      "minGap": -0.0867,
+      "maxGap": -0.0867,
+      "drift": 0,
+      "balance": 0.0554,
+      "wrists": 1.3225,
+      "cloth": 0.4415,
+      "intersections": 0,
+      "minSpan": 0.0255,
+      "maxSpan": 0.0255,
+      "minSeparation": 0.3529,
+      "endSpan": 0.381
+    },
+    "manual": {
+      "clips": [
+        "manual",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "headDegrees": 6.9994,
+      "foot": 0.0029,
+      "hand": 0.0004,
+      "head": 0,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0,
+      "balance": 0.2092,
+      "wrists": 0.73,
+      "cloth": 0.1457,
+      "intersections": 0,
+      "minSpan": 0.4183,
+      "maxSpan": 0.4184,
+      "minSeparation": 0.6493,
+      "endSpan": 0.381
+    }
+  },
+  "after-nia-high": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0416,
+      "hand": 0.1286,
+      "head": 0.0451,
+      "minGap": 0.0126,
+      "maxGap": 0.8781,
+      "drift": 0.0189,
+      "balance": 0.0988,
+      "wrists": 0.715,
+      "cloth": 0.076,
+      "intersections": 0,
+      "minSpan": -0.1352,
+      "maxSpan": 0.195,
+      "minSeparation": 0.1567,
+      "endSpan": 0.1551,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0959,
+      "hand": 0.1158,
+      "head": 0.0545,
+      "minGap": 0.0008,
+      "maxGap": 0.8781,
+      "drift": 0.0563,
+      "balance": 0.3116,
+      "wrists": 0.586,
+      "cloth": 0.1351,
+      "intersections": 0,
+      "minSpan": 0.1237,
+      "maxSpan": 0.3391,
+      "minSeparation": 0.1863,
+      "endSpan": 0.1551,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.1428,
+      "hand": 0.1118,
+      "head": 0.0389,
+      "minGap": 0.0005,
+      "maxGap": 1.2119,
+      "drift": 0.0708,
+      "balance": 0.1961,
+      "wrists": 0.47,
+      "cloth": 0.1116,
+      "intersections": 0,
+      "minSpan": 0.247,
+      "maxSpan": 0.5148,
+      "minSeparation": 0.2727,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0669,
+      "hand": 0.1267,
+      "head": 0.0364,
+      "minGap": 0.0005,
+      "maxGap": 0.9864,
+      "drift": 0.0059,
+      "balance": 0.1597,
+      "wrists": 0.6118,
+      "cloth": 0.0311,
+      "intersections": 0,
+      "minSpan": 0.1807,
+      "maxSpan": 0.284,
+      "minSeparation": 0.1991,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0661,
+      "hand": 0.0843,
+      "head": 0.038,
+      "minGap": 0.0005,
+      "maxGap": 0.6148,
+      "drift": 0.0375,
+      "balance": 0.3217,
+      "wrists": 0.6094,
+      "cloth": 0.0244,
+      "intersections": 0,
+      "minSpan": 0.2466,
+      "maxSpan": 0.4843,
+      "minSeparation": 0.2728,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0837,
+      "hand": 0.0825,
+      "head": 0.0435,
+      "minGap": 0.0005,
+      "maxGap": 1.2447,
+      "drift": 0.0176,
+      "balance": 0.2283,
+      "wrists": 0.6061,
+      "cloth": 0.0627,
+      "intersections": 0,
+      "minSpan": 0.2467,
+      "maxSpan": 0.4609,
+      "minSeparation": 0.2724,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0834,
+      "hand": 0.1112,
+      "head": 0.0501,
+      "minGap": 0.0005,
+      "maxGap": 0.9349,
+      "drift": 0.0109,
+      "balance": 0.1597,
+      "wrists": 0.6101,
+      "cloth": 0.0024,
+      "intersections": 0,
+      "minSpan": 0.1281,
+      "maxSpan": 0.284,
+      "minSeparation": 0.2715,
+      "endSpan": 0.2188,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.048,
+      "hand": 0.0173,
+      "head": 0.0079,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.023,
+      "balance": 0.1684,
+      "wrists": 0.5923,
+      "cloth": 0.1075,
+      "intersections": 0,
+      "minSpan": -0.2115,
+      "maxSpan": 0.337,
+      "minSeparation": 0.2704,
+      "endSpan": 0.2188
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.015,
+      "hand": 0.0785,
+      "head": 0.0122,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0141,
+      "balance": 0.0795,
+      "wrists": 0.7502,
+      "cloth": 0.0921,
+      "intersections": 0,
+      "minSpan": -0.1563,
+      "maxSpan": 0.1589,
+      "minSeparation": 0.1563,
+      "endSpan": 0.2188
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0549,
+      "head": 0.0246,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.333,
+      "wrists": 0.3175,
+      "cloth": 0.194,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.2188
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.04,
+      "hand": 0.0208,
+      "head": 0.0104,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0357,
+      "balance": 0.464,
+      "wrists": 0.485,
+      "cloth": 0.072,
+      "intersections": 0,
+      "minSpan": 0.2257,
+      "maxSpan": 0.5317,
+      "minSeparation": 0.2584,
+      "endSpan": 0.2188
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.005,
+      "head": 0.0026,
+      "minGap": -0.0453,
+      "maxGap": -0.0453,
+      "drift": 0,
+      "balance": 0.0567,
+      "wrists": 0.7243,
+      "cloth": 0.1616,
+      "intersections": 0,
+      "minSpan": -0.0007,
+      "maxSpan": -0.0007,
+      "minSeparation": 0.3084,
+      "endSpan": 0.2188
+    }
+  },
+  "after-nia-phone": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0399,
+      "hand": 0.2074,
+      "head": 0.0147,
+      "minGap": 0.0131,
+      "maxGap": 0.9168,
+      "drift": 0.0199,
+      "balance": 0.1135,
+      "wrists": 0.4045,
+      "cloth": 0.0527,
+      "intersections": 0,
+      "minSpan": -0.1274,
+      "maxSpan": 0.2379,
+      "minSeparation": 0.1481,
+      "endSpan": 0.2164,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0874,
+      "hand": 0.2366,
+      "head": 0.0688,
+      "minGap": 0.0006,
+      "maxGap": 0.9168,
+      "drift": 0.055,
+      "balance": 0.3431,
+      "wrists": 0.3434,
+      "cloth": 0.1372,
+      "intersections": 0,
+      "minSpan": 0.1347,
+      "maxSpan": 0.3658,
+      "minSeparation": 0.2211,
+      "endSpan": 0.2164,
+      "impact": 47,
+      "impactGap": 0.0005,
+      "prep": 0.995
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.1575,
+      "hand": 0.1215,
+      "head": 0.0462,
+      "minGap": 0.0005,
+      "maxGap": 1.2404,
+      "drift": 0.077,
+      "balance": 0.2254,
+      "wrists": 0.391,
+      "cloth": 0.2051,
+      "intersections": 0,
+      "minSpan": 0.295,
+      "maxSpan": 0.5605,
+      "minSeparation": 0.3204,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0732,
+      "hand": 0.1443,
+      "head": 0.0396,
+      "minGap": 0.0005,
+      "maxGap": 1.0299,
+      "drift": 0.02,
+      "balance": 0.2129,
+      "wrists": 0.9045,
+      "cloth": 0.048,
+      "intersections": 0,
+      "minSpan": 0.1371,
+      "maxSpan": 0.3561,
+      "minSeparation": 0.1903,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0684,
+      "hand": 0.1073,
+      "head": 0.045,
+      "minGap": 0.0005,
+      "maxGap": 0.6379,
+      "drift": 0.0424,
+      "balance": 0.3907,
+      "wrists": 0.9047,
+      "cloth": 0.1364,
+      "intersections": 0,
+      "minSpan": 0.2942,
+      "maxSpan": 0.4957,
+      "minSeparation": 0.3201,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0903,
+      "hand": 0.0818,
+      "head": 0.0481,
+      "minGap": 0.0005,
+      "maxGap": 1.2827,
+      "drift": 0.0197,
+      "balance": 0.2356,
+      "wrists": 0.6221,
+      "cloth": 0.0739,
+      "intersections": 0,
+      "minSpan": 0.2946,
+      "maxSpan": 0.4633,
+      "minSeparation": 0.3201,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        18,
+        36
+      ],
+      "degrees": 0,
+      "foot": 0.0844,
+      "hand": 0.1356,
+      "head": 0.0525,
+      "minGap": 0.0005,
+      "maxGap": 0.9723,
+      "drift": 0.02,
+      "balance": 0.2129,
+      "wrists": 0.9047,
+      "cloth": 0.2029,
+      "intersections": 0,
+      "minSpan": 0.1293,
+      "maxSpan": 0.3561,
+      "minSeparation": 0.3191,
+      "endSpan": 0.2723,
+      "impact": 30,
+      "impactGap": 0.0005,
+      "prep": 0.997
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0245,
+      "hand": 0.0065,
+      "head": 0.0063,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0235,
+      "balance": 0.2129,
+      "wrists": 0.1626,
+      "cloth": 0.0036,
+      "intersections": 0,
+      "minSpan": -0.1466,
+      "maxSpan": 0.4189,
+      "minSeparation": 0.113,
+      "endSpan": 0.2723
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0128,
+      "hand": 0.0512,
+      "head": 0.0038,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0127,
+      "balance": 0.0774,
+      "wrists": 0.8159,
+      "cloth": 0.0779,
+      "intersections": 0,
+      "minSpan": -0.1466,
+      "maxSpan": 0.1466,
+      "minSeparation": 0.1466,
+      "endSpan": 0.2723
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0624,
+      "head": 0.0216,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.326,
+      "cloth": 0.1031,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.2723
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0414,
+      "hand": 0.0128,
+      "head": 0.0082,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0183,
+      "balance": 0.0859,
+      "wrists": 0.8244,
+      "cloth": -0.0177,
+      "intersections": 5,
+      "minSpan": 0.2578,
+      "maxSpan": 0.5622,
+      "minSeparation": 0.3038,
+      "endSpan": 0.2723
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0038,
+      "head": 0.002,
+      "minGap": -0.0754,
+      "maxGap": -0.0754,
+      "drift": 0,
+      "balance": 0.0331,
+      "wrists": 1.1317,
+      "cloth": 0.3768,
+      "intersections": 0,
+      "minSpan": -0.003,
+      "maxSpan": -0.003,
+      "minSeparation": 0.377,
+      "endSpan": 0.2723
+    }
+  },
+  "after-marcus-high": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.061,
+      "hand": 0.1434,
+      "head": 0.0578,
+      "minGap": 0.0005,
+      "maxGap": 0.912,
+      "drift": 0.0432,
+      "balance": 0.2231,
+      "wrists": 1.099,
+      "cloth": 0.3401,
+      "intersections": 0,
+      "minSpan": -0.3201,
+      "maxSpan": 0.4462,
+      "minSeparation": 0.3354,
+      "endSpan": 0.3805,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.1308,
+      "hand": 0.1804,
+      "head": 0.0728,
+      "minGap": 0.0124,
+      "maxGap": 0.912,
+      "drift": 0.123,
+      "balance": 0.5954,
+      "wrists": 0.6778,
+      "cloth": 0.1213,
+      "intersections": 0,
+      "minSpan": -0.7723,
+      "maxSpan": 0.4462,
+      "minSeparation": 0.4323,
+      "endSpan": 0.3805,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1156,
+      "hand": 0.1101,
+      "head": 0.0487,
+      "minGap": 0.0005,
+      "maxGap": 1.1032,
+      "drift": 0.0636,
+      "balance": 0.5337,
+      "wrists": 0.6224,
+      "cloth": 0.2956,
+      "intersections": 0,
+      "minSpan": 0.5647,
+      "maxSpan": 0.7653,
+      "minSeparation": 0.5922,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0621,
+      "hand": 0.1397,
+      "head": 0.0493,
+      "minGap": 0.0005,
+      "maxGap": 0.8658,
+      "drift": 0.0253,
+      "balance": 0.3928,
+      "wrists": 1.0907,
+      "cloth": -0.0172,
+      "intersections": 1,
+      "minSpan": 0.1907,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.3564,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0611,
+      "hand": 0.0943,
+      "head": 0.0514,
+      "minGap": 0.0005,
+      "maxGap": 0.71,
+      "drift": 0.0392,
+      "balance": 0.575,
+      "wrists": 1.0911,
+      "cloth": 0.2024,
+      "intersections": 0,
+      "minSpan": 0.5592,
+      "maxSpan": 0.7823,
+      "minSeparation": 0.5881,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0821,
+      "hand": 0.0767,
+      "head": 0.0489,
+      "minGap": 0.0005,
+      "maxGap": 1.2309,
+      "drift": 0.0234,
+      "balance": 0.3931,
+      "wrists": 0.8104,
+      "cloth": 0.1934,
+      "intersections": 0,
+      "minSpan": 0.5651,
+      "maxSpan": 0.798,
+      "minSeparation": 0.5927,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1013,
+      "hand": 0.1346,
+      "head": 0.0527,
+      "minGap": 0.0005,
+      "maxGap": 0.9857,
+      "drift": 0.0311,
+      "balance": 0.3928,
+      "wrists": 1.0918,
+      "cloth": 0.2065,
+      "intersections": 0,
+      "minSpan": 0.2252,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.5533,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0557,
+      "hand": 0.0177,
+      "head": 0.0142,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0523,
+      "balance": 0.3807,
+      "wrists": 0.8628,
+      "cloth": 0.223,
+      "intersections": 0,
+      "minSpan": -0.1983,
+      "maxSpan": 0.7616,
+      "minSeparation": 0.343,
+      "endSpan": 0.381
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0265,
+      "hand": 0.071,
+      "head": 0.0037,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0264,
+      "balance": 0.15,
+      "wrists": 0.873,
+      "cloth": 0.2249,
+      "intersections": 0,
+      "minSpan": -0.3039,
+      "maxSpan": 0.3039,
+      "minSeparation": 0.3039,
+      "endSpan": 0.381
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0644,
+      "head": 0.0238,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.5929,
+      "cloth": 0.1851,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.381
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0017,
+      "hand": 0.0341,
+      "head": 0.0144,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0011,
+      "balance": 0.435,
+      "wrists": 0.9038,
+      "cloth": 0.2951,
+      "intersections": 0,
+      "minSpan": 0.3582,
+      "maxSpan": 0.3605,
+      "minSeparation": 0.3886,
+      "endSpan": 0.381
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0099,
+      "head": 0.0043,
+      "minGap": -0.0657,
+      "maxGap": -0.0657,
+      "drift": 0,
+      "balance": 0.0676,
+      "wrists": 1.3193,
+      "cloth": 0.4398,
+      "intersections": 0,
+      "minSpan": 0.0487,
+      "maxSpan": 0.0487,
+      "minSeparation": 0.3552,
+      "endSpan": 0.381
+    },
+    "manual": {
+      "clips": [
+        "manual",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "headDegrees": 0.6426,
+      "foot": 0.0029,
+      "hand": 0.0004,
+      "head": 0,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0,
+      "balance": 0.2092,
+      "wrists": 0.7298,
+      "cloth": 0.1303,
+      "intersections": 0,
+      "minSpan": 0.4183,
+      "maxSpan": 0.4184,
+      "minSeparation": 0.6492,
+      "endSpan": 0.381
+    }
+  },
+  "after-marcus-phone": {
+    "toe": {
+      "clips": [
+        "dance_spin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.0608,
+      "hand": 0.1789,
+      "head": 0.025,
+      "minGap": -0.0038,
+      "maxGap": 0.9138,
+      "drift": 0.0433,
+      "balance": 0.2231,
+      "wrists": 0.6783,
+      "cloth": 0.3036,
+      "intersections": 0,
+      "minSpan": -0.3216,
+      "maxSpan": 0.4463,
+      "minSeparation": 0.3373,
+      "endSpan": 0.38,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "sit": {
+      "clips": [
+        "dance_sitspin",
+        "jump",
+        "land",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 10,
+      "foot": 0.1309,
+      "hand": 0.2269,
+      "head": 0.0732,
+      "minGap": -0.0058,
+      "maxGap": 0.9138,
+      "drift": 0.123,
+      "balance": 0.5946,
+      "wrists": 0.5915,
+      "cloth": 0.0747,
+      "intersections": 0,
+      "minSpan": -0.7726,
+      "maxSpan": 0.4463,
+      "minSeparation": 0.4324,
+      "endSpan": 0.38,
+      "impact": 46,
+      "impactGap": 0.0005,
+      "prep": 0.98
+    },
+    "rocket": {
+      "clips": [
+        "jump",
+        "air_rocket",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1268,
+      "hand": 0.1128,
+      "head": 0.0459,
+      "minGap": 0.0005,
+      "maxGap": 1.2409,
+      "drift": 0.0654,
+      "balance": 0.5194,
+      "wrists": 0.5001,
+      "cloth": 0.1976,
+      "intersections": 0,
+      "minSpan": 0.5725,
+      "maxSpan": 0.8226,
+      "minSeparation": 0.5988,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "mute": {
+      "clips": [
+        "jump",
+        "air_mute",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.074,
+      "hand": 0.1596,
+      "head": 0.0369,
+      "minGap": 0.0005,
+      "maxGap": 1.0255,
+      "drift": 0.0236,
+      "balance": 0.3807,
+      "wrists": 1.0681,
+      "cloth": -0.0218,
+      "intersections": 4,
+      "minSpan": 0.2517,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.2765,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "side": {
+      "clips": [
+        "jump",
+        "air_liukang",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0669,
+      "hand": 0.1031,
+      "head": 0.0455,
+      "minGap": 0.0005,
+      "maxGap": 0.6953,
+      "drift": 0.0403,
+      "balance": 0.5765,
+      "wrists": 1.0681,
+      "cloth": 0.1249,
+      "intersections": 0,
+      "minSpan": 0.56,
+      "maxSpan": 0.7851,
+      "minSeparation": 0.5899,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "tuck": {
+      "clips": [
+        "jump",
+        "air_tuckknee",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.0972,
+      "hand": 0.0718,
+      "head": 0.0476,
+      "minGap": 0.0005,
+      "maxGap": 1.3325,
+      "drift": 0.0276,
+      "balance": 0.4173,
+      "wrists": 0.7981,
+      "cloth": 0.1332,
+      "intersections": 0,
+      "minSpan": 0.5684,
+      "maxSpan": 0.8323,
+      "minSeparation": 0.596,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "japan": {
+      "clips": [
+        "jump",
+        "air_japan",
+        "land_stumble",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        17,
+        35
+      ],
+      "degrees": 0,
+      "foot": 0.1075,
+      "hand": 0.1452,
+      "head": 0.0577,
+      "minGap": 0.0005,
+      "maxGap": 0.9836,
+      "drift": 0.0322,
+      "balance": 0.3807,
+      "wrists": 1.0682,
+      "cloth": 0.2672,
+      "intersections": 0,
+      "minSpan": 0.2184,
+      "maxSpan": 0.6653,
+      "minSeparation": 0.5429,
+      "endSpan": 0.381,
+      "impact": 29,
+      "impactGap": 0.0005,
+      "prep": 0.986
+    },
+    "cross": {
+      "clips": [
+        "dance_crisscross",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0557,
+      "hand": 0.0175,
+      "head": 0.0146,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0523,
+      "balance": 0.3808,
+      "wrists": 0.8629,
+      "cloth": 0.2479,
+      "intersections": 0,
+      "minSpan": -0.1981,
+      "maxSpan": 0.7617,
+      "minSeparation": 0.3429,
+      "endSpan": 0.381
+    },
+    "repeat": {
+      "clips": [
+        "dance_spin",
+        "coast"
+      ],
+      "beatTicks": [
+        36,
+        72,
+        108,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 10,
+      "foot": 0.0265,
+      "hand": 0.071,
+      "head": 0.0037,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0264,
+      "balance": 0.1501,
+      "wrists": 0.8731,
+      "cloth": 0.2466,
+      "intersections": 0,
+      "minSpan": -0.304,
+      "maxSpan": 0.304,
+      "minSeparation": 0.304,
+      "endSpan": 0.381
+    },
+    "surf": {
+      "clips": [
+        "dance_swagsurf",
+        "coast"
+      ],
+      "beatTicks": [
+        72,
+        144
+      ],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.0308,
+      "hand": 0.0644,
+      "head": 0.0238,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0138,
+      "balance": 0.3549,
+      "wrists": 0.5929,
+      "cloth": 0.1726,
+      "intersections": 0,
+      "minSpan": 0.2,
+      "maxSpan": 0.47,
+      "minSeparation": 0.2,
+      "endSpan": 0.381
+    },
+    "carve": {
+      "clips": [
+        "carve_right",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0.001,
+      "hand": 0.0298,
+      "head": 0.0091,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0.0008,
+      "balance": 0.0774,
+      "wrists": 0.8581,
+      "cloth": 0.2206,
+      "intersections": 0,
+      "minSpan": 0.3584,
+      "maxSpan": 0.3606,
+      "minSeparation": 0.3969,
+      "endSpan": 0.381
+    },
+    "rail": {
+      "clips": [
+        "grind_frontside",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "foot": 0,
+      "hand": 0.0109,
+      "head": 0.0042,
+      "minGap": -0.0867,
+      "maxGap": -0.0867,
+      "drift": 0,
+      "balance": 0.0554,
+      "wrists": 1.3225,
+      "cloth": 0.4415,
+      "intersections": 0,
+      "minSpan": 0.0255,
+      "maxSpan": 0.0255,
+      "minSeparation": 0.3529,
+      "endSpan": 0.381
+    },
+    "manual": {
+      "clips": [
+        "manual",
+        "coast"
+      ],
+      "beatTicks": [],
+      "window": [
+        36,
+        143
+      ],
+      "degrees": 0,
+      "headDegrees": 0.6426,
+      "foot": 0.0029,
+      "hand": 0.0004,
+      "head": 0,
+      "minGap": 0.0005,
+      "maxGap": 0.0005,
+      "drift": 0,
+      "balance": 0.2092,
+      "wrists": 0.73,
+      "cloth": 0.1457,
+      "intersections": 0,
+      "minSpan": 0.4183,
+      "maxSpan": 0.4184,
+      "minSeparation": 0.6493,
+      "endSpan": 0.381
+    }
+  }
+}

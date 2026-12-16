@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-16",
+  "tool": "Three.js player animation and replayStudio, local headless Chromium via Playwright, FFmpeg contact sheets and H.264 encoding",
+  "prompt": "Skate ATL #638. Compare the existing Nia and Marcus player rigs at matched 60 Hz ticks on Eastside and the flat replay grid, including blind normal-speed film pairs.",
+  "credits": "Existing Skate ATL player models, outfits, animation and environment by the project contributors. Eastside map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright. No new generated character assets or paid credits.",
+  "paid_credits": 0,
+  "baseline": "93640ede8f067e804c4b5ab760cb1294858e397a",
+  "revision": "3ec3302ff145ea893edc183946dd7b74e743e330",
+  "outputs": "All JPG sheets and MP4 pairs in this directory. arm-release.jpg compares the intermediate landing blend and the final shoulder correction. The review key and capture settings are in README.md."
+}

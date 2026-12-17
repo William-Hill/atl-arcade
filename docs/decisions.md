@@ -4730,3 +4730,12 @@ The two high sweeps obscured the face from the front. Lower the opening reach an
 Drive the smile from the playing clip’s beat so a held dance stays in sync across score windows. Both full portraits ease through the jaw, lip, cheek and gaze controls. Compact Nia switches mouth decals. Compact Marcus has painted lips, so lift the corners with one relative shape on the portrait mesh.
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
+
+## 2026-12-17 — Measure the first-frame download per request and fail a run over its cap (#561)
+
+#612 brought the desktop first-frame download under the caps: the packed `skater-transfer.glb` loads during the level load, so the detailed skater is on the first frame. An earlier version of #573 delayed the skater download to the first frame instead (2.55 MiB, but a capsule on the first frame). Owner decision 2026-12-17: keep the #612 load order. #573 keeps only the tools.
+
+- `npm run perf:first-frame` (`scripts/first-frame-bytes.mjs --preview --budget docs/perf/budget.json`) gives the encoded bytes of each request that starts before `atl:first-frame`. It fails a path over its cap, a path with no cap, and a run that is not complete. `--base URL` measures a deployment.
+- Local Brotli build after the merge of `main` at 79a060d3: high/pbr 4.68 MiB (Nia) and 4.88 MiB (Marcus), low/pbr 4.45 and 4.65, phone/pbr 3.90 and 4.22. Every path is under its cap. Production at 932b70b, before #612: 8.12, 8.85, 7.96, 8.69, 3.93 and 4.52.
+- `e2e/first-frame-skater.spec.js` fails when the desktop player asks for the unpacked hero export or the phone file.
+- Details and per-request tables: [docs/perf/561/README.md](perf/561/README.md).

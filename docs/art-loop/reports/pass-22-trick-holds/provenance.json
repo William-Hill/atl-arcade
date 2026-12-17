@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "issue": 510,
+  "tool": "Playwright Chromium, Three.js viewer and game (scripts/skater-clip-frames.mjs --strip 10 --close 4 --sparse), ImageMagick",
+  "prompt": "Film each scorecard clip from the fixed three-quarter camera and the game camera, on the base commit and on this branch, as contact strips and close-ups.",
+  "credits": "Skate ATL game assets. No external footage, audio or generated art included. Scores: blind AI judges, docs/characters/clip-scorecard method.",
+  "base": "8bf87b250fd1e3aa7a99c63008d5476ba1a64e51",
+  "revision": "claude/funny-euler-xin9p4",
+  "media": ["before/*.jpg", "after/*.jpg"],
+  "method": "README.md"
+}

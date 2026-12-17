@@ -11,6 +11,7 @@ import { marcusDances } from "./marcus-dances.js";
 import { prepareFingers } from "./marcus-fingers.js";
 import { withSitSpin } from "./sit-spin.js";
 import { withToeSpin } from "./toe-spin.js";
+import { withTrickHolds } from "./trick-holds.js";
 import { withSmoothQuad } from "./smooth-quad.js";
 import { withSwagSurf } from "./swag-surf.js";
 import { attachFace } from "./skater-face.js";
@@ -316,6 +317,7 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
     model.animations = withSmoothQuad(model);
     model.animations = withToeSpin(model, small);
     model.animations = withSitSpin(model, small);
+    model.animations = withTrickHolds(model, small);
     if (name === "marcus") model.animations = marcusDances(model, small, Boolean(updateDetail));
   }
   return model;

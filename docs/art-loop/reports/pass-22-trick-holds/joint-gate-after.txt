@@ -1,0 +1,48 @@
+nia-0 air_mute PASS 
+nia-0 air_japan PASS 
+nia-0 air_liukang PASS 
+nia-0 air_rocket PASS 
+nia-0 air_tuckknee PASS 
+nia-0 grind_frontside PASS 
+nia-0 grind_makio PASS 
+nia-0 grind_royale PASS 
+nia-0 grind_soul PASS 
+nia-0 grind_unity PASS 
+nia-0 manual PASS 
+nia-0 manual_toe PASS 
+nia-1 air_mute PASS 
+nia-1 air_japan PASS 
+nia-1 air_liukang PASS 
+nia-1 air_rocket PASS 
+nia-1 air_tuckknee PASS 
+nia-1 grind_frontside PASS 
+nia-1 grind_makio PASS 
+nia-1 grind_royale PASS 
+nia-1 grind_soul PASS 
+nia-1 grind_unity FAIL Right skate below the ground 0.0236 (limit 0.005)
+nia-1 manual PASS 
+nia-1 manual_toe PASS 
+marcus-0 air_mute PASS 
+marcus-0 air_japan PASS 
+marcus-0 air_liukang PASS 
+marcus-0 air_rocket PASS 
+marcus-0 air_tuckknee PASS 
+marcus-0 grind_frontside PASS 
+marcus-0 grind_makio PASS 
+marcus-0 grind_royale PASS 
+marcus-0 grind_soul PASS 
+marcus-0 grind_unity PASS 
+marcus-0 manual PASS 
+marcus-0 manual_toe PASS 
+marcus-1 air_mute PASS 
+marcus-1 air_japan PASS 
+marcus-1 air_liukang PASS 
+marcus-1 air_rocket FAIL RightFoot twist min -163.4 (limit -45); RightUpLeg twist max 147.4 (limit 60); RightFoot toe_out max 51.8 (limit 50); RightFoot turn between 2 frames 45.1 (limit 45)
+marcus-1 air_tuckknee PASS 
+marcus-1 grind_frontside PASS 
+marcus-1 grind_makio FAIL RightFoot twist min -79.3 (limit -45); LeftFoot toe_out min -66.2 (limit -50); RightFoot toe_out max 65.9 (limit 50); LeftUpLeg abduction max 71.3 (limit 60)
+marcus-1 grind_royale FAIL LeftFoot twist min -105.3 (limit -45); LeftFoot toe_out max 64.1 (limit 50)
+marcus-1 grind_soul FAIL Left skate below the ground 0.0087 (limit 0.005); LeftArm flexion min -85.5 (limit -75); LeftFoot plantarflexion min -57.0 (limit -50); RightFoot toe_out max 56.1 (limit 50)
+marcus-1 grind_unity PASS 
+marcus-1 manual PASS 
+marcus-1 manual_toe PASS 

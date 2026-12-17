@@ -4,7 +4,7 @@ Issues #14 (M1-04) and #518. This document gives the rules that put rails, ledge
 
 - Rules and solver: `src/level/skate-placement.js`
 - Script: `scripts/place-skate-objects.mjs`
-- Output: `levels/beltline-eastside/skate-objects.json`
+- Outputs include `levels/beltline-eastside/skate-objects.json` and `skate-objects.sample.json` in the same directory.
 - Keep-out input: `levels/beltline-eastside/planting-beds.json`
 - Level code: `src/level/skate-objects.js`
 - Scripted lap: `src/playtest/skate-lap.js`
@@ -19,7 +19,9 @@ node scripts/place-skate-objects.mjs
 node scripts/place-skate-objects.mjs --check
 ```
 
-The first command writes the two files and prints each object and each skipped feature. The second command fails in each of these conditions:
+Run both commands after changing either facade rule file. A storefront bay can move a planter into a skating lane. The first command rebuilds the planting beds and solves both layouts independently. The game pairs each layout with its rules. Only `?facaderules=sample` loads the sample pair. For live rule edits also regenerate the building records with `node scripts/building-sources.mjs levels/beltline-eastside/`.
+
+The second command checks both variants and fails in each of these conditions.
 
 - A file is not the output of the rules.
 - A block has fewer objects than its `least` counts. The first Ponce block must have 6 grindable objects and 1 ramp.

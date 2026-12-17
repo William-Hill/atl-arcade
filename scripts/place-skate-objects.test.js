@@ -2,11 +2,11 @@
 // and the objects meet the acceptance criteria of the issue.
 
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { BEDS_OUT, BLOCKS, OUT, baseLevel, build, faults, mappedFeatures, meshOutline, plantingBeds } from "./place-skate-objects.mjs";
+import { describe, expect, it, vi } from "vitest";
+import { BEDS_OUT, BLOCKS, OUT, SAMPLE_OUT, baseLevel, build, faults, mappedFeatures, meshOutline, plantingBeds } from "./place-skate-objects.mjs";
 import { REACH_PROPS, createLevelEnv } from "../src/level/ground.js";
 import { BODY_REACH_PAD } from "../src/sim/skate/constants.js";
-import { levelProps, propObstacles } from "../src/level/geo/props.js";
+import * as props from "../src/level/geo/props.js";
 import { pointInRings } from "../src/level/geo/geo-ground.js";
 import { loadLevel } from "../src/level/levels.js";
 import { claimedProps } from "../src/level/skate-objects.js";
@@ -30,6 +30,44 @@ describe("scripts/place-skate-objects.mjs", () => {
     const loaded = await loadLevel("beltline-eastside");
     const base = baseLevel();
     for (const key of ["terrain", "strips", "areas", "crossings", "buildings", "skatepark"]) expect(JSON.stringify(base[key]), key).toBe(JSON.stringify(loaded[key]));
+  }, 60000);
+
+  it("solves the sample against its own props and leaves a live load unchanged", async () => {
+    const live = await loadLevel("beltline-eastside");
+    const before = JSON.stringify([live.buildings, live.skateObjects]);
+    const planned = baseLevel({ sample: true });
+    // Check what actually reaches the prop solver even if the eight final
+    // object positions are identical between variants.
+    const solve = vi.spyOn(props, "levelProps");
+    let generated;
+    try {
+      generated = build(BEDS, { sample: true });
+      expect(solve.mock.calls[0][0].buildings).toEqual(planned.buildings);
+    } finally {
+      solve.mockRestore();
+    }
+    expect(faults(generated, BEDS)).toEqual([]);
+    expect(`${JSON.stringify(generated, null, 2)}\n`).toBe(readFileSync(SAMPLE_OUT, "utf8"));
+    try {
+      vi.stubGlobal("location", { search: "?facaderules=sample" });
+      // The solves can give identical coordinates. Check which JSON module
+      // the game requests, supplying the fresh sample without mutating it.
+      const loadSample = vi.fn(() => ({ default: generated }));
+      vi.doMock("../levels/beltline-eastside/skate-objects.sample.json", loadSample);
+      const sample = await loadLevel("beltline-eastside");
+      expect(loadSample).toHaveBeenCalledOnce();
+      expect(sample.buildings).toEqual(planned.buildings);
+      expect(sample.buildings.find(b => b.id === "w1139043886").facadeRule.ref).toBe("w1139043886");
+      expect(sample.skateObjects.placements.map(p => [p.id, p.position, p.yaw])).toEqual(
+        generated.blocks.flatMap(b => b.objects.map(o => [o.id, o.position, o.yaw])),
+      );
+    } finally {
+      vi.doUnmock("../levels/beltline-eastside/skate-objects.sample.json");
+      vi.unstubAllGlobals();
+    }
+    expect(JSON.stringify([live.buildings, live.skateObjects])).toBe(before);
+    const again = await loadLevel("beltline-eastside");
+    expect(JSON.stringify([again.buildings, again.skateObjects])).toBe(before);
   }, 60000);
 
   it("has 6 or more grindable objects and 1 or more ramps on the first Ponce block", () => {
@@ -117,8 +155,8 @@ describe("the planting beds and the checks of --check", () => {
   it("has no prop collider in a lane, and a gap for the skater between each object and each prop", () => {
     const level = baseLevel();
     const claimed = new Set(PONCE.objects.filter((o) => o.feature.startsWith("n")).map((o) => o.feature));
-    const env = createLevelEnv(level, { placed: claimedProps(levelProps(level), claimed), reach: false });
-    const circles = propObstacles(env.props.filter((p) => !p.roof));
+    const env = createLevelEnv(level, { placed: claimedProps(props.levelProps(level), claimed), reach: false });
+    const circles = props.propObstacles(env.props.filter((p) => !p.roof));
     expect(circles.length).toBeGreaterThan(100);
     for (const o of PONCE.objects) {
       const model = MANIFEST.features[o.model];

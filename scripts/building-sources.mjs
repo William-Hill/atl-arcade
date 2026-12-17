@@ -23,7 +23,8 @@ import { pathToFileURL } from "node:url";
 import { buildingHeight, buildLevel, lidarByOsmId } from "./build-block.mjs";
 import { createProjection } from "../src/level/geo/projection.js";
 import { chooseStyle } from "../src/level/geo/styles.js";
-import { facadeRuleFor, parseFacadeRules } from "../src/level/geo/facade-rules.js";
+import { zone3Building } from "../src/level/geo/zone3/park.js";
+import { checkFacadeOverrides, facadeRuleFor, parseFacadeRules } from "../src/level/geo/facade-rules.js";
 import {
   HEIGHT_CONFIDENCE,
   cityAddressText,
@@ -62,6 +63,7 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
   // With the structures, each building has its parcel year built: the
   // LiDAR is skipped for a building from after the flights.
   const level = buildLevel(raw, { bbox, name, title: name, overture: overtureRows, heights, lidar: lidarRows, structures });
+  checkFacadeOverrides(rules, level.buildings);
   const proj = createProjection(level.origin);
   const tagsById = {};
   for (const e of raw.elements ?? []) tagsById[`${e.type === "way" ? "w" : "r"}${e.id}`] = e.tags ?? {};
@@ -122,12 +124,13 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
     // Facade: OSM has no material tag on this level, so the value is the
     // game facade style, which is a rule and not a survey.
     const material = tags["building:material"] ?? tags["building:facade:material"];
-    const ruled = material ? null : facadeRuleFor({ ...b, height: height.value }, rules);
+    const classified = name === "beltline-eastside" ? zone3Building(b) : b;
+    const ruled = material ? null : facadeRuleFor({ ...classified, height: height.value }, rules);
     const facade = material
       ? { value: material, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:material" }
       : ruled
         ? { value: ruled.style, source: "facade-rule", confidence: "low", ref: `levels/${name}/facade-rules.json ${ruled.source} ${ruled.ref} (a game style, not a surveyed material)` }
-        : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
+        : { value: chooseStyle({ id: b.id, name: b.name, type: classified.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
 
     // Address: the city points inside the footprint, else the OSM addr:* tags.
     let minX = Infinity;

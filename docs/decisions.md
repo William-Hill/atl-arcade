@@ -3903,6 +3903,12 @@ The stored screenshots now show the Ponce block after the #541 planting-bed fix.
 In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column shows the old code before #286. The right column shows the new T4 run. At all eight stops, the skater mesh has a depth of 0 cm inside the collision test shapes. The test measures the trunk, pole, car body, and wall proxy shapes from 0.1 m to 1.9 m over the base. The tree proxy omits root flare and branches. The gap from each collider is 0.292 m to 0.355 m (`nia.json`, `marcus.json`).
 
 
+### December 17, 2026 · Match facade rules and skate objects to the same level (#520)
+
+Reject an unknown override during level loading and source generation. An exact footprint takes priority over its parent OSM ID, then the first matching rule wins. Use Zone 3’s East Avenue classification for rule matching and the fallback style. Keep the original OSM type in the source record.
+
+Generate both skate layouts offline after either rule file changes. The sample query loads its own layout because a storefront can move sidewalk props. A rule gable changes clearance and removes the body parapet only where it fits. Keep the street entrance and shop signs below it. Leave the live rules empty and preserve the pass 8 sash and the cloud T4 references. Check actual kit and landmark load state before comparing [local captures and geometry](art-loop/reports/pass-20-facade-validation/README.md).
+
 ### December 9, 2026 · The facade-rules baseline comes from the cloud T4 (#520)
 
 The owner chose the cloud Tesla T4 as the machine for the stored screenshots. The 4 baselines in `e2e/__screenshots__/facade-rules/*-default.webp` now come from the T4 at `main` `c66ded43`, and `baseline.json` records the WebGL renderer of the baseline: `ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA Tesla T4 (0x00001EB8)), NVIDIA)`. `e2e/facade-rules.spec.js` skips the baseline check when the browser has a different renderer, because two GPUs draw different pixels. The sample test still runs on all renderers.

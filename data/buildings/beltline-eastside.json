@@ -40671,7 +40671,7 @@
     "ref": "(height - 1 m) / 3.2 m"
    },
    "facade": {
-    "value": "modern-apartment",
+    "value": "shotgun-house",
     "source": "style-rule",
     "confidence": "low",
     "ref": "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)"
@@ -40715,7 +40715,7 @@
     "ref": "(height - 1 m) / 3.2 m"
    },
    "facade": {
-    "value": "modern-apartment",
+    "value": "shotgun-house",
     "source": "style-rule",
     "confidence": "low",
     "ref": "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)"

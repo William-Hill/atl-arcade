@@ -87,12 +87,17 @@ export function buildSkatepark(level) {
   return { decks, manualPad };
 }
 
+// Share the final building classification with the offline source generator.
+// The raw OSM type still belongs in the source record.
+const eastAvenueRowhouses = new Set(["w973976336", "w973976337"]);
+export function zone3Building(building) {
+  return eastAvenueRowhouses.has(building.id) ? { ...building, type: "terrace", roofShape: "gabled" } : building;
+}
+
 export function withEastsideZone3(level) {
   const { decks, manualPad } = buildSkatepark(level);
   const strips = level.strips.map((way) => way.id === "w182470307" ? { ...way, width: 5.4 } : way);
-  const eastAvenueRowhouses = new Set(["w973976336", "w973976337"]);
-  const buildings = level.buildings.map((building) =>
-    eastAvenueRowhouses.has(building.id) ? { ...building, type: "terrace", roofShape: "gabled" } : building);
+  const buildings = level.buildings.map(zone3Building);
   return {
     ...level,
     buildings,

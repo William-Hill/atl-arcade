@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-17",
+  "session": "December 16–17, 2026, America/New_York",
+  "base": "5e07d6ecc60a3fb2119945fd5ed73cc60756938b",
+  "branch": "codex/pass-20-facade-validation",
+  "tool": "Skate ATL, Three.js, Vite, Node 24.22.2, Playwright headless Chromium 153.0.8010.12, ANGLE Metal on Apple M4 Max, Sharp",
+  "prompt": "Verify live facade parity, sample rules and placement before hero street work. Match four fixed cameras and the pass 8 desktop and emulated phone rides.",
+  "credits": "Skate ATL game and existing art. Map © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). City of Atlanta, USGS 3DEP, Overture Maps Foundation and Fulton County. See data/buildings/beltline-eastside.json and the pass 8 provenance. No new art.",
+  "files": {
+    "eaves.png": "Two lossless native-resolution crops of the Inman sample, before above after. Source rectangle x 20, y 195, width 780, height 180.",
+    "facades.jpg": "Fixed PBR views from e2e/facade-rules.spec.js, resized into a contact sheet by compare.mjs. Columns are live and sample before, then live and sample after. Rows are Venkman's, Signal House, Overline and Inman Park.",
+    "*-pbr-*.jpg": "Unmodified JPEG captures from pass-8-building-detail/capture.mjs, southbound tick 180. Separate pages for stills and timing.",
+    "measurements.json": "compare.mjs checks the raw captures and records geometry.mjs SHA-256 digests, ride statistics and fixed-camera RGB change fractions."
+  }
+}

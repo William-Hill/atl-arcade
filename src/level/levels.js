@@ -10,24 +10,19 @@ import { withHistoricDistricts } from "./geo/historic-districts.js";
 import { withStyleDistricts } from "./geo/styles.js";
 import { withFacadeRules } from "./geo/facade-rules.js";
 
-// `?facaderules=sample` loads the sample rule file of the level instead of
-// its rule file (levels/<level>/facade-rules.sample.json, issue #318), for
-// the screenshot check and for agents that try a rule.
-function facadeRulesVariant() {
-  return new URLSearchParams(globalThis.location?.search ?? "").get("facaderules") === "sample" ? "sample" : null;
-}
-
 export const LEVELS = {
   greybox: async () => GREYBOX,
   "beltline-eastside": async () => {
+    // Storefront props affect placement. Select the matching pair once (#520).
+    const sample = new URLSearchParams(globalThis.location?.search ?? "").get("facaderules") === "sample";
     const [level, canopy, skatepark, features, skateObjects, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
       import("../../levels/beltline-eastside/skatepark.json"),
       import("../../assets/skate-features/features.json"),
-      import("../../levels/beltline-eastside/skate-objects.json"),
+      sample ? import("../../levels/beltline-eastside/skate-objects.sample.json") : import("../../levels/beltline-eastside/skate-objects.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
-      facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
+      sample ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
       import("./geo/inman-junction.js"),
       import("./geo/inman-south-paving.js"),
       import("./geo/dobbs-access.js"),

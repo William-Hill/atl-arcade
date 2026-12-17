@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { chooseStyle } from "../src/level/geo/styles.js";
+import { loadLevel } from "../src/level/levels.js";
+import { withFacadeRules } from "../src/level/geo/facade-rules.js";
 import { buildLevel } from "./build-block.mjs";
 import { buildSources, reportText, sourceFile } from "./building-sources.mjs";
 import { createProjection } from "../src/level/geo/projection.js";
@@ -86,7 +89,7 @@ describe("building source file: beltline-eastside (#88)", () => {
     expect(FILE.buildings.r15445924.floors).toMatchObject({ value: 6, confidence: "low" });
   });
 
-  it("rebuilds the committed source file and report from the cached inputs, byte for byte", () => {
+  function inputs() {
     const fetch = read("levels/beltline-eastside/raw/fetch.json");
     const overture = read("levels/beltline-eastside/raw/overture.json");
     const city = read("levels/beltline-eastside/raw/city-addresses.json");
@@ -95,7 +98,49 @@ describe("building source file: beltline-eastside (#88)", () => {
     const lidar = read("levels/beltline-eastside/raw/lidar-heights.json");
     const structures = read("levels/beltline-eastside/raw/fulton-structures.json");
     const name = "beltline-eastside";
-    const { records, stats, disagreements } = buildSources({ raw, bbox: fetch.bbox, name, overture, heights, city, lidar, structures });
+    return { raw, bbox: fetch.bbox, name, overture, heights, city, lidar, structures };
+  }
+
+  it("uses the game classification for every rule match, including East Avenue", async () => {
+    const facadeRules = { rules: [
+      { id: "apartments", match: { type: "apartments" }, style: "glass-office" },
+      { id: "row", match: { type: "terrace" }, style: "brick-loft" },
+      ...read("levels/beltline-eastside/facade-rules.sample.json").rules,
+    ] };
+    const { records } = buildSources({ ...inputs(), facadeRules });
+    const game = withFacadeRules(await loadLevel("beltline-eastside"), facadeRules);
+    const matched = game.buildings.filter(b => b.facadeRule);
+    const actual = records.filter(r => r.facade.source === "facade-rule");
+    expect(actual.map(r => r.id)).toEqual(matched.map(b => b.id));
+    for (const [i, { id, facadeRule }] of matched.entries()) {
+      expect(actual[i].facade.value, id).toBe(facadeRule.style);
+      expect(actual[i].facade.ref, id).toContain(` ${facadeRule.source} ${facadeRule.ref} (`);
+    }
+    expect(actual.filter(r => r.facade.value === "brick-loft" && r.facade.ref.includes(" rule row ")).map(r => r.id))
+      .toEqual(["w887718745", "w887718751", "w973976336", "w973976337"]);
+  });
+
+  it("records the game style for unruled East Avenue terraces while preserving the OSM type", async () => {
+    const game = await loadLevel("beltline-eastside");
+    const { records } = buildSources(inputs());
+    for (const id of ["w973976336", "w973976337"]) {
+      const b = game.buildings.find(b => b.id === id);
+      expect(b.type).toBe("terrace");
+      expect(records.find(r => r.id === id)).toMatchObject({
+        type: "apartments", facade: { value: chooseStyle(b), source: "style-rule" },
+      });
+    }
+  });
+
+  it("rejects an unknown override when generating provenance", () => {
+    const facadeRules = { overrides: { w113904388: { style: "church" } } };
+    expect(() => buildSources({ ...inputs(), facadeRules })).toThrow(/override "w113904388"/);
+  });
+
+  it("rebuilds the committed source file and report from the cached inputs, byte for byte", () => {
+    const data = inputs();
+    const { name, overture, city, lidar } = data;
+    const { records, stats, disagreements } = buildSources({ ...data, facadeRules: read("levels/beltline-eastside/facade-rules.json") });
     expect(`${JSON.stringify(sourceFile({ name, records, stats, overture, city, lidar }), null, 1)}\n`).toBe(readFileSync(resolve(ROOT, "data/buildings/beltline-eastside.json"), "utf8"));
     expect(reportText({ name, stats, disagreements })).toBe(readFileSync(resolve(ROOT, "data/buildings/beltline-eastside.report.md"), "utf8"));
   });

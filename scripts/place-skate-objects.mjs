@@ -1,6 +1,7 @@
 // Places the skate objects of a level block on real mapped features (#14).
 //
 //   node scripts/place-skate-objects.mjs            writes levels/beltline-eastside/skate-objects.json
+//                                                   levels/beltline-eastside/skate-objects.sample.json
 //                                                   and levels/beltline-eastside/planting-beds.json
 //   node scripts/place-skate-objects.mjs --check    fails when a file is not the output of the rules,
 //                                                   when an object is in a planting bed, or when a
@@ -44,6 +45,7 @@ import { PLACEMENT, RULES, footprintRect, placeSkateObjects, ringTouchesRect } f
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const DIR = "../levels/beltline-eastside/";
 export const OUT = new URL(`${DIR}skate-objects.json`, import.meta.url);
+export const SAMPLE_OUT = new URL(`${DIR}skate-objects.sample.json`, import.meta.url);
 export const BEDS_OUT = new URL(`${DIR}planting-beds.json`, import.meta.url);
 
 // The first block of the Eastside Trail: 175 m of the trail way from the
@@ -53,12 +55,13 @@ export const BEDS_OUT = new URL(`${DIR}planting-beds.json`, import.meta.url);
 export const BLOCKS = [{ id: "ponce", name: "Ponce City Market to North Avenue", way: "w83291378", from: [-111, -894], meters: 175, least: { grindable: 6, ramp: 1 } }];
 
 // The level as src/level/levels.js loads it, with no skate object.
-export function baseLevel() {
+export function baseLevel({ sample = false } = {}) {
   const level = withSkatepark(withStyleDistricts(withHistoricDistricts(withCanopy(read(`${DIR}level.json`), read(`${DIR}canopy.json`)), read(`${DIR}historic-districts.json`))), read(`${DIR}skatepark.json`), read("../assets/skate-features/features.json"));
   const access = withZone7(withEastsideZone1(withMcGruderAccess(withDobbsAccess(withInmanSouthPaving(withInmanJunction(level))))));
   // The facade rules (#318): a rule can change the bay of a storefront, and
   // thus the planters on its sidewalk. The placement reads the same props as the game.
-  return withFacadeRules(withEastsideZone6(withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access))))), read(`${DIR}facade-rules.json`));
+  const rules = read(`${DIR}${sample ? "facade-rules.sample.json" : "facade-rules.json"}`);
+  return withFacadeRules(withEastsideZone6(withEastsideZone5(withEastsideZone4(withEastsideZone3(withEastsideZone2(access))))), rules);
 }
 
 // The mapped features of the raw OpenStreetMap files, in level meters.
@@ -122,8 +125,8 @@ export function plantingBeds() {
 // The tags that a rule reads, for the output file.
 const KEEP = /^(amenity|bicycle_parking|capacity|highway|footway|ramp|ramp:wheelchair|handrail.*|building|name|surface)$/;
 
-export function build(beds = plantingBeds()) {
-  const level = baseLevel();
+export function build(beds = plantingBeds(), options) {
+  const level = baseLevel(options);
   const manifest = read("../assets/skate-features/features.json");
   const features = mappedFeatures(level);
   // A rail at a bicycle parking node stands in for the rack prop of that node.
@@ -169,18 +172,23 @@ export function faults(data, beds, manifest = read("../assets/skate-features/fea
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const beds = plantingBeds();
   const bedsText = `${JSON.stringify(beds)}\n`;
-  const text = `${JSON.stringify(build(beds), null, 2)}\n`;
-  const found = faults(JSON.parse(text), beds);
+  const data = build(beds);
+  const sample = build(beds, { sample: true });
+  const text = `${JSON.stringify(data, null, 2)}\n`;
+  const sampleText = `${JSON.stringify(sample, null, 2)}\n`;
+  const found = [...faults(data, beds), ...faults(sample, beds).map(f => `sample: ${f}`)];
+
   if (process.argv.includes("--check")) {
     if (readFileSync(BEDS_OUT, "utf8") !== bedsText) found.push("planting-beds.json is not the output of scripts/ponce-trial-geometry.mjs. Run: node scripts/place-skate-objects.mjs");
     if (readFileSync(OUT, "utf8") !== text) found.push("skate-objects.json is not the output of the placement rules. Run: node scripts/place-skate-objects.mjs");
+    if (readFileSync(SAMPLE_OUT, "utf8") !== sampleText) found.push("skate-objects.sample.json is stale. Run: node scripts/place-skate-objects.mjs");
     for (const f of found) console.error(f);
     if (found.length) process.exit(1);
-    console.log("skate-objects.json and planting-beds.json are the output of the placement rules. Each block has its minimum counts, and no object stands in a planting bed.");
+    console.log("Live and sample skate objects and planting-beds.json are the output of the placement rules. Each block has its minimum counts, and no object stands in a planting bed.");
   } else {
     writeFileSync(BEDS_OUT, bedsText);
     writeFileSync(OUT, text);
-    const data = JSON.parse(text);
+    writeFileSync(SAMPLE_OUT, sampleText);
     console.log(`${beds.beds.length} planting beds`);
     for (const b of data.blocks) {
       console.log(`${b.id}: ${b.objects.length} objects`);

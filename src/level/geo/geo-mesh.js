@@ -14,6 +14,7 @@ import { JOIN_LIFT, streetJunctions } from "./junctions.js";
 import { medianMesh, medianStrips } from "./medians.js";
 import { piecePoints, rampMesh, sidewalkLayout } from "./curbs.js";
 import { approachTrims, bridgeLayout, bridgeLayouts, densify, parapetRuns, ribbonEdges, slicePolyline, trimPolyline } from "./bridges.js";
+import { hasGableRoof } from "./roof-plan.js";
 import { claimedIds } from "./landmarks.js";
 
 export const GEO_TILE = 125; // m. Small enough that the camera culls most of the draped terrain.
@@ -733,7 +734,10 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       const blank = mural ? { edge: mural.edge, from: mural.floor0 } : null;
       const span = buildingSpan(level, b);
       // The OSM level count, when it fits the height (styles.js floorCount()).
-      const facade = { style: STYLE_INDEX[style.id], bay: style.bay, floorHeight: style.floorHeight, floors: floorCount(b, style, span.top - span.base), parapet: style.parapet, corniceColor: style.trim, blank };
+      // Leave unruled buildings unchanged. A rule gable replaces the parapet
+      // only when it fits the same limits as the kit and roof props.
+      const parapet = b.facadeRule && hasGableRoof(b, style) ? 0 : style.parapet;
+      const facade = { style: STYLE_INDEX[style.id], bay: style.bay, floorHeight: style.floorHeight, floors: floorCount(b, style, span.top - span.base), parapet, corniceColor: style.trim, blank };
       // The plinth is cast stone: the style trim, a little darker.
       const plinth = { bottom: span.foot, color: style.trim.map((c) => c * PLINTH_SHADE) };
       const body = extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.base, top: span.top }, { color, roofColor: roofColorOf(style, color), facade, plinth });

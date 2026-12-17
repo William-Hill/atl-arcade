@@ -1,0 +1,227 @@
+{
+  "geometry": {
+    "buildings": "6627ca22627136ccd954c18e22fed6d0b179939893ddc10fd5d1a2e6104054f9",
+    "bodies": "817d48cafa5f7af012762a711c984606a5a958d286734227508a589289aabfe5",
+    "kit": "74c425f9465db9856cfc18f89d5b0f1ba08267342773983210297798ef84a451",
+    "detail": "f14d9b33073660d101a68b22dfe069d5b62f613c068f978318d9cbbd19b4ade1",
+    "counts": {
+      "cornice": 210,
+      "coping": 257,
+      "belt": 107,
+      "roof": 739,
+      "sill": 70634,
+      "pier": 9565,
+      "crown": 21,
+      "bulkhead": 14,
+      "sign": 1859,
+      "awning": 159,
+      "lintel": 2666,
+      "head": 68406,
+      "stack": 210,
+      "door": 99,
+      "step": 99,
+      "sconce": 1613,
+      "vent": 1010,
+      "porch": 230,
+      "solar": 147,
+      "muralFrame": 0,
+      "turret": 53
+    }
+  },
+  "tiers": {
+    "high-pbr": {
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "version": "153.0.8010.12",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "query": "level=beltline&run=free&quality=high&look=pbr&skater=nia&npcseed=1&time=14&weather=clear&season=summer&date=10-15&governor=0&buildin=0&intro=0&mute=1&teach=0",
+      "render": {
+        "quality": "high",
+        "look": "pbr",
+        "lite": false,
+        "pixelRatio": 1,
+        "post": "full",
+        "rung": null,
+        "ladder": null,
+        "lastMedianMs": null,
+        "lookDown": null
+      },
+      "before": {
+        "readyMs": 4554,
+        "loadedMs": 5701,
+        "frames": 1260,
+        "fps": 60,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "warnings": [
+          "facade kit GLB not loaded in 3000 ms; the procedural kit stays"
+        ]
+      },
+      "after": {
+        "readyMs": 4392,
+        "loadedMs": 6520,
+        "frames": 1260,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "warnings": [
+          "facade kit GLB not loaded in 3000 ms; the procedural kit stays"
+        ]
+      },
+      "matched": 24,
+      "south180": {
+        "cam": [
+          -143.77144314695903,
+          36.04604595821589,
+          761.5609286407802
+        ],
+        "pos": [
+          -145.56227386924445,
+          33.26199128168368,
+          769.599353794365
+        ],
+        "tick": 180,
+        "kit": {
+          "on": true,
+          "loaded": true,
+          "instances": 61356,
+          "buildings": 814,
+          "near": 25,
+          "shown": 1182,
+          "lod1": 22,
+          "drawCalls": 2,
+          "triangles": 60940
+        },
+        "depth": {
+          "tiles": 390,
+          "near": 9,
+          "nearTriangles": 9140
+        },
+        "info": {
+          "calls": 248,
+          "triangles": 1067031,
+          "textures": 372,
+          "geometries": 507
+        }
+      }
+    },
+    "phone-pbr": {
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "version": "153.0.8010.12",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&npcseed=1&time=14&weather=clear&season=summer&date=10-15&governor=0&buildin=0&intro=0&mute=1&teach=0",
+      "render": {
+        "quality": "phone",
+        "look": "pbr",
+        "lite": true,
+        "pixelRatio": 1,
+        "post": "lite",
+        "rung": null,
+        "ladder": null,
+        "lastMedianMs": null,
+        "lookDown": null
+      },
+      "before": {
+        "readyMs": 1937,
+        "loadedMs": 2673,
+        "frames": 1260,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "warnings": []
+      },
+      "after": {
+        "readyMs": 2146,
+        "loadedMs": 2848,
+        "frames": 1260,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "warnings": []
+      },
+      "matched": 24,
+      "south180": {
+        "cam": [
+          -143.77144314695903,
+          36.04604595821589,
+          761.5609286407802
+        ],
+        "pos": [
+          -145.56227386924445,
+          33.26199128168368,
+          769.599353794365
+        ],
+        "tick": 180,
+        "kit": {
+          "on": false,
+          "loaded": false,
+          "instances": 0,
+          "buildings": 0,
+          "near": 0,
+          "shown": 0,
+          "lod1": 0,
+          "drawCalls": 0,
+          "triangles": 0
+        },
+        "depth": {
+          "tiles": 0,
+          "near": 0,
+          "nearTriangles": 0
+        },
+        "info": {
+          "calls": 140,
+          "triangles": 365987,
+          "textures": 318,
+          "geometries": 315
+        }
+      }
+    }
+  },
+  "cameras": {
+    "venkmans-street": {
+      "liveDelta": 0.000042317708333333335,
+      "sampleDelta": 0.000048828125,
+      "effectBefore": 0.04969401041666666,
+      "effectAfter": 0.04968532986111111,
+      "repeatLiveDelta": 0.00004123263888888889,
+      "repeatSampleDelta": 0.00004991319444444445
+    },
+    "signal-house-mid": {
+      "liveDelta": 0.0000010850694444444444,
+      "sampleDelta": 0.000004340277777777778,
+      "effectBefore": 0.18237413194444443,
+      "effectAfter": 0.1823556857638889,
+      "repeatLiveDelta": 0.00001953125,
+      "repeatSampleDelta": 0.000028211805555555554
+    },
+    "overline-mid": {
+      "liveDelta": 0.000002170138888888889,
+      "sampleDelta": 0,
+      "effectBefore": 0.5139724392361111,
+      "effectAfter": 0.5140028211805555,
+      "repeatLiveDelta": 0,
+      "repeatSampleDelta": 0
+    },
+    "inman-house-street": {
+      "liveDelta": 0,
+      "sampleDelta": 0.0020681423611111113,
+      "effectBefore": 0.15434895833333334,
+      "effectAfter": 0.15578125,
+      "repeatLiveDelta": 0,
+      "repeatSampleDelta": 0.0000010850694444444444
+    }
+  }
+}

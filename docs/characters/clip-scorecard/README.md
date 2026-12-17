@@ -1,5 +1,7 @@
 # Blind clip scorecard, baseline (#451), 2026-11-29
 
+[Current follow-ups for all 26 pairs](follow-ups.md) · [Pass 19 evidence](../../art-loop/reports/pass-19-clip-scorecard/README.md). The grouped drafts below record the original plan.
+
 This is a measure only. No clip and no GLB changed. #447 finds skin faults by number; this scorecard finds what a player sees.
 
 **AI judges do not replace the review by real skaters** (AGENTS.md). **They cannot confirm that a dance is true to Atlanta** (#22, #116). The scores below are a baseline for the owner, not a release gate.

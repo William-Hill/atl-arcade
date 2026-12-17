@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { QUALITY } from "./quality.js";
 
 // Far tree impostors (#281). The props hide past PROP_DRAW_DISTANCE
 // (geo-view.js). Past that distance, each tree shows as a flat card with a
@@ -21,10 +22,23 @@ import * as THREE from "three";
 //   only when the camera moves `step` meters. The shader gives the exact
 //   fade of each card in each frame.
 
-// The far edge of the layer (m). The near edge is the prop draw distance.
-export const FAR_TREE_DISTANCE = 450;
+// Default for the atlas bake and callers without a tier.
+export const FAR_TREE_DISTANCE = QUALITY.high.far;
 // The fade bands (m) and the camera move (m) that starts a new pick.
 export const FAR_TREES = { nearBand: 20, farBand: 60, step: 10 };
+
+// Follow the tier even in the fog-free overview, which extends the camera
+// to 4 km for inspection. Keep the short tiers' fade within the last metre
+// so screen-door grain doesn't show through the dense fog (#281).
+export function farTreeOptions(quality, params) {
+  const enabled = params.get("farTrees") ?? (quality === "low" ? "0" : "1");
+  return {
+    farTrees: enabled !== "0" && params.get("view") !== "iso",
+    farTreeDistance: QUALITY[quality].far,
+    farTreeBand: quality === "high" ? FAR_TREES.farBand : 1,
+  };
+}
+
 // The two cells of the impostor atlas, left to right: the kind, and the
 // procedural tree (src/level/geo/trees.js) of the bake.
 export const IMPOSTOR_CELLS = [

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate ATL · Eastside tree line</title>
+<style>
+  * { box-sizing: border-box }
+  body { background: #10231f; color: #f9f6e6; font: 16px/1.5 system-ui, sans-serif; margin: auto; padding: 4vw; max-width: 1620px }
+  header, nav, .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+  h1, h2, p { margin: 0 }
+  h1 { font-size: clamp(28px, 4vw, 60px); letter-spacing: -.04em; line-height: 1.1; margin: .2em 0 .4em }
+  h2 { margin-top: 2em }
+  span, a { color: #c9f876 }
+  small, p { color: #c9d8d3 }
+  select, button { background: #203b34; color: inherit; font: inherit; border: 1px solid #78988c; padding: .45em .7em; border-radius: 6px; cursor: pointer }
+  button[aria-pressed=true] { background: #c9f876; color: #10231f }
+  nav { margin: 1rem auto }
+  img, video { display: block; width: 100%; margin: .8em 0; background: #162e28 }
+  #still { aspect-ratio: 16/9; object-fit: contain }
+  .strip { overflow: auto; background: #0b1916; margin: 1rem 0 }
+  .strip img { width: 1920px; height: 164px; object-fit: cover; object-position: center 47%; margin: 2px auto }
+  .colors { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); gap: 16px; margin-top: 1em }
+  .sample { aspect-ratio: 106/68; background-size: 1811.32% auto; background-position: 40.298% 56.225%; background-repeat: no-repeat }
+  footer { margin: 2em 0 }
+</style>
+<header><span>SKATE ATL &nbsp; / &nbsp; PASS 14</span><a href="README.md">Measurements and method</a></header>
+<h1>Eastside tree line</h1>
+<p>Look beyond the green slope between the two office buildings. Switch views to check the trail and the phone tier.</p>
+<nav>
+  <select id="view" aria-label="Camera">
+    <option value="high-ridge-225">High · Southwest ridge</option>
+    <option value="high-overview">High · Above the park</option>
+    <option value="high-slope">High · Trail</option>
+    <option value="phone-overview">Phone · Above the park</option>
+  </select>
+  <div class="row">
+    <button data-mode="before">Before</button><button data-mode="after">After</button><button data-mode="off">Cards off</button>
+  </div>
+</nav>
+<a id="full"><img id="still" alt=""></a>
+<p id="caption" aria-live="polite"></p>
+<h2>Horizon at native resolution</h2>
+<p>Before above, after below. Scroll sideways to follow the crowns.</p>
+<div class="strip">
+  <img src="before-high-ridge-225.jpg" alt="Hillside with the old 450 m cutoff">
+  <img src="after-high-ridge-225.jpg" alt="Hillside with the 650 m fade">
+</div>
+<h2>Summer blooms and haze</h2>
+<p>At 274 m the light crown behind the pink one stays pale with card fog removed. It turns green in spring.</p>
+<div class="colors">
+  <div><div class="sample" style="background-image:url(after-high-overview.jpg)"></div>Summer</div>
+  <div><div class="sample" style="background-image:url(after-default-clear-overview.jpg)"></div>Summer · card fog off</div>
+  <div><div class="sample" style="background-image:url(after-spring-overview.jpg)"></div>Spring</div>
+  <div><div class="sample" style="background-image:url(after-off-overview.jpg)"></div>Cards off</div>
+</div>
+<h2>360° ridge pan</h2>
+<p>Before above, after below. High shows the horizon strip. The phone emulator shows the full frame.</p>
+<video controls muted loop playsinline preload="metadata" src="high.mp4" aria-label="High pan"></video>
+<video controls muted loop playsinline preload="metadata" src="phone.mp4" aria-label="Phone pan"></video>
+<footer><small>Skate ATL · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · City of Atlanta Department of City Planning · USGS 3DEP · Overture Maps Foundation · <a href="provenance.json">Credits</a></small></footer>
+<script>
+  const view = document.querySelector("#view");
+  const buttons = [...document.querySelectorAll("button")];
+  const still = document.querySelector("#still");
+  let mode = "after";
+  function show(next) {
+    const phone = view.value.startsWith("phone");
+    mode = phone && next === "off" ? "after" : next;
+    const range = mode === "off" ? "Disabled" : phone ? "320 m" : mode === "before" ? "450 m" : "650 m";
+    for (const b of buttons) {
+      b.setAttribute("aria-pressed", b.dataset.mode === mode);
+      b.hidden = phone && b.dataset.mode === "off";
+    }
+    const url = mode === "off" ? view.value.replace("high-", "after-off-") : mode + "-" + view.value;
+    still.src = document.querySelector("#full").href = url + ".jpg";
+    still.alt = view.selectedOptions[0].text + " · " + mode + " · " + range;
+    document.querySelector("#caption").textContent = still.alt + " · Open image for original size";
+  }
+  view.onchange = () => show(mode);
+  for (const b of buttons) b.onclick = () => show(b.dataset.mode);
+  show(mode);
+</script>
+</html>

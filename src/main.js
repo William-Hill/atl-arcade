@@ -52,7 +52,7 @@ import { createSkateparkView } from "./render/skatepark-view.js";
 import { meshWorkerCount, startGeoMeshBuild, startLevelProps } from "./level/geo/geo-mesh-async.js";
 import { buildingSpan, terrainOf } from "./level/geo/terrain.js";
 import { FAR_TERRAIN_BUILD, createGeoLights, createGeoView, loadPropTemplates } from "./render/geo-view.js";
-import { FAR_TREE_DISTANCE } from "./render/far-trees.js";
+import { farTreeOptions } from "./render/far-trees.js";
 import { LANDMARK_LOAD_MARGIN, createLandmarksView } from "./render/landmarks-view.js";
 import { createLandmarkModels } from "./render/landmark-models.js";
 import { createEastsideZone1Art } from "./render/eastside-zone-1.js";
@@ -493,10 +493,6 @@ const geoMeshes = geo ? await meshBuild.meshes : null;
 performance.mark("atl:meshes");
 // Before the level view: its main-thread build leaves the other CPUs free.
 bakeEnvironment?.();
-// ?farTrees=0 leaves out the far tree cards (#281). The cards end at the
-// far plane of the tier, and the iso map bake does not show them. The low
-// tier has no cards (they cost about 10% of the SwiftShader frame, in thick
-// fog); ?farTrees=1 turns them on there.
 // The build-in (src/render/build-in.js): the buildings land one by one from
 // the spawn out. ?buildin=0 turns it off, ?buildin=1 on. It is off in an
 // automated browser, in an art trial, with a fixed camera, and with reduced
@@ -525,7 +521,7 @@ const defer = {
     return texture;
   }),
 };
-const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, ...farTreeOptions(quality, params) }) : createLevelView(level);
 if (!geo) {
   const { dressPark } = await import("./render/park.js");
   dressPark(levelView, level, { spectators: params.get("npcs") !== "0" });

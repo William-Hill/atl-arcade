@@ -4801,6 +4801,12 @@ On an angled rail the skater can face the midpoint before the chase camera catch
 
 Keep the current input and scoring rules. All 56 scripted taps on or after contact started a dance. Earlier TRICK taps include valid grabs and intentional late-grab exclusions. There is no player evidence for a style queue. The [matched rides, timing sweep and HUD-hidden review](art-loop/reports/pass-4-game-feel/README.md) leave human learning, cue recognition and sustained device tests open under #266, #596 and #597.
 
+## 2026-12-16 — Carry the Eastside tree line to the tier fog end (#288)
+
+Use the quality tier’s far plane for the distant tree cards. On High the final 60 m fade now runs from 590 to 650 m. Phone keeps its 319–320 m fade. Low still omits cards unless requested. Keep the map bake free of cards and the fog-free inspection camera independent of the tree budget. Preserve the 180–200 m handoff, species, placement, near foliage and Pass 9 shapes.
+
+The [Pass 14 ridge pan and measurements](art-loop/reports/pass-14-distant-trees/README.md) show where the old cap cut through the hillside. At the overview the existing batch adds 1,475 cards and 2,950 triangles. The median stayed at 59.9 FPS on the M4 Max. Keep the pale summer crape myrtles. The same crowns turn green in spring, while fog softens the entire distant tree line.
+
 ## 2026-12-16 — Shape the Eastside crowns and planting edges from the skating camera
 
 Vary the outer branch groups by species and variant before the desktop tree atlas bake. On phone, replace the intersecting intermediate cards with a 60-triangle trunk and crown fitted to the same near cores. Keep the leaf and bloom cuts, seasonal colors, tree positions and clearance rules. Retain the three shrub forms with uneven shoulders and a lower edge that sinks into the turf. Give sedges and flowers lighter contact on the existing ground map. Keep all 3,821 clumps, pass 5 flower choices and existing detail distances.

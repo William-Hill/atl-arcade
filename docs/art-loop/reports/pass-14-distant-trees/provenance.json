@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-16",
+  "tool": "Node 24.22.2, Three.js, Playwright headless Chromium 153.0.8010.12, Apple M4 Max via ANGLE Metal. FFmpeg libx264 for stacked pans, Sharp for pixel counts.",
+  "prompt": "Check Eastside card coverage at the tier far plane. Match trail and elevated views, rotate above the ridge, compare summer and spring and isolate card fog. Measure whole-frame costs and repeat seeded Nia rides.",
+  "source": "Before 3dfeb6158cef225435d1859f697983a1a4bf3b9f. After local codex/pass-14-distant-trees. Historical palette check uses the procedural code at 01ca2416. No generated or imported art.",
+  "credits": "Skate ATL assets and procedural scenery. Map data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. City of Atlanta Department of City Planning, Urban Tree Canopy 2018, land use and streets. Elevation and heights from USGS 3DEP LiDAR and Overture Maps Foundation.",
+  "method": "capture.mjs with the fixed camera and held clock. High stills at 1920 × 1080, phone touch emulation at 844 × 390. After-off omits cards. After-default-clear removes only their fog. After-trial sets the last fade to one metre in the browser only. The six-second pan pairs show before above after. High uses a native 1280 × 320 crop from y=178, phone uses the full frame. See README.md and views.json for cameras and queries. Separate timings from pass 9 capture.mjs and unmodified scripts/prop-perf.mjs."
+}

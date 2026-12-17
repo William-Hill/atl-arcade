@@ -3901,7 +3901,7 @@ In `reports/city-clipping-286/<skater>-before-after.jpg`, the left column shows 
 
 ### December 17, 2026 · Match facade rules and skate objects to the same level (#520)
 
-Reject an unknown override during level loading and source generation. An exact footprint takes priority over its parent OSM ID, then the first matching rule wins. Use Zone 3’s East Avenue classification for rule matching and keep the original OSM type in the source record.
+Reject an unknown override during level loading and source generation. An exact footprint takes priority over its parent OSM ID, then the first matching rule wins. Use Zone 3’s East Avenue classification for rule matching and the fallback style. Keep the original OSM type in the source record.
 
 Generate both skate layouts offline after either rule file changes. The sample query loads its own layout because a storefront can move sidewalk props. A rule gable changes clearance and removes the body parapet only where it fits. Keep the street entrance and shop signs below it. Leave the live rules empty and preserve the pass 8 sash and the cloud T4 references. Check actual kit and landmark load state before comparing [local captures and geometry](art-loop/reports/pass-20-facade-validation/README.md).
 

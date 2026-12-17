@@ -1043,7 +1043,7 @@ export const VICTORIAN = {
 // turret (true or false), the corner of the turret (`turretEnd` 1 is the
 // end of the wall, 0 the start), its radius `r`, and the porch wrap end
 // (the other corner). Deterministic for a building id.
-export function victorianPlan(id, ring, edge) {
+export function victorianPlan(id, ring, edge, allowTurret = true) {
   const T = VICTORIAN.turret;
   const n = ring.length;
   const w = wallOf(ring, edge);
@@ -1052,7 +1052,7 @@ export function victorianPlan(id, ring, edge) {
   // outsideCorner(ring, i) is the corner between wall i and wall i + 1.
   const corner = (end) => (end ? edge : (edge - 1 + n) % n);
   const r = Math.min(T.maxR, Math.max(T.minR, w.len * T.radius));
-  const turret = (h >>> 1) % 100 < T.chance && w.len >= T.minWall && outsideCorner(ring, corner(turretEnd));
+  const turret = allowTurret && (h >>> 1) % 100 < T.chance && w.len >= T.minWall && outsideCorner(ring, corner(turretEnd));
   const wrapEnd = 1 - turretEnd;
   return { turret, turretEnd, r, wrapEnd, wrapCorner: outsideCorner(ring, corner(wrapEnd)) };
 }
@@ -1534,7 +1534,7 @@ function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, fro
   const flat = roofForm(b, style) === "flat";
   const pitch = flat ? 0 : roofAngle;
   const edge = front?.edge ?? longestWall(ring);
-  const plan = victorianPlan(b.id, ring, edge);
+  const plan = victorianPlan(b.id, ring, edge, !flat);
   const wall = wallColor(style, b.id);
   const accent = style.accents[hash32(`${b.id}:accent`) % style.accents.length];
   const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
@@ -1684,7 +1684,7 @@ export function houseFronts(level) {
     const bays = Math.max(1, Math.round(len / style.bay));
     // A Victorian house (#407) has a porch as wide as the wall, which
     // wraps around one corner onto the side wall.
-    const plan = style.id === "victorian-house" ? victorianPlan(b.id, ring, f.edge) : null;
+    const plan = style.id === "victorian-house" ? victorianPlan(b.id, ring, f.edge, roofForm(b, style) !== "flat") : null;
     const span = plan ? victorianSpan(len, bays, doorBay(walk, bays), plan) : porchSpan(len, bays, doorBay(walk, bays));
     if (!span) continue;
     // The edge lines are under the roof overhang.

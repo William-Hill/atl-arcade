@@ -130,7 +130,7 @@ export function buildSources({ raw, bbox, name, overture, heights, city, lidar =
       ? { value: material, source: "osm", confidence: "high", ref: "OpenStreetMap tag building:material" }
       : ruled
         ? { value: ruled.style, source: "facade-rule", confidence: "low", ref: `levels/${name}/facade-rules.json ${ruled.source} ${ruled.ref} (a game style, not a surveyed material)` }
-        : { value: chooseStyle({ id: b.id, name: b.name, type: b.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
+        : { value: chooseStyle({ id: b.id, name: b.name, type: classified.type, height: height.value, outer: b.outer }), source: "style-rule", confidence: "low", ref: "src/level/geo/styles.js chooseStyle (a game style, not a surveyed material)" };
 
     // Address: the city points inside the footprint, else the OSM addr:* tags.
     let minX = Infinity;

@@ -288,6 +288,19 @@ describe("facade rules: the roof form and the pitch", () => {
     return { counts: buildingKit(m, b, undefined, m, null, front), positions: m.positions };
   }
 
+  it("extends the flat Victorian porch across the unused turret corner", () => {
+    const b = bld({ id: "h1", height: 7, outer: [[0, 9], [10, 9], [10, 0], [0, 0]], facadeRule: { style: "victorian-house" } });
+    expect(frontKit(b).counts.turret).toBe(1);
+    const mapped = frontKit({ ...b, roofShape: "flat" });
+    const ruled = frontKit({ ...b, facadeRule: { ...b.facadeRule, roof: "flat" } });
+    for (const { counts, positions } of [mapped, ruled]) {
+      expect(counts).toMatchObject({ porch: 1, turret: 0 });
+      // The porch projects more than a metre past the front wall at z = 9.
+      const x = positions.filter((_, i) => i % 3 === 0 && positions[i + 2] > 10);
+      expect(Math.max(...x)).toBeCloseTo(10);
+    }
+  });
+
   it("retains the belt, signs and entrance under a gable, without flat-roof trim or equipment", () => {
     const flat = frontKit(shop(15, 8, "flat")).counts;
     const gable = frontKit(shop(15)).counts;

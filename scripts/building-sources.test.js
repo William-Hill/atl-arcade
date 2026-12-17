@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { chooseStyle } from "../src/level/geo/styles.js";
 import { loadLevel } from "../src/level/levels.js";
 import { withFacadeRules } from "../src/level/geo/facade-rules.js";
 import { buildLevel } from "./build-block.mjs";
@@ -117,6 +118,18 @@ describe("building source file: beltline-eastside (#88)", () => {
     }
     expect(actual.filter(r => r.facade.value === "brick-loft" && r.facade.ref.includes(" rule row ")).map(r => r.id))
       .toEqual(["w887718745", "w887718751", "w973976336", "w973976337"]);
+  });
+
+  it("records the game style for unruled East Avenue terraces while preserving the OSM type", async () => {
+    const game = await loadLevel("beltline-eastside");
+    const { records } = buildSources(inputs());
+    for (const id of ["w973976336", "w973976337"]) {
+      const b = game.buildings.find(b => b.id === id);
+      expect(b.type).toBe("terrace");
+      expect(records.find(r => r.id === id)).toMatchObject({
+        type: "apartments", facade: { value: chooseStyle(b), source: "style-rule" },
+      });
+    }
   });
 
   it("rejects an unknown override when generating provenance", () => {

@@ -1112,7 +1112,7 @@ function precompileProps({ renderer, scene, lights }, { props: material, surface
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null, warmProps = null } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, farTreeBand, buildIn = null, warmProps = null } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1334,10 +1334,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (prepared) await warmProps.next();
     // The far trees (#281): one card for each tree past the draw distance.
     if (trees && farTrees && farTreeDistance > drawDistance) {
-      // Under FAR_TREE_DISTANCE, the layer ends at the far plane of the tier,
-      // where the fog is full: the fog hides the edge, and a dither band in
-      // the fog only shows as grain.
-      farTreeLayer = createFarTrees(placed, all, { near: drawDistance, far: farTreeDistance, farBand: farTreeDistance < FAR_TREE_DISTANCE ? 1 : undefined, look });
+      farTreeLayer = createFarTrees(placed, all, { near: drawDistance, far: farTreeDistance, farBand: farTreeBand, look });
       root.add(farTreeLayer.mesh);
       byId.set("far-trees", farTreeLayer.mesh);
       props.farTrees = farTreeLayer.info;

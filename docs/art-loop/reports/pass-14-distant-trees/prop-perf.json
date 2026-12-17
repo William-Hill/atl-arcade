@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-17T00:37:54.632Z",
+  "gpu": "machine",
+  "quality": "high",
+  "seconds": 4,
+  "repeat": 3,
+  "rows": [
+    {
+      "run": 1,
+      "build": "before",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 18.7,
+      "calls": 309,
+      "triangles": 1142799,
+      "propCount": 8080,
+      "frames": 236,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "before",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 18,
+      "calls": 298,
+      "triangles": 722289,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "after",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 17.9,
+      "calls": 309,
+      "triangles": 1145523,
+      "propCount": 8080,
+      "frames": 236,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "after",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 27.6,
+      "calls": 298,
+      "triangles": 725239,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "before",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 36.2,
+      "calls": 309,
+      "triangles": 1142799,
+      "propCount": 8080,
+      "frames": 234,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "before",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 45.7,
+      "calls": 298,
+      "triangles": 722289,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "after",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 44.4,
+      "calls": 310,
+      "triangles": 1161093,
+      "propCount": 8080,
+      "frames": 234,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "after",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 49.6,
+      "calls": 298,
+      "triangles": 725239,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 3,
+      "build": "before",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 46.9,
+      "calls": 309,
+      "triangles": 1142799,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 3,
+      "build": "before",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 41.7,
+      "calls": 298,
+      "triangles": 722289,
+      "propCount": 8080,
+      "frames": 236,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 3,
+      "build": "after",
+      "cam": "spawn",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 38.3,
+      "calls": 309,
+      "triangles": 1145523,
+      "propCount": 8080,
+      "frames": 235,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 3,
+      "build": "after",
+      "cam": "overview",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 39,
+      "calls": 298,
+      "triangles": 725239,
+      "propCount": 8080,
+      "frames": 236,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    }
+  ],
+  "table": [
+    {
+      "build": "before",
+      "cam": "spawn",
+      "calls": "309",
+      "triangles": "1142799",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7,
+        16.7
+      ],
+      "load": [
+        18.7,
+        36.2,
+        46.9
+      ]
+    },
+    {
+      "build": "before",
+      "cam": "overview",
+      "calls": "298",
+      "triangles": "722289",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7,
+        16.7
+      ],
+      "load": [
+        18,
+        45.7,
+        41.7
+      ]
+    },
+    {
+      "build": "after",
+      "cam": "spawn",
+      "calls": "309/310",
+      "triangles": "1145523/1161093",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7,
+        16.7
+      ],
+      "load": [
+        17.9,
+        44.4,
+        38.3
+      ]
+    },
+    {
+      "build": "after",
+      "cam": "overview",
+      "calls": "298",
+      "triangles": "725239",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7,
+        16.7
+      ],
+      "load": [
+        27.6,
+        49.6,
+        39
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,11 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { treeTemplate, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
-import { FAR_TREES, FAR_TREE_DISTANCE, IMPOSTOR_CELLS, cardColors, createFarTrees, farTreeCards, farTreeFade, impostorCellFor, selectFarTrees, templateBounds, treeSpeciesOf } from "./far-trees.js";
+import { FAR_TREES, FAR_TREE_DISTANCE, IMPOSTOR_CELLS, cardColors, createFarTrees, farTreeCards, farTreeFade, farTreeOptions, impostorCellFor, selectFarTrees, templateBounds, treeSpeciesOf } from "./far-trees.js";
 import { PROP_DRAW_DISTANCE } from "./geo-view.js";
 import { CORE_CODE } from "./leaf-cut.js";
 import { impostorExtent, impostorTemplate } from "./tree-impostors.js";
+import { QUALITY } from "./quality.js";
 
 const RANGE = { near: PROP_DRAW_DISTANCE, far: FAR_TREE_DISTANCE };
+
+describe("far tree quality settings", () => {
+  it.each(["high", "phone", "low"])("uses the %s fog end for selection and shader fade", (tier) => {
+    const { farTrees, farTreeDistance: far, farTreeBand: farBand } = farTreeOptions(tier, new URLSearchParams("farTrees=1"));
+    expect(farTrees).toBe(true);
+    expect(far).toBe(QUALITY[tier].far);
+    const locations = [300, 450, 520, 600, 670].map(x => ({ kind: "tree:oak:0", x, z: 0 }));
+    const layer = createFarTrees(locations, treeTemplates(), { near: PROP_DRAW_DISTANCE, far, farBand, map: {} });
+    layer.update({ x: 0, z: 0 });
+    expect(layer.mesh.count).toBe(tier === "high" ? 4 : 1);
+    expect(layer.mesh.material.uniforms.uFade.value.toArray()).toEqual(
+      tier === "high" ? [180, 200, 590, 650] : [180, 200, 319, 320],
+    );
+    layer.dispose();
+  });
+
+  it.each(["high", "phone", "low"])("preserves %s defaults and overrides", (tier) => {
+    const options = query => farTreeOptions(tier, new URLSearchParams(query));
+    expect(options("").farTrees).toBe(tier !== "low");
+    expect(options("farTrees=0").farTrees).toBe(false);
+    expect(options("view=iso&farTrees=1").farTrees).toBe(false);
+    expect(options("fog=0").farTreeDistance).toBe(QUALITY[tier].far);
+  });
+});
 
 describe("farTreeFade", () => {
   it("is 0 before the near band, 1 at the draw distance, and 1 in the middle of the layer", () => {
@@ -42,8 +67,8 @@ describe("farTreeFade", () => {
 });
 
 describe("selectFarTrees", () => {
-  // Trees on the +x axis every 10 m, from 0 to 600 m.
-  const xs = Array.from({ length: 61 }, (_, i) => i * 10);
+  // Trees on the +x axis every 10 m, from 0 to 700 m.
+  const xs = Array.from({ length: 71 }, (_, i) => i * 10);
   const xz = Float32Array.from(xs.flatMap((x) => [x, 0]));
 
   it("picks the trees in the ring from the near band (less the margin) to the far edge (plus the margin)", () => {
@@ -51,9 +76,9 @@ describe("selectFarTrees", () => {
     const n = selectFarTrees(xz, 0, 0, { ...RANGE, nearBand: 20, margin: 10 }, out);
     const picked = [...out.slice(0, n)].map((i) => xs[i]);
     expect(picked[0]).toBe(170);
-    expect(picked[picked.length - 1]).toBe(450);
+    expect(picked[picked.length - 1]).toBe(650);
     expect(picked).not.toContain(160);
-    expect(picked).not.toContain(460);
+    expect(picked).not.toContain(660);
   });
 
   it("follows the camera", () => {
@@ -164,14 +189,14 @@ describe("the cards of the GLB trees", () => {
 describe("createFarTrees", () => {
   it("is one instanced mesh that shows only the picked trees", () => {
     const templates = treeTemplates();
-    const placements = withProceduralTrees(Array.from({ length: 60 }, (_, i) => ({ kind: "tree_round", x: i * 10, y: 0, z: 0 })));
+    const placements = withProceduralTrees(Array.from({ length: 71 }, (_, i) => ({ kind: "tree_round", x: i * 10, y: 0, z: 0 })));
     const layer = createFarTrees(placements, templates, { ...RANGE, map: {} });
     expect(layer.mesh.isInstancedMesh).toBe(true);
-    expect(layer.info.trees).toBe(60);
+    expect(layer.info.trees).toBe(71);
     layer.update({ x: 0, y: 2, z: 0 });
-    // 170 m to 450 m, every 10 m.
-    expect(layer.info.picked).toBe(29);
-    expect(layer.mesh.count).toBe(29);
+    // 170 m to 650 m, every 10 m.
+    expect(layer.info.picked).toBe(49);
+    expect(layer.mesh.count).toBe(49);
     expect(layer.mesh.visible).toBe(true);
     // A small move does not pick again.
     layer.update({ x: 3, y: 2, z: 0 });

@@ -1,5 +1,5 @@
 {
-  "about": "A sample facade rule file (issue #318), not the live one: open the game with ?facaderules=sample to see it. It shows each kind of match (use, type with a height range, an override) and is the evidence for the rule file in e2e/facade-rules.spec.js. The format is in src/level/geo/facade-rules.js.",
+  "about": "A sample facade rule file (issue #318), not the live one: open the game with ?facaderules=sample to see it. It shows each kind of match (use, type with a height range, an override) and is the evidence for the rule file in e2e/facade-rules.spec.js. After edits run node scripts/place-skate-objects.mjs to refresh skate-objects.sample.json. The format is in src/level/geo/facade-rules.js.",
   "rules": [
     { "id": "restaurants-brick", "match": { "use": "amenity=restaurant" }, "style": "brick-loft" },
     { "id": "tall-apartments-glass", "match": { "type": "apartments", "height": [40, null] }, "style": "glass-office" },

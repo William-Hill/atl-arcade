@@ -65,15 +65,27 @@ async function shotOnce(browser, cam, extra, path) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
-  // A GLB load that got no answer falls back to another shape.
+  // The facade timer can log after the GLB won its race. Use the actual
+  // kit state below and keep the warning check for other timed loads.
   let fallback = null;
-  page.on("console", (msg) => { if (msg.type() === "warning" && /no answer in \d+ ms|not loaded in \d+ ms/.test(msg.text())) fallback ??= msg.text(); });
+  page.on("console", (msg) => {
+    if (msg.type() !== "warning" || msg.text().startsWith("facade kit GLB")) return;
+    if (/no answer in \d+ ms|not loaded in \d+ ms/.test(msg.text())) fallback ??= msg.text();
+  });
   await page.goto(`/?${BASE}&cam=${cam.join(",")}${extra}`, { waitUntil: "commit", timeout: 300000 });
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 300000 });
   await page.waitForFunction(() => window.__atl.level.props && (window.__atl.level.props.loaded || window.__atl.level.props.error), null, { timeout: 300000 });
-  // Wait for the landmark towers to finish loading (or fail), so a tower
-  // that comes in late does not change a shot.
-  await page.waitForFunction(() => { const lm = window.__atl.level.landmarks; return !lm || (lm.loading === 0 && (lm.loaded || lm.towers + lm.failed > 0 || lm.towers === 0)); }, null, { timeout: 300000 });
+  // loaded includes both the in-range roof templates and the landmark GLBs.
+  await page.waitForFunction(() => window.__atl.level.landmarks?.loaded, null, { timeout: 300000 });
+  const { kit, failed, propsError } = await page.evaluate(() => {
+    const { facadeGlb, landmarks, props } = window.__atl.level;
+    return { kit: facadeGlb?.loaded, failed: landmarks.failed, propsError: props.error };
+  });
+  if (!kit || failed || propsError || fallback) {
+    await page.close();
+    expect(errors).toEqual([]);
+    return { fallback: fallback ?? `facade kit loaded=${kit}, failed landmarks=${failed}, props error=${propsError}` };
+  }
   await page.addStyleTag({ content: "body > :not(#stage) { visibility: hidden !important; }" });
   const start = await page.evaluate(() => window.__atl.frames);
   await page.waitForFunction((n) => window.__atl.frames > n + 6, start, { timeout: 300000 });
@@ -87,7 +99,12 @@ async function shotOnce(browser, cam, extra, path) {
     png = next;
     if (same) break;
   }
-  writeFileSync(path, png);
+  const ready = await page.evaluate(() => {
+    const { facadeGlb, landmarks } = window.__atl.level;
+    return facadeGlb?.loaded && landmarks.loaded && !landmarks.failed;
+  });
+  if (!ready) fallback ??= "facade kit or landmarks unavailable at capture";
+  if (!fallback) writeFileSync(path, png);
   await page.close();
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
   return { png, fallback };
@@ -137,6 +154,7 @@ test("the empty rule file renders the level as before", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(STORE, { recursive: true });
   const renderer = await rendererOf(browser);
+  console.log("Facade renderer", renderer);
   // A baseline run takes all 4 shots first, then writes the WebP files and
   // then baseline.json, so a failed shot leaves the old baseline as it was.
   if (UPDATE === "baseline") {

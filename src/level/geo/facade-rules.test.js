@@ -5,6 +5,7 @@ import { facadeRuleFor, parseFacadeRules, ruleMatches, withFacadeRules } from ".
 import { STYLES, chooseStyle, roofForm, roofPitch, withStyleDistricts } from "./styles.js";
 import { withHistoricDistricts } from "./historic-districts.js";
 import { buildingKit, hasGableRoof, KIT } from "./facade-kit.js";
+import { buildGeoMeshes } from "./geo-mesh.js";
 import { allRoofProps, roofProps } from "./props.js";
 
 const DIR = resolve(import.meta.dirname, "../../../levels/beltline-eastside");
@@ -126,6 +127,21 @@ describe("facade rules: the level", () => {
     expect(withFacadeRules(LOADED, null)).toBe(LOADED);
   });
 
+  it("rejects unknown override IDs even with no buildings or a catch-all rule", () => {
+    const file = { rules: [{ style: "garage" }], overrides: { w113904388: { style: "church" } } };
+    for (const level of [LOADED, { buildings: [] }]) {
+      expect(() => withFacadeRules(level, file)).toThrow(/override "w113904388".*building/);
+    }
+  });
+
+  it("matches exact pieces before the OSM ID, then general rules", () => {
+    const buildings = ["r123-0", "r123-1", "w2"].map(id => bld({ id }));
+    const overrides = { r123: { style: "church" }, "r123-0": { style: "garage" } };
+    const ruled = withFacadeRules({ buildings }, { overrides, rules: [{ id: "fallback", style: "storefront" }] });
+    expect(ruled.buildings.map(b => b.facadeRule.ref)).toEqual(["r123-0", "r123", "fallback"]);
+    expect(() => withFacadeRules({ buildings }, { overrides: { "r123-2": overrides.r123 } })).toThrow(/r123-2/);
+  });
+
   it("changes only the buildings that the sample picks, and keeps the input level", () => {
     const sample = read("facade-rules.sample.json");
     const ruled = withFacadeRules(LOADED, sample);
@@ -245,6 +261,15 @@ describe("facade rules: the roof form and the pitch", () => {
     expect(flat.counts.turret).toBe(0);
   });
 
+  it("keeps a mapped flat roof when a Victorian style rule omits the roof", () => {
+    const b = bld({ roofShape: "flat", facadeRule: { style: "victorian-house", pitch: 40 } });
+    const kit = () => buildingKit({ positions: [], indices: [], colors: [], facade: [] }, b);
+    expect(hasGableRoof(b, style("victorian-house"))).toBe(false);
+    expect(kit()).toMatchObject({ roof: 0, turret: 0 });
+    b.facadeRule.roof = "gable";
+    expect(kit().roof).toBe(1);
+  });
+
   it("builds the Victorian roof with the rule pitch", () => {
     const base = victorian({});
     const low = victorian({ pitch: 20 });
@@ -252,6 +277,43 @@ describe("facade rules: the roof form and the pitch", () => {
     expect(low.positions).not.toEqual(base.positions);
     const top = (ps) => Math.max(...ps.filter((_, i) => i % 3 === 1));
     expect(top(low.positions)).toBeLessThan(top(base.positions));
+  });
+
+  const front = { edge: 0, door: 1, clear: 5, ground: 0 };
+  const shop = (width, height = 8, roof = "gable") => bld({
+    height, outer: [[0, 0], [40, 0], [40, width], [0, width]], facadeRule: { style: "storefront", roof },
+  });
+  function frontKit(b) {
+    const m = { positions: [], indices: [], colors: [], facade: [] };
+    return { counts: buildingKit(m, b, undefined, m, null, front), positions: m.positions };
+  }
+
+  it("retains the belt, signs and entrance under a gable, without flat-roof trim or equipment", () => {
+    const flat = frontKit(shop(15, 8, "flat")).counts;
+    const gable = frontKit(shop(15)).counts;
+    expect(gable).toMatchObject({ roof: 1, coping: 0, cornice: 0, vent: 0, solar: 0 });
+    for (const part of ["belt", "sign", "door", "step", "sconce"]) {
+      expect(gable[part], part).toBeGreaterThan(0);
+      expect(gable[part], part).toBe(flat[part]);
+    }
+  });
+
+  it("omits the body parapet only for a rule gable that fits", () => {
+    for (const b of [shop(15), shop(30), shop(15, 13), shop(15, 8, "flat")]) {
+      const bounds = { minX: -10, minZ: -10, maxX: 50, maxZ: 50 };
+      const body = buildGeoMeshes({ bounds, buildings: [b], strips: [], areas: [] }).find(m => m.material === "building");
+      const top = Math.max(...body.mesh.positions.filter((_, i) => i % 3 === 1));
+      expect(top).toBeCloseTo(b.height + (frontKit(b).counts.roof ? 0 : 0.9));
+    }
+  });
+
+  it("uses default clearance when a requested gable cannot span the house", () => {
+    const house = pitch => frontKit({ ...shop(30, 3.6), facadeRule: { style: "craftsman-house", roof: "gable", pitch } });
+    const fallback = house(undefined);
+    expect(fallback.counts).toMatchObject({ roof: 0, porch: 1 });
+    const steep = house(50);
+    expect(steep.counts).toEqual(fallback.counts);
+    expect(steep.positions).toEqual(fallback.positions);
   });
 
   it("keeps the porch and the window heads of a flat rule roof when only the pitch changes", () => {

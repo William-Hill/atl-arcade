@@ -16,9 +16,13 @@
 //     "overrides": { "w182531217": { "style": "brick-loft", "note": "why" } }
 //   }
 //
-// - An override by the level building id (the OSM id, "w..." or "r...")
-//   comes first, then the first rule whose match fits. With no override and
-//   no rule, the building keeps the style of chooseStyle() (the default).
+// - Exact piece (r123-1) beats OSM id (r123), then the first matching rule,
+//   then chooseStyle(). Override IDs must exist in the level. Match type
+//   uses the finished zone classification, including East Avenue terraces.
+// - After editing either file, run node scripts/place-skate-objects.mjs
+//   and verify with --check. The live and sample layouts depend on the
+//   storefront props. Rebuild live provenance with
+//   node scripts/building-sources.mjs levels/beltline-eastside/
 // - match.type: an OSM `building=*` value or a list. A building with no type
 //   (OSM `building=yes`) has the type "yes". "*" or no key: any type.
 // - match.height: [min, max] in m, min <= height < max; null is open.
@@ -30,6 +34,7 @@
 // - Unknown keys are an error, so a typo does not pass in silence. A later
 //   field (issue #435) is a new key here.
 
+import { osmIdOf } from "./building-sources.js";
 import { STYLE_INDEX } from "./styles.js";
 
 export const ROOF_FORMS = ["gable", "flat"];
@@ -104,6 +109,18 @@ export function parseFacadeRules(file, styleIds = new Set(Object.keys(STYLE_INDE
   return { rules, overrides };
 }
 
+// Validate against the complete level, including OSM IDs whose only
+// footprints are numbered pieces. A single-building lookup cannot do this.
+export function checkFacadeOverrides(parsed, buildings) {
+  if (!parsed.overrides.size) return;
+  const unknown = new Set(parsed.overrides.keys());
+  for (const { id } of buildings) {
+    unknown.delete(id);
+    unknown.delete(osmIdOf(id));
+  }
+  for (const id of unknown) throw new Error(`facade rules: override "${id}" matches no building in this level. Check the OSM ID or split footprint ID.`);
+}
+
 // Pure: the use keys of a building: "none", or "shop" and "shop=<value>"
 // (and the same for "amenity").
 function useKeys(b) {
@@ -128,8 +145,11 @@ export function ruleMatches(match, b) {
 // override by id first, then the first rule that matches.
 export function facadeRuleFor(b, parsed) {
   if (!parsed) return null;
-  const o = parsed.overrides.get(b.id);
-  if (o) return { ...o, source: "override", ref: b.id };
+  if (parsed.overrides.size) {
+    const ref = parsed.overrides.has(b.id) ? b.id : osmIdOf(b.id);
+    const override = parsed.overrides.get(ref);
+    if (override) return { ...override, source: "override", ref };
+  }
   for (const r of parsed.rules) if (ruleMatches(r.match, b)) return { ...r.result, source: "rule", ref: r.id };
   return null;
 }
@@ -140,6 +160,7 @@ export function facadeRuleFor(b, parsed) {
 // level comes back as it is. The input level does not change.
 export function withFacadeRules(level, file) {
   const parsed = parseFacadeRules(file);
+  checkFacadeOverrides(parsed, level?.buildings ?? []);
   if (!level?.buildings?.length || (!parsed.rules.length && !parsed.overrides.size)) return level;
   let changed = false;
   const buildings = level.buildings.map((b) => {

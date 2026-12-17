@@ -1,0 +1,275 @@
+{
+  "v": 1,
+  "note": "The output of scripts/place-skate-objects.mjs. Do not edit a position: change a rule in src/level/skate-placement.js and run the script again. `feature` is the OpenStreetMap id (n = node, w = way). `position` is [x, y, z] in level meters, `yaw` is the model turn about +y, `station` is the distance along the block, and `offset` is the distance from the trail center line.",
+  "source": "OpenStreetMap (ODbL 1.0), levels/beltline-eastside/raw/overpass.json and raw/street-furniture.json. Keep-out: levels/beltline-eastside/planting-beds.json",
+  "constants": {
+    "reach": 35,
+    "margin": 0.3,
+    "flat": 0.15,
+    "runUp": 8,
+    "rollOut": 8,
+    "lane": 0.3,
+    "step": 0.5,
+    "rise": 0.12,
+    "grade": 0.12,
+    "trailMargin": 0.75,
+    "walkMargin": 0.2,
+    "apart": 0.6,
+    "propGap": 1.2,
+    "bedMargin": 0.3,
+    "rackShift": 3,
+    "rackLong": 20,
+    "stepsSide": 1.5,
+    "walkReach": 10,
+    "walkSide": 0.65,
+    "dockReach": 12,
+    "dockWall": 8,
+    "dockGap": 1.2,
+    "planterEvery": 60,
+    "planterSide": [
+      5.5,
+      6.5,
+      7.5,
+      8.5,
+      9.5,
+      4.5
+    ],
+    "planterShift": 12,
+    "rampSide": 1.9,
+    "rampShift": 6
+  },
+  "blocks": [
+    {
+      "id": "ponce",
+      "name": "Ponce City Market to North Avenue",
+      "way": "w83291378",
+      "from": [
+        -111,
+        -894
+      ],
+      "meters": 175,
+      "least": {
+        "grindable": 6,
+        "ramp": 1
+      },
+      "objects": [
+        {
+          "id": "access-ramp:w431795703",
+          "rule": "access-ramp",
+          "kind": "ramp",
+          "model": "ramp_kicker",
+          "feature": "w431795703",
+          "tags": {
+            "highway": "footway",
+            "ramp": "yes",
+            "ramp:wheelchair": "yes",
+            "surface": "concrete"
+          },
+          "position": [
+            -122.04,
+            13.94,
+            -877.65
+          ],
+          "yaw": -2.9326,
+          "station": 13.7,
+          "offset": 14.1,
+          "side": "right"
+        },
+        {
+          "id": "path-ledge:w431795702",
+          "rule": "path-ledge",
+          "kind": "ledge",
+          "model": "ledge_concrete_3m",
+          "feature": "w431795702",
+          "tags": {
+            "highway": "footway",
+            "name": "Beltline Access Line",
+            "surface": "paved"
+          },
+          "position": [
+            -115.8,
+            13.96,
+            -876.42
+          ],
+          "yaw": 0.1919,
+          "station": 16.2,
+          "offset": 8.2,
+          "side": "right"
+        },
+        {
+          "id": "rack-rail:n10226559258",
+          "rule": "rack-rail",
+          "kind": "rail",
+          "model": "rail_flatbar_3m",
+          "feature": "n10226559258",
+          "tags": {
+            "amenity": "bicycle_parking"
+          },
+          "position": [
+            -111.06,
+            14.05,
+            -872.64
+          ],
+          "yaw": -1.3578,
+          "station": 20.8,
+          "offset": 4.4,
+          "side": "right"
+        },
+        {
+          "id": "park-planter:w187954728:1",
+          "rule": "park-planter",
+          "kind": "ledge",
+          "model": "ledge_planter",
+          "feature": "w187954728",
+          "tags": {},
+          "position": [
+            -113.09,
+            14,
+            -862.8
+          ],
+          "yaw": -1.3518,
+          "station": 30,
+          "offset": 8.5,
+          "side": "right"
+        },
+        {
+          "id": "path-ledge:w310394974",
+          "rule": "path-ledge",
+          "kind": "ledge",
+          "model": "ledge_concrete_3m",
+          "feature": "w310394974",
+          "tags": {
+            "highway": "footway",
+            "name": "Beltline Access Line"
+          },
+          "position": [
+            -85.6,
+            13.52,
+            -809.91
+          ],
+          "yaw": -2.6137,
+          "station": 88,
+          "offset": 6.1,
+          "side": "left"
+        },
+        {
+          "id": "park-planter:w187954728:2",
+          "rule": "park-planter",
+          "kind": "ledge",
+          "model": "ledge_planter",
+          "feature": "w187954728",
+          "tags": {},
+          "position": [
+            -96.36,
+            13.51,
+            -802.15
+          ],
+          "yaw": -1.2167,
+          "station": 92,
+          "offset": 6.5,
+          "side": "right"
+        },
+        {
+          "id": "park-planter:w187954728:3",
+          "rule": "park-planter",
+          "kind": "ledge",
+          "model": "ledge_planter",
+          "feature": "w187954728",
+          "tags": {},
+          "position": [
+            -83.23,
+            14.56,
+            -757.97
+          ],
+          "yaw": -1.2167,
+          "station": 138,
+          "offset": 9.5,
+          "side": "right"
+        },
+        {
+          "id": "dock-ledge:w741961703",
+          "rule": "dock-ledge",
+          "kind": "ledge",
+          "model": "ledge_concrete_6m",
+          "feature": "w741961703",
+          "tags": {
+            "building": "office",
+            "name": "725 Ponce"
+          },
+          "position": [
+            -60.33,
+            14.14,
+            -745.78
+          ],
+          "yaw": 1.5213,
+          "station": 157.4,
+          "offset": 7.8,
+          "side": "left"
+        }
+      ],
+      "skipped": [
+        {
+          "rule": "rack-rail",
+          "feature": "n10226559253",
+          "reasons": {
+            "on sidewalk": 65,
+            "ground not flat": 35,
+            "on path": 15,
+            "on prop": 14,
+            "lane has a step": 1
+          }
+        },
+        {
+          "rule": "handrail-rail",
+          "feature": "w431795700",
+          "reasons": {
+            "on path": 8,
+            "ground not flat": 1
+          }
+        },
+        {
+          "rule": "stair-ledge",
+          "feature": "w1118174882",
+          "reasons": {
+            "outside the block": 5,
+            "lane has a step": 1,
+            "ground not flat": 8,
+            "on path": 10
+          }
+        },
+        {
+          "rule": "walk-curb",
+          "feature": "w1118174884",
+          "reasons": {
+            "on building": 4,
+            "ground not flat": 69,
+            "on prop": 16,
+            "on path": 10,
+            "on sidewalk": 11,
+            "lane on prop": 1,
+            "on planting bed": 5
+          }
+        },
+        {
+          "rule": "walk-curb",
+          "feature": "w1118174885",
+          "reasons": {
+            "ground not flat": 1,
+            "on prop": 1,
+            "on sidewalk": 4,
+            "lane has a step": 2
+          }
+        },
+        {
+          "rule": "dock-ledge",
+          "feature": "w182531217",
+          "reasons": {
+            "ground not flat": 29,
+            "on sidewalk": 8,
+            "on prop": 1
+          }
+        }
+      ]
+    }
+  ]
+}

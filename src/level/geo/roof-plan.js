@@ -12,7 +12,7 @@
 
 import { orientRing } from "./extrude.js";
 import { pointInRings } from "./geo-ground.js";
-import { hash32, seededRandom } from "./styles.js";
+import { hash32, roofForm, seededRandom } from "./styles.js";
 
 // The stair bulkhead: it stands `margin` from every wall and `end` from the
 // end wall. It is not built when it is narrower than `minAcross`.
@@ -74,6 +74,20 @@ export function minRect(ring) {
     }
   }
   return best;
+}
+
+// Shared by the detailed body, kit geometry and roof props. A requested
+// gable can still fall back to a flat roof on a wide or irregular footprint.
+export const GABLE = { pitch: (32 * Math.PI) / 180, overhang: 0.45, maxSpan: 16, minFill: 0.72, maxHeight: 12 };
+
+export function gableRect(ring) {
+  const r = minRect(ring);
+  return r && r.short <= GABLE.maxSpan && area(ring) / r.area >= GABLE.minFill ? r : null;
+}
+
+export function hasGableRoof(b, style) {
+  if (!(b.outer?.length >= 3) || !(b.height > 0) || b.height > GABLE.maxHeight) return false;
+  return roofForm(b, style) === "gable" && !!gableRect(orientRing(b.outer, false));
 }
 
 // Pure: the stair bulkhead box of a style with a crown, or null:

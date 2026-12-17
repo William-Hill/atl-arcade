@@ -173,8 +173,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       // Let the arms fold and the seated leg come in during the turn.
       if (name === "jump" && danceMotion.get(blend.target) === "spin") fade = 0.22;
       if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
-      if (name === "dance_spin" && (blend.target === "coast" || blend.target === "push")) {
-        fade = 0.32 * beatLength(bpm);
+      if (danceMotion.get(name) === "spin" && (blend.target === "coast" || blend.target === "push")) {
+        // Give the deeper seat more time to gather the free leg.
+        fade = (name === "dance_sitspin" ? 0.42 : 0.32) * beatLength(bpm);
       }
       if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
       // Gather through the first half beat. The desktop Push offset
@@ -387,7 +388,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     if (!rolling) return;
     // Keep support through a stop or the first frame of a jump out of the dip.
     if (blend.weights.dance_swagsurf && (blend.weights.idle || state.justJumped)) rolling = 1;
-    if (blend.weights.dance_spin && state.justJumped) rolling = 1;
+    if ((blend.weights.dance_spin || blend.weights.dance_sitspin) && state.justJumped) rolling = 1;
     // Even a late grab can still carry a little air weight at contact.
     if (groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
@@ -437,6 +438,20 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     }
     const plan = planFeet({ rootY: state.position[1], feet, sample: skateGround, weight: ikWeight });
     for (const b of legs.all) saveBone(b);
+    // Nia can still be on the trailing toe at the end of Push.
+    // Level that boot as it takes the load. On the desktop rig a
+    // larger drop than 85 mm puts the stop below the front wheels.
+    if (blend.target === "dance_sitspin" && blend.weights.push && model.name === "nia" && model.controls) {
+      const maxDrop = 0.085;
+      for (const side of ["left", "right"]) {
+        const { ankle, toe } = feet[side];
+        if (!toe || ankle[1] - toe[1] <= maxDrop) continue;
+        const from = _a.fromArray(toe).sub(_b.fromArray(ankle));
+        const to = _b.copy(from).setY(0).setLength(Math.sqrt(from.lengthSq() - maxDrop ** 2));
+        to.y = -maxDrop;
+        turnBone(legs[side].foot, from, to);
+      }
+    }
     if (plan.pelvis) {
       legs.hips.getWorldPosition(_v);
       _v.y += plan.pelvis;
@@ -588,6 +603,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       railMotion = createRailMotion(group, model, legs, saveBone, moveAnkle);
       railEntry = 0;
       skateHeight = railMotion && !model.controls ? compactSkateHeight(model.skinnedMeshes) : null;
+      if (skateHeight && marcus) legs.left.rest = legs.left.foot.quaternion.clone();
       anim = createAnimState();
       faceState = createFaceState();
       current = null;
@@ -716,10 +732,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
-        // Held Toe Spins start a fresh beat on a simulation tick. Sample
+        // Held spins start a fresh beat on a simulation tick. Sample
         // the same phase as the whole-body turn, even at fractional BPM.
         // Hold the outgoing pose through the fade instead of winding up again.
-        if (anim.clip === "dance_spin" && state.style && !frozen) {
+        if (danceMotion.get(anim.clip) === "spin" && state.style && !frozen) {
           current.paused = true;
           current.time = ANIM.clipBeat * state.style.time / state.style.duration;
         }
@@ -749,7 +765,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) wheelClearance = settleWheels(state);
           ikMs = performance.now() - t0;
         }
-        const danceTakeoff = state.justJumped && (blend.weights.dance_swagsurf || blend.weights.dance_spin);
+        // Compact Marcus folds the ankle deeply in Jump. Release the
+        // seated pivot through neutral so the two bends do not compound.
+        const seat = blend.weights.dance_sitspin;
+        if (seat && blend.target === "jump" && legs?.left.rest) {
+          saveBone(legs.left.foot);
+          legs.left.foot.quaternion.slerp(legs.left.rest, seat * blend.weights.jump);
+        }
+        const danceTakeoff = state.justJumped &&
+          (blend.weights.dance_swagsurf || blend.weights.dance_spin || blend.weights.dance_sitspin);
         if (skateHeight && ground && (state.state === "rolling" || danceTakeoff)) settleCompactRoll(state);
         railMotion?.balance(state, blend, rail);
         model.controls?.flexBoots?.();

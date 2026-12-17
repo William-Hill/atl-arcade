@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-16",
+  "issue": 630,
+  "tool": "Playwright Chromium, Three.js game and #618 replay stage, ImageMagick, FFmpeg",
+  "prompt": "Compare the original and revised Sit Spin on Nia and Marcus from the Eastside chase camera and a fixed front-quarter footwork camera at normal speed.",
+  "credits": "Skate ATL game assets. Map data © OpenStreetMap contributors https://www.openstreetmap.org/copyright. No external footage, audio or generated art included.",
+  "base": "54c915f29b6ef6f7d40c9b50ad52821dd2cb6def",
+  "revision": "Local codex/pass-16-sit-spin",
+  "media": [
+    "nia-high.mp4",
+    "nia-high.jpg",
+    "nia-phone.mp4",
+    "nia-phone.jpg",
+    "marcus-high.mp4",
+    "marcus-high.jpg",
+    "marcus-phone.mp4",
+    "marcus-phone.jpg"
+  ],
+  "method": "method.md",
+  "sources": "reference.md",
+  "timing": "100 BPM, 115 frames per film at 30 fps. Stills at 1.40 s."
+}

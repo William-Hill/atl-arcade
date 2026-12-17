@@ -4743,6 +4743,12 @@ Use the left front wheels as the pivot on both skaters. The toe stop clears the 
 
 The [study and matched rides](art-loop/reports/pass-13-toe-spin/README.md) measure the contact patch relative to player travel. All four rigs stay within 1 mm of center on flat repeated turns after entry. The original #451 scores were 1 for Marcus and 2 for Nia. Fresh independent scores under #510 and Atlanta skater approval under #22 remain release gates.
 
+## 2026-12-16 — Center the rolling Sit Spin and rise into Coast (#630, pass 16)
+
+Keep Nia on her right skate and Marcus on his left. Let the supporting heel rise just enough for a low knee bend. Transfer in from the stride, extend the free leg through half a turn and rise 19 cm before the next count. Build the one-beat pose on each player rig at load time. As in Toe Spin, sample the scoring clock through repeats and fade from the last pose on interruption. Retain the shorter turn back to forward, Spin plus Down and 160 base points.
+
+The [reference study](art-loop/reports/pass-16-sit-spin/reference.md) and [gameplay comparison](art-loop/reports/pass-16-sit-spin/README.md) cover both leads and both model tiers. The [#510 handoff](art-loop/reports/pass-16-sit-spin/scorecard.md) keeps independent scoring and Atlanta skater review under #22 open for release.
+
 ## 2026-12-16 — Carry Smooth Quad through both edges (#628, pass 10)
 
 The 12.16° wrap error on compact Nia came from her left hand. Both ankles also jumped. On the other rigs the end rotations already matched, but the long take tipped the skates and returned to standing mid-hold. Sample a two-beat glide on each player rig at load time. Let the pelvis lead a shallow stagger and the shoulders follow, with both trucks rolling down the trail. Bisect the neighboring keys at the wrap to match velocity as well as pose.

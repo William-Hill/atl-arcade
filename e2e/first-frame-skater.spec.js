@@ -15,8 +15,9 @@ for (const skater of ["nia", "marcus"]) {
     test.setTimeout(300000);
     const errors = [];
     page.on("pageerror", (err) => errors.push(String(err)));
-    // Keep an entry for every file (the default buffer keeps 250).
-    await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
+    // Every request, from before the page opens, also one that does not end.
+    const requested = [];
+    page.on("request", (req) => requested.push(new URL(req.url()).pathname));
     await page.goto(`/?${QUERY}&quality=high&skater=${skater}&run=free`);
     await page.waitForFunction(() => window.__atl?.skaterModel?.loaded || window.__atl?.skaterModel?.error, null, { timeout: 240000, polling: 100 });
 
@@ -26,8 +27,7 @@ for (const skater of ["nia", "marcus"]) {
     expect(model.face).not.toBe(null);
 
     // Only the GLB files: the dev server also serves src/render/skater-*.js.
-    const files = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname));
-    const glbs = files.filter((f) => f.endsWith(".glb") && downloadGroupOf(f) === "skater");
+    const glbs = requested.filter((f) => f.endsWith(".glb") && downloadGroupOf(f) === "skater");
     expect(glbs.filter((f) => f.endsWith("/skater-transfer.glb")), `packed ${skater} GLB in ${glbs.join(", ")}`).toHaveLength(1);
     // Not the unpacked hero export, and not the phone model.
     expect(glbs.filter((f) => /\/skater(-1024)?\.glb$/.test(f))).toEqual([]);

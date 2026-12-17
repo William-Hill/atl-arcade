@@ -35,6 +35,8 @@ const settleMs = Number(arg("settle", "4000"));
 // The longest wait (ms) for a request that started before the first frame
 // and did not end yet. Then the run is "not complete".
 const pendingWaitMs = Number(arg("pending-wait", "30000"));
+// The longest time (ms) for one worker script probe (request and body).
+const PROBE_TIMEOUT_MS = 30000;
 // Read the output and budget options now, so a bad option stops the run
 // before the browser starts.
 const out = arg("out");
@@ -158,6 +160,12 @@ async function measure(path) {
   // Let the requests that started before the first frame finish, and wait
   // (bounded) for any of them that is still open.
   await page.waitForTimeout(settleMs);
+  // The load screen can hide after the skater loads: read its time again,
+  // from the same page only.
+  if (skater.samePage && skater.loaderGone == null) {
+    const late = await page.evaluate(() => ({ timeOrigin: performance.timeOrigin, loaderGone: window.__loaderGone })).catch(() => null);
+    if (late?.timeOrigin === mark.timeOrigin) skater.loaderGone = late.loaderGone;
+  }
   const win = () => documentWindow(docs, mark.timeOrigin);
   const timed = () => {
     const w = win();
@@ -176,12 +184,18 @@ async function measure(path) {
     const probe = await ctx.newPage();
     await probe.goto(`${base}/brand/loader-art.svg`).catch(() => {});
     for (const r of open) {
+      // The abort deadline covers the request and the body. On a timeout
+      // the size stays unknown, and the run is "not complete".
       const size = await probe
-        .evaluate(async (u) => {
-          await (await fetch(u, { cache: "no-store" })).arrayBuffer();
-          const e = performance.getEntriesByName(u).pop();
-          return e && e.transferSize > 0 ? e.transferSize : null;
-        }, r.url)
+        .evaluate(
+          async ({ u, ms }) => {
+            const signal = AbortSignal.timeout(ms);
+            await (await fetch(u, { cache: "no-store", signal })).arrayBuffer();
+            const e = performance.getEntriesByName(u).pop();
+            return e && e.transferSize > 0 ? e.transferSize : null;
+          },
+          { u: r.url, ms: PROBE_TIMEOUT_MS }
+        )
         .catch(() => null);
       const req = [...reqs.values()].find((q) => q.url === r.url && q.wallMs === r.wallMs);
       if (size != null && req) Object.assign(req, { bytes: size, estimated: true });

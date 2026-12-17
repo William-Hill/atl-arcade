@@ -4840,3 +4840,9 @@ Keep the phone HUD legible when the banner yields to a goal confirmation. In por
 Build both car detail levels from the existing near shapes. Keep the roof, hood, bed, trim, glass, paint, lamps, contact shadow and four wheel positions. At distance each wheel keeps two faces and small panels keep their visible surfaces. The open pickup bed needs its inner walls as well. Cap the sedan, hatchback and bus at 62 triangles each, the van at 66, the box truck at 72, the pickup at 74 and the taxi at 76.
 
 The [Pass 15 comparison](art-loop/reports/pass-15-car-detail/README.md) shows the tradeoff. In the 64-car Eastside sample at 70.01 m the kit rose from 2,268 to 4,670 triangles in one draw call. Both settled camera rides averaged 60 FPS on the Mac. Toon uses this switch directly. Default PBR still uses the existing vehicle GLBs to 140 m once loaded. Keep the thresholds and 0.3 s fade unchanged.
+
+## 2026-12-16 — Verify the Zone 7 sidewalk finishes with Nia (#532)
+
+Use Nia’s skating constants to plan the same inputs that Chromium replays. Check the requested finish against the level fence before riding. The last mapped point can extend beyond a shorter ride, and a diagonal slide along the wall can satisfy the distance check alone. Keep the Krog crossing line from #523 and stop Auburn and Euclid at 261 and 188 m on their existing sidewalks.
+
+Preload the Krog template alongside the PBR landmark models and hold only the game clock so streamed art can finish loading. Keep the 1.65 m approach limit and 1 cm endpoint check. The [Pass 18 replay and measurements](art-loop/reports/pass-18-zone7-routes/README.md) show the old crossing failing in Vitest and all eight corrected plans matching the browser. Auburn and Euclid peaked at 1.495 and 0.018 m in Chromium. No player movement, level geometry or rendering changed.

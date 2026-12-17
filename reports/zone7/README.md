@@ -9,6 +9,8 @@ Built in the isolated worktree at the requested `f582b7728f165923139f213f32f1514
 
 ## Chromium QA
 
+The numbers and stills below describe the December 5 capture. The [updated replay](replay.json) uses Nia and the current fence. See [Pass 18](../../docs/art-loop/reports/pass-18-zone7-routes/README.md) for its endpoints, measurements and screenshots.
+
 The comparison covered 75.09 m over 532 rendered frames. The two sides used identical scripted inputs, camera and skater poses. Nia spent 266 frames pushing and 266 coasting. The capture ran at 60 fixed game ticks per second on Chromium 153 and Apple ANGLE Metal with the default PBR look, closer camera and the existing Nia clips. It started rolling at 2.6 m/s so the first push would carry uphill. Ambient traffic and NPCs were off for deterministic playback. The market's baked entrance model loaded on both sides.
 
 | Route | Mapped distance | Browser finish |

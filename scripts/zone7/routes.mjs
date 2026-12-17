@@ -1,11 +1,14 @@
 import { fileURLToPath } from "node:url";
+import { fenceDistance } from "../../src/level/edge-fence.js";
 import { createLevelEnv } from "../../src/level/ground.js";
+import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { yawFromHeading } from "../../src/sim/skate/controller.js";
 import { ZONE7_START } from "../../src/level/geo/zone7.js";
 import { followLineScript, pointAt, projectOnLine } from "../../src/playtest/trail-script.js";
 import { level, trail } from "./geometry.mjs";
 
 const env = createLevelEnv(level);
+const k = skateFor(bodyFor("nia"));
 const [x, , z] = ZONE7_START.position;
 const startStation = projectOnLine(trail, x, z).s;
 const strip = id => level.strips.find(way => way.id === id);
@@ -16,8 +19,12 @@ export function plan(line, { cruise = 6, lookAhead = 6, position, heading, meter
   const spawn = { position: position ?? [ax, env.sampleGround(ax, az).height, az], yaw };
   const start = projectOnLine(line, ax, az).s;
   const target = meters ?? projectOnLine(line, ...line.at(-1)).s - start - 1.2;
+  // The mapped line can continue to the level boundary. Check the requested
+  // finish before a diagonal approach can slide along the fence and count as progress.
+  const finish = pointAt(line, start + target);
+  if (fenceDistance(env.fence, ...finish) <= 0) throw new Error(`Route target ${finish} is on or past the edge fence`);
   const frames = Math.ceil((target / cruise + 8) * 60);
-  const result = followLineScript(line, spawn, env, { frames, cruise, lookAhead,
+  const result = followLineScript(line, spawn, env, { k, frames, cruise, lookAhead,
     finishPushStrokes: true, startSpeed: speed, meters: target });
   const station = projectOnLine(line, result.state.position[0], result.state.position[2]).s - start;
   if (station < target - 0.35) throw new Error("Route got to " + station + " m of " + target + " m. " + JSON.stringify(result.state));
@@ -51,13 +58,14 @@ export const plans = {
     [-163.3, 866.0], [-168.8, 898.5], [-170.7, 909.4], [-172.2, 912.8],
     ...strip("w1396654868").points.toReversed().slice(1),
   ], { cruise: 4.1, lookAhead: 2.1 }),
+  // Stop on the final mapped sidewalk segments, about 1–2 m inside the south fence.
   auburn: () => plan([
     ...strip("w1390892437").points.slice(1), [-346.45, 924.84], ...strip("w1390892439").points.toReversed().slice(-4),
-  ], { cruise: 5.2, lookAhead: 2.65 }),
+  ], { cruise: 5.2, lookAhead: 2.65, meters: 261 }),
   euclid: () => plan([
     [480, 853.3], ...strip("w1384906428").points.toReversed().slice(1),
     [390.4, 925.4], [384.2, 930.2], ...strip("w1384906432").points.toReversed(),
-  ], { cruise: 4.6, lookAhead: 2.3 }),
+  ], { cruise: 4.6, lookAhead: 2.3, meters: 188 }),
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -43,7 +43,8 @@ export const SKATE_FX = {
   // Skate trails. The ribbons start at `on` and stop under `off`. A new
   // sample each `spacing` m; a sample fades in `life` s. `jump` is a move
   // in one tick that breaks the ribbon (a respawn, a fast travel).
-  trail: { on: 8.5, off: 7.5, spacing: 0.4, life: 0.45, width: 0.085, lift: 0.04, jump: 3, opacity: 0.85 },
+  // Clear the raised pavement and the cross-slope between the skates (#604).
+  trail: { on: 8.5, off: 7.5, spacing: 0.4, life: 0.45, width: 0.085, lift: 0.06, jump: 3, opacity: 0.85 },
   // Where the skates are, from the controller state: `half` is the half
   // stance width, `wheel` the distance from the skate center to its front
   // and rear wheels, `rail` the half distance of the feet on a rail.
@@ -335,18 +336,27 @@ function pushSample(pool, s, x, y, z, link, segs) {
   pool.spawned.trail += 1;
 }
 
-// The trail samples of one tick. `on` from skateTriggers(); `segs` is the
-// tier's sample count per skate. Each skate keeps a ring of samples and a
-// tip (the skate now). The ribbons that draw are a copy from latchTrails()
-// (#502), so this function does not move the picture. A stop or a jump breaks the ribbon: the old part
-// goes at once (writeSkateInstances() draws to the first break), and the
-// next sample starts a new part.
+// Distance to the unsampled tip. Exactly zero on the tick that pushed it.
+function tipLength(pool, s) {
+  if (!s.live || !s.count) return 0;
+  const i = ((s.head - 1 + pool.trailMax) % pool.trailMax) * 3;
+  return Math.hypot(s.tip[0] - s.pts[i], s.tip[1] - s.pts[i + 1], s.tip[2] - s.pts[i + 2]);
+}
+
+// Keep the last ground contact in the same ring. A restart pushes a
+// disconnected sample. Old runs fade in effect time until expiry or reuse.
+function endTrail(pool, s) {
+  if (tipLength(pool, s) > 0) pushSample(pool, s, s.tip[0], s.tip[1], s.tip[2], true, pool.trailSegs);
+  s.live = false;
+}
+
+// Sample on the simulation tick. Only latchTrails() moves the picture (#502).
 export function sampleTrails(pool, state, on, segs, k = SKATE_FX) {
   const T = k.trail;
   pool.trailOn = Boolean(on) && segs > 0;
   if (segs > 0) pool.trailSegs = Math.min(segs, pool.trailMax);
   if (!pool.trailOn) {
-    for (let j = 0; j < pool.strips.length; j += 1) pool.strips[j].live = false;
+    for (let j = 0; j < pool.strips.length; j += 1) endTrail(pool, pool.strips[j]);
     return;
   }
   skatePoints(state, pool.skates, k);
@@ -356,7 +366,8 @@ export function sampleTrails(pool, state, on, segs, k = SKATE_FX) {
     const y = pool.skates[j * 3 + 1] + T.lift;
     const z = pool.skates[j * 3 + 2];
     const moved = s.live ? Math.hypot(x - s.tip[0], y - s.tip[1], z - s.tip[2]) : 0;
-    if (!s.live || moved > T.jump) pushSample(pool, s, x, y, z, false, segs);
+    if (moved > T.jump) endTrail(pool, s);
+    if (!s.live || !s.count) pushSample(pool, s, x, y, z, false, segs);
     else {
       const last = ((s.head - 1 + pool.trailMax) % pool.trailMax) * 3;
       if (Math.hypot(x - s.pts[last], y - s.pts[last + 1], z - s.pts[last + 2]) >= T.spacing) pushSample(pool, s, x, y, z, true, segs);
@@ -423,7 +434,7 @@ export function stepSkatePool(pool, dt, k = SKATE_FX) {
 // the newest sample to the tip, so the taper does not jump at a new sample.
 function sampleFade(pool, s, j, frac, k) {
   const i = (s.head - 1 - j + pool.trailMax * 2) % pool.trailMax;
-  const byAge = 1 - (pool.time - s.born[i]) / k.trail.life;
+  const byAge = clamp01(1 - (pool.time - s.born[i]) / k.trail.life);
   const byPlace = 1 - (j + frac) / pool.trailSegs;
   return Math.max(0, Math.min(byAge, byPlace));
 }
@@ -436,11 +447,10 @@ export function skateInstanceCount(pool) {
   for (let q = 0; q < strips.length; q += 1) {
     const s = strips[q];
     if (s.count === 0) continue;
-    n += s.live ? 1 : 0;
+    if (tipLength(pool, s) > 0) n += 1;
     for (let j = 0; j < s.count - 1; j += 1) {
       const i = (s.head - 1 - j + pool.trailMax * 2) % pool.trailMax;
-      if (!s.link[i]) break;
-      n += 1;
+      if (s.link[i]) n += 1;
     }
   }
   return n;
@@ -466,49 +476,77 @@ function writeQuad(a, m, cx, cy, cz, ax, ay, az, color, width, alpha, shape, f0,
   a.orient[m * 2 + 1] = f1;
 }
 
-// Write the pool into the instance arrays of the burst mesh, from instance
-// `from`, at most `room` instances (the part of FX.burst.max that the older
-// bursts left). `a` is { center, color, params, orient, axis } (Float32Array).
-// A quad: `center`, the half vector `axis` along it, the half width in
-// params.x, the alpha in params.y, the shape in params.z, and the fade at
-// the tail and at the head in `orient`. Returns the instances written.
+// Walk newest to oldest. A ribbon uses the two exact endpoints in center
+// and axis. Reconstructing them from midpoints can round differently on
+// opposite sides of a seam, especially far from the world origin.
+function writeStrip(pool, s, a, from, end, color, k) {
+  const T = k.trail;
+  const length = tipLength(pool, s);
+  const frac = Math.min(1, length / T.spacing);
+  let bx = s.tip[0], by = s.tip[1], bz = s.tip[2];
+  let fb = 1;
+  let opacity = T.opacity;
+  let joined = false;
+  let prevX = 0, prevZ = 0;
+  let m = from;
+  for (let j = 0; j < s.count; j++) {
+    const i = (s.head - 1 - j + pool.trailMax) % pool.trailMax;
+    const x = s.pts[3 * i], y = s.pts[3 * i + 1], z = s.pts[3 * i + 2];
+    const fade = sampleFade(pool, s, j, frac, k);
+    const linked = j === 0 ? length > 0 : s.link[(i + 1) % pool.trailMax];
+    if (!linked) {
+      joined = false;
+      // A coincident live tip still starts at full width. A detached run
+      // also fades in alpha, from the birth of its last ground contact.
+      const live = j === 0 && s.live;
+      opacity = T.opacity * (live ? 1 : clamp01(1 - (pool.time - s.born[i]) / T.life));
+      fb = live ? 1 : fade;
+    } else {
+      if (m < end) {
+        const len = Math.hypot(bx - x, bz - z);
+        const nx = len > 1e-6 ? (bz - z) / len : 1;
+        const nz = len > 1e-6 ? (x - bx) / len : 0;
+        writeQuad(a, m, x, y, z, bx, by, bz, color, T.width, opacity, SKATE_SHAPES.ribbon, fade, fb);
+        const e = 4 * m;
+        // Start with square ends. At a shared point intersect the two
+        // offset lines, limiting the miter to sqrt(2) widths at 90 degrees.
+        // Sharper reversals pinch toward zero instead of growing spikes.
+        a.edges[e] = nx * T.width * fade;
+        a.edges[e + 1] = nz * T.width * fade;
+        if (joined) {
+          const scale = T.width * fb / Math.max(1, 1 + nx * prevX + nz * prevZ);
+          a.edges[e + 2] = a.edges[e - 4] = (prevX + nx) * scale;
+          a.edges[e + 3] = a.edges[e - 3] = (prevZ + nz) * scale;
+        } else {
+          a.edges[e + 2] = nx * T.width * fb;
+          a.edges[e + 3] = nz * T.width * fb;
+        }
+        prevX = nx;
+        prevZ = nz;
+        joined = true;
+      }
+      m += 1;
+      fb = fade;
+    }
+    bx = x;
+    by = y;
+    bz = z;
+  }
+  return m - from;
+}
+
+// Return instances written, clipping to the room left by older bursts.
+// Orient carries the two fades. Only ribbons read the planar edge offsets.
 export function writeSkateInstances(pool, a, from, room, trailColor, k = SKATE_FX) {
   let m = from;
   const end = from + Math.max(0, room);
-  const T = k.trail;
   let want = 0;
   const strips = trailStrips(pool);
   for (let q = 0; q < strips.length; q += 1) {
-    const s = strips[q];
-    if (s.count === 0) continue;
-    // From the head back: the tip quad, then a quad for each linked pair.
-    let bx = s.tip[0];
-    let by = s.tip[1];
-    let bz = s.tip[2];
-    let fb = 1;
-    const newest = ((s.head - 1 + pool.trailMax) % pool.trailMax) * 3;
-    const frac = s.live ? Math.min(1, Math.hypot(bx - s.pts[newest], by - s.pts[newest + 1], bz - s.pts[newest + 2]) / T.spacing) : 0;
-    for (let j = s.live ? -1 : 0; j < s.count - 1 || j === -1; j += 1) {
-      // Quad j joins sample j (newer, or the tip for -1) to sample j + 1.
-      if (j >= 0) {
-        const i = (s.head - 1 - j + pool.trailMax * 2) % pool.trailMax;
-        if (!s.link[i]) break;
-        bx = s.pts[i * 3];
-        by = s.pts[i * 3 + 1];
-        bz = s.pts[i * 3 + 2];
-        fb = sampleFade(pool, s, j, frac, k);
-      }
-      const o = (s.head - 2 - j + pool.trailMax * 2) % pool.trailMax;
-      const fa = sampleFade(pool, s, j + 1, frac, k);
-      want += 1;
-      if (m < end) {
-        const ox = s.pts[o * 3];
-        const oy = s.pts[o * 3 + 1];
-        const oz = s.pts[o * 3 + 2];
-        writeQuad(a, m, (ox + bx) / 2, (oy + by) / 2, (oz + bz) / 2, (bx - ox) / 2, (by - oy) / 2, (bz - oz) / 2, trailColor, T.width, T.opacity, SKATE_SHAPES.ribbon, fa, fb);
-        m += 1;
-      }
-    }
+    if (!strips[q].count) continue;
+    const n = writeStrip(pool, strips[q], a, m, end, trailColor, k);
+    want += n;
+    m = Math.min(end, m + n);
   }
   if (pool.live > 0) {
     for (let i = 0; i < pool.max; i += 1) {

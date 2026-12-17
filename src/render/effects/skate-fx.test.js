@@ -38,7 +38,7 @@ const grinding = (speed = 8, over = {}) => ({ state: "grind", position: [0, 1, 0
 const turn = (speed, yawRate) => [rolling({ speed, yaw: 0 }), rolling({ speed, yaw: yawRate * DT })];
 
 function arrays(n = FX.burst.max) {
-  return { center: new Float32Array(n * 3), color: new Float32Array(n * 3), params: new Float32Array(n * 4), orient: new Float32Array(n * 2), axis: new Float32Array(n * 3) };
+  return { center: new Float32Array(n * 3), color: new Float32Array(n * 3), params: new Float32Array(n * 4), orient: new Float32Array(n * 2), axis: new Float32Array(n * 3), edges: new Float32Array(n * 4) };
 }
 
 // A ride east at `speed` for `ticks` ticks, one rendered frame per tick.
@@ -331,10 +331,9 @@ describe("skate trails", () => {
       const zs = new Set();
       for (let i = 0; i < n; i += 1) {
         expect(a.params[i * 4 + 2]).toBe(SKATE_SHAPES.ribbon);
-        // Flat: the axis has no height. Along the ride (+x).
-        expect(a.axis[i * 3 + 1]).toBe(0);
-        expect(a.axis[i * 3]).toBeGreaterThan(0);
-        // Behind the skater, near the ground.
+        // Ribbon instances carry exact tail and head positions.
+        expect(a.axis[i * 3 + 1]).toBeCloseTo(SKATE_FX.trail.lift, 5);
+        expect(a.axis[i * 3]).toBeGreaterThan(a.center[i * 3]);
         expect(a.center[i * 3]).toBeLessThan(end.position[0]);
         expect(a.center[i * 3 + 1]).toBeCloseTo(SKATE_FX.trail.lift, 5);
         // The fade goes down toward the tail.
@@ -347,21 +346,71 @@ describe("skate trails", () => {
     }
   });
 
-  it("joins the quads end to end: the ribbon has no gap", () => {
+  it.each([5, 10])("shares both tapered edges on a tight sloped carve (%i slots)", (segs) => {
     const pool = createSkatePool();
-    ride(pool, HIGH, 11, 240);
+    // Fill and wrap the ring, including a partial tip after the final turn.
+    for (let i = 0; i <= 14; i++) {
+      const t = 0.6 * i;
+      sampleTrails(pool, rolling({ position: [500 + Math.sin(t), i / 10, 920 + Math.cos(t)], yaw: t }), true, segs);
+    }
+    const tip = rolling({ position: [500 + Math.sin(8.6), 1.45, 920 + Math.cos(8.6)], yaw: 8.6 });
+    sampleTrails(pool, tip, true, segs);
     const a = arrays();
     const n = writeSkateInstances(pool, a, 0, FX.burst.max, [1, 1, 1]);
-    const per = n / 2;
-    for (let i = 0; i < per - 1; i += 1) {
-      // The tail of quad i is the head of quad i + 1 (the next one back).
-      const tail = a.center[i * 3] - a.axis[i * 3];
-      const head = a.center[(i + 1) * 3] + a.axis[(i + 1) * 3];
-      expect(tail).toBeCloseTo(head, 4);
-      expect(a.orient[i * 2]).toBeCloseTo(a.orient[(i + 1) * 2 + 1], 5);
+    expect(n).toBe(2 * segs);
+    for (const start of [0, segs]) {
+      expect(a.orient[start * 2 + 1]).toBe(1);
+      expect(Math.hypot(a.edges[start * 4 + 2], a.edges[start * 4 + 3])).toBeCloseTo(SKATE_FX.trail.width, 6);
+      for (let i = start; i < start + segs - 1; i++) {
+        expect(a.center.slice(i * 3, i * 3 + 3)).toEqual(a.axis.slice(i * 3 + 3, i * 3 + 6));
+        expect(a.edges.slice(i * 4, i * 4 + 2)).toEqual(a.edges.slice(i * 4 + 6, i * 4 + 8));
+        expect(a.orient[i * 2]).toBe(a.orient[i * 2 + 3]);
+        // A shared but collapsed edge would also pass equality.
+        const w = Math.hypot(a.edges[i * 4], a.edges[i * 4 + 1]);
+        expect(w).toBeGreaterThanOrEqual(0.99 * SKATE_FX.trail.width * a.orient[i * 2]);
+        expect(w).toBeLessThan(1.42 * SKATE_FX.trail.width);
+      }
     }
-    // The head of the ribbon is at the skate, at full width.
-    expect(a.orient[1]).toBe(1);
+  });
+
+  it("bounds a near reversal and skips a coincident tip", () => {
+    const pool = createSkatePool();
+    for (const x of [0, 1, 0.01]) sampleTrails(pool, rolling({ position: [x, 0, x === 0.01 ? 0.001 : 0] }), true, 10);
+    const a = arrays();
+    expect(writeSkateInstances(pool, a, 0, 96, [1, 1, 1])).toBe(4);
+    expect(skateInstanceCount(pool)).toBe(4);
+    expect(a.edges.every(v => Math.abs(v) <= 1.42 * SKATE_FX.trail.width)).toBe(true);
+  });
+
+  it.each([5, 10])("keeps the last contact, fades across a restart and never links through air (%i slots)", (segs) => {
+    const pool = createSkatePool();
+    const draw = () => {
+      const a = arrays();
+      const n = writeSkateInstances(pool, a, 0, 96, [1, 1, 1]);
+      expect(n).toBe(skateInstanceCount(pool));
+      expect(n).toBeLessThanOrEqual(2 * segs);
+      return Array.from({ length: n }, (_, i) => [a.center[3 * i], a.axis[3 * i], a.params[4 * i + 1]]);
+    };
+    const at = x => rolling({ position: [x, 0, 0], speed: 10 });
+    for (const x of [0, 0.5, 0.75]) sampleTrails(pool, at(x), true, segs);
+    const air = { ...at(1), state: "air" };
+    const policy = { trails: segs };
+    observeSkate(pool, at(0.75), air, policy);
+    expect(draw()[0][1]).toBe(0.75);
+    stepSkatePool(pool, 0.1);
+    observeSkate(pool, air, at(1.25), policy);
+    observeSkate(pool, at(1.25), at(1.5), policy);
+    const rows = draw();
+    expect(rows.some(([x]) => x === 1.25)).toBe(true);
+    expect(rows.every(([x, end]) => end <= 0.75 || x >= 1.25)).toBe(true);
+    const alpha = () => draw().find(([, end]) => end === 0.75)[2];
+    const first = alpha();
+    expect(first).toBeLessThan(SKATE_FX.trail.opacity);
+    stepSkatePool(pool, 0.1);
+    expect(alpha()).toBeGreaterThan(0);
+    expect(alpha()).toBeLessThan(first);
+    stepSkatePool(pool, SKATE_FX.trail.life - 0.2);
+    expect(draw().every(([x]) => x >= 1.25)).toBe(true);
   });
 
   it("fades and goes when the skater slows down", () => {
@@ -372,13 +421,31 @@ describe("skate trails", () => {
     expect(skateInstanceCount(pool)).toBe(0);
   });
 
+  it("keeps rapid teleports separate as the phone ring wraps", () => {
+    const pool = createSkatePool();
+    const a = arrays();
+    for (let jump = 0; jump < 12; jump++) {
+      for (const dx of [0, 0.5, 0.75]) {
+        sampleTrails(pool, rolling({ position: [10 * jump + dx, 0, 0] }), true, 5);
+        stepSkatePool(pool, DT);
+        const n = writeSkateInstances(pool, a, 0, 96, [1, 1, 1]);
+        expect(n).toBe(skateInstanceCount(pool));
+        expect(n).toBeLessThanOrEqual(10);
+        if (jump && dx === 0) expect(n).toBeGreaterThan(0);
+        for (let i = 0; i < n; i++) {
+          expect(a.axis[3 * i] - a.center[3 * i]).toBeLessThanOrEqual(0.5);
+        }
+      }
+    }
+  });
+
   it("breaks the ribbon at a jump of the position (a respawn)", () => {
     const pool = createSkatePool();
     ride(pool, HIGH, 11, 60);
     sampleTrails(pool, rolling({ speed: 11, position: [500, 0, 0] }), true, 10);
     const a = arrays();
     const n = writeSkateInstances(pool, a, 0, FX.burst.max, [1, 1, 1]);
-    for (let i = 0; i < n; i += 1) expect(Math.abs(a.axis[i * 3])).toBeLessThan(1);
+    for (let i = 0; i < n; i += 1) expect(Math.abs(a.axis[i * 3] - a.center[i * 3])).toBeLessThan(1);
   });
 });
 
@@ -386,7 +453,7 @@ describe("the trails hold a picture (#502)", () => {
   const picture = (pool) => {
     const a = arrays();
     const n = writeSkateInstances(pool, a, 0, FX.burst.max, [1, 1, 1]);
-    return JSON.stringify([n, skateInstanceCount(pool), [...a.center.subarray(0, n * 3)], [...a.axis.subarray(0, n * 3)], [...a.orient.subarray(0, n * 2)]]);
+    return JSON.stringify([n, skateInstanceCount(pool), [...a.center.subarray(0, n * 3)], [...a.axis.subarray(0, n * 3)], [...a.orient.subarray(0, n * 2)], [...a.edges.subarray(0, n * 4)], [...a.params.subarray(0, n * 4)]]);
   };
   // `ticks` simulation ticks with no effect time: the tip moves, and the
   // ride is long enough for a new sample (0.4 m).

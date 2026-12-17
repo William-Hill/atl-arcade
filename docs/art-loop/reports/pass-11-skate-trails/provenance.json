@@ -1,0 +1,8 @@
+{
+  "tool": "Node 24.22.2, Playwright headless Chromium 153.0.8010.12, Three.js via ANGLE Metal on Apple M4 Max",
+  "prompt": "Compare both skate ribbons under full left steer near Freedom, then inspect the last ground contact after a jump. Replay the same inputs and camera in both looks and both tiers.",
+  "credits": "Skate ATL game assets. Map data © OpenStreetMap contributors, ODbL 1.0. Full in-game credits in rides.json. No outside images.",
+  "date": "2026-12-16",
+  "source": "9f2f1d7b00779ce6695f277208759b09a1ddfe21 and local Pass 11 source. No other passes in flight included.",
+  "method": "capture.mjs, compare.mjs and clearance.mjs. JPEG at quality 97. Names give revision, tier, look, camera and simulation tick. Phone is Chromium touch emulation. No physical phone measurements."
+}

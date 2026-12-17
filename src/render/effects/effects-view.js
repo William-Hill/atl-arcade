@@ -100,14 +100,15 @@ const screenFragment = /* glsl */ `
 
 // World quads. params: size (m), alpha, shape, core gain; orient: the
 // rotation and 1 for a quad flat on the ground.
-// A streak or a ribbon (#501): `axis` is the half vector along the quad,
-// params.x the half width, orient the fade at the tail and at the head.
+// Streaks use a center and half axis. Ribbons store tail and head positions
+// in those slots, with shared xz offsets in edges and fades in orient.
 const burstVertex = /* glsl */ `
   attribute vec3 center;
   attribute vec3 color;
   attribute vec4 params;
   attribute vec2 orient;
   attribute vec3 axis;
+  attribute vec4 edges;
   varying vec2 vUv;
   varying vec3 vColor;
   varying vec4 vParams;
@@ -119,16 +120,19 @@ const burstVertex = /* glsl */ `
     vec2 q = vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * params.x;
     vec4 mv;
     vFade = 1.0;
-    if (params.z > 4.5) {
-      // The mesh has no transform, so the center and the axis are world values.
-      // A streak turns its width to the camera; a ribbon lies flat.
-      vec3 across = params.z > 5.5 ? cross(vec3(0.0, 1.0, 0.0), axis) : cross(axis, cameraPosition - center);
+    if (params.z > 5.5) {
+      bool head = corner.x > 0.0;
+      vec3 point = head ? axis : center;
+      vec2 offset = head ? edges.zw : edges.xy;
+      vFade = head ? orient.y : orient.x;
+      point.xz += offset * corner.y;
+      mv = modelViewMatrix * vec4(point, 1.0);
+    } else if (params.z > 4.5) {
+      // A streak turns its width to the camera.
+      vec3 across = cross(axis, cameraPosition - center);
       float len = length(across);
       across = len > 1e-6 ? across / len : vec3(1.0, 0.0, 0.0);
-      vFade = mix(orient.x, orient.y, corner.x * 0.5 + 0.5);
-      // A ribbon tapers with its fade, so it ends in a point.
-      float w = params.z > 5.5 ? params.x * vFade : params.x;
-      mv = modelViewMatrix * vec4(center + axis * corner.x + across * corner.y * w, 1.0);
+      mv = modelViewMatrix * vec4(center + axis * corner.x + across * corner.y * params.x, 1.0);
     }
     // orient.y 1: flat on the ground (a decal); 0: a billboard.
     else if (orient.y > 0.5) mv = modelViewMatrix * vec4(center + vec3(q.x, 0.0, q.y), 1.0);
@@ -181,7 +185,7 @@ const burstFragment = /* glsl */ `
       m = (1.0 - smoothstep(hw - 0.12, hw, abs(vUv.y))) * (1.0 - smoothstep(0.92, 1.0, vUv.x));
     } else {
       // A ribbon quad (#501): a flat color with a hard edge. The vertex
-      // stage tapers it; the alpha goes out only near the tail.
+      // offsets taper it. A detached run also fades via vParams.y.
       m = (1.0 - smoothstep(0.8, 1.0, abs(vUv.y))) * smoothstep(0.0, 0.3, vFade);
     }
     float a = m * vParams.y;
@@ -287,7 +291,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   screenMesh.userData.overlay = true;
 
   // The burst mesh.
-  const bursts = instanced(FX.burst.max, { corners: [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], instance: { center: 3, color: 3, params: 4, orient: 2, axis: 3 } });
+  const bursts = instanced(FX.burst.max, { corners: [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], instance: { center: 3, color: 3, params: 4, orient: 2, axis: 3, edges: 4 } });
   const core = hexToLinear("#fff6e0");
   // The bursts test the depth: a building or the skater in front hides them.
   const burstMat = overlayMaterial(burstVertex, burstFragment, { uCore: { value: new THREE.Vector3(...core) }, uSparkCenter: { value: new THREE.Vector3(...SPARK_CENTER) } }, true);
@@ -320,7 +324,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   // accent at the skater; the lookup makes objects, so it runs again only
   // when the skater is `TRAIL_COLOR_STEP` m from the last lookup.
   const skate = createSkatePool();
-  const skateArrays = { center: bursts.arrays.center.array, color: bursts.arrays.color.array, params: bursts.arrays.params.array, orient: bursts.arrays.orient.array, axis: bursts.arrays.axis.array };
+  const skateArrays = { center: bursts.arrays.center.array, color: bursts.arrays.color.array, params: bursts.arrays.params.array, orient: bursts.arrays.orient.array, axis: bursts.arrays.axis.array, edges: bursts.arrays.edges.array };
   const TRAIL_COLOR_STEP = 12;
   let trailColor = line;
   let trailColorAt = null;

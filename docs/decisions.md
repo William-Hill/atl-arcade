@@ -4775,6 +4775,12 @@ Keep the two existing storefronts on either side of the Eastside Trail. At 660 I
 
 The [matched views, measurements and sources](art-loop/reports/pass-8-building-detail/README.md) cover the street and the trail. Skip bays dressed by the GLB and defer to any facade rule on these footprints. Leave the rule file, hero-street entries, material labels and baseline updates with #520, #435 and #408.
 
+### December 16, 2026 · Join skate ribbons through a tight turn (#604)
+
+Give consecutive trail quads the same world point and tapered offset on both sides of each joint. Limit the miter to √2 times the local half-width and skip a tip that coincides with the newest sample. Lift the ribbons from 40 to 60 mm above the controller position. On the Freedom cross-slope, the higher skate’s ribbon cut through the raised pavement. Keep depth testing and the district color.
+
+Save the last ground contact in the existing ring on a stop, jump or discontinuity. Fade disconnected runs on #502 effect time for at most 0.45 seconds. New samples can reclaim older slots sooner. A reset still clears the pool. Keep the 10 and 5 quads per skate, shared burst draw and stepped or held snapshots. The [matched captures and measurements](art-loop/reports/pass-11-skate-trails/README.md) cover both looks and the emulated phone tier.
+
 ## 2026-12-16 — Give the first push priority and teach one park line (#633)
 
 Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.

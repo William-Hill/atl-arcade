@@ -42,16 +42,12 @@ export function withGapGoal(goals, id, def) {
   return { ...goals, gaps: [...goals.gaps, id], justCleared: [...goals.justCleared, id] };
 }
 
-const MEDALS = ["gold", "silver", "bronze"];
-
-// The results with the medal from the medal total (banked score + the claim
-// points of the run). The score and the score goal keep the banked score, so
-// the results hold 2 totals: `score` and `medalScore`.
-export function withClaimMedal(results, medals = {}, claimSum = 0) {
-  const total = results.score + claimSum;
-  const medal = MEDALS.find((m) => medals[m] !== undefined && total >= medals[m]) ?? null;
-  const next = [...MEDALS].reverse().find((m) => medals[m] !== undefined && total < medals[m]) ?? null;
-  return { ...results, claimPoints: claimSum, medalScore: total, medal, next: next ? { medal: next, score: medals[next] } : null };
+// The tracker owns the capped sum. Replace its contribution to the bank,
+// including on progress reset. A claim never becomes a combo link or bank.
+export function withClaimScore(run, claimPoints) {
+  const delta = claimPoints - (run.claimPoints ?? 0);
+  if (!delta) return run;
+  return { ...run, claimPoints, combo: { ...run.combo, score: run.combo.score + delta } };
 }
 
 // The point a player rides to for a challenge: the zone center, or the

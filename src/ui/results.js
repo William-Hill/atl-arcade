@@ -66,6 +66,7 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   spots.setAttribute("aria-labelledby", "results-spots-title");
   const spotsTitle = el("h3", "results-spots-title", spots, SPOTS_TITLE);
   spotsTitle.id = "results-spots-title";
+  const credit = el("div", "results-claim-credit", spots);
   const spotRow = el("ul", "results-spot-row", spots);
 
   let music = null;
@@ -159,9 +160,14 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   return {
     // `cards` are the story card models of this run (src/landmarks/
     // story-card.js resultsCards()).
-    show(results, cards = []) {
+    show(results, cards = [], unlocks = null) {
       shown = results;
       renderSpots(cards);
+      if (unlocks) {
+        const prints = unlocks.unlocked ? `${unlocks.unlocked}/${unlocks.at.length} prints in Guide` : `First print at ${unlocks.at[0]} claims`;
+        credit.textContent = `${fmt(results.claimPoints)} pts included · ${prints}`;
+      }
+      credit.hidden = !unlocks;
       root.dataset.medal = results.medal ?? "none";
       medal.textContent = results.medal ? `${MEDAL_NAMES[results.medal]} medal` : "No medal";
       if (results.next) medal.textContent += ` · ${MEDAL_NAMES[results.next.medal]} at ${fmt(results.next.score)}`;

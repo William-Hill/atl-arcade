@@ -38,7 +38,8 @@ export function bannerLook(current, reducedMotion = false, k = BANNER) {
 export function bannerLines(current) {
   if (!current) return { title: "", text: "", points: "" };
   const points = current.type === "claimed" && current.points > 0 ? `+${current.points.toLocaleString("en-US")}` : "";
-  return { title: current.title ?? "", text: current.text ?? "", points };
+  const line = current.unlocked ? [points, "Print in Guide"].filter(Boolean).join(" · ") : points;
+  return { title: current.title ?? "", text: current.text ?? "", points: line };
 }
 
 const channel = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

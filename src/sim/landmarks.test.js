@@ -18,7 +18,6 @@ import {
   lineSeconds,
   markSpot,
   mergedText,
-  medalScore,
   outfitsFor,
   prepareLandmarks,
   pushBanner,
@@ -36,6 +35,7 @@ import { createGoals, stepGoals } from "./skate/goals.js";
 import { createRun, stepRun, teleportRun } from "./skate/run.js";
 import { createSkaterEnv } from "./skate/skater.js";
 import { createLevelEnv } from "../level/ground.js";
+import { withClaimScore } from "../landmarks/play.js";
 import { goalsFor } from "../level/goals.js";
 import { padOutline, padPoint, withSkatepark } from "../level/skatepark.js";
 import BELTLINE_FILE from "../../levels/beltline-eastside/level.json";
@@ -462,7 +462,6 @@ describe("AC-5: a claim", () => {
     expect(s.banner.current).toMatchObject({ type: "claimed", id: "bridge", title: "SPOT CLAIMED", text: "Trail Bridge", points: 300, time: 2.5 });
     expect(CLAIMED_TITLE).toBe("SPOT CLAIMED");
     expect(s.run.claimSum).toBe(300);
-    expect(medalScore(4000, s)).toBe(4300);
     expect(landmarkView(s).spots.find((v) => v.id === "bridge")).toMatchObject({ state: "claimed", ring: false, hint: null, cardUnlocked: true, gold: true });
   });
 
@@ -504,7 +503,7 @@ describe("F-1: claim points", () => {
     expect(next.claimed).toHaveLength(5);
   });
 
-  it("sums the 20 spots of the GDD to 5800, and the 13 spots of the Beltline file to 4000", () => {
+  it("sums the 13 Eastside claims to 4000 and scales with other tier mixes", () => {
     const tiers = (easy, typical, hard) => [...Array(easy).fill("easy"), ...Array(typical).fill("typical"), ...Array(hard).fill("hard")].map((tier) => ({ kind: "building", tier }));
     expect(claimPointsTotal(tiers(8, 9, 3))).toBe(5800);
     const counts = landmarkCounts(BELTLINE_SPOTS);
@@ -718,7 +717,7 @@ describe("the banner of a spot that is claimed while its Found banner waits", ()
 });
 
 describe("F-8: the collection", () => {
-  it("unlocks an outfit at 7, 14 and 20 claims of 20, and at 7, 14 and 19 of 19", () => {
+  it("scales the reward thresholds to other level sizes", () => {
     expect(unlockCounts(20)).toEqual([7, 14, 20]);
     expect(unlockCounts(19)).toEqual([7, 14, 19]);
     expect([6, 7, 13, 14, 19, 20].map((n) => outfitsFor(n, 20))).toEqual([0, 1, 1, 2, 2, 3]);
@@ -730,6 +729,47 @@ describe("F-8: the collection", () => {
     expect(s.claimSpots).toBe(13);
     expect(landmarkView(s).unlocks).toEqual({ at: [5, 10, 13], unlocked: 0 });
     expect(landmarkView(s).counts).toEqual({ spots: 15, claimSpots: 13, found: 0, claimed: 0 });
+  });
+
+  it("earns all three Eastside prints even at the cap, persists them, and never pays twice", () => {
+    const storage = fakeStorage();
+    const load = () => createLandmarkTracker({ data: BELTLINE_SPOTS, level: BELTLINE, storage });
+    const tracker = load();
+    const ids = tracker.state.spots.filter(s => s.challenge).map(s => s.id);
+    for (const [i, id] of ids.entries()) {
+      tracker.mark(id, "claimed");
+      tracker.mark(id, "claimed");
+      expect(tracker.state.run.claimed).toHaveLength(i + 1);
+      expect(tracker.view().unlocks.unlocked).toBe(i < 4 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3);
+    }
+    const { current, queue } = tracker.state.banner;
+    expect([current, ...queue].filter(b => b.unlocked).map(b => b.id)).toEqual([ids[4], ids[9], ids[12]]);
+    expect(tracker.state.run.claimSum).toBe(1000);
+    tracker.startRun();
+    tracker.mark(ids[0], "claimed");
+    expect(tracker.state.run.claimSum).toBe(0);
+    const replay = load();
+    expect(replay.view().counts.claimed).toBe(13);
+    expect(replay.state.run.claimSum).toBe(0);
+    replay.reset();
+    const reset = load();
+    expect(reset.view().unlocks.unlocked).toBe(3);
+    expect(reset.state.claimed).toEqual([]);
+    reset.mark(ids[0], "claimed");
+    expect(reset.state.run.claimSum).toBe(500);
+    expect(reset.state.banner.current.unlocked).toBeUndefined();
+  });
+
+  it("restores earned tiers from valid ids or the higher v1 reward count", () => {
+    const spots = prepareLandmarks(BELTLINE_SPOTS, BELTLINE);
+    const ids = spots.filter(s => s.challenge).slice(0, 5).map(s => s.id);
+    const claimed = [...ids, ids[0], "missing", "jimmy-carter-library"];
+    for (const outfits of [undefined, 0, 2]) {
+      const s = createLandmarks(spots, { progress: { claimed, outfits } });
+      expect(s.claimed).toEqual(ids);
+      expect(s.outfits).toBe(outfits || 1);
+      expect(s.run.claimSum).toBe(0);
+    }
   });
 
   it("counts the unlocks as the claims come in, and a reset keeps them", () => {
@@ -991,8 +1031,9 @@ describe("with the real controller on the Beltline level", () => {
         r = teleportRun(r, BELTLINE, { position: [336, env.sampleGround(336, 18.6, 26.5).height, 18.6], yaw: Math.PI / 2 });
         teleported = true;
       } else r = stepRun(r, e.input, DT, env, skaterEnv);
-      g = stepGoals(g, r, def, DT);
       s = stepLandmarks(s, landmarkObs(r, { teleported }), DT);
+      r = withClaimScore(r, s.run.claimSum);
+      g = stepGoals(g, r, def, DT);
       if (g.justCleared.includes("gap-freedom-parkway")) log.goalTick ??= tick;
       if (s.events.claimed.length) log.claimTick ??= tick;
       if (s.events.found.includes("freedom-parkway-bridge")) log.foundTick ??= tick;
@@ -1020,6 +1061,8 @@ describe("with the real controller on the Beltline level", () => {
     expect(spotState(s, "freedom-parkway-bridge")).toBe("claimed");
     expect(log.foundTick).toBeLessThan(log.claimTick);
     expect(log.claimTick).toBe(log.goalTick);
+    expect(g.best).toBeGreaterThan(0);
+    expect(g.score).toBe(g.best + 200);
     expect(s.run.claimed).toEqual([{ id: "freedom-parkway-bridge", points: 200, first: true }]);
     expect(s.claimed).toEqual(["freedom-parkway-bridge"]);
   });

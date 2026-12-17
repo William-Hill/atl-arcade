@@ -20,7 +20,7 @@ export function createRun(level, opts = {}) {
   // frame ran several ticks. `banked` is the points banked this tick (0 if none).
   // `cards` is the fact card state (M1-07): `cards.count` is the number of
   // cards collected in this run. `factsCollected` holds this tick's card ids.
-  return { skater: createSkater(level, opts), combo: createCombo(), tick: 0, time: 0, moves: [], lastMove: null, moveSeq: 0, banked: 0, bailBanked: 0, cards: createCardState(opts.cards ?? []), factsCollected: [] };
+  return { skater: createSkater(level, opts), combo: createCombo(), claimPoints: 0, tick: 0, time: 0, moves: [], lastMove: null, moveSeq: 0, banked: 0, bailBanked: 0, cards: createCardState(opts.cards ?? []), factsCollected: [] };
 }
 
 // [Long] [edge] [stance] Grind (GDD R6). With no stance: "Ledge Grind", "Long Rail Grind".
@@ -39,7 +39,7 @@ export function grindPoints(grind, k = COMBO, tk = TRICK) {
 // score, the time, and the fact cards stay.
 export function teleportRun(run, level, { position, yaw }) {
   // The sim clock (`skater.time`) goes on: the input sends its times on it.
-  return { ...run, skater: { ...createSkater(level, { position, yaw }), time: run.skater.time ?? run.time }, combo: createCombo(), moves: [], banked: 0, bailBanked: 0 };
+  return { ...run, skater: { ...createSkater(level, { position, yaw }), time: run.skater.time ?? run.time }, combo: { ...createCombo(), score: run.combo.score, best: run.combo.best }, moves: [], banked: 0, bailBanked: 0 };
 }
 
 export function stepRun(run, input, dt, env = FLAT_GROUND, skaterEnv = { grindables: [] }, beat = null) {
@@ -122,6 +122,7 @@ export function stepRun(run, input, dt, env = FLAT_GROUND, skaterEnv = { grindab
   return {
     skater,
     combo,
+    claimPoints: run.claimPoints ?? 0,
     tick: run.tick + 1,
     time,
     moves,

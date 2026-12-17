@@ -180,13 +180,14 @@ describe("teleportRun", async () => {
 
   it("moves the skater to rest at the new place, and keeps the score and the time", () => {
     const level = { spawn: { position: [0, 0, 0], yaw: 0 } };
-    const run = { ...createRun(level, { position: [0, 0, 0], yaw: 0 }), time: 12, score: 345 };
+    const run = { ...createRun(level, { position: [0, 0, 0], yaw: 0 }), time: 12, claimPoints: 200, combo: { score: 345, best: 145, pending: 50 } };
     const next = teleportRun(run, level, { position: [50, 2, -30], yaw: 1 });
     expect(next.skater.position).toEqual([50, 2, -30]);
     expect(next.skater.yaw).toBe(1);
     expect(next.skater.speed).toBe(0);
     expect(next.time).toBe(12);
-    expect(next.score).toBe(345);
+    expect(next.combo).toMatchObject({ score: 345, best: 145, pending: 0 });
+    expect(next.claimPoints).toBe(200);
     expect(next.moves).toEqual([]);
     expect(run.skater.position).toEqual([0, 0, 0]);
   });

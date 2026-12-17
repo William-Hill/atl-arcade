@@ -25,6 +25,10 @@ describe("the challenges of the Beltline file with the real controller", () => {
     const r = replay(ride.script, ride.start);
     expect(r.gaps).toEqual(["gap-freedom-parkway"]);
     expect(r.claimSum).toBe(200);
+    const again = replay(ride.script, ride.start, { progress: { claimed: r.claimed } });
+    expect(again.claimSum).toBe(0);
+    expect(again.gaps).toEqual(r.gaps);
+    expect(r.score).toBe(again.score + 200);
     expect(r.state("freedom-parkway-bridge")).toBe("claimed");
   });
 

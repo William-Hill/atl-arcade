@@ -4,15 +4,15 @@ Build: `main` at `ee094b19` (all train 3 lane pull requests merged). Manifest: #
 
 Player: Autopilot (the agent with the Jev decision model), keyboard only. No person played.
 
-## Verdict: provisional PROCEED for the Autopilot part; the gate is not complete
+## Verdict: pending; this Autopilot run is a pre-check
 
-- The Autopilot evidence meets the hypothesis of the train 2 gate on the same block, with the same method.
-- The #561 byte table on the deployed build passes on all 8 paths.
-- The full Playwright run on the cloud T4 (#519) did not run. The gate is not complete until it runs.
+- This Autopilot run meets the hypothesis of the train 2 gate on the same block, with the same method.
+- The #561 byte table on the deployed build passes on all 8 paths (download caps only; see section 2).
+- The full Playwright run on the cloud T4 (#519) did not run.
 - Order: `AGENTS.md` and the 2026-12-13 decision (#519) put the full suite on `main` before the Autopilot playtest.
-  This Autopilot run came first, because no T4 was available (the Claude cloud environment has no GPU). So the
-  verdict is provisional. When the T4 suite runs on `ee094b19`: if a fault needs a change to game code, run the
-  Autopilot gate again on the fixed build; if no game code changes, this run stands for `ee094b19`.
+  This Autopilot run came first, because no T4 was available (the Claude cloud environment has no GPU). Owner decision
+  2026-12-17: run the T4 suite first, then run the Autopilot gate again on the checked build in every case. That second
+  run gives the gate verdict. This run is a pre-check only.
 
 ## 1. Autopilot (same method as PR #549)
 

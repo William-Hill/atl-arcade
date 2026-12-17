@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-17T00:50:09.697Z",
+  "gpu": "machine",
+  "quality": "high",
+  "seconds": 6,
+  "repeat": 2,
+  "rows": [
+    {
+      "run": 1,
+      "build": "before",
+      "cam": "storefront",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9,
+      "calls": 109,
+      "triangles": 288741,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "before",
+      "cam": "street",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9.1,
+      "calls": 301,
+      "triangles": 782847,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "after",
+      "cam": "storefront",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9.1,
+      "calls": 109,
+      "triangles": 289719,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 1,
+      "build": "after",
+      "cam": "street",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9.1,
+      "calls": 301,
+      "triangles": 783803,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "before",
+      "cam": "storefront",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9.1,
+      "calls": 109,
+      "triangles": 288741,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "before",
+      "cam": "street",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9.5,
+      "calls": 301,
+      "triangles": 782847,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "after",
+      "cam": "storefront",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 9,
+      "calls": 109,
+      "triangles": 289719,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    },
+    {
+      "run": 2,
+      "build": "after",
+      "cam": "street",
+      "quality": "high",
+      "gpu": "machine",
+      "load": 8.6,
+      "calls": 301,
+      "triangles": 783803,
+      "propCount": 8080,
+      "frames": 355,
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "p99Ms": 16.8
+    }
+  ],
+  "table": [
+    {
+      "build": "before",
+      "cam": "storefront",
+      "calls": "109",
+      "triangles": "288741",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7
+      ],
+      "load": [
+        9,
+        9.1
+      ]
+    },
+    {
+      "build": "before",
+      "cam": "street",
+      "calls": "301",
+      "triangles": "782847",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7
+      ],
+      "load": [
+        9.1,
+        9.5
+      ]
+    },
+    {
+      "build": "after",
+      "cam": "storefront",
+      "calls": "109",
+      "triangles": "289719",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7
+      ],
+      "load": [
+        9.1,
+        9
+      ]
+    },
+    {
+      "build": "after",
+      "cam": "street",
+      "calls": "301",
+      "triangles": "783803",
+      "medianFps": 59.9,
+      "p90Ms": 16.7,
+      "runsP90Ms": [
+        16.7,
+        16.7
+      ],
+      "load": [
+        9.1,
+        8.6
+      ]
+    }
+  ],
+  "errors": []
+}

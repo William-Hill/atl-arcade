@@ -1,0 +1,14 @@
+{
+  "tool": "Node 24.22.2, Vite production builds, Three.js, Playwright headless Chromium 153.0.8010.12. SwiftShader for the isolated contact sheets. ANGLE Metal on Apple M4 Max for the Eastside rides.",
+  "prompt": "Compare all seven original Skate ATL fallback vehicles before and after the 70 m LOD change, including the halfway point of the default fade and a hard switch at 1080p. Repeat an Eastside camera ride on desktop and emulated phone, and check the default GLB pickup.",
+  "credits": "Skate ATL procedural vehicle kit and game assets. Eastside street data © OpenStreetMap contributors, ODbL. Vehicle GLBs credited in assets/vehicles/provenance.json. No new external models or generated art.",
+  "date": "2026-12-16",
+  "base": "3dfeb6158cef225435d1859f697983a1a4bf3b9f",
+  "branch": "codex/pass-15-car-detail",
+  "files": {
+    "before.png, after.png, sheets.json": "sheets.mjs and e2e/car-detail.js. Each tile is a native crop or nearest-neighbor 2× crop from a 1920 × 1080 canvas.",
+    "*-high-*.png, *-phone-*.png, *-default-*.png, *-rides.json": "capture.mjs. Native center crops from the high, emulated phone and default PBR views. Attribution in this file and the report because the crops exclude the HUD corners.",
+    "counts.json": "counts.mjs, car-view counters in production builds.",
+    "prop-perf.json": "Unmodified scripts/prop-perf.mjs, matched production builds."
+  }
+}

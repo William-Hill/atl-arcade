@@ -4828,3 +4828,9 @@ Keep the existing fade, camera, title, practice controls and landscape intro lay
 A portrait tap on “Tap to skip” must end on the title screen. In Chromium the same tap could also click the facts link as it appeared underneath. Discard that follow-up click while preserving keyboard activation and the next deliberate tap.
 
 Keep the phone HUD legible when the banner yields to a goal confirmation. In portrait the confirmation follows the meters. In short landscape it occupies the space between the combo and completed goals. A short portrait phone wraps the goal chips under the score, keeps the beat hint above the push lesson and restores the chips when the turn prompt clears. These changes address the seven integration regressions in the phone spec without changing the camera, lesson, scoring, input or notification schedule.
+
+## 2026-12-16 — Keep the procedural car profile at 70 m (#287)
+
+Build both car detail levels from the existing near shapes. Keep the roof, hood, bed, trim, glass, paint, lamps, contact shadow and four wheel positions. At distance each wheel keeps two faces and small panels keep their visible surfaces. The open pickup bed needs its inner walls as well. Cap the sedan, hatchback and bus at 62 triangles each, the van at 66, the box truck at 72, the pickup at 74 and the taxi at 76.
+
+The [Pass 15 comparison](art-loop/reports/pass-15-car-detail/README.md) shows the tradeoff. In the 64-car Eastside sample at 70.01 m the kit rose from 2,268 to 4,670 triangles in one draw call. Both settled camera rides averaged 60 FPS on the Mac. Toon uses this switch directly. Default PBR still uses the existing vehicle GLBs to 140 m once loaded. Keep the thresholds and 0.3 s fade unchanged.

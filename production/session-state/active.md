@@ -6,6 +6,18 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Generated trick holds (#510), 2026-12-17
+
+Branch `claude/funny-euler-xin9p4` from `codex/eastside-integration` at `8bf87b2`. Design: `docs/decisions.md`, 2026-12-17. Report: `docs/art-loop/reports/pass-22-trick-holds/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| 16 generated holds (4 grabs and edge grind for both, 5 Nia grinds and manuals, Marcus Unity) | `src/render/trick-holds.js`, `src/render/skater-model.js` | Playwright `e2e/trick-holds.spec.js` (4 rigs); joint gate on 4 rigs; `e2e/trick-clips.spec.js`, `e2e/rail-balance.spec.js` |
+| Before and after blind scores of the 26 clips | `docs/art-loop/reports/pass-22-trick-holds/` | 32 blind subagent judges in 3 runs |
+| `--sparse` film option | `scripts/skater-clip-frames.mjs` | used for every film of the report |
+
+NOT verified: real skater review (#22), skin strain, a phone device, the full Playwright suite. Scores move by up to 2 points between runs. The Rocket Grab, Jam Groove, Jam Step and Cross Step are unchanged.
+
 ## Skate objects out of the planting beds (#518), 2026-12-09
 
 Branch `claude/gracious-ride-aojebp` from `main` (train 2, lane L5). Design: `docs/decisions.md`, December 9, 2026. Rules: `docs/skate-object-placement.md`.

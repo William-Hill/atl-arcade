@@ -70,7 +70,7 @@ import { createSettingsMenu } from "./ui/settings-menu.js";
 import { GOVERNOR, HIGH_PBR_GOVERNOR, LITE_GOVERNOR, createGovernor, currentRung, governorStep, ladderFor } from "./render/governor.js";
 import { LOOK_DOWN_NOTICE_MS, isLookDown, lookDownNotice, lookDownPlan } from "./render/look-down.js";
 import { PBR_LITE, isPbrLite } from "./render/pbr-lite.js";
-import { createFrameReadout, readoutDue, readoutPush, readoutStats, readoutText } from "./perf/frame-readout.js";
+import { createFrameReadout, loadStats, loadText, readoutDue, readoutPush, readoutStats, readoutText } from "./perf/frame-readout.js";
 import { sceneTextureMemory } from "./perf/texture-memory.js";
 import { createSky } from "./render/sky.js";
 import { LOOKS, createSkyEnvironment, lookFor, toneMappingOf } from "./render/look.js";
@@ -1805,7 +1805,11 @@ function frame(now) {
   if (fps.active) fps.frameMs.push(elapsed * 1000);
   if (frameReadout) {
     readoutPush(frameReadout, elapsed * 1000);
-    if (readoutDue(frameReadout)) frameReadoutEl.textContent = readoutText(readoutStats(frameReadout), { look, lite: pbrLite, quality, pixelRatio: renderer.getPixelRatio(), rung: governor ? governor.rung : null }).join("\n");
+    if (readoutDue(frameReadout)) {
+      // The load lines (#469): the first frame and the bytes before it.
+      const load = loadStats([...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")], performance.getEntriesByName("atl:first-frame")[0]?.startTime ?? null);
+      frameReadoutEl.textContent = [...readoutText(readoutStats(frameReadout), { look, lite: pbrLite, quality, pixelRatio: renderer.getPixelRatio(), rung: governor ? governor.rung : null }), ...loadText(load)].join("\n");
+    }
   }
   artTrial?.update(elapsed);
   if (renderPaused) {

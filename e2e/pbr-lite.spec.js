@@ -166,6 +166,12 @@ test.describe("pbr lite", () => {
     await expect(readout).toBeVisible();
     await expect(readout).toContainText(/median \d+\.\d ms · \d+ fps\s+p95 \d+\.\d ms · \d+ s of 120/, { timeout: 30000 });
     await expect(readout).toContainText("toon · phone · x1.5");
+    // The load lines (#469): the first frame and the bytes before it.
+    await expect(readout).toContainText(/first frame \d+\.\d\d s · \d+ files\s+\d+\.\d\d MB net · \d+\.\d\d MB body/);
+    // index.html keeps more than the default 250 resource timings, so the
+    // load lines count every file of the dev server.
+    const timings = await page.evaluate(() => performance.getEntriesByType("resource").length);
+    expect(timings).toBeGreaterThan(250);
     const stats = await page.evaluate(() => window.__atl.frameReadout);
     expect(stats.medianMs).toBeGreaterThan(0);
     await page.screenshot({ path: "e2e/__screenshots__/pbr-lite-fps-readout.jpg", type: "jpeg", quality: 80 });

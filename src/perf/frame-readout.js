@@ -57,3 +57,35 @@ export function readoutDue(r) {
   r.sinceText = 0;
   return true;
 }
+
+// The load lines of the readout (#469): the time of the first game frame
+// (the atl:first-frame mark) and the bytes asked for before it, so a person
+// or an agent can read the cold load on a real phone, where the page has no
+// developer tools. Pure: main.js gives the navigation and resource entries.
+//
+// `entries` are performance entries ({ startTime, transferSize,
+// encodedBodySize }). An entry that started after the first frame is left out.
+// `netBytes` is the sum of transferSize: 0 for a file from the cache, so a
+// cold load (an empty cache, for example a new private tab) has netBytes near
+// bodyBytes. `bodyBytes` is the sum of encodedBodySize (the compressed body).
+export function loadStats(entries, firstFrameMs) {
+  if (!(firstFrameMs >= 0)) return { firstFrameMs: null, files: 0, netBytes: 0, bodyBytes: 0 };
+  let files = 0;
+  let netBytes = 0;
+  let bodyBytes = 0;
+  for (const e of entries) {
+    if (!(e.startTime <= firstFrameMs)) continue;
+    files += 1;
+    netBytes += e.transferSize > 0 ? e.transferSize : 0;
+    bodyBytes += e.encodedBodySize > 0 ? e.encodedBodySize : 0;
+  }
+  return { firstFrameMs, files, netBytes, bodyBytes };
+}
+
+const mb = (bytes) => (bytes / 1e6).toFixed(2);
+
+// Pure: the two load lines, each short enough for a 360 px wide phone.
+export function loadText(stats) {
+  if (stats.firstFrameMs == null) return ["first frame: wait"];
+  return [`first frame ${(stats.firstFrameMs / 1000).toFixed(2)} s · ${stats.files} files`, `${mb(stats.netBytes)} MB net · ${mb(stats.bodyBytes)} MB body`];
+}

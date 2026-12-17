@@ -4731,6 +4731,15 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-17 — Measure the first-frame download per request and fail a run over its cap (#561)
+
+#612 brought the desktop first-frame download under the caps: the packed `skater-transfer.glb` loads during the level load, so the detailed skater is on the first frame. An earlier version of #573 delayed the skater download to the first frame instead (2.55 MiB, but a capsule on the first frame). Owner decision 2026-12-17: keep the #612 load order. #573 keeps only the tools.
+
+- `npm run perf:first-frame` (`scripts/first-frame-bytes.mjs --preview --budget docs/perf/budget.json`) gives the encoded bytes of each request that starts before `atl:first-frame`. It fails a path over its cap, a path with no cap, and a run that is not complete. `--base URL` measures a deployment.
+- Local Brotli build after the merge of `main` at 79a060d3: high/pbr 4.68 MiB (Nia) and 4.88 MiB (Marcus), low/pbr 4.45 and 4.65, phone/pbr 3.90 and 4.22. Every path is under its cap. Production at 932b70b, before #612: 8.12, 8.85, 7.96, 8.69, 3.93 and 4.52.
+- `e2e/first-frame-skater.spec.js` fails when the desktop player asks for the unpacked hero export or the phone file.
+- Details and per-request tables: [docs/perf/561/README.md](perf/561/README.md).
+
 ## 2026-12-13 — Trace the approach art activation by stage; no further spread (#489)
 
 `src/render/activation-trace.js` (pure, Vitest) keeps the wall time and the longest synchronous call of each stage of a zone package: fetch, decode, upload, compile and attach. The art adds no collider. `e2e/activation-trace.spec.js` rides 5 approaches to the Ralph McGill bridge and writes `docs/perf/489/runs/before.json`. On the software GPU, no measured call block takes more than 8 ms; the decode work in later promise continuations is not in a call block. Its frames are far over a 16.7 ms budget, so the frame test cannot be applied there; the worst main-thread gap in the activation window was at most 13 ms longer than in the base window, so no increase in the worst observed gap was as large as a frame. The probe measures the total gap, not the activation work inside it, so a stall inside a gap is not excluded. So this change spreads no stage further. The T4 comparison of PR #609 used the same trace (see 2026-12-14, "Prepare near NPC outfits before the first close-up (#489)"). The software GPU report is `docs/perf/489/software-gpu.md`; `docs/perf/489/README.md` is the T4 report.

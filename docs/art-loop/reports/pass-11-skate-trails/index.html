@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skate ATL · Trail joints</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 1320px; padding: 1rem; background: #122420; color: #f3eddc; font: 16px/1.45 system-ui }
+  header, nav, footer { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center }
+  header, footer { justify-content: space-between }
+  h1 { font-size: 1.35rem; margin: 0 }
+  a { color: #ffc966 }
+  select { padding: .4em; margin-left: .3em; font: inherit; border: none; border-radius: .25rem }
+  figure { position: relative; margin: 1rem 0 }
+  img { display: block; width: 100% }
+  #old { position: absolute; inset: 0; clip-path: inset(0 50% 0 0) }
+  input { flex: 1; accent-color: #ffc966; min-width: 100px }
+  footer { width: 100%; padding-bottom: 1rem }
+</style>
+<header><h1>Skate ATL · Trail joints</h1><a href="README.md">Pass 11 report</a></header>
+<p>Start at the wheels. Follow both gold edges around the bend, then switch to the jump to check the fading ends.</p>
+<nav>
+  <label>Camera<select id="view">
+    <option value="high-fixed">Desktop close view</option>
+    <option value="high-follow">Desktop chase</option>
+    <option value="phone-follow">Phone chase · emulated</option>
+  </select></label>
+  <label>Look<select id="look"><option value="pbr">PBR</option><option value="toon">Toon</option></select></label>
+  <label>Frame<select id="tick"><option value="200">Turn · 200</option><option value="214">Jump · 214</option></select></label>
+</nav>
+<figure>
+  <img id="fresh" alt="Revised trail">
+  <img id="old" alt="Original trail">
+</figure>
+<footer><strong>Before</strong><input aria-label="Percentage of original visible" id="cut" type="range" min="0" max="100" value="50"><strong>After</strong></footer>
+<script>
+  const el = id => document.getElementById(id);
+  function show() {
+    const [tier, camera] = el("view").value.split("-");
+    const name = [tier, el("look").value, camera, el("tick").value].join("-") + ".jpg";
+    el("old").src = "before-" + name;
+    el("fresh").src = "after-" + name;
+  }
+  document.querySelectorAll("select").forEach(s => s.onchange = show);
+  el("cut").oninput = e => el("old").style.clipPath = "inset(0 " + (100 - e.target.value) + "% 0 0)";
+  show();
+</script>
+</html>

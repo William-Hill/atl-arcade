@@ -106,12 +106,68 @@ const CARVE = [
   { frames: 60, input: { push: true, steer: 1 } },
 ];
 
+// #604. Read the actual burst attributes after a deterministic, full-steer
+// turn and a jump. The two skates have different sample counts in a turn.
+async function trailFrame(page, ticks) {
+  return page.evaluate(async ticks => {
+    const a = window.__atl;
+    await a.capture.step(ticks);
+    const g = a.scene.getObjectByName("fx-bursts").geometry;
+    const { center, axis, edges, params, orient } = g.attributes;
+    const ribbons = [];
+    for (let i = 0; i < g.instanceCount; i++) {
+      if (params.getZ(i) !== 6) continue;
+      ribbons.push({
+        tail: [center.getX(i), center.getY(i), center.getZ(i), edges.getX(i), edges.getY(i), orient.getX(i)],
+        head: [axis.getX(i), axis.getY(i), axis.getZ(i), edges.getZ(i), edges.getW(i), orient.getY(i)],
+        alpha: params.getY(i),
+      });
+    }
+    return { state: a.skater.state, ribbons };
+  }, ticks);
+}
+
+async function checkTrailBreak(page, testInfo, segs) {
+  await page.evaluate(() => {
+    const a = window.__atl;
+    a.capture.hold(60);
+    a.runScript([
+      { frames: 170, input: { push: true } },
+      { frames: 30, input: { push: true, steer: 1 } },
+      { frames: 1, input: { push: true, jump: true } },
+      { frames: 60, input: { push: true } },
+    ]);
+  });
+  const carve = await trailFrame(page, 200);
+  expect(carve.state).toBe("rolling");
+  expect(carve.ribbons.length).toBeGreaterThan(segs);
+  expect(carve.ribbons.length).toBeLessThanOrEqual(2 * segs);
+  const heads = carve.ribbons.filter(r => r.head[5] === 1);
+  expect(heads).toHaveLength(2);
+  for (const [i, r] of carve.ribbons.entries()) {
+    if (!heads.includes(r)) expect(r.head).toEqual(carve.ribbons[i - 1].tail);
+  }
+  await page.screenshot({ path: testInfo.outputPath("tight-turn.jpg"), quality: 95 });
+  const air = await trailFrame(page, 7);
+  expect(air.state).toBe("air");
+  expect(air.ribbons.length).toBeGreaterThan(0);
+  // Both tips stay on the last contact, even if a partial quad was live.
+  for (const h of heads) {
+    const old = air.ribbons.find(r => r.head.slice(0, 3).every((v, i) => v === h.head[i]));
+    expect(old?.alpha).toBeGreaterThan(0);
+    expect(old.alpha).toBeLessThan(h.alpha);
+  }
+  await page.screenshot({ path: testInfo.outputPath("takeoff.jpg"), quality: 95 });
+  expect(await trailFrame(page, 22)).toEqual({ state: "air", ribbons: [] });
+  expect((await trailFrame(page, 17)).ribbons.length).toBeGreaterThan(0);
+}
+
 for (const [quality, look] of [
   ["high", "toon"],
   ["high", "pbr"],
   ["phone", "toon"],
 ]) {
-  test(`a grind and a hard carve make sparks and trails (${quality}, ${look})`, async ({ page }) => {
+  test(`a grind and a hard carve make sparks and trails (${quality}, ${look})`, async ({ page }, testInfo) => {
     // Headless Chromium renders on the CPU: the rides are slow.
     test.setTimeout(3000000);
     const errors = collectErrors(page);
@@ -147,6 +203,7 @@ for (const [quality, look] of [
       // the burst mesh). The high tier draws the scene in up to 3 passes.
       expect(run.maxDraws).toBeLessThanOrEqual(6);
     }
+    await checkTrailBreak(page, testInfo, full ? 10 : 5);
     report(`skate-fx-rides-${quality}-${look}`, { date: new Date().toISOString(), tier: quality, look, grind, carve, afterGrind, afterCarve });
     expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
   });

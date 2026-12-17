@@ -1,0 +1,18 @@
+{
+  "tool": "Playwright headless Chromium, Three.js, ImageMagick and FFmpeg",
+  "prompt": "Compare Smooth Quad before and after at normal speed from the Eastside chase camera and a fixed relative front-quarter view. Use identical ticks and frame crops on both player rigs and both skaters.",
+  "credits": "Skate ATL player assets and procedural animation. Map data © OpenStreetMap contributors (ODbL). No external video, audio or motion data included.",
+  "date": "2026-12-16",
+  "source": "9f2f1d7b00779ce6695f277208759b09a1ddfe21 and local codex/pass-10-smooth-quad",
+  "capture": "ride.mjs and film.sh, 30 fps, ticks 62–390, 100 BPM",
+  "outputs": [
+    "nia-high.jpg",
+    "nia-high.mp4",
+    "nia-phone.jpg",
+    "nia-phone.mp4",
+    "marcus-high.jpg",
+    "marcus-high.mp4",
+    "marcus-phone.jpg",
+    "marcus-phone.mp4"
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "marcus-high": [
+    {
+      "bpm": 90,
+      "entry": "coast",
+      "ankleStepMm": 14.0062,
+      "heldGapMm": 0.5522
+    },
+    {
+      "bpm": 90,
+      "entry": "push",
+      "ankleStepMm": 17.5905,
+      "heldGapMm": 0.5522
+    },
+    {
+      "bpm": 115,
+      "entry": "coast",
+      "ankleStepMm": 17.8512,
+      "heldGapMm": 0.5538
+    },
+    {
+      "bpm": 115,
+      "entry": "push",
+      "ankleStepMm": 22.5917,
+      "heldGapMm": 0.5538
+    },
+    {
+      "bpm": 130,
+      "entry": "coast",
+      "ankleStepMm": 20.1864,
+      "heldGapMm": 0.5543
+    },
+    {
+      "bpm": 130,
+      "entry": "push",
+      "ankleStepMm": 25.5101,
+      "heldGapMm": 0.5543
+    }
+  ],
+  "marcus-phone": [
+    {
+      "bpm": 90,
+      "entry": "coast",
+      "ankleStepMm": 13.936,
+      "heldGapMm": 0.5894
+    },
+    {
+      "bpm": 90,
+      "entry": "push",
+      "ankleStepMm": 17.5655,
+      "heldGapMm": 0.5894
+    },
+    {
+      "bpm": 115,
+      "entry": "coast",
+      "ankleStepMm": 17.7564,
+      "heldGapMm": 0.5913
+    },
+    {
+      "bpm": 115,
+      "entry": "push",
+      "ankleStepMm": 22.6246,
+      "heldGapMm": 0.5913
+    },
+    {
+      "bpm": 130,
+      "entry": "coast",
+      "ankleStepMm": 20.0729,
+      "heldGapMm": 0.5904
+    },
+    {
+      "bpm": 130,
+      "entry": "push",
+      "ankleStepMm": 25.5522,
+      "heldGapMm": 0.5904
+    }
+  ],
+  "nia-high": [
+    {
+      "bpm": 90,
+      "entry": "coast",
+      "ankleStepMm": 68.0283,
+      "heldGapMm": 0.6505
+    },
+    {
+      "bpm": 90,
+      "entry": "push",
+      "ankleStepMm": 24.2467,
+      "heldGapMm": 0.6505
+    },
+    {
+      "bpm": 115,
+      "entry": "coast",
+      "ankleStepMm": 67.2936,
+      "heldGapMm": 0.6519
+    },
+    {
+      "bpm": 115,
+      "entry": "push",
+      "ankleStepMm": 31.1239,
+      "heldGapMm": 0.6519
+    },
+    {
+      "bpm": 130,
+      "entry": "coast",
+      "ankleStepMm": 66.7862,
+      "heldGapMm": 0.6507
+    },
+    {
+      "bpm": 130,
+      "entry": "push",
+      "ankleStepMm": 35.7882,
+      "heldGapMm": 0.6507
+    }
+  ],
+  "nia-phone": [
+    {
+      "bpm": 90,
+      "entry": "coast",
+      "ankleStepMm": 58.9586,
+      "heldGapMm": 2.7879
+    },
+    {
+      "bpm": 90,
+      "entry": "push",
+      "ankleStepMm": 62.4834,
+      "heldGapMm": 2.7879
+    },
+    {
+      "bpm": 115,
+      "entry": "coast",
+      "ankleStepMm": 58.2796,
+      "heldGapMm": 2.7893
+    },
+    {
+      "bpm": 115,
+      "entry": "push",
+      "ankleStepMm": 64.1799,
+      "heldGapMm": 2.7893
+    },
+    {
+      "bpm": 130,
+      "entry": "coast",
+      "ankleStepMm": 57.8112,
+      "heldGapMm": 2.7885
+    },
+    {
+      "bpm": 130,
+      "entry": "push",
+      "ankleStepMm": 65.2962,
+      "heldGapMm": 2.7885
+    }
+  ]
+}

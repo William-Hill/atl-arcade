@@ -55,7 +55,7 @@ Source: `src/sim/skate/constants.js` (`STYLE`), `src/sim/skate/run.js`, `src/inp
 | Swag Surf | Q (Groove) | Nia, Marcus | Wikipedia, uDiscover, HAS Dance University | | |
 | Snap Lean | Q (Groove) | Nia, Marcus | Wikipedia, AJC (text only, no video) | | |
 | Crisscross (Cross Step) | Q (Groove) | Nia, Marcus | USA Roller Sports (name only, no steps) | | |
-| Smooth Quad | Q (Groove) | Nia, Marcus | No Atlanta source | | |
+| Smooth Quad | Fresh Right + E (Spin) | Nia, Marcus | No Atlanta source. [Revised glide and matched films](../art-loop/reports/pass-10-smooth-quad/README.md) | | |
 | Jam Groove | Q (Groove) | Marcus | No Atlanta source (Tripo motion) | | |
 | Drumline Count | Q (Groove) | Marcus | No Atlanta source (Meshy text to motion) | | |
 | Jam Step | Q (Groove) | Marcus | No Atlanta source (Meshy text to motion) | | |

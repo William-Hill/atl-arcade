@@ -4737,6 +4737,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Carry Smooth Quad through both edges (#628, pass 10)
+
+The 12.16° wrap error on compact Nia came from her left hand. Both ankles also jumped. On the other rigs the end rotations already matched, but the long take tipped the skates and returned to standing mid-hold. Sample a two-beat glide on each player rig at load time. Let the pelvis lead a shallow stagger and the shoulders follow, with both trucks rolling down the trail. Bisect the neighboring keys at the wrap to match velocity as well as pose.
+
+Give Nia half a beat to gather from Coast or compact Push. Keep the existing support-aware desktop Push and Marcus entries. Leave Spin with fresh right, 150 points every two beats, controller motion, other clips and GLBs alone. The [reference, matched films and measurements](art-loop/reports/pass-10-smooth-quad/README.md) go into Atlanta skater review under #22 before release.
+
 ## 2026-12-16 — Give BeltLine walkers time to notice a bank (pass 7)
 
 Keep the 1,000-point threshold, 22 m audience and seeded hold. Let one standing spectator respond first. Stagger the others by distance, individual variation and the order in a group or conversation. Turn over the shortest arc, then face the route or partner again before walking. Keep spectators on their benches and leave dogs and strollers in place. Both rigged and baked views use the same gesture clock so coming closer does not restart the cheer.

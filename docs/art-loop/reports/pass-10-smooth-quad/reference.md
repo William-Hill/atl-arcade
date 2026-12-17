@@ -1,0 +1,10 @@
+# Smooth Quad study · December 16, before animation edits
+
+- [Dun Beezy, How to ATL Ryde, 3:30–3:36](https://www.youtube.com/watch?v=oUeLJ5qbyoc&t=210s) and [Elsie, forward skating, 1:21–1:27](https://www.youtube.com/watch?v=aNGNDFPs8O4&t=81s). I used the project's [frame observations](../../../characters/skating-motion-research-2026-11-05.md#video-references) and [style notes](../../../characters/skate-style-references.md). The hip travels toward support while the free foot gathers back. Flex the knee without folding the chest. These are observation links only. No external frames, audio, pose extraction or motion files enter the game or evidence.
+- I sampled the project's [Smooth Quad review film, 0:00–0:04.8](../../../characters/reviews/293-meshy-dances/pbr/smoothquad.mp4#t=0,4.8) at 5 Hz. On its 100 BPM grid the hands reach and stance opens by count 2 (0.6 s), elbows pull back at 3 (1.2 s), then reach again at 4 (1.8 s). The feet gather around 6 (3.0 s). The near-upright reset through 3.6 s interrupts the groove. This older player render gives a usable continuous comparison, separate from the current baseline.
+
+## Counts for the game
+
+One two-beat phrase. Load the right skate on 1, let the other skate draw back, rise through center on &, load left on 2, return through center on &. Let the shoulders finish each shift just behind the pelvis. Keep both sets of wheels rolling forward. Use a shallow stagger instead of the full ATL Ryde drag behind, keep a lane between boots and keep facing down the trail. These counts and lead are animation choices for Smooth Quad, not a transcription of a named Atlanta routine. Author the motion on the game's own rigs. Leave #22 for Atlanta skaters before release.
+
+At intake the four open GitHub pull requests covered timing, approach assets, desktop downloading and an offline mocap study. None targeted this move. Preserve #577's forward facing, #588's entry and #618's other dances. [Pass 6 inventory](../pass-6-character-polish/inventory.json) reports a 149-frame take on all four rigs with 12.1649° maximum local wrap error only on compact Nia.

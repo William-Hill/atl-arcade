@@ -174,6 +174,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (name === "jump" && danceMotion.get(blend.target) === "spin") fade = 0.22;
       if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
       if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
+      // Gather through the first half beat. The desktop Push offset
+      // below still chooses its fade from the supporting foot.
+      if (name === "dance_smoothquad" && (blend.target === "coast" || blend.target === "push")) {
+        fade = 0.5 * beatLength(bpm);
+      }
     }
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out

@@ -4748,8 +4748,8 @@ Run `npm run eval:surf` on flat ground to check the stepping side, rolling suppo
 
 Build: `main` at `ee094b19`. Player: Autopilot (agent and Jev), keyboard, the same block, prompt and page script as the train 2 gate. No person played. Report: `reports/autopilot/eastside-gate-2026-12-17/README.md`.
 
-- Autopilot ($1.45, own keys): 472.5 s of active play in 6 episodes. First grind 3.63 s, first 3-link combo 5.22 s, 9 banks of 3 links or more. GRIND presses 16, grinds 14, missed 2. Rail falls 0. The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met.
+- Autopilot ($1.45, own keys): 472.5 s of active play in 6 episodes. First grind 3.63 s, first 3-link combo 5.22 s, 9 banks of 3 links or more. GRIND presses 16, grinds 14, missed 2 (one during a grind, one 2.59 m beside a ledge). Rail falls 0. The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met.
 - Finding: the skater stopped dead 19 times on solid objects 3 m to 9 m beside the trail, once for 45 s. The colliders are not identified yet. Planter ledge 3 is 0.98 m above the approach, over the +0.9 m rolling snap limit.
-- First-frame bytes on `https://skate-atl.vercel.app` (Mac, one run for each path): high/PBR 4.72 MiB (Nia) and 4.92 MiB (Marcus) against 5.0 MiB; low/PBR 4.49 and 4.69 MiB against 4.8 MiB; phone/PBR 3.93 and 4.25 MiB against 4.3 MiB. Every path passes.
+- First-frame bytes on `https://skate-atl.vercel.app` (Mac, one run for each path): high/PBR 4.72 MiB (Nia) and 4.92 MiB (Marcus) against 5.0 MiB; low/PBR 4.49 and 4.69 MiB against 4.8 MiB; phone/PBR 3.93 and 4.25 MiB against 4.3 MiB. Every path passes the download cap. But in all 8 runs the skater model became ready 3.7 s to 20.3 s after the first frame (high/PBR 17.2 s to 20.3 s). This does not support "the detailed skater is on the first frame" in the #561 entry above, so #561 stays open.
 
 Verdict: **PROCEED** for the Autopilot part. The gate is not complete: the full Playwright suite on the cloud T4 (#519) did not run.

@@ -6,6 +6,7 @@
 // Enter or the replay button starts a new run. The music select (#20) lists
 // `tracks` ({ id, title }) and calls `onTrack(id)` on a change.
 
+import { renderFinds } from "./landmark-guide.js";
 import { cardButtonLabel } from "../landmarks/story-card.js";
 import "./story-card.css";
 import { TOUR_BUTTON } from "./results-text.js";
@@ -31,7 +32,7 @@ export { TOUR_BUTTON };
 // calls `onCard(model, button)` (the story card view opens over the panel).
 // `busy()` is true while that view is open: Enter then does not replay.
 export const SPOTS_TITLE = "Spots claimed";
-export function createResults(parent, { title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
+export function createResults(parent, { onCards = null, title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
   const root = el("div", "results", parent);
   root.id = "results";
   root.hidden = true;
@@ -58,6 +59,8 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   const list = el("ul", "results-goals", card);
   list.id = "results-goals";
   list.setAttribute("aria-label", "Goals");
+
+  const finds = el("section", "results-finds", card);
 
   // The landmark row: hidden when this run claimed no spot.
   const spots = el("section", "results-spots", card);
@@ -109,9 +112,21 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
     e.stopPropagation();
     doReplay();
   });
+  // A long list may scroll past Replay. Tab through the sources and
+  // controls inside this dialog without focusing the game behind it.
+  root.addEventListener("keydown", (e) => {
+    if (e.code !== "Tab") return;
+    const items = root.querySelectorAll("button, select, a[href]");
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (document.activeElement === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
   // Enter replays. The keys of the game (Space, R) keep their own meaning.
   window.addEventListener("keydown", (e) => {
-    if (shown && !busy() && e.code === "Enter" && !document.activeElement?.closest?.(".results-spot") && document.activeElement !== replay && document.activeElement !== music && document.activeElement !== tour) {
+    if (shown && !busy() && e.code === "Enter" && !document.activeElement?.closest?.("button, select, a[href]")) {
       e.preventDefault();
       doReplay();
     }
@@ -160,9 +175,10 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   return {
     // `cards` are the story card models of this run (src/landmarks/
     // story-card.js resultsCards()).
-    show(results, cards = [], unlocks = null) {
+    show(results, cards = [], unlocks = null, discoveries = []) {
       shown = results;
       renderSpots(cards);
+      renderFinds(finds, discoveries);
       if (unlocks) {
         const prints = unlocks.unlocked ? `${unlocks.unlocked}/${unlocks.at.length} prints in Guide` : `First print at ${unlocks.at[0]} claims`;
         credit.textContent = `${fmt(results.claimPoints)} pts included · ${prints}`;
@@ -180,7 +196,15 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
           li.dataset.done = g.done ? "1" : "0";
           const mark = el("span", "results-mark", li, g.done ? "✓" : "–");
           mark.setAttribute("aria-hidden", "true");
-          el("span", "results-label", li, g.label);
+          if (g.type === "cards" && onCards) {
+            const button = el("button", "results-label", li, g.label + (g.done ? " · Guide" : " · Map"));
+            button.type = "button";
+            button.setAttribute("aria-haspopup", "dialog");
+            button.addEventListener("click", onCards);
+            button.addEventListener("keydown", e => {
+              if (e.code === "Space") e.stopPropagation();
+            });
+          } else el("span", "results-label", li, g.label);
           const progress = g.type === "gap" ? (g.done ? "Done" : "Not yet") : `${fmt(Math.min(g.value, g.target))} / ${fmt(g.target)}`;
           el("span", "results-progress", li, progress);
           li.setAttribute("aria-label", `${g.label}: ${g.done ? "done" : "not done"}`);
@@ -189,6 +213,7 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
       );
       root.hidden = false;
       document.body.classList.add("results-open");
+      card.scrollTop = 0;
       replay.focus({ preventScroll: true });
     },
     hide() {

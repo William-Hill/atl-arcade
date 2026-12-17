@@ -19,12 +19,18 @@ export function createFactPopup(parent, { showMs = FACT_CARDS.showSeconds * 1000
   const source = document.createElement("a");
   source.className = "fact-source";
   source.target = "_blank";
-  source.rel = "noopener";
+  source.rel = "noopener noreferrer";
   root.append(label, text, source);
   parent.appendChild(root);
 
   const state = { id: null, until: 0, shown: 0 };
+  function clear() {
+    root.hidden = true;
+    state.id = null;
+  }
+
   return {
+    clear,
     // `card` is { id, text, title, publisher, sourceUrl }; `count` and
     // `total` are the cards collected in this run.
     show(card, nowMs, { count, total } = {}) {
@@ -39,10 +45,7 @@ export function createFactPopup(parent, { showMs = FACT_CARDS.showSeconds * 1000
       state.shown += 1;
     },
     update(nowMs) {
-      if (!root.hidden && nowMs >= state.until) {
-        root.hidden = true;
-        state.id = null;
-      }
+      if (!root.hidden && nowMs >= state.until) clear();
     },
     get state() {
       return { visible: !root.hidden, id: state.id, text: root.hidden ? null : text.textContent, shown: state.shown };

@@ -26,6 +26,7 @@
 // the image plane (src/level/geo/iso-map.js). The icons, the names, and the
 // skater are projected into the map space of the layer.
 
+import { trailTarget } from "./discovery.js";
 import { onCanvasTokens } from "./canvas-tokens.js";
 import { COLORS, drawArrow, drawIcon, drawMapBase } from "./minimap.js";
 import { ICON_SIZE, createIconSource, looksOf, mapSummary, namePlace, newlyClaimed, pulseAt, rectsOverlap, spotPanel } from "./landmark-icons.js";
@@ -60,13 +61,15 @@ function el(tag, className, parent, text) {
 // Null turns it off.
 // `storyOf(spot)` gives the story card model of an unlocked spot (#220,
 // src/landmarks/story-card.js storyCardModel()), or null for the plain panel.
-export function createFullMap(parent, level, { source = createIconSource({ level }), onChange = () => {}, canOpen = () => true, iso = null, groundAt = () => 0, onTravel = null, travelMode = "any", freeRun = false, reducedMotion = () => false, storyOf = () => null } = {}) {
+export function createFullMap(parent, level, { source = createIconSource({ level }), onChange = () => {}, canOpen = () => true, iso = null, groundAt = () => 0, onTravel = null, travelMode = "any", freeRun = false, reducedMotion = () => false, storyOf = () => null, trail = () => [] } = {}) {
   const bounds = level.bounds;
   const spots = streetLabelSpots(level.strips);
   // `card` is the id of the spot whose panel is open. `tab` is "map" or
   // "guide". `pulses` counts the claim pulses that started.
   const state = { open: false, view: null, draws: 0, selected: null, layer: iso ? "iso" : "plan", target: null, travel: Boolean(onTravel), tab: "map", card: null, iconPx: ICON_SIZE.fullmap, pulses: 0 };
-  const hasSpots = () => Boolean(source.view && source.view.spots.length);
+  const hasGuide = Boolean(source.view?.spots.length || trail().length);
+  let returnFocus = null;
+  let pin = null;
   // The looks at the last sync. A spot that is claimed while the map is
   // closed pulses when the map opens the next time.
   let version = source.version;
@@ -122,7 +125,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   const tabs = el("div", "fullmap-tabs", head);
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", "Map views");
-  tabs.hidden = !hasSpots();
+  tabs.hidden = !hasGuide;
   const mapTab = el("button", "fullmap-tab", tabs, "Map");
   const guideTab = el("button", "fullmap-tab", tabs, "Guide");
   mapTab.id = "fullmap-tab-map";
@@ -152,11 +155,13 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   infoText.setAttribute("aria-live", "polite");
   const travelBtn = onTravel ? el("button", "fullmap-travel", info, "Travel here (T)") : null;
   if (travelBtn) travelBtn.type = "button";
-  const guide = createGuide(root, { onPick: (id, e) => openSpot(id, { from: e.currentTarget, center: true }) });
+  const marker = el("div", "trail-marker", root);
+  marker.hidden = true;
+  const guide = createGuide(root, { onLocate: locateTrail, onPick: (id, e) => openSpot(id, { from: e.currentTarget, center: true }) });
   const card = createSpotCard(root, { onClose: () => closeCard(), reducedMotion });
   const legend = el("div", "fullmap-legend", root);
   const legendRows = [["you", "You"]];
-  if (hasSpots()) legendRows.push(["unknown", "Spot: not found yet"], ["found", "Spot: found"], ["claimed", "Spot: claimed"], ["edge", "Past the map edge"]);
+  if (source.view?.spots.length) legendRows.push(["unknown", "Spot: not found yet"], ["found", "Spot: found"], ["claimed", "Spot: claimed"], ["edge", "Past the map edge"]);
   legendRows.push(["park", "Park"], ["trail", "BeltLine trail"]);
   for (const [cls, text] of legendRows) {
     const row = el("div", "fullmap-legend-row", legend);
@@ -190,13 +195,16 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   // `target` is the world point for fast travel: the icon, or a place. A
   // landmark spot opens its panel; a park or a place shows the info line.
   function select(icon, target = icon ? { x: icon.x, z: icon.z } : null) {
+    pin = null;
+    marker.hidden = true;
     const spot = icon ? (source.view?.spots.find((sp) => sp.id === icon.id) ?? null) : null;
     state.selected = icon;
     state.target = onTravel && canTravelTo(travelMode, spot) ? target : null;
     if (travelBtn) travelBtn.hidden = !state.target;
     state.card = spot ? spot.id : null;
     if (spot) {
-      card.show(spotPanel(spot, source.card(spot.id), { freeRun }), spot.cardUnlocked ? storyOf(spot) : null);
+      const facts = source.card(spot.id);
+      card.show(spotPanel(spot, facts, { freeRun }), spot.cardUnlocked ? storyOf(spot) : null, facts);
       // The foot stays empty (and hidden by CSS) when the spot is no target.
       if (travelBtn) {
         if (state.target) card.foot.appendChild(travelBtn);
@@ -236,14 +244,47 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     if (from) (guide.row(from.dataset?.spot) ?? from).focus?.({ preventScroll: true });
   }
 
+  // A trail pin never becomes a fast-travel target or a selectable
+  // landmark, even when both have the same id.
+  function centerPin() {
+    const [x, z] = toMap(...pin.card.position);
+    // Keep the rider in view with room for the controls and the label.
+    const [sx, sz] = toMap(...skater.position);
+    const { w, h } = size();
+    const zoom = Math.min(2, (w / 2 - 80) / Math.max(1, Math.abs(sx - x)), (h / 2 - 90) / Math.max(1, Math.abs(sz - z)));
+    setView({ x, z, zoom });
+  }
+
+  function locateTrail(id = null) {
+    if (!state.open) open();
+    if (!state.open) return;
+    const target = trailTarget(trail(), skater.position, id);
+    select(null);
+    setTab(target ? "map" : "guide");
+    if (!target) {
+      guideTab.focus();
+      return;
+    }
+    pin = target;
+    marker.textContent = pin.card.number;
+    marker.dataset.trail = pin.card.id;
+    info.hidden = false;
+    infoText.textContent = pin.label;
+    centerPin();
+    mapTab.focus();
+  }
+
   function setTab(tab) {
-    state.tab = tab === "guide" && hasSpots() ? "guide" : "map";
+    state.tab = tab === "guide" && hasGuide ? "guide" : "map";
     const on = state.tab === "guide";
     guide.root.hidden = !on;
     root.dataset.tab = state.tab;
     mapTab.setAttribute("aria-selected", String(!on));
     guideTab.setAttribute("aria-selected", String(on));
-    if (on) guide.render(source.view);
+    if (on) {
+      guide.render(source.view, trail());
+      guide.root.scrollTop = 0;
+    }
   }
   setTab("map");
 
@@ -259,7 +300,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       }
     }
     looks = looksOf(icons);
-    if (state.tab === "guide") guide.render(source.view);
+    if (state.tab === "guide") guide.render(source.view, trail());
     if (state.card) {
       const icon = icons.find((i) => i.id === state.card);
       const from = cardFrom;
@@ -284,6 +325,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       frame = mapFrame(bounds, { pxPerMeter: FULLMAP.pxPerMeter, maxTexture: FULLMAP.maxTexture });
       base = drawMapBase(level, frame);
     }
+    returnFocus = document.activeElement;
     state.open = true;
     root.hidden = false;
     setTab(state.tab);
@@ -300,6 +342,8 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     state.open = false;
     root.hidden = true;
     onChange(false);
+    returnFocus?.focus({ preventScroll: true });
+    returnFocus = null;
   }
 
   function centerOnSkater() {
@@ -317,7 +361,8 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     if (!iso) return;
     state.layer = layer === "plan" ? "plan" : "iso";
     syncLayer();
-    if (state.open) {
+    if (state.open && pin) centerPin();
+    else if (state.open) {
       const { w, h } = size();
       state.view = fitView(mapBounds(), w, h);
       select(null);
@@ -397,9 +442,9 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     let used = true;
     if (e.code === "Escape" && !e.repeat && state.card) closeCard();
     else if ((e.code === "KeyM" || e.code === "Escape") && !e.repeat) close();
-    else if (e.code === "KeyG" && !e.repeat && hasSpots()) {
+    else if (e.code === "KeyG" && !e.repeat && hasGuide) {
       setTab(state.tab === "guide" ? "map" : "guide");
-      if (state.tab === "guide") guideTab.focus({ preventScroll: true });
+      (state.tab === "guide" ? guideTab : mapTab).focus({ preventScroll: true });
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") setView(panBy(state.view, step, 0));
     else if (e.code === "ArrowRight" || e.code === "KeyD") setView(panBy(state.view, -step, 0));
     else if (e.code === "ArrowUp" || e.code === "KeyW") setView(panBy(state.view, 0, step));
@@ -413,11 +458,12 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       // The map covers the game, so Tab stays in the map (#259): after the
       // last button the focus goes to the first, and back. The browser does
       // each other step.
-      const items = [...root.querySelectorAll("button:not([disabled]), a[href]")].filter((n) => n.offsetParent !== null);
+      const scope = state.card && card.root.contains(document.activeElement) ? card.root : root;
+      const items = [...scope.querySelectorAll("button:not([disabled]), a[href]")].filter((n) => n.offsetParent !== null);
       const at = items.indexOf(document.activeElement);
       const edge = e.shiftKey ? at <= 0 : at === items.length - 1;
       used = items.length > 0 && (edge || !root.contains(document.activeElement));
-      if (used) items[e.shiftKey ? items.length - 1 : 0].focus({ preventScroll: true });
+      if (used) items[e.shiftKey ? items.length - 1 : 0].focus();
     }
     if (used) {
       e.preventDefault();
@@ -653,6 +699,12 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       ctx.stroke();
       drawArrow(ctx, ax, ay, heading, 1.4);
     }
+    if (pin) {
+      const [x, y] = screenOf(...pin.card.position);
+      marker.style.left = x + "px";
+      marker.style.top = y + "px";
+      marker.hidden = false;
+    }
     canvas.setAttribute("aria-label", `Map of ${level.title ?? level.name}. ${mapSummary(source.view)}`.trim());
     state.draws += 1;
   }
@@ -673,6 +725,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     travel,
     setTab,
     openSpot,
+    locateTrail,
     closeCard,
     // The spot icons on the screen, in CSS pixels (for the tests).
     iconsOnScreen() {

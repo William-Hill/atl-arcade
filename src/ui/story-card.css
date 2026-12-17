@@ -158,8 +158,9 @@
 .results-spots[hidden] { display: none; }
 .results-spots-title { margin: 0 0 6px; font-size: var(--ui-text-md); font-weight: var(--ui-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
 .results-claim-credit { margin-bottom: 6px; color: var(--ui-mint); font-size: var(--ui-text-md); font-weight: var(--ui-weight-bold); }
-#fullmap .guide-prints h3 { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 10px 0 6px; font-size: var(--ui-text-md); color: var(--ui-gold); }
-#fullmap .guide-prints h3 span, #fullmap .guide-prints small { color: var(--ui-text-muted); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-medium); }
+/* Trail cards use the same section headings as the print collection. */
+#fullmap .guide-trail h3, #fullmap .guide-prints h3 { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 10px 0 6px; font-size: var(--ui-text-md); color: var(--ui-gold); }
+#fullmap .guide-trail h3 span, #fullmap .guide-prints h3 span, #fullmap .guide-prints small { color: var(--ui-text-muted); font-size: var(--ui-text-sm); font-weight: var(--ui-weight-medium); }
 #fullmap .guide-prints button {
   display: flex;
   align-items: center;
@@ -176,6 +177,72 @@
   color: var(--ui-link);
 }
 #fullmap .guide-prints button span { width: 62%; aspect-ratio: 3; background-size: 400% 400%; border-radius: var(--ui-radius-xs); }
+#fullmap .fullmap-guide-counts[hidden] { display: none; }
+.results-finds { margin-bottom: 12px; font-size: var(--ui-text-md); line-height: 1.3; }
+.discovery-item {
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-2);
+  overflow-wrap: anywhere;
+}
+.discovery-item p { margin: 4px 0; }
+.discovery-source { display: block; color: var(--ui-text-muted); font-size: var(--ui-text-sm); }
+.discovery-source a { color: var(--ui-link); }
+#fullmap .trail-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  height: auto;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: var(--ui-weight-bold) var(--ui-text-md)/1.25 var(--ui-font);
+}
+#fullmap button.trail-row { min-height: 44px; margin-top: -8px; }
+.trail-number, .trail-marker {
+  flex: none;
+  background: var(--ui-cyan);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius-sm);
+  text-align: center;
+  width: 22px;
+  line-height: 24px;
+}
+.trail-check, .trail-locate { margin-left: auto; color: var(--ui-mint); font-size: var(--ui-text-sm); }
+.trail-locate { text-decoration: underline; color: var(--ui-link); }
+.trail-marker {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 5px));
+  width: 34px;
+  border: 3px solid var(--ui-ink);
+  box-shadow: 0 0 0 2px var(--ui-paper);
+  font: var(--ui-weight-heavy) var(--ui-text-xl)/1.6 var(--ui-font);
+  pointer-events: none;
+}
+.trail-marker::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: var(--ui-ink);
+}
+#fullmap .fullmap-info:has(+ .trail-marker:not([hidden])) {
+  width: max-content;
+  text-align: center;
+  text-wrap: balance;
+}
+#fullmap[data-tab="guide"] :is(.trail-marker, .fullmap-info) { display: none; }
+@media (max-width: 700px) {
+  /* The full-width Guide covers the tools. Keep Tab on visible controls. */
+  #fullmap[data-tab="guide"] .fullmap-tools { display: none; }
+}
+
 .results-spot-row { list-style: none; margin: 0; padding: 2px 2px 6px; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .results-spot-row li { flex: none; scroll-snap-align: start; }
 .results-spot {

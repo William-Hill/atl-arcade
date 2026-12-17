@@ -487,6 +487,17 @@ body.touch #minimap {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+button.hud-goal-chip, .results-goals button.results-label {
+  font-family: inherit;
+  color: var(--ui-link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.results-goals button.results-label { font: inherit; padding: 0; background: none; text-align: left; }
 .hud-goal-chip[data-done="1"] { color: var(--ui-mint); font-weight: var(--ui-weight-bold); }
 /* Keep the middle of the portrait screen clear down to the skates.
    Stack the chips across from the orientation hint, above the buttons. */

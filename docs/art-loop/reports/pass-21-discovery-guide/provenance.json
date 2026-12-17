@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-17",
+  "base": "5e07d6ecc60a3fb2119945fd5ed73cc60756938b",
+  "branch": "codex/pass-21-discovery-guide",
+  "tool": "Skate ATL, Vite production preview and development server, Node 24.22.2, Playwright headless Chromium 153.0.8010.12 via ANGLE Metal on Apple M4 Max",
+  "prompt": "Compare the Freedom Parkway hop and first trail pickup on desktop and touch emulation. Check the Guide, map pin, results, reload and mural downloads at compact sizes. No generative art.",
+  "credits": "Original Skate ATL game art and ATL Arcade murals (assets/murals/provenance.json). Landmark story renders (public/landmark-cards/provenance.json). Map data © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright. Trail datasets from City of Atlanta Department of City Planning through src/facts/fixtures/beltline-eastside.json. Landmark sources in levels/beltline-eastside/landmarks.json.",
+  "files": {
+    "before-*": "Production baseline on the assigned integration commit, captured before local game edits.",
+    "after-*": "Production build of the revised Guide.",
+    "*-rides.json": "capture.mjs sampled browser startup and the 300-frame ride, separated from stills and UI checks. Derived from the pass-17-landmark-rewards driver.",
+    "*-high-*.jpg": "1920 × 1080, High tier",
+    "*-phone-*.jpg": "360 × 640, phone tier with touch and mobile emulation",
+    "portrait-*.jpg": "360 × 640, e2e/discovery-guide.spec.js, phone tier with touch and mobile emulation",
+    "landscape-*.jpg": "667 × 375, e2e/discovery-guide.spec.js, phone tier with touch and mobile emulation"
+  }
+}

@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, devices } from "@playwright/test";
+import { showSafeZone } from "../scripts/capture-safe-zone.mjs";
 
 // The high tier on SwiftShader keeps the main thread busy: a DOM check can
 // take more than the default 5 s.
@@ -9,7 +10,7 @@ const expect = baseExpect.configure({ timeout: 60000 });
 // starts without the intro unless ?intro=1 or ?intro=title asks for it.
 // Screenshots: e2e/__screenshots__/intro-*.png.
 
-const SHOTS = "e2e/__screenshots__";
+const SHOTS = process.env.E2E_SHOTS ?? "e2e/__screenshots__";
 const QUERY = "level=beltline-eastside&mute=1&governor=0&weather=clear&time=14&cars=0&npcs=0&peds=0";
 
 function collectErrors(page) {
@@ -76,12 +77,14 @@ test.describe("intro and title screen", () => {
     await expect.poll(() => page.evaluate(() => window.__atl.settings.isOpen)).toBe(true);
     await page.keyboard.press("Escape");
     await expect.poll(() => page.evaluate(() => window.__atl.settings.isOpen)).toBe(false);
+    await expect(page.locator("#settings-menu :focus")).toHaveCount(0);
     expect(await phase(page)).toBe("title");
     // The O key opens the settings menu too, and Escape closes it.
     await page.keyboard.press("KeyO");
     await expect.poll(() => page.evaluate(() => window.__atl.settings.isOpen)).toBe(true);
     await page.keyboard.press("Escape");
     await expect.poll(() => page.evaluate(() => window.__atl.settings.isOpen)).toBe(false);
+    await expect(page.locator("#settings-menu :focus")).toHaveCount(0);
     expect(await phase(page)).toBe("title");
     // The digit keys select a skater from the keyboard; the title screen stays.
     await expect(page.locator("#front #skater-select button[data-skater=nia]")).toHaveAttribute("aria-keyshortcuts", "1");
@@ -112,6 +115,12 @@ test.describe("intro and title screen", () => {
   });
 
   test("the intro waits for the skater model, so the capsule does not show", async ({ page }) => {
+    // A local GLB can beat the first paint. Hold its response until we have
+    // actually observed the loader over a frame with the model missing.
+    await page.route("**/skaters/nia/**/skater-*.glb*", async route => {
+      await page.waitForFunction(() => window.__reveal?.some(s => !s.loaded), null, { timeout: 120000 });
+      await route.continue();
+    });
     // Each frame: the intro clock, the load screen and the model state.
     await page.addInitScript(() => {
       window.__reveal = [];
@@ -134,6 +143,45 @@ test.describe("intro and title screen", () => {
     for (const s of before) expect(s).toEqual({ t: 0, held: true, loaded: false, covered: true });
     expect(samples.at(-1)).toMatchObject({ held: false, loaded: true, covered: false });
     expect(await page.evaluate(() => window.__atl.front.held)).toBe(false);
+  });
+
+  test("the portrait capture logo clears the skater throughout the opening crane", async ({ page }, info) => {
+    await page.setViewportSize({ width: 1080, height: 1920 });
+    await open(page, "&capture=1&quality=low&intro=1");
+    await page.waitForFunction(() => window.__atl.skaterModel.loaded && !window.__atl.front.held);
+    await page.evaluate(() => {
+      window.__atl.capture.hold(30);
+      window.__atl.front.restart();
+    });
+    const safe = await showSafeZone(page);
+    const guide = await page.locator("#capture-safe-zone").boundingBox();
+    expect(guide.y).toBeCloseTo(safe.top, 1);
+    expect(guide.y + guide.height).toBeCloseTo(safe.bottom, 1);
+    expect(guide.x + guide.width).toBeCloseTo(safe.right, 1);
+    for (const frame of [1, 15, 30, 45, 60]) {
+      const sample = await page.evaluate(async frame => {
+        const a = window.__atl;
+        await a.capture.step(frame - a.capture.held.frames);
+        const logo = document.querySelector("#front .front-logo");
+        const box = logo.getBoundingClientRect();
+        const p = a.projectSkater();
+        // The probe is at 0.8 m, screen height spans 1.7 m. Allow for a
+        // 2 m skater above the wheels and some projection foreshortening.
+        const head = ((1 - p.y) / 2 - 0.75 * a.skaterScreenHeight()) * innerHeight;
+        return { t: a.front.state.t, head, x: p.x, logo: box.toJSON(), opacity: Number(logo.style.opacity) };
+      }, frame);
+      expect(sample.t).toBeCloseTo(frame / 30);
+      expect(Math.abs(sample.x)).toBeLessThan(1);
+      expect(sample.logo.width).toBeGreaterThan(540);
+      expect(sample.logo.height).toBeGreaterThan(0);
+      expect(sample.logo.left).toBeGreaterThanOrEqual(0);
+      expect(sample.logo.right).toBeLessThanOrEqual(safe.right);
+      expect(sample.logo.top).toBeGreaterThanOrEqual(safe.top);
+      expect(sample.logo.bottom).toBeLessThanOrEqual(safe.bottom);
+      expect(sample.logo.bottom, "head clearance at " + sample.t).toBeLessThan(sample.head);
+      if (frame === 60) expect(sample.opacity).toBe(1);
+      if (frame >= 30) await page.screenshot({ path: info.outputPath("intro-" + frame + ".jpg"), quality: 90 });
+    }
   });
 
   test("restart() starts the intro again at its first frame", async ({ page }) => {

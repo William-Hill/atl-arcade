@@ -1,0 +1,891 @@
+{
+  "chromium": "153.0.8010.12",
+  "cases": [
+    {
+      "name": "native",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "deviceScaleFactor": 1,
+      "query": "level=beltline-eastside&intro=1&quality=high&mute=1&governor=0&weather=clear&date=10-15&time=14&skater=nia&npcseed=1&capture=1",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "readyMs": 3956,
+      "errors": [],
+      "safe": {
+        "top": 268.8,
+        "bottom": 1248,
+        "right": 907.2
+      },
+      "frames": [
+        {
+          "seconds": 0.0167,
+          "opacity": 0,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 540,
+          "skaterY": 1051.6155,
+          "skaterHeight": 518.4143,
+          "gap": -298.0112,
+          "camera": [
+            337.6496,
+            25.519,
+            -6.7023
+          ]
+        },
+        {
+          "seconds": 0.5,
+          "opacity": 0.0833,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 536.7494,
+          "skaterY": 1020.9158,
+          "skaterHeight": 227.5794,
+          "gap": -154.2099,
+          "camera": [
+            337.7456,
+            27.0043,
+            -13.4202
+          ]
+        },
+        {
+          "seconds": 0.75,
+          "opacity": 0.2917,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 518.7654,
+          "skaterY": 1050.4124,
+          "skaterHeight": 172.9577,
+          "gap": -91.9403,
+          "camera": [
+            337.0169,
+            28.5986,
+            -16.9089
+          ]
+        },
+        {
+          "seconds": 1,
+          "opacity": 0.5,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 492.9841,
+          "skaterY": 1111.0091,
+          "skaterHeight": 137.9341,
+          "gap": -10.3295,
+          "camera": [
+            336.1442,
+            30.5432,
+            -20.3952
+          ]
+        },
+        {
+          "seconds": 1.25,
+          "opacity": 0.7083,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 466.6981,
+          "skaterY": 1179.2996,
+          "skaterHeight": 114.2683,
+          "gap": 72.1605,
+          "camera": [
+            335.1995,
+            32.665,
+            -23.8803
+          ]
+        },
+        {
+          "seconds": 1.5,
+          "opacity": 0.9167,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 442.2397,
+          "skaterY": 1242.4693,
+          "skaterHeight": 97.4998,
+          "gap": 145.3913,
+          "camera": [
+            334.315,
+            34.7909,
+            -27.446
+          ]
+        },
+        {
+          "seconds": 1.75,
+          "opacity": 1,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 422.786,
+          "skaterY": 1293.8883,
+          "skaterHeight": 85.6481,
+          "gap": 203.9213,
+          "camera": [
+            333.5143,
+            36.7308,
+            -30.9495
+          ]
+        },
+        {
+          "seconds": 2,
+          "opacity": 1,
+          "left": 230,
+          "bottom": 1038.5781,
+          "right": 850,
+          "top": 857.4063,
+          "skaterX": 411.2797,
+          "skaterY": 1320.0009,
+          "skaterHeight": 76.741,
+          "gap": 235.3782,
+          "camera": [
+            332.8577,
+            38.3096,
+            -34.4524
+          ]
+        }
+      ]
+    },
+    {
+      "name": "double",
+      "viewport": {
+        "width": 540,
+        "height": 960
+      },
+      "deviceScaleFactor": 2,
+      "query": "level=beltline-eastside&intro=1&quality=high&mute=1&governor=0&weather=clear&date=10-15&time=14&skater=nia&npcseed=1&capture=1",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "readyMs": 3438,
+      "errors": [],
+      "safe": {
+        "top": 134.4,
+        "bottom": 624,
+        "right": 453.6
+      },
+      "frames": [
+        {
+          "seconds": 0.0167,
+          "opacity": 0,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 270,
+          "skaterY": 525.8077,
+          "skaterHeight": 259.2071,
+          "gap": -159.2478,
+          "camera": [
+            337.6496,
+            25.519,
+            -6.7023
+          ]
+        },
+        {
+          "seconds": 0.5,
+          "opacity": 0.0833,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 268.3747,
+          "skaterY": 510.4579,
+          "skaterHeight": 113.7897,
+          "gap": -87.3471,
+          "camera": [
+            337.7456,
+            27.0043,
+            -13.4202
+          ]
+        },
+        {
+          "seconds": 0.75,
+          "opacity": 0.2917,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 259.3827,
+          "skaterY": 525.2062,
+          "skaterHeight": 86.4789,
+          "gap": -56.2123,
+          "camera": [
+            337.0169,
+            28.5986,
+            -16.9089
+          ]
+        },
+        {
+          "seconds": 1,
+          "opacity": 0.5,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 246.4921,
+          "skaterY": 555.5045,
+          "skaterHeight": 68.967,
+          "gap": -15.4069,
+          "camera": [
+            336.1442,
+            30.5432,
+            -20.3952
+          ]
+        },
+        {
+          "seconds": 1.25,
+          "opacity": 0.7083,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 233.349,
+          "skaterY": 589.6498,
+          "skaterHeight": 57.1341,
+          "gap": 25.8381,
+          "camera": [
+            335.1995,
+            32.665,
+            -23.8803
+          ]
+        },
+        {
+          "seconds": 1.5,
+          "opacity": 0.9167,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 221.1198,
+          "skaterY": 621.2346,
+          "skaterHeight": 48.7499,
+          "gap": 62.4535,
+          "camera": [
+            334.315,
+            34.7909,
+            -27.446
+          ]
+        },
+        {
+          "seconds": 1.75,
+          "opacity": 1,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 211.393,
+          "skaterY": 646.9441,
+          "skaterHeight": 42.824,
+          "gap": 91.7185,
+          "camera": [
+            333.5143,
+            36.7308,
+            -30.9495
+          ]
+        },
+        {
+          "seconds": 2,
+          "opacity": 1,
+          "left": 59.4063,
+          "bottom": 529.5313,
+          "right": 480.5938,
+          "top": 406.4531,
+          "skaterX": 205.6399,
+          "skaterY": 660.0005,
+          "skaterHeight": 38.3705,
+          "gap": 107.4469,
+          "camera": [
+            332.8577,
+            38.3096,
+            -34.4524
+          ]
+        }
+      ]
+    },
+    {
+      "name": "portrait",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "query": "level=beltline-eastside&intro=1&quality=phone&mute=1&governor=0&weather=clear&date=10-15&time=14&skater=nia&npcseed=1&capture=0",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "readyMs": 2250,
+      "errors": [],
+      "intro": {
+        "intervals": 120,
+        "fps": 58.54,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 66.8,
+        "over25": 1,
+        "position": [
+          337.07,
+          24.2593,
+          -1.3
+        ],
+        "camera": [
+          332.8577,
+          38.3096,
+          -34.4524
+        ]
+      },
+      "frames": [
+        {
+          "seconds": 0.0167,
+          "opacity": 0,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 195,
+          "skaterY": 462.2726,
+          "skaterHeight": 227.8863,
+          "gap": -128.8966,
+          "camera": [
+            337.6496,
+            25.519,
+            -6.7023
+          ]
+        },
+        {
+          "seconds": 0.5,
+          "opacity": 0.0833,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 193.5711,
+          "skaterY": 448.7776,
+          "skaterHeight": 100.0401,
+          "gap": -65.684,
+          "camera": [
+            337.7456,
+            27.0043,
+            -13.4202
+          ]
+        },
+        {
+          "seconds": 0.75,
+          "opacity": 0.2917,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 185.6656,
+          "skaterY": 461.7438,
+          "skaterHeight": 76.0293,
+          "gap": -38.3113,
+          "camera": [
+            337.0169,
+            28.5986,
+            -16.9089
+          ]
+        },
+        {
+          "seconds": 1,
+          "opacity": 0.5,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 174.3326,
+          "skaterY": 488.3811,
+          "skaterHeight": 60.6335,
+          "gap": -2.4365,
+          "camera": [
+            336.1442,
+            30.5432,
+            -20.3952
+          ]
+        },
+        {
+          "seconds": 1.25,
+          "opacity": 0.7083,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 162.7777,
+          "skaterY": 518.4004,
+          "skaterHeight": 50.2304,
+          "gap": 33.8247,
+          "camera": [
+            335.1995,
+            32.665,
+            -23.8803
+          ]
+        },
+        {
+          "seconds": 1.5,
+          "opacity": 0.9167,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 152.0262,
+          "skaterY": 546.1688,
+          "skaterHeight": 42.8593,
+          "gap": 66.0157,
+          "camera": [
+            334.315,
+            34.7909,
+            -27.446
+          ]
+        },
+        {
+          "seconds": 1.75,
+          "opacity": 1,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 143.4747,
+          "skaterY": 568.7717,
+          "skaterHeight": 37.6495,
+          "gap": 91.7445,
+          "camera": [
+            333.5143,
+            36.7308,
+            -30.9495
+          ]
+        },
+        {
+          "seconds": 2,
+          "opacity": 1,
+          "left": 42.9063,
+          "bottom": 454.4375,
+          "right": 347.0938,
+          "top": 365.5469,
+          "skaterX": 138.4167,
+          "skaterY": 580.2504,
+          "skaterHeight": 33.7341,
+          "gap": 105.5725,
+          "camera": [
+            332.8577,
+            38.3096,
+            -34.4524
+          ]
+        }
+      ],
+      "title": {
+        "x": 42.9063,
+        "y": 16,
+        "width": 304.1875,
+        "height": 88.8906
+      },
+      "ride": {
+        "intervals": 360,
+        "fps": 60,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "position": [
+          343.9814,
+          24.0596,
+          -58.5446
+        ],
+        "camera": [
+          341.9105,
+          26.0596,
+          -53.807
+        ]
+      }
+    },
+    {
+      "name": "landscape",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "deviceScaleFactor": 1,
+      "query": "level=beltline-eastside&intro=1&quality=phone&mute=1&governor=0&weather=clear&date=10-15&time=14&skater=nia&npcseed=1&capture=0",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "readyMs": 2226,
+      "errors": [],
+      "intro": {
+        "intervals": 120,
+        "fps": 58.07,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 83.3,
+        "over25": 1,
+        "position": [
+          337.07,
+          24.2593,
+          -1.3
+        ],
+        "camera": [
+          332.8577,
+          38.3096,
+          -34.4524
+        ]
+      },
+      "frames": [
+        {
+          "seconds": 0.0167,
+          "opacity": 0,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 422,
+          "skaterY": 222.9894,
+          "skaterHeight": 158.3807,
+          "gap": -119.539,
+          "camera": [
+            337.6496,
+            25.519,
+            -6.7023
+          ]
+        },
+        {
+          "seconds": 0.5,
+          "opacity": 0.0833,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 421.0069,
+          "skaterY": 213.6104,
+          "skaterHeight": 69.5278,
+          "gap": -75.6063,
+          "camera": [
+            337.7456,
+            27.0043,
+            -13.4202
+          ]
+        },
+        {
+          "seconds": 0.75,
+          "opacity": 0.2917,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 415.5126,
+          "skaterY": 222.6219,
+          "skaterHeight": 52.8403,
+          "gap": -56.5823,
+          "camera": [
+            337.0169,
+            28.5986,
+            -16.9089
+          ]
+        },
+        {
+          "seconds": 1,
+          "opacity": 0.5,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 407.6362,
+          "skaterY": 241.1348,
+          "skaterHeight": 42.1402,
+          "gap": -31.6494,
+          "camera": [
+            336.1442,
+            30.5432,
+            -20.3952
+          ]
+        },
+        {
+          "seconds": 1.25,
+          "opacity": 0.7083,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 399.6055,
+          "skaterY": 261.9982,
+          "skaterHeight": 34.9101,
+          "gap": -6.4479,
+          "camera": [
+            335.1995,
+            32.665,
+            -23.8803
+          ]
+        },
+        {
+          "seconds": 1.5,
+          "opacity": 0.9167,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 392.1332,
+          "skaterY": 281.2972,
+          "skaterHeight": 29.7872,
+          "gap": 15.9249,
+          "camera": [
+            334.315,
+            34.7909,
+            -27.446
+          ]
+        },
+        {
+          "seconds": 1.75,
+          "opacity": 1,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 386.19,
+          "skaterY": 297.0062,
+          "skaterHeight": 26.1663,
+          "gap": 33.8064,
+          "camera": [
+            333.5143,
+            36.7308,
+            -30.9495
+          ]
+        },
+        {
+          "seconds": 2,
+          "opacity": 1,
+          "left": 112,
+          "bottom": 247.5,
+          "right": 732,
+          "top": 130.5,
+          "skaterX": 382.6747,
+          "skaterY": 304.9839,
+          "skaterHeight": 23.4451,
+          "gap": 43.4168,
+          "camera": [
+            332.8577,
+            38.3096,
+            -34.4524
+          ]
+        }
+      ],
+      "title": {
+        "x": 112,
+        "y": 16,
+        "width": 620,
+        "height": 117
+      },
+      "ride": {
+        "intervals": 360,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "position": [
+          343.9814,
+          24.0596,
+          -58.5446
+        ],
+        "camera": [
+          342.0657,
+          26.2561,
+          -54.1203
+        ]
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "deviceScaleFactor": 1,
+      "query": "level=beltline-eastside&intro=1&quality=high&mute=1&governor=0&weather=clear&date=10-15&time=14&skater=nia&npcseed=1&capture=0",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "readyMs": 3382,
+      "errors": [],
+      "intro": {
+        "intervals": 120,
+        "fps": 59.02,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 49.9,
+        "over25": 1,
+        "position": [
+          337.07,
+          24.2593,
+          -1.3
+        ],
+        "camera": [
+          332.8577,
+          38.3096,
+          -34.4524
+        ]
+      },
+      "frames": [
+        {
+          "seconds": 0.0167,
+          "opacity": 0,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 640,
+          "skaterY": 394.3558,
+          "skaterHeight": 194.4053,
+          "gap": -160.8655,
+          "camera": [
+            337.6496,
+            25.519,
+            -6.7023
+          ]
+        },
+        {
+          "seconds": 0.5,
+          "opacity": 0.0833,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 638.781,
+          "skaterY": 382.8434,
+          "skaterHeight": 85.3423,
+          "gap": -106.94,
+          "camera": [
+            337.7456,
+            27.0043,
+            -13.4202
+          ]
+        },
+        {
+          "seconds": 0.75,
+          "opacity": 0.2917,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 632.037,
+          "skaterY": 393.9047,
+          "skaterHeight": 64.8591,
+          "gap": -83.5889,
+          "camera": [
+            337.0169,
+            28.5986,
+            -16.9089
+          ]
+        },
+        {
+          "seconds": 1,
+          "opacity": 0.5,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 622.3691,
+          "skaterY": 416.6284,
+          "skaterHeight": 51.7253,
+          "gap": -52.9849,
+          "camera": [
+            336.1442,
+            30.5432,
+            -20.3952
+          ]
+        },
+        {
+          "seconds": 1.25,
+          "opacity": 0.7083,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 612.5118,
+          "skaterY": 442.2373,
+          "skaterHeight": 42.8506,
+          "gap": -22.0511,
+          "camera": [
+            335.1995,
+            32.665,
+            -23.8803
+          ]
+        },
+        {
+          "seconds": 1.5,
+          "opacity": 0.9167,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 603.3399,
+          "skaterY": 465.926,
+          "skaterHeight": 36.5624,
+          "gap": 5.4104,
+          "camera": [
+            334.315,
+            34.7909,
+            -27.446
+          ]
+        },
+        {
+          "seconds": 1.75,
+          "opacity": 1,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 596.0447,
+          "skaterY": 485.2081,
+          "skaterHeight": 32.118,
+          "gap": 27.3592,
+          "camera": [
+            333.5143,
+            36.7308,
+            -30.9495
+          ]
+        },
+        {
+          "seconds": 2,
+          "opacity": 1,
+          "left": 330,
+          "bottom": 438.5781,
+          "right": 950,
+          "top": 257.4063,
+          "skaterX": 591.7299,
+          "skaterY": 495.0003,
+          "skaterHeight": 28.7779,
+          "gap": 39.1555,
+          "camera": [
+            332.8577,
+            38.3096,
+            -34.4524
+          ]
+        }
+      ],
+      "title": {
+        "x": 330,
+        "y": 16,
+        "width": 620,
+        "height": 181.1719
+      },
+      "ride": {
+        "intervals": 360,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0,
+        "position": [
+          343.9814,
+          24.0596,
+          -58.5446
+        ],
+        "camera": [
+          342.0657,
+          26.2561,
+          -54.1203
+        ]
+      }
+    }
+  ]
+}

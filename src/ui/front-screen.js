@@ -13,6 +13,7 @@
 // When the settings dialog is open, the handler does nothing.
 
 import logoUrl from "../../assets/brand/logo/skate-atl-logo.svg?url";
+import { introLayout } from "./intro-layout.js";
 import { FACTS_LINK_TEXT, FACTS_PAGE } from "./front-screen-text.js";
 import { createFront, frontPress, frontStep, keyStarts, logoOpacity } from "./intro.js";
 
@@ -99,6 +100,24 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
   const logo = Object.assign(document.createElement("img"), { className: "front-logo", src: logoUrl, alt: "Skate ATL" });
   logo.draggable = false;
   el.appendChild(logo);
+
+  // Keep the mark still while the camera cranes away. Only an intro can
+  // restart from the title, so a direct title visit needs no resize handler.
+  function placeLogo() {
+    const box = state.phase === "intro" && introLayout(win.innerWidth, win.innerHeight)?.logo;
+    Object.assign(logo.style, {
+      position: box ? "absolute" : "",
+      left: box ? box.left + "px" : "",
+      top: box ? box.top + "px" : "",
+      width: box ? box.width + "px" : "",
+      height: box ? box.height + "px" : "",
+    });
+  }
+  if (plan.start === "intro") {
+    placeLogo();
+    win.addEventListener("resize", placeLogo);
+  }
+
   const title = Object.assign(document.createElement("div"), { className: "front-title" });
   const press = Object.assign(document.createElement("p"), { className: "front-press", textContent: touch ? "Tap to start" : "Press any key" });
   press.setAttribute("aria-live", "polite");
@@ -149,7 +168,9 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
     state = next;
     if (!changed) return;
     el.dataset.phase = state.phase;
+    if (state.phase === "title") placeLogo();
     if (state.phase === "play") {
+      win.removeEventListener("resize", placeLogo);
       if (skaterNav && navHome) navHome.appendChild(skaterNav);
       skaterButtons.forEach((b, i) => (shortcutsBefore[i] === null ? b.removeAttribute("aria-keyshortcuts") : b.setAttribute("aria-keyshortcuts", shortcutsBefore[i])));
       el.remove();
@@ -203,11 +224,24 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
   }
   win.addEventListener("keydown", onKey, true);
 
+  // On a portrait phone the facts link can appear under "Tap to skip".
+  // Chromium dispatches the touch click to the newly exposed link even
+  // when the skip line captured pointerup. Consume only that same tap.
+  let skipTap = false;
+  el.addEventListener("click", (e) => {
+    if (!skipTap || e.detail === 0) return;
+    skipTap = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
   el.addEventListener("pointerdown", (e) => {
+    skipTap = false;
     if (state.phase === "play" || settingsOpen()) return;
     onGesture();
     if (e.target instanceof Element && e.target.closest("button, nav, a")) return;
     e.preventDefault();
+    skipTap = state.phase === "intro" && e.pointerType === "touch" && win.innerHeight > win.innerWidth;
     apply(frontPress(state));
   });
 
@@ -259,6 +293,7 @@ export function createFrontScreen({ plan, touch = false, root = document.body, s
       if (state.phase === "play") return state.phase;
       state = createFront(plan);
       el.dataset.phase = state.phase;
+      placeLogo();
       logo.style.opacity = String(logoOpacity(state, { reducedMotion: reducedMotion() }));
       return state.phase;
     },

@@ -4806,3 +4806,13 @@ Keep the current input and scoring rules. All 56 scripted taps on or after conta
 Vary the outer branch groups by species and variant before the desktop tree atlas bake. On phone, replace the intersecting intermediate cards with a 60-triangle trunk and crown fitted to the same near cores. Keep the leaf and bloom cuts, seasonal colors, tree positions and clearance rules. Retain the three shrub forms with uneven shoulders and a lower edge that sinks into the turf. Give sedges and flowers lighter contact on the existing ground map. Keep all 3,821 clumps, pass 5 flower choices and existing detail distances.
 
 The [Pass 9 comparison](art-loop/reports/pass-9-ground-and-vegetation/README.md) found smaller width changes at both detail switches. The matched Mac rides reached 60 FPS on both tiers. Moving green edges showed slightly more one-frame brightness reversals, especially in phone emulation. Review fine shimmer and sustained performance on a physical phone.
+
+## 2026-12-16 — Keep the portrait intro wordmark above the rider (#464)
+
+Reserve 14% at the top, 35% at the bottom and 16% on the right for a vertical video player. The last value is a design allowance for the button column. Use the same rectangle for the optional `--safe-zone` capture guide and the intro. Center the logo on the camera axis at 18% from the top, leave another 3% of frame width beside the column and limit its height to 13% on wider portraits.
+
+Keep the existing fade, camera, title, practice controls and landscape intro layout. The [Pass 12 captures](art-loop/reports/pass-12-portrait-intro/README.md) show why the wordmark moves up. During the fade it crossed Nia’s head at both output scales. The guide is for review copies only. The rider can still move behind a platform’s lower captions as the camera rises.
+
+A portrait tap on “Tap to skip” must end on the title screen. In Chromium the same tap could also click the facts link as it appeared underneath. Discard that follow-up click while preserving keyboard activation and the next deliberate tap.
+
+Keep the phone HUD legible when the banner yields to a goal confirmation. In portrait the confirmation follows the meters. In short landscape it occupies the space between the combo and completed goals. A short portrait phone wraps the goal chips under the score, keeps the beat hint above the push lesson and restores the chips when the turn prompt clears. These changes address the seven integration regressions in the phone spec without changing the camera, lesson, scoring, input or notification schedule.

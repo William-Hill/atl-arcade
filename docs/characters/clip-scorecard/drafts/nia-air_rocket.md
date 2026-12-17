@@ -1,6 +1,6 @@
 # Open Nia’s Rocket Grab silhouette at the apex
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_rocket` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/P6 · 3 / 2 → 2 · original check C
+Filed as [#672](https://github.com/William-Hill/atl-arcade/issues/672) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_rocket` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/P6 · 3 / 2 → 2 · original check C
 
 [play 0.33 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-air_rocket.png) · [Both views](../strips/nia-air_rocket.jpg) · [Close-ups](../close/nia-air_rocket.jpg)
 

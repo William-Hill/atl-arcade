@@ -3401,7 +3401,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 
 ## 2026-12-17 · Track each below-bar performance separately (#451, #510)
 
-Keep the 45 original scores and the one-point judge spread. Use [the register](characters/clip-scorecard/follow-ups.md) to route eight performances to six dance tickets and the other 18 to local issue drafts, one per skater and clip. A merged adjustment does not change a verdict. Keep every row pending under #510 until independent review of the corrected take. Preserve the real skater and performer gates under #22 and #116. [Pass 19 evidence](art-loop/reports/pass-19-clip-scorecard/README.md) includes the frame checks and the offline audit.
+Keep the 45 original scores and the one-point judge spread. Use [the register](characters/clip-scorecard/follow-ups.md) to route eight performances to six dance tickets and the other 18 to individual issues, one per skater and clip. Retain the original drafts with the evidence. A merged adjustment does not change a verdict. Keep every row pending under #510 until independent review of the corrected take. Preserve the real skater and performer gates under #22 and #116. [Pass 19 evidence](art-loop/reports/pass-19-clip-scorecard/README.md) includes the frame checks and the offline audit.
 
 ## 2026-11-29: Blind clip scorecard method and baseline (#451)
 

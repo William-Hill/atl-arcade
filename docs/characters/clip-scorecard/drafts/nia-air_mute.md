@@ -1,6 +1,6 @@
 # Carry Nia’s Mute Grab across the body
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_mute` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/D6 · 3 / 3 → 3 · original check C
+Filed as [#669](https://github.com/William-Hill/atl-arcade/issues/669) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_mute` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/D6 · 3 / 3 → 3 · original check C
 
 [close 0.10 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-air_mute.png) · [Both views](../strips/nia-air_mute.jpg) · [Close-ups](../close/nia-air_mute.jpg)
 

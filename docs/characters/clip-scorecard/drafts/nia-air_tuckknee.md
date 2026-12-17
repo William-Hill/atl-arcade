@@ -1,6 +1,6 @@
 # Raise Nia’s Tuck Knee and place both hands on the shins
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_tuckknee` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/S8 · 4 / 4 → 4 · original check C
+Filed as [#674](https://github.com/William-Hill/atl-arcade/issues/674) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_tuckknee` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/S8 · 4 / 4 → 4 · original check C
 
 [close 0.50 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-air_tuckknee.png) · [Both views](../strips/nia-air_tuckknee.jpg) · [Close-ups](../close/nia-air_tuckknee.jpg)
 

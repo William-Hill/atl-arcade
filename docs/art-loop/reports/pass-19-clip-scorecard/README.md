@@ -2,14 +2,14 @@
 
 [Register and drafts](../../../characters/clip-scorecard/follow-ups.md) · [Original #451 scorecard](../../../characters/clip-scorecard/README.md) · [Raw judges](../../../characters/clip-scorecard/scores.json) · [#510 snapshot](510.md) · [Provenance](provenance.json)
 
-At `5e07d6ec` the [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline had nine grouped proposals and [#510](https://github.com/William-Hill/atl-arcade/issues/510) had 26 unchecked rows. This pass leaves both verdicts and ticket states intact.
+At `5e07d6ec` the [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline had nine grouped proposals and [#510](https://github.com/William-Hill/atl-arcade/issues/510) had 26 unchecked rows. This report preserves the original verdicts and the intake checklist.
 
 | Measure | Before | After |
 | --- | --- | --- |
 | Scores below 5 | 26 of 45 | 26 of 45 |
 | Explicit pair → follow-up links in the scorecard | 0 | 26 |
-| Pairs with dedicated GitHub coverage | 8 across 6 dance issues | Same 8 |
-| Uncovered pairs with individual local drafts | 0 of 18 | 10 air, 6 grind, 2 manual |
+| Pairs with dedicated GitHub coverage | 8 across 6 dance issues | 26 across 24 issues |
+| Individual drafts retained as historical templates | 0 | 10 air, 6 grind, 2 manual |
 | Linked full-size reconstructions | 0 | 26 |
 | Fresh #510 verdicts recorded by this pass | 0 | 0 |
 
@@ -17,7 +17,7 @@ The lower totals put four pairs at 1–2 and 22 at 3–4. The other 19 meet or e
 
 ## Duplicate check and overlap
 
-Checked both issues, their comments and the six dance tickets on GitHub on December 16–17, 2026. Searched open and closed issues by clip identifiers and move names, including Side Grab for `air_liukang`, Frontside for the neutral grind and Toe Roll for `manual_toe`. Also checked open issues mentioning clips or Manual and reviewed open PRs. No dedicated air, grind or manual readability issue surfaced. Repeat before filing. The offline test checks the recorded inventory, without polling GitHub.
+Checked both issues, their comments and the six dance tickets on GitHub on December 16–17, 2026. Searched open and closed issues by clip identifiers and move names, including Side Grab for `air_liukang`, Frontside for the neutral grind and Toe Roll for `manual_toe`. Also checked open issues mentioning clips or Manual and reviewed open PRs. No dedicated air, grind or manual readability issue surfaced in the initial search. After the drafts were published separately, each new issue was checked against its skater, clip and cited frame. The offline test checks the recorded inventory, without polling GitHub.
 
 - [#329](https://github.com/William-Hill/atl-arcade/issues/329) owns shared rig and contact verification. [#458](https://github.com/William-Hill/atl-arcade/issues/458) and [#459](https://github.com/William-Hill/atl-arcade/issues/459) own deformation. None gives an individual readability verdict.
 - [#632](https://github.com/William-Hill/atl-arcade/pull/632) changed Swag Surf. [#644](https://github.com/William-Hill/atl-arcade/pull/644) changed transitions and Marcus’s Manual. [#653](https://github.com/William-Hill/atl-arcade/pull/653) and [#654](https://github.com/William-Hill/atl-arcade/pull/654) changed Toe and Sit Spin. All four are in the assigned base. The [earlier inventory](../pass-6-character-polish/scope.md) distinguishes the historical clips from later runtime additions.
@@ -43,4 +43,4 @@ On Node 24.22.2 with `E2E_PORT=5419`, all three dedicated checks passed. Six iso
 - `npm run build` passed with Vite’s warning about chunks larger than 500 kB.
 - The initial historical export could not serve Rapier’s WASM from the installed dependency directory. The locked retry allowed that local directory and captured 18 close, five fixed and three play frames with zero browser errors. Both rail shots retain the paused HUD’s Manual label. The film hook selects the pose independently of the HUD, so use the rail and boots for this check.
 
-Gameplay and assets are unchanged. No Playwright spec changed. The historical replay is the only browser run for this pass. There was no current-build FPS comparison, device test, independent scoring or human review. AI judges cannot replace real Atlanta skaters or authenticate a dance. [#22](https://github.com/William-Hill/atl-arcade/issues/22) and [#116](https://github.com/William-Hill/atl-arcade/issues/116) remain open. No issues were filed.
+Gameplay and assets are unchanged. No Playwright spec changed. The historical replay is the only browser run for this pass. There was no current-build FPS comparison, device test, independent scoring or human review. AI judges cannot replace real Atlanta skaters or authenticate a dance. [#22](https://github.com/William-Hill/atl-arcade/issues/22) and [#116](https://github.com/William-Hill/atl-arcade/issues/116) remain open. The 18 individual issues were filed separately and link to the frame evidence at `6b2e0361`. The [original checklist](510.md) preserves the intake state.

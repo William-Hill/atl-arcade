@@ -1,6 +1,6 @@
 # Show the outside edges in Marcus’s Unity Grind
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `grind_unity` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S4/G1 · 4 / 5 → 4 · original check C
+Filed as [#670](https://github.com/William-Hill/atl-arcade/issues/670) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `grind_unity` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S4/G1 · 4 / 5 → 4 · original check C
 
 [close 0.60 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-grind_unity.png) · [Both views](../strips/marcus-grind_unity.jpg) · [Close-ups](../close/marcus-grind_unity.jpg)
 

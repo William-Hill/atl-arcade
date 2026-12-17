@@ -1,6 +1,6 @@
 # Expose the crossing hand in Marcus’s Mute Grab
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_mute` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/W3 · 4 / 4 → 4 · partial evidence
+Filed as [#661](https://github.com/William-Hill/atl-arcade/issues/661) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_mute` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/W3 · 4 / 4 → 4 · partial evidence
 
 [close 0.50 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-air_mute.png) · [Both views](../strips/marcus-air_mute.jpg) · [Close-ups](../close/marcus-air_mute.jpg)
 

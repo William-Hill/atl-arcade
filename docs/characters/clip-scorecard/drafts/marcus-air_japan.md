@@ -1,6 +1,6 @@
 # Verify Marcus’s rear skate grip in Japan Grab
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_japan` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/D5 · 5 / 4 → 4 · partial evidence
+Filed as [#658](https://github.com/William-Hill/atl-arcade/issues/658) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_japan` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/D5 · 5 / 4 → 4 · partial evidence
 
 [close 0.30 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-air_japan.png) · [Both views](../strips/marcus-air_japan.jpg) · [Close-ups](../close/marcus-air_japan.jpg)
 

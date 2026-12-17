@@ -1,6 +1,6 @@
 # Show the T in Nia’s Royale Grind
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_royale` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/P9 · 4 / 4 → 4 · partial evidence
+Filed as [#663](https://github.com/William-Hill/atl-arcade/issues/663) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_royale` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/P9 · 4 / 4 → 4 · partial evidence
 
 [close 0.60 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-grind_royale.png) · [Both views](../strips/nia-grind_royale.jpg) · [Close-ups](../close/nia-grind_royale.jpg)
 

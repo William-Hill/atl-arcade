@@ -1,6 +1,6 @@
 # Distinguish Marcus’s Frontside stance from Unity
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `grind_frontside` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S4/V2 · 4 / 5 → 4 · original check C
+Filed as [#668](https://github.com/William-Hill/atl-arcade/issues/668) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `grind_frontside` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S4/V2 · 4 / 5 → 4 · original check C
 
 [close 0.20 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-grind_frontside.png) · [Both views](../strips/marcus-grind_frontside.jpg) · [Close-ups](../close/marcus-grind_frontside.jpg)
 

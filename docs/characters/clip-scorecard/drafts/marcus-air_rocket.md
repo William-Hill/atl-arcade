@@ -1,6 +1,6 @@
 # Lift Marcus’s chest in Rocket Grab
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_rocket` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/C7 · 2 / 3 → 2 · original check C
+Filed as [#664](https://github.com/William-Hill/atl-arcade/issues/664) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_rocket` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/C7 · 2 / 3 → 2 · original check C
 
 [close 0.10 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-air_rocket.png) · [Both views](../strips/marcus-air_rocket.jpg) · [Close-ups](../close/marcus-air_rocket.jpg)
 

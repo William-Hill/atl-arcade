@@ -1,6 +1,6 @@
 # Make Nia’s Manual read as rear-wheel balance
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `manual` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/E3 · 4 / 4 → 4 · original check C
+Filed as [#671](https://github.com/William-Hill/atl-arcade/issues/671) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `manual` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/E3 · 4 / 4 → 4 · original check C
 
 [close 0.38 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-manual.png) · [Both views](../strips/nia-manual.jpg) · [Close-ups](../close/nia-manual.jpg)
 

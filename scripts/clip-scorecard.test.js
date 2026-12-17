@@ -15,11 +15,13 @@ const table = (name) => read(name).split("\n")
 const baseline = table("README.md");
 const rows = table("follow-ups.md").slice(2); // skip column labels and separator
 const drafts = readdirSync(join(root, "drafts")).filter((name) => name.endsWith(".md"));
+const { clipIssues } = provenance.github;
 const owners = {
   dance_jamgroove: 621, dance_jamstep: 623, dance_swagsurf: 626,
   dance_crisscross: 627, dance_spin: 629, dance_sitspin: 630,
 };
 const pulls = { dance_swagsurf: 632, dance_spin: 653, dance_sitspin: 654 };
+const issueIds = [...provenance.github.issues, ...Object.values(clipIssues)];
 const github = "https://github.com/William-Hill/atl-arcade";
 const link = (kind, n) => `[#${n}](${github}/${kind}/${n})`;
 
@@ -84,7 +86,7 @@ describe("#451 historical clip coverage", () => {
     const pairs = source();
     const expected = [...pairs.keys()].filter((k) => pairs.get(k).lower < 5);
     expect(rows.map(([pair]) => pair).sort()).toEqual(expected.sort());
-    const local = [];
+    const draftsByPair = [];
     for (const row of rows) {
       expect(row).toHaveLength(8);
       const [pair, ref, totals, images, verdict, observation, owner, work] = row;
@@ -101,12 +103,17 @@ describe("#451 historical clip coverage", () => {
       if (owners[clip]) {
         expect(owner, pair).toBe(link("issues", owners[clip]));
       } else {
-        local.push(key + ".md");
+        draftsByPair.push(key + ".md");
         const path = `drafts/${key}.md`;
-        expect(owner, pair).toBe(`[Draft](${path})`);
+        const issue = link("issues", clipIssues[key]);
+        expect(owner, pair).toBe(`${issue} · [Draft](${path})`);
         const body = read(path);
-        for (const part of [pair, `baseline ${ref} · ${totals} ·`, `[Both views](../strips/${key}.jpg)`, `[Close-ups](../close/${key}.jpg)`, `[${frame}](../../../art-loop/reports/pass-19-clip-scorecard/${key}.png)`,
-          observation, "## Test", "## Acceptance", "5/10", link("issues", 510)]) {
+        for (const part of [
+          `Filed as ${issue}`, pair, `baseline ${ref} · ${totals} ·`,
+          `[Both views](../strips/${key}.jpg)`, `[Close-ups](../close/${key}.jpg)`,
+          `[${frame}](../../../art-loop/reports/pass-19-clip-scorecard/${key}.png)`,
+          observation, "## Test", "## Acceptance", "5/10", link("issues", 510),
+        ]) {
           expect(body, key).toContain(part);
         }
       }
@@ -115,8 +122,10 @@ describe("#451 historical clip coverage", () => {
         expect(work, pair).toContain(link("pull", 644));
       }
     }
-    expect(local).toHaveLength(18);
-    expect(drafts.sort()).toEqual(local.sort());
+    expect(draftsByPair).toHaveLength(18);
+    expect(Object.keys(clipIssues).map((key) => key + ".md").sort()).toEqual(draftsByPair.sort());
+    expect(new Set([...Object.values(owners), ...Object.values(clipIssues)]).size).toBe(24);
+    expect(drafts.sort()).toEqual(draftsByPair);
   });
 
   it("resolves the handoff, evidence and draft links against local files and the GitHub inventory", () => {
@@ -128,7 +137,8 @@ describe("#451 historical clip coverage", () => {
           const match = target.match(/^https:\/\/github\.com\/William-Hill\/atl-arcade\/(issues|pull)\/(\d+)$/);
           expect(match, target).toBeTruthy();
           expect(label.match(/^#(\d+)/)?.[1], target).toBe(match[2]);
-          expect(provenance.github[match[1]], target).toContain(Number(match[2]));
+          const allowed = match[1] === "issues" ? issueIds : provenance.github.pull;
+          expect(allowed, target).toContain(Number(match[2]));
         } else {
           const path = resolve(dirname(file), target);
           const stat = statSync(path);

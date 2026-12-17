@@ -1,6 +1,6 @@
 # Show Nia’s supporting plate in Makio Grind
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_makio` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/K4 · 4 / 4 → 4 · original check C
+Filed as [#660](https://github.com/William-Hill/atl-arcade/issues/660) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_makio` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/K4 · 4 / 4 → 4 · original check C
 
 [play 0.70 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-grind_makio.png) · [Both views](../strips/nia-grind_makio.jpg) · [Close-ups](../close/nia-grind_makio.jpg)
 

@@ -1,6 +1,6 @@
 # Make both heels readable in Nia’s Toe Roll
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `manual_toe` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/E8 · 4 / 4 → 4 · original check C
+Filed as [#673](https://github.com/William-Hill/atl-arcade/issues/673) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `manual_toe` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/E8 · 4 / 4 → 4 · original check C
 
 [close 0.38 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-manual_toe.png) · [Both views](../strips/nia-manual_toe.jpg) · [Close-ups](../close/nia-manual_toe.jpg)
 

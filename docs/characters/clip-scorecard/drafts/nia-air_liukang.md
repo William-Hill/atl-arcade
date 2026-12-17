@@ -1,6 +1,6 @@
 # Close Nia’s Side Grab around the tucked skate
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_liukang` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/W9 · 3 / 4 → 3 · original check C
+Filed as [#665](https://github.com/William-Hill/atl-arcade/issues/665) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `air_liukang` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S1/W9 · 3 / 4 → 3 · original check C
 
 [close 0.30 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-air_liukang.png) · [Both views](../strips/nia-air_liukang.jpg) · [Close-ups](../close/nia-air_liukang.jpg)
 

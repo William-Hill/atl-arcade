@@ -1,6 +1,6 @@
 # Show Marcus’s Side Grab below the knee pad
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_liukang` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/B3 · 3 / 3 → 3 · original check C
+Filed as [#659](https://github.com/William-Hill/atl-arcade/issues/659) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Marcus `air_liukang` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S2/B3 · 3 / 3 → 3 · original check C
 
 [close 0.30 s](../../../art-loop/reports/pass-19-clip-scorecard/marcus-air_liukang.png) · [Both views](../strips/marcus-air_liukang.jpg) · [Close-ups](../close/marcus-air_liukang.jpg)
 

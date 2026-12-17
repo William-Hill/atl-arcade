@@ -1,6 +1,6 @@
 # Separate Nia’s Soul Grind from Unity
 
-Local draft for [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_soul` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/G2 · 4 / 4 → 4 · original check C
+Filed as [#666](https://github.com/William-Hill/atl-arcade/issues/666) under [#510](https://github.com/William-Hill/atl-arcade/issues/510) · Nia `grind_soul` · [#451](https://github.com/William-Hill/atl-arcade/issues/451) baseline S3/G2 · 4 / 4 → 4 · original check C
 
 [close 0.60 s](../../../art-loop/reports/pass-19-clip-scorecard/nia-grind_soul.png) · [Both views](../strips/nia-grind_soul.jpg) · [Close-ups](../close/nia-grind_soul.jpg)
 

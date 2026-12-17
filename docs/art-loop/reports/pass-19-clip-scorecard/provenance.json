@@ -36,7 +36,27 @@
       649,
       653,
       654
-    ]
+    ],
+    "clipIssues": {
+      "marcus-air_japan": 658,
+      "marcus-air_liukang": 659,
+      "marcus-air_mute": 661,
+      "marcus-air_rocket": 664,
+      "marcus-air_tuckknee": 667,
+      "marcus-grind_frontside": 668,
+      "marcus-grind_unity": 670,
+      "nia-air_japan": 662,
+      "nia-air_liukang": 665,
+      "nia-air_mute": 669,
+      "nia-air_rocket": 672,
+      "nia-air_tuckknee": 674,
+      "nia-grind_frontside": 675,
+      "nia-grind_makio": 660,
+      "nia-grind_royale": 663,
+      "nia-grind_soul": 666,
+      "nia-manual": 671,
+      "nia-manual_toe": 673
+    }
   },
   "frames": {
     "marcus-dance_spin": {

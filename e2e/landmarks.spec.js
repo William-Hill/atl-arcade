@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { planRide, replay, rideIntoGap, startAt } from "./landmark-rides.js";
 import { isRed } from "../src/render/landmark-rings-math.js";
+import { FIXED_DT } from "../src/sim/fixed-step.js";
 import { FREE_RUN_HINT } from "../src/landmarks/play.js";
 
 // Landmark discovery in the game (#219): the Found and Claimed banners, the
@@ -15,7 +16,7 @@ import { FREE_RUN_HINT } from "../src/landmarks/play.js";
 const DATA = JSON.parse(readFileSync(new URL("../levels/beltline-eastside/landmarks.json", import.meta.url), "utf8"));
 const spot = (id) => DATA.spots.find((s) => s.id === id);
 const JPEG = 85;
-const shot = (name) => `e2e/__screenshots__/landmarks-${name}.jpg`;
+const shot = (name) => `${process.env.LANDMARK_SHOTS ?? "e2e/__screenshots__"}/landmarks-${name}.jpg`;
 const LOOKS = ["toon", "pbr"];
 
 function collectErrors(page) {
@@ -56,11 +57,11 @@ async function record(page) {
   await page.evaluate(() => {
     window.__rec = [];
     const rec = window.__rec;
-    const tick = () => {
+    const tick = (t) => {
       if (window.__rec !== rec) return;
       const a = window.__atl;
       const b = a.landmarkFx.banner;
-      rec.push({ t: performance.now(), tick: a.ticks, z: a.skater.position[2], visible: b.visible, type: b.type, id: b.id, opacity: b.opacity, transform: b.transform, time: a.landmarks.banner().current?.time ?? null, goal: a.landmarkFx.goalLine, rings: a.landmarkFx.rings?.rings ?? 0, pulse: a.landmarkFx.rings?.pulse ?? 1, fading: a.landmarkFx.rings?.fading ?? 0, fade: a.landmarkFx.rings?.fade ?? null });
+      rec.push({ t, tick: a.ticks, z: a.skater.position[2], visible: b.visible, type: b.type, id: b.id, opacity: b.opacity, transform: b.transform, time: a.landmarks.banner().current?.time ?? null, goal: a.landmarkFx.goalLine, rings: a.landmarkFx.rings?.rings ?? 0, pulse: a.landmarkFx.rings?.pulse ?? 1, fading: a.landmarkFx.rings?.fading ?? 0, fade: a.landmarkFx.rings?.fade ?? null });
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -71,6 +72,21 @@ const recorded = (page) => page.evaluate(() => {
   window.__rec = null;
   return r;
 });
+
+// On portrait phones the Pass 12 layout keeps a column for the side
+// controls. A 280px minimum would cover them on both compact viewports.
+async function checkPortraitBanner(page, box, width) {
+  expect(box.left).toBe(10);
+  expect(box.width).toBe(width - 156);
+  expect(await page.locator("#landmark-banner").evaluate((el) => {
+    const banner = el.getBoundingClientRect();
+    const controls = document.querySelectorAll("#settings-toggle, #photo-toggle, #fullscreen-toggle, #tricks-toggle");
+    return el.scrollWidth === el.clientWidth && [...controls].every(control => {
+      const r = control.getBoundingClientRect();
+      return !r.width || r.left >= banner.right || r.bottom <= banner.top || r.top >= banner.bottom;
+    });
+  })).toBe(true);
+}
 
 // The boxes that the banner must not cover. Empty HUD items have no box.
 async function bannerOverlaps(page) {
@@ -143,6 +159,28 @@ async function ringPixels(page) {
   }, isRed.toString());
 }
 
+// The original park fixture predates the graded Eastside terrain. Replay
+// its inputs on the shipped ground in a separate pure run for the endpoint.
+async function parkOnCurrentGround(page, plan) {
+  return page.evaluate(async ({ start, script }) => {
+    const { loadLevel } = await import("/src/level/levels.js");
+    const { createLevelEnv } = await import("/src/level/ground.js");
+    const { createSkaterEnv } = await import("/src/sim/skate/skater.js");
+    const { createRun, stepRun } = await import("/src/sim/skate/run.js");
+    const { bodyFor, skateFor } = await import("/src/sim/skate/body.js");
+    const level = await loadLevel("beltline-eastside");
+    const env = createLevelEnv(level);
+    const skater = { ...createSkaterEnv(level, env.grindables), skater: "nia", skate: skateFor(bodyFor("nia")) };
+    const [x, , z] = start.position;
+    start.position[1] = env.sampleGround(x, z).height;
+    let run = createRun(level, start);
+    for (const { frames, input } of script) {
+      for (let i = 0; i < frames; i++) run = stepRun(run, input, 1 / 60, env, skater);
+    }
+    return { start, end: run.skater.position, best: run.combo.best };
+  }, plan);
+}
+
 // The words on the screen, in the DOM that shows.
 const screenText = (page) => page.evaluate(() => document.body.innerText);
 
@@ -159,12 +197,14 @@ test.describe("the rides are valid in the pure simulation", () => {
   });
 });
 
+// These desktop assertions measure one ring mesh. Pin the original low
+// tier on hardware too, since high also draws a translucent cone.
 for (const look of LOOKS) {
   test(`AC-2, AC-3, AC-5, AC-7 in the ${look} look: a ride finds the Freedom Parkway bridge, shows the hint and 1 ring, claims it with a hop, and the claim survives a reload`, async ({ page }) => {
     test.setTimeout(420000);
     const errors = collectErrors(page);
     const s = spot("freedom-parkway-bridge");
-    await open(page, `look=${look}`);
+    await open(page, `look=${look}&quality=low`);
     expect(await page.evaluate(() => window.__atl.look)).toBe(look);
     await ride(page, GAP);
     // Before the ride reaches the zone: Unknown, no banner, no ring, no line.
@@ -212,9 +252,10 @@ for (const look of LOOKS) {
     // The gap claim marks the gap goal of this run, once.
     expect(after.goals).toEqual(["gap-freedom-parkway"]);
     expect(after.events.map((e) => e.type)).toEqual(["landmark-found", "gap", "landmark-claimed"]);
-    // Claim points count toward the medal only: the score has no claim points.
+    // The claim is already in the bank when goals and medals read it.
     expect(after.results.score).toBe(after.score);
-    expect(after.results.medalScore).toBe(after.score + 200);
+    expect(after.results.claimPoints).toBe(200);
+    expect(after.results.medalScore).toBe(after.score);
     const end = await fx(page);
     expect(end.rings).toMatchObject({ rings: 0, fading: 0, visible: false });
     expect(end.goal).toBeNull();
@@ -229,16 +270,22 @@ for (const look of LOOKS) {
     expect(shown.every((f) => f.time === 3)).toBe(true);
     const first = rec.findIndex((f) => f.visible && f.type === "found");
     const lastFound = rec.findLastIndex((f) => f.visible && f.type === "found");
-    // The banner is on the screen from the frame after the find to the frame
-    // its time ends: 180 ticks, to the ticks of 1 frame (5 at most).
-    const ticksShown = rec[lastFound + 1].tick - rec[first - 1].tick;
+    // A claim callout or goal confirmation hides the banner and restarts
+    // its full duration. Measure the uninterrupted showing after that hold.
+    const priorFrame = rec.slice(0, lastFound).findLastIndex((f) => !f.visible || f.type !== "found");
+    const ticksShown = rec[lastFound + 1].tick - rec[priorFrame].tick;
     expect(ticksShown).toBeGreaterThanOrEqual(180 - 1);
     expect(ticksShown).toBeLessThanOrEqual(180 + 10);
-    // No pause: every frame of the banner time has new ticks, as the frames before it.
+    // Animation frames can be less than a fixed step apart. The banner
+    // must never hold the same tick for a full simulation interval.
     const steps = (list) => list.slice(1).map((f, i) => f.tick - list[i].tick);
     const during = steps(rec.slice(first, lastFound + 1));
     const prior = steps(rec.slice(0, first));
-    expect(Math.min(...during)).toBeGreaterThanOrEqual(1);
+    let lastChange = rec[first];
+    for (const frame of rec.slice(first + 1, lastFound + 1)) {
+      if (frame.tick > lastChange.tick) lastChange = frame;
+      else expect(frame.t - lastChange.t).toBeLessThan(1000 * FIXED_DT);
+    }
     const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
     expect(Math.abs(mean(during) - mean(prior))).toBeLessThan(1);
     expect(shown[shown.length - 1].z).toBeLessThan(shown[0].z - 5);
@@ -258,7 +305,7 @@ for (const look of LOOKS) {
     expect(text.toLowerCase()).not.toContain("bail");
 
     // AC-6 (e2e part): after a reload the spot is Claimed: no banner, no ring, no line.
-    await open(page, `look=${look}`);
+    await open(page, `look=${look}&quality=low`);
     await page.waitForTimeout(1500);
     expect((await states(page))["freedom-parkway-bridge"]).toBe("claimed");
     const reloaded = await fx(page);
@@ -272,12 +319,17 @@ for (const look of LOOKS) {
   test(`AC-5 in the ${look} look: a grind, a line and the skatepark combo claim their spots with the real controller`, async ({ page }) => {
     test.setTimeout(900000);
     const errors = collectErrors(page);
-    await open(page, `look=${look}`);
+    await open(page, `look=${look}&quality=low`);
     const want = { "ralph-mcgill-bridge": { points: 300, shape: 1 }, "telephone-factory-lofts": { points: 300, shape: 2 }, "historic-fourth-ward-skatepark": { points: 500, shape: 3 } };
     for (const [id, w] of Object.entries(want)) {
       const plan = planRide(id);
       expect(plan.claimed, id).toBe(true);
       const s = spot(id);
+      if (s.challenge.type === "combo") {
+        const ref = await parkOnCurrentGround(page, plan);
+        expect(ref.best).toBeGreaterThanOrEqual(s.challenge.points);
+        Object.assign(plan, ref);
+      }
       // Found first (as a ride in an earlier run): the ring and the line show.
       await page.evaluate(
         ({ id, start }) => {
@@ -287,7 +339,10 @@ for (const look of LOOKS) {
         },
         { id, start: plan.start },
       );
-      await page.waitForFunction(() => window.__atl.landmarkFx.rings.rings > 0 && window.__atl.landmarkFx.banner.opacity > 0.95, null, { timeout: 60000 });
+      await page.waitForFunction((id) => {
+        const { rings, banner } = window.__atl.landmarkFx;
+        return rings.rings > 0 && banner.id === id && banner.type === "found" && banner.opacity > 0.95;
+      }, id, { timeout: 60000 });
       const found = await fx(page);
       expect(found.banner).toMatchObject({ type: "found", title: s.name, text: s.short });
       expect(found.rings.shapes.every((x) => x === w.shape)).toBe(true);
@@ -303,7 +358,12 @@ for (const look of LOOKS) {
         await page.screenshot({ path: shot(`${look}-line-in-progress`), type: "jpeg", quality: JPEG });
         expect((await screenText(page)).toLowerCase()).not.toContain("bail");
       }
-      await page.waitForFunction(() => window.__atl.landmarkFx.banner.type === "claimed" && window.__atl.landmarkFx.banner.opacity > 0.95, null, { timeout: 300000 });
+      await page.waitForFunction((id) => {
+        const { banner } = window.__atl.landmarkFx;
+        return (banner.type === "claimed" && banner.id === id && banner.opacity > 0.95) ||
+          (window.__ride.done && window.__atl.landmarks.states()[id] !== "claimed");
+      }, id, { timeout: 300000 });
+      expect((await states(page))[id]).toBe("claimed");
       await page.screenshot({ path: shot(`${look}-${s.challenge.type}-claimed`), type: "jpeg", quality: JPEG });
       const claimed = await fx(page);
       expect(claimed.banner).toMatchObject({ title: "SPOT CLAIMED", text: s.name, points: `+${w.points}` });
@@ -323,7 +383,7 @@ for (const look of LOOKS) {
   test(`S-4 in the ${look} look: a ring of each type reads by shape, in the landmark gold, with no red`, async ({ page }) => {
     test.setTimeout(1200000);
     const errors = collectErrors(page);
-    await open(page, `look=${look}&view=fixed`);
+    await open(page, `look=${look}&quality=low&view=fixed`);
     const ids = ["ponce-de-leon-bridge", "ralph-mcgill-bridge", "telephone-factory-lofts", "historic-fourth-ward-skatepark"];
     await page.evaluate((ids) => ids.forEach((id) => window.__atl.landmarks.find(id)), ids);
     // The banners end before the pictures.
@@ -363,14 +423,15 @@ for (const look of LOOKS) {
       expect(await page.evaluate(() => ({ quality: window.__atl.quality, look: window.__atl.look }))).toEqual({ quality: "phone", look });
       const tag = `phone-${size.width}-${look}`;
       // P-1: with 0 Found spots the rings add 0 draw calls.
-      await page.evaluate(() => {
-        window.__atl.landmarks.reset();
-        window.__atl.resetSkater([150, 0, 600], 0);
-      });
-      const far = await page.evaluate(() => {
+      const resetFrame = await page.evaluate(() => {
         const s = window.__atl.level.sample(150, 600);
         window.__atl.landmarks.reset();
         window.__atl.resetSkater([150, s ? s.height : 0, 600], 0);
+        return window.__atl.frames;
+      });
+      // The tracker resets immediately. The ring mesh updates on render.
+      await page.waitForFunction((frame) => window.__atl.frames > frame, resetFrame);
+      const far = await page.evaluate(() => {
         return { states: Object.values(window.__atl.landmarks.states()).filter((x) => x !== "unknown").length, cost: window.__atl.landmarkFx.ringCost() };
       });
       expect(far.states).toBe(0);
@@ -387,8 +448,8 @@ for (const look of LOOKS) {
       await page.screenshot({ path: shot(`${tag}-found`), type: "jpeg", quality: JPEG });
       const found = await bannerOverlaps(page);
       expect(found.hits).toEqual([]);
-      expect(found.box.width).toBeGreaterThanOrEqual(280);
-      // The SETTINGS, PHOTO and FULL SCREEN buttons sit in the band of the banner on a phone: the banner draws over them, and they still take a tap.
+      await checkPortraitBanner(page, found.box, size.width);
+      // Keep pointer input on the controls even during banner motion.
       const layer = await page.evaluate(() => ({ banner: Number(getComputedStyle(document.getElementById("landmark-banner")).zIndex), pointer: getComputedStyle(document.getElementById("landmark-banner")).pointerEvents, buttons: ["#settings-toggle", "#photo-toggle", "#fullscreen-toggle"].map((s) => document.querySelector(s)).filter(Boolean).map((el) => Number(getComputedStyle(el).zIndex)) }));
       expect(layer.pointer).toBe("none");
       for (const z of layer.buttons) expect(layer.banner).toBeGreaterThan(z);
@@ -402,7 +463,7 @@ for (const look of LOOKS) {
       await page.screenshot({ path: shot(`${tag}-claimed`), type: "jpeg", quality: JPEG });
       const claimed = await bannerOverlaps(page);
       expect(claimed.hits).toEqual([]);
-      expect(claimed.box.width).toBeGreaterThanOrEqual(280);
+      await checkPortraitBanner(page, claimed.box, size.width);
       expect(claimed.box.right).toBeLessThanOrEqual(size.width);
       expect((await fx(page)).banner).toMatchObject({ title: "SPOT CLAIMED", points: "+200" });
 
@@ -456,7 +517,8 @@ for (const size of [{ width: 360, height: 640, query: "quality=phone&touch=1", p
     await page.screenshot({ path: shot(`banner-after-popup-${size.width}`), type: "jpeg", quality: JPEG });
     const box = await bannerOverlaps(page);
     expect(box.hits).toEqual([]);
-    expect(box.box.width).toBeGreaterThanOrEqual(280);
+    if (size.phone) await checkPortraitBanner(page, box.box, size.width);
+    else expect(box.box.width).toBeGreaterThanOrEqual(280);
     expect(errors).toEqual([]);
     await context.close();
   });

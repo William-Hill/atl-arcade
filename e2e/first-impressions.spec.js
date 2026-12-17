@@ -179,7 +179,8 @@ test("a real bridge hop preserves discovery, challenge, bank and medal credit", 
   expect(run.events.filter((e) => e.type === "landmark-claimed").map((e) => e.id)).toEqual([bridge]);
   expect(run.gaps).toEqual(["gap-freedom-parkway"]);
   expect(run.events.filter((e) => e.type === "bank").map((e) => e.score)).toEqual([run.score]);
-  expect(run.medal).toBe(run.score + 200);
+  expect(run.score).toBe(run.events.find((e) => e.type === "bank").points + 200);
+  expect(run.medal).toBe(run.score);
   await page.waitForFunction(() => window.__atl.landmarkFx.banner.type === "claimed");
   expect(await page.evaluate(collisions)).toEqual([]);
 });

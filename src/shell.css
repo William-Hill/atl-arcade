@@ -657,6 +657,8 @@ body.results-open #touch-controls { display: none; }
 @media (max-width: 600px), (max-height: 500px) {
   .hud-timer { font-size: var(--ui-text-xl); }
   #results { padding-right: calc(146px + env(safe-area-inset-right)); padding-left: calc(146px + env(safe-area-inset-left)); }
+  /* The side controls otherwise sit over the score, goals and story cards. */
+  body.results-open :is(#settings-toggle, #photo-toggle, #fullscreen-toggle, #tricks-toggle, #turn-hint) { visibility: hidden; }
   .results-card { padding: 12px 16px; font-size: var(--ui-text-base); }
   .results-title { font-size: var(--ui-text-2xl); }
   .results-medal { font-size: var(--ui-text-lg); margin-top: 2px; }
@@ -1266,6 +1268,10 @@ body.capture #front :is(.front-title, .front-skip) { display: none !important; }
   body:has(#turn-hint:not([hidden])):has(#landmark-banner:not([hidden])) .hud-goals,
   body:has(#turn-hint:not([hidden])) #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-goals { display: none; }
   body:not(:has(#turn-hint:not([hidden]))) #hud:has(.hud-goals:not([hidden])) .hud-combo:not(:empty) { margin-top: 2px; }
+  /* A newly checked goal can wrap to a third row. Give the claim
+     callout room without moving the score or covering the style meter. */
+  body:has(#callout[data-kind="claim"]:not([hidden])) #hud-hint { display: none; }
+  body:has(#landmark-banner[data-type="claimed"]:not([hidden])) .hud-goals { display: none; }
   #hud .hud-hint { margin-top: 0; }
   #hud .hud-met { top: calc(298px + env(safe-area-inset-top)); }
   .touch-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); }

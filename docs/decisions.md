@@ -4799,6 +4799,12 @@ Give consecutive trail quads the same world point and tapered offset on both sid
 
 Save the last ground contact in the existing ring on a stop, jump or discontinuity. Fade disconnected runs on #502 effect time for at most 0.45 seconds. New samples can reclaim older slots sooner. A reset still clears the pool. Keep the 10 and 5 quads per skate, shared burst draw and stepped or held snapshots. The [matched captures and measurements](art-loop/reports/pass-11-skate-trails/README.md) cover both looks and the emulated phone tier.
 
+## 2026-12-16 — Count Eastside claims once and collect mural prints (#263)
+
+Bank the change in awarded claim points before the score goal, run record and medal read the score. This supersedes the medal-only rule. Keep combo links, multipliers and best combo separate. A timed run still caps first claims at 1,000. Tour has no cap. Travel preserves banked points. A confirmed progress reset removes the current claim contribution and leaves other points and permanent unlocks intact.
+
+Keep the shipped 5, 10 and 13 thresholds for the 13 challenges. The two edge markers only count as finds. Use the existing v1 `outfits` count for permanent Guide downloads of Skate ATL, Rink and Shine from the [original mural atlas](../assets/murals/provenance.json). Hide compact side controls while results are open so the player can read the score. See the [GDD](../design/gdd/landmark-discovery.md) and [matched rides](art-loop/reports/pass-17-landmark-rewards/README.md).
+
 ## 2026-12-16 — Give the first push priority and teach one park line (#633)
 
 Keep discovery, challenge credit and scoring on the simulation clock. Hold the bridge notification through the countdown and the first two seconds of the lesson. Give a stationary player up to six seconds to try the push before showing the find once. Restore the prompt after the banner. On small screens the lesson, goal confirmation and landmark take turns in the space above the rider. The countdown has its own position.

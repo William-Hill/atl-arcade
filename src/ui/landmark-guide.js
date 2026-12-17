@@ -11,6 +11,7 @@
 // district band, the in-game art, the "NEW" stamp and the foil edge of a
 // hard spot. src/ui/story-card.css gives the look.
 
+import { renderPrints } from "./mural-prints.js";
 import { guideModel } from "./landmark-icons.js";
 import { iconCanvas } from "./spot-icon.js";
 import "./story-card.css";
@@ -33,6 +34,7 @@ export function createGuide(parent, { onPick }) {
   const counts = el("div", "fullmap-guide-counts", root);
   const claimed = el("p", "fullmap-guide-claimed", counts);
   const found = el("p", "fullmap-guide-found", counts);
+  const prints = el("section", "guide-prints", root);
   const list = el("div", "fullmap-guide-list", root);
 
   return {
@@ -43,6 +45,7 @@ export function createGuide(parent, { onPick }) {
       const focused = document.activeElement?.closest?.(".fullmap-guide-row")?.dataset.spot ?? null;
       claimed.textContent = model.counts.claimed;
       found.textContent = model.counts.found;
+      renderPrints(prints, view.unlocks);
       list.replaceChildren();
       for (const group of model.groups) {
         const section = el("section", "fullmap-guide-group", list);

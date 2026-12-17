@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "base": "54c915f29b6ef6f7d40c9b50ad52821dd2cb6def",
+  "branch": "codex/pass-17-landmark-rewards",
+  "tool": "Skate ATL Three.js via Vite, Node 24.22.2 and Playwright headless Chromium 153.0.8010.12. See capture.mjs and the gpu field in each ride.",
+  "prompt": "Compare identical Eastside bridge hops, the timed score and medal, and the fifth claim unlock on desktop and emulated phone. No generative artwork.",
+  "credits": "Original Skate ATL game art and ATL Arcade murals. Map data © OpenStreetMap contributors (ODbL, https://www.openstreetmap.org/copyright). Landmark story card renders credited in public/landmark-cards/provenance.json.",
+  "prints": {
+    "source": "assets/murals/mural-atlas.webp",
+    "sha256": "c14c4b171ca0c21c7ee874c358409861bfe12ecf9541b6613531d67d28b6a3dd",
+    "provenance": "assets/murals/provenance.json",
+    "license": "Original work for ATL Arcade.",
+    "tool": "scripts/assets/mural-atlas.mjs, seed 1979. src/ui/mural-prints.js reads a 512 px cell at its designed 3:1 wall aspect for a JPEG download. No art changes or third-party asset costs.",
+    "cells": {
+      "2": "Skate ATL",
+      "14": "Rink",
+      "15": "Shine"
+    }
+  },
+  "files": {
+    "*-high-*.jpg": "1920 × 1080, High tier",
+    "*-phone-*.jpg": "360 × 640, phone tier with touch emulation, DPR 1",
+    "*-rides.json": "Per-frame intervals, follow camera and rider positions, events, score, goal and results checks in capture.mjs"
+  }
+}

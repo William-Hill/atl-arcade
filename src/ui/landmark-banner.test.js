@@ -39,6 +39,11 @@ describe("the banner lines", () => {
     expect(bannerLines({ type: "claimed", id: "a", title: "SPOT CLAIMED", text: "Trail Bridge", points: 300 })).toEqual({ title: "SPOT CLAIMED", text: "Trail Bridge", points: "+300" });
   });
 
+  it("still announces a print if the claim hits a full cap", () => {
+    expect(bannerLines({ type: "claimed", points: 0, unlocked: true }).points).toBe("Print in Guide");
+    expect(bannerLines({ type: "claimed", points: 200, unlocked: true }).points).toBe("+200 · Print in Guide");
+  });
+
   it("shows no points when the run cap is full", () => {
     expect(bannerLines({ type: "claimed", id: "a", title: "SPOT CLAIMED", text: "Trail Bridge", points: 0 }).points).toBe("");
   });

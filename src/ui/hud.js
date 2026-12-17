@@ -183,7 +183,7 @@ export function createHud(root, { touch = false, fence = null, reducedMotion = (
         timer.textContent = formatClock(goals.timeLeft);
         timer.dataset.low = goals.timeLeft <= 10 ? "1" : "0";
       }
-      score.textContent = c.score.toLocaleString("en-US");
+      score.textContent = (goals?.score ?? c.score).toLocaleString("en-US");
       const compact = isCompact(window.innerWidth, window.innerHeight);
       const ob = Boolean(oneButton());
       // A bail banks at multiplier 1: its "+N" has a dashed border (5.2).

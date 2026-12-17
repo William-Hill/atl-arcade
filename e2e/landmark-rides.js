@@ -18,6 +18,7 @@
 import { BALANCE, LANDMARKS as DATA, comboLine, park, stepperFor } from "./skatepark-ride.js";
 import { landingProbe, travelSpot } from "../src/level/geo/travel.js";
 import { terrainOf } from "../src/level/geo/terrain.js";
+import { withClaimScore } from "../src/landmarks/play.js";
 import { goalsFor } from "../src/level/goals.js";
 import { createCombo, comboValue } from "../src/sim/skate/combo.js";
 import { yawFromHeading } from "../src/sim/skate/controller.js";
@@ -98,8 +99,9 @@ export function replay(script, start, { progress, oneButton = false } = {}) {
   for (const entry of script) {
     for (let i = 0; i < entry.frames; i += 1) {
       run = stepper.step(run, entry.input ?? {}).run;
-      goals = stepGoals(goals, run, def, DT);
       marks = stepLandmarks(marks, landmarkObs(run), DT, { active: !goals.ended });
+      run = withClaimScore(run, marks.run.claimSum);
+      goals = stepGoals(goals, run, def, DT);
       out.ticks += 1;
       const s = run.skater;
       if (s.justFell) out.bails += 1;

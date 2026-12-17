@@ -105,15 +105,10 @@ export function unlockCounts(claimSpots, k = LANDMARKS) {
   return k.unlockFractions.map((f) => Math.ceil((Math.round(f * 100) * claimSpots) / 100));
 }
 
-// The count of outfits that `claimed` claims unlock.
+// The v1 save field "outfits" counts permanent reward tiers (#263).
 export function outfitsFor(claimed, claimSpots, k = LANDMARKS) {
   if (claimSpots <= 0) return 0;
   return unlockCounts(claimSpots, k).filter((n) => claimed >= n).length;
-}
-
-// Claim points count toward the medals only, not toward the score goal.
-export function medalScore(bankedScore, state) {
-  return bankedScore + state.run.claimSum;
 }
 
 // ------------------------------------------------------------------- spots
@@ -242,7 +237,7 @@ export function createLandmarks(spots, { level = null, progress = {} } = {}, k =
     claimSpots,
     found,
     claimed,
-    outfits: Math.max(saved, outfitsFor(claimed.length, claimSpots, k)), // the most outfits this save unlocked; a reset keeps it
+    outfits: Math.max(saved, outfitsFor(claimed.length, claimSpots, k)), // never lose an earned tier
     run: newRunPart(), // what this run found and claimed: { found: [ids], claimed: [{ id, points, first }], claimSum }
     track: NO_TRACK, // the open attempts
     banner: NO_BANNER,
@@ -255,7 +250,7 @@ export function startLandmarkRun(state) {
   return { ...state, run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
 
-// "Reset progress": every spot is Unknown again. The unlocked outfits stay.
+// "Reset progress": every spot is Unknown again. Unlocked prints stay.
 export function resetLandmarks(state) {
   return { ...state, found: [], claimed: [], run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
@@ -437,7 +432,13 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     if (first) claimed = [...claimed, spot.id];
     run = { ...run, claimed: [...run.claimed, { id: spot.id, points, first }], claimSum: run.claimSum + points };
     events.claimed.push({ id: spot.id, points, first, goal: spot.challenge?.goal ?? null });
-    items.push(claimedBanner(spot, points));
+    const earned = outfitsFor(claimed.length, state.claimSpots, k);
+    const banner = claimedBanner(spot, points);
+    if (earned > outfits) {
+      outfits = earned;
+      banner.unlocked = true;
+    }
+    items.push(banner);
   }
   for (const spot of finds) {
     if (found.includes(spot.id)) continue;
@@ -446,7 +447,6 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     events.found.push(spot.id);
     items.push(foundBanner(spot));
   }
-  outfits = Math.max(outfits, outfitsFor(claimed.length, state.claimSpots, k));
   // A Found banner that still waits for a spot that is now Claimed is stale.
   const banner = claims.length ? dropFound(state.banner, claims.map((s) => s.id)) : state.banner;
   return { ...state, found, claimed, outfits, run, banner: stepBanner(banner, dt, items, k, { hold }), events };
@@ -592,8 +592,7 @@ export function landmarkObs(run, { teleported = false } = {}) {
 // -------------------------------------------------------------------- save
 
 // The save: { v: 1, levels: { <level>: { found: [ids], claimed: [ids], outfits } } }
-// under the key `atl.landmarks`. `outfits` is the most outfits the level
-// unlocked, so "Reset progress" can keep them.
+// Keep the original outfits key for existing saves, including after a reset.
 
 const idList = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === "string"))] : []);
 
@@ -656,7 +655,7 @@ export function writeLandmarkSave(storage, state, k = LANDMARKS) {
 }
 
 // "Reset progress" for the levels that are not loaded: found and claimed
-// clear, the outfits stay. Returns false when the storage is missing or throws.
+// clear, the unlocked tiers stay. Returns false when the storage is missing or throws.
 export function resetLandmarkSave(storage, k = LANDMARKS) {
   const read = readLandmarkSave(storage, k);
   if (!read.ok) return false;

@@ -133,8 +133,7 @@ import { createViewCull } from "./render/view-cull.js";
 import { groundCull } from "./render/ground-cull.js";
 import { createEffects } from "./render/effects/effects-view.js";
 import { createLateLoads, lateLoadPlan, propTimeoutFor } from "./render/late-load.js";
-import { medalScore } from "./sim/landmarks.js";
-import { landmarkStepArgs, withClaimMedal, withGapGoal } from "./landmarks/play.js";
+import { landmarkStepArgs, withClaimScore, withGapGoal } from "./landmarks/play.js";
 import { createLandmarkRings } from "./render/landmark-rings.js";
 import { createClaimTargets } from "./render/claim-target.js";
 import { ringCapacity } from "./render/landmark-rings-math.js";
@@ -1418,6 +1417,15 @@ function simulate(dt) {
   if (!document.hidden && !attract && !results?.shown) skateAudio.update(skater, run.banked);
   else skateAudio.pause();
   follow?.observe(before, skater);
+  // Observe the last playable tick too (including an overtime bank). Sync
+  // the award before the goal snapshot, bank event and round-end record.
+  let changes = null;
+  if (landmarkTracker && !attract && !goals?.ended) {
+    const step = landmarkStepArgs(run, { timed: landmarkTimed, goals, teleported: landmarkTravel, tour: runRules.mode === "tour" });
+    landmarkTravel = false;
+    changes = landmarkTracker.step(step.obs, dt, { active: step.active, hold: holdBanner() });
+    run = withClaimScore(run, landmarkTracker.state.run.claimSum);
+  }
   if (goals && goals.ended) roundEndedFor += dt;
   if (goals && !goals.ended && !attract) {
     goals = stepGoals(goals, run, goalDef, dt, { cards: cardCount() });
@@ -1459,17 +1467,12 @@ function simulate(dt) {
   if (skater.justFell) events.push({ tick: skater.tick, type: "fall", position: [...skater.position] });
   if (skater.justLanded) events.push({ tick: skater.tick, type: "land", groundId: skater.groundId, speed: skater.speed, fall: skater.landFall ?? 0 });
   if (skater.justJumped) events.push({ tick: skater.tick, type: "jump" });
-  // Landmark discovery, after the goals and the fact cards of this tick. A
-  // banner waits while the fact pop-up shows. Play never pauses for it.
-  if (landmarkTracker && !attract) {
-    const step = landmarkStepArgs(run, { timed: landmarkTimed, goals, teleported: landmarkTravel, tour: runRules.mode === "tour" });
-    landmarkTravel = false;
-    const changed = landmarkTracker.step(step.obs, dt, { active: step.active, hold: holdBanner() });
-    for (const id of changed.found) {
+  if (changes) {
+    for (const id of changes.found) {
       events.push({ tick: run.tick, type: "landmark-found", id });
       chimes.play("found");
     }
-    for (const c of changed.claimed) {
+    for (const c of changes.claimed) {
       events.push({ tick: run.tick, type: "landmark-claimed", id: c.id, points: c.points, first: c.first });
       chimes.play("claimed");
       callouts?.claim(c.points);
@@ -1801,11 +1804,10 @@ function frontCamera(state) {
   frontFocus = state.phase === "intro" ? pose.target : null;
 }
 
-// The results of the run. Claim points count toward the medal only: the
-// score and the score goal keep the banked score (GDD, Claim points).
+// One total. Keep medalScore for existing callouts and playtest readers.
 function runResults() {
   const base = computeResults(goalsJson(goals, goalDef), goalDef);
-  return landmarkTracker ? withClaimMedal(base, goalDef.medals, medalScore(base.score, landmarkTracker.state) - base.score) : base;
+  return landmarkTracker ? { ...base, claimPoints: run.claimPoints, medalScore: base.score } : base;
 }
 
 let stepper = createStepper();
@@ -1995,7 +1997,7 @@ function frame(now) {
   }
   if (results && phase === "results" && !results.shown) {
     const end = runResults();
-    results.show(end, landmarkTracker ? resultsCards(landmarkTracker.view(), storyParts) : []);
+    results.show(end, resultsCards(landmarkNow, storyParts), landmarkNow?.unlocks);
     if (!roundEndCalled) callouts?.end(end);
     roundEndCalled = true;
   }

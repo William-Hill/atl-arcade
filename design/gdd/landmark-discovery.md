@@ -2,7 +2,7 @@
 
 > **Status**: Designed (pending `/design-review` in a fresh session)
 > **Author**: William Hill + Claude agents
-> **Last Updated**: 2026-11-07
+> **Last Updated**: 2026-12-16
 > **Implements Pillar**: 2 (Every block is real), 3 (The city teaches, the game never lectures)
 > **Concept source**: `docs/games/2026-10-30-skate-atl-concept.md` (off-index GDD: no systems index exists yet)
 
@@ -10,13 +10,13 @@
 
 **Landmark discovery** makes the real landmarks of each neighborhood into places that the player can find, ride, and learn about.
 
-**The data layer:** Each landmark has 1 record. The record holds the landmark id, the OSM building (or bridge) and its map position, and a ride-in zone. It also holds a short-fact line, a story card of 3 to 5 sourced facts, and 1 skate challenge. The records cover all the modeled landmarks in the level: Ponce City Market, Krog Street Market, Telephone Factory Lofts, Studioplex, New Realm Brewing, and the 4 BeltLine bridges. The minimap and the full map read the same records, so every look shows the same landmarks.
+**The data layer:** Each landmark has 1 record. The record holds the landmark id, the OSM building (or bridge) and its map position, and a ride-in zone. It also holds a short-fact line, a story card of 3 to 5 sourced facts, and 1 skate challenge. Eastside has six buildings, four bridges, two parks, one skatepark and two find-only edge markers. The minimap and the full map read the same records, so every look shows the same landmarks.
 
 **The player effect:**
 
 1. The maps show each landmark with an icon that is either found or not found. A click on the full map opens the story card.
 2. In the world, the player skates into the landmark zone. A name banner and 1 fact line show, and the play does not pause.
-3. Each landmark also has a short challenge, for example a gap, a grind line, or a manual across the plaza. When the player completes the challenge, the full story card unlocks. The results screen and the full map show the card. Play never stops for it.
+3. Each claim spot has a gap, grind, line or combo challenge. When the player completes the challenge, the full story card unlocks. The results screen and the full map show the card. Play never stops for it.
 
 **Without this feature,** the landmarks are only scenery with gold initials on a map. Pillar 3 ("the city teaches") and the concept goal list ("2 landmark gaps") have no gameplay.
 
@@ -28,7 +28,7 @@
 
 **Tone: "I know that place!"** Atlanta players recognize real places, and visitors learn them. The facts show each place at its best, so the player feels pride and wants to show a friend.
 
-Anchor moment: the skater rides the Eastside Trail, and the Ponce City Market tower rises ahead. The skater lands the landmark gap. The banner says "SPOT CLAIMED", and the card slides into the collection with no pause in play.
+Anchor moment: the skater rides the Eastside Trail, and the Ponce City Market tower rises ahead. The skater banks a 2,000-point combo with the last move at the market. The banner says "SPOT CLAIMED", and the card slides into the collection with no pause in play.
 
 Note: `creative-director` was not consulted (lean review mode). Review manually before production.
 
@@ -36,14 +36,13 @@ Note: `creative-director` was not consulted (lean review mode). Review manually 
 
 ### Core Rules
 
-Scope of version 1 on the BeltLine Eastside level: 20 claim spots and 2 edge markers. Candidates, facts and sources: `docs/research/2026-11-07-eastside-landmarks.md`.
+[BeltLine Eastside](../../levels/beltline-eastside/landmarks.json) ships 13 claim spots and 2 edge markers. See the [fact research](../../docs/research/2026-11-10-landmark-facts.md).
 
-- 7 buildings: Ponce City Market, Krog Street Market, Telephone Factory Lofts, Studioplex, New Realm Brewing, Ford Factory Lofts, and the Excelsior Mill. The last 2 need primary sources before they ship.
-- 4 BeltLine bridges: North Ave, Ralph McGill, Ponce, Freedom Parkway.
-- 4 named parks: Atlanta Art Park, Freedom Park, Historic Fourth Ward Park, Parque en el centro bonito.
-- 1 skate spot: the Historic Fourth Ward Skatepark. It needs a skatepark model or kit.
-- 4 art spots: real Eastside Trail art (Beltline Shed, "33 Oaks", "Naw'-tsiʔ", "Northern White"). Each piece ships only after a check of the artist credit and permission. The 16 level murals stay unnamed original art (`assets/murals/provenance.json`).
-- 2 edge markers (kind `edge`): Inman Park Historic District and the Jimmy Carter Presidential Library and Museum, just east of the level. An edge marker can be Found but has no challenge and no claim.
+- Six buildings include Ponce City Market, Ford Factory Lofts, New Realm Brewing, Telephone Factory Lofts, Krog Street Market and Studioplex.
+- The four bridges are Ponce de Leon Avenue, North Avenue, Ralph McGill Boulevard and Freedom Parkway.
+- Freedom Park and Historic Fourth Ward Park have park challenges.
+- Thomas Taylor Memorial Skatepark has its own combo challenge.
+- Inman Park Historic District and the Jimmy Carter Presidential Library and Museum are edge markers. Finding one opens its card. Neither counts toward a reward.
 
 1. **One data file per level.** `levels/<level>/landmarks.json` lists the spots. Each spot has these fields:
    - `id`, `kind` (`building` / `bridge` / `park` / `skate` / `art` / `edge`), `name`, and the map point `at` [x, z].
@@ -62,7 +61,7 @@ Scope of version 1 on the BeltLine Eastside level: 20 claim spots and 2 edge mar
    - `line`: the skater passes through 2 or 3 checkpoints in order within `seconds`, with no bail.
    - `combo`: the skater banks a combo of `points` or more, and the last link of the combo is in the zone. The bank position does not count (Formulas, Combo challenge).
 5. **Claimed.** The skater completes the challenge. The spot becomes Claimed. The game shows "SPOT CLAIMED", banks the claim points, and unlocks the story card. Play does not pause.
-6. **The save.** The Found and Claimed states stay in the browser across runs, for each level. Key `atl.landmarks`, value `{ "v": 1, "levels": { "<level>": { "found": [ids], "claimed": [ids] } } }`. A run also records which spots it claimed, for the results screen.
+6. **The save.** The Found and Claimed states stay in the browser across runs, for each level. Key `atl.landmarks`, value `{ "v": 1, "levels": { "<level>": { "found": [ids], "claimed": [ids], "outfits": 0 } } }`. The historic `outfits` field stores the highest reward tier earned. Use the higher of this value and the tier from valid distinct claims. Each run starts with an empty claim list and zero claim points.
 7. **No stop to read.** The full story card shows only on the results screen and on the full map, never during play (pillar 3).
 8. **Facts.** Every fact is positive or neutral, with a source. A fact comes from the open data catalog or from a cited public source (National Register, City of Atlanta, Atlanta History Center, Atlanta BeltLine Inc., the landmark's own site). The rule change goes into `docs/decisions.md`.
 
@@ -85,8 +84,8 @@ A state never goes back, except through "Reset progress" in the settings menu. A
 | Skate controller (`src/sim`) | in | Position, airborne, grind (feature id, length), combo landed (points, position), bail |
 | Minimap and full map (`src/ui/minimap.js`, `fullmap.js`) | out | The spot list and the state of each spot. These replace `mapLandmarks()` for landmarks. |
 | Full map info panel | out | Found: `short` and "Claim it to unlock". Claimed: the full card with sources. A "Guide" tab shows the count, n of N claimed and m of M found. N and M come from the spots that ship (Edge Cases). |
-| Score | out | Claim points go to the medal total only (`medalScore()` = banked score + run claim sum). The score goal reads the banked score without claim points, so the results screen keeps 2 totals. |
-| Goal list (`goals.json`) | out | Each existing gap goal becomes the `gap` challenge of the spot at the same zone. Only a `gap` challenge at the same zone completes a gap goal; a bridge with a grind or line challenge does not. |
+| Score | out | Bank the awarded points once, outside the combo. The HUD, score goal, run record, results and medal read the same total. Best combo and multiplier stay unchanged. |
+| Goal list (`goals.json`) | out | The Freedom Parkway hop clears a gap goal and can claim a spot. Stone Mountain Trail Bridge is a separate gap goal with no claim. |
 | Fact cards (`src/sim/fact-cards.js`) | none | The fact cards stay a separate system with the same values. |
 | Results screen | out | The spots claimed in this run, with "NEW" on first claims and the cards to read. |
 | Landmark models (`landmarks.js`) | in | A spot can name its building, so the map point follows the footprint. |
@@ -106,11 +105,13 @@ Source: `systems-designer` proposal, 2026-11-07. Verified in code (`epic/city-lo
 | Run cap | run_cap | int | 1000 (tune 600 to 1500) | Claim points per run |
 | Claim sum so far | run_claim_sum | int | 0 to run_cap | Points awarded this run |
 
-**Output range:** 0 to 500 per claim; 5800 over the whole save (8 easy × 200 + 9 typical × 300 + 3 hard × 500; 20 claim spots). Claim points count toward the medals only, not toward the score goal (decision 2026-11-07). **Example:** 4th claim of a run, typical, run_claim_sum 800: min(300, 1000 − 800) = 200.
+A claim earns up to 500 points. The 13 spots offer 4,000 points before caps (5 easy × 200 + 5 typical × 300 + 3 hard × 500). A timed run caps awards at 1,000. With 800 already awarded, a typical claim adds 200. The remaining 100 expires. At the cap, a first claim still advances the collection. A replay starts a fresh cap and pays only for previously unclaimed spots.
+
+Tour mode has no timer, medal or claim cap. Its claims add to the HUD score and persist in the same save. Free skate only finds spots. Fast travel drops pending links and keeps banked points. A final qualifying bank in overtime counts before the run record closes.
 
 ### Find check
 
-Buildings and parks: the skater is Found when the distance to the footprint outline is `d_edge` or less (or the skater is inside it). Bridges and the art spot: the distance to the point `at` is `r_find` or less.
+Buildings and parks: the skater is Found when the distance to the footprint outline is `d_edge` or less (or the skater is inside it). Bridges and any future art spots: the distance to the point `at` is `r_find` or less.
 
 | Variable | Symbol | Type | Range | Description |
 |---|---|---|---|---|
@@ -128,7 +129,7 @@ Buildings and parks: the skater is Found when the distance to the footprint outl
 | Air path | L_air | float m | 3 to 6 | 8 × 0.5 = 4 m |
 | Tier factor | k_tier | float | easy 3 / typical 2 / hard 1.25 | Min 1, max 3.5 |
 
-**Output range:** easy 12 m, typical 8 m (the same as the 2 gap goals), hard 5 m plus a landing zone of 3 m.
+**Output range:** easy 12 m, typical 8 m, hard 5 m plus a landing zone of 3 m.
 
 ### Grind challenge
 
@@ -185,21 +186,24 @@ Buildings and parks: the skater is Found when the distance to the footprint outl
 
 | Variable | Symbol | Type | Range | Description |
 |---|---|---|---|---|
-| Spots | N | int | 20 | Claim spots per level (edge markers do not count) |
+| Spots | N | int | 13 | Claim spots per level (edge markers do not count) |
 | Fractions | f_i | float | 0.35 / 0.7 / 1.0 | Tune 0.25 to 1.0 |
 
-**Output:** outfit unlocks at 7, 14 and 20 claims. Unlocks never change the score. The full map shows the Found count and the Claimed count separately.
+The Guide shows separate found and claimed counts, the next threshold and each earned mural print. Players can download these original ATL Arcade murals as 1536 × 512 JPEGs. The claim banner announces a new print. Results show the points already included and the print count or first target.
 
-### Tier map (placeholder)
+| Distinct claims | Print | [Painted atlas](../../assets/murals/provenance.json) cell |
+| ---: | --- | ---: |
+| 5 | Skate ATL | 2 |
+| 10 | Rink | 14 |
+| 13 | Shine | 15 |
 
-8 easy, 9 typical, 3 hard. The level designer must confirm that each feature exists.
+### Eastside challenges
 
-- Buildings: Ponce City Market combo hard; Krog Street Market grind typical; Telephone Factory Lofts line typical; Studioplex gap easy; New Realm Brewing combo easy; Ford Factory Lofts grind easy; Excelsior Mill line typical.
-- Bridges: gap easy (r 12); gap typical (r 8); grind typical; line hard.
-- Parks: Atlanta Art Park gap easy; Freedom Park line easy; Historic Fourth Ward Park combo typical; Parque en el centro bonito grind easy.
-- Skate spot: Historic Fourth Ward Skatepark combo hard.
-- Art spots: 2 line typical, 1 gap easy, 1 grind typical (by the space around each piece).
-- Edge markers: no challenge.
+| Tier | Challenges |
+| --- | --- |
+| Easy | Ford Factory Lofts grind, New Realm Brewing combo, Studioplex gap, Freedom Parkway gap, Freedom Park line |
+| Typical | Telephone Factory Lofts line, Krog Street Market grind, Ponce de Leon Avenue gap, Ralph McGill Boulevard grind, Historic Fourth Ward Park combo |
+| Hard | Ponce City Market combo, North Avenue line, Thomas Taylor Memorial Skatepark combo |
 
 ## Edge Cases
 
@@ -211,15 +215,15 @@ Buildings and parks: the skater is Found when the distance to the footprint outl
 - **If the skater bails during a line challenge:** The attempt resets. The ring stays.
 - **If the run timer ends during an attempt:** The run end rule does not change: the run ends when no combo is active, or when the 10 s overtime (`goals.json` `overtime`) ends. A combo attempt can finish in the overtime. A line, gap or grind attempt that is open when the run ends is dropped. A landmark attempt does not extend the run.
 - **If the run cap for claim points is full:** The claim still counts and the card unlocks. The banner shows "SPOT CLAIMED" with no points.
-- **If browser storage is not available (private window or blocked storage):** The game keeps the claims for the current run only. The settings menu shows "Progress is not saved in this browser."
+- **If browser storage is not available (private window or blocked storage):** Claims remain in memory until the page reloads. The settings menu shows "Progress is not saved in this browser."
 - **If the save has spot ids that the level file does not have:** The game ignores those ids. A new spot starts as Unknown. The save has a version number.
-- **If a spot fails its source check** (art credit not cleared, or no primary source)**:** The spot stays out of `landmarks.json`, and the map shows no icon. N counts only the spots that ship, and the outfit unlocks use that N.
+- **If a spot fails its source check** (art credit not cleared, or no primary source)**:** The spot stays out of `landmarks.json`, and the map shows no icon. N counts only the spots that ship, and the print unlocks use that N.
 - **If a fact card pop-up and a banner show at the same time:** The 2 positions can overlap on a phone (at 360 x 640 the pop-up starts at 206 px) and on a short desktop window (at 1024 x 550 the pop-up starts at 88 px and the banner at 165 px). So on every screen, a banner waits in its queue while the fact pop-up shows, and shows when the pop-up closes. The banner time starts when the banner shows.
 - **If photo mode is open:** The simulation pauses, so no Found or Claimed change occurs.
 - **If a grind starts in the zone and leaves it:** The full length of the grind counts.
 - **If the player switches skater:** The progress belongs to the save, not to the skater.
 - **If reduced motion is on:** The banner fades in with no slide.
-- **If the player resets progress:** A confirm dialog shows first. The claims and the found states clear, but the unlocked outfits stay.
+- **If the player resets progress:** A confirm dialog shows first. Confirmed reset clears finds, claims and this run’s claim points. The player keeps unlocked prints and other banked points.
 - **If a bridge spot is already claimed in an earlier run:** The gap goal for that bridge in `goals.json` still needs the gap in this run, because goals reset for each run and claims stay in the save.
 
 ## Dependencies
@@ -231,13 +235,13 @@ Buildings and parks: the skater is Found when the distance to the footprint outl
 | Landmark models (`src/level/geo/landmarks.js`) | upstream | Soft | The building names, so a map point follows the footprint. |
 | Open data catalog and cited sources | upstream | Hard (content) | The card facts. Research: `docs/research/2026-11-07-eastside-landmarks.md`. |
 | Run timer and goals (`goals.json`) | both | Soft | The run start gates the find checks. A `gap` claim at the zone of a gap goal marks that goal in this run. |
-| Score and medals | downstream | Soft | Claim points go to the medal total only. |
+| Score and medals | downstream | Soft | The award enters the run total once before the score goal and medal checks. |
 | Minimap and full map | downstream | Hard | The spot list and the state of each spot. These replace `mapLandmarks()` for landmarks; parks without a spot keep their icons. |
 | Results screen | downstream | Soft | The spots that this run claimed. |
 | Settings menu | downstream | Soft | "Reset progress", and the notice when progress is not saved. |
-| Outfits (skater select) | downstream | Soft | The unlocks at 7, 14 and 20 claims. The outfit content does not exist yet. |
+| Mural prints | downstream | Soft | The Guide offers downloads at 5, 10 and 13 distinct claims. |
 | Photo mode | peer | Soft | It pauses the checks. |
-| Skatepark model or kit | upstream | Hard for 1 spot | The Historic Fourth Ward Skatepark spot needs ramps or ledges in the level. |
+| Skatepark model or kit | upstream | Hard for 1 spot | The Thomas Taylor Memorial Skatepark challenge uses the pad plus a two-meter margin. |
 
 **One-way links to fix:** `AGENTS.md` and the concept doc say "facts from the open data catalog". A `docs/decisions.md` entry must record the change to "catalog or cited public source".
 
@@ -278,7 +282,7 @@ Source: `art-director` proposal, 2026-11-07. Rules: `docs/art-direction-pbr.md` 
 
 ### The Found and Claimed moments
 
-- **Banner position:** center, 30 vh from the top, below the fact pop-up (`shell.css`, top 88 px) and clear of the HUD and the minimap. Width on a desktop: `min(520px, 100vw - 600px)`, the same as the pop-up. On a compact screen (`max-width: 600px` or `max-height: 500px`) the banner uses the compact width of the fact pop-up (`shell.css`): `min(420px, 100vw - 24px)` minus the safe-area insets in portrait. The banner never gets a width under 280 px. Test it at 390 x 844 and 360 x 640. The banner and the fact pop-up never show at the same time (Edge Cases); test a banner and a pop-up that start in the same step at 360 x 640 and at 1024 x 550.
+- **Banner position** follows [the compact HUD layout](../../src/shell.css). On portrait phones the banner shares the message area next to the side controls. With no safe-area insets, it starts 10 px from the left and spans 234 px at 390 × 844 or 204 px at 360 × 640. On desktop it sits at 14 vh. The banner waits for fact pop-ups, callouts and goal confirmations.
 - **Found banner:** dark pill (`--hud-pill`) with a 3 px `#ffd166` border; name in `system-ui` 800 weight, 22 px; the `short` line in 600 weight, 17 px.
 - **Claimed banner:** the pill fills with the district accent, with dark ink text. "SPOT CLAIMED" in 800 weight, 28 px, 0.1 em letter spacing. No other gold fill shows on the screen. Contrast 4.5:1 or more.
 - **Claim effect (first piece of #113):** a star-and-ring burst at the skater's feet for 0.4 s, in the district accent from `DISTRICT_LOOKS`. Bloom on the hot core only. The ground ring turns gold and fades in 0.5 s. Phone: ring only. Low: no bloom. No impact frame.
@@ -347,14 +351,14 @@ Source: `qa-lead` proposal, 2026-11-07. Tags: [unit] = Vitest; [e2e] = Playwrigh
 
 ### Formulas
 
-- **F-1 Claim points** **GIVEN** a typical spot, `run_cap` 1000, `run_claim_sum` 800, **WHEN** the first claim occurs, **THEN** 200 points are awarded. A claim when the cap is full awards 0 and still unlocks the card. The 20 spots sum to 5800. [unit]
+- **F-1 Claim points** **GIVEN** a typical spot, `run_cap` 1000, `run_claim_sum` 800, **WHEN** the first claim occurs, **THEN** 200 points are awarded. A claim when the cap is full awards 0 and still unlocks the card. The 13 claim spots sum to 4,000 before caps. A 200-point claim at 5,800 clears the score goal and awards silver at exactly 6,000. [unit]
 - **F-2 Find check** **GIVEN** a building, **WHEN** the skater is 8.0 m from the outline, **THEN** Found; at 8.01 m, not Found; inside the footprint, Found. A bridge at 20 m and an art spot at 14 m use the same inclusive edge. [unit]
 - **F-3 Gap** **GIVEN** a typical gap, **WHEN** the skater is in the air 8.0 m from the point and then lands with no bail after the minimum air time, **THEN** Claimed at the landing. On the ground, at 8.01 m, a bail before the landing, or less air time, not Claimed. Easy = 12 m; hard = 5 m plus a landing in a 3 m landing zone. [unit] (P)
 - **F-4 Grind** **GIVEN** a typical grind on a 30 m rail, **WHEN** 1 grind reaches 15 m, **THEN** Claimed; 14.9 m is not. A grind that leaves the zone counts its full length. The validator rejects a tier on a rail under its minimum (easy 11.25 m, typical 18.75 m, hard 30 m). [unit] (P)
 - **F-5 Line** **GIVEN** a typical line with n = 3, **WHEN** the timer starts at checkpoint 1, **THEN** T = 14 s, and a finish in order within 14 s claims. A bail or a late finish resets the attempt, and the ring stays. [unit] (P)
 - **F-6 Combo** **GIVEN** a typical combo spot, **WHEN** a combo of 1200 ends with the last link 10.0 m from the spot, **THEN** Claimed; 999 points or 10.01 m, not Claimed. The bank position is ignored. [unit]
 - **F-7 Banner** **GIVEN** q = 0, 1, 2, **WHEN** a Found banner shows, **THEN** it shows for 3.0, 2.1, 1.5 s. Claimed shows before Found. The queue holds 2 Found banners; a third Found has no banner, but its state and icon change. Claimed banners are never dropped. [unit]
-- **F-8 Collection** **GIVEN** N = 20, **WHEN** the claims reach 7, 14 and 20, **THEN** an outfit unlocks at each. With N = 19, the unlocks are at 7, 14 and 19. [unit]
+- **F-8 Collection** **GIVEN** N = 13, **WHEN** distinct claims reach 5, 10 and 13, **THEN** each threshold unlocks a downloadable print. Edge markers and duplicates contribute zero. [unit][e2e]
 
 ### Edge cases
 
@@ -365,7 +369,7 @@ Source: `qa-lead` proposal, 2026-11-07. Tags: [unit] = Vitest; [e2e] = Playwrigh
 - **E-5** **GIVEN** blocked storage, **WHEN** the player claims a spot, **THEN** it stays Claimed for this run, and the settings menu shows "Progress is not saved in this browser." [e2e]
 - **E-6** **GIVEN** a save with an unknown id, **WHEN** the game loads, **THEN** it ignores that id with no error, and new spots are Unknown. [unit]
 - **E-7** **GIVEN** photo mode is open, **WHEN** the skater is in a zone, **THEN** no state changes and no chime plays. [e2e]
-- **E-8** **GIVEN** progress and unlocked outfits, **WHEN** the player confirms "Reset progress", **THEN** all spots are Unknown and the outfits stay; Cancel changes nothing. [e2e]
+- **E-8** **GIVEN** progress and unlocked prints, **WHEN** the player confirms "Reset progress", **THEN** all spots are Unknown and the prints stay. Cancel changes nothing. [e2e]
 
 ### Map icons
 
@@ -394,8 +398,4 @@ Source: `qa-lead` proposal, 2026-11-07. Tags: [unit] = Vitest; [e2e] = Playwrigh
 | 1 | Confirm the typical speed (8 m/s), the street width (14 m) and the rail lengths with a playtest log. F-3, F-4 and F-5 depend on them. | gameplay programmer | Before the challenge tuning |
 | 2 | Define a test hook for e2e (spot states, banner time, draw calls), for example `window.__atl.landmarks` in dev builds only. | lead programmer (ADR) | Before the first story |
 | 3 | Define the frame budget of the low tier for P-2. | performance analyst | With #191 |
-| 4 | Find primary sources for Ford Factory Lofts, the Excelsior Mill, Telephone Factory Lofts, Studioplex and Krog Street Market. | writer / researcher | Before the fact cards ship |
-| 5 | Get written permission from the artists of the 4 trail art pieces, or drop them. | producer | Before the art spots ship |
-| 6 | Pick a skatepark model or kit for the Historic Fourth Ward Skatepark. Polyfork's Skatepark kit is a candidate for the toon look (CC BY 4.0). | art director | Before that spot ships |
-| 7 | Define the outfits that unlock at 7, 14 and 20 claims. | game designer | Before the unlocks ship |
 | 8 | Confirm that the fact pop-up height leaves room for the banner at 30 vh on a phone in landscape. | UX designer | With `/ux-design` |

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CLAIM_PREFIX, FREE_RUN_HINT, LINE_RESTART, goalLine, grindProgress, landmarkStepArgs, withClaimMedal, withGapGoal } from "./play.js";
+import { CLAIM_PREFIX, FREE_RUN_HINT, LINE_RESTART, goalLine, grindProgress, landmarkStepArgs, withClaimScore, withGapGoal } from "./play.js";
 import { createLandmarks, landmarkView, markSpot, prepareLandmarks, spotState, stepLandmarks } from "../sim/landmarks.js";
-import { createGoals } from "../sim/skate/goals.js";
+import { GREYBOX } from "../level/greybox.js";
+import { comboMove } from "../sim/skate/combo.js";
+import { createRun, stepRun } from "../sim/skate/run.js";
+import { goalsFor } from "../level/goals.js";
+import { computeResults, createGoals, goalsJson, stepGoals } from "../sim/skate/goals.js";
 
 const DT = 1 / 60;
 const DATA = {
@@ -76,23 +80,45 @@ describe("a gap claim at the zone of a gap goal", () => {
   });
 });
 
-describe("claim points count toward the medal only", () => {
-  const base = { score: 2300, bestCombo: 900, goals: [{ id: "score", value: 2300, target: 6000, done: false }], medal: null, next: { medal: "bronze", score: 2500 } };
+describe("one score for claims, goals and medals (#263)", () => {
+  const def = goalsFor("beltline-eastside");
+  const run = { ...runAt(0, 0), combo: { score: 5800, best: 900, pending: 120, multiplier: 3 } };
 
-  it("gives the medal from the banked score plus the claim points, and keeps the score", () => {
-    const r = withClaimMedal(base, DEF.medals, 300);
-    expect(r.medal).toBe("bronze");
-    expect(r.next).toEqual({ medal: "silver", score: 6000 });
-    expect(r.score).toBe(2300);
-    expect(r.medalScore).toBe(2600);
-    expect(r.claimPoints).toBe(300);
-    expect(r.goals).toBe(base.goals);
+  it("credits the final tick exactly once without changing best, pending or multiplier", () => {
+    const paid = withClaimScore(run, 200);
+    expect(withClaimScore(paid, 200)).toBe(paid);
+    expect(paid.combo).toEqual({ ...run.combo, score: 6000 });
+    expect(paid.banked).toBe(0);
+    const g = stepGoals(createGoals(def), paid, def, def.time);
+    const json = goalsJson(g, def);
+    expect(json).toMatchObject({ ended: true, score: 6000, bestCombo: 900 });
+    const result = computeResults(json, def);
+    expect(result).toMatchObject({ score: 6000, medal: "silver", next: { medal: "gold", score: 12000 }, completed: 1 });
+    expect(result.goals.find(g => g.id === "score")).toMatchObject({ value: 6000, done: true });
   });
 
-  it("changes no medal with 0 claim points", () => {
-    const r = withClaimMedal(base, DEF.medals, 0);
-    expect(r.medal).toBeNull();
-    expect(r.next).toEqual(base.next);
+  it("keeps the fact card and overtime bank separate from a simultaneous claim", () => {
+    const position = [0, 0, 0];
+    const start = createRun(GREYBOX, { position, cards: [{ id: "card", position }] });
+    const link = comboMove(start.combo, { move: "air", name: "Hop", points: 50 });
+    const open = { ...start, combo: { ...link, score: 5500, window: DT / 2 } };
+    const overtime = stepGoals(createGoals(def), open, def, def.time);
+    expect(overtime.ended).toBe(false);
+    const paid = withClaimScore(stepRun(open, {}, DT), 200);
+    expect(paid).toMatchObject({ banked: 50, factsCollected: ["card"], combo: { score: 6000, best: 50 } });
+    const end = stepGoals(overtime, paid, def, DT);
+    expect(end).toMatchObject({ ended: true, score: 6000, best: 50 });
+    expect(computeResults(goalsJson(end, def), def).medal).toBe("silver");
+    expect(withClaimScore(paid, 0).combo.score).toBe(5800);
+  });
+
+  it("replaces the contribution after another bank or a progress reset", () => {
+    const first = withClaimScore(run, 800);
+    const bank = { ...first, combo: { ...first.combo, score: first.combo.score + 50 } };
+    const capped = withClaimScore(bank, 1000);
+    expect(capped.combo.score).toBe(6850);
+    expect(withClaimScore(capped, 0).combo.score).toBe(5850);
+    expect(run.combo.score).toBe(5800);
   });
 });
 

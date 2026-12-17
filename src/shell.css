@@ -1156,9 +1156,16 @@ body.capture #front :is(.front-title, .front-skip) { display: none !important; }
   #callout[data-kind="start"][data-tone="count"] .co-text { font-size: var(--ui-display-short); }
   #callout[data-kind="start"][data-tone="go"] .co-text { font-size: var(--ui-text-2xl); }
   #hud .hud-combo { max-width: min(220px, 25vw); }
+  /* The goal confirmation shares the banner slot. Leave the combo on
+     the left and room for the map and completed goal chips on the right. */
   body:not(:has(#landmark-banner:not([hidden]))) #hud .hud-met {
-    top: calc(70px + env(safe-area-inset-top));
+    top: calc(62px + env(safe-area-inset-top));
     bottom: auto;
+    left: calc(20px + min(220px, 25vw) + env(safe-area-inset-left));
+    right: calc(270px + env(safe-area-inset-right));
+    width: auto;
+    max-width: 380px;
+    padding: 3px 6px;
   }
   body:has(.hud-combo[data-active="1"]) #callout[data-kind="start"] {
     left: 35%;
@@ -1174,6 +1181,16 @@ body.capture #front :is(.front-title, .front-skip) { display: none !important; }
   #landmark-banner { left: 50%; width: calc(100vw - 360px); }
   #callout[data-kind="start"] { left: 35%; top: calc(100% - 34px - env(safe-area-inset-bottom)); }
   #callout[data-kind="start"][data-tone="count"] .co-text { font-size: var(--ui-text-3xl); }
+}
+@media (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
+  /* Keep the full combo and both meters above the stick at 667 × 375. */
+  #hud { gap: 2px; }
+  #hud .hud-combo { font-size: var(--ui-text-md); line-height: 1.05; padding-block: 1px; }
+  /* With a combo, leave 252px for the move tag and 140px for the map. */
+  body:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) #landmark-banner {
+    width: calc(100vw - 392px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    left: calc(50% + 56px + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2);
+  }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   /* The score row starts next to the skater picker. Start the longer
@@ -1214,33 +1231,45 @@ body.capture #front :is(.front-title, .front-skip) { display: none !important; }
     font-size: var(--ui-text-xs);
   }
   #turn-hint button { flex-shrink: 0; }
-  body:has(#landmark-banner:not([hidden])) #hud .hud-met { top: calc(336px + env(safe-area-inset-top)); }
+  /* A two-line move tag can push balance past the old fixed y=204.
+     Let the confirmation follow both meters when the banner is gone. */
+  body:not(:has(#landmark-banner:not([hidden]))) #hud .hud-met {
+    position: static;
+    order: 1;
+    align-self: flex-start;
+    margin: 4px 0 0;
+  }
   #hud .hud-met {
     left: calc(10px + env(safe-area-inset-left));
     right: auto;
-    top: calc(204px + env(safe-area-inset-top));
+    top: calc(336px + env(safe-area-inset-top));
     bottom: auto;
     max-width: calc(100vw - 156px - env(safe-area-inset-left) - env(safe-area-inset-right));
   }
 }
 @media (max-width: 600px) and (orientation: portrait) and (max-height: 700px) {
   .hud-goals {
-    top: calc(70px + env(safe-area-inset-top));
-    bottom: auto;
-    left: calc(10px + env(safe-area-inset-left));
-    right: auto;
+    position: static;
     flex-flow: row wrap;
-    max-width: calc(100vw - 150px);
+    flex-basis: 100%;
+    margin-top: 8px;
+    gap: 2px;
   }
   #landmark-banner { top: calc(184px + env(safe-area-inset-top)); }
   #landmark-banner .lb-text { font-size: var(--ui-text-sm); }
-  .hud-goal-chip { padding-inline: 3px; }
-  #hud:has(.hud-goals:not([hidden])) .hud-top { margin-bottom: 56px; }
-  #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-goals { display: none; }
-  #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-top { margin-bottom: 0; }
+  /* The beat hint, goal and style meter fit above the push lesson. */
+  #hud { gap: 1px; }
+  .hud-tag:has(> .hud-tag-text:empty) { padding: 0; }
+  .hud-goal-chip { padding: 1px 3px; }
+  /* Keep the beat hint and let the chips wrap in the score row. While
+     the turn prompt needs room, an active combo takes their place. */
+  body:has(#turn-hint:not([hidden])):has(#landmark-banner:not([hidden])) .hud-goals,
+  body:has(#turn-hint:not([hidden])) #hud:has(.hud-combo[data-active="1"], .hud-tag[data-shown="1"]) .hud-goals { display: none; }
+  body:not(:has(#turn-hint:not([hidden]))) #hud:has(.hud-goals:not([hidden])) .hud-combo:not(:empty) { margin-top: 2px; }
+  #hud .hud-hint { margin-top: 0; }
+  #hud .hud-met { top: calc(298px + env(safe-area-inset-top)); }
   .touch-buttons { bottom: calc(4px + env(safe-area-inset-bottom)); }
   .touch-switch { bottom: 83px; height: 50px; }
-  #hud .hud-goal { font-size: var(--ui-text-sm); }
-  #hud:has(.hud-goals:not([hidden])) #hud-hint { display: none; }
+  #hud .hud-goal { font-size: var(--ui-text-md); }
   #turn-hint { max-width: 136px; }
 }

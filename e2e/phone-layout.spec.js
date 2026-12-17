@@ -8,6 +8,8 @@ import { COMBO_LINE, comboLine } from "../src/sim/skate/combo.js";
 
 const { defaultBrowserType, ...pixel } = devices["Pixel 7"]; // eslint-disable-line no-unused-vars
 
+const SHOTS = process.env.E2E_SHOTS ?? "e2e/__screenshots__";
+
 // 667 x 375 (a short landscape phone) and 360 x 640 (a short portrait
 // phone) came with #277: the landmark banner covered the goal chips at 667 px.
 const SIZES = [
@@ -141,6 +143,13 @@ for (const size of SIZES) {
     test("the hint names a tap, and no developer hint shows", async ({ page }) => {
       await ready(page);
       await expect(page.locator("#hud-hint")).toHaveText("Tap to start the beat");
+      await expect(page.locator("#hud-hint")).toBeVisible();
+      if (size.name === "portrait-360") {
+        await expect(page.locator("#teach")).toBeVisible();
+        const lesson = await page.locator("#teach").boundingBox();
+        const meter = await page.locator(".hud-style").boundingBox();
+        expect(meter.y + meter.height).toBeLessThanOrEqual(lesson.y);
+      }
       await expect(page.locator("#shell-info")).toBeHidden();
       await expect(page.locator(".dev-only")).toBeHidden();
     });
@@ -167,7 +176,7 @@ for (const size of SIZES) {
       // combo, a move tag and the balance meter never show with the hint.
       await fillHud(page);
       await page.evaluate(() => (document.getElementById("hud-hint").style.display = "none"));
-      await page.screenshot({ path: `e2e/__screenshots__/phone-layout-${size.name}.png` });
+      await page.screenshot({ path: `${SHOTS}/phone-layout-${size.name}.png` });
       await check();
     });
 
@@ -244,7 +253,7 @@ for (const size of SIZES) {
 
       // With the banner on show.
       const shown = await bannerBoxes(page);
-      await page.screenshot({ path: `e2e/__screenshots__/phone-banner-${size.name}.png` });
+      await page.screenshot({ path: `${SHOTS}/phone-banner-${size.name}.png` });
       for (const name of ["banner", "met", "photo", "settings"]) expect(shown.items[name], name).toBeTruthy();
       for (const [name, a] of Object.entries(shown.items)) {
         expect(a.x, `${name} left`).toBeGreaterThanOrEqual(0);
@@ -269,6 +278,13 @@ for (const size of SIZES) {
       const after = await bannerBoxes(page);
       expect(after.items.goals, "goals").toBeTruthy();
       expect(hitsOf(after.items, mine, allowed)).toEqual([]);
+      // Even with the longer combo, both meters must clear the stick.
+      for (const items of [shown.items, after.items]) {
+        for (const meter of ["style", "balance"]) {
+          expect(items[meter], meter).toBeTruthy();
+          expect(overlaps(items[meter], items.stick), meter + " x stick").toBe(false);
+        }
+      }
     });
   });
 }
@@ -315,7 +331,7 @@ for (const size of COLUMN_SIZES) {
         return { x: r.left - g, y: r.top - g, w: r.width + 2 * g, h: r.height + 2 * g };
       });
       items.pulse = pulse;
-      await page.screenshot({ path: `e2e/__screenshots__/phone-buttons-${size.name.replace(/ /g, "-").toLowerCase()}.png` });
+      await page.screenshot({ path: `${SHOTS}/phone-buttons-${size.name.replace(/ /g, "-").toLowerCase()}.png` });
       const mine = ["photo", "settings", "fullscreen"];
       for (const name of mine) {
         const a = items[name];
@@ -395,4 +411,47 @@ test("a tap on the short credit shows the full text", async ({ browser }) => {
   await page.locator("#attribution .attr-short").tap();
   await expect(page.locator("#attribution .attr-full")).toBeVisible();
   await ctx.close();
+});
+
+test("rotating during the intro restores landscape, then the original portrait title", async ({ browser }) => {
+  const portrait = { width: 390, height: 844 };
+  const context = await browser.newContext({ ...pixel, viewport: portrait });
+  try {
+    const page = await context.newPage();
+    await ready(page, "&intro=1&quality=phone");
+    // Do not freeze the loader over the first tap on a slow model load.
+    await page.waitForFunction(() => window.__atl.skaterModel.loaded && !window.__atl.front.held);
+    await page.evaluate(async () => {
+      window.__atl.capture.hold(30);
+      window.__atl.front.restart();
+      await window.__atl.capture.step(48);
+    });
+    const logo = page.locator("#front .front-logo");
+    const box = () => logo.boundingBox();
+    const first = await box();
+    expect(first.y).toBeGreaterThan(portrait.height * 0.14);
+    expect(first.y + first.height).toBeLessThan(portrait.height / 3);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(async () => (await box()).width).toBe(620);
+    const wide = await box();
+    expect(wide.height).toBeCloseTo(390 * 0.30, 1);
+    expect(wide.y + wide.height / 2).toBeCloseTo(189, 1);
+    await page.setViewportSize(portrait);
+    await expect.poll(box).toEqual(first);
+    await page.locator("#front .front-skip").tap();
+    await expect(page.locator("#front")).toHaveAttribute("data-phase", "title");
+    const title = await box();
+    expect(title.y).toBe(16);
+    expect(title.width).toBeCloseTo(portrait.width * 0.78, 1);
+    await expect(page.locator(".front-park")).toBeVisible();
+    await page.evaluate(() => window.__atl.front.restart());
+    expect(await box()).toEqual(first);
+    // The skip must not click through to the facts link, but the next tap can.
+    await page.locator("#front .front-skip").tap();
+    await expect(page.locator("#front")).toHaveAttribute("data-phase", "title");
+    await page.locator("#front .front-facts").tap();
+    await expect(page).toHaveURL(/\/facts\.html$/);
+  } finally {
+    await context.close();
+  }
 });

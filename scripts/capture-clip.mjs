@@ -5,6 +5,7 @@
 //
 //   node scripts/capture-clip.mjs --shot ride                (9:16, 1080x1920)
 //   node scripts/capture-clip.mjs --shot intro --seconds 4
+//   node scripts/capture-clip.mjs --shot intro --safe-zone  (burn the portrait guide into a review copy)
 //   node scripts/capture-clip.mjs --shot hero --size 1920x1080 --scale 1
 //   node scripts/capture-clip.mjs --shot ride --query "look=pbr&quality=high&time=17.5"
 //   node scripts/capture-clip.mjs --shot ride --gpu --fps 60     (on a machine with a GPU)
@@ -28,6 +29,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { showSafeZone } from "./capture-safe-zone.mjs";
 import { chainStrips, followLineScript } from "../src/playtest/trail-script.js";
 import { createLevelEnv } from "../src/level/ground.js";
 import { DEFAULT_LEVEL } from "../src/level/levels.js";
@@ -112,6 +114,7 @@ try {
     }, { script, start });
   }
   if (LEAD > 0) await page.evaluate((n) => window.__atl.capture.step(n), Math.round(LEAD * FPS));
+  const safeZone = args.includes("--safe-zone") ? await showSafeZone(page) : null;
   const frames = Math.round(SECONDS * FPS);
   const t0 = Date.now();
   // Sim steps per frame: 60 Hz / fps each (2 at 30 fps); others stutter.
@@ -133,7 +136,7 @@ try {
   const motion = await page.evaluate(() => window.__atl.recorder.stop());
   writeFileSync(resolve(OUT, "motion.json"), `${JSON.stringify(motion)}\n`);
   const state = await page.evaluate(() => ({ renderer: window.__atl.gpu, quality: window.__atl.quality ?? null, phase: window.__atl.front.phase, held: window.__atl.capture.held, skaterScreenHeight: window.__atl.skaterScreenHeight(), skaterOnScreen: window.__atl.projectSkater(), pedModels: window.__atl.pedModels }));
-  run = { shot: SHOT, url, gpu: GPU, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
+  run = { shot: SHOT, url, gpu: GPU, fps: FPS, seconds: SECONDS, lead: LEAD, size: [W, H], scale: SCALE, safeZone, frames, settled, stepsPerFrame, wallMs: Date.now() - t0, state, errors };
 } finally {
   await browser.close();
   if (server) await server.close();

@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-16",
+  "tool": "Playwright 1.63.0, headless Chromium 153.0.8010.12 with ANGLE Metal on Apple M4 Max, Vite, capture.mjs",
+  "prompt": "Compare the portrait intro logo against the projected skater and the social video safe zone, then check landscape, title and the same six-second push on the Eastside Trail for issue #464.",
+  "credits": "Skate ATL project assets and UI. Map data © OpenStreetMap contributors, ODbL. Original art credits are recorded alongside the source assets.",
+  "source": "Before uses 9f2f1d7b00779ce6695f277208759b09a1ddfe21. After uses codex/pass-12-portrait-intro. Both use the same review overlay for native and double captures. Numeric suffixes are intro frames at 60 Hz.",
+  "generatedArt": false,
+  "hud": "Playwright Pixel 7 emulation at the indicated CSS viewport, JPEG quality 90 at CSS scale, with the phone-layout.spec.js scenario. Start shows the initial HUD. After shows the long combo and wide goal chips with the banner and turn hint dismissed. Captured after the phone HUD repair."
+}

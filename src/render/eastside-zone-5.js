@@ -1,7 +1,7 @@
 import { COTTON_DOCKS_BUILDINGS } from "../level/geo/dobbs-route.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 export const ZONE5_REPLACEMENTS = COTTON_DOCKS_BUILDINGS;
@@ -29,10 +29,10 @@ export function createEastsideZone5Art(scene, { showProps }) {
       await prepare?.(model);
       return model;
     },
-    attach(chunk, model) {
+    attach: tracedAttach((chunk, model) => {
       scene.add(model);
       groundCull.add(model);
-    },
+    }),
     discard: (chunk, model) => disposeArt(model),
   });
 

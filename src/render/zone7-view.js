@@ -2,7 +2,7 @@ import { MCGRUDER_BUILDINGS } from "../level/geo/mcgruder-route.js";
 import { ZONE7_BUILDINGS } from "../level/geo/zone7.js";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
 const KROG_REPLACEMENTS = [
@@ -34,10 +34,10 @@ export function createZone7View(scene, { showProps, approaches = true }) {
       applyDecalDepth(art);
       return art;
     },
-    attach(chunk, art) {
+    attach: tracedAttach((chunk, art) => {
       scene.add(art);
       groundCull.add(art);
-    },
+    }),
     discard: (chunk, art) => disposeArt(art),
   });
 

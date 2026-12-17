@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from "three";
 import { groundCull } from "./ground-cull.js";
 import { applyDecalDepth } from "./overlay-depth.js";
-import { disposeArt, loadApproachArt } from "./approach-art.js";
+import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 import { ponceTrialRalphMcGillPropFilter } from "../level/geo/ponce-trial-route.js";
 import { RALPH_BRIDGE } from "../level/geo/zone3/placements.js";
@@ -50,10 +50,10 @@ export function createEastsideZone3Art(level, { enabled, approaches = true, show
       scene.visible = false;
       return scene;
     },
-    attach(asset, scene) {
+    attach: tracedAttach((asset, scene) => {
       root.add(scene);
       groundCull.add(scene);
-    },
+    }),
     discard: (asset, scene) => disposeArt(scene),
   });
   const park = loader.get("skatepark");

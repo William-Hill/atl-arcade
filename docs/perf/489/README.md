@@ -45,6 +45,17 @@ With only the outfit fix, Phone still hit 116.5 ms for Nia and 116.1 ms for Marc
 Use a production build, headless Chromium via ANGLE D3D11 on a Tesla T4, 1280 × 720 at DPR 1, HTTP cache disabled. Use one browser per set, with a fresh context for each run. The High comparison uses the Eastside spawn, default Nia, seed 1, governor off, five NPC skaters, 90 pedestrians, 40 crowd members, 68 moving and 450 parked cars.
 
 1. In a local copy of `scripts/perf.mjs` on Windows, replace `--use-angle=metal` with `--use-angle=d3d11` and set Playwright's `executablePath` to Chrome. Save `data.frameMs.slice(5)` alongside each row to compute the worst frame and count frames above 100 ms using the harness's five-frame trim.
-2. For the stage columns only, apply the render instrumentation from [#578 at d859262f](https://github.com/William-Hill/atl-arcade/tree/d859262f9371b541f4119a0bd74caf412f16aec6/src/render) locally on both builds. Expose the module's shared `activationTrace` to the harness and save the `ralph-mcgill-bridge` record from `activationTrace.snapshot()` at ride end.
+2. For the stage columns only, use the stage trace (`activationTrace` in `src/render/activation-trace.js`, from #578). Expose it to the harness and save the `ralph-mcgill-bridge` record from `activationTrace.snapshot()` at ride end. Before #578 the T4 runs applied the same code from [#578 at d859262f](https://github.com/William-Hill/atl-arcade/tree/d859262f9371b541f4119a0bd74caf412f16aec6/src/render) as a local change.
 3. Record consecutive animation-frame timestamps during the ride, ground samples, yaw and live collider count. Include every interval overlapping fetch start through attachment end in the bridge column and use nearest-rank p95. Count fragment sources containing `uniform vec4 uOutfit` submitted during the ride to detect late shader compilation.
 4. Run `node scripts/perf.mjs --gpu --populated --tiers high --looks pbr --seconds 28 --repeat 5` with those local edits. For the shorter Phone comparison use `--tiers phone --seconds 15 --repeat 3` and pass `--extra '&skater=marcus'` for the Marcus run.
+
+## In-repo stage trace (#578)
+
+`e2e/activation-trace.spec.js` rides the same 5 approaches to the Ralph McGill bridge in headless Chromium and writes `docs/perf/489/runs/<name>.json`:
+
+```bash
+ACTIVATION_REPORT=t4 npx playwright test e2e/activation-trace.spec.js --trace off
+```
+
+It fails when a package does not reach `ready`, when the stages do not end in order, or when a rolling frame between the end of the download and the attach has no ground, an absolute ground gap of 0.05 m or more, or a change of the live collider count. Its result on the software GPU of a cloud session is in [software-gpu.md](software-gpu.md).
+

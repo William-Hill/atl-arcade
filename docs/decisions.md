@@ -4743,3 +4743,13 @@ Run `npm run eval:surf` on flat ground to check the stepping side, rolling suppo
 ## 2026-12-13 — Trace the approach art activation by stage; no further spread (#489)
 
 `src/render/activation-trace.js` (pure, Vitest) keeps the wall time and the longest synchronous call of each stage of a zone package: fetch, decode, upload, compile and attach. The art adds no collider. `e2e/activation-trace.spec.js` rides 5 approaches to the Ralph McGill bridge and writes `docs/perf/489/runs/before.json`. On the software GPU, no measured call block takes more than 8 ms; the decode work in later promise continuations is not in a call block. Its frames are far over a 16.7 ms budget, so the frame test cannot be applied there; the worst main-thread gap in the activation window was at most 13 ms longer than in the base window, so no increase in the worst observed gap was as large as a frame. The probe measures the total gap, not the activation work inside it, so a stall inside a gap is not excluded. So this change spreads no stage further. The T4 comparison of PR #609 used the same trace (see 2026-12-14, "Prepare near NPC outfits before the first close-up (#489)"). The software GPU report is `docs/perf/489/software-gpu.md`; `docs/perf/489/README.md` is the T4 report.
+
+## 2026-12-17 — Train 3 gate: Autopilot PROCEED and deployed bytes under the caps; the T4 suite is still open (#564)
+
+Build: `main` at `ee094b19`. Player: Autopilot (agent and Jev), keyboard, the same block, prompt and page script as the train 2 gate. No person played. Report: `reports/autopilot/eastside-gate-2026-12-17/README.md`.
+
+- Autopilot ($1.45, own keys): 472.5 s of active play in 6 episodes. First grind 3.63 s, first 3-link combo 5.22 s, 9 banks of 3 links or more. GRIND presses 16, grinds 14, missed 2. Rail falls 0. The hypothesis (3 links within 3 minutes, fewer than 1 rail fall a minute) is met.
+- Finding: the skater stopped dead 19 times on solid objects 3 m to 9 m beside the trail, once for 45 s. The colliders are not identified yet. Planter ledge 3 is 0.98 m above the approach, over the +0.9 m rolling snap limit.
+- First-frame bytes on `https://skate-atl.vercel.app` (Mac, one run for each path): high/PBR 4.72 MiB (Nia) and 4.92 MiB (Marcus) against 5.0 MiB; low/PBR 4.49 and 4.69 MiB against 4.8 MiB; phone/PBR 3.93 and 4.25 MiB against 4.3 MiB. Every path passes.
+
+Verdict: **PROCEED** for the Autopilot part. The gate is not complete: the full Playwright suite on the cloud T4 (#519) did not run.

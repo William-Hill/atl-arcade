@@ -14,6 +14,7 @@ import { createScreenFlash } from "./ui/screen-flash.js";
 import { advance, createStepper } from "./sim/fixed-step.js";
 import { createSkaterEnv, oneButtonContext } from "./sim/skate/skater.js";
 import { createRun, stepRun, teleportRun } from "./sim/skate/run.js";
+import { runFinds, trailCards } from "./ui/discovery.js";
 import { createHud } from "./ui/hud.js";
 import { createManualBar, barLabels } from "./ui/manual-bar.js";
 import { createFlickCard } from "./ui/flick-card.js";
@@ -1183,7 +1184,9 @@ let skater = run.skater;
 runReady = true;
 // The goals of the run (M1-05), or null with ?run=free or ?run=tour. The HUD shows them (#268).
 const goalDef = !artTrial && runRules.timer ? goalsFor(resolveLevelName(params.get("level"))) : null;
-const hud = createHud(document.getElementById("hud"), { touch: Boolean(touch), fence: env.fence, reducedMotion: () => effects.reducedMotion, goalDef, tour: runRules.mode === "tour", oneButton: () => Boolean(input.mode?.oneButton) });
+const trail = () => trailCards(facts.cards, run.cards.collected);
+const onCards = facts.cards.length && params.get("fullmap") !== "0" ? () => fullmap.locateTrail() : null;
+const hud = createHud(document.getElementById("hud"), { onCards, touch: Boolean(touch), fence: env.fence, reducedMotion: () => effects.reducedMotion, goalDef, tour: runRules.mode === "tour", oneButton: () => Boolean(input.mode?.oneButton) });
 // The trick HUD (#330, docs/ux/trick-hud.md): the manual balance bar beside
 // the skater (E4) and the touch flick card (E5). Rendering only.
 const hudBlockers = () =>
@@ -1306,7 +1309,7 @@ const storyParts = {
   artOf: (id) => (params.get("cardart") === "0" ? null : cardArtUrl(id, import.meta.env.BASE_URL)),
 };
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
-const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
+const results = goalDef ? createResults(document.body, { onCards, title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
 // results screen for ROUND_END.hold s while the skater rolls on.
 let roundEndedFor = 0;
@@ -1430,7 +1433,12 @@ function simulate(dt) {
   if (goals && !goals.ended && !attract) {
     goals = stepGoals(goals, run, goalDef, dt, { cards: cardCount() });
     for (const id of goals.justCleared) events.push({ tick: run.tick, type: "gap", id });
-    if (goals.ended) events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
+    if (goals.ended) {
+      // Retire the pickup triggers before coasting. Keep the last tick's
+      // pickups, count and total for the world, Guide, score and results.
+      run = { ...run, cards: { ...run.cards, cards: [] } };
+      events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
+    }
   }
   perf.begin("crowd");
   if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus: [camera.position.x, camera.position.z] });
@@ -1526,6 +1534,7 @@ function fastTravel(x, z) {
 function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   skateAudio.pause();
   run = createRun(level, { position, yaw, cards: factCardSpots() });
+  factPopup?.clear();
   skater = run.skater;
   oneButton = releaseOneButton(oneButton);
   if (goalDef) {
@@ -1727,6 +1736,7 @@ fullmap =
   geo && params.get("fullmap") !== "0"
     ? createFullMap(document.body, level, {
         source: mapIconSource,
+        trail,
         // A free run claims no spot. A timed run and a tour (#260) claim.
         freeRun: !landmarkTimed,
         reducedMotion: () => effects.reducedMotion,
@@ -1997,7 +2007,7 @@ function frame(now) {
   }
   if (results && phase === "results" && !results.shown) {
     const end = runResults();
-    results.show(end, resultsCards(landmarkNow, storyParts), landmarkNow?.unlocks);
+    results.show(end, resultsCards(landmarkNow, storyParts), landmarkNow?.unlocks, runFinds(trail(), landmarkNow, storyParts.cardOf));
     if (!roundEndCalled) callouts?.end(end);
     roundEndCalled = true;
   }

@@ -11,7 +11,7 @@ export const MET_MS = 2600;
 
 // `top` is the HUD score line; `root` takes the confirmation line.
 // `compact()` is true on the phone tier: the numbers get shorter.
-export function createHudGoals(top, root, { compact = () => isCompact(innerWidth, innerHeight) } = {}) {
+export function createHudGoals(top, root, { onCards = null, compact = () => isCompact(innerWidth, innerHeight) } = {}) {
   const list = document.createElement("div");
   list.className = "hud-goals";
   list.id = "hud-goals";
@@ -62,7 +62,19 @@ export function createHudGoals(top, root, { compact = () => isCompact(innerWidth
         for (const row of goalRows(status)) {
           let chip = chips.get(row.key);
           if (!chip) {
-            chip = document.createElement("span");
+            const locate = row.key === "cards" && onCards;
+            chip = document.createElement(locate ? "button" : "span");
+            if (locate) {
+              chip.type = "button";
+              chip.title = "Show trail cards on the map";
+              chip.setAttribute("aria-haspopup", "dialog");
+              chip.addEventListener("click", onCards);
+              chip.addEventListener("keydown", e => {
+                if (e.code === "Space" || e.code === "Enter") e.stopPropagation();
+                // Resume normal jump input once the skater moves again.
+                else if (e.code !== "Tab" && !e.shiftKey) chip.blur();
+              });
+            }
             chip.className = "hud-goal-chip";
             chip.dataset.goal = row.key;
             list.appendChild(chip);

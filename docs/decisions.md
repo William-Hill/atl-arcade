@@ -4803,6 +4803,12 @@ Give consecutive trail quads the same world point and tapered offset on both sid
 
 Save the last ground contact in the existing ring on a stop, jump or discontinuity. Fade disconnected runs on #502 effect time for at most 0.45 seconds. New samples can reclaim older slots sooner. A reset still clears the pool. Keep the 10 and 5 quads per skate, shared burst draw and stepped or held snapshots. The [matched captures and measurements](art-loop/reports/pass-11-skate-trails/README.md) cover both looks and the emulated phone tier.
 
+## 2026-12-17 — Bring trail cards into the Eastside Guide (#265)
+
+Keep the three trail pickups in the current run. Keep landmark progress and earned prints in the existing save. The Parks card and the Freedom Park landmark share an ID, so look up each in its own collection. Show the dataset and source before pickup and the fact after pickup. Keep landmark stories gated by claims or a find at an edge marker.
+
+Open the closest missing trail card from the Cards goal, or choose a specific card in the Guide. Mark its pickup coordinates on either map layer with distance and compass direction. A pin grants no travel, points or progress. Once the set is complete, the goal opens the Guide. At results, list this run’s pickups and newly found landmarks with sources. A spot claimed this run appears once in the existing story row. See the [comparison and checks](art-loop/reports/pass-21-discovery-guide/README.md).
+
 ## 2026-12-16 — Count Eastside claims once and collect mural prints (#263)
 
 Bank the change in awarded claim points before the score goal, run record and medal read the score. This supersedes the medal-only rule. Keep combo links, multipliers and best combo separate. A timed run still caps first claims at 1,000. Tour has no cap. Travel preserves banked points. A confirmed progress reset removes the current claim contribution and leaves other points and permanent unlocks intact.

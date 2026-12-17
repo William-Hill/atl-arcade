@@ -75,7 +75,7 @@ function el(tag, className, parent) {
 export const TOUR_LABEL = "TOUR";
 // `oneButton()` is true in one-button mode (R12.1): no arrows on the trick
 // line and the chip, and no Busy cue (docs/ux/trick-hud.md 5.1, 6.1).
-export function createHud(root, { touch = false, fence = null, reducedMotion = () => false, goalDef = null, tour = false, oneButton = () => false } = {}) {
+export function createHud(root, { onCards = null, touch = false, fence = null, reducedMotion = () => false, goalDef = null, tour = false, oneButton = () => false } = {}) {
   root.innerHTML = "";
   // The score and the run timer (M1-05) share the top line.
   const top = el("div", "hud-top", root);
@@ -85,7 +85,7 @@ export function createHud(root, { touch = false, fence = null, reducedMotion = (
   timer.id = "hud-timer";
   timer.hidden = true;
   // The round goals and the confirmation of a met goal (#268).
-  const roundGoals = createHudGoals(top, root);
+  const roundGoals = createHudGoals(top, root, { onCards });
   const combo = el("div", "hud-combo", root);
   combo.id = "hud-combo";
   const pending = el("div", "hud-pending", root);

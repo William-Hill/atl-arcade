@@ -173,6 +173,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       // Let the arms fold and the seated leg come in during the turn.
       if (name === "jump" && danceMotion.get(blend.target) === "spin") fade = 0.22;
       if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
+      if (name === "dance_spin" && (blend.target === "coast" || blend.target === "push")) {
+        fade = 0.32 * beatLength(bpm);
+      }
       if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
       // Gather through the first half beat. The desktop Push offset
       // below still chooses its fade from the supporting foot.
@@ -384,6 +387,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     if (!rolling) return;
     // Keep support through a stop or the first frame of a jump out of the dip.
     if (blend.weights.dance_swagsurf && (blend.weights.idle || state.justJumped)) rolling = 1;
+    if (blend.weights.dance_spin && state.justJumped) rolling = 1;
     // Even a late grab can still carry a little air weight at contact.
     if (groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
@@ -712,6 +716,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
+        // Held Toe Spins start a fresh beat on a simulation tick. Sample
+        // the same phase as the whole-body turn, even at fractional BPM.
+        // Hold the outgoing pose through the fade instead of winding up again.
+        if (anim.clip === "dance_spin" && state.style && !frozen) {
+          current.paused = true;
+          current.time = ANIM.clipBeat * state.style.time / state.style.duration;
+        }
         mixer.update(dt);
         if (rig) {
           // Frozen (for the tests): the layers hold their last values.
@@ -738,8 +749,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) wheelClearance = settleWheels(state);
           ikMs = performance.now() - t0;
         }
-        const surfTakeoff = state.justJumped && blend.weights.dance_swagsurf;
-        if (skateHeight && ground && (state.state === "rolling" || surfTakeoff)) settleCompactRoll(state);
+        const danceTakeoff = state.justJumped && (blend.weights.dance_swagsurf || blend.weights.dance_spin);
+        if (skateHeight && ground && (state.state === "rolling" || danceTakeoff)) settleCompactRoll(state);
         railMotion?.balance(state, blend, rail);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);

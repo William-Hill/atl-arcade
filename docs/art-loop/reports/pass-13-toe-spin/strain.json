@@ -1,0 +1,480 @@
+{
+  "nia-high": {
+    "before": {
+      "RightUpLeg": {
+        "edges": 5875,
+        "stretch": 1.5342,
+        "crush": 0.5969
+      },
+      "RightArm": {
+        "edges": 5507,
+        "stretch": 2.7552,
+        "crush": 0.4508
+      },
+      "RightLeg": {
+        "edges": 8470,
+        "stretch": 1.2719,
+        "crush": 0.6531
+      },
+      "LeftUpLeg": {
+        "edges": 5572,
+        "stretch": 1.5523,
+        "crush": 0.5838
+      },
+      "LeftLeg": {
+        "edges": 8447,
+        "stretch": 1.2771,
+        "crush": 0.6704
+      },
+      "LeftArm": {
+        "edges": 6233,
+        "stretch": 3.7372,
+        "crush": 0.521
+      },
+      "RightHand": {
+        "edges": 2224,
+        "stretch": 1.0211,
+        "crush": 0.9686
+      },
+      "RightForeArm": {
+        "edges": 4119,
+        "stretch": 1.3965,
+        "crush": 0.3189
+      },
+      "LeftForeArm": {
+        "edges": 4378,
+        "stretch": 1.1155,
+        "crush": 0.806
+      },
+      "LeftHand": {
+        "edges": 2477,
+        "stretch": 1.025,
+        "crush": 0.9647
+      }
+    },
+    "after": {
+      "RightUpLeg": {
+        "edges": 5875,
+        "stretch": 1.7846,
+        "crush": 0.4987
+      },
+      "RightArm": {
+        "edges": 5507,
+        "stretch": 2.1695,
+        "crush": 0.4807
+      },
+      "RightLeg": {
+        "edges": 8470,
+        "stretch": 1.4335,
+        "crush": 0.5152
+      },
+      "LeftUpLeg": {
+        "edges": 5572,
+        "stretch": 1.3999,
+        "crush": 0.6656
+      },
+      "LeftLeg": {
+        "edges": 8447,
+        "stretch": 1.4078,
+        "crush": 0.5717
+      },
+      "LeftArm": {
+        "edges": 6233,
+        "stretch": 2.077,
+        "crush": 0.5039
+      },
+      "RightHand": {
+        "edges": 2224,
+        "stretch": 1,
+        "crush": 1
+      },
+      "RightForeArm": {
+        "edges": 4119,
+        "stretch": 1.1697,
+        "crush": 0.7295
+      },
+      "LeftForeArm": {
+        "edges": 4378,
+        "stretch": 1.1664,
+        "crush": 0.7357
+      },
+      "LeftHand": {
+        "edges": 2477,
+        "stretch": 1,
+        "crush": 1
+      }
+    },
+    "missing": [
+      "LeftShoulder",
+      "RightShoulder"
+    ],
+    "failures": []
+  },
+  "nia-phone": {
+    "before": {
+      "RightArm": {
+        "edges": 1903,
+        "stretch": 1.6856,
+        "crush": 0.4296
+      },
+      "LeftShoulder": {
+        "edges": 615,
+        "stretch": 1.4426,
+        "crush": 0.3869
+      },
+      "LeftArm": {
+        "edges": 1854,
+        "stretch": 2.105,
+        "crush": 0.7081
+      },
+      "RightShoulder": {
+        "edges": 570,
+        "stretch": 1.7379,
+        "crush": 0.5572
+      },
+      "LeftHand": {
+        "edges": 1029,
+        "stretch": 1.0347,
+        "crush": 0.968
+      },
+      "LeftForeArm": {
+        "edges": 1011,
+        "stretch": 1.1486,
+        "crush": 0.8725
+      },
+      "LeftLeg": {
+        "edges": 3612,
+        "stretch": 1.4659,
+        "crush": 0.6059
+      },
+      "RightLeg": {
+        "edges": 3549,
+        "stretch": 1.4418,
+        "crush": 0.5948
+      },
+      "RightHand": {
+        "edges": 888,
+        "stretch": 1.0414,
+        "crush": 0.9478
+      },
+      "RightForeArm": {
+        "edges": 1126,
+        "stretch": 1.5309,
+        "crush": 0.4302
+      },
+      "LeftUpLeg": {
+        "edges": 3835,
+        "stretch": 1.482,
+        "crush": 0.588
+      },
+      "RightUpLeg": {
+        "edges": 4470,
+        "stretch": 1.498,
+        "crush": 0.6007
+      }
+    },
+    "after": {
+      "RightArm": {
+        "edges": 1903,
+        "stretch": 1.6677,
+        "crush": 0.473
+      },
+      "LeftShoulder": {
+        "edges": 615,
+        "stretch": 1.3634,
+        "crush": 0.7328
+      },
+      "LeftArm": {
+        "edges": 1854,
+        "stretch": 1.5021,
+        "crush": 0.3667
+      },
+      "RightShoulder": {
+        "edges": 570,
+        "stretch": 1.4801,
+        "crush": 0.6211
+      },
+      "LeftHand": {
+        "edges": 1029,
+        "stretch": 1.0003,
+        "crush": 1
+      },
+      "LeftForeArm": {
+        "edges": 1011,
+        "stretch": 1.3803,
+        "crush": 0.6675
+      },
+      "LeftLeg": {
+        "edges": 3612,
+        "stretch": 1.7726,
+        "crush": 0.6997
+      },
+      "RightLeg": {
+        "edges": 3549,
+        "stretch": 1.5899,
+        "crush": 0.5265
+      },
+      "RightHand": {
+        "edges": 888,
+        "stretch": 1,
+        "crush": 1
+      },
+      "RightForeArm": {
+        "edges": 1126,
+        "stretch": 1.3859,
+        "crush": 0.6111
+      },
+      "LeftUpLeg": {
+        "edges": 3835,
+        "stretch": 1.4032,
+        "crush": 0.6661
+      },
+      "RightUpLeg": {
+        "edges": 4470,
+        "stretch": 1.7048,
+        "crush": 0.5156
+      }
+    },
+    "missing": [],
+    "failures": []
+  },
+  "marcus-high": {
+    "before": {
+      "RightHand": {
+        "edges": 4563,
+        "stretch": 1.067,
+        "crush": 0.9543
+      },
+      "RightForeArm": {
+        "edges": 5520,
+        "stretch": 1.2061,
+        "crush": 0.8245
+      },
+      "RightArm": {
+        "edges": 11260,
+        "stretch": 1.5393,
+        "crush": 0.6595
+      },
+      "LeftArm": {
+        "edges": 11085,
+        "stretch": 1.7727,
+        "crush": 0.4767
+      },
+      "LeftForeArm": {
+        "edges": 5270,
+        "stretch": 1.8992,
+        "crush": 0.2638
+      },
+      "LeftHand": {
+        "edges": 4614,
+        "stretch": 1.062,
+        "crush": 0.9517
+      },
+      "RightUpLeg": {
+        "edges": 12075,
+        "stretch": 2.0441,
+        "crush": 0.4594
+      },
+      "RightLeg": {
+        "edges": 6017,
+        "stretch": 1.6528,
+        "crush": 0.465
+      },
+      "LeftUpLeg": {
+        "edges": 12264,
+        "stretch": 2.0238,
+        "crush": 0.4295
+      },
+      "LeftLeg": {
+        "edges": 5543,
+        "stretch": 1.6169,
+        "crush": 0.4294
+      }
+    },
+    "after": {
+      "RightHand": {
+        "edges": 4563,
+        "stretch": 1,
+        "crush": 1
+      },
+      "RightForeArm": {
+        "edges": 5520,
+        "stretch": 1.5104,
+        "crush": 0.5148
+      },
+      "RightArm": {
+        "edges": 11260,
+        "stretch": 1.4603,
+        "crush": 0.4283
+      },
+      "LeftArm": {
+        "edges": 11085,
+        "stretch": 1.5584,
+        "crush": 0.508
+      },
+      "LeftForeArm": {
+        "edges": 5270,
+        "stretch": 1.635,
+        "crush": 0.5352
+      },
+      "LeftHand": {
+        "edges": 4614,
+        "stretch": 1,
+        "crush": 1
+      },
+      "RightUpLeg": {
+        "edges": 12075,
+        "stretch": 1.9408,
+        "crush": 0.4958
+      },
+      "RightLeg": {
+        "edges": 6017,
+        "stretch": 1.672,
+        "crush": 0.4499
+      },
+      "LeftUpLeg": {
+        "edges": 12264,
+        "stretch": 1.6481,
+        "crush": 0.5705
+      },
+      "LeftLeg": {
+        "edges": 5543,
+        "stretch": 1.4955,
+        "crush": 0.5688
+      }
+    },
+    "missing": [
+      "LeftShoulder",
+      "RightShoulder"
+    ],
+    "failures": []
+  },
+  "marcus-phone": {
+    "before": {
+      "RightShoulder": {
+        "edges": 1668,
+        "stretch": 2.268,
+        "crush": 0.5748
+      },
+      "LeftShoulder": {
+        "edges": 1652,
+        "stretch": 1.7921,
+        "crush": 0.4168
+      },
+      "LeftForeArm": {
+        "edges": 1147,
+        "stretch": 2.1255,
+        "crush": 0.5384
+      },
+      "LeftArm": {
+        "edges": 4277,
+        "stretch": 2.2128,
+        "crush": 0.4728
+      },
+      "RightForeArm": {
+        "edges": 1100,
+        "stretch": 1.2123,
+        "crush": 0.8857
+      },
+      "RightArm": {
+        "edges": 4306,
+        "stretch": 2.0378,
+        "crush": 0.7743
+      },
+      "RightUpLeg": {
+        "edges": 5488,
+        "stretch": 1.889,
+        "crush": 0.7523
+      },
+      "LeftUpLeg": {
+        "edges": 5203,
+        "stretch": 1.69,
+        "crush": 0.7392
+      },
+      "RightHand": {
+        "edges": 1705,
+        "stretch": 1.056,
+        "crush": 0.976
+      },
+      "LeftHand": {
+        "edges": 1700,
+        "stretch": 1.0468,
+        "crush": 0.957
+      },
+      "RightLeg": {
+        "edges": 3499,
+        "stretch": 1.9952,
+        "crush": 0.7961
+      },
+      "LeftLeg": {
+        "edges": 3342,
+        "stretch": 1.8987,
+        "crush": 0.8024
+      }
+    },
+    "after": {
+      "RightShoulder": {
+        "edges": 1668,
+        "stretch": 1.7513,
+        "crush": 0.395
+      },
+      "LeftShoulder": {
+        "edges": 1652,
+        "stretch": 1.9653,
+        "crush": 0.3513
+      },
+      "LeftForeArm": {
+        "edges": 1147,
+        "stretch": 1.769,
+        "crush": 0.7427
+      },
+      "LeftArm": {
+        "edges": 4277,
+        "stretch": 1.8812,
+        "crush": 0.4814
+      },
+      "RightForeArm": {
+        "edges": 1100,
+        "stretch": 1.5126,
+        "crush": 0.6385
+      },
+      "RightArm": {
+        "edges": 4306,
+        "stretch": 1.6786,
+        "crush": 0.4589
+      },
+      "RightUpLeg": {
+        "edges": 5488,
+        "stretch": 1.9105,
+        "crush": 0.702
+      },
+      "LeftUpLeg": {
+        "edges": 5203,
+        "stretch": 1.4653,
+        "crush": 0.6947
+      },
+      "RightHand": {
+        "edges": 1705,
+        "stretch": 1,
+        "crush": 1
+      },
+      "LeftHand": {
+        "edges": 1700,
+        "stretch": 1,
+        "crush": 1
+      },
+      "RightLeg": {
+        "edges": 3499,
+        "stretch": 1.9822,
+        "crush": 0.7879
+      },
+      "LeftLeg": {
+        "edges": 3342,
+        "stretch": 1.5983,
+        "crush": 0.6238
+      }
+    },
+    "missing": [],
+    "failures": []
+  }
+}

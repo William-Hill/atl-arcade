@@ -27,11 +27,39 @@ describe("car kit", () => {
     }
   });
 
-  it("keeps the triangle count low: under 300 near and 24 far", () => {
-    for (const kind of CAR_KINDS) {
-      expect(templates[kind].indices.length / 3).toBeLessThan(300);
-      expect(templates[`${kind}_lod1`].indices.length / 3).toBeLessThanOrEqual(24);
+  const farCaps = {
+    sedan: 62, hatchback: 62, pickup: 74, van: 66,
+    taxi: 76, box_truck: 72, bus: 62,
+  };
+
+  it.each(CAR_KINDS)("%s fits the near and far triangle budgets", (kind) => {
+    expect(templates[kind].indices.length / 3).toBeLessThan(300);
+    expect(templates[`${kind}_lod1`].indices.length / 3).toBeLessThanOrEqual(farCaps[kind]);
+  });
+
+  // Compare actual paint masks and heights, including trim, tires, lamps and
+  // the fixed livery colors. Face counts and hidden vertices may differ.
+  function bands(t) {
+    return new Set(t.paint.map((paint, i) => {
+      const rgb = t.colors.slice(i * 3, i * 3 + 3);
+      return [paint, ...rgb, t.positions[i * 3 + 1]].join(",");
+    }));
+  }
+
+  it.each(CAR_KINDS)("%s keeps its color bands and stance at 70 m", (kind) => {
+    const near = templates[kind];
+    const far = templates[`${kind}_lod1`];
+    expect(bands(far)).toEqual(bands(near));
+    expect(templateBounds(far)).toEqual(templateBounds(near));
+    // The four outer tire faces extend from just above the shadow to the arches.
+    function tires(t) {
+      return t.paint.flatMap((_, i) => {
+        const [x, y, z] = t.positions.slice(i * 3, i * 3 + 3);
+        return y === 0.03 && t.normals[i * 3 + 2] * z > CAR_SIZE[kind].width / 2 ? [[x, z]] : [];
+      });
     }
+    expect(tires(far)).toHaveLength(8);
+    expect(tires(far)).toEqual(tires(near));
   });
 
   it("has valid indices, unit normals, and a paint value of 0 or 1 on each vertex", () => {
@@ -52,9 +80,8 @@ describe("car kit", () => {
   });
 
   it("turns each face outward: the normal points away from the body center", () => {
-    for (const kind of CAR_KINDS) {
-      const t = templates[kind];
-      const { height } = CAR_SIZE[kind];
+    for (const t of Object.values(templates)) {
+      const height = templateBounds(t).maxY;
       // The top faces point up.
       let up = 0;
       for (let i = 0; i < t.normals.length; i += 3) if (t.normals[i + 1] > 0.99 && t.positions[i + 1] > height - 1e-6) up += 1;

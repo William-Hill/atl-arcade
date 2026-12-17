@@ -1,0 +1,70 @@
+[
+  {
+    "build": "before",
+    "cam": "street",
+    "query": "level=beltline-eastside&quality=high&mute=1&npcseed=1&view=fixed&cam=-125,9.5,-706,20,16.5,-700&look=toon&carglb=0&traffic=0&time=14&weather=clear&governor=0&intro=0&buildin=0&teach=0",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "quality": "high",
+    "cameraPosition": [
+      -125,
+      20.507099666595458,
+      -706
+    ],
+    "calls": 1,
+    "near": 1,
+    "drawn": 19,
+    "triangles": 482,
+    "models": 0
+  },
+  {
+    "build": "before",
+    "cam": "storefront",
+    "query": "level=beltline-eastside&quality=high&mute=1&npcseed=1&view=fixed&cam=-296.7,4,-769,-317.9,4.5,-780.7&look=toon&carglb=0&traffic=0&time=14&weather=clear&governor=0&intro=0&buildin=0&teach=0",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "quality": "high",
+    "cameraPosition": [
+      -296.7,
+      9.38141247332096,
+      -769
+    ],
+    "calls": 1,
+    "near": 0,
+    "drawn": 24,
+    "triangles": 480,
+    "models": 0
+  },
+  {
+    "build": "after",
+    "cam": "street",
+    "query": "level=beltline-eastside&quality=high&mute=1&npcseed=1&view=fixed&cam=-125,9.5,-706,20,16.5,-700&look=toon&carglb=0&traffic=0&time=14&weather=clear&governor=0&intro=0&buildin=0&teach=0",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "quality": "high",
+    "cameraPosition": [
+      -125,
+      20.507099666595458,
+      -706
+    ],
+    "calls": 1,
+    "near": 1,
+    "drawn": 19,
+    "triangles": 1254,
+    "models": 0
+  },
+  {
+    "build": "after",
+    "cam": "storefront",
+    "query": "level=beltline-eastside&quality=high&mute=1&npcseed=1&view=fixed&cam=-296.7,4,-769,-317.9,4.5,-780.7&look=toon&carglb=0&traffic=0&time=14&weather=clear&governor=0&intro=0&buildin=0&teach=0",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "quality": "high",
+    "cameraPosition": [
+      -296.7,
+      9.38141247332096,
+      -769
+    ],
+    "calls": 1,
+    "near": 0,
+    "drawn": 24,
+    "triangles": 1544,
+    "models": 0
+  }
+]

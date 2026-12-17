@@ -13,12 +13,14 @@ import { mergeMeshes } from "../level/geo/extrude.js";
 import { seasonColors, treeTemplates, withProceduralTrees } from "../level/geo/trees.js";
 import { createMuralAtlas, createMuralMaterial } from "./murals.js";
 import { ALBEDO, ALBEDO_GLSL, CONCRETE, FACADE_CALIBRATION, FACADE_FADE, PLASTER_SCAN, WALL_GRAIN, windowColorGlsl, windowMean } from "./pbr-palette.js";
-import { createPropBatch } from "./prop-batch.js";
+import { assemblePropBatch, createPropBatch } from "./prop-batch.js";
 import { BRICK_TONE, DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, FRAME_ROUGHNESS, LOOKS, ROUGHNESS, WALL_AO, litMaterial } from "./look.js";
 import { TREE_UNIFORMS, bakeLeafCut, createLeafDepthMaterial, markCrownCores, patchLeafFragment, patchLeafVertex } from "./leaf-cut.js";
 import { buildInAttribute, buildInSchedule, ownerBases, patchBuildIn } from "./build-in.js";
 import { createSightCut, markSightCut, patchSightCut } from "./sight-cut.js";
-import { bakeTreeImpostors } from "./tree-impostors.js";
+import { addLodDither } from "./lod-dither.js";
+import { lodFadeOn } from "./lod-fade.js";
+import { bakeTreeImpostors, createTreeImpostorMaterial } from "./tree-impostors.js";
 import { getDracoLoader } from "./skater-model.js";
 import { facadeKitPlacements } from "../level/geo/facade-kit-glb.js";
 import { createFacadeKitView } from "./facade-kit-view.js";
@@ -937,7 +939,7 @@ export async function loadKitTemplates(url = KIT_URL) {
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
-    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    const g = o.matrixWorld.equals(new THREE.Matrix4()) ? o.geometry : o.geometry.clone().applyMatrix4(o.matrixWorld);
     const pos = g.attributes.position;
     const col = g.attributes.color;
     const nor = g.attributes.normal;
@@ -1046,6 +1048,44 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
   return { material, time };
 }
 
+// Submit the three cold programs while the CPU builds the level. The
+// templates and atlas still load after frame one. compile() submits the
+// programs without waiting for the driver to finish linking them.
+function precompileProps({ renderer, scene, lights }, { props: material, surface, building }) {
+  const depth = createLeafDepthMaterial();
+  // Match Three's shadow pass for double-sided, alpha-to-coverage leaves.
+  depth.side = material.side;
+  depth.alphaTest = material.alphaToCoverage ? 0.5 : material.alphaTest;
+  if (lodFadeOn()) {
+    // ditherBatch supplies the real texture when the placements arrive.
+    addLodDither(material, { value: null });
+    addLodDither(depth, { value: null });
+  }
+  const atlas = createTreeImpostorMaterial();
+  const camera = new THREE.PerspectiveCamera();
+  const sample = new THREE.PlaneGeometry();
+  const batch = new THREE.BatchedMesh(1, sample.attributes.position.count, sample.index.count, material);
+  // The tree batch uses per-instance tint, which selects a different shader.
+  batch.setColorAt(batch.addInstance(batch.addGeometry(sample)), new THREE.Color());
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const previous = renderer.getRenderTarget();
+  try {
+    renderer.setRenderTarget(target);
+    renderer.compile(new THREE.Mesh(sample, [surface, building]), camera, scene);
+    renderer.compile(batch, camera, scene);
+    batch.material = depth;
+    renderer.compile(batch, camera, lights);
+    renderer.compile(new THREE.Mesh(sample, atlas), new THREE.OrthographicCamera(), new THREE.Scene());
+    renderer.getContext().flush();
+  } finally {
+    renderer.setRenderTarget(previous);
+    target.dispose();
+    batch.dispose();
+    sample.dispose();
+  }
+  return { depth, atlas };
+}
+
 // `groundDetail: false` keeps the flat art colors on the ground.
 // `trees: false` keeps the two street kit trees (for an A/B check).
 // `aprons: false` leaves out the concrete aprons of the shops (aprons.js).
@@ -1067,7 +1107,7 @@ if (distance(vColor.rgb, vec3(${LAMP_GLOBE.color.join(", ")})) < 0.02) totalEmis
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null, warmProps = null } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1075,7 +1115,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   const materials = {
     // The pbr look gets the PBR ground sets on every tier (#158): the full
     // maps with groundDetail, the small ones (no normal map) without.
-    surface: look === "pbr" && pbrGround ? createPbrSurfaceMaterial({ tier: groundDetail ? "high" : "small", defer: defer.ground, anisotropy: groundAnisotropy, cuts: groundCuts }) : createSurfaceMaterial(gradientMap, { maps: groundDetail ? loadGroundMaps() : null, look }),
+    surface: look === "pbr" && pbrGround ? createPbrSurfaceMaterial({ tier: groundDetail ? "high" : "small", defer: defer.ground, prepareTexture: defer.prepareTexture, anisotropy: groundAnisotropy, cuts: groundCuts }) : createSurfaceMaterial(gradientMap, { maps: groundDetail ? loadGroundMaps() : null, look }),
     building: createFacadeMaterial(gradientMap, { brickMap: loadBrickMap(), interiors, look, detailMaps: look === "pbr" ? loadWallDetail() : null }),
     props: null,
     get mural() {
@@ -1100,6 +1140,8 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // the skater (sight-cut.js).
   const sightCut = buildIn ? createSightCut() : null;
   if (sightCut) patchSightCut(propMaterial.material, sightCut);
+  const prepared = warmProps && leaves && !lightTrees && leafCut === "procedural"
+    ? precompileProps(warmProps, materials) : null;
   const byId = new Map();
   // Road markings join the render copy of their surface tile (no extra
   // draw call). The shared meshes, which the physics reads, stay as they are.
@@ -1214,21 +1256,33 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // `impostors` is false) and the baked leaf cut.
   const treeCost = { impostorKinds: 0, atlasBytes: 0, bakeMs: 0, leafCut: "procedural", leafBakeBytes: 0, leafBakeMs: 0 };
   const treeAtlas = { pixels: null, size: 0 };
-  function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
+  // The fallback shapes and light map need only the placement data. The
+  // GLBs change tree yaw, which affects neither lamp heads nor mulch.
+  let fallbackTrees = prepared ? treeTemplates({ season, cards: leafCards }) : null;
+  if (prepared) props.groundLight = materials.surface.userData.setGroundLight?.(warmProps.placements);
+  async function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
+    if (prepared) await warmProps.next();
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
     // in the colors of the season.
     const glb = leaves && !lightTrees ? glbTreeTemplates(templates, season) : {};
+    if (prepared) await warmProps.next();
     let far = {};
     if (renderer && impostors && Object.keys(glb).length) {
       const t0 = performance.now();
-      const baked = bakeTreeImpostors(renderer, glb);
+      const baked = await bakeTreeImpostors(renderer, glb, { material: prepared?.atlas, next: prepared ? warmProps.next : null });
+      if (prepared) {
+        await warmProps.next();
+        renderer.initTexture(baked.atlas);
+      }
       far = baked.templates;
       treeCost.impostorKinds = Object.keys(far).length;
       treeCost.atlasBytes = baked.bytes;
       treeCost.bakeMs = Math.round(performance.now() - t0);
       treeAtlas.pixels = baked.pixels;
       treeAtlas.size = baked.size;
+    } else {
+      prepared?.atlas.dispose();
     }
     // `leafCut` "baked" (phone and low, #191): the cards read the leaf cut
     // from a texture array, baked once here.
@@ -1239,7 +1293,9 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       treeCost.leafCut = "baked";
       propMaterial.material.userData.leafBaked = true;
     }
-    const all = trees ? { ...templates, ...treeTemplates({ season, cards: leaves ? leafCards : false }), ...glb, ...far } : templates;
+    const all = trees ? { ...templates, ...(fallbackTrees ?? treeTemplates({ season, cards: leaves ? leafCards : false })), ...glb, ...far } : templates;
+    fallbackTrees = null;
+    if (prepared) await warmProps.next();
     const glbKinds = new Set(Object.keys(glb));
     // Each GLB tree gets its own turn when the data gives none.
     const placed = (trees ? withProceduralTrees(placements) : placements).map((prop) => {
@@ -1250,14 +1306,9 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     if (fade) TREE_UNIFORMS.uLodFade.value.set(lod0Distance - TREE_FADE_BAND, lod0Distance);
     // The lamp pools and the mulch under the trees on the pbr ground
     // (ground-light.js): one map, baked once from the same placements.
-    const groundLight = materials.surface.userData.setGroundLight?.(placed);
+    const groundLight = props.groundLight ?? materials.surface.userData.setGroundLight?.(placed);
     if (groundLight) props.groundLight = groundLight;
-    propBatch = createPropBatch(placed, all, materials.props, { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null });
-    if (leaves) propBatch.mesh.customDepthMaterial = createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
-    // The props are the meshes of the gated sight cut in the AO normal pass.
-    if (sightCut) markSightCut(propBatch.mesh.geometry);
-    root.add(propBatch.mesh);
-    byId.set("props", propBatch.mesh);
+    if (prepared) await warmProps.next();
     // The far trees (#281): one card for each tree past the draw distance.
     if (trees && farTrees && farTreeDistance > drawDistance) {
       // Under FAR_TREE_DISTANCE, the layer ends at the far plane of the tier,
@@ -1268,6 +1319,18 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       byId.set("far-trees", farTreeLayer.mesh);
       props.farTrees = farTreeLayer.info;
     }
+    if (prepared && farTreeLayer) await warmProps.next();
+    const options = { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null };
+    const batch = prepared
+      ? await assemblePropBatch(placed, all, materials.props, options, warmProps.next)
+      : createPropBatch(placed, all, materials.props, options);
+    if (prepared) await warmProps.next();
+    propBatch = batch;
+    if (leaves) propBatch.mesh.customDepthMaterial = prepared?.depth ?? createLeafDepthMaterial({ baked: propMaterial.material.userData.leafBaked === true });
+    // The props are the meshes of the gated sight cut in the AO normal pass.
+    if (sightCut) markSightCut(propBatch.mesh.geometry);
+    root.add(propBatch.mesh);
+    byId.set("props", propBatch.mesh);
     props.count = placements.length;
     props.instances = propBatch.info.instances;
     props.kinds = propBatch.info.kinds;

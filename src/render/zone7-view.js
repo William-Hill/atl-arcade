@@ -12,10 +12,10 @@ const KROG_REPLACEMENTS = [
 export const ZONE7_REPLACEMENTS = [...MCGRUDER_BUILDINGS, ...KROG_REPLACEMENTS];
 
 const PACKAGES = [
-  { id: "mcgruder", url: new URL("../../assets/landmarks/mcgruder/mcgruder-pbr.glb", import.meta.url), bounds: [-210, -48, 650, 751], prefetch: 100, buildings: MCGRUDER_BUILDINGS },
-  { id: "irwin-krog", url: new URL("../../assets/landmarks/zone7/irwin-krog.glb", import.meta.url), bounds: [-297, 18, 729, 973], prefetch: 115, buildings: KROG_REPLACEMENTS },
-  { id: "west", url: new URL("../../assets/landmarks/zone7/west-sidewalks.glb", import.meta.url), bounds: [-486, -245, 760, 973], prefetch: 65 },
-  { id: "east", url: new URL("../../assets/landmarks/zone7/east-sidewalks.glb", import.meta.url), bounds: [18, 486, 760, 973], prefetch: 65 },
+  { id: "mcgruder", url: new URL("../../assets/eastside/mcgruder/mcgruder-pbr.glb", import.meta.url), bounds: [-210, -48, 650, 751], prefetch: 100, buildings: MCGRUDER_BUILDINGS },
+  { id: "irwin-krog", url: new URL("../../assets/eastside/zone7/irwin-krog.glb", import.meta.url), bounds: [-297, 18, 729, 973], prefetch: 115, buildings: KROG_REPLACEMENTS },
+  { id: "west", url: new URL("../../assets/eastside/zone7/west-sidewalks.glb", import.meta.url), bounds: [-486, -245, 760, 973], prefetch: 65 },
+  { id: "east", url: new URL("../../assets/eastside/zone7/east-sidewalks.glb", import.meta.url), bounds: [18, 486, 760, 973], prefetch: 65 },
 ];
 
 export function createZone7View(scene, { showProps, approaches = true }) {

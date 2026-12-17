@@ -5,9 +5,9 @@ import { applyDecalDepth } from "./overlay-depth.js";
 import { disposeArt, loadApproachArt, tracedAttach } from "./approach-art.js";
 import { createApproachLoader } from "./approach-loader.js";
 
-const legacy = new URL("../../assets/landmarks/ponce-trial/ponce-trail.glb", import.meta.url);
-const north = new URL("../../assets/landmarks/eastside-zone-1/north-approaches.glb", import.meta.url);
-const ponce = new URL("../../assets/landmarks/eastside-zone-1/ponce-approaches.glb", import.meta.url);
+const legacy = new URL("../../assets/eastside/ponce-trial/ponce-trail.glb", import.meta.url);
+const north = new URL("../../assets/eastside/eastside-zone-1/north-approaches.glb", import.meta.url);
+const ponce = new URL("../../assets/eastside/eastside-zone-1/ponce-approaches.glb", import.meta.url);
 const LOAD_AHEAD = 210;
 
 // The three files load together when the view comes within LOAD_AHEAD of the

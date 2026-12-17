@@ -1,12 +1,18 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { findFxBones } from "./anim-fx-rig.js";
-import { GRIND_CLIPS } from "./skater-anim.js";
+import { FEEL } from "./effects/feel.js";
+import { GRIND_CLIPS, groupOf } from "./skater-anim.js";
+
+// Match the range of the landing puff, in m/s into the surface.
+export function impactWeight(speed) {
+  return MathUtils.smoothstep(speed, FEEL.dust.minFall, FEEL.dust.fullFall);
+}
 
 // Seconds. Allow more time to cross the legs or lift the free skate.
 // Marcus leads with the right and has a longer reach on the jump.
 const timing = {
   nia: { approach: 0.14, pop: 0.1, descent: 0.16, stumble: 0.08 },
-  marcus: { approach: 0.13, pop: 0.11, descent: 0.18, stumble: 0.09 },
+  marcus: { approach: 0.13, pop: 0.24, descent: 0.18, stumble: 0.12 },
 };
 
 export function railTiming(name, clip) {
@@ -53,10 +59,44 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
   const pelvis = new Vector3();
   const q = new Quaternion();
   let drift = 0;
+  let landing = null;
 
   function reset() {
     drift = 0;
+    landing = null;
     for (const offset of offsets) offset.setScalar(0);
+  }
+
+  // The sim retains landFall after touchdown. Only consume it when
+  // arriving from air, never on a later manual balance-out.
+  function touchdown(action, anim, from, speed) {
+    if (model.name !== "marcus") return;
+    landing = null;
+    action.timeScale = 1;
+    if (!Number.isFinite(speed) || (from !== "jump" && groupOf(from) !== "trick")) return;
+    const impact = impactWeight(speed);
+    const stumble = anim.clip === "land_stumble";
+    // Stretch the authored recovery along with its visual lock. The
+    // stumble already sits lower and waves the arms for an extra 100 ms.
+    const duration = anim.lock;
+    anim.lock += 0.18 * impact - 0.06;
+    action.timeScale = duration / anim.lock;
+    landing = { action, clip: anim.clip, duration, depth: impact * (stumble ? 0.055 : 0.095) };
+  }
+
+  // Use the action clock so hit stop also freezes the knees. An
+  // interruption carries only the outgoing share of the compression.
+  function compression(blend) {
+    if (!landing) return 0;
+    const { action, clip, duration, depth } = landing;
+    const weight = blend.weights[clip];
+    if (!weight) {
+      // Hit stop can hold the incoming stumble at zero for several frames.
+      if (blend.target !== clip) landing = null;
+      return 0;
+    }
+    const t = action.time;
+    return depth * weight * MathUtils.smoothstep(t, 0, 0.09) * (1 - MathUtils.smoothstep(t, 0.09, duration));
   }
 
   // Tilt about the direction of travel in each joint's parent frame.
@@ -72,7 +112,8 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
   function balance(state, blend, rail) {
     let weight = 0;
     for (const clip of GRIND_CLIPS) weight += blend.weights[clip] ?? 0;
-    if (!weight) return;
+    const depth = compression(blend);
+    if (!weight && !depth) return;
     const riding = state.state === "grind";
     if (riding) drift = state.grind?.balance ?? 0;
     const amount = drift * weight;
@@ -112,11 +153,12 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
     hips.getWorldPosition(pelvis);
     root.worldToLocal(pelvis);
     pelvis.z += 0.09 * amount;
-    pelvis.y -= 0.035 * amount ** 2;
+    pelvis.y -= 0.035 * amount ** 2 + depth;
     root.localToWorld(pelvis);
     hips.position.copy(hips.parent.worldToLocal(pelvis));
     moveAnkle(left, targets[0]);
     moveAnkle(right, targets[1]);
+    if (!amount) return;
     rock(upper.Spine, -0.17 * amount);
     rock(upper.Spine2, -0.09 * amount);
     rock(upper.Neck, 0.19 * amount);
@@ -124,5 +166,5 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
     rock(upper.RightArm, -0.24 * amount);
   }
 
-  return { balance, reset };
+  return { balance, reset, touchdown };
 }

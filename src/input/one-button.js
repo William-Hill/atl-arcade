@@ -26,7 +26,7 @@ export const ONE_BUTTON_BUFFER = 0.15;
 
 // The one-button sets, in order. The next press takes the next item; after
 // the last item the set starts again. `button` and `dir` are the slot of the
-// item in the normal mode (R4, R6, R7); the 3 extra Marcus dances have no slot.
+// item in the normal mode (R4, R6, R7). Marcus's extra dances have no slot.
 export const ONE_BUTTON_SETS = Object.freeze({
   air: [
     { name: "Mute Grab", dir: "n" },
@@ -70,6 +70,7 @@ export const ONE_BUTTON_SETS = Object.freeze({
     { name: "Jam Groove", button: null, dir: null },
     { name: "Bankhead Bounce", button: null, dir: null },
     { name: "Snap Lean", button: null, dir: null },
+    { name: "A-Town Stomp", button: null, dir: null },
   ],
 });
 

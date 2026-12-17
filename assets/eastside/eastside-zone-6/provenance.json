@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-15",
+  "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "credits": "Original artists, references and licenses in the input provenance files below.",
+  "files": {
+    "inman-village.glb": {
+      "sha256": "ba6946d1c33587788db8cd180b39d4e91a4f3bce96d627a21bc9bbe1694fce7d",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "ladybird-grove.glb": {
+      "sha256": "0aae787de3a4a397bbd2d2d47177a02dcf841f02972e19694bebc1276b403eeb",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "lake-avenue-east.glb": {
+      "sha256": "f2e54ef30d15ae83395ef1f86545f788a8901262c973ca78266b1211468deea5",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "lake-avenue-mid.glb": {
+      "sha256": "418c19baa0da5bcb032741269e277af6bef58a885c0b2c9832239f854b645667",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "mariposa.glb": {
+      "sha256": "ecc5c1b5ed3e88e8fa3a9e092adc7267f9bd6a3118fa2f7072b2f129473f160f",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-6/mariposa.glb",
+          "sha256": "b7ca26f87b82c752591a25383301d2bc73858eecafa3f40d651547cee1019845",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    }
+  }
+}

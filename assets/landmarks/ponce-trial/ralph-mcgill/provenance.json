@@ -7,6 +7,13 @@
     ],
     "method": "Repack the existing PBR materials for gameplay. Static scenery uses edge-locked mesh simplification. Character and vehicle rigs and animation clips are retained."
   },
+  "approachRebuild": {
+    "date": "2026-12-12",
+    "tool": "Blender 5.3.0 and scripts/assets/compress-glb.mjs",
+    "prompt": "Rebuild the north bridge approach at the current Eastside Trail elevations to remove the gray wedge (#484).",
+    "method": "Run the rebuild command below with Node 24 on PATH. Move the exported GLB to a separate file. Run node scripts/assets/compress-glb.mjs <exported-file> assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb with the default settings.",
+    "source": "The current Eastside terrain and Ralph McGill geometry at 64cf90c1. See the original photo and material credits below."
+  },
   "asset": "ralph-mcgill-bridge.glb",
   "date": "2026-12-03",
   "tool": "Blender 5.2.4 LTS Python API and Draco glTF exporter",

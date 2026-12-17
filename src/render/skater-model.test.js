@@ -77,7 +77,7 @@ it("closes every joint track at the wrap of desktop Nia's Smooth Quad", () => {
 it("ships the reviewed desktop Nia with the matching rig, facial shapes and cloth", () => {
   const hero = new URL("../../assets/skaters/nia/hero/skater.glb", import.meta.url);
   const origin = JSON.parse(readFileSync(new URL("provenance.json", hero), "utf8"));
-  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater\.glb$/);
+  expect(skaterModelUrl("nia")).toMatch(/nia\/hero\/skater-transfer\.glb$/);
   expect(statSync(hero).size).toBeLessThan(10_000_000);
   expect(createHash("sha256").update(readFileSync(hero)).digest("hex")).toBe(origin.candidate_sha256);
   const model = readGlbJson(hero);
@@ -108,6 +108,30 @@ it("ships the reviewed desktop Nia with the matching rig, facial shapes and clot
   const fibers = readFileSync(new URL("roots.bin", hero));
   expect(createHash("sha256").update(fibers).digest("hex")).toBe(origin.fibers_sha256);
   expect(model.materials.find((m) => m.name === "Nia skin baked from Tripo").doubleSided ?? false).toBe(false);
+});
+
+describe.each(Object.keys(SKATERS))("packed desktop %s", (name) => {
+  it("matches the current export, rig, controls, geometry and clips", () => {
+    const folder = name === "nia" ? "nia/hero" : "marcus";
+    const input = new URL(`../../assets/skaters/${folder}/skater.glb`, import.meta.url);
+    const provenance = JSON.parse(readFileSync(new URL("provenance.json", input), "utf8"));
+    const variant = (provenance.desktopPlayer ?? provenance).transfer_packaging;
+    const url = new URL(SKATER_MODELS[name]);
+    const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+    const original = readGlbJson(input);
+    const packed = readGlbJson(url);
+    expect(url.href).toBe(new URL(variant.file, input).href);
+    // A new authoring export must be repacked with scripts/assets/pack-skater-transfer.mjs.
+    expect(hash(input)).toBe(variant.input_sha256);
+    expect(hash(url)).toBe(variant.sha256);
+    expect(statSync(url).size).toBeLessThan(statSync(input).size);
+    expect(packed.extensionsRequired).toEqual(expect.arrayContaining(["EXT_texture_webp", "EXT_meshopt_compression"]));
+    const joints = (model) => model.skins[0].joints.map((index) => model.nodes[index].name);
+    expect(joints(packed)).toEqual(joints(original));
+    expect(packed.meshes[0].extras.targetNames).toEqual(original.meshes[0].extras.targetNames);
+    expect(tris(packed)).toBe(tris(original));
+    expect(packed.animations.map((clip) => clip.name).sort()).toEqual(original.animations.map((clip) => clip.name).sort());
+  });
 });
 
 // The 1024 px phone variant (#74): compact geometry, same rig and clip names.

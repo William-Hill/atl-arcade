@@ -266,30 +266,38 @@ export function attachNia(meshes, chase = false) {
       const impact = landing ? 1 - MathUtils.smoothstep(elapsed, .04, .18) : 0;
       // Use the brow compression from the MetaHuman impact pose before
       // the cheeks lift. A held viewer expression always resets this.
-      const tension = landing ? .59 * impact : gaze.focus;
+      const intent = state?.intent ?? 0;
+      const wince = state?.squint ?? 0;
+      const tension = landing ? .59 * impact : Math.max(gaze.focus, intent);
       const focus = happy || dt == null ? 0 : tension;
-      const lid = eyes === "open" && dt != null ? BLINK.open + gaze.lidDrop + .21 * impact : BLINK[eyes];
-      const cheer = cheering && state?.cheer > 0
-        ? MathUtils.smoothstep(FACE.cheerTime - state.cheer, .04, .21) * MathUtils.smoothstep(state.cheer, 0, .38)
-        : 1;
-      // The cheek correctives already lift the outside of the mouth. Keep
-      // the skating smile small and ease the right corner in a little later.
-      const lift = happy ? .74 : smile ? .44 + .19 * relief - .12 * focus : .075;
+      const timed = cheering && (state?.cheer > 0 || state?.surf);
+      const cheer = timed ? state.jawOpen : 1;
+      const cheek = timed ? state.cheekRaise : 0;
+      const grin = Math.max(relief, state?.cornerPull ?? 0);
+      const lids = state?.blink ?? eyes;
+      const opening = lids === "open" && dt != null
+        ? BLINK.open + gaze.lidDrop + .21 * impact + .16 * intent
+        : BLINK[lids] + (lids === "happy" ? .08 * cheek : 0);
+      const lid = Math.max(opening, .89 * wince);
+      // Nia's cheek correctives already lift the outside of the mouth.
+      // Keep the smile small and ease the right corner in a little later.
+      const lift = (happy ? .74 : smile ? .44 + .19 * grin - .12 * focus : .075) * (1 - wince);
       for (const side of ["L", "R"]) {
-        closure.value = approach("Blink." + side, lid, dt, eyes === "closed" ? .012 : .025);
+        closure.value = approach("Blink." + side, lid, dt, lids === "closed" ? .012 : .025);
         const corner = side === "R" && (happy || smile) ? lift * .92 : lift;
         approach("Smile." + side, corner, dt, side === "L" ? .105 : .135);
-        approach("Arch." + side, happy ? .08 : .06 + .08 * relief, dt, .088);
+        approach("Arch." + side, happy ? .08 : .06 + .08 * grin, dt, .088);
       }
       approach("Wide", mouth === "open" && eyes === "open" ? .08 : 0, dt, .06);
       const jaw = mouth === "open" ? (happy ? .32 * cheer : .48) : 0;
       teeth.visible = approach("Jaw", jaw, dt, .068) > .06;
-      approach("LipLift", cheering ? .93 * cheer : 0, dt, .074);
-      approach("Concern", mouth === "open" && eyes === "closed" ? .32 : 0, dt, .08);
-      approach("Purse", resting ? .09 : 0, dt, .11);
-      approach("Focus", resting ? .08 : 0, dt, .1);
-      approach("RLHalf", smile && !happy ? 1 - relief : 0, dt, .084);
-      approach("RLGrin", cheering ? 1 - cheer : happy && smile ? 1 : relief, dt, .09);
+      const lip = timed ? state.lipRaise : 1;
+      approach("LipLift", cheering ? .93 * lip : .13 * grin, dt, .074);
+      approach("Concern", mouth === "open" && eyes === "closed" && !state?.blink ? .32 : .72 * wince, dt, .08);
+      approach("Purse", Math.max(.63 * wince, resting ? .09 : 0), dt, .11);
+      approach("Focus", Math.max(.48 * intent, resting ? .08 : 0), dt, .1);
+      approach("RLHalf", smile && !happy ? 1 - grin : 0, dt, .084);
+      approach("RLGrin", cheering ? 1 - cheer : happy && smile ? 1 : grin, dt, .09);
       approach("RLCheer", cheering ? cheer : 0, dt, .09);
       approach("RLFocus", focus, dt, .065);
     },

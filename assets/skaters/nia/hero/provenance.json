@@ -1,4 +1,21 @@
 {
+  "atlRydin": {
+    "date": "2026-12-13",
+    "tool": "Node.js, Three.js, scripts/assets/atl-rydin.mjs",
+    "prompt": "Give Nia a left-led glide and Marcus a right-led stride on shared eight-beat accents.",
+    "credits": "Devin animation edit of the original Skate ATL players. No generation credits.",
+    "reference": "USA Roller Sports Culture Roll and DJ Yoga's Skate Towne stills. See docs/characters/atl-dance-references.md, section 1. Footwork pending Atlanta skater review.",
+    "input_revision": "04f687faf7bacda19df500fd528b7ae6bf610ffd",
+    "method": "Solve each skate from Coast with two-bone IK. Key the weight shifts, shoulder roll, head and arm counter-swing in 96 intervals over 6.4 source seconds with a repeated endpoint.",
+    "players": {
+      "skater.glb": {
+        "input_sha256": "33214d318b6dead17d12dd9559468f8c42a520baef09c6f2d25a04c8cbd041ea",
+        "sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
+        "bytes": 8081324,
+        "clips": 33
+      }
+    }
+  },
   "date": "2026-12-13",
   "tool": "Tripo H3.5, Blender 5.3 Cycles and Cloth, nia_play_swing.py, nia_play_shape.py, nia_play_bake.py, nia_portrait.py, nia_lids.py, nia_tone.py, nia_eye_fit.py, nia_play_export.py, movement.py, fit.py, drape.cjs (MeshTailor), fabric.py (AC9 and OmniFabric), detail.py, eyes.py, export.py, preserve.py, Unreal Engine 5.8.4 MetaHuman Face Control Board, Sequencer and AnimGraphLibrary, portrait.py, skating.py, bake.py and finish.py, Devin image generation, texture.py and OpenCV 4.12, Blender custom normals and surface_fit.py, sleeves.py",
   "prompt": "Build Nia from the approved head turnarounds, body, bomber and hair studies. Fit the 65-joint skating rig, cornrows and bun, and bake the garment and expression shapes. Match Nia's face, neck and chest skin tone and lighting response. Refit her left eye behind the moving lids. Polish cheek motion, gaze and cornea, garment fit and wind response, braid roots, skates and rolling weight shifts on the approved sculpt. Preserve the neutral head and eye margins. Transfer Nia V3 cheek and brow motion, pore normals and roughness. Soften the landing, delay the arms, keep the existing skate paths and reduce braid geometry. Soften nose highlights, seat the eye surfaces under the moving lids and preserve the approved cheek and jaw contours. Spread and retract the lip center on both smile shapes and soften the steep rise into the corners. Anticipate edge changes smoothly while maintaining the boot paths. Stagger chest, shoulder and neck motion through landing and rolling. Sculpt nylon gathers driven by each elbow and vary sheen over the folds and seams.",
@@ -71,7 +88,16 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "33214d318b6dead17d12dd9559468f8c42a520baef09c6f2d25a04c8cbd041ea",
+  "candidate_sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
+  "transfer_packaging": {
+    "date": "2026-12-14",
+    "file": "skater-transfer.glb",
+    "input_sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
+    "sha256": "899833bf6f520b6fcfe4fb2c8c9d4e389ec5d47b29e2a29c454b0f96f56b034d",
+    "tool": "scripts/assets/pack-skater-transfer.mjs, glTF Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.5",
+    "prompt": "Pack the desktop player for #561 with Meshopt, 14-bit positions and selected WebP maps.",
+    "credits": "Repack of the Skate ATL export above. No generation credits."
+  },
   "smooth_quad": {
     "input_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",
     "tool": "Python 3.13 close_loop.py",

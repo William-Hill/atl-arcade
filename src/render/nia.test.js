@@ -5,7 +5,7 @@ import { wheelMotion } from "./nia-detail.js";
 import { attachNia } from "./nia.js";
 
 it.each([30, 60, 120])("Nia follows the turn, landing and cheer at %i Hz", (fps) => {
-  const names = ["Blink.L", "Smile.L", "Jaw", "RLGrin", "RLCheer", "RLFocus"];
+  const names = ["Blink.L", "Smile.L", "Jaw", "LipLift", "Concern", "Purse", "RLGrin", "RLCheer", "RLFocus"];
   const mesh = {
     material: new MeshStandardMaterial({ name: "Ivory enamel" }),
     userData: {},
@@ -16,10 +16,10 @@ it.each([30, 60, 120])("Nia follows the turn, landing and cheer at %i Hz", (fps)
   const { face, gaze, reset } = attachNia([mesh]);
   const weight = (name) => mesh.morphTargetInfluences[mesh.morphTargetDictionary[name]];
   let state = createFaceState();
-  function advance(clip, seconds, turn = 0) {
+  function advance(clip, seconds, turn = 0, pending = false) {
     for (let i = 0; i < Math.round(seconds * fps); i++) {
-      state = stepFace(state, clip, 1 / fps);
-      gaze.step(turn, 7, 1 / fps);
+      state = stepFace(state, clip, 1 / fps, pending);
+      gaze.step(turn, 7, 1 / fps, state);
       face.set(state.eyes, state.mouth, 1 / fps, state);
     }
   }
@@ -40,11 +40,31 @@ it.each([30, 60, 120])("Nia follows the turn, landing and cheer at %i Hz", (fps)
   expect(weight("RLGrin")).toBeGreaterThan(weight("RLCheer"));
   expect(weight("Jaw")).toBeLessThan(0.08);
   advance("coast", 0.45);
-  expect(weight("Jaw")).toBeCloseTo(0.32, 2);
-  expect(weight("RLCheer")).toBeGreaterThan(0.95);
-  advance("coast", 0.65);
+  // The normalized jaw peaks at 500 ms, the eased pose just afterwards.
+  expect(weight("Jaw")).toBeGreaterThan(0.29);
+  expect(weight("Jaw")).toBeLessThanOrEqual(0.32);
+  expect(weight("RLCheer")).toBeGreaterThan(0.87);
+  const lip = weight("LipLift");
+  const lid = weight("Blink.L");
+  advance("coast", 0.4);
+  expect(weight("LipLift")).toBeGreaterThan(lip);
+  advance("coast", 0.22);
+  expect(weight("Blink.L")).toBeGreaterThan(lid + 0.02);
   expect(weight("Jaw")).toBeLessThan(0.12);
   expect(weight("RLGrin")).toBeGreaterThan(weight("RLCheer"));
+
+  advance("push", 0.39);
+  expect(weight("Smile.L")).toBeGreaterThan(0.53);
+  expect(weight("Smile.L")).toBeLessThan(0.65);
+  advance("push", 0.16, 0, true);
+  expect(gaze.mm[1]).toBeGreaterThan(1);
+  expect(weight("RLFocus")).toBeGreaterThan(0.45);
+  advance("land_stumble", 0.21);
+  expect(weight("Blink.L")).toBeGreaterThan(0.64);
+  expect(weight("Concern")).toBeGreaterThan(0.35);
+  expect(weight("Purse")).toBeGreaterThan(0.25);
+  advance("coast", 0.6);
+  expect(weight("Concern")).toBeCloseTo(0);
 
   face.set("happy", "open");
   expect(weight("Jaw")).toBe(0.32);

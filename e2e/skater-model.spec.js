@@ -37,7 +37,7 @@ test("an NPC download cannot replace either player variant of Nia", async ({ pag
 
 for (const [name, [minH, maxH]] of Object.entries(SKATERS)) {
 
-test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ page }) => {
+test(`the packed ${name} GLB loads skinned with no console errors`, async ({ page }) => {
   const errors = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
@@ -68,6 +68,18 @@ test(`the ${name} GLB loads skinned with Draco and no console errors`, async ({ 
   expect(info.min[1]).toBeCloseTo(0, 1);
   expect(info.max[1] - info.min[1]).toBeGreaterThan(minH);
   expect(info.max[1] - info.min[1]).toBeLessThan(maxH);
+  // Face shaders and close-up attachments read bind positions before skinning.
+  const bindHeight = await page.evaluate(async (name) => {
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { skinnedMeshes } = await loadSkaterModel(name);
+    let top = 0;
+    for (const { geometry } of skinnedMeshes) {
+      const { position } = geometry.attributes;
+      for (let i = 0; i < position.count; i++) top = Math.max(top, position.getY(i));
+    }
+    return top;
+  }, name);
+  expect(bindHeight).toBeCloseTo(SKATER_BODIES[name].meshHeight, 1);
 
   for (const view of VIEWS) {
     await page.evaluate((v) => window.__skater.setView(v), view);
@@ -173,13 +185,16 @@ test("automatic quality downloads compact Marcus on a two-core desktop", async (
   test.setTimeout(90000);
   await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }));
   const models = [];
+  const meshopt = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
     if (path.startsWith("/assets/skaters/marcus/") && /\.(glb|bin)$/.test(path)) models.push(path);
+    if (path.includes("meshopt_decoder")) meshopt.push(path);
   });
   await page.goto("/?level=beltline&skater=marcus&skaters=0&look=toon&mute=1");
   await page.waitForFunction(() => window.__atl?.skaterModel.loaded);
   expect(models).toEqual(["/assets/skaters/marcus/skater-1024.glb"]);
+  expect(meshopt).toEqual([]);
   expect(await page.evaluate(() => window.__atl.skaterModel.small)).toBe(true);
 });
 
@@ -192,7 +207,9 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
     const view = createSkaterView();
     const poses = [];
     for (const [from, to] of [["marcus", "nia"], ["nia", "marcus"]]) {
-      const style = { ...danceNamed("ATL Rydin", from), anim: "spin", time: 2.4, duration: 4.8 };
+      const style = { ...danceNamed("ATL Rydin"), anim: "spin", time: 2.4, duration: 4.8 };
+      // Replay a pre-stride Nia move across a player swap.
+      if (from === "nia") style.clip = "dance_sitspin";
       const rolling = { state: "rolling", yaw: 0, speed: 6, position: [0, 0, 0], tick: 1, style };
       const model = await loadSkaterModel(to);
       view.attachModel(model);
@@ -212,11 +229,95 @@ test("switching skaters mid-ATL Rydin keeps the dance running on the new rig", a
     return poses;
   });
   expect(poses.map((pose) => pose.halfway)).toEqual([
-    ["dance_sitspin", 1, Math.PI, "dance_atlrydin"],
+    ["dance_atlrydin", 1, 0, "dance_atlrydin"],
     ["dance_atlrydin", 1, 0, "dance_sitspin"],
   ]);
   for (const pose of poses) expect(pose.gap).toBeLessThan(1e-5);
 });
+
+for (const name of ["nia", "marcus"]) {
+  test(`${name} rolls through both bars of ATL Rydin and repeats at 100 BPM`, async ({ page }) => {
+    await page.goto("/skater.html?skater=" + name);
+    const results = await page.evaluate(async (name) => {
+      const { loadSkaterModel } = await import("/src/render/skater-model.js");
+      const { createSkaterView } = await import("/src/render/skater-view.js");
+      const { danceFor } = await import("/src/sim/skate/tricks.js");
+      const results = [];
+      for (const small of [false, true]) {
+        const model = await loadSkaterModel(name, null, { small });
+        const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+        view.attachModel(model);
+        const roll = { state: "rolling", speed: 6, yaw: 0, position: [0, 0, 0], tick: 0 };
+        const style = { ...danceFor("style2", name, "u"), anim: "spin", duration: 4.8 };
+        const bones = model.skinnedMesh.skeleton.bones;
+        const point = (part) => bones.find((b) => b.name.endsWith(part)).getWorldPosition(view.group.position.clone());
+        // Measure the rigid skate hull on compact and the urethane on desktop.
+        const samples = [];
+        for (const mesh of model.skinnedMeshes) {
+          if (!small && !mesh.material.name.includes("urethane")) continue;
+          const { skinIndex, skinWeight } = mesh.geometry.attributes;
+          for (let i = 0; i < skinIndex.count; i++) {
+            const bone = mesh.skeleton.bones[skinIndex.getX(i)].name;
+            if (bone.endsWith("Foot") && skinWeight.getX(i) === 1) {
+              samples.push([mesh, i, bone.includes("Left") ? 0 : 1]);
+            }
+          }
+        }
+        const dt = 1 / 30;
+        const push = { ...roll, pushing: true };
+        view.respawn(push);
+        for (let i = 0; i < 21; i++) view.sync(push, dt);
+        const pose = () => ["LeftFoot", "RightFoot", "LeftHand", "RightHand"].map(point);
+        let last = pose();
+        let peak = 0;
+        let support = 0;
+        let clearance = 0;
+        let spin = 0;
+        const accents = [];
+        const p = view.group.position.clone();
+        for (let frame = 1; frame <= 2 * 144 + 15; frame++) {
+          const riding = frame <= 288;
+          const time = ((frame - 1) % 144) * dt;
+          view.sync({ ...roll, tick: frame * 2, style: riding ? { ...style, time } : null }, dt);
+          const next = pose();
+          peak = Math.max(peak, ...next.map((v, i) => v.distanceTo(last[i])));
+          last = next;
+          spin = Math.max(spin, Math.abs(view.group.rotation.y));
+          if (!riding) continue;
+          if (frame % 36 === 18) {
+            const hips = point("Hips");
+            const left = next[0].x - next[1].x;
+            const weight = Math.abs(hips.z - next[1].z) - Math.abs(hips.z - next[0].z);
+            accents.push({ left, weight });
+          }
+          view.group.updateMatrixWorld(true);
+          const gaps = [Infinity, Infinity];
+          for (const [mesh, index, side] of samples) {
+            mesh.getVertexPosition(index, p).applyMatrix4(mesh.matrixWorld);
+            gaps[side] = Math.min(gaps[side], p.y);
+          }
+          support = Math.max(support, Math.abs(Math.min(...gaps)));
+          if (frame >= 18) clearance = Math.max(clearance, ...gaps);
+        }
+        results.push({ small, peak, spin, support, clearance, accents, exit: view.clip });
+      }
+      return results;
+    }, name);
+    for (const result of results) {
+      const label = JSON.stringify(result);
+      expect(result.support, label).toBeLessThan(0.002);
+      expect(result.clearance, label).toBeLessThan(0.005);
+      expect(result.peak, label).toBeLessThan(0.15);
+      expect(result.spin, label).toBe(0);
+      expect(result.exit).toBe("coast");
+      for (const [i, { left, weight }] of result.accents.entries()) {
+        const lead = (i % 2 === 0) === (name === "nia") ? 1 : -1;
+        expect(lead * left, label).toBeGreaterThan(0.19);
+        expect(lead * weight, label).toBeGreaterThan(0.2);
+      }
+    }
+  });
+}
 
 test("Marcus changes cadence and resumes the same stroke after a glide", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
@@ -388,7 +489,7 @@ test("Marcus eases out of Push and keeps his shoulders relaxed through ATL Rydin
   }
 });
 
-test("Marcus enters all 13 dances off either skate and carries a spin through takeoff", async ({ page }) => {
+test("Marcus enters all 14 dances off either skate and carries a spin through takeoff", async ({ page }) => {
   await page.goto("/skater.html?skater=marcus");
   const samples = await page.evaluate(async () => {
     const { ONE_BUTTON_SETS } = await import("/src/input/one-button.js");
@@ -461,7 +562,7 @@ test("Marcus enters all 13 dances off either skate and carries a spin through ta
     }
     return samples;
   });
-  expect(samples).toHaveLength(2 * 13 * 3);
+  expect(samples).toHaveLength(2 * 14 * 3);
   for (const { name, frames, small, first, peak, gap, turn } of samples) {
     const entry = JSON.stringify({ name, frames, small });
     expect(first, entry).toBeGreaterThan(0);
@@ -471,6 +572,59 @@ test("Marcus enters all 13 dances off either skate and carries a spin through ta
     expect(gap, entry).toBeLessThan(0.002);
     const spinning = name === "Toe Spin" || name === "Sit Spin";
     expect(turn, entry).toBeCloseTo(spinning ? 17 * Math.PI / 9 : 0);
+  }
+});
+
+test("Marcus keeps the Bankhead fists, Snap Lean lift and both Stomp hops in gameplay", async ({ page }) => {
+  await page.goto("/skater.html?skater=marcus");
+  const results = await page.evaluate(async () => {
+    const { danceNamed } = await import("/src/sim/skate/tricks.js");
+    const { loadSkaterModel } = await import("/src/render/skater-model.js");
+    const { createSkaterView } = await import("/src/render/skater-view.js");
+    const { truck } = await import("/scripts/stride/replay.js");
+    const { bankheadHands } = await import("/scripts/stride/bankhead-hands.js");
+    const results = [];
+    for (const small of [false, true]) {
+      const model = await loadSkaterModel("marcus", null, { small, chase: true });
+      const bone = name => model.skinnedMesh.skeleton.bones.find(b => b.name.endsWith(name));
+      const position = name => bone(name).getWorldPosition(bone(name).position.clone());
+      const feet = ["Left", "Right"].map(side => truck(model, bone(side + "Foot")));
+      const hands = bankheadHands(model, bone, false);
+      const view = createSkaterView({ footIk: !small, sampleGround: () => ({ height: 0, normal: [0, 1, 0] }) });
+      view.attachModel(model);
+      const rolling = { state: "rolling", position: [0, 0, 0], yaw: 0, speed: 6, tick: 1 };
+      const samples = [];
+      for (const name of ["Bankhead Bounce", "Snap Lean", "A-Town Stomp"]) {
+        const dance = danceNamed(name);
+        view.respawn(rolling);
+        for (let i = -30; i < dance.beats * 36; i++) {
+          const style = i < 0 ? null : { ...dance, time: i / 60, duration: dance.beats * 0.6 };
+          view.sync({ ...rolling, style }, 1 / 60, { time: (30 + i) / 60, bpm: 100 });
+          if (i < 29) continue;
+          const left = position("LeftHand");
+          const right = position("RightHand");
+          if (name === "Bankhead Bounce") samples.push({ ...hands(), span: right.z - left.z, x: (right.x + left.x) / 2 });
+          if (name === "Snap Lean") samples.push({ lift: Math.max(left.y, right.y) - position("Head").y });
+          if (name === "A-Town Stomp" && [65, 72, 137, 144].includes(i + 1)) {
+            samples.push({ airborne: (i + 1) % 72 !== 0, gaps: feet.map(read => read(true).gap) });
+          }
+        }
+      }
+      results.push(samples);
+    }
+    return results;
+  });
+  for (const samples of results) {
+    const bounce = samples.filter(s => s.span !== undefined);
+    expect(bounce.every(s => s.extension < 0 && s.thumbGap < 0.03 && s.span > 0.2)).toBe(true);
+    const depth = bounce.map(s => s.x);
+    expect(Math.max(...depth) - Math.min(...depth)).toBeGreaterThan(0.1);
+    expect(samples.some(s => s.lift > 0)).toBe(true);
+    const stomp = samples.filter(s => s.gaps);
+    expect(stomp).toHaveLength(4);
+    for (const { airborne, gaps } of stomp) {
+      expect(gaps.every(gap => airborne ? gap > 0.06 : Math.abs(gap) < 0.005)).toBe(true);
+    }
   }
 });
 

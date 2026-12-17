@@ -15,8 +15,9 @@
 // Nia's motion.
 
 import { chainStrips, projectOnLine } from "../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathTangent } from "./npc/path.js";
-import { seededRandom } from "./npc/crowd.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.js";
+import { CROWD, seededRandom } from "./npc/crowd.js";
+import { closestApproach, giveWay, niaMotion } from "./npc/give-way.js";
 import { sidewalkLayout, piecePoints } from "../level/geo/curbs.js";
 import { createGeoGroundSampler } from "../level/geo/geo-ground.js";
 import { EDGE } from "../level/geo/lanes.js";
@@ -39,6 +40,8 @@ export const PEDS = {
   margin: 0.15, // m of extra room when stepping around something
   asideSpeed: 0.7, // m/s, the side step
   giveWay: 7, // m, a walker steps aside when Nia is this close
+  trailLook: 18, // m, time to clear the middle even on an overtake
+  trailClear: 1.15, // m each side of the centre for a rider and a walker with passing room
   niaRadius: 0.45,
   niaMargin: 0.5,
   pauseRate: 0.012, // pauses per s per unit of hub density
@@ -475,6 +478,16 @@ function release(state, p) {
   p.talk = 0;
   p.with = -1;
   p.cheer = 0;
+  p.yieldSide = 0;
+}
+
+// A group can walk abreast on the shoulder. When it narrows, follow
+// single file instead of putting a member in the skating line.
+function memberSlot(route, lead, k, room) {
+  if (route.kind !== "trail") return groupSlot(lead, k, lead.side, room);
+  const side = Math.sign(lead.offset) || lead.dir;
+  if (Math.abs(lead.offset) + ACT.groupGap <= room) return groupSlot(lead, k, side, room);
+  return { s: lead.s - lead.dir * k * ACT.groupBack, offset: lead.offset };
 }
 
 function leaveGroup(state, p) {
@@ -498,7 +511,7 @@ function joinRecruiter(state, p) {
     const slot =
       r.role === "chat"
         ? { s: r.s + r.dir * ACT.chatGap, offset: r.offset }
-        : groupSlot(r, r.members + 1, r.side, roomAt(route, r.s));
+        : memberSlot(route, r, r.members + 1, roomAt(route, r.s));
     p.route = r.route;
     p.s = clamp(slot.s, 1, route.path.length - 1);
     p.offset = slot.offset;
@@ -764,6 +777,20 @@ function stepGoal(state, p, dt) {
   p.pose = POSE.walk;
   const back = p.leg === "back";
   const [tx, tz] = back ? pathOffsetPoint(route.path, p.home.s, p.home.offset) : [g.x, g.z];
+  // Bench trips leave the route. Wait before crossing the skating line,
+  // but let a walker already moving away from the middle finish crossing.
+  const player = state.player;
+  const approaching = player && (p.x - player.x) * player.vx + (p.z - player.z) * player.vz > 0;
+  if (route.kind === "trail" && approaching && Math.hypot(player.x - p.x, player.z - p.z) < PEDS.trailLook) {
+    const [x, z] = pathPoint(route.path, p.home.s);
+    const [fx, fz] = pathTangent(route.path, p.home.s);
+    const offset = (p.z - z) * fx - (p.x - x) * fz;
+    const across = (tz - p.z) * fx - (tx - p.x) * fz;
+    if (Math.abs(offset) > PEDS.radius + PEDS.niaRadius && offset * across < 0) {
+      p.speed = 0;
+      return;
+    }
+  }
   const speed = p.cruise * ACT.goalSpeed;
   const [nx, nz, arrived] = stepToward(p.x, p.z, tx, tz, speed, dt);
   if (!moveFree(state, p, nx, nz)) {
@@ -862,7 +889,7 @@ function stepMember(state, p, lead, dt) {
     return;
   }
   const room = roomAt(route, p.s);
-  const slot = groupSlot(lead, p.k, lead.side, room);
+  const slot = memberSlot(route, lead, p.k, room);
   const ds = (slot.s - p.s) * lead.dir;
   if (Math.abs(ds) + Math.abs(slot.offset - p.offset) > ACT.groupLeave) {
     leaveGroup(state, p);
@@ -897,6 +924,29 @@ function stepMember(state, p, lead, dt) {
   p.pose = POSE.walk;
 }
 
+// The rider can be following a bend while their projected heading
+// points at the shoulder. Use their current lane to decide whether
+// a walker needs to cross to the inside.
+function ridingCentre(p, path, player) {
+  const along = (player.x - p.x) * p.fx + (player.z - p.z) * p.fz;
+  const s = p.s + p.dir * along;
+  const [x, z] = pathPoint(path, s);
+  const [tx, tz] = pathTangent(path, s);
+  const offset = (player.z - z) * tx - (player.x - x) * tz;
+  return Math.abs(offset) < PEDS.trailClear - PEDS.radius - PEDS.niaRadius;
+}
+
+// Sidewalks intersect the trail at North Avenue. Stop before entering
+// the rider's path, but let walkers on the far side finish crossing.
+function crossingRider(p, player, speed) {
+  const across = player.vx * p.fz - player.vz * p.fx;
+  if (Math.abs(across) < speed * 0.7) return false;
+  const side = player.vx * (p.z - player.z) - player.vz * (p.x - player.x);
+  if (side * across >= 0) return false;
+  const { t, gap } = closestApproach({ ...p, speed: p.cruise }, player);
+  return t > 0 && gap < PEDS.radius + PEDS.niaRadius + PEDS.margin;
+}
+
 // Steps the pool by dt. `focus` is the pool center [x, z] (the camera),
 // `nia` the skater position [x, y, z] or null, `others` the crowd and the
 // NPC skaters ({ x, z, radius }). `banked`: the points of a combo that
@@ -906,6 +956,12 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
   state.time += dt;
   state.tick += 1;
   state.movers = moverGrid(others, nia);
+  state.player = niaMotion(state.player, nia, dt);
+  const playerSpeed = state.player ? Math.hypot(state.player.vx, state.player.vz) : 0;
+  // A fast shoulder pass can require crossing to the inside of the
+  // rider. Allow 2.5 seconds of warning and a brisk sidestep at speed.
+  const trailLook = Math.max(PEDS.trailLook, playerSpeed * 2.5);
+  const lateralSpeed = playerSpeed > 8 ? 1.8 : CROWD.lateralSpeed;
   if (focus) {
     const jumped = Math.hypot(focus[0] - state.focus[0], focus[1] - state.focus[1]) > PEDS.jump;
     state.focus = [focus[0], focus[1]];
@@ -947,9 +1003,15 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       stepGoal(state, p, dt);
       continue;
     }
-    // A talk: stand and face the partner.
+    const near = nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < trailLook;
+    const trailNear = route.kind === "trail" && near;
+    if (near && route.kind === "sidewalk" && playerSpeed > 1 && !p.talk && Math.abs(p.y - nia[1]) < 1 && crossingRider(p, state.player, playerSpeed)) {
+      p.speed = 0;
+      continue;
+    }
+    // Resume walking in time to yield, facing along the path again.
     if (p.talk > 0) {
-      p.talk -= dt;
+      p.talk = trailNear && playerSpeed > 1 ? 0 : p.talk - dt;
       p.speed = 0;
       const o = boundTo(state, p.with, p.withSpawns);
       if (o) face(p, o.x, o.z);
@@ -962,9 +1024,24 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         // Walk on the way the route goes (face it again).
         placePed(state, p);
       }
-      continue;
+      if (p.talk > 0) continue;
     }
-    if (p.lead >= 0) {
+    // The camera pool also walks the trail. Read overtakes from behind
+    // and give the player priority over a group slot or a passing lane.
+    const room = roomAt(route, p.s);
+    let yielding = null;
+    if (trailNear) {
+      yielding = giveWay({ ...p, radius: PEDS.radius }, state.player, {
+        maxOff: room,
+        niaRadius: PEDS.niaRadius,
+        lateralSpeed,
+        // A blocked outer step leaves the inside as a passing option.
+        passedLeft: p.stuck > 0 && p.offset < 0,
+        passedRight: p.stuck > 0 && p.offset > 0,
+      });
+    }
+    p.yieldSide = yielding?.side ?? 0;
+    if (p.lead >= 0 && !yielding) {
       const lead = boundTo(state, p.lead, p.leadSpawns);
       if (lead && !lead.goal && lead.route === p.route) {
         stepMember(state, p, lead, dt);
@@ -974,7 +1051,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     }
     p.pose = p.role === "jog" ? POSE.jog : POSE.walk;
     // Nia close by: give way, even while paused.
-    const niaNear = nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < PEDS.giveWay;
+    const niaNear = yielding !== null || (nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < PEDS.giveWay);
     if (p.pause > 0 && !niaNear) {
       p.pause -= dt;
       p.speed = Math.max(0, p.speed - PEDS.accel * dt);
@@ -1027,9 +1104,16 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         continue;
       }
     }
-    const room = roomAt(route, p.s);
+    if (yielding) want = Math.min(want, yielding.want);
+    target = yielding?.target ?? target;
+    // A blocked jogger can stop mid-pass. Keep even the passing lane
+    // clear of the centre, except when yielding to a rider on that shoulder.
+    if (route.kind === "trail" && (!yielding || ridingCentre(p, route.path, state.player))) {
+      const side = Math.sign(p.offset) || p.dir;
+      target = side * Math.max(PEDS.trailClear, side * target);
+    }
     target = clamp(target, -room, room);
-    const step = PEDS.asideSpeed * dt;
+    const step = (yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
     const offset = p.offset + clamp(target - p.offset, -step, step);
     p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
     let s = p.s + p.dir * p.speed * dt;

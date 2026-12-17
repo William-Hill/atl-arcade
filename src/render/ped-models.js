@@ -1,3 +1,4 @@
+import { budgetPlugin, streamTurn } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -87,7 +88,7 @@ export function poseClip(pose) {
 // `crowd` (the walker pool size, needs WEBGL_multi_draw) draws the other
 // walkers as baked people too; figureSkip then hides every instanced figure
 // of peds-view.js, also while the GLBs load (unless they fail).
-export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
+export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
   const group = new THREE.Group();
   group.name = "ped-models";
   const skip = new Set();
@@ -96,9 +97,11 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
   const ALL = { has: () => true };
   const gltfs = {};
   const images = {};
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().register(budgetPlugin);
   loader.setDRACOLoader(getDracoLoader());
   const imageLoader = new THREE.ImageLoader();
+  const bitmaps = prepare && typeof createImageBitmap === "function"
+    ? new THREE.ImageBitmapLoader().setOptions({ premultiplyAlpha: "none" }) : null;
   // The looks (ped-variants.js): a person and an outfit variant per walker.
   const looks = createLookPicker(pedLooks(PED_MODEL_KINDS, variants));
   const variantMats = new Map();
@@ -132,7 +135,10 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
         ...Object.entries(urls).map(async ([k, u]) => (gltfs[k] = await loader.loadAsync(u))),
         // A variant that fails to load leaves its walkers in the person's
         // own texture.
-        ...Object.entries(variantUrls).map(async ([k, u]) => (images[k] = await imageLoader.loadAsync(u).catch(() => null))),
+        ...Object.entries(variantUrls).map(async ([k, u]) => {
+          const bitmap = await bitmaps?.loadAsync(u).catch(() => null);
+          images[k] = bitmap ?? await imageLoader.loadAsync(u).catch(() => null);
+        }),
       ]),
     )
     .then(async () => {
@@ -145,6 +151,19 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
         }
         const tile = new THREE.Color();
         crowdView = await createPedCrowd(gltfs, {
+          prepare,
+          onProgress: prepare ? async (view, kind) => {
+            if (!crowdView) group.add(view.group);
+            crowdView = view;
+            // The rig shares the material's normal and ORM with the batch,
+            // but has individual base-color textures instead of the atlas.
+            const material = gltfs[kind].scene.getObjectByName(`${kind}_lod0`)?.material;
+            if (!material?.map || !variants[kind]) return;
+            await streamTurn();
+            for (let i = 0; i <= variants[kind].length; i++) {
+              prepare(variantMaterial(material, kind, i).map);
+            }
+          } : null,
           people: PED_MODEL_KINDS,
           kindOf: (id) => looks.of(id)?.kind ?? personFor(id),
           // The batch color of a walker: its atlas tile (atlasMaterial).
@@ -158,18 +177,20 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
           size: crowd,
           frames: crowdFramesFor(crowdFrames),
         });
-        group.add(crowdView.group);
+        if (!prepare) group.add(crowdView.group);
       }
       stats.loaded = true;
     })
     .catch((err) => {
+      if (crowdView) group.remove(crowdView.group);
+      crowdView = null;
       stats.error = String(err);
       throw err;
     });
 
   // One rig: a clone of a GLB with a mixer, its walk and idle actions and
   // its LOD meshes.
-  function rig(kind) {
+  function rig(kind, variant = 0) {
     const g = gltfs[kind];
     const root = cloneSkinned(g.scene);
     const lods = [];
@@ -177,6 +198,7 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh) return;
+      if (variant && variants[kind]?.[variant - 1]) o.material = variantMaterial(o.material, kind, variant);
       o.castShadow = true;
       o.receiveShadow = true;
       // Some rigs use centimeter-space joints. Convert the model-root
@@ -263,6 +285,9 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
     }
     if (r.idle && !act) r.idle.setEffectiveWeight(r.walk ? 1 - w : 1);
     r.mixer.update(dt);
+    selectLod(r, d);
+  }
+  function selectLod(r, d) {
     let k = 0;
     r.lods.forEach((l, i) => {
       if (d >= l.distance) k = i;
@@ -275,6 +300,11 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
   return {
     group,
     ready,
+    // The trail uses its own actors, sharing the decoded rigs, clips,
+    // outfit textures and LOD selection with the pedestrian pool.
+    rig,
+    pace,
+    selectLod,
     skip,
     stats,
     // The look drawn for walker `id` ("kind" or "kind:v"), or null.
@@ -294,8 +324,13 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
       skip.clear();
       stats.drawn = 0;
       stats.crowd = 0;
-      if (!stats.loaded || !state) return;
+      if (!state || (!stats.loaded && !crowdView)) return;
       looks.refresh(state);
+      if (!stats.loaded) {
+        crowdView.update(state, skip, camera);
+        stats.crowd = crowdView.stats.drawn;
+        return;
+      }
       const want = nearestWalkers(state.peds, camera.x, camera.z, count);
       const byId = new Map(state.peds.map((w) => [w.id, w]));
       const people = new Map(want.map((id) => [id, looks.of(id) ?? { kind: personFor(id), v: 0 }]));
@@ -322,6 +357,8 @@ export function createPedModels({ count = PED_MODEL_COUNT.high, urls = PED_MODEL
         slot.person.root.position.set(w.x, w.y, w.z);
         slot.person.root.rotation.y = yaw;
         const seen = !view || view.sees(w.x, w.y + 0.9, w.z, slot.companion ? 2 : 1);
+        // An unseen dog walker has no leash geometry until its first pose.
+        if (slot.leash) slot.leash.mesh.visible = seen;
         if (seen) pace(slot.person, w.speed, dt, d, w.pose);
         if (slot.companion) {
           const c = PED_COMPANION[slot.kind];

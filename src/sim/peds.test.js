@@ -158,6 +158,81 @@ describe("stepPeds", () => {
     expect(Math.abs(p.offset - offset0) > 0.3 || p.dir !== Math.sign(offset0) || closest > 1).toBe(true);
   });
 
+  it("waits on the North Avenue sidewalk for a crossing rider, then walks on", () => {
+    const state = createPeds(level, { seed: 1, count: 1, radius: 150, focus: [-58.26, -697.32] });
+    const p = state.peds[0];
+    const route = state.routes[33];
+    expect(route.kind).toBe("sidewalk");
+    const s = 322.22 - 1.5;
+    const [x, z] = pathOffsetPoint(route.path, s, route.lane);
+    Object.assign(p, { route: 33, s, offset: route.lane, x, z, fx: 1, fz: 0, dir: 1, speed: 1, cruise: 1, pause: 0 });
+    let closest = Infinity;
+    // Marcus's position and tangent at 205.78 seconds on the northbound ride.
+    for (let i = -90; i <= 90; i++) {
+      const nia = [-58.424 - 5.43 * i / 60, 0, -697.251 - 11.3 * i / 60];
+      stepPeds(state, 1 / 60, { nia });
+      closest = Math.min(closest, Math.hypot(nia[0] - p.x, nia[2] - p.z));
+    }
+    expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+    expect(p.s).toBeGreaterThan(s + 1);
+  });
+
+  it("lets a walker step inside the normal shoulder when a rider takes that shoulder", () => {
+    const state = createPeds(level, { seed: 1, count: 90, radius: 150 });
+    const p = state.peds[0];
+    const route = state.routes[p.route];
+    expect(route.kind).toBe("trail");
+    expect(p.offset).toBeLessThan(-PEDS.trailClear);
+    const start = p.s - 12;
+    let closest = Infinity;
+    let inner = p.offset;
+    for (let i = 0; i < 150; i++) {
+      const [x, z] = pathOffsetPoint(route.path, start + 7 * i / 60, -1.7);
+      stepPeds(state, 1 / 60, { focus: [x, z], nia: [x, 0, z] });
+      closest = Math.min(closest, Math.hypot(p.x - x, p.z - z));
+      inner = Math.max(inner, p.offset);
+    }
+    expect(inner).toBeGreaterThan(-PEDS.trailClear);
+    expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  });
+
+  it("keeps joggers and group members out of the middle when passing on the trail", () => {
+    const state = createPeds(level, { seed: 5, count: 200, radius: 150 });
+    const roles = new Set();
+    let closest = Infinity;
+    for (let i = 0; i < 240; i++) {
+      stepPeds(state, 1 / 30, { focus: spawnAt, nia: level.spawn.position });
+      for (const p of state.peds) {
+        if (!p.live || p.goal || state.routes[p.route].kind !== "trail") continue;
+        roles.add(p.role);
+        closest = Math.min(closest, Math.abs(p.offset));
+      }
+    }
+    expect(roles.has("jog")).toBe(true);
+    expect(roles.has("member")).toBe(true);
+    expect(closest).toBeGreaterThanOrEqual(PEDS.niaRadius + PEDS.radius);
+  });
+
+  it("waits at the trail edge on a bench trip, then crosses after the skater passes", () => {
+    const state = createPeds(level, { seed: 5, count: 80, radius: 150 });
+    const p = state.peds.find((q) => q.live && !q.goal && q.role === "walk" && state.routes[q.route].kind === "trail");
+    const route = state.routes[p.route];
+    const [x, z] = pathOffsetPoint(route.path, p.s, -p.offset);
+    p.home = { s: p.s, offset: p.offset };
+    p.goal = { kind: "bench", x, z, user: p.id };
+    p.leg = "to";
+    const start = [p.x, p.z];
+    const [cx, cz] = pathOffsetPoint(route.path, p.s, 0);
+    const { fx, fz } = p;
+    for (let tick = -60; tick < 0; tick += 1) {
+      const d = tick * 8 / 60;
+      stepPeds(state, 1 / 60, { focus: spawnAt, nia: [cx + d * fx, 0, cz + d * fz] });
+    }
+    expect(Math.hypot(p.x - start[0], p.z - start[1])).toBeLessThan(0.05);
+    run(state, 0.5, { focus: spawnAt });
+    expect(Math.hypot(p.x - start[0], p.z - start[1])).toBeGreaterThan(0.2);
+  });
+
   it("keeps clear of the crowd and the NPC skaters", () => {
     const state = createPeds(level, { seed: 4, count: 200, radius: 150 });
     run(state, 1, { focus: spawnAt });

@@ -1,0 +1,151 @@
+{
+  "method": "Two fresh judges reviewed the same neutral-ID contact strips and close-ups using the five #451 criteria. Keep the lower score for each criterion and the lower total.",
+  "key": {
+    "C5": {
+      "clip": "air_mute",
+      "reference": "4082430"
+    },
+    "R2": {
+      "clip": "manual",
+      "timing": "smooth"
+    },
+    "K4": {
+      "clip": "air_liukang",
+      "timing": "stepped"
+    },
+    "F8": {
+      "clip": "manual",
+      "timing": "stepped"
+    },
+    "N7": {
+      "clip": "air_liukang",
+      "timing": "smooth"
+    }
+  },
+  "scores": [
+    [
+      {
+        "id": "C5",
+        "c1": 1,
+        "c2": 0,
+        "c3": 1,
+        "c4": 0,
+        "c5": 1,
+        "total": 3,
+        "fault": "The grabbing hand hangs behind the hip and never reaches the opposite skate.",
+        "cell": "close 0.30 s",
+        "note": "Both knees tuck and the free arm rises. The airborne pose is already set at the first sample and barely changes before coast."
+      },
+      {
+        "id": "R2",
+        "c1": 1,
+        "c2": 1,
+        "c3": 0,
+        "c4": 0,
+        "c5": 2,
+        "total": 4,
+        "fault": "The lead skate pitches toe-down onto the toe stop, with its rear wheels visibly raised.",
+        "cell": "close 0.37 s",
+        "note": "The torso leans back, but the lead knee stays bent. The arms shift slightly while the lower-body pose stays almost fixed. The endpoints are close enough to coast for a short blend."
+      },
+      {
+        "id": "K4",
+        "c1": 2,
+        "c2": 0,
+        "c3": 1,
+        "c4": 1,
+        "c5": 1,
+        "total": 5,
+        "fault": "The full grab is already set at the first sample and stays nearly frozen through the last.",
+        "cell": "fixed 0.00 s",
+        "note": "The tucked knee, extended free leg and outstretched arm make the silhouette distinct. The fingertips stay at the heel edge, and the strip shows little change in height before coast."
+      },
+      {
+        "id": "F8",
+        "c1": 1,
+        "c2": 1,
+        "c3": 0,
+        "c4": 0,
+        "c5": 2,
+        "total": 4,
+        "fault": "The lead skate pitches toe-down onto the toe stop, with its rear wheels visibly raised.",
+        "cell": "close 0.37 s",
+        "note": "The torso leans back, but the lead knee stays bent. The arms shift slightly while the lower-body pose stays almost fixed. The endpoints are close enough to coast for a short blend."
+      },
+      {
+        "id": "N7",
+        "c1": 2,
+        "c2": 0,
+        "c3": 1,
+        "c4": 1,
+        "c5": 1,
+        "total": 5,
+        "fault": "The full grab is already set at the first sample and stays nearly frozen through the last.",
+        "cell": "fixed 0.00 s",
+        "note": "The tucked knee, extended free leg and outstretched arm make the silhouette distinct. The fingertips stay at the heel edge, and the strip shows little change in height before coast."
+      }
+    ],
+    [
+      {
+        "id": "C5",
+        "c1": 1,
+        "c2": 0,
+        "c3": 1,
+        "c4": 0,
+        "c5": 1,
+        "total": 3,
+        "fault": "The grabbing hand hangs behind the hip with a clear gap to both skates.",
+        "cell": "close 0.30 s",
+        "note": "Both knees tuck and the free arm rises. The airborne pose barely changes, leaving large pose changes at both coast transitions."
+      },
+      {
+        "id": "R2",
+        "c1": 1,
+        "c2": 1,
+        "c3": 0,
+        "c4": 0,
+        "c5": 2,
+        "total": 4,
+        "fault": "The leading skate pitches toe-down, with the toe stop near the floor and the heel raised.",
+        "cell": "close 0.37 s",
+        "note": "The torso leans back, but the legs stay bent and the rear-wheel balance is unclear. Most of the visible change comes from the arms, and the coast transitions look blendable."
+      },
+      {
+        "id": "K4",
+        "c1": 2,
+        "c2": 0,
+        "c3": 1,
+        "c4": 1,
+        "c5": 1,
+        "total": 5,
+        "fault": "The skater still holds the full airborne pose at the last sample, with no visible release or descent.",
+        "cell": "fixed 0.77 s",
+        "note": "The one-knee tuck, extended free leg and outward arm read clearly. The fingertips appear to brush the raised boot, with a large pose change back to coast."
+      },
+      {
+        "id": "F8",
+        "c1": 1,
+        "c2": 1,
+        "c3": 0,
+        "c4": 0,
+        "c5": 2,
+        "total": 4,
+        "fault": "The leading skate pitches toe-down, with the toe stop near the floor and the heel raised.",
+        "cell": "close 0.37 s",
+        "note": "The torso leans back, but the legs stay bent and the rear-wheel balance is unclear. Most of the visible change comes from the arms, and the coast transitions look blendable."
+      },
+      {
+        "id": "N7",
+        "c1": 2,
+        "c2": 0,
+        "c3": 1,
+        "c4": 1,
+        "c5": 1,
+        "total": 5,
+        "fault": "The skater still holds the full airborne pose at the last sample, with no visible release or descent.",
+        "cell": "fixed 0.77 s",
+        "note": "The one-knee tuck, extended free leg and outward arm read clearly. The fingertips appear to brush the raised boot, with a large pose change back to coast."
+      }
+    ]
+  ]
+}

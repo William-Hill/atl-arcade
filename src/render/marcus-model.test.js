@@ -49,7 +49,7 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
     morphTargetInfluences: [],
     geometry: { morphAttributes: { position: names.map(() => ({ array: [0.1, 0, 0] })) } },
   };
-  const { face } = marcusControls([mesh]);
+  const { face, reset } = marcusControls([mesh]);
   const weight = (name) => mesh.morphTargetInfluences[mesh.morphTargetDictionary[name]];
   let state = createFaceState();
   function advance(clip, seconds) {
@@ -104,4 +104,7 @@ it.each([30, 60, 120])("Marcus squints on landing and eases out of a cheer at %i
   face.set("happy", "open");
   expect(weight("Jaw")).toBeCloseTo(0.67);
   expect(weight("RLCheer")).toBe(1);
+  reset();
+  expect(weight("Jaw")).toBe(0);
+  expect(weight("RLCheer")).toBe(0);
 });

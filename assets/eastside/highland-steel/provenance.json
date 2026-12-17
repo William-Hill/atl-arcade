@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-15",
+  "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "credits": "Original artists, references and licenses in the input provenance files below.",
+  "files": {
+    "highland-steel-pbr.glb": {
+      "sha256": "74613c141d0320299cac9dd2e7ed6865f7bd8e7adad318ab79dd357fbcffb2dc",
+      "inputs": [
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        }
+      ]
+    }
+  }
+}

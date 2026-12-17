@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { Group } from "three";
 import { createCrowd, NPC_TYPES } from "../sim/npc/crowd.js";
 import { createNpcView, npcGeometry } from "./npc-view.js";
+import { createTrailModels } from "./trail-models.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
 
@@ -35,6 +37,28 @@ describe("npc view", () => {
     // The first slot of that type belongs to the first NPC of that type.
     expect(e[12]).toBeCloseTo(n.x, 4);
     expect(e[14]).toBeCloseTo(n.z, 4);
+  });
+
+  it("keeps one figure per actor while a nearby rig loads and when it leaves detail range", async () => {
+    const crowd = createCrowd(LEVEL, { seed: 1 });
+    const view = createNpcView(crowd, { drawDistance: Infinity });
+    const jogger = crowd.npcs.find((n) => n.type === "jogger");
+    const models = { stats: { loaded: false }, rig: () => ({ root: new Group() }), pace() {} };
+    const detail = createTrailModels(models, null);
+    const check = (camera, expected) => {
+      detail.update({ npcs: [jogger] }, camera, 0, { sees: () => true });
+      view.sync(crowd, camera, detail.drawn);
+      expect(detail.group.children.length).toBe(expected);
+      expect(view.drawn).toBe(crowd.npcs.length);
+      expect(view.meshes.reduce((sum, m) => sum + m.count, 0)).toBe(crowd.npcs.length - expected);
+    };
+    check(jogger, 0);
+    models.stats.loaded = true;
+    check(jogger, 0);
+    await Promise.resolve();
+    check(jogger, 1);
+    check({ x: jogger.x + 100, z: jogger.z }, 0);
+    check(jogger, 1);
   });
 
   it("draws only the NPCs near the camera", () => {

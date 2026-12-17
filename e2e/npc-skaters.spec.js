@@ -128,6 +128,18 @@ test("NPC skaters load in the default look (pbr) with one draw call each and pla
   expect(shot.drawn).toBeGreaterThan(0);
   expect(shot.drawCalls).toBe(shot.drawn * CALLS_PER_SKATER[DEFAULT_LOOK]);
   await page.screenshot({ path: "e2e/__screenshots__/beltline-npc-skaters-pbr.png" });
+  const reset = await page.evaluate(() => {
+    const a = window.__atl;
+    a.resetSkater();
+    const [sx, , sz] = a.level.spawn.position;
+    const near = a.npcs.list.filter((n) => Math.hypot(n.x - sx, n.z - sz) < 60);
+    const errors = near.map(({ x, y, z }) => Math.abs(a.level.sample(x, z, y + 0.1).height - y));
+    return { count: a.npcs.count, trail: a.npcs.onTrail, near: near.length, maxError: Math.max(...errors) };
+  });
+  expect(reset.count).toBe(40);
+  expect(reset.trail).toBe(28);
+  expect(reset.near).toBeGreaterThan(2);
+  expect(reset.maxError).toBeLessThan(0.25);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 });
 

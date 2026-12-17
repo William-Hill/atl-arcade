@@ -1,0 +1,1128 @@
+{
+  "date": "2026-12-15",
+  "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "credits": "Original artists, references and licenses in the input provenance files below.",
+  "files": {
+    "d3dc59eaf911fa0a82948216.webp": {
+      "sha256": "d3dc59eaf911fa0a82948216441533726d05b2b700bdf2d7669da78fa61b1214",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-1/north-approaches.glb",
+          "sha256": "ffbc008a6b5fdc59f1d527e665b849e2cc7cef23082c0a013baae988451c8bf7",
+          "credits": "assets/landmarks/eastside-zone-1/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-1/ponce-approaches.glb",
+          "sha256": "3d604d8f0e838ecda7b27a0d72129e6c7d470d3564d9d1019238ae92d98f63f0",
+          "credits": "assets/landmarks/eastside-zone-1/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
+          "sha256": "951e06a97983b7e761f34e37d355b037e342728f5ed31759fd714cdc59f14dc1",
+          "credits": "assets/landmarks/ponce-trial/ralph-mcgill/provenance.json"
+        }
+      ]
+    },
+    "70c348351817d9a67ba4b5d9.webp": {
+      "sha256": "70c348351817d9a67ba4b5d9ae25310460955ba365cc28d37e443b81713ebcb9",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-1/north-approaches.glb",
+          "sha256": "ffbc008a6b5fdc59f1d527e665b849e2cc7cef23082c0a013baae988451c8bf7",
+          "credits": "assets/landmarks/eastside-zone-1/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-1/ponce-approaches.glb",
+          "sha256": "3d604d8f0e838ecda7b27a0d72129e6c7d470d3564d9d1019238ae92d98f63f0",
+          "credits": "assets/landmarks/eastside-zone-1/provenance.json"
+        }
+      ]
+    },
+    "31b94e80fdd7f22c0a10fec6.webp": {
+      "sha256": "31b94e80fdd7f22c0a10fec601b8644659979ffa5fa3eae5bfcf7d17009bc256",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/east.glb",
+          "sha256": "b3dc319c6eaa4f1a36854048ff96efbd8b697dc8c8b6086855c732d868712003",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/west.glb",
+          "sha256": "427341e02dacef2e49d4345854f8f479cad12fbefa8bf322cc76d67beb1b8839",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/east-sidewalks.glb",
+          "sha256": "5c1321c2cc7351babc52ae6fc06c43f8231a8c630079e94b17b75ec2cf792108",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/west-sidewalks.glb",
+          "sha256": "25765fae4a7d76e8fe80106b32182ac62a8326853dbdd2c7ad317ec9ef66ec2b",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "6f05674b44f9c62d3d5e9faf.webp": {
+      "sha256": "6f05674b44f9c62d3d5e9faf680068a1daa3ee9f1646235358dbb5195c3ef8cd",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/east.glb",
+          "sha256": "b3dc319c6eaa4f1a36854048ff96efbd8b697dc8c8b6086855c732d868712003",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/mariposa.glb",
+          "sha256": "b7ca26f87b82c752591a25383301d2bc73858eecafa3f40d651547cee1019845",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "317ed38c8b980021fb4400da.webp": {
+      "sha256": "317ed38c8b980021fb4400dac2ec936afd14e178b18f37a376f90d94b20bcba8",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/east.glb",
+          "sha256": "b3dc319c6eaa4f1a36854048ff96efbd8b697dc8c8b6086855c732d868712003",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/west.glb",
+          "sha256": "427341e02dacef2e49d4345854f8f479cad12fbefa8bf322cc76d67beb1b8839",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "6efd9821051acb1e6b586ed0.webp": {
+      "sha256": "6efd9821051acb1e6b586ed0af943e135942b7fff8b5fe5dfe6c726fa59cc1df",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/gateway.glb",
+          "sha256": "5ea733b1b5e1c6f0766f24bafcbe8e16e83118761b46921d7cb116048d6d1d11",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/park.glb",
+          "sha256": "c01b314e112ed05c70c298dc83594acc06e2fa9c46345af68c26b8b8704d23d1",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "7c5d610344a992e94ca3da22.webp": {
+      "sha256": "7c5d610344a992e94ca3da221378edce25c45a03587b4e1a2558ea19a0e934bc",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/gateway.glb",
+          "sha256": "5ea733b1b5e1c6f0766f24bafcbe8e16e83118761b46921d7cb116048d6d1d11",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/park.glb",
+          "sha256": "c01b314e112ed05c70c298dc83594acc06e2fa9c46345af68c26b8b8704d23d1",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "5a1a20410f852980d913a987.webp": {
+      "sha256": "5a1a20410f852980d913a987b43d8108b729fa385038c0852850eeee03ea9118",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/gateway.glb",
+          "sha256": "5ea733b1b5e1c6f0766f24bafcbe8e16e83118761b46921d7cb116048d6d1d11",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/park.glb",
+          "sha256": "c01b314e112ed05c70c298dc83594acc06e2fa9c46345af68c26b8b8704d23d1",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "6b5ae60ccaf1c77bd344e069.webp": {
+      "sha256": "6b5ae60ccaf1c77bd344e069c60ca176097d4b14dd3f4221bbde57b9c6c14784",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/park.glb",
+          "sha256": "c01b314e112ed05c70c298dc83594acc06e2fa9c46345af68c26b8b8704d23d1",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "5cb91f4ce63eb15a27dff6b3.webp": {
+      "sha256": "5cb91f4ce63eb15a27dff6b35e1fe8eb673d101fde9ae257e7225032818e6a18",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "c804643772a778b02f927a20.webp": {
+      "sha256": "c804643772a778b02f927a20ca2b2fd426ce5973cd9549980098d145b1f29c8c",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "77dbcaab4cbe9bbdfd5e225d.webp": {
+      "sha256": "77dbcaab4cbe9bbdfd5e225d8dd3678e22bc9361b9f789312a395543f2796dd5",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "d7413519209633663b2faed6.webp": {
+      "sha256": "d7413519209633663b2faed60db96c14fbb01a6a6c713ca9069c07ff0a03e102",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "5cf01fea09330f9ca7468c43.webp": {
+      "sha256": "5cf01fea09330f9ca7468c43021bdf8a0c8634fdebcc274477d924b35ef5bed5",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "1ce196006d44f89d799e1636.webp": {
+      "sha256": "1ce196006d44f89d799e16366d2a802d02258c6c3c420d96ffc28ff152b2d97d",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "75efff277b69ff1ece427046.webp": {
+      "sha256": "75efff277b69ff1ece427046c8939d63c8fa0614bb23200f7905a5f75a7243c0",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/east-sidewalks.glb",
+          "sha256": "5c1321c2cc7351babc52ae6fc06c43f8231a8c630079e94b17b75ec2cf792108",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/west-sidewalks.glb",
+          "sha256": "25765fae4a7d76e8fe80106b32182ac62a8326853dbdd2c7ad317ec9ef66ec2b",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "32c78d6f8eeaf863bcb290d8.webp": {
+      "sha256": "32c78d6f8eeaf863bcb290d85d747c84b99cd01ed732141216052a48ab7ce21e",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "49e1cdc6a42d23817758e178.webp": {
+      "sha256": "49e1cdc6a42d23817758e178dffabd8c73093076d30198654ffb69505ed3eb07",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "aa97ac31f62403591251dab4.webp": {
+      "sha256": "aa97ac31f62403591251dab46bb1d6d1bd3c69ae6fa2eed0ac2a785efc58f926",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
+          "sha256": "629cc1e82156dc149692b726b7405ea8a5422b1efec00433d3e7072dcce0f979",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "6f4b9e9cf6d6aea7d320bb6a.webp": {
+      "sha256": "6f4b9e9cf6d6aea7d320bb6a1443996d0af2f22fd1a1f2d27986610d8a5ae062",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/east-sidewalks.glb",
+          "sha256": "5c1321c2cc7351babc52ae6fc06c43f8231a8c630079e94b17b75ec2cf792108",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/west-sidewalks.glb",
+          "sha256": "25765fae4a7d76e8fe80106b32182ac62a8326853dbdd2c7ad317ec9ef66ec2b",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "e32b1bd7e518442157fa6c00.webp": {
+      "sha256": "e32b1bd7e518442157fa6c0091d4f601d36eb01695273395c718ecc2e312e353",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "ee29e14298cd3e2c1e782181.webp": {
+      "sha256": "ee29e14298cd3e2c1e78218120e941b2105460ef8536a4127db4b1ac6a233f6f",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/freedom-west.glb",
+          "sha256": "0f01566fc0b036cf1a72c994ff2aa74682d375572f304641e488d325d04b6ecb",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "1709187388f830dedc29a799.webp": {
+      "sha256": "1709187388f830dedc29a799758e7fdb971d92b00b6d81bae97b8d6d98fe9f4a",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        }
+      ]
+    },
+    "422ba7a5ef1b0c1d47b79ccb.webp": {
+      "sha256": "422ba7a5ef1b0c1d47b79ccb5c03f94326afd67d46a1763674fe3747edb0f389",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
+          "sha256": "d712a81c1e8f843c5b521c01ef51b7b58b9796c54dffc4440d2b14f5d1a4079f",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",
+          "sha256": "14c4e31db6b5ed60004e2bab1803c6febd31e81881cd05233ae83fb934c6dce3",
+          "credits": "assets/landmarks/eastside-zone-5/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
+          "sha256": "019919cf734f020f9b96097dfb382feee547139188aeec78aafad5cf8c0b0164",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
+          "sha256": "405b2277026a7a105496c06d7328273b77293ba6184d3cab157c01152d8af0cb",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
+          "sha256": "74c259d644b7fa9302b96441dd7cc63270d70bb4fba49f2689c227e0965f6659",
+          "credits": "assets/landmarks/eastside-zone-6/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/freedom-west.glb",
+          "sha256": "0f01566fc0b036cf1a72c994ff2aa74682d375572f304641e488d325d04b6ecb",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "2afb4fb0900d51e21cdb8a07.webp": {
+      "sha256": "2afb4fb0900d51e21cdb8a0756db2ed5919bfc19a2b7a9f7ed53ee6dcb67dd3c",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone3/corridor.glb",
+          "sha256": "e71cf1409bb1385c5764505f5dd737cdd3c19ff6eb88e26ef66ac1886217f0b5",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        }
+      ]
+    },
+    "5b037f22ac5d8f54b6108c1f.webp": {
+      "sha256": "5b037f22ac5d8f54b6108c1fab693b2a19e640b603a85d52f98a0b3bc69ccff8",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone3/corridor.glb",
+          "sha256": "e71cf1409bb1385c5764505f5dd737cdd3c19ff6eb88e26ef66ac1886217f0b5",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "c0a1f6cfa992e4e5cce9cbc4.webp": {
+      "sha256": "c0a1f6cfa992e4e5cce9cbc420f2e3e3ef6522ab124e00747103c0d3487cf456",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone3/corridor.glb",
+          "sha256": "e71cf1409bb1385c5764505f5dd737cdd3c19ff6eb88e26ef66ac1886217f0b5",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        }
+      ]
+    },
+    "46e3a6e18bb2de042d237e11.webp": {
+      "sha256": "46e3a6e18bb2de042d237e11873199d696c98b12571b4c0b78cb3054b9daa47a",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone3/corridor.glb",
+          "sha256": "e71cf1409bb1385c5764505f5dd737cdd3c19ff6eb88e26ef66ac1886217f0b5",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/skatepark.glb",
+          "sha256": "6073b205bf5821592c8958be51eba53d78f507ffbf34d6467f02d1415dd1849e",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "861d20e624212df0be7e0f9e.webp": {
+      "sha256": "861d20e624212df0be7e0f9eb7400cc71d756a090f76274845cb43a305a6dc92",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone3/corridor.glb",
+          "sha256": "e71cf1409bb1385c5764505f5dd737cdd3c19ff6eb88e26ef66ac1886217f0b5",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone3/south-join.glb",
+          "sha256": "4632c9a0f6b734d2dc139ddc307e1c24f55c242fde61b48f621e009b62825434",
+          "credits": "assets/landmarks/eastside-zone3/provenance.json"
+        }
+      ]
+    },
+    "33c11f857b9fb07d8bb072ff.webp": {
+      "sha256": "33c11f857b9fb07d8bb072ff46ab0c858cc0ef5b6105f3c514921c317b10d9f0",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "75f6576cd7bfe7e75c1768bf.webp": {
+      "sha256": "75f6576cd7bfe7e75c1768bf43929796acb79b84761e8a71a84b1d0f82d3ce23",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",
+          "sha256": "46fe8c5a495fe2da53ebc279a433fde36ee4cd1a9a01d0f1116df2c5ac4a4dc3",
+          "credits": "assets/landmarks/freedom-south/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "a201e17112b03221f4a6ec3b.webp": {
+      "sha256": "a201e17112b03221f4a6ec3b7e125270107994fe034ca1b6561c1857dd6b272f",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "5297a1657bc88b8df25291df.webp": {
+      "sha256": "5297a1657bc88b8df25291dfb01f50df42b308df1c58ed0fe2f3148a603dd422",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "49bf68c8e16ce690eca70f20.webp": {
+      "sha256": "49bf68c8e16ce690eca70f20739542b1e115652babd42a3356bfb7eba26d1a7a",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
+          "sha256": "951e06a97983b7e761f34e37d355b037e342728f5ed31759fd714cdc59f14dc1",
+          "credits": "assets/landmarks/ponce-trial/ralph-mcgill/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "52525b35e6f4f701275db1b9.webp": {
+      "sha256": "52525b35e6f4f701275db1b9f9dfad412d6ac62f2f76ea7527b20d4d6d6ba59d",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "602929cec81363350dc205e3.webp": {
+      "sha256": "602929cec81363350dc205e37782ed3685d91e38b7fbb6820417f01d97b6908c",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "3050e54b595931dd46722392.webp": {
+      "sha256": "3050e54b595931dd46722392fd3968e9f891c2b19d7f003df3e0fc04f32ce27c",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/zone7/irwin-krog.glb",
+          "sha256": "6360e7f81519162915373ec7b543cb9a134562726166e7cf7149d3cddd514660",
+          "credits": "assets/landmarks/zone7/provenance.json"
+        }
+      ]
+    },
+    "332c01f836ab1ac6439129af.webp": {
+      "sha256": "332c01f836ab1ac6439129afbcb916ae33a07b231d33f3b1c1265f3c170e9cf9",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "04696100c62d00b50f70ae3f.webp": {
+      "sha256": "04696100c62d00b50f70ae3f29d5962e1730fb26d6fc5da47fee9a54ec7a2629",
+      "inputs": [
+        {
+          "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",
+          "sha256": "54dc093108466b145cf20b42b134d0b39cdcc28de26785842d199fe7bba177dc",
+          "credits": "assets/landmarks/highland-steel/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "f12c2e1a053e6d2ca4dc585e.webp": {
+      "sha256": "f12c2e1a053e6d2ca4dc585e09094a0476670644f6d9962a9fb4c93a76dd1e59",
+      "inputs": [
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    },
+    "0bcb2ae687feda2dd54dde48.webp": {
+      "sha256": "0bcb2ae687feda2dd54dde48cd315b1843601aa1576557024468e1349d7d5ccf",
+      "inputs": [
+        {
+          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
+          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
+          "credits": "assets/landmarks/mcgruder/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
+          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
+          "credits": "assets/landmarks/painted-park/provenance.json"
+        }
+      ]
+    }
+  }
+}

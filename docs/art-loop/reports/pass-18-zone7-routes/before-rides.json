@@ -1,0 +1,188 @@
+{
+  "browser": "153.0.8010.12",
+  "spawn": {
+    "position": [
+      -146.33631051118365,
+      33.302496362996436,
+      773.0397547005764
+    ],
+    "yaw": -1.7899972818401404
+  },
+  "speed": 2.6,
+  "tiers": {
+    "high": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "query": "level=beltline&run=free&quality=high&skater=nia&mute=1&facts=offline&npcs=0&cars=0&skaters=0&governor=0&wind=0&camfx=0&minimap=0&fullmap=0&intro=0&teach=0&buildin=0&time=14&weather=clear&season=summer&date=10-15&landmarkload=all",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "high",
+      "look": "pbr",
+      "readyMs": 3409.8,
+      "startup": {
+        "frames": 120,
+        "fps": 58.07,
+        "p95": 16.8,
+        "p99": 33.4,
+        "worst": 33.4,
+        "over25": 4
+      },
+      "poses": [
+        {
+          "frame": 60,
+          "position": [
+            -147.54639401292027,
+            33.36955685868226,
+            778.470120981211
+          ],
+          "camera": [
+            -145.95785080175605,
+            36.08852761993272,
+            771.3384088990019
+          ]
+        },
+        {
+          "frame": 220,
+          "position": [
+            -152.24830526632906,
+            33.67078709453956,
+            801.4215000676496
+          ],
+          "camera": [
+            -150.8195612887571,
+            36.428368341469714,
+            793.7894792012223
+          ]
+        },
+        {
+          "frame": 360,
+          "position": [
+            -155.82821161942,
+            33.89888709624604,
+            822.0037085094363
+          ],
+          "camera": [
+            -154.49938843313686,
+            36.68782070857832,
+            814.2241074368831
+          ]
+        },
+        {
+          "frame": 480,
+          "position": [
+            -158.7633041101117,
+            34.12328378693226,
+            839.2783479538781
+          ],
+          "camera": [
+            -157.46537824306125,
+            36.91510861420792,
+            831.6555114123728
+          ]
+        }
+      ],
+      "packageState": "ready",
+      "ride": {
+        "frames": 420,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0
+      },
+      "end": [
+        -160.0566300877512,
+        34.19046172828255,
+        846.8793852572868
+      ]
+    },
+    "phone": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "query": "level=beltline&run=free&quality=phone&skater=nia&mute=1&facts=offline&npcs=0&cars=0&skaters=0&governor=0&wind=0&camfx=0&minimap=0&fullmap=0&intro=0&teach=0&buildin=0&time=14&weather=clear&season=summer&date=10-15&landmarkload=all",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "quality": "phone",
+      "look": "pbr",
+      "readyMs": 1497.2,
+      "startup": {
+        "frames": 120,
+        "fps": 45,
+        "p95": 66.6,
+        "p99": 100,
+        "worst": 166.7,
+        "over25": 12
+      },
+      "poses": [
+        {
+          "frame": 60,
+          "position": [
+            -147.54639401292027,
+            33.36955685868226,
+            778.470120981211
+          ],
+          "camera": [
+            -145.95785080175605,
+            36.08852761993272,
+            771.3384088990019
+          ]
+        },
+        {
+          "frame": 220,
+          "position": [
+            -152.24830526632906,
+            33.67078709453956,
+            801.4215000676496
+          ],
+          "camera": [
+            -150.8195612887571,
+            36.428368341469714,
+            793.7894792012223
+          ]
+        },
+        {
+          "frame": 360,
+          "position": [
+            -155.82821161942,
+            33.89888709624604,
+            822.0037085094363
+          ],
+          "camera": [
+            -154.49938843313686,
+            36.68782070857832,
+            814.2241074368831
+          ]
+        },
+        {
+          "frame": 480,
+          "position": [
+            -158.7633041101117,
+            34.12328378693226,
+            839.2783479538781
+          ],
+          "camera": [
+            -157.46537824306125,
+            36.91510861420792,
+            831.6555114123728
+          ]
+        }
+      ],
+      "packageState": "ready",
+      "ride": {
+        "frames": 420,
+        "fps": 60,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over25": 0
+      },
+      "end": [
+        -160.0566300877512,
+        34.19046172828255,
+        846.8793852572868
+      ]
+    }
+  }
+}

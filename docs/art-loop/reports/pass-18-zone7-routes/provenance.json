@@ -1,0 +1,13 @@
+{
+  "tool": "Node 24.22.2, Vite, Three.js, Playwright headless Chromium 153.0.8010.12, ANGLE Metal on Apple M4 Max",
+  "prompt": "Check all eight Zone 7 routes and reproduce the historical south fence failure. Compare the Irwin crossing on matched desktop and emulated phone rides before and after correcting the scripted inputs.",
+  "credits": "Skate ATL game and assets, including assets/landmarks/zone7/provenance.json. Eastside map data © OpenStreetMap contributors, ODbL. No new art.",
+  "date": "2026-12-16",
+  "base": "54c915f29b6ef6f7d40c9b50ad52821dd2cb6def",
+  "branch": "codex/pass-18-zone7-routes",
+  "files": {
+    "*-high.jpg, *-phone.jpg, *-rides.json": "capture.mjs, production builds, frame 220 of the same Nia ride. Before uses the baseline build. After uses the rebuild. Both screenshots taken separately from timing.",
+    "before-auburn.jpg, before-euclid.jpg": "Original plans on Vite dev with Krog preloaded and the original manual clock. Final sample from the diagnostic replay, 1280 × 720.",
+    "after-auburn.jpg, after-euclid.jpg, crossingMarketSouth.jpg": "scripts/zone7/verify.mjs on Vite dev, final samples at 1280 × 720. The camera follows each corrected route to its new endpoint."
+  }
+}

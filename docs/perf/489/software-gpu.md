@@ -73,4 +73,4 @@ Mean (worst) frame inside each stage's wall time:
 
 PR #609 ran the 5 approaches on the cloud T4 with this stage trace (see [README.md](README.md)). The longest synchronous call there was 7.4 ms (a compile), below a 16.7 ms frame. The long pauses came from the first use of the near NPC outfits, not from the bridge package. PR #609 fixed them. The phone is out of scope (#469).
 
-Data: `runs/before.json`.
+Data for the SwiftShader tables above: `runs/before.json`.

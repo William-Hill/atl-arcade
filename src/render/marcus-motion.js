@@ -2,7 +2,7 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 import { DANCE_CLIPS } from "./skater-anim.js";
 
 // Release the rolling skate in time for the step or the low seat.
-const entryBeats = { dance_swagsurf: 0.45, dance_sitspin: 0.55 };
+const entryBeats = { dance_spin: 0.32, dance_swagsurf: 0.45, dance_sitspin: 0.55 };
 
 // The compact rig has rigid wheels but no terrain IK or separate wheel
 // material. Cache the rigid vertices in foot space once on model load.

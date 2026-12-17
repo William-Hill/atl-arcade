@@ -4737,6 +4737,12 @@ Drive the smile from the playing clip’s beat so a held dance stays in sync acr
 
 Run `npm run eval:surf` on flat ground to check the stepping side, rolling support, fingertip travel, head follow-through, expression and dip at 90, 115 and 130 BPM. At 90 BPM on desktop the wrist midpoint drops 73 cm on the opening sweep and 79 cm on the return for Nia, and 83 and 89 cm for Marcus. The original readability scores in #510 are 4/10 and 6/10. Use the #451 rubric for independent rescoring and include the move in Atlanta skater review before release.
 
+## 2026-12-16 — Balance Toe Spin on the moving front wheels (#629, pass 13)
+
+Use the left front wheels as the pivot on both skaters. The toe stop clears the road while the right skate lifts, the arms gather and the support knee straightens. Generate one beat per player rig on load. Sample the clip at the same fraction of the scoring window as the body turn, then blend from the last pose on release. This keeps repeated turns synchronized when a beat ends between simulation ticks. Continue compact ground correction through the jump tick. Keep the controller, turn rate and 160-point award unchanged.
+
+The [study and matched rides](art-loop/reports/pass-13-toe-spin/README.md) measure the contact patch relative to player travel. All four rigs stay within 1 mm of center on flat repeated turns after entry. The original #451 scores were 1 for Marcus and 2 for Nia. Fresh independent scores under #510 and Atlanta skater approval under #22 remain release gates.
+
 ## 2026-12-16 — Carry Smooth Quad through both edges (#628, pass 10)
 
 The 12.16° wrap error on compact Nia came from her left hand. Both ankles also jumped. On the other rigs the end rotations already matched, but the long take tipped the skates and returned to standing mid-hold. Sample a two-beat glide on each player rig at load time. Let the pelvis lead a shallow stagger and the shoulders follow, with both trucks rolling down the trail. Bisect the neighboring keys at the wrap to match velocity as well as pose.

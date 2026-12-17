@@ -9,6 +9,7 @@ import { prepareMarcusDetail } from "./marcus-detail.js";
 import { compactMarcusFace, marcusControls } from "./marcus-model.js";
 import { marcusDances } from "./marcus-dances.js";
 import { prepareFingers } from "./marcus-fingers.js";
+import { withToeSpin } from "./toe-spin.js";
 import { withSmoothQuad } from "./smooth-quad.js";
 import { withSwagSurf } from "./swag-surf.js";
 import { attachFace } from "./skater-face.js";
@@ -312,6 +313,7 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
     }
     model.animations = withSwagSurf(model);
     model.animations = withSmoothQuad(model);
+    model.animations = withToeSpin(model, small);
     if (name === "marcus") model.animations = marcusDances(model, small, Boolean(updateDetail));
   }
   return model;

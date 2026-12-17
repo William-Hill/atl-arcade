@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-16",
+  "issue": 629,
+  "tool": "Playwright Chromium, Three.js game and #618 replay stage, ImageMagick, FFmpeg",
+  "prompt": "Compare the original and revised Toe Spin on Nia and Marcus from the Eastside chase camera and a fixed front-quarter footwork camera at normal speed.",
+  "credits": "Skate ATL game assets. Map data © OpenStreetMap contributors https://www.openstreetmap.org/copyright. No external footage, audio or generated art included.",
+  "base": "3dfeb6158cef225435d1859f697983a1a4bf3b9f",
+  "revision": "Local codex/pass-13-toe-spin",
+  "media": [
+    "nia-high.mp4",
+    "nia-high.jpg",
+    "nia-phone.mp4",
+    "nia-phone.jpg",
+    "marcus-high.mp4",
+    "marcus-high.jpg",
+    "marcus-phone.mp4",
+    "marcus-phone.jpg"
+  ],
+  "method": "method.md",
+  "sources": "reference.md",
+  "timing": "100 BPM, 115 frames per film at 30 fps. Stills at 1.33 s."
+}

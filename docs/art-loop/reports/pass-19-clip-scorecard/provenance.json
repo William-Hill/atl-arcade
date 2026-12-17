@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-17",
+  "base": "5e07d6ecc60a3fb2119945fd5ed73cc60756938b",
+  "tool": "Node 24.22.2, Playwright Chromium 153.0.8010.12, Three.js, Vitest and read-only GitHub queries",
+  "prompt": "Reconstruct the 26 historical #451 cells below 5, compare with #510 and route each pair without rescoring.",
+  "credits": "Skate ATL project models, greybox, films and raw judge records. Checklist excerpt from William-Hill/atl-arcade #510. No generated art or paid assets.",
+  "film": "be2c02da4596d3dad9037fd065b703c8a7919f4a",
+  "assets": "e9293dc5d7308227ead5e1a998f7bcc98753b014",
+  "scoresSha256": "a8c366d6f334b53ff8fa2fd15218fe52910650958c81466c877759d2afd80489",
+  "github": {
+    "issues": [
+      22,
+      116,
+      329,
+      447,
+      451,
+      458,
+      459,
+      510,
+      621,
+      623,
+      626,
+      627,
+      629,
+      630
+    ],
+    "pull": [
+      577,
+      588,
+      589,
+      600,
+      601,
+      606,
+      632,
+      644,
+      649,
+      653,
+      654
+    ]
+  },
+  "frames": {
+    "marcus-dance_spin": {
+      "cell": "fixed 0.43 s",
+      "sha256": "1a8c295dbbb3672e9af32c3aa305aac51eb132086e825abd3053ed2f37618444"
+    },
+    "marcus-air_rocket": {
+      "cell": "close 0.10 s",
+      "sha256": "504c185083aea89bfcb21ec700820b4aa6afceae55656460cbe1d7ae99b78dec"
+    },
+    "nia-air_rocket": {
+      "cell": "play 0.33 s",
+      "sha256": "a0d0c1bd0270048b8f1685084ea23c044ab5e3c70a29c7b3792e0602b4fdc133"
+    },
+    "nia-dance_spin": {
+      "cell": "close 0.50 s",
+      "sha256": "9f8beef18303ec938bb40eda6f0a63c01c051a7579df859e2d609756905c8837"
+    },
+    "marcus-air_liukang": {
+      "cell": "close 0.30 s",
+      "sha256": "e95649adf96f650444804747ec9941c367ae585fba65d15fe7144e060dadbe28"
+    },
+    "marcus-dance_sitspin": {
+      "cell": "fixed 0.43 s",
+      "sha256": "48c0b929ff351a8b7e60e60cd835c2414f1aaf5242d929d13459aa8a1e3fb071"
+    },
+    "nia-air_liukang": {
+      "cell": "close 0.30 s",
+      "sha256": "3ab4173e55a8d849c99eb8f4045bdbe5776a3248f759a94f8002a6c204befbc8"
+    },
+    "nia-air_mute": {
+      "cell": "close 0.10 s",
+      "sha256": "0940916fd95e00af3086ab975261f2b4118ef50fcabe30fbc3bd73869e53eb31"
+    },
+    "nia-dance_crisscross": {
+      "cell": "close 0.60 s",
+      "sha256": "268ee1b26b33fd5319e0efa78d95e003596a9e5270499fbceee740aab1a2c20a"
+    },
+    "marcus-air_japan": {
+      "cell": "close 0.30 s",
+      "sha256": "1191120942d0a979aa010307280516e16603b5cdd3ae89e8a6f4c40071f170c8"
+    },
+    "marcus-air_mute": {
+      "cell": "close 0.50 s",
+      "sha256": "de30b3683eb458cd1b82bc432397fec0a21ef0da888a2daa3a05075037337161"
+    },
+    "marcus-air_tuckknee": {
+      "cell": "close 0.30 s",
+      "sha256": "19b01342dbefdcaaaee69f54c5372394dbbfbb3af53bb86140efa22f8d01b86c"
+    },
+    "marcus-dance_jamgroove": {
+      "cell": "fixed 2.73 s",
+      "sha256": "e9145cdb1e12f914521102d668221c3b4a8bf5d2fbf17fea89c8a9746a37244e"
+    },
+    "marcus-dance_jamstep": {
+      "cell": "close 1.49 s",
+      "sha256": "3ac1da63b425e142513e92e8199120cca6ae3b30e556bce3f0f4e502befa3fa1"
+    },
+    "marcus-grind_frontside": {
+      "cell": "close 0.20 s",
+      "sha256": "d1eb8837aeb0a9af104488e02d6f778ef62bf8e3c403d155e419ba94263696b6"
+    },
+    "marcus-grind_unity": {
+      "cell": "close 0.60 s",
+      "sha256": "a41dd1c55e591df55f8b0c46398e3102cfb7ba4ba420941925cf7623afb939a2"
+    },
+    "nia-air_japan": {
+      "cell": "close 0.50 s",
+      "sha256": "7bff304de8e52f7379b4962529ace59288e9c22984a0d57fffa41b3f807a3506"
+    },
+    "nia-air_tuckknee": {
+      "cell": "close 0.50 s",
+      "sha256": "9cacf529e4de3ad9b200f0f9bd8fba4df1fece15ecf7757773de095852eaf1f3"
+    },
+    "nia-dance_sitspin": {
+      "cell": "fixed 0.43 s",
+      "sha256": "03d7345b2b2d79f2ef1cea0c15ba7ab6fa182611ce5b7af436d5b910ebb1a480"
+    },
+    "nia-dance_swagsurf": {
+      "cell": "fixed 0.00 s",
+      "sha256": "922931c3f0c92b23c754ee68c6fe6cd60d27822933989f71d8731ca3b24fb4fc"
+    },
+    "nia-grind_frontside": {
+      "cell": "play 0.70 s",
+      "sha256": "ee277eef112c886d60d7ce460a54973825702efe3eb944aed58c21af38c90f9a"
+    },
+    "nia-grind_makio": {
+      "cell": "play 0.70 s",
+      "sha256": "32811c9bf4c17fa35ccbdf4a87c3ad7a768cd81c50ed564e0f827de312e48a79"
+    },
+    "nia-grind_royale": {
+      "cell": "close 0.60 s",
+      "sha256": "5625e3a81c54e676b865214ca377498d7a925134fa13e80601c682c7b53926a7"
+    },
+    "nia-grind_soul": {
+      "cell": "close 0.60 s",
+      "sha256": "38f49229c630fe54413af0c846510d130738cef3d9f95ca1a8531b9374c20cb2"
+    },
+    "nia-manual": {
+      "cell": "close 0.38 s",
+      "sha256": "816703665fb6e59ae585bc45af9f0632763fc60f03b310c9793e1d55a24e57bb"
+    },
+    "nia-manual_toe": {
+      "cell": "close 0.38 s",
+      "sha256": "7381a6c67d6b09de3eef3ec633b1d5d65e172c291d812fa8de48140a510c4155"
+    }
+  }
+}

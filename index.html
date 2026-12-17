@@ -27,6 +27,12 @@
   <meta name="twitter:image" content="https://skate-atl.vercel.app/share/skate-atl-card-1200x630.jpg" />
   <meta name="twitter:image:alt" content="The Skate ATL logo over Nia, a roller skater, on the BeltLine Eastside Trail on a sunny day." />
   <link rel="stylesheet" href="/src/shell.css" />
+  <script>
+    // The ?fps=1 load lines (#469) count every file before the first frame.
+    // The browser keeps only 250 resource timings by default, and the dev
+    // server loads more files than that, so keep up to 2000 for the readout.
+    if (/[?&]fps=1(&|$)/.test(location.search)) performance.setResourceTimingBufferSize(2000);
+  </script>
 </head>
 <body>
   <!-- The load screen (#74): plain markup and inline CSS, so it shows at

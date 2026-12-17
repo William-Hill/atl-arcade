@@ -92,7 +92,7 @@ describe("first-frame bytes (#561)", () => {
     expect(optionValue([], "budget")).toBe(null);
     expect(optionValue([], "repeat", "1")).toBe("1");
     expect(optionValue(["--repeat", "3"], "repeat", "1")).toBe("3");
-    expect(optionValue(["--extra", "&skaterfetch=now"], "extra", "")).toBe("&skaterfetch=now");
+    expect(optionValue(["--extra", "&npcseed=1"], "extra", "")).toBe("&npcseed=1");
     expect(() => optionValue(["--preview", "--budget"], "budget")).toThrow(/--budget needs a value/);
     expect(() => optionValue(["--paths", "--preview"], "paths", "all")).toThrow(/--paths needs a value/);
   });

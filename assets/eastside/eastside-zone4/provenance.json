@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-15",
+  "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "credits": "Original artists, references and licenses in the input provenance files below.",
+  "files": {
+    "bernina-south.glb": {
+      "sha256": "bb733ea17b8b45fcf10a13385190b08b1046aed70a2a8d27add30d513df5b01b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
+          "sha256": "20bc39a3067d4e7478231fdabfa0d4706b4b16a6dada778d2961792106126e78",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "freedom-west.glb": {
+      "sha256": "da52f5f1229561d0f9515b850542d27a93533985c28971a4206384891d72b28b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/freedom-west.glb",
+          "sha256": "0f01566fc0b036cf1a72c994ff2aa74682d375572f304641e488d325d04b6ecb",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "highland-current.glb": {
+      "sha256": "7e9f48a85c5d563e5126ef058a078508e9b9f2cf6b8513185a3144ff659e0720",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-current.glb",
+          "sha256": "6b2f7b5720f1f24aefb941b5fdc4dfacac59ea0ae6dd8151f3504b04c9034e15",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "highland-landings.glb": {
+      "sha256": "065383abad10556b08cf267ab3e03ee54617d823afdfc460a9ccdd34980758b4",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
+          "sha256": "fb66f74945043bf70cf8979c787ffc41c532cd57b204350988106fb7167a0d29",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    },
+    "south-trail.glb": {
+      "sha256": "0d77df5692f5d3e65eee236055fc6d5cf7d2acaa482229c8e1cb93f1ca8d5d06",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone4/south-trail.glb",
+          "sha256": "42fc7d3dbc9b37254a1e4986324ffa3f56bc54ef0bb565eaa1243d887b645186",
+          "credits": "assets/landmarks/eastside-zone4/provenance.json"
+        }
+      ]
+    }
+  }
+}

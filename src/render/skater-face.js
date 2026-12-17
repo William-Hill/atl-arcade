@@ -125,6 +125,7 @@ export async function attachFace(meshes, name = "nia") {
   const face = { eyes: spec.eyes.states[0], mouth: spec.mouth.states[0], meshes: targets };
   face.set = (eyes, mouth, dt, state) => {
     // Use the closest painted pose for the modeled lids on the compact rig.
+    if (state?.surf && state.jawOpen < 0.53) mouth = "smile";
     if (state?.blink) eyes = state.blink;
     else if (state?.squint > 0.75) eyes = "closed";
     else if (state?.squint > 0.25 || state?.intent > 0.5) eyes = "half";

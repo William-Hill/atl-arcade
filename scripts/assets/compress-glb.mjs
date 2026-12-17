@@ -7,8 +7,8 @@
 //   keys stored as normalized int16 quaternions.
 // - Static scene meshes can be simplified with --ratio <0-1> and --error.
 //   Open edges stay locked so the trail meshes meet their neighboring packs.
-// - Meshes: Draco again, with the same quantization as the Blender export
-//   (position 14, normal 10, texcoord 12, generic 12).
+// - Meshes: Draco again (position 14, normal 10, texcoord 12, generic 12).
+//   Use --position-bits 20 to retain millimeter gaps in large trail packages.
 //
 // Node names, materials and clip names are preserved. Mesh topology is
 // preserved when no simplification ratio is supplied.
@@ -16,7 +16,7 @@
 // The tools are not in package.json. Install them once, without saving:
 //   npm i --no-save @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 \
 //     @gltf-transform/functions@4.5.1 draco3dgltf@1.5.9 sharp@0.35.5
-//   node scripts/assets/compress-glb.mjs <in.glb> <out.glb> [--quality 82] [--normal-quality 88] [--max-size 1024] [--ratio 0.4] [--error 0.0008] [--clips]
+//   node scripts/assets/compress-glb.mjs <in.glb> <out.glb> [--quality 82] [--normal-quality 88] [--max-size 1024] [--ratio 0.4] [--error 0.0008] [--position-bits 20] [--clips]
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, KHRDracoMeshCompression } from "@gltf-transform/extensions";
 import { prune, resample, simplify, textureCompress } from "@gltf-transform/functions";
@@ -33,7 +33,7 @@ const opt = (name, def) => {
 const files = args.filter((a, i) => !a.startsWith("--") && !(args[i - 1]?.startsWith("--") && !flags.has(args[i - 1])));
 const [input, output] = files;
 if (!input || !output) {
-  console.error("usage: compress-glb.mjs <in.glb> <out.glb> [--quality 82] [--normal-quality 88] [--max-size 1024] [--ratio 0.4] [--error 0.0008] [--clips]");
+  console.error("usage: compress-glb.mjs <in.glb> <out.glb> [--quality 82] [--normal-quality 88] [--max-size 1024] [--ratio 0.4] [--error 0.0008] [--position-bits 20] [--clips]");
   process.exit(1);
 }
 // gltf-transform picks the format from the extension: a path not ending in
@@ -48,7 +48,11 @@ const maxSize = opt("--max-size", 0);
 const clips = args.includes("--clips");
 const ratio = opt("--ratio", 1);
 const error = opt("--error", 0.0008);
+const positionBits = opt("--position-bits", 14);
 if (!(ratio > 0 && ratio <= 1 && error >= 0)) throw new Error("Expected --ratio in (0, 1] and a nonnegative --error");
+if (!Number.isInteger(positionBits) || positionBits < 1 || positionBits > 30) {
+  throw new Error("Expected --position-bits to be an integer from 1 to 30");
+}
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   "draco3d.decoder": await draco3d.createDecoderModule(),
@@ -101,7 +105,7 @@ doc
   .setRequired(true)
   .setEncoderOptions({
     method: KHRDracoMeshCompression.EncoderMethod.EDGEBREAKER,
-    quantizationBits: { POSITION: 14, NORMAL: 10, TEX_COORD: 12, COLOR: 8, GENERIC: 12 },
+    quantizationBits: { POSITION: positionBits, NORMAL: 10, TEX_COORD: 12, COLOR: 8, GENERIC: 12 },
   });
 
 const after = {

@@ -9,12 +9,12 @@ import { RALPH_BRIDGE } from "../level/geo/zone3/placements.js";
 export const ZONE3_BRIDGE_IDS = [RALPH_BRIDGE];
 
 const assets = [
-  { name: "ralph-mcgill", bounds: [180, 267, -356, -268], url: new URL("../../assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb", import.meta.url) },
-  { name: "corridor", bounds: [235, 345, -283, -29], url: new URL("../../assets/landmarks/eastside-zone3/corridor.glb", import.meta.url) },
-  { name: "skatepark", bounds: [213, 327, -134, 29], url: new URL("../../assets/landmarks/eastside-zone3/skatepark.glb", import.meta.url) },
-  { name: "freedom", bounds: [235, 410, -30, 89], url: new URL("../../assets/landmarks/freedom-spawn/freedom-spawn.glb", import.meta.url) },
-  { name: "arboretum", preload: 70, bounds: [300, 355, 74, 151], url: new URL("../../assets/landmarks/freedom-south/freedom-south-pbr.glb", import.meta.url) },
-  { name: "south-join", bounds: [277, 486, 50, 195], url: new URL("../../assets/landmarks/eastside-zone3/south-join.glb", import.meta.url) },
+  { name: "ralph-mcgill", bounds: [180, 267, -356, -268], url: new URL("../../assets/eastside/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb", import.meta.url) },
+  { name: "corridor", bounds: [235, 345, -283, -29], url: new URL("../../assets/eastside/eastside-zone3/corridor.glb", import.meta.url) },
+  { name: "skatepark", bounds: [213, 327, -134, 29], url: new URL("../../assets/eastside/eastside-zone3/skatepark.glb", import.meta.url) },
+  { name: "freedom", bounds: [235, 410, -30, 89], url: new URL("../../assets/eastside/freedom-spawn/freedom-spawn.glb", import.meta.url) },
+  { name: "arboretum", preload: 70, bounds: [300, 355, 74, 151], url: new URL("../../assets/eastside/freedom-south/freedom-south-pbr.glb", import.meta.url) },
+  { name: "south-join", bounds: [277, 486, 50, 195], url: new URL("../../assets/eastside/eastside-zone3/south-join.glb", import.meta.url) },
 ];
 
 const preloadMeters = 120;

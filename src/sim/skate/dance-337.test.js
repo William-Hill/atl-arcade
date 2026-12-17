@@ -10,6 +10,7 @@ const EXPECTED = {
   "Jam Groove": [2, 150],
   "Drumline Count": [2, 150],
   "Jam Step": [2, 150],
+  "A-Town Stomp": [4, 300],
   "Bankhead Bounce": [2, 150],
   "Walk It Out": [2, 150],
   "The Prep": [2, 150],

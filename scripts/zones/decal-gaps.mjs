@@ -9,7 +9,7 @@
 // groove sheet, and a mesh that lies on it is paint. A groove sheet with
 // triangles above the pavement shows as dark marks on it: an art fault.
 import { readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { posix } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
@@ -21,7 +21,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
+    const path = posix.join(dir, name);
     return statSync(path).isDirectory() ? files(path) : path.endsWith(".glb") ? [path] : [];
   });
 }

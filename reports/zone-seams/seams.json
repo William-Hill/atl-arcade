@@ -172,6 +172,96 @@
       "factor": 0,
       "units": 0
     },
+    "Eastside Zone 2 gateway/Trail_Angier_brushed_pale_concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_control_joints": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_ochre_tactile_panels": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 gateway/Trail_Angier_warm_white_crossing": {
+      "decal": "over",
+      "offset": true,
+      "factor": 0,
+      "units": -2
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Bank": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Concrete": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Gold_Blooms": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_Seeds": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Porous_Shoulder": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_1": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_2": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
+    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_3": {
+      "decal": null,
+      "offset": false,
+      "factor": 0,
+      "units": 0
+    },
     "Eastside Zone 2 legacy-common-ground/Trail_Angier_Bank": {
       "decal": null,
       "offset": false,
@@ -244,96 +334,6 @@
       "factor": 0,
       "units": 0
     },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Bank": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Concrete": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Gold_Blooms": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_1": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_2": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_3": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Grass_Seeds": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Porous_Shoulder": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_1": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_2": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 legacy-factory/Trail_Angier_Shrub_3": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_brushed_pale_concrete": {
-      "decal": null,
-      "offset": false,
-      "factor": 0,
-      "units": 0
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_control_joints": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_ochre_tactile_panels": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
-    "Eastside Zone 2 gateway/Trail_Angier_warm_white_crossing": {
-      "decal": "over",
-      "offset": true,
-      "factor": 0,
-      "units": -2
-    },
     "Eastside Zone 2 east/Trail_Angier_brushed_pale_concrete": {
       "decal": null,
       "offset": false,
@@ -350,58 +350,58 @@
   "flips": {
     "north-approach": {
       "before": {
-        "artGroundPixels": 66320,
-        "groundFlips": 493,
-        "decalPixels": 201,
-        "decalFlips": 136
+        "artGroundPixels": 66372,
+        "groundFlips": 289,
+        "decalPixels": 36,
+        "decalFlips": 12
       },
       "after": {
-        "artGroundPixels": 66316,
-        "groundFlips": 477,
-        "decalPixels": 150,
-        "decalFlips": 114
+        "artGroundPixels": 66373,
+        "groundFlips": 289,
+        "decalPixels": 30,
+        "decalFlips": 11
       }
     },
     "south-approach": {
       "before": {
-        "artGroundPixels": 174182,
-        "groundFlips": 745,
-        "decalPixels": 4514,
-        "decalFlips": 453
+        "artGroundPixels": 133903,
+        "groundFlips": 411,
+        "decalPixels": 3715,
+        "decalFlips": 422
       },
       "after": {
-        "artGroundPixels": 174182,
-        "groundFlips": 749,
-        "decalPixels": 4446,
-        "decalFlips": 436
+        "artGroundPixels": 133882,
+        "groundFlips": 414,
+        "decalPixels": 3651,
+        "decalFlips": 412
       }
     },
     "south-landing": {
       "before": {
-        "artGroundPixels": 141668,
-        "groundFlips": 350,
-        "decalPixels": 2108,
-        "decalFlips": 528
+        "artGroundPixels": 91858,
+        "groundFlips": 233,
+        "decalPixels": 2160,
+        "decalFlips": 541
       },
       "after": {
-        "artGroundPixels": 141668,
-        "groundFlips": 350,
-        "decalPixels": 1961,
-        "decalFlips": 520
+        "artGroundPixels": 91858,
+        "groundFlips": 228,
+        "decalPixels": 2008,
+        "decalFlips": 531
       }
     },
     "landing-overhead": {
       "before": {
-        "artGroundPixels": 28669,
-        "groundFlips": 772,
-        "decalPixels": 3108,
-        "decalFlips": 970
+        "artGroundPixels": 23991,
+        "groundFlips": 595,
+        "decalPixels": 2473,
+        "decalFlips": 735
       },
       "after": {
-        "artGroundPixels": 28675,
-        "groundFlips": 390,
-        "decalPixels": 1073,
-        "decalFlips": 349
+        "artGroundPixels": 23919,
+        "groundFlips": 146,
+        "decalPixels": 734,
+        "decalFlips": 171
       }
     }
   },
@@ -413,52 +413,52 @@
   "ride": [
     {
       "meters": 0,
-      "artGroundPixels": 66316,
-      "groundFlips": 383,
-      "decalPixels": 17,
-      "decalFlips": 6
+      "artGroundPixels": 66373,
+      "groundFlips": 289,
+      "decalPixels": 30,
+      "decalFlips": 11
     },
     {
       "meters": 4,
-      "artGroundPixels": 171154,
-      "groundFlips": 613,
-      "decalPixels": 24,
-      "decalFlips": 10
+      "artGroundPixels": 122407,
+      "groundFlips": 421,
+      "decalPixels": 34,
+      "decalFlips": 13
     },
     {
       "meters": 8,
-      "artGroundPixels": 253407,
-      "groundFlips": 523,
-      "decalPixels": 43,
-      "decalFlips": 20
+      "artGroundPixels": 193017,
+      "groundFlips": 334,
+      "decalPixels": 67,
+      "decalFlips": 27
     },
     {
       "meters": 12,
-      "artGroundPixels": 141565,
-      "groundFlips": 422,
-      "decalPixels": 177,
-      "decalFlips": 55
+      "artGroundPixels": 93685,
+      "groundFlips": 1449,
+      "decalPixels": 1196,
+      "decalFlips": 1067
     },
     {
       "meters": 16,
-      "artGroundPixels": 124289,
-      "groundFlips": 758,
-      "decalPixels": 592,
-      "decalFlips": 39
+      "artGroundPixels": 83542,
+      "groundFlips": 289,
+      "decalPixels": 92,
+      "decalFlips": 22
     },
     {
       "meters": 20,
-      "artGroundPixels": 207659,
-      "groundFlips": 371,
-      "decalPixels": 64,
-      "decalFlips": 19
+      "artGroundPixels": 151186,
+      "groundFlips": 167,
+      "decalPixels": 73,
+      "decalFlips": 25
     },
     {
       "meters": 24,
-      "artGroundPixels": 166213,
-      "groundFlips": 236,
-      "decalPixels": 161,
-      "decalFlips": 64
+      "artGroundPixels": 116291,
+      "groundFlips": 433,
+      "decalPixels": 183,
+      "decalFlips": 77
     }
   ],
   "groundOverArt": {

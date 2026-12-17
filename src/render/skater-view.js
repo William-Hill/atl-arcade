@@ -3,7 +3,8 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
 import { leanClip, restFrom } from "./lean-clip.js";
@@ -39,7 +40,7 @@ const MAX_TURN_STEP = 0.5;
 //   `sampleGround(x, z, y)`, the level ground sampler.
 // - fxScale: the scale of the procedural layers (#291). The default reads
 //   the page.
-export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale() } = {}) {
+export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGround = null, grindables = [], fxScale: fxLevel = pageFxScale(), strideLayer = null } = {}) {
   const group = new THREE.Group();
   group.name = "skater";
   const bodyLength = SKATER_BODY.height - 2 * SKATER_BODY.radius;
@@ -167,8 +168,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     }
     if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
-    if (!marcus && blend && name === ATL_RYDIN.clip && fade > 0) {
-      fade = 0.8 * beatLength(bpm);
+    if (!marcus && blend && fade > 0) {
+      if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
+      if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
     }
     const w0 = blend?.weights[name] ?? 0;
     // A clip with no weight starts again. A clip that still fades out
@@ -356,6 +358,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     return gap > -lift && gap < 0.16;
   }
 
+  // The Stomp has a short flight inside a grounded dance. Follow the
+  // mixer clock through speed changes, interruptions and crossfades.
+  function danceLift() {
+    const weight = blend.weights.dance_atownstomp;
+    return weight ? weight * stompLift(actions.get("dance_atownstomp").time / ANIM.clipBeat) : 0;
+  }
+
   // The compact rig skips terrain IK. Carry its lowest wheel along the
   // controller floor and ease the correction out on other moves.
   function settleCompactRoll(state) {
@@ -365,10 +374,12 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
+    // Keep support through a stop or the first frame of a jump out of the dip.
+    if (blend.weights.dance_swagsurf && (blend.weights.idle || state.justJumped)) rolling = 1;
     // Even a late grab can still carry a little air weight at contact.
     if (marcus && groupOf(anim.clip) === "land") rolling = 1;
     const gap = skateHeight() - state.position[1];
-    if (canSettle(gap)) group.position.y += (0.0005 - gap) * rolling;
+    if (canSettle(gap)) group.position.y += (0.0005 + danceLift() - gap) * rolling;
   }
 
   // After clip blending, lean and ankle tilt, place the lowest wheel
@@ -398,10 +409,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         moveAnkle(low, target);
       }
     }
-    group.position.y += 0.0005 - gap - lower;
+    const lift = danceLift();
+    group.position.y += 0.0005 + lift - gap - lower;
     // Remaining clearance above the support skate after the glide correction.
     const clearance = difference - correction;
-    return left > right ? [clearance, 0] : [0, clearance];
+    return left > right ? [clearance + lift, lift] : [lift, clearance + lift];
   }
 
   function applyFootIk(state) {
@@ -702,6 +714,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           rig.apply(fx);
         }
         marcus?.transfer(dt * timeScale);
+        // The offline stride eval can add a pose before the normal contact solve.
+        if (stride && strideLayer) strideLayer({ state, stride, blend, lean, legs, saveBone, moveAnkle });
         const ikReady = ikOn && legs && ground;
         let wheelClearance;
         ikWeight = ikReady && state.state !== "grind" ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;
@@ -711,7 +725,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (model.controls?.wheelGaps && !frozen) wheelClearance = settleWheels(state);
           ikMs = performance.now() - t0;
         }
-        if (skateHeight && ground && state.state === "rolling") settleCompactRoll(state);
+        const surfTakeoff = state.justJumped && blend.weights.dance_swagsurf;
+        if (skateHeight && ground && (state.state === "rolling" || surfTakeoff)) settleCompactRoll(state);
         railMotion?.balance(state, blend, rail);
         model.controls?.flexBoots?.();
         model.contacts?.(state.state === "grind" ? null : ground);
@@ -720,7 +735,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           model.controls.rollWheels?.(state, dt, wheelClearance);
         }
         if (model.face) {
-          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend));
+          const clipBeat = (current?.time ?? 0) / ANIM.clipBeat;
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend), clipBeat);
           if (!frozen) model.controls?.gaze?.step(anim.yawRate, state.speed, dt, faceState);
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);

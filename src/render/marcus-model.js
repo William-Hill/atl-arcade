@@ -1,10 +1,45 @@
 import { prepareCurls } from "./marcus-curls.js";
 import { attachMarcusPortrait } from "./marcus-portrait.js";
-import { MathUtils } from "three";
+import { BufferAttribute, BufferGeometry, MathUtils } from "three";
 import { EYES, FACE, MOUTHS } from "./face-anim.js";
 import { bindShapes, fabricMotion, playerControls, wheelTravel } from "./player-controls.js";
 
-// Only the full player has shape keys. Blender exports the same list on
+// The compact portrait has painted lips. Lift their corners in bind
+// space, fading into the cheeks. Keep the shared source mesh pristine.
+export function compactMarcusFace(meshes) {
+  const head = meshes.find(mesh => mesh.material.name === "tripo_part_2_material");
+  if (!head) return null;
+  const source = head.geometry;
+  const position = source.attributes.position;
+  const smile = new BufferAttribute(new Float32Array(position.count * 3), 3);
+  smile.name = "SurfSmile";
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const distance = Math.hypot((Math.abs(x) - 0.027) / 0.028, (y - 1.587) / 0.034);
+    const lift = (1 - MathUtils.smoothstep(distance, 0, 1)) * MathUtils.smoothstep(z, 0.08, 0.11);
+    smile.setXYZ(i, Math.sign(x) * 0.004 * lift, 0.012 * lift, 0);
+  }
+  const geometry = new BufferGeometry();
+  geometry.attributes = { ...source.attributes };
+  geometry.setIndex(source.index);
+  geometry.morphTargetsRelative = true;
+  geometry.morphAttributes.position = [smile];
+  head.geometry = geometry;
+  head.updateMorphTargets();
+  return {
+    height: 1.64, meshes: [head], eyes: "open", mouth: "neutral",
+    set(eyes, mouth, dt, state) {
+      const goal = state?.surf ? 0.25 + 0.75 * state.lipRaise : 0;
+      const weight = dt == null ? goal : MathUtils.damp(head.morphTargetInfluences[0], goal, 14, dt);
+      head.morphTargetInfluences[0] = weight;
+      this.mouth = weight > 0.5 ? "smile" : "neutral";
+    },
+  };
+}
+
+// Only the full player has authored shape keys. Blender exports the same list on
 // each primitive, with zero deltas for the keys that do not affect it.
 export function marcusControls(meshes) {
   if (!meshes.some((m) => m.morphTargetDictionary?.HemDrop !== undefined)) return null;
@@ -45,7 +80,7 @@ export function marcusControls(meshes) {
       const relief = Math.sin(Math.PI * landingTime / FACE.landSmile);
       const focus = happy || landed ? 0 : Math.max(intent, gaze?.focus ?? 0);
       // A held viewer pose has no countdown. Keep its full expression.
-      const timed = cheering && state?.cheer > 0;
+      const timed = cheering && (state?.cheer > 0 || state?.surf);
       const cheerOpen = timed ? state.jawOpen : 1;
       const cheek = timed ? state.cheekRaise : 0;
       const lift = timed ? 0.52 + 0.15 * state.lipRaise : 0.67;

@@ -9,6 +9,12 @@
 export const NO_SOURCE = "no source yet";
 
 export const DANCE_ORIGINS = Object.freeze({
+  "A-Town Stomp": {
+    short: "Atlanta",
+    detail: "An Atlanta dance with two diagonal kicks and a hop to each side.",
+    sources: [{ name: "Ceech Hsu", url: "https://dancewithceech.com/blog/mastering-the-atl-stomp-rhythm-of-the-south" }],
+    lyricCheck: "open",
+  },
   "Bankhead Bounce": {
     short: "Bankhead, west Atlanta, 1995",
     detail: "From Bankhead, a neighborhood on the west side of Atlanta. Popular from 1995, with the A-Town Players and D-Roc.",

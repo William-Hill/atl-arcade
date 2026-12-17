@@ -90,3 +90,33 @@ test("with ?lateload=0 the same files start before the first frame", async ({ pa
   expect(early).toEqual(LATE);
   expect(errors).toEqual([]);
 });
+
+// A cache miss on any of these three programs stalls the first prop draw.
+// Check submissions instead of imposing T4 timing limits on software WebGL.
+test("High Eastside reuses the tree atlas, shadow and street prop programs on first draw", async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    window.treePrograms = [];
+    const gl = WebGL2RenderingContext.prototype;
+    const shaderSource = gl.shaderSource;
+    gl.shaderSource = function (shader, source) {
+      if (source.includes("uniform sampler2D uTreeAtlas;")) {
+        window.treePrograms.push({ type: source.match(/#define SHADER_TYPE (\w+)/)?.[1], time: performance.now() });
+      }
+      return shaderSource.call(this, shader, source);
+    };
+  });
+  await page.goto(`/?${QUERY.replace("quality=low", "quality=high")}`);
+  await page.waitForFunction(() => window.__atl?.level.props?.drawn > 0, null, { timeout: 180000 });
+  const result = await page.evaluate(() => ({
+    parallel: Boolean(document.getElementById("stage").getContext("webgl2").getExtension("KHR_parallel_shader_compile")),
+    first: performance.getEntriesByName("atl:first-frame")[0].startTime,
+    programs: window.treePrograms,
+    kinds: window.__atl.trees.impostorKinds,
+  }));
+  expect(errors).toEqual([]);
+  expect(result.kinds).toBeGreaterThan(0);
+  expect(result.programs.map((p) => p.type).sort()).toEqual(["MeshBasicMaterial", "MeshDepthMaterial", "MeshStandardMaterial"]);
+  if (result.parallel) expect(result.programs.filter((p) => p.time > result.first)).toEqual([]);
+});

@@ -96,7 +96,7 @@ describe("the dances of each skater", () => {
   it("lists the shared dances for every skater", () => {
     const groove = STYLE.moves[0];
     expect(dancesFor(groove, "nia").some((d) => d.skaters)).toBe(false);
-    expect(dancesFor(groove, "marcus").length).toBe(dancesFor(groove, "nia").length + 3);
+    expect(dancesFor(groove, "marcus").length).toBe(dancesFor(groove, "nia").length + 4);
   });
 });
 

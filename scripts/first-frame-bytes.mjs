@@ -7,7 +7,7 @@
 // Usage:
 //   node scripts/first-frame-bytes.mjs --base https://skate-atl.vercel.app [--paths all] [--out reports/first-frame/run.json] [--md out.md] [--budget docs/perf/budget.json]
 //   node scripts/first-frame-bytes.mjs --preview   (serves dist/ with `vite preview` and Brotli; run `npm run build` first)
-//   --extra "&skaterfetch=now" adds to the query of each path (the old skater order, as a control).
+//   --extra "&npcseed=1" adds to the query of each path.
 //
 // --paths takes a comma list of path ids (FIRST_FRAME_PATHS in
 // scripts/first-frame-lib.mjs) or "all". --budget makes the run fail when a

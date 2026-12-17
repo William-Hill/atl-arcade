@@ -1,4 +1,11 @@
 {
+  "ralphLanding": {
+    "date": "2026-12-14",
+    "tool": "Blender 5.3.0, scripts/zones/eastside-zone-2/bake.py -- east",
+    "prompt": "Keep the top stair and both handrails outside the Ralph McGill approach.",
+    "method": "Re-space the 40 steps along the same mapped line up to the trail shoulder. Retain the original landing elevation.",
+    "credits": "OpenStreetMap contributors, Beltline Access Line, way 496238155. Original references below."
+  },
   "runtimeOptimization": {
     "date": "2026-12-06",
     "tool": "scripts/assets/compress-glb.mjs (Draco and WebP)",

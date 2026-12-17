@@ -1,0 +1,159 @@
+[
+ {
+  "line": "willoughby",
+  "dir": "out",
+  "length": 309.5,
+  "ticks": 2630,
+  "bumps": 0,
+  "closestCenter": 1.3,
+  "end": [
+   232.7,
+   20.8,
+   -112.1
+  ],
+  "lineEnd": [
+   231.71,
+   -112.12
+  ],
+  "shots": [
+   {
+    "file": "willoughby-out-1.jpg",
+    "t": 5.5,
+    "ahead": [
+     "jogger"
+    ]
+   },
+   {
+    "file": "willoughby-out-2.jpg",
+    "t": 9.5,
+    "ahead": [
+     "dogWalker"
+    ]
+   },
+   {
+    "file": "willoughby-out-3.jpg",
+    "t": 15.25,
+    "ahead": [
+     "jogger"
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "line": "willoughby",
+  "dir": "back",
+  "length": 309.5,
+  "ticks": 2640,
+  "bumps": 0,
+  "closestCenter": 1.33,
+  "end": [
+   333,
+   24.7,
+   77.5
+  ],
+  "lineEnd": [
+   332.8683568214344,
+   78.34322389171035
+  ],
+  "shots": [
+   {
+    "file": "willoughby-back-1.jpg",
+    "t": 16.83,
+    "ahead": [
+     "cyclist"
+    ]
+   },
+   {
+    "file": "willoughby-back-2.jpg",
+    "t": 21.67,
+    "ahead": [
+     "skater"
+    ]
+   },
+   {
+    "file": "willoughby-back-3.jpg",
+    "t": 33.25,
+    "ahead": [
+     "jogger"
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "line": "connector",
+  "dir": "out",
+  "length": 192.9,
+  "ticks": 1665,
+  "bumps": 0,
+  "closestCenter": 1.09,
+  "end": [
+   208.2,
+   24.1,
+   54.9
+  ],
+  "lineEnd": [
+   204.95,
+   57.14
+  ],
+  "shots": [
+   {
+    "file": "connector-out-1.jpg",
+    "t": 23.08,
+    "ahead": [
+     "jogger"
+    ]
+   },
+   {
+    "file": "connector-out-2.jpg",
+    "t": 26.33,
+    "ahead": [
+     "walker"
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "line": "connector",
+  "dir": "back",
+  "length": 192.9,
+  "ticks": 1645,
+  "bumps": 0,
+  "closestCenter": 1.06,
+  "end": [
+   336.4,
+   23.7,
+   -52.3
+  ],
+  "lineEnd": [
+   337.3811370399663,
+   -53.35027368061836
+  ],
+  "shots": [
+   {
+    "file": "connector-back-1.jpg",
+    "t": 3,
+    "ahead": [
+     "jogger"
+    ]
+   },
+   {
+    "file": "connector-back-2.jpg",
+    "t": 9.08,
+    "ahead": [
+     "jogger"
+    ]
+   },
+   {
+    "file": "connector-back-3.jpg",
+    "t": 20.92,
+    "ahead": [
+     "jogger"
+    ]
+   }
+  ],
+  "errors": []
+ }
+]

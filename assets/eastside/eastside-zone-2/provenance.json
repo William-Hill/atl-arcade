@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-15",
+  "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "credits": "Original artists, references and licenses in the input provenance files below.",
+  "files": {
+    "east.glb": {
+      "sha256": "979334b975b31b490b959b7e81e7dad8f2f8e6487edbc8b12e431c8ba0c0ee99",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/east.glb",
+          "sha256": "b3dc319c6eaa4f1a36854048ff96efbd8b697dc8c8b6086855c732d868712003",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "gateway.glb": {
+      "sha256": "c261b6d7690856552cccbf2dc43a1d4dd530e954b4ab988b4ee0cc13e61ea90f",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/gateway.glb",
+          "sha256": "5ea733b1b5e1c6f0766f24bafcbe8e16e83118761b46921d7cb116048d6d1d11",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "legacy-angier.glb": {
+      "sha256": "43555734d90a2a9539713b0924d9644dade63b0d71f0b46e91d697f857316485",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
+          "sha256": "c236692b8d711c3c25521969e800e28e6c4942087d3de43e636ecf6e6d96ec7f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "legacy-common-ground.glb": {
+      "sha256": "dc021fcae641f04fb4cd0795d6e10da95afef614c0337c761d820ded82d58ffa",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
+          "sha256": "972a822c15d2b7e8afe09197533b8fa521ff83aa21ee443f488e4b3b20a0144e",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "legacy-factory.glb": {
+      "sha256": "da2ba6e9aec178c1e89134a31905085ffc0286c060f0a209cd6d4405a3a452cd",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
+          "sha256": "83a47765b6825e0b01a5d6c6306c187e14f7b09eb3cf5d3791be3599724dad5d",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "legacy-junction.glb": {
+      "sha256": "495d7f708834bd6573db1e5a969131257c7c4e03883b1cd5adebb7b4ee5486f9",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
+          "sha256": "63e7017fc23b4d7373597d398fa6f46d9c66c05e6e6164aaaab2aee465518c8f",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "park.glb": {
+      "sha256": "aa79e7ab158f2995c1acdcf7ebf4487fefdeaf2f49ef37bc110a39b3745059b7",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/park.glb",
+          "sha256": "c01b314e112ed05c70c298dc83594acc06e2fa9c46345af68c26b8b8704d23d1",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    },
+    "west.glb": {
+      "sha256": "0fcee7ddd5dfd18ccd1d71640f2b1eced62bd44ec246bb43b1bc3be1dfb7a646",
+      "inputs": [
+        {
+          "source": "assets/landmarks/eastside-zone-2/west.glb",
+          "sha256": "427341e02dacef2e49d4345854f8f479cad12fbefa8bf322cc76d67beb1b8839",
+          "credits": "assets/landmarks/eastside-zone-2/provenance.json"
+        }
+      ]
+    }
+  }
+}

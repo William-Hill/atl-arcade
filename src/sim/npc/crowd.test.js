@@ -4,7 +4,8 @@ import { chainStrips, followLineScript, pointAt } from "../../playtest/trail-scr
 import { createLevelEnv } from "../../level/ground.js";
 import { createSkateState, stepSkate } from "../skate/controller.js";
 import { createScriptPlayer } from "../../input/scripted.js";
-import { CROWD, NPC_TYPES, createCrowd, minGap, seededRandom, stepCrowd } from "./crowd.js";
+import { CROWD, NPC_TYPES, createCrowd, lineHeights, minGap, seededRandom, stepCrowd } from "./crowd.js";
+import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
 import { createPath, pathOffsetPoint, pathPoint } from "./path.js";
 
 const LEVEL = JSON.parse(readFileSync(new URL("../../../levels/beltline-eastside/level.json", import.meta.url), "utf8"));
@@ -214,5 +215,48 @@ describe("crowd far-step (#189)", () => {
       closest = Math.min(closest, Math.hypot(m.x - skater.x, m.z - skater.z) - m.radius - skater.radius);
     }
     expect(closest).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("crowd ground height (#483)", () => {
+  // A straight trail to the north that climbs 1 m in 10 m, under a road
+  // deck 12 m high between z -110 and z -90.
+  const level = {
+    strips: [{ id: "t", kind: "trail", width: 4.3, points: [[0, 0], [0, -200]] }],
+    spawn: { position: [0, 0, -100] },
+  };
+  const trailTop = (z) => 20 - z * 0.1;
+  // The contract of the level sampler (src/level/geo/geo-ground.js): the
+  // highest surface, but a deck more than BRIDGE_HEADROOM over the probe is
+  // left out. A strip is never left out.
+  const sampler = (decks) => (x, z, probe = Infinity) => {
+    const trail = { height: trailTop(z), id: "t" };
+    const deck = decks(z);
+    return deck && deck.height > trail.height && deck.height <= probe + BRIDGE_HEADROOM ? deck : trail;
+  };
+  const ground = sampler((z) => (z > -110 && z < -90 ? { height: 50, id: "road" } : null));
+
+  it("follows the ground of its own line, also under a road deck", () => {
+    const path = createPath(level.strips[0].points);
+    const { step, heights } = lineHeights(path, ground, new Set(["t"]));
+    expect(step).toBeCloseTo(2, 9);
+    heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));
+  });
+
+  it("stays on its own surface under a low deck that is not a part of the line", () => {
+    // A deck 0.8 m over the trail between z -60 and z -40: inside the step
+    // that the profile may climb, but not a strip of the line.
+    const low = sampler((z) => (z > -60 && z < -40 ? { height: trailTop(z) + 0.8, id: "deck" } : null));
+    const path = createPath(level.strips[0].points);
+    const { step, heights } = lineHeights(path, low, new Set(["t"]));
+    heights.forEach((h, i) => expect(h).toBeCloseTo(trailTop(-i * step), 6));
+  });
+
+  it("stands each NPC on the ground, and keeps the flat height with no sampler", () => {
+    let crowd = createCrowd(level, { seed: 2, mix: { trail: { walker: 6, jogger: 6 } }, ground });
+    for (let t = 0; t < 120; t += 1) crowd = stepCrowd(crowd, DT, null);
+    for (const n of crowd.npcs) expect(n.y).toBeCloseTo(trailTop(n.z), 1);
+    const flat = createCrowd(level, { seed: 2, mix: { trail: { walker: 6, jogger: 6 } } });
+    for (const n of flat.npcs) expect(n.y).toBe(flat.lines[n.line].height);
   });
 });

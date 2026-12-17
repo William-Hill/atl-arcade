@@ -8,9 +8,9 @@ export const ZONE5_REPLACEMENTS = COTTON_DOCKS_BUILDINGS;
 
 const packages = [
   { id: "dobbs", bounds: [-246, -50, 470, 760], prefetch: 105,
-    url: new URL("../../assets/landmarks/eastside-zone-5/dobbs.glb", import.meta.url) },
+    url: new URL("../../assets/eastside/eastside-zone-5/dobbs.glb", import.meta.url) },
   { id: "west", bounds: [-485.31, -246, 470, 760], prefetch: 80,
-    url: new URL("../../assets/landmarks/eastside-zone-5/west-blocks.glb", import.meta.url) },
+    url: new URL("../../assets/eastside/eastside-zone-5/west-blocks.glb", import.meta.url) },
 ];
 
 export function createEastsideZone5Art(scene, { showProps }) {

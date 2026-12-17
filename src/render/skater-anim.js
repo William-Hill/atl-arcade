@@ -59,9 +59,10 @@ export const CLIPS = {
   dance_jamgroove: { tempo: true, skaters: ["marcus"] },
   dance_drumline: { tempo: true, skaters: ["marcus"] },
   dance_jamstep: { tempo: true, skaters: ["marcus"] },
+  dance_atownstomp: { tempo: true, skaters: ["marcus"], generated: true },
 };
 
-// The clip names in the GLB of one skater.
+// The playable clips, including those built from the rig at load time.
 export const clipNamesFor = (skater) => Object.keys(CLIPS).filter((n) => !CLIPS[n].skaters || CLIPS[n].skaters.includes(skater));
 
 // The clip groups of the trick input (docs/gdd/trick-input.md). The sim
@@ -122,6 +123,7 @@ export const FADES = [
   ["trick", "trick", 0.15],
   ["*", "land", 0.05], // The impact reads at once.
   ["land", "*", 0.25],
+  ["dance_swagsurf", "jump", 0.24], // Give both outstretched arms time to fold.
   ["*", "jump", 0.06], // The pop reads at once.
   ["grind", "grind", 0.12],
   ["*", "grind", 0.08],

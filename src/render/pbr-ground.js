@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { streamTurn } from "./stream-budget.js";
 import { SURFACE_COLORS } from "../level/geo/geo-mesh.js";
 import { MATERIAL_CLASSES } from "./pbr-palette.js";
 import { DETAIL_GLSL, DETAIL_NORMAL, ENV_LIGHT, GROUND_ALBEDO, ROUGHNESS, litMaterial } from "./look.js";
@@ -181,7 +182,10 @@ function loadArray(url, fill, { srgb = false, onLoad, anisotropy = 8 } = {}) {
   const data = new Uint8Array(n * 4);
   fill.forEach((rgba, i) => data.set(rgba, i * 4));
   const holder = { value: arrayTexture({ data, width: 1, height: 1, depth: n }, srgb, false, anisotropy) };
-  const done = (image) => {
+  const done = async (image) => {
+    // Charge the full upload to this turn. Just swapping the uniform
+    // can leave all three array uploads for the same visible draw.
+    if (onLoad) await streamTurn();
     const t = arrayTexture({ data: image, width: image.width, height: image.height / n, depth: n }, srgb, true, anisotropy);
     holder.value.dispose();
     holder.value = t;
@@ -236,7 +240,7 @@ const srgb8 = (v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math
 // maps load, each layer has the mean color of its scan.
 // `anisotropy` overrides the tier's GROUND_ANISOTROPY (an A/B check).
 // `cuts` (pbr lite, #246) is a list of GROUND_CUTS names.
-export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load(), anisotropy: anisotropyOption = null, cuts = [] } = {}) {
+export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load(), prepareTexture, anisotropy: anisotropyOption = null, cuts = [] } = {}) {
   const mat = litMaterial("pbr", { vertexColors: true }, { roughness: ROUGHNESS.ground, envLight: ENV_LIGHT.ground });
   mat.color.setScalar(GROUND_COLOR_SCALE);
   const files = groundFiles(tier);
@@ -250,9 +254,9 @@ export function createPbrSurfaceMaterial({ tier = "high", defer = (load) => load
   if (puddles) mat.defines.GROUND_PUDDLES = 1;
   const kinds = Object.keys(PBR_GROUND_OF);
   const anisotropy = anisotropyOption ?? GROUND_ANISOTROPY[tier] ?? 8;
-  const [albedo, loadAlbedo] = loadArray(URLS[files.albedo], sets.map((s) => [...s.meanLinear.map(srgb8), 255]), { srgb: true, anisotropy });
-  const [orm, loadOrm] = loadArray(URLS[files.orm], sets.map((s) => [Math.round(s.aoMean * 255), Math.round(s.roughMean * 255), 0, 255]), { anisotropy });
-  const [normalMap, loadNormal] = normal ? loadArray(URLS[files.normal], sets.map(() => [128, 128, 255, 255]), { anisotropy }) : [null, null];
+  const [albedo, loadAlbedo] = loadArray(URLS[files.albedo], sets.map((s) => [...s.meanLinear.map(srgb8), 255]), { srgb: true, anisotropy, onLoad: prepareTexture });
+  const [orm, loadOrm] = loadArray(URLS[files.orm], sets.map((s) => [Math.round(s.aoMean * 255), Math.round(s.roughMean * 255), 0, 255]), { anisotropy, onLoad: prepareTexture });
+  const [normalMap, loadNormal] = normal ? loadArray(URLS[files.normal], sets.map(() => [128, 128, 255, 255]), { anisotropy, onLoad: prepareTexture }) : [null, null];
   const uniforms = {
     uGroundAlbedo: albedo,
     uGroundOrm: orm,

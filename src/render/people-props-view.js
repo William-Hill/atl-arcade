@@ -1,3 +1,4 @@
+import { budgetPlugin } from "./stream-budget.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { getDracoLoader } from "./skater-model.js";
@@ -50,13 +51,16 @@ export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = nu
   const byKind = new Map();
   for (const p of props) if (urls[p.kind] && !p.roof) (byKind.get(p.kind) ?? byKind.set(p.kind, []).get(p.kind)).push(p);
   const kinds = [];
+  let bike = null;
   const stats = { kinds: byKind.size, placed: [...byKind.values()].reduce((n, l) => n + l.length, 0), loaded: 0, drawn: 0, drawCalls: 0, triangles: 0, error: null };
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().register(budgetPlugin);
   loader.setDRACOLoader(getDracoLoader());
   const ready = Promise.all(
     [...byKind].map(async ([kind, list]) => {
       await after;
       const gltf = await loader.loadAsync(urls[kind]);
+      // Keep the original nodes and ride clip for the moving trail bikes.
+      if (kind === "city_bike") bike = gltf;
       gltf.scene.updateMatrixWorld(true);
       const levels = [0, 1].map((lod) => {
         const node = gltf.scene.getObjectByName(`${kind}_lod${lod}`);
@@ -89,6 +93,9 @@ export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = nu
   const m = new THREE.Matrix4();
   return {
     group,
+    get bike() {
+      return bike;
+    },
     ready,
     stats,
     update(camera) {

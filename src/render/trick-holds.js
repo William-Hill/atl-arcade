@@ -447,7 +447,6 @@ export function withTrickHolds(model, small) {
     const bone = suffix => bones.find(joint => joint.name.endsWith(suffix));
     const extra = [bone("Hips"), bone("Spine1"), bone("Head")];
     const key = `${model.name}-${small ? "compact" : "desktop"}`;
-    const generated = new Set();
     const gaps = {};
     const curls = {};
     const clips = animations.map(clip => {
@@ -470,7 +469,9 @@ export function withTrickHolds(model, small) {
         fingers.flatMap(name => [1, 2, 3].map(n => bone(side + "Hand" + name + n)))).filter(Boolean);
       const hold = generatedDance(model, clip.name, 1, clip.duration, pose, extra.concat(hands));
       gaps[clip.name] = worst;
-      for (const track of hold.tracks) generated.add(track.name);
+      // The tracks of this hold only: another grab can close a hand that
+      // is free here, and that hand keeps its source fingers.
+      const generated = new Set(hold.tracks.map(track => track.name));
       // Keep the source fingers and toes, which the pose does not set.
       const kept = clip.tracks.filter(track => !generated.has(track.name) && /Hand\w+\d\.|Toe/.test(track.name));
       return new AnimationClip(clip.name, clip.duration, hold.tracks.concat(kept));

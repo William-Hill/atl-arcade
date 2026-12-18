@@ -10,7 +10,7 @@
   - Claude compared each find with the 87 open issues and `docs/triage/2026-12-12-backlog-audit.md`.
 - Not done:
   - Claude did not install a tool, run code, download weights or spend credits.
-  - Claude did not watch the post videos.
+  - Claude watched 4 post videos later, as still frames from the in-app browser: Handcraft, mesh-2-hair, Humanoit, and the AnyMove tip. The section "Post videos" gives the results. Claude did not listen to the sound of the videos.
 - 7-day rule: AGENTS.md wants versions published at least 7 days ago. Today is 2026-12-17, so the limit date is 2026-12-10. The "Earliest use" column gives the first date that the newest version passes the rule.
 
 ## Summary
@@ -113,6 +113,28 @@ Techniques from the posts with no code to adopt:
 5. Run the charpipe `foot_ground` tool on 2 clips of #510.
 6. Give mesh-2-hair to the Devin lane for #508 after 2026-12-21.
 
+## Post videos
+
+| Post | Length | What the video shows |
+|---|---|---|
+| Handcraft (@kevin_t_ngo) | 0:42 | 64 motions for both hands on a robot hand rig: a pencil grip, a pull on a brake lever, a climb and recover, a move over a ledge edge, finger drumming, and a catch. The post tells an agent to adapt the motions to the rig of a character. |
+| mesh-2-hair (@ptb_games) | 1:23 | A Three.js app in the browser. It imports a textured head mesh, the user marks the hair parts, and the tool makes hair strands that take their color from the texture. The output is strands, not game hair cards. |
+| Humanoit (@azakhary) | 1:16 | A character editor in the browser: realistic hands, skin, eyes, hair, cloth, and a face. The look is realistic, not cel-shaded. |
+| AnyMove tip (@pwnies) | 0:15 and 0:06 | A video model renders the character from the front and the side. AnyMove reads the 2 views and gives a bone motion. Its viewer marks each joint "Both views agree" or "No paired measurement". |
+
+The charpipe post has an image and no video.
+
+## Tickets
+
+- #685 Handcraft hand poses for the grab tricks.
+- #686 AnyMove spike in the cloud.
+- #687 kimodo-mlx spike, with a license review first.
+- #688 mesh-2-hair for the hair bone chain.
+- #689 charpipe motion repair spike.
+- #690 cinematic-city trailer camera paths.
+- #691 Watch list, to check on 2027-01-15.
+- PR #684 adds 4 sfx-kit sounds as beat accents for #503.
+
 ## Not verified
 
 - The full text of the NVIDIA Open Model License and the Meta Llama 3 Community License for kimodo-mlx output in a commercial browser game.
@@ -120,7 +142,7 @@ Techniques from the posts with no code to adopt:
 - Whether the sfx-kit sounds are AI-generated. The README says "original".
 - Whether the Handcraft hand rig maps to the Nia and Marcus finger bones.
 - Whether AnyMove can train its joint reader in the 16 GB of the T4.
-- The post videos.
+- The post videos of sfx-kit, Dust, Barkley Hurdle, Voyager, and the other skipped items.
 
 ## Sources
 

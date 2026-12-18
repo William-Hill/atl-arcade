@@ -1,0 +1,1242 @@
+{
+ "id": "high-marcus-free",
+ "url": "https://skate-atl.vercel.app/?level=beltline-eastside&look=pbr&mute=1&quality=high&skater=marcus&run=free",
+ "base": "https://skate-atl.vercel.app",
+ "quality": "high",
+ "skater": "marcus",
+ "mode": "free",
+ "documents": [
+  "https://skate-atl.vercel.app/?level=beltline-eastside&look=pbr&mute=1&quality=high&skater=marcus&run=free"
+ ],
+ "when": "2026-12-17T22:31:32.324Z",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "mainScript": "https://skate-atl.vercel.app/assets/main-D0WTI9Ma.js",
+ "firstFrameMs": 11077,
+ "skaterLoadedAtFirstFrame": true,
+ "ffState": {
+  "atl": true,
+  "loaded": true,
+  "small": false,
+  "name": "marcus"
+ },
+ "loadedJustAfterFirstFrame": true,
+ "tier": "high",
+ "small": false,
+ "loaderHiddenMs": 11077,
+ "loaderRemovedMs": 17514,
+ "skaterLoadedSeenMs": 80742,
+ "before": {
+  "requests": 83,
+  "bodyBytes": 5146319,
+  "headerBytes": 37119,
+  "bytes": 5183438,
+  "mib": 4.9433,
+  "unfinished": 0,
+  "failed": 0,
+  "sizeErrors": 0
+ },
+ "workers": {
+  "count": 7
+ },
+ "serviceWorker": {
+  "controller": false,
+  "requests": 0
+ },
+ "all": {
+  "requests": 275,
+  "bytes": 16847288
+ },
+ "clips": [
+  {
+   "label": "before-input",
+   "t": 109331,
+   "clip": "idle",
+   "face": {
+    "eyes": "closed",
+    "mouth": "smile"
+   }
+  },
+  {
+   "label": "push",
+   "t": 119461,
+   "clip": "idle",
+   "face": {
+    "eyes": "open",
+    "mouth": "smile"
+   }
+  },
+  {
+   "label": "carve",
+   "t": 149586,
+   "clip": "push",
+   "face": {
+    "eyes": "open",
+    "mouth": "neutral"
+   }
+  },
+  {
+   "label": "jump",
+   "t": 167503,
+   "clip": "jump",
+   "face": {
+    "eyes": "open",
+    "mouth": "neutral"
+   }
+  },
+  {
+   "label": "coast",
+   "t": 178415,
+   "clip": "jump",
+   "face": {
+    "eyes": "open",
+    "mouth": "neutral"
+   }
+  }
+ ],
+ "faces": [
+  {
+   "asked": {
+    "eyes": "open",
+    "mouth": "smile"
+   },
+   "got": {
+    "eyes": "open",
+    "mouth": "smile"
+   }
+  },
+  {
+   "asked": {
+    "eyes": "closed",
+    "mouth": "smile"
+   },
+   "got": {
+    "eyes": "closed",
+    "mouth": "smile"
+   }
+  },
+  {
+   "asked": {
+    "eyes": "open",
+    "mouth": "open"
+   },
+   "got": {
+    "eyes": "open",
+    "mouth": "open"
+   }
+  }
+ ],
+ "final": {
+  "name": "marcus",
+  "loaded": true,
+  "small": false,
+  "error": null,
+  "clip": "coast",
+  "face": {
+   "eyes": "open",
+   "mouth": "smile"
+  },
+  "weights": {
+   "coast": 1
+  },
+  "materialKey": null
+ },
+ "marks": [
+  [
+   "atl:level",
+   1315
+  ],
+  [
+   "atl:meshes",
+   3664
+  ],
+  [
+   "atl:view",
+   6910
+  ],
+  [
+   "atl:scene",
+   7741
+  ],
+  [
+   "atl:physics",
+   7880
+  ],
+  [
+   "atl:world",
+   8335
+  ],
+  [
+   "atl:first-frame",
+   11077
+  ]
+ ],
+ "longTasksOver150": [
+  [
+   1142,
+   194
+  ],
+  [
+   3096,
+   560
+  ],
+  [
+   3662,
+   3329
+  ],
+  [
+   7043,
+   1458
+  ],
+  [
+   8527,
+   6657
+  ],
+  [
+   15200,
+   2312
+  ],
+  [
+   17555,
+   1048
+  ],
+  [
+   18705,
+   1031
+  ],
+  [
+   19836,
+   958
+  ],
+  [
+   20853,
+   486
+  ],
+  [
+   21339,
+   2286
+  ],
+  [
+   23674,
+   2029
+  ],
+  [
+   25723,
+   2788
+  ],
+  [
+   28521,
+   2638
+  ],
+  [
+   31325,
+   3398
+  ],
+  [
+   34824,
+   3484
+  ],
+  [
+   38477,
+   3257
+  ],
+  [
+   41844,
+   3492
+  ],
+  [
+   45448,
+   2863
+  ],
+  [
+   48381,
+   4073
+  ],
+  [
+   52468,
+   3405
+  ],
+  [
+   55890,
+   3868
+  ],
+  [
+   59782,
+   3608
+  ],
+  [
+   63402,
+   3503
+  ],
+  [
+   66909,
+   3323
+  ],
+  [
+   70233,
+   3383
+  ],
+  [
+   73618,
+   3582
+  ],
+  [
+   77202,
+   3539
+  ],
+  [
+   80742,
+   3428
+  ],
+  [
+   84173,
+   3689
+  ],
+  [
+   87869,
+   3455
+  ],
+  [
+   91325,
+   3588
+  ],
+  [
+   94914,
+   3708
+  ],
+  [
+   98623,
+   3675
+  ],
+  [
+   102300,
+   3626
+  ],
+  [
+   105928,
+   3402
+  ],
+  [
+   109331,
+   3174
+  ],
+  [
+   112532,
+   3432
+  ],
+  [
+   115966,
+   3493
+  ],
+  [
+   119461,
+   3456
+  ],
+  [
+   122920,
+   3469
+  ],
+  [
+   126391,
+   3296
+  ],
+  [
+   129687,
+   2858
+  ],
+  [
+   132547,
+   3456
+  ],
+  [
+   136004,
+   3409
+  ],
+  [
+   139413,
+   3411
+  ],
+  [
+   142826,
+   3437
+  ],
+  [
+   146266,
+   3320
+  ],
+  [
+   149587,
+   3285
+  ],
+  [
+   152872,
+   3599
+  ],
+  [
+   156472,
+   3574
+  ],
+  [
+   160046,
+   3760
+  ],
+  [
+   163808,
+   3694
+  ],
+  [
+   167503,
+   3674
+  ],
+  [
+   171178,
+   3615
+  ],
+  [
+   174795,
+   3619
+  ],
+  [
+   178415,
+   3592
+  ],
+  [
+   182013,
+   3709
+  ],
+  [
+   185723,
+   3510
+  ],
+  [
+   189235,
+   3561
+  ],
+  [
+   192799,
+   3307
+  ],
+  [
+   196108,
+   3641
+  ],
+  [
+   199751,
+   3573
+  ],
+  [
+   203325,
+   3742
+  ],
+  [
+   207068,
+   3770
+  ],
+  [
+   210839,
+   3654
+  ],
+  [
+   214493,
+   3480
+  ],
+  [
+   217975,
+   3746
+  ],
+  [
+   221722,
+   3660
+  ],
+  [
+   225383,
+   3644
+  ],
+  [
+   229028,
+   3467
+  ],
+  [
+   232496,
+   3757
+  ],
+  [
+   236254,
+   3645
+  ],
+  [
+   239900,
+   3291
+  ],
+  [
+   243192,
+   3748
+  ],
+  [
+   246941,
+   3345
+  ],
+  [
+   250287,
+   3591
+  ],
+  [
+   253878,
+   3519
+  ],
+  [
+   257399,
+   3586
+  ],
+  [
+   260986,
+   3740
+  ],
+  [
+   264727,
+   3164
+  ],
+  [
+   267892,
+   3590
+  ],
+  [
+   271484,
+   3942
+  ]
+ ],
+ "errors": [],
+ "files": [
+  {
+   "url": "/assets/skater-transfer-BkL9uRv3.glb",
+   "type": "fetch",
+   "bytes": 2531714,
+   "body": 2531140,
+   "enc": "br",
+   "status": 200,
+   "startMs": 862,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "MISS"
+  },
+  {
+   "url": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+   "type": "fetch",
+   "bytes": 1133353,
+   "body": 1132776,
+   "enc": "br",
+   "status": 200,
+   "startMs": 861,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/main-D0WTI9Ma.js",
+   "type": "script",
+   "bytes": 384801,
+   "body": 384217,
+   "enc": "br",
+   "status": 200,
+   "startMs": 368,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/facade-kit-BPFEyRLI.glb",
+   "type": "fetch",
+   "bytes": 170784,
+   "body": 170214,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1464,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/level-DS4ui9VW.js",
+   "type": "script",
+   "bytes": 159014,
+   "body": 158429,
+   "enc": "br",
+   "status": 200,
+   "startMs": 869,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/three.core-CVy_Bt7O.js",
+   "type": "script",
+   "bytes": 103082,
+   "body": 102492,
+   "enc": "br",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/toon-Dc68LYBd.js",
+   "type": "script",
+   "bytes": 97101,
+   "body": 96517,
+   "enc": "br",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/normal-D4GkI7qp.jpg",
+   "type": "image",
+   "bytes": 87398,
+   "body": 86845,
+   "enc": "",
+   "status": 200,
+   "startMs": 6992,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+   "type": "fetch",
+   "bytes": 61173,
+   "body": 60599,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1683,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/color-BV2rtnvG.jpg",
+   "type": "image",
+   "bytes": 54098,
+   "body": 53546,
+   "enc": "",
+   "status": 200,
+   "startMs": 6992,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/geo-mesh-worker-BGe_pMtl.js",
+   "type": "script",
+   "bytes": 47958,
+   "body": 47364,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1464,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/skater-model-DQ3A0I36.js",
+   "type": "script",
+   "bytes": 44477,
+   "body": 43885,
+   "enc": "br",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/ground-5W25651y.js",
+   "type": "script",
+   "bytes": 39241,
+   "body": 38655,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/rough-DRyqwfIO.jpg",
+   "type": "image",
+   "bytes": 37661,
+   "body": 37109,
+   "enc": "",
+   "status": 200,
+   "startMs": 6993,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/normal-Ixg8iKIY.jpg",
+   "type": "image",
+   "bytes": 31785,
+   "body": 31232,
+   "enc": "",
+   "status": 200,
+   "startMs": 6993,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/canopy-1cYdyB7n.js",
+   "type": "script",
+   "bytes": 28883,
+   "body": 28297,
+   "enc": "br",
+   "status": 200,
+   "startMs": 869,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/rough-E-6uzbhF.jpg",
+   "type": "image",
+   "bytes": 17081,
+   "body": 16529,
+   "enc": "",
+   "status": 200,
+   "startMs": 6993,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+   "type": "fetch",
+   "bytes": 12411,
+   "body": 11813,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1682,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/main-DqUyID0L.css",
+   "type": "stylesheet",
+   "bytes": 11365,
+   "body": 10794,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/geo-ground-C4FrPabw.js",
+   "type": "script",
+   "bytes": 10307,
+   "body": 9717,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/polygon-clipping.umd-1gY3_54w.js",
+   "type": "script",
+   "bytes": 9640,
+   "body": 9040,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/trees-LRf-Kxcl.js",
+   "type": "script",
+   "bytes": 8654,
+   "body": 8069,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/highland-bridge-route-BOejvtwn.js",
+   "type": "script",
+   "bytes": 8464,
+   "body": 7863,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/meshopt_decoder.module-DXTYc6wn.js",
+   "type": "script",
+   "bytes": 7983,
+   "body": 7382,
+   "enc": "br",
+   "status": 200,
+   "startMs": 869,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/approach-art-81UEjgGu.js",
+   "type": "script",
+   "bytes": 6285,
+   "body": 5693,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/landmarks-p2vBVw-H.js",
+   "type": "script",
+   "bytes": 6067,
+   "body": 5478,
+   "enc": "br",
+   "status": 200,
+   "startMs": 6994,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/renderer-DU-AJPQ7.js",
+   "type": "script",
+   "bytes": 5881,
+   "body": 5293,
+   "enc": "br",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/extrude-A8zeKvKL.js",
+   "type": "script",
+   "bytes": 5576,
+   "body": 4989,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/trail-script-e5994PLJ.js",
+   "type": "script",
+   "bytes": 5231,
+   "body": 4639,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/terrain-D1r89cXw.js",
+   "type": "script",
+   "bytes": 4919,
+   "body": 4332,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/features-DlyzSIhB.js",
+   "type": "script",
+   "bytes": 4036,
+   "body": 3448,
+   "enc": "br",
+   "status": 200,
+   "startMs": 870,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/bridges-Dd5BEuZf.js",
+   "type": "script",
+   "bytes": 3025,
+   "body": 2438,
+   "enc": "br",
+   "status": 200,
+   "startMs": 370,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/?level=beltline-eastside&look=pbr&mute=1&quality=high&skater=marcus&run=free",
+   "type": "document",
+   "bytes": 2838,
+   "body": 2297,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1,
+   "worker": false,
+   "inPageTiming": false,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/historic-districts-BZe07URH.js",
+   "type": "script",
+   "bytes": 2803,
+   "body": 2205,
+   "enc": "br",
+   "status": 200,
+   "startMs": 871,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/brand/loader-art.svg",
+   "type": "image",
+   "bytes": 2662,
+   "body": 2105,
+   "enc": "br",
+   "status": 200,
+   "startMs": 443,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-2-Dltjoyiu.js",
+   "type": "script",
+   "bytes": 2532,
+   "body": 1937,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/constants-CMweAu7C.js",
+   "type": "script",
+   "bytes": 2151,
+   "body": 1562,
+   "enc": "br",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/skate-objects-DNehMfQU.js",
+   "type": "script",
+   "bytes": 2110,
+   "body": 1517,
+   "enc": "br",
+   "status": 200,
+   "startMs": 871,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/park-24zGpLE0.js",
+   "type": "script",
+   "bytes": 2074,
+   "body": 1490,
+   "enc": "br",
+   "status": 200,
+   "startMs": 867,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/streets-CAPIXPDs.js",
+   "type": "script",
+   "bytes": 1760,
+   "body": 1173,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/skatepark-DB7GBMfA.js",
+   "type": "script",
+   "bytes": 1671,
+   "body": 1082,
+   "enc": "br",
+   "status": 200,
+   "startMs": 869,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/zone7-DGmVqrFH.js",
+   "type": "script",
+   "bytes": 1507,
+   "body": 922,
+   "enc": "br",
+   "status": 200,
+   "startMs": 867,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/placements-B1qgsQIu.js",
+   "type": "script",
+   "bytes": 1470,
+   "body": 880,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/zone7-view-Cx0IzXvP.js",
+   "type": "script",
+   "bytes": 1469,
+   "body": 879,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1337,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-6-BlR0s8gN.js",
+   "type": "script",
+   "bytes": 1454,
+   "body": 859,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/inman-junction-EuiGj0K_.js",
+   "type": "script",
+   "bytes": 1422,
+   "body": 828,
+   "enc": "br",
+   "status": 200,
+   "startMs": 864,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-1-BPzxsts8.js",
+   "type": "script",
+   "bytes": 1370,
+   "body": 775,
+   "enc": "br",
+   "status": 200,
+   "startMs": 371,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/mcgruder-access-BfuiE33r.js",
+   "type": "script",
+   "bytes": 1366,
+   "body": 771,
+   "enc": "br",
+   "status": 200,
+   "startMs": 871,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/inman-south-paving-CTcYIrVR.js",
+   "type": "script",
+   "bytes": 1345,
+   "body": 747,
+   "enc": "br",
+   "status": 200,
+   "startMs": 871,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/rolldown-runtime-XKyaHtl9.js",
+   "type": "script",
+   "bytes": 1313,
+   "body": 726,
+   "enc": "",
+   "status": 200,
+   "startMs": 369,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/beltline-eastside-DARaoZtw.js",
+   "type": "script",
+   "bytes": 1297,
+   "body": 700,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1459,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-5-DlRHI20r.js",
+   "type": "script",
+   "bytes": 1278,
+   "body": 692,
+   "enc": "",
+   "status": 200,
+   "startMs": 868,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/dobbs-access-qcbY63ib.js",
+   "type": "script",
+   "bytes": 1250,
+   "body": 667,
+   "enc": "",
+   "status": 200,
+   "startMs": 866,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/facts-bGIMEI3D.js",
+   "type": "script",
+   "bytes": 1227,
+   "body": 642,
+   "enc": "br",
+   "status": 200,
+   "startMs": 1338,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/facade-rules-0tjBs7z4.js",
+   "type": "script",
+   "bytes": 1069,
+   "body": 486,
+   "enc": "",
+   "status": 200,
+   "startMs": 871,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/zone7-VQur7LjY.js",
+   "type": "script",
+   "bytes": 828,
+   "body": 252,
+   "enc": "",
+   "status": 200,
+   "startMs": 867,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-2-auPJVtYX.js",
+   "type": "script",
+   "bytes": 784,
+   "body": 198,
+   "enc": "",
+   "status": 200,
+   "startMs": 867,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-6-NDbTi-BO.js",
+   "type": "script",
+   "bytes": 780,
+   "body": 194,
+   "enc": "",
+   "status": 200,
+   "startMs": 868,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/eastside-zone-1-DK4565_k.js",
+   "type": "script",
+   "bytes": 735,
+   "body": 149,
+   "enc": "",
+   "status": 200,
+   "startMs": 866,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/streets-C5bFNcuO.js",
+   "type": "script",
+   "bytes": 726,
+   "body": 148,
+   "enc": "",
+   "status": 200,
+   "startMs": 867,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  },
+  {
+   "url": "/assets/dobbs-access-sXptYfNi.js",
+   "type": "script",
+   "bytes": 706,
+   "body": 123,
+   "enc": "",
+   "status": 200,
+   "startMs": 865,
+   "worker": false,
+   "inPageTiming": true,
+   "cache": "HIT"
+  }
+ ]
+}

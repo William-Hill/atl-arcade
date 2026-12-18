@@ -4753,3 +4753,15 @@ Build: `main` at `ee094b19`. Player: Autopilot (agent and Jev), keyboard, the sa
 - First-frame bytes on `https://skate-atl.vercel.app` (Mac, one run for each path): high/PBR 4.72 MiB (Nia) and 4.92 MiB (Marcus) against 5.0 MiB; low/PBR 4.49 and 4.69 MiB against 4.8 MiB; phone/PBR 3.93 and 4.25 MiB against 4.3 MiB. Every path passes the download cap. But in all 8 runs the skater model became ready 3.7 s to 20.3 s after the first frame (high/PBR 17.2 s to 20.3 s). This does not support "the detailed skater is on the first frame" in the #561 entry above, so #561 stays open.
 
 Verdict: **pending**. The full Playwright suite on the cloud T4 (#519) did not run, and `AGENTS.md` puts it before the Autopilot playtest. Owner decision 2026-12-17: run the T4 suite first, then run the Autopilot gate again on the checked build in every case; that run gives the verdict. The run above is a pre-check only.
+
+## 2026-12-17 — Deployed first-frame table for all 12 paths; the skater flag is true at the first-frame mark (#561)
+
+Measure only: no game code changed. Build: `https://skate-atl.vercel.app` at `main` `ee094b19`, with `index.html` and `main.js` byte-identical to a local build of that commit. The pinned train 3 revision `79a060d3` was not measured: the deploy of `133877b6` replaced it before the first probe. Owner decision 2026-12-17: measure the live build and leave the pinned row empty. Report, script, run files and captures: [docs/perf/561/deployed-2026-12-17/README.md](perf/561/deployed-2026-12-17/README.md).
+
+- Cold cache, headless Chromium with SwiftShader, one run for each path. High/PBR: 4.741 MiB (Nia free), 4.743 (Nia intro), 4.943 (Marcus free), 4.945 (Marcus intro), cap 5.0. Low/PBR: 4.508, 4.510, 4.710, 4.712, cap 4.8. Phone/PBR: 3.950, 3.952, 4.273, 4.275, cap 4.3. Every path is under its cap. `scripts/first-frame-bytes.mjs --base … --budget docs/perf/budget.json` passed on its 8 paths and agrees to 0.01 MiB.
+- The smallest margins are Marcus: 26 KiB on phone and 56 KiB on high.
+- In all 8 desktop runs `__atl.skaterModel.loaded` was `true` inside the call that made `atl:first-frame`. The "ready 3.7 s to 20.3 s after the first frame" of the #564 pre-check entry above is the return time of a poll on a busy main thread, not the time of the flag. `scripts/first-frame-bytes.mjs` has the same poll; its "skater in" time is an upper limit only.
+- The load screen starts to hide at the first frame on desktop (8.3 s to 14.2 s here) and leaves the page 2.5 s to 7.8 s later. The times are relative only.
+- Worker traffic: desktop loads `geo-mesh-worker.js` once (47,958 bytes); phone loads it 3 times (about 142 kB).
+
+NOT verified: the pinned `79a060d3` on a deployment; a real GPU, the T4 or a real phone; more than one run for each path; a face seen from the front (the face states are read from the game state); why the held face states do not read back for Marcus on phone. `npm test` and `npm run build` ran; no Playwright spec ran (this change adds and touches none).

@@ -33,6 +33,7 @@ import { isCompact, shortAttribution } from "./ui/layout.js";
 import { BeatClock } from "./audio/beat-clock.js";
 import { beatClockOptions, trackChoices, writeChoice } from "./audio/music-tracks.js";
 import { createSfx } from "./audio/sfx.js";
+import { createAccents } from "./audio/accents.js";
 import { loadLandmarks, loadLevel, resolveLevelName } from "./level/levels.js";
 import { LANDMARKS, createLandmarkTracker, landmarkTestHook } from "./sim/landmarks.js";
 import { goalsFor } from "./level/goals.js";
@@ -1224,6 +1225,9 @@ if (warmProps) beat.prepare();
 beat.preload();
 // Game-feel sounds (#105): bonk, landing and wall scrape on the beat clock's context.
 const sfx = createSfx(beat);
+// Beat accents (#503): recorded SFX Kit sounds at the effect peaks, on the
+// nearest beat. The files load after the first gesture.
+const accents = createAccents(beat);
 // The landmark banner and chimes (#219). The banner is its own element: it is
 // not the HUD notice line. A timed run and a tour (#260) claim spots; a free
 // run finds spots and claims none.
@@ -1373,6 +1377,7 @@ function simulate(dt) {
   if (!attract) teach.observe(before, skater, applied, run.combo, dt);
   effects.observe(before, skater, run.moves, dt);
   sfx.observe(before, skater);
+  accents.observe(before, skater, run.moves);
   follow?.observe(before, skater);
   if (goals && goals.ended) roundEndedFor += dt;
   if (goals && !goals.ended && !attract) {
@@ -3103,9 +3108,14 @@ window.__atl = {
   },
   // Game feel (#105): the camera and sound state, and the screenshot hooks.
   // trigger("shake" | "dust" | "sparks", { strength, hold }); holdFov(deg | null).
+  // accent("grind" | "trick" | "beatTrick" | "dust") plays a beat accent (#503).
   feel: {
+    accent: (kind) => accents.play(kind),
+    get accentsLoaded() {
+      return accents.loaded.then(() => accents.info);
+    },
     get info() {
-      return { camera: follow ? follow.feel : null, sfx: sfx.info, effects: effects.info.triggers };
+      return { camera: follow ? follow.feel : null, sfx: sfx.info, accents: accents.info, effects: effects.info.triggers };
     },
     trigger(kind, { strength = 1, hold = null } = {}) {
       if (kind === "shake") follow?.bump(strength, hold);

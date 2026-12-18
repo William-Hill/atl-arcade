@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-18T02:55:35.035Z",
+  "loaded": {
+    "counts": {
+      "grind": 0,
+      "trick": 0,
+      "beatTrick": 0,
+      "dust": 0
+    },
+    "played": 0,
+    "missed": 0,
+    "onBeat": 0,
+    "loaded": 4,
+    "failed": 0,
+    "last": null,
+    "running": true,
+    "muted": false
+  },
+  "plans": [
+    {
+      "kind": "grind",
+      "id": "zip-in-medium",
+      "at": 1.104,
+      "offset": 0,
+      "gain": 0.35,
+      "peak": 1.3370000000000002,
+      "shift": 0
+    },
+    {
+      "kind": "trick",
+      "id": "pop-medium-in",
+      "at": 1.104,
+      "offset": 0,
+      "gain": 0.45,
+      "peak": 1.115,
+      "shift": 0
+    },
+    {
+      "kind": "beatTrick",
+      "id": "pop-large-in",
+      "at": 1.104,
+      "offset": 0,
+      "gain": 0.55,
+      "peak": 1.115,
+      "shift": 0
+    },
+    {
+      "kind": "dust",
+      "id": "impact-light-soft",
+      "at": 1.104,
+      "offset": 0,
+      "gain": 0.4,
+      "peak": 1.116,
+      "shift": 0
+    }
+  ],
+  "after": {
+    "counts": {
+      "grind": 1,
+      "trick": 1,
+      "beatTrick": 1,
+      "dust": 2
+    },
+    "played": 5,
+    "missed": 0,
+    "onBeat": 0,
+    "loaded": 4,
+    "failed": 0,
+    "last": {
+      "kind": "dust",
+      "id": "impact-light-soft",
+      "at": 1.792,
+      "offset": 0,
+      "gain": 0.4,
+      "peak": 1.804,
+      "shift": 0
+    },
+    "running": true,
+    "muted": false
+  }
+}

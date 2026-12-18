@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-17",
+  "source": "SFX Kit by Wyzowl, https://github.com/wyzowl/sfx-kit, release v1.0.0 (2026-10-19)",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://github.com/wyzowl/sfx-kit/blob/main/LICENSE",
+  "credit": "Not required. Optional credit: \"SFX Kit by Wyzowl\" (https://github.com/wyzowl/sfx-kit).",
+  "generated": "Unknown. The SFX Kit README calls the sounds \"original\"; it does not say how they were made.",
+  "tool": "ffmpeg 9.0.1: WAV 48 kHz 24-bit to mono Opus 64 kb/s (.ogg) and mono AAC 96 kb/s (.m4a), metadata removed. No edits to the sound.",
+  "commands": [
+    "ffmpeg -i <id>.wav -ac 1 -c:a libopus -b:a 64k -map_metadata -1 <id>.ogg",
+    "ffmpeg -i <id>.wav -ac 1 -c:a aac -b:a 96k -map_metadata -1 -movflags +faststart <id>.m4a"
+  ],
+  "use": "Beat accents for #503 (src/audio/accent-math.js). Real skaters review the sounds before release (AGENTS.md).",
+  "sounds": [
+    {
+      "id": "zip-in-medium",
+      "upstream": "sounds/swishes-and-zips/zip-in-medium.wav",
+      "sha256": "9df62ced1c90dc50943829c8fdd8e804a7add2d6e92b4b219a586f066dedf559",
+      "syncAt": 0.233,
+      "use": "grind snap spark burst",
+      "files": ["zip-in-medium.ogg", "zip-in-medium.m4a"]
+    },
+    {
+      "id": "pop-medium-in",
+      "upstream": "sounds/pops/pop-medium-in.wav",
+      "sha256": "0c92cb9be01b1b5a3b51d4a6bfe427947b228ea71bb95d5a0b6c8641b7eab511",
+      "syncAt": 0.011,
+      "use": "scored move: the comic word",
+      "files": ["pop-medium-in.ogg", "pop-medium-in.m4a"]
+    },
+    {
+      "id": "pop-large-in",
+      "upstream": "sounds/pops/pop-large-in.wav",
+      "sha256": "6f92a0b5d0cce03a0768e5795b06fd7018fe52dfc753e40ed2580cc1bb953c2e",
+      "syncAt": 0.011,
+      "use": "scored move on the beat",
+      "files": ["pop-large-in.ogg", "pop-large-in.m4a"]
+    },
+    {
+      "id": "impact-light-soft",
+      "upstream": "sounds/impacts/impact-light-soft.wav",
+      "sha256": "45d0e503454aec241115f05482115d412d15d6d74d6c658a0193a78611382a94",
+      "syncAt": 0.012,
+      "use": "landing dust puff",
+      "files": ["impact-light-soft.ogg", "impact-light-soft.m4a"]
+    }
+  ]
+}

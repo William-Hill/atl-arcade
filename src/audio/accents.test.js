@@ -25,12 +25,22 @@ describe("accent plan", () => {
     expect(p.shift).toBeCloseTo(0.039, 9);
   });
 
-  it("starts the file part way for a beat that just passed", () => {
-    // The pop peak would be at 2.541; the beat at 2.5 passed 0.041 s before.
+  it("keeps the peak at the event when the near beat is already gone", () => {
+    // The pop peak would be at 2.541; the beat at 2.5 passed 0.03 s before
+    // the event, so the file would start after its peak.
     const p = accentPlan("trick", 2.53, grid);
-    expect(p.peak).toBeCloseTo(2.5, 9);
+    expect(p.peak).toBeCloseTo(2.53 + ACCENTS.trick.sync, 9);
     expect(p.at).toBeCloseTo(2.53, 9);
-    expect(p.offset).toBeCloseTo(2.53 - (2.5 - ACCENTS.trick.sync), 9);
+    expect(p.offset).toBe(0);
+    expect(p.shift).toBe(0);
+  });
+
+  it("starts the file part way for a beat between the event and the unmoved peak", () => {
+    // The pop peak would be at 2.506; the beat at 2.5 is after the event at 2.495.
+    const p = accentPlan("trick", 2.495, grid);
+    expect(p.peak).toBeCloseTo(2.5, 9);
+    expect(p.at).toBeCloseTo(2.495, 9);
+    expect(p.offset).toBeCloseTo(2.495 - (2.5 - ACCENTS.trick.sync), 9);
     expect(p.shift).toBeLessThan(0);
   });
 
@@ -50,6 +60,7 @@ describe("accent plan", () => {
         expect(Math.abs(p.shift)).toBeLessThanOrEqual(ACCENTS[kind].window + 1e-9);
         expect(p.at).toBeGreaterThanOrEqual(now);
         expect(p.offset).toBeGreaterThanOrEqual(0);
+        expect(p.peak).toBeGreaterThanOrEqual(now);
       }
     }
   });

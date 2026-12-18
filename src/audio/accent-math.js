@@ -63,7 +63,9 @@ export function accentPlan(kind, now, grid, k = ACCENTS) {
   if (!a) return null;
   const free = now + a.sync;
   const beat = nearestBeat(free, grid);
-  const peak = beat !== null && Math.abs(beat - free) <= a.window ? beat : free;
+  // A beat before `now` is gone: the file cannot start before its peak.
+  const onBeat = beat !== null && beat >= now && Math.abs(beat - free) <= a.window;
+  const peak = onBeat ? beat : free;
   let at = peak - a.sync;
   let offset = 0;
   if (at < now) {

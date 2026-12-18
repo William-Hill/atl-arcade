@@ -18,7 +18,7 @@
 The sweep found 5 strong candidates. 4 of them are for the skater animation pipeline. 1 is for audio.
 
 1. **Handcraft** gives 64 MIT hand animations in glTF. It matches the 7 open grab tickets that need a hand on a shin or a skate.
-2. **sfx-kit** gives 320 CC0 sound effects with sync and level data. It is the only candidate that passes the 7-day rule today.
+2. **sfx-kit** gives 320 CC0 sound effects with sync and level data. sfx-kit and AnyMove are the 2 candidates that pass the 7-day rule today.
 3. **kimodo-mlx** runs NVIDIA Kimodo text-to-motion on Apple Silicon. This changes the 2026-12-12 "skip" verdict for Kimodo, which was Windows and NVIDIA only.
 4. **AnyMove** fits a rig to joints read from a 2-view AI video. It needs an NVIDIA GPU, so it fits the cloud T4 lane.
 5. **mesh-2-hair** is now public (MIT). The 2026-12-12 sweep had it as "watch, no repo".
@@ -59,9 +59,9 @@ Most new repos are less than 7 days old. Do not pin any of them before the date 
 
 - Kimodo: the 2026-12-12 sweep skipped `toyxyz-motion-ai-tool` because it needs Windows and an NVIDIA GPU. `kimodo-mlx` runs the same Kimodo 1.2 checkpoints on a Mac. The verdict for Kimodo moves from "skip" to "trial".
 - Tripo mesh-to-hair (X8): it is now public as `mesh-2-hair`. The verdict moves from "watch" to "trial".
-- Re-checks that are now due, from the last sweep:
-  - `nedo-web-sim` 0.6.1 passes the 7-day rule on 2026-12-19.
-  - `EL4CTEO/blender-skills` v2.0.0 passes on 2026-12-18.
+- Re-checks from the last sweep, scheduled after this report date:
+  - `EL4CTEO/blender-skills` v2.0.0: scheduled for 2026-12-18, when it passes the 7-day rule.
+  - `nedo-web-sim` 0.6.1: scheduled for 2026-12-19, when it passes the 7-day rule.
 
 ## 2. X likes (149 new posts, posted 2026-12-12 to 2026-12-17)
 

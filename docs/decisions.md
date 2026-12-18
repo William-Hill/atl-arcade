@@ -4869,6 +4869,14 @@ Use Nia’s skating constants to plan the same inputs that Chromium replays. Che
 
 Preload the Krog template alongside the PBR landmark models and hold only the game clock so streamed art can finish loading. Keep the 1.65 m approach limit and 1 cm endpoint check. The [Pass 18 replay and measurements](art-loop/reports/pass-18-zone7-routes/README.md) show the old crossing failing in Vitest and all eight corrected plans matching the browser. Auburn and Euclid peaked at 1.495 and 0.018 m in Chromium. No player movement, level geometry or rendering changed.
 
+## 2026-12-17 — Generate the air, grind and manual holds on the rig (#510)
+
+Replace 16 trick clips at load with poses built on the loaded skeleton, as the Toe Spin and Sit Spin already are: the Mute, Japan, Side and Tuck Knee grabs and the edge grind for both skaters, the Makio, Royale, Soul, Manual and Toe Roll for Nia, and the Unity for Marcus. Bend knees and elbows about the hinge only, share the back bend between three spine joints and leave the wrist at rest. Each grab has a catch and a release at the loop ends. No GLB changes.
+
+Keep a generated clip only when fresh blind judges score it at least as high as the base clip on the same day. The generated Rocket Grab scored lower for both skaters, so the source clip stays. Leave the Jam Groove, Jam Step and Cross Step alone until #621, #623 and #627 have reference footage.
+
+The [Pass 22 report](art-loop/reports/pass-22-trick-holds/README.md) has the scores. The same unchanged clip moved by up to 2 points between runs, and the base scored well above the 2026-11-29 baseline. Treat 5 as marginal. The bar, rubric and baseline file are unchanged. `skater-clip-frames.mjs --sparse` films only the strip frames. Real skater review (#22) is still required.
+
 ## 2026-12-17 — Let the Eastside continuity harness run on another renderer (#477)
 
 `scripts/zones/continuity.mjs` required a Tesla T4 with Direct3D 11, a 1280 × 720 page and a 30 Hz main ride. A cloud container with no GPU cannot meet these. Add five optional settings and keep every default: `EXPECT_RENDERER`, `CHROME_ARGS`, `CONTINUITY_VIEWPORT`, `MAIN_FPS` and `CONTINUITY_LOAD_MS`. Each ride result now also records the page's cumulative transfer. No game code changed.

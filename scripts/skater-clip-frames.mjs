@@ -6,7 +6,7 @@
 //   node scripts/skater-clip-frames.mjs --out <dir> [--skaters nia,marcus]
 //     [--clips push,coast,carve_left,carve_right | @scorecard]
 //     [--views three-quarter,left,game] [--fps 30]
-//     [--glb nia=<file>] [--strip 10] [--close 4]
+//     [--glb nia=<file>] [--strip 10] [--close 4] [--sparse]
 // It writes <dir>/<skater>/<view>/<clip>-<frame>.png and <dir>/frames.json.
 //
 // Views: a view of skater.html (three-quarter, left, back, ...), or "game":
@@ -18,6 +18,9 @@
 // version from git history). The GLB in assets/ does not change.
 // --strip N: also writes <dir>/strips/<skater>-<clip>.png, one row for each
 // view: coast, N frames of the clip from t = 0 to the end, coast.
+// --sparse (with --strip N): films only the frames that the strip shows, at
+// the same frame times. The strips and close-ups are the same images as a
+// full film; there is no frame for a video. A judge run needs no more (#510).
 // --close N: also writes <dir>/close/<skater>-<clip>.png, N full-size
 // frames of the first skater.html view, cropped to the skater (2 columns).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -42,6 +45,7 @@ const level = arg("level", "greybox");
 const stripCells = Number(arg("strip", 0));
 const closeCells = Number(arg("close", 0));
 const CLOSE = Number(arg("close-size", 1000));
+const sparse = process.argv.includes("--sparse");
 // A bad number stops the run before the browser starts (#454 review).
 const need = (name, v, ok) => {
   if (!ok(v)) throw new Error(`--${name}: bad value ${v}`);
@@ -49,6 +53,7 @@ const need = (name, v, ok) => {
 need("fps", FPS, (v) => Number.isFinite(v) && v > 0);
 need("strip", stripCells, (v) => Number.isInteger(v) && v >= 0);
 need("close", closeCells, (v) => Number.isInteger(v) && v >= 0);
+if (sparse && !stripCells) throw new Error("--sparse needs --strip");
 const glbs = Object.fromEntries(
   (arg("glb", "") || "")
     .split(",")
@@ -122,6 +127,10 @@ async function setup(page, kind) {
   );
 }
 
+// The frame of strip cell `i` in a clip of `frames` frames: one cell shows
+// frame 0; more cells spread from the first frame to the last.
+const stripFrame = (i, frames) => (stripCells === 1 ? 0 : Math.round((i * (frames - 1)) / (stripCells - 1)));
+
 // Films one clip in one view: a PNG for each frame at FPS, and coast t = 0.
 async function film(page, skater, view, clip, dir, firstOnly = false) {
   if (view === "game") await setup(page, kindOf(clip));
@@ -131,9 +140,11 @@ async function film(page, skater, view, clip, dir, firstOnly = false) {
   // first pose two times in a video.
   const n = firstOnly ? 1 : Math.max(2, Math.round(info.duration * FPS));
   const times = [];
+  const wanted = sparse ? new Set(Array.from({ length: stripCells }, (_, i) => stripFrame(i, n))) : null;
   for (let f = 0; f < n; f += 1) {
     const t = f / FPS;
     times.push(t);
+    if (wanted && !wanted.has(f)) continue;
     await page.evaluate(draw, [clip, view, t]);
     await page.screenshot({ path: join(dir, `${clip}-${pad(f)}.png`) });
   }
@@ -255,8 +266,7 @@ if (stripCells) {
         cells.push(coast);
         const { frames, times } = v[clip];
         for (let i = 0; i < stripCells; i += 1) {
-          // One cell shows frame 0; more cells spread from the first frame to the last.
-          const f = stripCells === 1 ? 0 : Math.round((i * (frames - 1)) / (stripCells - 1));
+          const f = stripFrame(i, frames);
           cells.push({ file: join(out, skater, view, `${clip}-${pad(f)}.png`), label: `${times[f].toFixed(2)} s`, crop: cropFor(skater, view, clip) });
         }
         cells.push({ ...coast });

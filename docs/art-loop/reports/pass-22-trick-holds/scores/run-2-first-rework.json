@@ -1,0 +1,1866 @@
+{
+ "key": {
+  "P5": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_japan"
+  },
+  "L6": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_rocket"
+  },
+  "R9": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_tuckknee"
+  },
+  "W1": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_liukang"
+  },
+  "L1": {
+   "set": "S1",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "K5": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_mute"
+  },
+  "P3": {
+   "set": "S2",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "U4": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_mute"
+  },
+  "L3": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_japan"
+  },
+  "V1": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_liukang"
+  },
+  "B8": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_rocket"
+  },
+  "Z2": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_tuckknee"
+  },
+  "T4": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_frontside"
+  },
+  "S9": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_makio"
+  },
+  "Y5": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_soul"
+  },
+  "C3": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_unity"
+  },
+  "M7": {
+   "set": "S3",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "P7": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "manual"
+  },
+  "Y7": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "manual_toe"
+  },
+  "A7": {
+   "set": "S3",
+   "skater": "nia",
+   "clip": "grind_royale"
+  },
+  "X2": {
+   "set": "S4",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "Q2": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_royale"
+  },
+  "Y4": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_frontside"
+  },
+  "V2": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "manual"
+  },
+  "Z7": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_soul"
+  },
+  "D1": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_makio"
+  },
+  "P2": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "grind_unity"
+  },
+  "E6": {
+   "set": "S4",
+   "skater": "marcus",
+   "clip": "manual_toe"
+  },
+  "V7": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_prep"
+  },
+  "G9": {
+   "set": "S5",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "Y2": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_bankhead"
+  },
+  "H9": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_crisscross"
+  },
+  "Y9": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_smoothquad"
+  },
+  "U9": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_spin"
+  },
+  "T5": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_swagsurf"
+  },
+  "H6": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_snaplean"
+  },
+  "S7": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_sitspin"
+  },
+  "C8": {
+   "set": "S5",
+   "skater": "nia",
+   "clip": "dance_walkitout"
+  },
+  "W8": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_drumline"
+  },
+  "D4": {
+   "set": "S6",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "B9": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_jamgroove"
+  },
+  "Q1": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_smoothquad"
+  },
+  "R1": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_jamstep"
+  },
+  "T9": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_crisscross"
+  },
+  "W3": {
+   "set": "S6",
+   "skater": "marcus",
+   "clip": "dance_bankhead"
+  },
+  "L9": {
+   "set": "S7",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "D8": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_sitspin"
+  },
+  "N5": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_snaplean"
+  },
+  "B4": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_walkitout"
+  },
+  "N3": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_prep"
+  },
+  "P4": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_swagsurf"
+  },
+  "H3": {
+   "set": "S7",
+   "skater": "marcus",
+   "clip": "dance_spin"
+  }
+ },
+ "judges": {
+  "S1-A": [
+   {
+    "id": "P5",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand is hidden behind the hip and the back skate, so the grip on the skate does not show",
+    "cell": "close 0.30 s",
+    "note": "the pose holds with almost no change; the first frame is already the full pose, far from coast"
+   },
+   {
+    "id": "L6",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the near hand is open under the heel and ankle of the skate, not on the toe box",
+    "cell": "close 0.10 s",
+    "note": "the torso stays upright and does not fold toward the toes; the pose is almost frozen; the seated pose is far from coast"
+   },
+   {
+    "id": "R9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the far hand hangs beside the far knee and does not hold the shin",
+    "cell": "close 0.30 s",
+    "note": "the tuck is loose, with the shins vertical; it reads close to a plain crouch"
+   },
+   {
+    "id": "W1",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change over the whole clip",
+    "cell": "fixed 0.43 s",
+    "note": "the kicked leg is a little bent at the knee, not fully straight"
+   },
+   {
+    "id": "L1",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change; only the raised arm moves a little",
+    "cell": "fixed 0.43 s",
+    "note": "the first frame is already the full tuck, far from coast"
+   },
+   {
+    "id": "K5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the grabbing hand is open with spread fingers over the toe of the skate and does not grip it",
+    "cell": "close 0.50 s",
+    "note": "the free arm goes out to the side at shoulder height, not back and up"
+   }
+  ],
+  "S1-B": [
+   {
+    "id": "P5",
+    "c1": 2,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "one frozen pose from 0.00 s to 0.77 s: no catch, no hold change, no release",
+    "cell": "fixed 0.00 s",
+    "note": "the grab hand is hidden behind the hip next to the back skate, so the grip is not clear (close 0.30 s); the first frame is the full pose, far from coast"
+   },
+   {
+    "id": "L6",
+    "c1": 2,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "one frozen pose in all 10 frames; the clip starts in the full pike with the skates at chest height, far from coast",
+    "cell": "fixed 0.00 s",
+    "note": "the near hand is under the wheels of the near skate and the far hand is hard to see, so the hold on the toe boxes is not clear (close 0.10 s)"
+   },
+   {
+    "id": "R9",
+    "c1": 2,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the far hand hangs open in front of the shin and does not hold it",
+    "cell": "close 0.30 s",
+    "note": "the pose does not change in any frame that I can see; the near hand is on the shin below the knee pad"
+   },
+   {
+    "id": "W1",
+    "c1": 2,
+    "c2": 0,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "one frozen pose in all 10 frames, and the kicked leg stays bent at the knee, not straight",
+    "cell": "close 0.10 s",
+    "note": "the hand is on the boot of the tucked skate in every frame; the tucked knee is below the chest"
+   },
+   {
+    "id": "L1",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the grab hand lies flat on the front of the boots with straight fingers; it does not close on the opposite skate",
+    "cell": "close 0.30 s",
+    "note": "only a very small drift of the raised arm between 0.10 s and 0.50 s; the first frame is the full tuck, far from coast"
+   },
+   {
+    "id": "K5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the grab hand is open with spread fingers over the toe of the skate and does not hold it",
+    "cell": "close 0.50 s",
+    "note": "the free arm is level, out to the side, not back and up (play 0.27 s); only a very small drift of that arm in the clip"
+   }
+  ],
+  "S2-A": [
+   {
+    "id": "P3",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose holds with almost no change for the whole clip; only the raised arm moves a little",
+    "cell": "fixed 0.43 s",
+    "note": "the grabbing hand lies flat on the front boot with open fingers; it does not grip the skate (close 0.30 s)"
+   },
+   {
+    "id": "U4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand is open at the laces of the boot and does not close on the skate",
+    "cell": "close 0.30 s",
+    "note": "the pose holds with almost no change; only the raised hand moves a little"
+   },
+   {
+    "id": "L3",
+    "c1": 2,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "one frozen pose: all 10 frames look the same, with no catch or release",
+    "cell": "fixed 0.33 s",
+    "note": "the hand that grabs the back skate is hidden behind the body in the fixed view, so the hold is not confirmed; the raised arm is stiff and straight"
+   },
+   {
+    "id": "V1",
+    "c1": 1,
+    "c2": 0,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "one frozen pose: all 10 frames look the same",
+    "cell": "fixed 0.33 s",
+    "note": "the kicked leg stays bent, not straight; the tucked knee is not at the chest; the hand hangs open at the cuff of the boot (close 0.30 s)"
+   },
+   {
+    "id": "B8",
+    "c1": 2,
+    "c2": 0,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "one frozen pose: all 10 frames look the same",
+    "cell": "fixed 0.33 s",
+    "note": "the near hand holds the ankle of the boot, not the toe box (close 0.30 s); the seated pose is far from coast"
+   },
+   {
+    "id": "Z2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the knees do not reach the chest and the hands rest at the knee pads, not on the shins; it reads as a squat in the air",
+    "cell": "close 0.30 s",
+    "note": "one frozen pose; the far hand hangs beside the knee without a clear hold"
+   }
+  ],
+  "S2-B": [
+   {
+    "id": "P3",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose is held with almost no change for the whole clip; only the raised arm moves a few centimetres",
+    "cell": "fixed 0.33 s",
+    "note": "the grabbing hand lies on the upper boot and laces, and it is not clear that it is the opposite skate"
+   },
+   {
+    "id": "U4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand only touches the laces of the boot with the fingertips; it does not close on the skate",
+    "cell": "close 0.30 s",
+    "note": "held pose with almost no change; the back arm goes out to the side more than back and up"
+   },
+   {
+    "id": "L3",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the hand that grabs the back skate is hidden behind the hip, so the hold on the skate cannot be seen",
+    "cell": "close 0.30 s",
+    "note": "strong arch and raised arm; the pose is almost frozen and far from coast"
+   },
+   {
+    "id": "V1",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 4,
+    "fault": "the kicked leg stays bent at the knee, not straight, and the free arm points forward, not up and out",
+    "cell": "close 0.10 s",
+    "note": "no change at all between frames; the hand rests on the boot cuff more than it holds the skate"
+   },
+   {
+    "id": "B8",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the near hand holds the ankle of the boot, not the toe box, and the knees are clearly bent",
+    "cell": "close 0.50 s",
+    "note": "seated pike is far from coast; the blend hides the change only in part"
+   },
+   {
+    "id": "Z2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the knees do not come up to the chest; it reads as a plain crouch, and the far hand hangs beside the knee without holding the shin",
+    "cell": "close 0.30 s",
+    "note": "from the play cam it looks like a squat with hands on knees"
+   }
+  ],
+  "S3-A": [
+   {
+    "id": "T4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change over the whole clip; only the arms drift a little",
+    "cell": "fixed 0.87 s",
+    "note": "clear sideways stance with both skates across and arms along the rail; the 90 degree turn from coast is a large change for the blend"
+   },
+   {
+    "id": "S9",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the lifted skate sits tucked between the thighs, close to the support leg, and the pose is almost frozen",
+    "cell": "close 0.60 s",
+    "note": "one-skate stance reads from one frame; large change from coast at entry"
+   },
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the two skates are side by side and point almost the same way, and they overlap; the across/along split of a soul grind is weak",
+    "cell": "close 0.20 s",
+    "note": "upright, stiff legs with knees together; close to the Unity pose"
+   },
+   {
+    "id": "C3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the legs cross but the skates sit flat, not on the outside of the boot, and the knees and boots overlap each other",
+    "cell": "close 0.60 s",
+    "note": "very upright with almost no knee bend; close to the Soul pose in the play cam"
+   },
+   {
+    "id": "M7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "one frozen tuck from 0.00 s to the end; no reach or catch phase, and the clip starts in the full grab far from coast",
+    "cell": "fixed 0.00 s",
+    "note": "strong silhouette: knees tucked, hand on the skate, other arm back and up"
+   },
+   {
+    "id": "P7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the whole body leans back as one straight line, with the weight behind the rear wheels; she would fall backward",
+    "cell": "close 0.37 s",
+    "note": "toe-up front skate reads as a manual; the pose barely changes"
+   },
+   {
+    "id": "Y7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 7,
+    "fault": "the skates pitch so steeply that the toe stops look to be on or at the ground, and the legs are stiff and straight",
+    "cell": "close 0.37 s",
+    "note": "heels up and forward lean read clearly; almost static"
+   },
+   {
+    "id": "A7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the back knee drops inward toward the ground at a strained angle, and the pose is held with almost no change",
+    "cell": "close 0.60 s",
+    "note": "T-shape of the skates and square body in a low crouch read in the play cam"
+   }
+  ],
+  "S3-B": [
+   {
+    "id": "T4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "one held pose with almost no change over 1.6 s; the skates' seat on the rail is not clear",
+    "cell": "play 0.87 s",
+    "note": "body side-on, knees low, arms along the rail: reads as the neutral grind; the 90 degree turn from coast is a large change"
+   },
+   {
+    "id": "S9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the lifted skate tucks behind the standing knee, not up behind the hip, and the standing skate does not clearly go across the rail",
+    "cell": "close 0.60 s",
+    "note": "reads as a one-foot grind; almost static"
+   },
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the skates sit close together in a small V; the back skate is flat on its wheels, not along the rail on its edge",
+    "cell": "close 0.20 s",
+    "note": "upright, stiff, narrow stance; weak soul shape"
+   },
+   {
+    "id": "C3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the legs cross at the knee, but both skates stay flat on the wheels, not on the outside of the boot",
+    "cell": "close 0.20 s",
+    "note": "upright with almost straight legs; small pose drift only"
+   },
+   {
+    "id": "M7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose is frozen for the whole clip; the grab hand lies on the front of the boot and does not clearly hold it",
+    "cell": "close 0.30 s",
+    "note": "good tuck, cross-body reach and back arm up; large change from coast"
+   },
+   {
+    "id": "P7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 8,
+    "fault": "the whole body leans far back with the weight behind the rear wheels; the front skate is hardly out in front",
+    "cell": "close 0.37 s",
+    "note": "toes up on rear wheels reads as a manual; static hold"
+   },
+   {
+    "id": "Y7",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 7,
+    "fault": "the boots tip so steep that the toe stops look to be on the ground; the feet and knees are stacked together, stiff",
+    "cell": "close 0.37 s",
+    "note": "heels up and forward lean read as a toe roll; static hold"
+   },
+   {
+    "id": "A7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "no clear T: both skates point about the same way, and the back skate does not go across the rail",
+    "cell": "close 0.60 s",
+    "note": "good low crouch, weight over the skates; close to the neutral grind in the play cam"
+   }
+  ],
+  "S4-A": [
+   {
+    "id": "X2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand rests on the front of the boot top and shin, not a clear hold of the skate, and the pose barely changes over the clip",
+    "cell": "close 0.30 s",
+    "note": "tuck and back-up arm read well as a mute grab; large pose change from coast"
+   },
+   {
+    "id": "Q2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "the back skate hangs in the air behind the dropped knee, toe down, not across the rail on its plate; no T shape",
+    "cell": "close 0.60 s",
+    "note": "reads as a kneeling lunge, close to the Makio; almost static"
+   },
+   {
+    "id": "Y4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change for 1.6 s, and the knees are only half low",
+    "cell": "fixed 0.87 s",
+    "note": "body side-on, both skates across the rail, arms along the rail"
+   },
+   {
+    "id": "V2",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 5,
+    "fault": "the rear skate looks flat with all four wheels down and the front toe is barely up, so it does not read as rear wheels only",
+    "cell": "close 0.38 s",
+    "note": "frozen pose, all frames look the same"
+   },
+   {
+    "id": "Z7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the feet are close together and the back skate looks flat, not along the rail on its edge; the stance is upright and stiff",
+    "cell": "close 1.00 s",
+    "note": "one arm goes up at the start and end, then drops; the rest is static"
+   },
+   {
+    "id": "D1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the free leg sticks out to the front and side, not lifted up behind the hip",
+    "cell": "close 0.60 s",
+    "note": "clear one-skate grind with good balance; almost static"
+   },
+   {
+    "id": "P2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the front crossed skate is pitched steeply toe-down, so its wheels are partly off the surface; the crossed base is very narrow",
+    "cell": "close 0.20 s",
+    "note": "crossed legs read at once; almost static"
+   },
+   {
+    "id": "E6",
+    "c1": 1,
+    "c2": 0,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 5,
+    "fault": "the heels are barely up; one skate looks flat on all four wheels, so it reads as a wide crouch, not a toe roll",
+    "cell": "close 0.30 s",
+    "note": "frozen pose; forward lean is there"
+   }
+  ],
+  "S4-B": [
+   {
+    "id": "X2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose is frozen for the whole clip, and the grabbing hand sits at the top of the boot, so it is not clear that it holds the skate",
+    "cell": "close 0.30 s",
+    "note": "knees tuck and the other arm goes back and up; the change from coast is large"
+   },
+   {
+    "id": "Q2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the back skate stands on its toe with the heel up behind a dropped knee, not flat across on the plate, so it reads as a lunge and not a T",
+    "cell": "close 0.60 s",
+    "note": "frozen pose; the front skate looks flat, with no inside edge"
+   },
+   {
+    "id": "Y4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the two skates point at different angles and are not both square across the rail",
+    "cell": "close 0.20 s",
+    "note": "the body turn and the arms along the rail read well in the play cam; the pose is frozen"
+   },
+   {
+    "id": "V2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the back skate is flat with all four wheels down, and the front toe lifts only a little, so it barely reads as a manual",
+    "cell": "close 0.38 s",
+    "note": "the lean back is small; the pose is frozen"
+   },
+   {
+    "id": "Z7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the front skate points along the travel and the back skate is angled across, the reverse of a soul grind, in a narrow stance with no clear edge",
+    "cell": "close 1.00 s",
+    "note": "the arm is raised high at 0.00 s and at 1.57 s, a large change from coast"
+   },
+   {
+    "id": "D1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the free skate is held out to the side and front at knee height, not lifted up behind the hip",
+    "cell": "close 0.60 s",
+    "note": "reads as a one-foot grind, different from the others; the pose is frozen"
+   },
+   {
+    "id": "P2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the front skate stands steeply on its toe and overlaps the other boot, so it is not on the outside edge of the boot",
+    "cell": "close 0.20 s",
+    "note": "the crossed legs read clearly as unity; the pose is frozen"
+   },
+   {
+    "id": "E6",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the heels are barely up; the left skate looks flat with its rear wheels down, so it reads as a crouched coast",
+    "cell": "close 0.30 s",
+    "note": "the forward lean is there but the weight is not over the toes; the pose is frozen"
+   }
+  ],
+  "S5-A": [
+   {
+    "id": "V7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "the hands stay about 30 cm apart beside the head in every frame, so there is no clap",
+    "cell": "close 0.60 s",
+    "note": "the knees do cross and alternate, but the step is small and there is no forward stutter"
+   },
+   {
+    "id": "G9",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "one frozen pose for the whole clip; no catch or release is visible",
+    "cell": "fixed 0.00 s",
+    "note": "the hand reaches the front of the boots but it is not clear that it holds the opposite skate; the raised arm is stiff"
+   },
+   {
+    "id": "Y2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the fists are held high at head height with elbows out, not low and tucked, and the torso rock is very small",
+    "cell": "close 0.20 s",
+    "note": "almost no change between frames"
+   },
+   {
+    "id": "H9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the arms hang low by the hips, not out to the sides, and the cross of the skates is small",
+    "cell": "close 0.20 s",
+    "note": "the cross shows weakly at 0.60 s and 1.00 s"
+   },
+   {
+    "id": "Y9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 2,
+    "total": 8,
+    "fault": "a generic sway from wide stance to narrow stance with no clear accent on the beat",
+    "cell": "fixed 0.87 s",
+    "note": "smooth and balanced"
+   },
+   {
+    "id": "U9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the support skate looks nearly flat on its wheels; the toe stop is not clearly the contact point",
+    "cell": "close 0.30 s",
+    "note": "the pose holds with little change; the free skate is lifted behind"
+   },
+   {
+    "id": "T5",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the arms drop to knee height in the crouch, not at shoulder height as over other people's shoulders",
+    "cell": "close 1.20 s",
+    "note": "the lean at 0.40 s puts the weight far off the skates; the clip starts in a deep crouch far from coast"
+   },
+   {
+    "id": "H6",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the lean back is about 30 degrees with the feet together, so the weight is well off the skates",
+    "cell": "close 0.20 s",
+    "note": "the snap hand is near the hip but the snap does not read; the clip starts already in the full lean"
+   },
+   {
+    "id": "S7",
+    "c1": 2,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 9,
+    "fault": "the sit is not very low and the hips are behind the support skate",
+    "cell": "close 0.50 s",
+    "note": "clear drop, hold with one leg out in front, and rise"
+   },
+   {
+    "id": "C8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the stance is narrow and not low, and only one twist change shows in the clip",
+    "cell": "close 0.20 s",
+    "note": "the fists are in front of the chest; the twist to the second side holds from 0.87 s with little change"
+   }
+  ],
+  "S5-B": [
+   {
+    "id": "V7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 2,
+    "total": 5,
+    "fault": "the hands never meet for the clap; they stay about a forearm apart, raised beside the head, in every frame",
+    "cell": "close 0.60 s",
+    "note": "the leg cross behind is small; the arm pose is close to Y2 and C8"
+   },
+   {
+    "id": "G9",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "one frozen pose from the first frame to the last, with no catch or release",
+    "cell": "fixed 0.00 s",
+    "note": "the tuck, the cross-body grab and the back arm all read well; the jump from coast to full tuck is large"
+   },
+   {
+    "id": "Y2",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the torso rock and the bounce are almost invisible; all frames look nearly the same",
+    "cell": "fixed 0.87 s",
+    "note": "the fists sit at chin height, not in front of the chest; the body is stiff"
+   },
+   {
+    "id": "H9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the arms hang low and limp, not out to the sides for balance",
+    "cell": "close 0.20 s",
+    "note": "the cross in front is there but shallow"
+   },
+   {
+    "id": "Y9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 2,
+    "total": 8,
+    "fault": "a mild sway with no clear accent on the beat",
+    "cell": "fixed 0.87 s",
+    "note": "a generic groove, close to Cross Step"
+   },
+   {
+    "id": "U9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 2,
+    "total": 6,
+    "fault": "the tipped skate hangs above the ground with its toe stop not planted; the weight stays on the other, flat skate",
+    "cell": "close 0.30 s",
+    "note": "the arms out to the sides do read as a spin"
+   },
+   {
+    "id": "T5",
+    "c1": 1,
+    "c2": 2,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the clip starts and ends in a deep crouch far from coast",
+    "cell": "fixed 0.00 s",
+    "note": "the arms drop to the knees in the crouches, and at 0.40 s both arms go to one side, so the over-the-shoulders pose only shows near 2.00 s"
+   },
+   {
+    "id": "H6",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the first frame is already a strong back lean, with the weight behind the skates on near-straight legs",
+    "cell": "fixed 0.00 s",
+    "note": "the lean peaks fall near 0.2 s and 1.0 s, off the beats"
+   },
+   {
+    "id": "S7",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the sit is shallow: the hips stay well above the knee, a half squat and not a low sit",
+    "cell": "close 0.30 s",
+    "note": "the free leg goes forward with the skate tilted"
+   },
+   {
+    "id": "C8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 2,
+    "total": 8,
+    "fault": "the stance is narrow and upright, not wide and low; the hands are high and open, not level fists",
+    "cell": "close 1.00 s",
+    "note": "the twist from side to front reads, but the arm pose is close to V7 and Y2"
+   }
+  ],
+  "S6-A": [
+   {
+    "id": "W8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the back skate rolls up onto its heel wheels with the toe in the air in a wide stance, and the arms do not read as a drum count",
+    "cell": "close 2.48 s",
+    "note": "knee lifts at 0.50 s and 1.49 s read as a march; the second half turns into a wide side step"
+   },
+   {
+    "id": "D4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "one frozen pose for the whole clip, with no catch or release; the grab hand reaches down between the skates, so the cross-body grab of the opposite skate is not clear",
+    "cell": "close 0.30 s",
+    "note": "tuck and back-up arm are strong; hand contact with the boot is not certain from this view"
+   },
+   {
+    "id": "B9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the last third of the clip is a stiff upright stand with the arms down and no groove",
+    "cell": "fixed 4.40 s",
+    "note": "flat-hand sway in the first 3.3 s is a generic groove, close to the other rink grooves"
+   },
+   {
+    "id": "Q1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "only the arms open and close; the legs and skates stay almost still and stiff, so it reads as a balance pose more than a groove",
+    "cell": "close 1.00 s",
+    "note": "one arm swell that peaks near 0.87 s"
+   },
+   {
+    "id": "R1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the lead skate is rolled onto its edge or heel with wheels off the ground in a wide lunge, with the torso hunched and head down",
+    "cell": "close 0.50 s",
+    "note": "the first frame is a wide lunge far from coast"
+   },
+   {
+    "id": "T9",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the arms are held up with palms forward in front of the chest, not out to the sides for balance, and the crossed knees overlap closely",
+    "cell": "close 0.20 s",
+    "note": "cross on each beat and step out between beats is clear"
+   },
+   {
+    "id": "W3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the torso rock is very small; the pose is almost the same in every frame, so no bounce accent shows",
+    "cell": "fixed 0.87 s",
+    "note": "fists in front of chest with tucked elbows are right"
+   }
+  ],
+  "S6-B": [
+   {
+    "id": "W8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the back skate is tilted up on its toe and edge in the wide stance, so its wheels are not flat on the ground",
+    "cell": "close 2.48 s",
+    "note": "knee lifts read as a march in the first half only; the second half is a wide stance with loose arm swings"
+   },
+   {
+    "id": "D4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the pose is held with almost no change in all 10 frames; no catch or release shows",
+    "cell": "fixed 0.43 s",
+    "note": "the grabbing hand is at the front of the boots, but a firm hold on the opposite skate is not clear; the tuck is a large change from coast"
+   },
+   {
+    "id": "B9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the last 1.2 s is a stiff upright stand with straight legs and arms down; the groove stops",
+    "cell": "fixed 4.40 s",
+    "note": "the first frame is also upright with straight legs, far from the coast crouch"
+   },
+   {
+    "id": "Q1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the feet and hips stay almost still while the arms open to the sides; no weight shift shows, and it looks close to Cross Step arms",
+    "cell": "close 1.00 s",
+    "note": "no clear accent on the beat at 0.8 s"
+   },
+   {
+    "id": "R1",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the out leg skate is rolled far onto its edge with wheels off the ground, and the torso leans far forward with the head down",
+    "cell": "close 0.50 s",
+    "note": "the clip starts in a wide lunge, a large change from coast"
+   },
+   {
+    "id": "T9",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the arms are bent with the hands up in front of the shoulders, not out to the sides for balance",
+    "cell": "close 0.20 s",
+    "note": "the cross is clear at 0.20 s and 1.00 s, but the knees overlap and the accents fall off the beats; the clip starts with crossed legs"
+   },
+   {
+    "id": "W3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 2,
+    "total": 7,
+    "fault": "the torso rock is too small to see; all frames look almost the same",
+    "cell": "fixed 0.87 s",
+    "note": "the fists and tucked elbows are right, but there is no visible dip or side-to-side weight shift"
+   }
+  ],
+  "S7-A": [
+   {
+    "id": "L9",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the pose is frozen for the whole clip, and the grabbing hand rests on the front of the boot between the knees instead of holding the opposite skate across the body",
+    "cell": "close 0.30 s",
+    "note": "tuck and the back-and-up arm read well; no catch or release shows"
+   },
+   {
+    "id": "D8",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the sit is shallow, with the hips well above the knees and behind the standing skate, so it reads as a half squat with one leg out",
+    "cell": "close 0.50 s",
+    "note": "clear sink and rise; arms wide in the first frame, far from coast"
+   },
+   {
+    "id": "N5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the snap hand goes up by the head, not near the hips, so the snap does not read",
+    "cell": "close 0.20 s",
+    "note": "the lean peaks fall near 0.25 s and 1.05 s, late for the beats; the first frame is already in the lean"
+   },
+   {
+    "id": "B4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "each twist is held with almost no change for about 0.7 s, so there is one accent per two beats and no bounce",
+    "cell": "fixed 0.53 s",
+    "note": "wide low stance and level fists read well; the wide stance is a large change from coast"
+   },
+   {
+    "id": "N3",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the skates overlap when the feet come together, and the leg cross behind is not clear",
+    "cell": "close 0.20 s",
+    "note": "the clap and the step alternate clearly every 0.4 s; the body is upright and stiff"
+   },
+   {
+    "id": "P4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 6,
+    "fault": "the arms flail, one high above the head and one low, and do not hold at shoulder height with bent elbows",
+    "cell": "close 2.00 s",
+    "note": "the torso twists away from the camera at 0.40 s; the deep crouch at 0.00 s is far from coast"
+   },
+   {
+    "id": "H3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the pose barely changes for the whole clip, and the images do not show a clear toe stop on the ground under the standing skate",
+    "cell": "close 0.30 s",
+    "note": "arms out and one skate lifted and crossed; no visible wind-up or release"
+   }
+  ],
+  "S7-B": [
+   {
+    "id": "L9",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose is frozen for the whole clip, and the grabbing hand rests on the top of the boot instead of holding the skate",
+    "cell": "close 0.30 s",
+    "note": "tuck and back-up arm read well; it is hard to see that the grab goes across the body"
+   },
+   {
+    "id": "D8",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the sit is shallow and the hips sit far behind the support skate, so the weight is off balance",
+    "cell": "close 0.50 s",
+    "note": "the clip starts in a squat with the arms wide, far from coast"
+   },
+   {
+    "id": "N5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the snap hand is up at head height, not near the hips, and no snap accent shows",
+    "cell": "close 0.20 s",
+    "note": "the lean peaks fall between the beats (about 0.25 s and 1.05 s); the first frame already leans"
+   },
+   {
+    "id": "B4",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "each twist is a frozen hold with one switch near 0.8 s; there is no bounce or follow-through",
+    "cell": "fixed 0.33 s",
+    "note": "the wide stance, the fists and the twist of feet and hips read clearly"
+   },
+   {
+    "id": "N3",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "in the crossed stance the two skates overlap and seem to go through each other; the cross behind and the forward stutter are weak",
+    "cell": "close 0.20 s",
+    "note": "the hands are held up at face height; the clap is small"
+   },
+   {
+    "id": "P4",
+    "c1": 1,
+    "c2": 2,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the arms are not at shoulder height with bent elbows: one arm goes high over the head, and both arms hang down in the dip",
+    "cell": "close 1.20 s",
+    "note": "the side leans and the deep dips are clear; the first and last frames are a deep crouch, far from coast"
+   },
+   {
+    "id": "H3",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the pose barely changes over the beat, and it is not clear that the toe stop touches the ground",
+    "cell": "close 0.30 s",
+    "note": "the clip starts with one leg up and the arms wide, a large change from coast"
+   }
+  ]
+ },
+ "table": {
+  "anchor/air_mute": {
+   "A": 6,
+   "B": 7,
+   "score": 6,
+   "faultA": "the pose is frozen for the whole clip, and the grabbing hand rests on the front of the boot between the knees instead of holding the opposite skate across the body",
+   "faultB": "the pose is frozen for the whole clip, and the grabbing hand rests on the top of the boot instead of holding the skate"
+  },
+  "marcus/air_japan": {
+   "A": 5,
+   "B": 7,
+   "score": 5,
+   "faultA": "one frozen pose: all 10 frames look the same, with no catch or release",
+   "faultB": "the hand that grabs the back skate is hidden behind the hip, so the hold on the skate cannot be seen"
+  },
+  "marcus/air_liukang": {
+   "A": 5,
+   "B": 4,
+   "score": 4,
+   "faultA": "one frozen pose: all 10 frames look the same",
+   "faultB": "the kicked leg stays bent at the knee, not straight, and the free arm points forward, not up and out"
+  },
+  "marcus/air_mute": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the grabbing hand is open at the laces of the boot and does not close on the skate",
+   "faultB": "the grabbing hand only touches the laces of the boot with the fingertips; it does not close on the skate"
+  },
+  "marcus/air_rocket": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "one frozen pose: all 10 frames look the same",
+   "faultB": "the near hand holds the ankle of the boot, not the toe box, and the knees are clearly bent"
+  },
+  "marcus/air_tuckknee": {
+   "A": 5,
+   "B": 6,
+   "score": 5,
+   "faultA": "the knees do not reach the chest and the hands rest at the knee pads, not on the shins; it reads as a squat in the air",
+   "faultB": "the knees do not come up to the chest; it reads as a plain crouch, and the far hand hangs beside the knee without holding the shin"
+  },
+  "marcus/dance_bankhead": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the torso rock is very small; the pose is almost the same in every frame, so no bounce accent shows",
+   "faultB": "the torso rock is too small to see; all frames look almost the same"
+  },
+  "marcus/dance_crisscross": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "the arms are held up with palms forward in front of the chest, not out to the sides for balance, and the crossed knees overlap closely",
+   "faultB": "the arms are bent with the hands up in front of the shoulders, not out to the sides for balance"
+  },
+  "marcus/dance_drumline": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the back skate rolls up onto its heel wheels with the toe in the air in a wide stance, and the arms do not read as a drum count",
+   "faultB": "the back skate is tilted up on its toe and edge in the wide stance, so its wheels are not flat on the ground"
+  },
+  "marcus/dance_jamgroove": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "the last third of the clip is a stiff upright stand with the arms down and no groove",
+   "faultB": "the last 1.2 s is a stiff upright stand with straight legs and arms down; the groove stops"
+  },
+  "marcus/dance_jamstep": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the lead skate is rolled onto its edge or heel with wheels off the ground in a wide lunge, with the torso hunched and head down",
+   "faultB": "the out leg skate is rolled far onto its edge with wheels off the ground, and the torso leans far forward with the head down"
+  },
+  "marcus/dance_prep": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "the skates overlap when the feet come together, and the leg cross behind is not clear",
+   "faultB": "in the crossed stance the two skates overlap and seem to go through each other; the cross behind and the forward stutter are weak"
+  },
+  "marcus/dance_sitspin": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the sit is shallow, with the hips well above the knees and behind the standing skate, so it reads as a half squat with one leg out",
+   "faultB": "the sit is shallow and the hips sit far behind the support skate, so the weight is off balance"
+  },
+  "marcus/dance_smoothquad": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "only the arms open and close; the legs and skates stay almost still and stiff, so it reads as a balance pose more than a groove",
+   "faultB": "the feet and hips stay almost still while the arms open to the sides; no weight shift shows, and it looks close to Cross Step arms"
+  },
+  "marcus/dance_snaplean": {
+   "A": 6,
+   "B": 7,
+   "score": 6,
+   "faultA": "the snap hand goes up by the head, not near the hips, so the snap does not read",
+   "faultB": "the snap hand is up at head height, not near the hips, and no snap accent shows"
+  },
+  "marcus/dance_spin": {
+   "A": 5,
+   "B": 7,
+   "score": 5,
+   "faultA": "the pose barely changes for the whole clip, and the images do not show a clear toe stop on the ground under the standing skate",
+   "faultB": "the pose barely changes over the beat, and it is not clear that the toe stop touches the ground"
+  },
+  "marcus/dance_swagsurf": {
+   "A": 6,
+   "B": 7,
+   "score": 6,
+   "faultA": "the arms flail, one high above the head and one low, and do not hold at shoulder height with bent elbows",
+   "faultB": "the arms are not at shoulder height with bent elbows: one arm goes high over the head, and both arms hang down in the dip"
+  },
+  "marcus/dance_walkitout": {
+   "A": 8,
+   "B": 7,
+   "score": 7,
+   "faultA": "each twist is held with almost no change for about 0.7 s, so there is one accent per two beats and no bounce",
+   "faultB": "each twist is a frozen hold with one switch near 0.8 s; there is no bounce or follow-through"
+  },
+  "marcus/grind_frontside": {
+   "A": 8,
+   "B": 7,
+   "score": 7,
+   "faultA": "the pose holds with almost no change for 1.6 s, and the knees are only half low",
+   "faultB": "the two skates point at different angles and are not both square across the rail"
+  },
+  "marcus/grind_makio": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the free leg sticks out to the front and side, not lifted up behind the hip",
+   "faultB": "the free skate is held out to the side and front at knee height, not lifted up behind the hip"
+  },
+  "marcus/grind_royale": {
+   "A": 4,
+   "B": 5,
+   "score": 4,
+   "faultA": "the back skate hangs in the air behind the dropped knee, toe down, not across the rail on its plate; no T shape",
+   "faultB": "the back skate stands on its toe with the heel up behind a dropped knee, not flat across on the plate, so it reads as a lunge and not a T"
+  },
+  "marcus/grind_soul": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the feet are close together and the back skate looks flat, not along the rail on its edge; the stance is upright and stiff",
+   "faultB": "the front skate points along the travel and the back skate is angled across, the reverse of a soul grind, in a narrow stance with no clear edge"
+  },
+  "marcus/grind_unity": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "the front crossed skate is pitched steeply toe-down, so its wheels are partly off the surface; the crossed base is very narrow",
+   "faultB": "the front skate stands steeply on its toe and overlaps the other boot, so it is not on the outside edge of the boot"
+  },
+  "marcus/manual": {
+   "A": 5,
+   "B": 6,
+   "score": 5,
+   "faultA": "the rear skate looks flat with all four wheels down and the front toe is barely up, so it does not read as rear wheels only",
+   "faultB": "the back skate is flat with all four wheels down, and the front toe lifts only a little, so it barely reads as a manual"
+  },
+  "marcus/manual_toe": {
+   "A": 5,
+   "B": 6,
+   "score": 5,
+   "faultA": "the heels are barely up; one skate looks flat on all four wheels, so it reads as a wide crouch, not a toe roll",
+   "faultB": "the heels are barely up; the left skate looks flat with its rear wheels down, so it reads as a crouched coast"
+  },
+  "nia/air_japan": {
+   "A": 7,
+   "B": 5,
+   "score": 5,
+   "faultA": "the grabbing hand is hidden behind the hip and the back skate, so the grip on the skate does not show",
+   "faultB": "one frozen pose from 0.00 s to 0.77 s: no catch, no hold change, no release"
+  },
+  "nia/air_liukang": {
+   "A": 8,
+   "B": 6,
+   "score": 6,
+   "faultA": "the pose holds with almost no change over the whole clip",
+   "faultB": "one frozen pose in all 10 frames, and the kicked leg stays bent at the knee, not straight"
+  },
+  "nia/air_mute": {
+   "A": 6,
+   "B": 5,
+   "score": 5,
+   "faultA": "the grabbing hand is open with spread fingers over the toe of the skate and does not grip it",
+   "faultB": "the grab hand is open with spread fingers over the toe of the skate and does not hold it"
+  },
+  "nia/air_rocket": {
+   "A": 6,
+   "B": 5,
+   "score": 5,
+   "faultA": "the near hand is open under the heel and ankle of the skate, not on the toe box",
+   "faultB": "one frozen pose in all 10 frames; the clip starts in the full pike with the skates at chest height, far from coast"
+  },
+  "nia/air_tuckknee": {
+   "A": 6,
+   "B": 5,
+   "score": 5,
+   "faultA": "the far hand hangs beside the far knee and does not hold the shin",
+   "faultB": "the far hand hangs open in front of the shin and does not hold it"
+  },
+  "nia/dance_bankhead": {
+   "A": 6,
+   "B": 7,
+   "score": 6,
+   "faultA": "the fists are held high at head height with elbows out, not low and tucked, and the torso rock is very small",
+   "faultB": "the torso rock and the bounce are almost invisible; all frames look nearly the same"
+  },
+  "nia/dance_crisscross": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the arms hang low by the hips, not out to the sides, and the cross of the skates is small",
+   "faultB": "the arms hang low and limp, not out to the sides for balance"
+  },
+  "nia/dance_prep": {
+   "A": 4,
+   "B": 5,
+   "score": 4,
+   "faultA": "the hands stay about 30 cm apart beside the head in every frame, so there is no clap",
+   "faultB": "the hands never meet for the clap; they stay about a forearm apart, raised beside the head, in every frame"
+  },
+  "nia/dance_sitspin": {
+   "A": 9,
+   "B": 7,
+   "score": 7,
+   "faultA": "the sit is not very low and the hips are behind the support skate",
+   "faultB": "the sit is shallow: the hips stay well above the knee, a half squat and not a low sit"
+  },
+  "nia/dance_smoothquad": {
+   "A": 8,
+   "B": 8,
+   "score": 8,
+   "faultA": "a generic sway from wide stance to narrow stance with no clear accent on the beat",
+   "faultB": "a mild sway with no clear accent on the beat"
+  },
+  "nia/dance_snaplean": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the lean back is about 30 degrees with the feet together, so the weight is well off the skates",
+   "faultB": "the first frame is already a strong back lean, with the weight behind the skates on near-straight legs"
+  },
+  "nia/dance_spin": {
+   "A": 5,
+   "B": 6,
+   "score": 5,
+   "faultA": "the support skate looks nearly flat on its wheels; the toe stop is not clearly the contact point",
+   "faultB": "the tipped skate hangs above the ground with its toe stop not planted; the weight stays on the other, flat skate"
+  },
+  "nia/dance_swagsurf": {
+   "A": 7,
+   "B": 8,
+   "score": 7,
+   "faultA": "the arms drop to knee height in the crouch, not at shoulder height as over other people's shoulders",
+   "faultB": "the clip starts and ends in a deep crouch far from coast"
+  },
+  "nia/dance_walkitout": {
+   "A": 6,
+   "B": 8,
+   "score": 6,
+   "faultA": "the stance is narrow and not low, and only one twist change shows in the clip",
+   "faultB": "the stance is narrow and upright, not wide and low; the hands are high and open, not level fists"
+  },
+  "nia/grind_frontside": {
+   "A": 8,
+   "B": 7,
+   "score": 7,
+   "faultA": "the pose holds with almost no change over the whole clip; only the arms drift a little",
+   "faultB": "one held pose with almost no change over 1.6 s; the skates' seat on the rail is not clear"
+  },
+  "nia/grind_makio": {
+   "A": 8,
+   "B": 6,
+   "score": 6,
+   "faultA": "the lifted skate sits tucked between the thighs, close to the support leg, and the pose is almost frozen",
+   "faultB": "the lifted skate tucks behind the standing knee, not up behind the hip, and the standing skate does not clearly go across the rail"
+  },
+  "nia/grind_royale": {
+   "A": 7,
+   "B": 6,
+   "score": 6,
+   "faultA": "the back knee drops inward toward the ground at a strained angle, and the pose is held with almost no change",
+   "faultB": "no clear T: both skates point about the same way, and the back skate does not go across the rail"
+  },
+  "nia/grind_soul": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the two skates are side by side and point almost the same way, and they overlap; the across/along split of a soul grind is weak",
+   "faultB": "the skates sit close together in a small V; the back skate is flat on its wheels, not along the rail on its edge"
+  },
+  "nia/grind_unity": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the legs cross but the skates sit flat, not on the outside of the boot, and the knees and boots overlap each other",
+   "faultB": "the legs cross at the knee, but both skates stay flat on the wheels, not on the outside of the boot"
+  },
+  "nia/manual": {
+   "A": 7,
+   "B": 8,
+   "score": 7,
+   "faultA": "the whole body leans back as one straight line, with the weight behind the rear wheels; she would fall backward",
+   "faultB": "the whole body leans far back with the weight behind the rear wheels; the front skate is hardly out in front"
+  },
+  "nia/manual_toe": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the skates pitch so steeply that the toe stops look to be on or at the ground, and the legs are stiff and straight",
+   "faultB": "the boots tip so steep that the toe stops look to be on the ground; the feet and knees are stacked together, stiff"
+  }
+ }
+}

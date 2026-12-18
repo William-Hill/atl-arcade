@@ -1,0 +1,441 @@
+{
+ "key": {
+  "Y5": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_rocket"
+  },
+  "J5": {
+   "set": "S1",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "M6": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_mute"
+  },
+  "U5": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_liukang"
+  },
+  "P2": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_japan"
+  },
+  "Y8": {
+   "set": "S1",
+   "skater": "nia",
+   "clip": "air_tuckknee"
+  },
+  "X5": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_tuckknee"
+  },
+  "H5": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_japan"
+  },
+  "U6": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_rocket"
+  },
+  "D5": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_liukang"
+  },
+  "K4": {
+   "set": "S2",
+   "skater": "anchor",
+   "clip": "air_mute"
+  },
+  "V1": {
+   "set": "S2",
+   "skater": "marcus",
+   "clip": "air_mute"
+  }
+ },
+ "judges": {
+  "S1-A": [
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the hands sit at the heels and soles of the skates, not on the toe boxes, and the legs are folded so tight to the chest that they do not read as straight out in front",
+    "cell": "close 0.50 s",
+    "note": "static hold with almost no change; from the play cam it is a ball with no legs to see; the first frame is the full pose, far from coast"
+   },
+   {
+    "id": "J5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "no hand grabs a skate: the low arm hangs behind the hip, about a forearm away from the skates, in every frame",
+    "cell": "close 0.30 s",
+    "note": "reads as a knee tuck with one arm up, not a Mute Grab; static hold"
+   },
+   {
+    "id": "M6",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change from 0.00 s to 0.77 s, so there is no catch or release to see",
+    "cell": "fixed 0.00 s",
+    "note": "the cross-body hand is on the toe of the opposite skate and the other arm is back and up; the fingers lie flat on the boot more than they grip it"
+   },
+   {
+    "id": "U5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the kicked leg is bent at the knee, not straight",
+    "cell": "close 0.10 s",
+    "note": "the same-side hand holds the tucked skate in every frame; static hold; the first frame is the full pose"
+   },
+   {
+    "id": "P2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change, and the first frame is already the full arched pose, far from coast",
+    "cell": "fixed 0.00 s",
+    "note": "the skate behind, the hand on it, the front knee and the arched back all read clearly"
+   },
+   {
+    "id": "Y8",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 2,
+    "c5": 1,
+    "total": 8,
+    "fault": "the pose holds with almost no change; only a small knee shift shows over the whole clip",
+    "cell": "close 0.50 s",
+    "note": "symmetric, with both hands on the shins below the knee pads; the fingers rest on the shins more than they wrap them"
+   }
+  ],
+  "S1-B": [
+   {
+    "id": "Y5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the hands sit at the lower heel and wheel end of the boots, not on the toe boxes, and the legs look folded short against the chest instead of long and almost straight",
+    "cell": "close 0.30 s",
+    "note": "held pose with almost no change; first frame is already the full pose, far from coast"
+   },
+   {
+    "id": "J5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 0,
+    "c5": 1,
+    "total": 5,
+    "fault": "no grab: the low hand hangs open behind the hip, far from either skate, in every frame",
+    "cell": "close 0.10 s",
+    "note": "reads as a tuck with one arm up; held pose with almost no change"
+   },
+   {
+    "id": "M6",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand rests open on the top of the boot and does not close around the skate",
+    "cell": "close 0.50 s",
+    "note": "clear mute shape, but one held pose with no catch or release"
+   },
+   {
+    "id": "U5",
+    "c1": 2,
+    "c2": 1,
+    "c3": 1,
+    "c4": 2,
+    "c5": 1,
+    "total": 7,
+    "fault": "the kicked-out leg stays bent at the knee, not straight",
+    "cell": "close 0.10 s",
+    "note": "held pose with almost no change; large change from coast at the first frame"
+   },
+   {
+    "id": "P2",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the hand behind is at the wheels of the back skate with open fingers, not a clear hold on the boot",
+    "cell": "close 0.30 s",
+    "note": "arch and raised arm read well; held pose with almost no change"
+   },
+   {
+    "id": "Y8",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the hands hang loose in front of the shins and do not grip them, and the knees are in a squat, not pulled to the chest",
+    "cell": "close 0.30 s",
+    "note": "close to the tuck of J5; held pose with almost no change"
+   }
+  ],
+  "S2-A": [
+   {
+    "id": "X5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the hands rest loose over the knees and shins and do not grip; the knees do not reach the chest, so it reads as an upright squat in the air",
+    "cell": "close 0.50 s",
+    "note": "symmetric pose; all frames are almost the same, with no catch or release"
+   },
+   {
+    "id": "H5",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand is hidden at the toe of the back skate and seems to go into the boot, with no clear grip",
+    "cell": "close 0.30 s",
+    "note": "strong arch and raised arm; the pose is almost frozen for the whole clip; far from coast at t = 0"
+   },
+   {
+    "id": "U6",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 1,
+    "c5": 1,
+    "total": 5,
+    "fault": "the near hand holds the ankle, not the toe box, and the far hand lies flat above the toes; the knees are clearly bent, not almost straight",
+    "cell": "close 0.30 s",
+    "note": "stiff seated pose with an upright torso; a very large change from coast"
+   },
+   {
+    "id": "D5",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the fingers of the grab hand point straight down and only touch the top of the boot; they do not hold the skate",
+    "cell": "close 0.10 s",
+    "note": "the kicked leg keeps a bend at the knee; the pose holds with almost no change"
+   },
+   {
+    "id": "K4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "no grab: the low hand hangs in the air behind the hip, far from either skate, in every frame",
+    "cell": "close 0.30 s",
+    "note": "the tuck and the raised arm are there, so it reads as a tuck with one arm up, not a Mute Grab"
+   },
+   {
+    "id": "V1",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the cross-body hand is on the cuff of the opposite boot with open fingers; it touches but does not grip",
+    "cell": "close 0.50 s",
+    "note": "reads as a Mute Grab from one frame; the pose holds with almost no change"
+   }
+  ],
+  "S2-B": [
+   {
+    "id": "X5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the hands rest on the knee pads and hang in front of the knees; they do not hold the shins, and the knees do not reach the chest, so it reads as an air squat",
+    "cell": "close 0.30 s",
+    "note": "the pose holds with almost no change; frame 0 is already the full pose, far from coast"
+   },
+   {
+    "id": "H5",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the grabbing hand is hidden behind the thigh and the back skate, so the hold on the skate cannot be seen",
+    "cell": "close 0.30 s",
+    "note": "strong silhouette with arch and raised arm; held pose with no visible phases; large change from coast at frame 0"
+   },
+   {
+    "id": "U6",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the near hand holds the shin at the boot cuff, not the toe box, and the far hand is flat and open above the skates",
+    "cell": "close 0.10 s",
+    "note": "the knees are a little bent; held pose with almost no change; very large change from coast at frame 0"
+   },
+   {
+    "id": "D5",
+    "c1": 1,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 6,
+    "fault": "the kicked leg is bent at the knee and points down, not out straight; the grab hand only touches the top of the boot with open fingers",
+    "cell": "close 0.50 s",
+    "note": "held pose with almost no change; frame 0 is already the full pose"
+   },
+   {
+    "id": "K4",
+    "c1": 1,
+    "c2": 1,
+    "c3": 1,
+    "c4": 0,
+    "c5": 1,
+    "total": 4,
+    "fault": "no grab: the low hand hangs behind the hip, about 25 cm from any skate, in every frame",
+    "cell": "close 0.30 s",
+    "note": "reads as a tuck with one arm up; the hanging arm is limp; held pose with almost no change"
+   },
+   {
+    "id": "V1",
+    "c1": 2,
+    "c2": 1,
+    "c3": 2,
+    "c4": 1,
+    "c5": 1,
+    "total": 7,
+    "fault": "the cross-body hand is at the top of the opposite boot with open fingers; it does not close on the skate",
+    "cell": "close 0.50 s",
+    "note": "clear mute shape with the other arm back and up; held pose with no visible phases; large change from coast at frame 0"
+   }
+  ]
+ },
+ "table": {
+  "anchor/air_mute": {
+   "A": 4,
+   "B": 4,
+   "score": 4,
+   "faultA": "no grab: the low hand hangs in the air behind the hip, far from either skate, in every frame",
+   "faultB": "no grab: the low hand hangs behind the hip, about 25 cm from any skate, in every frame"
+  },
+  "marcus/air_japan": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the grabbing hand is hidden at the toe of the back skate and seems to go into the boot, with no clear grip",
+   "faultB": "the grabbing hand is hidden behind the thigh and the back skate, so the hold on the skate cannot be seen"
+  },
+  "marcus/air_liukang": {
+   "A": 7,
+   "B": 6,
+   "score": 6,
+   "faultA": "the fingers of the grab hand point straight down and only touch the top of the boot; they do not hold the skate",
+   "faultB": "the kicked leg is bent at the knee and points down, not out straight; the grab hand only touches the top of the boot with open fingers"
+  },
+  "marcus/air_mute": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the cross-body hand is on the cuff of the opposite boot with open fingers; it touches but does not grip",
+   "faultB": "the cross-body hand is at the top of the opposite boot with open fingers; it does not close on the skate"
+  },
+  "marcus/air_rocket": {
+   "A": 5,
+   "B": 7,
+   "score": 5,
+   "faultA": "the near hand holds the ankle, not the toe box, and the far hand lies flat above the toes; the knees are clearly bent, not almost straight",
+   "faultB": "the near hand holds the shin at the boot cuff, not the toe box, and the far hand is flat and open above the skates"
+  },
+  "marcus/air_tuckknee": {
+   "A": 6,
+   "B": 6,
+   "score": 6,
+   "faultA": "the hands rest loose over the knees and shins and do not grip; the knees do not reach the chest, so it reads as an upright squat in the air",
+   "faultB": "the hands rest on the knee pads and hang in front of the knees; they do not hold the shins, and the knees do not reach the chest, so it reads as an air squat"
+  },
+  "nia/air_japan": {
+   "A": 8,
+   "B": 7,
+   "score": 7,
+   "faultA": "the pose holds with almost no change, and the first frame is already the full arched pose, far from coast",
+   "faultB": "the hand behind is at the wheels of the back skate with open fingers, not a clear hold on the boot"
+  },
+  "nia/air_liukang": {
+   "A": 7,
+   "B": 7,
+   "score": 7,
+   "faultA": "the kicked leg is bent at the knee, not straight",
+   "faultB": "the kicked-out leg stays bent at the knee, not straight"
+  },
+  "nia/air_mute": {
+   "A": 8,
+   "B": 7,
+   "score": 7,
+   "faultA": "the pose holds with almost no change from 0.00 s to 0.77 s, so there is no catch or release to see",
+   "faultB": "the grabbing hand rests open on the top of the boot and does not close around the skate"
+  },
+  "nia/air_rocket": {
+   "A": 5,
+   "B": 5,
+   "score": 5,
+   "faultA": "the hands sit at the heels and soles of the skates, not on the toe boxes, and the legs are folded so tight to the chest that they do not read as straight out in front",
+   "faultB": "the hands sit at the lower heel and wheel end of the boots, not on the toe boxes, and the legs look folded short against the chest instead of long and almost straight"
+  },
+  "nia/air_tuckknee": {
+   "A": 8,
+   "B": 6,
+   "score": 6,
+   "faultA": "the pose holds with almost no change; only a small knee shift shows over the whole clip",
+   "faultB": "the hands hang loose in front of the shins and do not grip them, and the knees are in a squat, not pulled to the chest"
+  }
+ }
+}

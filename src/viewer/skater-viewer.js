@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "../render/renderer.js";
 import { loadSkaterModel } from "../render/skater-model.js";
+import { holdGaps } from "../render/trick-holds.js";
 import { EYES, MOUTHS } from "../render/face-anim.js";
 import { pbrSkater } from "../render/toon.js";
 import { bodyFor, modelScale } from "../sim/skate/body.js";
@@ -177,6 +178,8 @@ const state = {
   setFace,
   sheet,
   lowest,
+  // The knuckle-to-target gap (m) of each generated hold (#510).
+  holdGaps,
   get clips() {
     return clips.map((c) => c.name);
   },

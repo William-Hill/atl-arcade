@@ -158,6 +158,20 @@ function held(phase) {
   return t * t * (3 - 2 * t);
 }
 
+// Close the four fingers about the line of the knuckles. `grip` is 0
+// for the open hand and 1 for the full hold. The thumb stays at rest.
+const fingers = ["Index", "Middle", "Ring", "Pinky"];
+const bends = [0.55, 0.85, 0.5];
+function closeHand(limb, grip) {
+  if (!limb.fingers || grip <= 0) return;
+  // From the little finger to the index on a right hand: a turn about
+  // this line brings the fingertips to the palm.
+  const hinge = at(limb.fingers[0][0]).sub(at(limb.fingers[3][0])).normalize().multiplyScalar(limb.sign);
+  for (const finger of limb.fingers) {
+    finger.forEach((joint, i) => rotate(joint, hinge, bends[i] * grip));
+  }
+}
+
 // Bring a hand and a skate together, as a skater does: first curl the
 // spine toward the skate, then pull the skate the rest of the way.
 // `grip` is the point on the boot in its bind frame.
@@ -175,6 +189,10 @@ function grab(rig, arm, held, grip, { elbow, curl = 0.6, twist = 0, pole, turned
     skate(held, pulled, pole, turned);
   }
   const gap = placeHand(arm, target(), elbow);
+  closeHand(arm, hold);
+  if (hold === 1 && arm.fingers) {
+    rig.curls.push(at(arm.fingers[0][2]).distanceTo(at(arm.hand)) / arm.open);
+  }
   if (hold === 1) return rig.gaps.push(gap);
   // Before the catch and after the release the hand is off the skate,
   // back along the line to its shoulder.
@@ -373,6 +391,12 @@ const marcus = {
 
 const moves = { nia, marcus };
 
+// The hands that hold in each grab. Their fingers close in the clip;
+// the other hand keeps the fingers of the source clip.
+const grabbing = {
+  air_mute: ["Right"], air_japan: ["Right"], air_liukang: ["Left"], air_tuckknee: ["Left", "Right"],
+};
+
 // Metres to raise both skates so the lowest wheel meets the ground. The
 // boots differ between the rigs, and an edge or one axle shows it.
 const settle = {
@@ -386,6 +410,10 @@ const settle = {
 // { "nia-desktop": { clip: metres } }. A gap means the arm cannot reach.
 export const holdGaps = {};
 
+// How far each grabbing hand closes: the distance from the wrist to the
+// last index joint, as a share of the open hand. Same keys as holdGaps.
+export const holdCurls = {};
+
 // Measure the limbs once, on the rig at rest.
 function measure(rig, bone, name, small) {
   rig.mid = bone("Spine1");
@@ -393,6 +421,9 @@ function measure(rig, bone, name, small) {
   for (const [i, limb] of rig.limbs.entries()) {
     const side = i ? "Right" : "Left";
     limb.knuckle = bone(side + "HandMiddle1");
+    const chains = fingers.map(name => [1, 2, 3].map(n => bone(side + "Hand" + name + n)));
+    limb.fingers = chains.every(chain => chain.every(Boolean)) ? chains : null;
+    if (limb.fingers) limb.open = at(chains[0][2]).distanceTo(at(limb.hand));
     limb.restHand = limb.hand.quaternion.clone();
     limb.leg = chain(limb.thigh, limb.shin, limb.foot, across, v(-1, 0, 0), 0.12);
     limb.arm = chain(limb.upper, limb.elbow, limb.hand, up, forward, 0.2);
@@ -416,8 +447,8 @@ export function withTrickHolds(model, small) {
     const bone = suffix => bones.find(joint => joint.name.endsWith(suffix));
     const extra = [bone("Hips"), bone("Spine1"), bone("Head")];
     const key = `${model.name}-${small ? "compact" : "desktop"}`;
-    const generated = new Set();
     const gaps = {};
+    const curls = {};
     const clips = animations.map(clip => {
       const move = moves[model.name]?.[clip.name];
       if (!move) return clip;
@@ -427,19 +458,26 @@ export function withTrickHolds(model, small) {
         // Every sample starts at rest, so the first one can measure.
         if (!rig.mid) measure(rig, bone, model.name, small);
         rig.gaps = [];
+        rig.curls = [];
         rig.yaw = 0;
         for (const limb of rig.limbs) limb.settle = rise;
         move(rig, phase, small);
         worst = Math.max(worst, ...rig.gaps);
+        if (rig.curls.length) curls[clip.name] = Math.max(...rig.curls);
       };
-      const hold = generatedDance(model, clip.name, 1, clip.duration, pose, extra);
+      const hands = (grabbing[clip.name] ?? []).flatMap(side =>
+        fingers.flatMap(name => [1, 2, 3].map(n => bone(side + "Hand" + name + n)))).filter(Boolean);
+      const hold = generatedDance(model, clip.name, 1, clip.duration, pose, extra.concat(hands));
       gaps[clip.name] = worst;
-      for (const track of hold.tracks) generated.add(track.name);
+      // The tracks of this hold only: another grab can close a hand that
+      // is free here, and that hand keeps its source fingers.
+      const generated = new Set(hold.tracks.map(track => track.name));
       // Keep the source fingers and toes, which the pose does not set.
       const kept = clip.tracks.filter(track => !generated.has(track.name) && /Hand\w+\d\.|Toe/.test(track.name));
       return new AnimationClip(clip.name, clip.duration, hold.tracks.concat(kept));
     });
     holdGaps[key] = gaps;
+    holdCurls[key] = curls;
     cache.set(animations, clips);
     model.root.updateMatrixWorld(true);
   }

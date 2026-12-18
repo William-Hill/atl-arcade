@@ -4884,3 +4884,7 @@ The [Pass 22 report](art-loop/reports/pass-22-trick-holds/README.md) has the sco
 A run with these settings is provisional. It can show route, fallback and collision results, because the held game clock makes them independent of frame time. It cannot show the 55 FPS gate of #18, and a loopback preview cannot show the deployed Brotli transfer. The [recheck at `8bf87b25`](../reports/eastside-continuity/8bf87b25/README.md) used llvmpipe at 640 × 360 and 12 Hz because no deployment of that revision was reachable: production serves `main`, and the preview of PR #676 needs a Vercel sign-in. Both skaters rode both directions clean. The local transfer was 48.47 MB (35.84 MB estimated with Brotli), over the 25 MB limit. Eight faults of the #615 list remain, with the seed 3 Willoughby overlap and the Freedom step of #647.
 
 NOT verified: FPS and stalls; any deployed build; 55 of the 68 side plans; 1280 × 720 screenshots; a person's ride.
+
+## 2026-12-18 — Close the fingers of the grabbing hand (#510)
+
+In the four generated grabs, turn the three joints of the index, middle, ring and little fingers about the line of the knuckles, by 0.55, 0.85 and 0.5 rad at the full hold. Scale the turn with the catch and release, so the hand is open at the loop ends. Leave the thumb at rest, and leave the free hand with the fingers of the source clip. The judges of Pass 22 faulted the open hand on every grab. The clips were not judged again after this change, and the fingers do not test for contact with the boot. Real skater review (#22) is still required.

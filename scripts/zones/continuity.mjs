@@ -86,7 +86,9 @@ async function network(page) {
 }
 
 async function open(browser, skater, fallback = false) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  // CONTINUITY_VIEWPORT=960x540 keeps a software renderer inside a usable run time.
+  const [width, height] = (process.env.CONTINUITY_VIEWPORT || "1280x720").split("x").map(Number);
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => {
@@ -116,7 +118,7 @@ async function open(browser, skater, fallback = false) {
   const url = process.env.EASTSIDE_URL || "http://127.0.0.1:4173/";
   await page.goto(url + "?level=beltline&run=free&quality=high&look=pbr&governor=0&mute=1&npcseed=1&skaters=1&skater=" + skater, { timeout: 120000 });
   await page.waitForFunction(() => window.__atl?.level.props?.loaded && __atl.skaterModel.loaded &&
-    __atl.frames > 30 && __atl.skaters?.settled, null, { timeout: 180000 });
+    __atl.frames > 30 && __atl.skaters?.settled, null, { timeout: Number(process.env.CONTINUITY_LOAD_MS || 180000) });
   const meta = await page.evaluate(() => {
     const gl = document.querySelector("#stage").getContext("webgl2");
     return {
@@ -131,7 +133,9 @@ async function open(browser, skater, fallback = false) {
   meta.chrome = browser.version();
   if (process.env.EXPECT_BUNDLE) assert.equal(meta.bundle, "/assets/" + process.env.EXPECT_BUNDLE);
   console.log(meta);
-  assert.match(meta.renderer, /Tesla T4.*D3D11/i);
+  // Another host (for example a software renderer in a cloud container) sets
+  // EXPECT_RENDERER. Such a run cannot prove the FPS gate.
+  assert.match(meta.renderer, new RegExp(process.env.EXPECT_RENDERER || "Tesla T4.*D3D11", "i"));
   assert.equal(meta.player, skater);
   assert.equal(meta.render.look, "pbr");
   assert.equal(meta.render.quality, "high");
@@ -232,7 +236,7 @@ async function step(film) {
 async function capture(page, ride, folder, film) {
   const { name, start, script, line, expected, speed = 0 } = ride;
   const main = name === "south" || name === "north";
-  const fps = main ? 30 : Number(process.env.SIDE_FPS || 12);
+  const fps = main ? Number(process.env.MAIN_FPS || 30) : Number(process.env.SIDE_FPS || 12);
   const total = Math.ceil(script.reduce((sum, e) => sum + e.frames, 0) * fps / 60);
   const shots = [];
   const samples = [];
@@ -328,6 +332,9 @@ async function evidence(browser, mode, skater) {
     if (process.env.ONLY && !new RegExp(process.env.ONLY).test(ride.name)) continue;
     const film = mode === "loaded" && skater === "nia" && ride.name === "south";
     results.push(await capture(page, ride, folder, film));
+    // Cumulative CDP transfer of the page at the end of this ride (cache off).
+    const done = [...requests.values()].filter(f => f.bytes > 0);
+    Object.assign(results.at(-1), { responses: done.length, bytes: done.reduce((n, f) => n + f.bytes, 0) });
     save(label, { meta, results, errors, blocked: [...blocked], files: [...requests.values()] });
   }
   await page.close();
@@ -338,7 +345,7 @@ async function evidence(browser, mode, skater) {
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"],
+  args: process.env.CHROME_ARGS?.split(" ") ?? ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"],
 });
 try {
   const [mode, skater = "nia"] = process.argv.slice(2);

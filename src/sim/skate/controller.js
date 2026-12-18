@@ -38,6 +38,7 @@ export function createSkateState({ position = [0, 0, 0], yaw = 0 } = {}) {
     justLanded: false,
     justJumped: false,
     bonked: false,
+    glanced: false,
     wallSlide: false, // true on a tick where the skater slid along a wall
     airFrom: null, // "jump" | "ramp" (vert) | "launch" (kicker) | "edge" | "grind" | "fall"
     tick: 0,
@@ -86,6 +87,7 @@ export function stepSkate(prev, input = {}, dt, env = FLAT_GROUND, k = SKATE) {
     justLanded: false,
     justJumped: false,
     bonked: false,
+    glanced: false,
     wallSlide: false,
     respawned: false,
     tick: prev.tick + 1,
@@ -382,9 +384,12 @@ function ringHits(env, x, z, radius, isWall, y = Infinity) {
 // with p at offset (ox, oz) from the skater (#262). From the foot of a ramp
 // the plane goes down to the feet: the face is ground to ride. From the side
 // or the back of a ramp the plane stays high: the face is a wall.
+// The same holds for ground on a gentle grade (#692): one body radius up a
+// 40 percent grade rises 0.12 m, so with the height of the sample alone a
+// 0.15 m curb on that grade was a wall for the body ring.
 function faceHeight(p, ox, oz) {
   const n = p.normal;
-  if (n[1] > 0.9) return p.height;
+  if (n[1] > 0.999) return p.height;
   if (n[1] < 0.05) return Infinity;
   return p.height + (n[0] * ox + n[2] * oz) / n[1];
 }
@@ -534,11 +539,28 @@ function softCandidates(vx, vz, n, k) {
   return out;
 }
 
-// Is the wall found by findWall a soft wall? The sample just inside the
-// edge line tells.
-function isSoft(env, wall, y) {
+// The kind of the wall found by findWall: "soft" (a moving car, #261),
+// "glance" (a street prop, #692) or "hard". The sample just inside the edge
+// line tells.
+function wallKind(env, wall, y) {
   const p = env.sampleGround(wall.point[0] - wall.normal[0] * 0.05, wall.point[1] - wall.normal[1] * 0.05, y);
-  return Boolean(p && p.soft);
+  if (p && p.soft) return "soft";
+  return p && p.glance ? "glance" : "hard";
+}
+
+// The velocities a contact with a wall of `kind` tries, in order, as
+// { v, glanced }. A hard wall has its slide only. A soft wall has the ways
+// out of softCandidates. A prop (#692) has the wall slide on a shallow hit;
+// on a head-on hit, and when that slide is blocked, it has the ways out of
+// softCandidates with propGlanceKeep, so the skater goes round the prop.
+function wallTries(kind, vx, vz, n, k) {
+  if (kind === "soft") return softCandidates(vx, vz, n, k).map((v) => ({ v }));
+  const slide = slideVelocity(vx, vz, n, k);
+  const tries = slide ? [{ v: slide }] : [];
+  if (kind === "glance") {
+    for (const v of softCandidates(vx, vz, n, { ...k, softWallKeep: k.propGlanceKeep })) tries.push({ v, glanced: true });
+  }
+  return tries;
 }
 
 // Move (x, z) by (vx, vz) dt, then push it out to the ring radius (plus a
@@ -570,33 +592,33 @@ function slideRolling(s, env, t, ref, dt, k) {
   const hz = t[2] * s.speed;
   // The first slide that is clear, or null.
   const clear = (w, tries) => {
-    for (const tryV of tries) {
-      if (!tryV) continue;
+    for (const { v: tryV, glanced = false } of tries) {
       const [tx, tz] = slideTo(x, z, tryV, dt, w, k);
       const tg = env.sampleGround(tx, tz, ref);
       const trise = tg ? tg.height - y : -Infinity;
       if (trise > k.maxStep) continue;
       const top = tg ? Math.max(y, tg.height) : y;
       if (ringHits(env, tx, tz, k.bodyRadius * RING_SCALE, rollWall(top, k), top)) continue;
-      return { v: tryV, px: tx, pz: tz, g: tg, rise: trise };
+      return { v: tryV, px: tx, pz: tz, g: tg, rise: trise, glanced };
     }
     return null;
   };
   // A soft wall (a moving car, #261) tries both ways along its face, then
   // ways out away from it (softCandidates), so a contact never stops the
-  // skater while a way out is clear. When the nearest wall is a hard one
-  // and its slide is blocked, a moving car in reach is the soft wall: the
-  // car, not the wall beside her, closes the way (#261 review).
-  let soft = isSoft(env, wall, ref);
-  let hit = clear(wall, soft ? softCandidates(hx, hz, wall.normal, k) : [slideVelocity(hx, hz, wall.normal, k)]);
+  // skater while a way out is clear. A prop (#692) does the same on a
+  // head-on hit. When the nearest wall is not a soft one and its slide is
+  // blocked, a moving car in reach is the soft wall: the car, not the wall
+  // beside her, closes the way (#261 review).
+  let soft = wallKind(env, wall, ref) === "soft";
+  let hit = clear(wall, wallTries(wallKind(env, wall, ref), hx, hz, wall.normal, k));
   if (!hit && !soft) {
     const car = findWall(env, x, z, reach, (p, ox, oz) => Boolean(p.soft) && isWall(p, ox, oz), ref);
     if (car) {
       soft = true;
-      hit = clear(car, softCandidates(hx, hz, car.normal, k));
+      hit = clear(car, wallTries("soft", hx, hz, car.normal, k));
     }
   }
-  const { v = null, px = 0, pz = 0, g = null, rise = 0 } = hit ?? {};
+  const { v = null, px = 0, pz = 0, g = null, rise = 0, glanced = false } = hit ?? {};
   if (!v && soft) {
     // No way out is clear this tick (a car and walls all round her). She
     // holds her place and her speed with no bonk; the car moves on (#285).
@@ -610,6 +632,7 @@ function slideRolling(s, env, t, ref, dt, k) {
   const speed = h > 1e-9 ? s.speed * (sp / h) : 0;
   if (sp > 1e-6) s.yaw = yawFromHeading(v[0], v[1]);
   s.wallSlide = true;
+  s.glanced = glanced;
   if (rise < -k.dropThreshold) {
     // The ground falls away: leave the edge with the slide velocity.
     s.speed = speed;
@@ -639,27 +662,28 @@ function slideAir(s, env, ny, prevY, dt, k) {
   if (!wall) return null;
   const [vx, , vz] = s.velocity;
   const clear = (w, tries) => {
-    for (const v of tries) {
-      if (!v) continue;
+    for (const { v, glanced = false } of tries) {
       const [px, pz] = slideTo(x, z, v, dt, w, k);
       const g = env.sampleGround(px, pz, prevY);
       if (g && isWall(g)) continue;
       if (ringHits(env, px, pz, k.bodyRadius * RING_SCALE, isWall, prevY)) continue;
       s.velocity[0] = v[0];
       s.velocity[2] = v[1];
+      if (glanced) s.glanced = true;
       return { nx: px, nz: pz, g };
     }
     return null;
   };
-  // As on the ground (slideRolling): a soft wall tries the ways out, and a
-  // moving car in reach is the soft wall when the hard wall slide is blocked.
-  let soft = isSoft(env, wall, prevY);
-  let hit = clear(wall, soft ? softCandidates(vx, vz, wall.normal, k) : [slideVelocity(vx, vz, wall.normal, k)]);
+  // As on the ground (slideRolling): a soft wall and a head-on hit of a prop
+  // try the ways out, and a moving car in reach is the soft wall when the
+  // slide of another wall is blocked.
+  let soft = wallKind(env, wall, prevY) === "soft";
+  let hit = clear(wall, wallTries(wallKind(env, wall, prevY), vx, vz, wall.normal, k));
   if (!hit && !soft) {
     const car = findWall(env, x, z, reach, (p, ox, oz) => Boolean(p.soft) && isWall(p, ox, oz), prevY);
     if (car) {
       soft = true;
-      hit = clear(car, softCandidates(vx, vz, car.normal, k));
+      hit = clear(car, wallTries("soft", vx, vz, car.normal, k));
     }
   }
   if (hit) return hit;

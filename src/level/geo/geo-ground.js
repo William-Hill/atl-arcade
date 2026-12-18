@@ -211,7 +211,7 @@ function triangleSurface({ a, ux, uy, uz, vx, vy, vz, inv, normal }, x, z) {
   return { height: a[1] + u * uy + v * vy, normal };
 }
 
-// `obstacles` are solid circles { id, c: [x, z], r, top }, for example the
+// `obstacles` are solid circles { id, c: [x, z], r, top, glance }, for example the
 // street props (src/level/geo/props.js).
 export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] } = {}) {
   const shapes = [...geoShapes(level), ...obstacles];
@@ -269,7 +269,7 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] 
         }
         const h = s.abs ? s.top : s.top + t;
         if (h <= best.height) continue;
-        if (contains(s, x, z)) best = { height: h, normal: s.abs ? UP : n, id: s.id };
+        if (contains(s, x, z)) best = s.glance ? { height: h, normal: s.abs ? UP : n, id: s.id, glance: true } : { height: h, normal: s.abs ? UP : n, id: s.id };
       }
     }
     // Over a ramp, nothing higher than the sidewalk (a prop, a building)

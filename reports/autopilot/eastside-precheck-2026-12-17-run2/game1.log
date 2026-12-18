@@ -1,0 +1,98 @@
+[debug] [vite] connecting...
+[debug] [vite] connected.
+[warning] [.WebGL-0x13c0043cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x13c0043cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x13c0043cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x13c0043cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[info] [autopilot] connected
+[info] [autopilot] status: Cost estimate: $2.47 to $16.70
+[info] [autopilot] status: Reading the game's code
+[info] [autopilot] status: Trying things in the game
+[info] [autopilot] status: Reading the game's code
+[info] [autopilot] status: Writing the harness
+[info] [autopilot] status: Trying the harness (run 1)
+[info] [autopilot] status: Plan: Find a rail or ledge, line up with it and grind it (hold F)
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead and grind it (hold F), roll off i
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Turn around and skate the other way along the block
+[info] [autopilot] status: Looking at the results
+[info] [autopilot] status: Trying the harness (run 2)
+[info] [autopilot] status: Plan: Find a rail or ledge, line up with it and grind it (hold F)
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead and grind it (hold F), roll off i
+[info] [autopilot] status: Plan: Bank a combo of 3 or more links (grind/hop/dance chained, then roll on
+[info] [autopilot] status: Now: Hop (Space) and land: a link
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Hop (Space) and land: a link
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Hop (Space) and land: a link
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Looking at the results
+[info] [autopilot] status: Trying the harness (run 3)
+[info] [autopilot] status: Plan: Bank a combo of 3 or more links (grind/hop/dance chained, then roll on
+[info] [autopilot] status: Now: Hop (Space) and land: a link
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Looking at the results
+[info] [autopilot] status: Trying the harness (run 4)
+[info] [autopilot] status: Plan: Bank a combo of 3 or more links (grind/hop/dance chained, then roll on
+[info] [autopilot] status: Now: Hop (Space) and land: a link. The next move must start within 0.8 s after it, or
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Hop (Space) and land: a link. The next move must start within 0.8 s after it, or
+[info] [autopilot] status: Now: TRICK dance (Q) while rolling: a link when it ends (~1.2 s). The next move must 
+[info] [autopilot] status: Now: SPIN dance (E) while rolling: a link when it ends (~0.6 s). The next move must s
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Plan: Keep skating the block: more grinds and combos
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead and grind it (hold F), roll off i
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Looking at the results
+[info] [autopilot] status: Trying the harness (run 5)
+[info] [autopilot] status: Plan: Keep skating the block: more grinds and combos
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead, grind it, hop off its end with S
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: Line up with the nearest rail/ledge seen ahead and grind it (hold F), roll off i
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Now: At the block's end: turn around and skate back along the block
+[info] [autopilot] status: Now: Push (W) and steer along the trail for ~3 s; rolling on banks the combo
+[info] [autopilot] status: Looking at the results
+[info] [autopilot] status: Saving what it learned to memory
+[info] [autopilot] disconnected
+[error] WebSocket connection to 'ws://127.0.0.1:8765/v1/bridge' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+[error] WebSocket connection to 'ws://127.0.0.1:8765/v1/bridge' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED

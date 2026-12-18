@@ -4765,3 +4765,14 @@ Measure only: no game code changed. Build: `https://skate-atl.vercel.app` at `ma
 - Worker traffic: desktop loads `geo-mesh-worker.js` once (47,958 bytes); phone loads it 3 times (about 142 kB).
 
 NOT verified: the pinned `79a060d3` on a deployment; a real GPU, the T4 or a real phone; more than one run for each path; a face seen from the front (the face states are read from the game state); why the held face states do not read back for Marcus on phone. `npm test` and `npm run build` ran; no Playwright spec ran (this change adds and touches none).
+
+## 2026-12-17 — Train 3 pre-check, run 2: the combo target is not met in this run; no gate verdict (#564, #692)
+
+Build: `main` at `8f43eb86`. Player: Autopilot (agent and Jev), keyboard, the train 3 prompt without change. No person played. Report: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`.
+
+- Autopilot ($1.36, own keys): 426.3 s of active play in 5 episodes. First grind 140.93 s, first 3-link combo 251.32 s (target 180 s), 1 bank of 3 links or more. GRIND presses 6, grinds 2, missed 4. Rail falls 1 (0.14 a minute; target fewer than 1).
+- The agent reports that harness faults lost about 135 s in episodes 1 and 2. This is not verified.
+- Findings: head-on stops at the same places as run 1 (#692) and past the south end of the block; path ledge `w310394974` is 61 to 76 degrees across the trail, over the 60 degree snap limit; a missed GRIND press near a rail becomes a manual that loses speed and counts as a combo link.
+- Autopilot read its code index from an old worktree (`5a147bcc`), not from the build under test.
+
+Verdict: none. The owner chose this run as evidence only (2026-12-17). The gate verdict stays pending the full Playwright suite on the cloud T4 (#519).

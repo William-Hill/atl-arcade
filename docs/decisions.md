@@ -4876,3 +4876,7 @@ Replace 16 trick clips at load with poses built on the loaded skeleton, as the T
 Keep a generated clip only when fresh blind judges score it at least as high as the base clip on the same day. The generated Rocket Grab scored lower for both skaters, so the source clip stays. Leave the Jam Groove, Jam Step and Cross Step alone until #621, #623 and #627 have reference footage.
 
 The [Pass 22 report](art-loop/reports/pass-22-trick-holds/README.md) has the scores. The same unchanged clip moved by up to 2 points between runs, and the base scored well above the 2026-11-29 baseline. Treat 5 as marginal. The bar, rubric and baseline file are unchanged. `skater-clip-frames.mjs --sparse` films only the strip frames. Real skater review (#22) is still required.
+
+## 2026-12-18 — Close the fingers of the grabbing hand (#510)
+
+In the four generated grabs, turn the three joints of the index, middle, ring and little fingers about the line of the knuckles, by 0.55, 0.85 and 0.5 rad at the full hold. Scale the turn with the catch and release, so the hand is open at the loop ends. Leave the thumb at rest, and leave the free hand with the fingers of the source clip. The judges of Pass 22 faulted the open hand on every grab. The clips were not judged again after this change, and the fingers do not test for contact with the boot. Real skater review (#22) is still required.

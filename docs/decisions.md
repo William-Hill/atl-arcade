@@ -4868,3 +4868,11 @@ The [Pass 15 comparison](art-loop/reports/pass-15-car-detail/README.md) shows th
 Use Nia’s skating constants to plan the same inputs that Chromium replays. Check the requested finish against the level fence before riding. The last mapped point can extend beyond a shorter ride, and a diagonal slide along the wall can satisfy the distance check alone. Keep the Krog crossing line from #523 and stop Auburn and Euclid at 261 and 188 m on their existing sidewalks.
 
 Preload the Krog template alongside the PBR landmark models and hold only the game clock so streamed art can finish loading. Keep the 1.65 m approach limit and 1 cm endpoint check. The [Pass 18 replay and measurements](art-loop/reports/pass-18-zone7-routes/README.md) show the old crossing failing in Vitest and all eight corrected plans matching the browser. Auburn and Euclid peaked at 1.495 and 0.018 m in Chromium. No player movement, level geometry or rendering changed.
+
+## 2026-12-17 — Let the Eastside continuity harness run on another renderer (#477)
+
+`scripts/zones/continuity.mjs` required a Tesla T4 with Direct3D 11, a 1280 × 720 page and a 30 Hz main ride. A cloud container with no GPU cannot meet these. Add five optional settings and keep every default: `EXPECT_RENDERER`, `CHROME_ARGS`, `CONTINUITY_VIEWPORT`, `MAIN_FPS` and `CONTINUITY_LOAD_MS`. Each ride result now also records the page's cumulative transfer. No game code changed.
+
+A run with these settings is provisional. It can show route, fallback and collision results, because the held game clock makes them independent of frame time. It cannot show the 55 FPS gate of #18, and a loopback preview cannot show the deployed Brotli transfer. The [recheck at `8bf87b25`](../reports/eastside-continuity/8bf87b25/README.md) used llvmpipe at 640 × 360 and 12 Hz because no deployment of that revision was reachable: production serves `main`, and the preview of PR #676 needs a Vercel sign-in. Both skaters rode both directions clean. The local transfer was 48.47 MB (35.84 MB estimated with Brotli), over the 25 MB limit. Eight faults of the #615 list remain, with the seed 3 Willoughby overlap and the Freedom step of #647.
+
+NOT verified: FPS and stalls; any deployed build; 55 of the 68 side plans; 1280 × 720 screenshots; a person's ride.

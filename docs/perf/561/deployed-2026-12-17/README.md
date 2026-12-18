@@ -57,12 +57,13 @@ In all 8 desktop runs `__atl.skaterModel.loaded` was `true` inside the call that
 
 - Desktop: `idle`, `push` and `jump` played on the detailed model. Three held face states (`open/smile`, `closed/smile`, `open/open`) read back as asked for Nia and Marcus. No page error.
 - Phone: `idle`, `push`, `jump` and `land` played. The held face states read back as asked for Nia, not for Marcus. The cause is not known.
-- `shots/desktop-first-frame.jpg`: the canvas at the first frame with the load screen hidden (free skate rows show the skater; the intro rows are the wide intro view). `shots/desktop-in-play.jpg`, `shots/phone-in-play.jpg`: in play. The 4 phone captures at the first frame are not in `shots/`.
+- `shots/desktop-first-frame.jpg`: the canvas with the load screen hidden, taken after the first-frame poll returned. The poll returned 17 s to 87 s after the `atl:first-frame` mark, so each capture shows a later frame, not the frame of the mark (free skate rows show the skater; the intro rows are the wide intro view). `shots/desktop-in-play.jpg`, `shots/phone-in-play.jpg`: in play. The 4 phone captures at the first frame are not in `shots/`.
 
 ## Not verified
 
 - No deployed measurement at the pinned `79a060d3`. An earlier run of the 8 desktop paths on `133877b6` (4 in parallel) gave the same totals to 0.001 MiB; it is not in this folder.
 - No real GPU, no T4, no real phone. One run for each path, so no spread.
+- No capture shows the frame of the `atl:first-frame` mark. The proof that the detailed skater is on that frame is the `loaded` flag read inside the mark, not a picture.
 - No capture shows a face from the front; the face states are read from the game state.
 - The 4 intro paths of low and phone are not in the repo tool; they rest on `measure.mjs` only.
 - No person looked at the game.

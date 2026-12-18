@@ -82,8 +82,9 @@ const wallStart = Date.now();
 await page.goto(url, { waitUntil: "commit" });
 await page.waitForFunction(() => window.__m && window.__m.ff !== null, null, { timeout: 300000, polling: 50 });
 const shot = (name, opts = {}) => page.screenshot({ path: path.join(outDir, `${id}-${name}.png`), ...opts }).catch((e) => errors.push(`shot ${name}: ${String(e).slice(0, 120)}`));
-// The first frame as the page shows it (the loader may still be over it), and
-// the canvas alone under the loader.
+// The page after the first-frame poll returns (the loader may still be over
+// it), and the canvas alone under the loader. The game does not stop at the
+// mark, so on a busy main thread these show a later frame than the mark.
 await shot("first-frame-raw");
 await shot("first-frame-canvas", { style: "#loader{display:none!important}" });
 const atFirst = await page.evaluate(() => ({

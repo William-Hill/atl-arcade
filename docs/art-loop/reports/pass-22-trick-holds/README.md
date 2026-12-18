@@ -62,6 +62,10 @@ Method: `docs/characters/clip-scorecard/README.md`, unchanged rubric, bar and ju
 - `e2e/trick-holds.spec.js`: hand gap under 12 mm, lowest wheel within 6 mm, no page error, all four rigs.
 - Not checked: skin strain (#447 method), a phone device, play at speed by a person.
 
+## Finger curl (2026-12-18, after the scores above)
+
+The four fingers of each grabbing hand now close about the line of the knuckles (index 0.55, 0.85 and 0.5 rad at full hold). They open again at the catch and the release. The thumb and the free hand keep the source clip. All four rigs have skinned finger joints. `e2e/trick-holds.spec.js` checks that each grabbing hand closes. Captures: `after/finger-curl-desktop.jpg` (Nia Mute Grab at the hold and at the open catch, Marcus Tuck Knee) and `after/finger-curl-compact-and-marcus.jpg`. The clips were not judged again after this change.
+
 ## Files
 
 - `before/`, `after/`: contact strips and close-ups of the 16 replaced clips, and the Rocket Grab close-ups (source and rejected). JPEG at 60% of the film size.

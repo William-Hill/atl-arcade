@@ -123,6 +123,9 @@ The browser rides of that pass (`rides.mjs`, Metal GPU) did not run here.
 
 ```sh
 git fetch origin codex/eastside-integration && git checkout 8bf87b250fd1e3aa7a99c63008d5476ba1a64e51
+# The measured revision predates the harness settings and the analyzer. Take those two files
+# from the branch that holds this report (the pull request branch until it merges).
+git checkout origin/codex/eastside-integration -- scripts/zones/continuity.mjs reports/eastside-continuity/8bf87b25/analyze.mjs
 npm ci && npm test -- --maxWorkers=2 --testTimeout=120000 && npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
 export CHROME=/opt/pw-browsers/chromium CHROMIUM_WEBGL_RENDERER=lavapipe CHROMIUM_LAVAPIPE_THREADS=auto \

@@ -102,6 +102,7 @@ export function stepSkater(prev, input = {}, dt, env = FLAT_GROUND, skaterEnv = 
     // Wall contacts (#261): a bonk stops the skater, a slide does not.
     if (s.bonked) stats.bonks = (stats.bonks ?? 0) + 1;
     if (s.wallSlide) stats.slides = (stats.slides ?? 0) + 1;
+    if (s.glanced) stats.glances = (stats.glances ?? 0) + 1;
     s.grindCooldown = Math.max(0, (prev.grindCooldown ?? 0) - dt);
     s.justSnapped = false;
     s.justFell = false;
@@ -112,12 +113,13 @@ export function stepSkater(prev, input = {}, dt, env = FLAT_GROUND, skaterEnv = 
     // Input buffer: a grind tap stays live for GRIND.buffer s, so a tap just
     // before the rail comes in range still snaps.
     s.grindBuffer = grindEdge ? k.grind.buffer : Math.max(0, (prev.grindBuffer ?? 0) - dt);
-    // Ledge catch (#262): a bonk keeps the speed from before the hit for
+    // Ledge catch (#262): a bonk, and a head-on glance off a prop (a bench,
+    // #692), keeps the speed from before the hit for
     // catchWindow s. A grind in that window snaps at a wider angle with that
     // speed, so a ledge hit does not end in a slow grind that tips over.
     let caught = prev.bonkCatch && prev.bonkCatch.left > dt ? { ...prev.bonkCatch, left: prev.bonkCatch.left - dt } : null;
     const before = prev.state === "air" ? Math.hypot(prev.velocity[0], prev.velocity[2]) : Math.abs(prev.speed);
-    if (s.bonked && before > (caught?.speed ?? 0)) caught = { speed: before, left: k.grind.catchWindow };
+    if ((s.bonked || s.glanced) && before > (caught?.speed ?? 0)) caught = { speed: before, left: k.grind.catchWindow };
     s.bonkCatch = caught;
     if ((wantsGrind || s.grindBuffer > 0) && s.grindCooldown <= 0 && grindables.length) {
       let snap = findSnap(grindables, s, k.grind);

@@ -4776,3 +4776,32 @@ Build: `main` at `8f43eb86`. Player: Autopilot (agent and Jev), keyboard, the tr
 - Autopilot read its code index from an old worktree (`5a147bcc`), not from the build under test.
 
 Verdict: none. The owner chose this run as evidence only (2026-12-17). The gate verdict stays pending the full Playwright suite on the cloud T4 (#519).
+
+## 2026-12-18 — A head-on hit of a street prop is a glance, not a dead stop; planter ledge 3 stays (#692)
+
+The colliders at the stop places of the two Autopilot pre-checks of 2026-12-17 are street props that the player can see, and one curb. The positions are from the level as the page loads it.
+
+| Stop place | Collider (kind, center [x, z], distance from the stop place) |
+|---|---|
+| Stations 146 to 150, about (-75, -750) | food_cart (-75.96, -750.28), 1.0 m; lamp (-74.1, -752.46), 2.6 m; picnic_table (-74.71, -746.9), 3.1 m |
+| Stations 28 to 30, (-111, -864) | tree_round (-110.84, -863.99), 0.2 m; planter ledge 1 (-113.09, -862.8) |
+| Stations 28 to 30, (-101, -865) | bench (-101.23, -864.08), 0.9 m; bin (-100.69, -861.64), 3.4 m; lamp (-102.8, -868.85), 4.3 m |
+| (-103.4, -844.8) | lamp (-103.16, -844.18), 0.7 m; tree_round (-104.87, -840.73), 4.3 m |
+| Lawn next to planter 2, (-94.4, -804.4) | bench_painted (-93.64, -803.87), 0.9 m; tree_round (-95.87, -805.55), 1.9 m; bin (-92.77, -801.52), 3.3 m; planter ledge 2 (-96.36, -802.15) |
+| Past the south end, (-76.08, -718.38) | the 0.15 m curb of sidewalk `w741961718` on a grade; tree_round (-75.25, -716.85), 1.7 m |
+
+Cause 1: a head-on hit (more than `wallBonkAngle` from the face) set the speed to 0. At rest the skater turns at 0.72 rad/s, so she stood at the prop until the player turned her about 30 degrees. In the pure simulation, with the push and the steer held, she was 2 m from the prop after 1.2 s to 3.4 s. With the push alone she stayed at the prop.
+
+Cause 2: the body ring compared the height of each probe with the height of the feet. On a grade the probe one body radius uphill is higher; with a 0.15 m curb the rise went over `maxStep` (0.25 m), and the ring read the curb as a wall. The skater went between a slide and a bonk at about 0.2 m/s.
+
+Decisions:
+
+- A street prop (`propObstacles()`, every kind in `PROP_SOLID`) is a `glance` obstacle. A shallow hit slides as on a wall. On a head-on hit the skater goes off along the side of the prop and keeps `propGlanceKeep` (0.5) of her speed; a hit a little off the center keeps more. The tick has `glanced: true` and no bonk. When no way round is clear, the hit is a bonk as before.
+- A building wall, a bridge parapet, the edge fence, a parked car and a skate object (a planter ledge) stay hard walls: a head-on hit is a bonk. This keeps the 2026-11-23 decision for walls (#261).
+- The ledge catch (#262) also starts on a head-on glance, so a GRIND press just after a hit of a bench still catches with the speed from before the hit.
+- The body ring uses the plane of a probe sample on every grade, not only on a ramp steeper than normal y 0.9 (`faceHeight()`).
+- Planter ledge 3 (`park-planter:w187954728:3`) stays. Its top is 15.06 m. The ground 1.2 m from its edges (the snap radius) is 0.33 m to 0.57 m below the top, under `snapAbove` (0.9 m). The 0.98 m of the pre-check is the height from the trail side, 2.5 m to 3 m away, down a bank. In the pure simulation 66 of 72 approaches (24 directions, 3 offsets, GRIND held) snapped to it; planter 1 had 65 of 72 and planter 2 had 58 of 71.
+
+Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m of each stop place (4 directions, 3 offsets, push held, no steer) and finds no stop longer than 1 s at a prop; it also rides the curb. `e2e/props-692.spec.js` plays one tree ride and the curb ride in the page. Full Vitest suite: 3,306 tests pass.
+
+NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).

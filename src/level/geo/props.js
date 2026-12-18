@@ -500,14 +500,16 @@ export function allRoofProps(level) {
   return out;
 }
 
-// The props as solid circles for the ground sampler.
+// The props as solid circles for the ground sampler. `glance` (#692): on a
+// head-on hit the skater goes round the prop and keeps a part of her speed
+// (controller.js); she does not stop dead as on a building wall.
 export function propObstacles(props) {
   const out = [];
   for (const p of props) {
     const solid = PROP_SOLID[p.kind];
     // A tree is as wide as its rendered trunk (#286).
     const tree = p.kind === "tree_round" || p.kind === "tree_tall";
-    if (solid) out.push({ id: `prop:${p.kind}`, c: [p.x, p.z], r: tree ? treeTrunkRadius(p) : solid.r, top: solid.h });
+    if (solid) out.push({ id: `prop:${p.kind}`, c: [p.x, p.z], r: tree ? treeTrunkRadius(p) : solid.r, top: solid.h, glance: true });
   }
   return out;
 }

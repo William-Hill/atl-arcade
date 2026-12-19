@@ -5227,6 +5227,35 @@ Checks: `src/render/tile-batch.test.js` (the instance count, the groups by attri
 
 NOT verified: no phone and no computer with a GPU ran the change; the rides and the desktop test of the spec were not run again after the merge of the 8 new commits of `main` (the low tier test ran again and passed); the effect on the frame time of a real GPU is not known; a browser with no `WEBGL_multi_draw` was not run; `quality=phone` has no far ground and was not run; the `toon` look was not run in the browser; the full Playwright suite and `e2e/far-terrain.spec.js` were not run; rain, photo mode and the full map were not looked at with the batch; the cause of the 23 skater draw calls in the shadow pass was not examined.
 
+## 2026-12-19 — The shadow map draws the player skater's parts in groups (#494)
+
+- Finding (the measurement of #494): with `quality=high&look=pbr`, the shadow map drew the player skater (Nia, the hero model) with 23 draw calls, the same as the main pass. `src/render/skin-merge.js` must give one merged stand-in for each skater.
+- Cause: a defect in `mergeShadow()`. It made a stand-in only when all the parts of the skater merged as one set (`canMerge()`). The hero Nia has 24 skinned parts, and the set does not merge:
+  - 10 parts have shape keys (the face, the lids, the jaw). The merged geometry has no shape keys.
+  - The parts have two material sides: 7 parts are `FrontSide` and 17 are `DoubleSide`. One stand-in has one side.
+  - Thus `mergeShadow()` made no stand-in, and each part cast its own shadow. The play page did turn the stand-ins on, and the draw split gave the correct names.
+- Fix (`shadowGroups()` in `src/render/skin-merge.js`): the parts that can merge go into groups, one group for each skeleton, bind, transform and side. Each group of 2 or more parts gets one stand-in. These parts stay out and keep their own shadow:
+  - a part with shape keys (a shadow of the neutral shape on a moved surface can give a wrong self shadow);
+  - a part with no plain depth (transparent or alpha test);
+  - a part that is hidden at the time of the merge (the teeth of Nia). It draws no shadow, and the stand-in must not draw one for it.
+- `mergeShadow()` now returns the list of the stand-ins. A skater whose parts all merge (the NPC models) gets one stand-in, as before.
+- Result on the opening view of `beltline-eastside` (`/?level=beltline-eastside&quality=high&look=pbr&perf=1&mute=1&governor=0`, 1280 x 720, `window.__atl.drawSplit`):
+
+| Shadow pass | Before | After |
+|---|---|---|
+| Player skater, draw calls | 23 | 13 (11 parts + 2 stand-ins) |
+| Player skater, triangles | 170,336 | 170,336 |
+| All casters, draw calls | 39 | 29 |
+| All casters, triangles | 275,975 | 275,975 |
+| Stand-ins shown (`__atl.shadowPass.standIns`) | 0 | 2 |
+
+- The 2 stand-ins hold 3 `FrontSide` parts and 9 `DoubleSide` parts (32,814 triangles). The 11 parts that stay are the 10 parts with shape keys and the transparent part (137,522 triangles).
+- The triangles do not change: the stand-ins draw the same surface. The picture does not change (`docs/perf/494/skater-shadow/shadow-before.png` and `shadow-after.png`).
+- Frame time: the machine has no GPU (headless Chromium with SwiftShader). The median frame time was 3,133 ms before (12 frames) and 3,483 ms after (13 frames) in 30 s. This difference is noise. These numbers do not show the effect on a device with a GPU.
+- Not done: a merge of the parts with shape keys. It needs merged shape keys and a copy of the influences for each frame, or a GLB with fewer parts (#187). It can remove up to 10 more draw calls.
+- The toon look is not changed: the outline hull (`toonSkater()`) merges all the parts or no parts, as before.
+- Test: `src/render/skin-merge.test.js` ("groups the parts that merge by side and leaves the other parts out", "adds one stand-in for each group; the other parts keep their own shadow").
+
 ## 2026-12-19 — The Ponce to Krog continuity check: what a break is, and how the ride runs (#477, desktop part)
 
 Scope: a new Playwright spec, ride plans, a pure ride check and a report. No game code changed. Report: `reports/ponce-krog-continuity/README.md`.

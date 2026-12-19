@@ -7,6 +7,8 @@ import * as THREE from "three";
 // the GTAO normal pass (one override material) draw every part with the same
 // material. There the parts merge into one geometry and one draw call per
 // skater. The merged mesh shares the skeleton, so it moves with the parts.
+// In the shadow map, a skater whose parts do not all merge gets one merged
+// mesh for each group of parts that do (shadowGroups(), #494).
 
 // The attributes that the hull, the shadow, and the normal pass read.
 const ATTRS = [
@@ -143,20 +145,47 @@ export function mergeableParts(root, keep = () => true) {
   return canMerge(parts) ? parts : [];
 }
 
-// One shadow caster in place of the parts' shadows: the merged mesh with a
-// plain material of the parts' side, so it draws the same depth. The parts
-// stop casting. Returns the caster, or null when the parts do not merge or
-// no shadow pass shows the stand-ins.
+// Pure: the groups of parts that one shadow caster each can stand in for.
+// A skater's parts do not always merge as one set: the hero Nia has parts
+// with shape keys (the face, the lids, the jaw) and parts of two material
+// sides (#494). So the parts that can merge go into groups, one group for
+// each skeleton, bind, transform and side. These parts stay out and keep
+// their own shadow:
+// - a part with shape keys (the merged geometry drops them, and a shadow of
+//   the neutral shape on a moved surface gives a wrong self shadow);
+// - a part with no plain depth (transparent, alpha test: see plainDepth());
+// - a hidden part (it draws no shadow, and the stand-in must not draw one);
+// - a part alone in its group (no draw call to save).
+export function shadowGroups(parts) {
+  const groups = [];
+  for (const p of parts) {
+    if (!p.isSkinnedMesh || !p.visible || p.morphTargetInfluences?.length || !plainDepth(p)) continue;
+    const group = groups.find((g) => canMerge([g[0], p]));
+    if (group) group.push(p);
+    else groups.push([p]);
+  }
+  return groups.filter((g) => g.length > 1);
+}
+
+// The shadow casters in place of the parts' shadows: for each group of
+// shadowGroups(), the merged mesh with a plain material of the parts' side,
+// so it draws the same depth. The parts of a group stop casting. Returns the
+// casters: one when all the parts merge, none when no parts merge or no
+// shadow pass shows the stand-ins.
 export function mergeShadow(root) {
-  if (!standIns.on) return null;
-  const parts = mergeableParts(root, (p) => p.castShadow && !p.userData.lod1);
-  if (!parts.length) return null;
-  const caster = mergedSkin(parts, new THREE.MeshBasicMaterial({ side: materials(parts[0])[0].side, colorWrite: false }), "skater-shadow");
-  caster.castShadow = true;
-  caster.receiveShadow = false;
-  caster.visible = false;
-  caster.userData.standIn = parts;
-  for (const p of parts) p.castShadow = false;
-  SHADOW_STAND_INS.add(caster);
-  return caster;
+  if (!standIns.on) return [];
+  const parts = [];
+  root.traverse((o) => {
+    if (o.isSkinnedMesh && !o.userData.standIn && !o.userData.outlineOf && o.castShadow && !o.userData.lod1) parts.push(o);
+  });
+  return shadowGroups(parts).map((group) => {
+    const caster = mergedSkin(group, new THREE.MeshBasicMaterial({ side: materials(group[0])[0].side, colorWrite: false }), "skater-shadow");
+    caster.castShadow = true;
+    caster.receiveShadow = false;
+    caster.visible = false;
+    caster.userData.standIn = group;
+    for (const p of group) p.castShadow = false;
+    SHADOW_STAND_INS.add(caster);
+    return caster;
+  });
 }

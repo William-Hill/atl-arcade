@@ -455,6 +455,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     get face() {
       return model?.face ? { eyes: model.face.eyes, mouth: model.face.mouth } : null;
     },
+    // The brow focus of the face (0 to 1), for the tests.
+    get faceIntent() {
+      return faceState.intent;
+    },
     // Holds the face in one state ({ eyes, mouth }), for the tests. null
     // gives the face back to the animation.
     holdFace(state) {
@@ -672,7 +676,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         anim = r.anim;
         if (r.change) {
           enter(r.change.to, r.change.fade);
-          if (groupOf(anim.clip) === "land" && actions.has(anim.clip)) railMotion?.touchdown(current, anim, r.change.from, state.landFall);
+          if (groupOf(anim.clip) === "land" && actions.has(anim.clip)) {
+            current.timeScale = 1;
+            railMotion?.touchdown(current, anim, r.change.from, state.landFall);
+            // A hard landing (#107): the same clip, slower and held longer.
+            anim.lock *= r.change.stretch;
+            current.timeScale /= r.change.stretch;
+          }
         }
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.
       const timeScale = mixer ? mixer.timeScale : 1;
@@ -736,7 +746,8 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         }
         if (model.face) {
           const clipBeat = (current?.time ?? 0) / ANIM.clipBeat;
-          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend), clipBeat);
+          // A missed GRIND press (#694) shows the focus face of a trick input (#107).
+          faceState = stepFace(faceState, anim.clip, dt, Boolean(state.trickPend) || anim.response.miss > 0, clipBeat);
           if (!frozen) model.controls?.gaze?.step(anim.yawRate, state.speed, dt, faceState);
           const f = heldFace ?? faceState;
           model.face.set(f.eyes, f.mouth, heldFace ? undefined : dt, f);

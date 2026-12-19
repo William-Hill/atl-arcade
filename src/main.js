@@ -134,6 +134,8 @@ import { createShadowPass } from "./render/shadow-pass.js";
 import { createViewCull } from "./render/view-cull.js";
 import { groundCull } from "./render/ground-cull.js";
 import { createEffects } from "./render/effects/effects-view.js";
+import { EFFECT_CAPS, EFFECT_TIERS, parseList } from "./render/effects/fx.js";
+import { busySequence, replaySequence } from "./render/effects/busy-sequence.js";
 import { createLateLoads, lateLoadPlan, propTimeoutFor } from "./render/late-load.js";
 import { medalScore } from "./sim/landmarks.js";
 import { landmarkStepArgs, withClaimMedal, withGapGoal } from "./landmarks/play.js";
@@ -1037,7 +1039,10 @@ const pbrLook = geo && look === "pbr" && params.get("pbrgrade") !== "0" ? create
 // Comic effects (#113, src/render/effects/): speed lines, impact frames and
 // bursts from the controller flags. Emissive overlays: no material or grade
 // change. Off on the low tier, with prefers-reduced-motion, and with ?fx=0.
-const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") || savedSettings.fxTime });
+// The switches of #495, for a comparison on a phone: ?fxonly=dust,sparks
+// draws only those effect rows, ?fxtrim=0 draws the full quads, and
+// ?fxcap=dust applies a candidate cap (fx.js EFFECT_CAPS).
+const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", only: parseList(params.get("fxonly"), EFFECT_TIERS), trim: params.get("fxtrim") !== "0", cap: parseList(params.get("fxcap"), EFFECT_CAPS), time: params.get("fxtime") || savedSettings.fxTime });
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
@@ -3166,6 +3171,43 @@ window.__atl = {
     overdraw: () => effects.measureOverdraw(),
     hold: (on) => effects.hold(on),
     clear: () => effects.clear(),
+    // #495: only(["dust"] | null) draws only those effect rows; trim(on)
+    // sets the quad trim; cap(["dust"] | null) sets the candidate caps;
+    // fill() is the fill estimate of the effect quads now (no GPU).
+    only: (list) => effects.setOnly(list),
+    trim: (on) => effects.setTrim(on),
+    cap: (list) => effects.setCap(list),
+    fill: () => {
+      const e = effects.estimateFill();
+      return { ...e, byShape: { ...e.byShape } };
+    },
+    // #495: play the busy sequence (busy-sequence.js) to tick `to`, one
+    // frame for each tick, and hold the effects there. The skater of the
+    // sequence is at the real skater on tick `to`, and the camera moves with
+    // her during the replay, so the picture after it shows the effects of
+    // that tick around the real skater. `measure`: "gpu" counts the
+    // fragments of each frame (measureOverdraw()); the fill estimate is
+    // always in the rows. Returns one row for each tick.
+    replay({ to = 240, measure = null } = {}) {
+      effects.clear();
+      effects.hold(true);
+      const seq = busySequence({ ticks: to, anchor: { tick: to, position: [...skater.position], yaw: skater.yaw } });
+      const rows = [];
+      replaySequence(effects, seq, {
+        camera,
+        cameraTick: to,
+        each: (t) => {
+          const e = effects.estimateFill();
+          const row = { tick: t, fill: e.fill, screen: e.screen, byShape: { ...e.byShape } };
+          if (measure === "gpu") {
+            const o = effects.measureOverdraw();
+            row.gpu = { fill: o.fill, fragments: o.fragments, covered: o.covered, maxLayers: o.maxLayers, instances: o.instances.screen + o.instances.bursts };
+          }
+          rows.push(row);
+        },
+      });
+      return rows;
+    },
   },
   // Game feel (#105): the camera and sound state, and the screenshot hooks.
   // trigger("shake" | "dust" | "sparks", { strength, hold }); holdFov(deg | null).

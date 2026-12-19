@@ -21,6 +21,9 @@ import {
   speedTarget,
   startImpact,
   stepFx,
+  EFFECT_CAPS,
+  capScale,
+  parseList,
 } from "./fx.js";
 import { DISTRICT_LOOKS, hexToLinear } from "../pbr-palette.js";
 import { createSkateState, stepSkate } from "../../sim/skate/controller.js";
@@ -420,5 +423,48 @@ describe("accent color", () => {
     expect(FX.emissive.body).toBeLessThan(0.92);
     expect(FX.emissive.line).toBeLessThan(0.92);
     expect(FX.emissive.core).toBeGreaterThan(2.4);
+  });
+});
+
+describe("the isolated toggles and the candidate caps (#495)", () => {
+  it("`only` keeps the rows of the list and turns the others off", () => {
+    const p = effectsPolicy("phone", { only: ["dust", "trails"] });
+    expect(p.dust).toBe(EFFECT_TIERS.dust.phone);
+    expect(p.trails).toBe(EFFECT_TIERS.trails.phone);
+    expect(p.enabled).toBe(true);
+    for (const key of ["lines", "impact", "spikes", "sparks", "petals", "grindSparks", "carveSparks", "landRing", "skid"]) expect(p[key], key).toBe(key in { lines: 1, impact: 1, spikes: 1 } ? 0 : null);
+    expect(p.burst).toBe(null);
+    expect(p.claim).toBe(null);
+  });
+
+  it("\"impact\" keeps its spikes, and an empty list keeps every row", () => {
+    const p = effectsPolicy("high", { only: ["impact"] });
+    expect(p.impact).toBe(3);
+    expect(p.spikes).toBe(16);
+    expect(p.lines).toBe(0);
+    expect(effectsPolicy("high", { only: [] })).toEqual(effectsPolicy("high"));
+    expect(effectsPolicy("high", { only: null })).toEqual(effectsPolicy("high"));
+  });
+
+  it("`only` does not turn an effect on: the low tier, reduced motion and ?fx=0 stay off", () => {
+    expect(effectsPolicy("low", { only: ["dust"] }).enabled).toBe(false);
+    expect(effectsPolicy("high", { only: ["dust"], reducedMotion: true }).enabled).toBe(false);
+    expect(effectsPolicy("high", { only: ["dust"], off: true }).enabled).toBe(false);
+  });
+
+  it("parseList keeps the names of the table", () => {
+    expect(parseList("dust, sparks,nope", EFFECT_TIERS)).toEqual(["dust", "sparks"]);
+    expect(parseList("nope", EFFECT_TIERS)).toBe(null);
+    expect(parseList("", EFFECT_TIERS)).toBe(null);
+    expect(parseList(null, EFFECT_TIERS)).toBe(null);
+    expect(parseList("toString", EFFECT_CAPS)).toBe(null);
+    expect(parseList("dust", EFFECT_CAPS)).toEqual(["dust"]);
+  });
+
+  it("a cap changes a size only when it is on, and only on its tier", () => {
+    expect(capScale("dust", "phone", null)).toBe(1);
+    expect(capScale("dust", "phone", ["dust"])).toBe(0.8);
+    expect(capScale("dust", "high", ["dust"])).toBe(1);
+    expect(capScale("sparks", "phone", ["dust"])).toBe(1);
   });
 });

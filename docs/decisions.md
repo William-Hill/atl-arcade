@@ -5308,3 +5308,36 @@ Tests: `src/sim/skate/brake-hold-725.test.js` (6 tests; 4 fail without the chang
 Seen during the work, not changed: on a grade between about 6 percent and 15 percent, a stopped skater with no input moves at about 0.05 m/s and does not get faster. The cause is the `stopSpeed` rule: it sets the speed of one tick of gravity to 0 on the next tick. The issue #725 puts the feel of the grade out of scope.
 
 NOT verified: the feel has no playtest (no person played the change); a phone and a real GPU; touch input; quality `high`; Marcus; the full Playwright suite; a deployed revision. `reports/ponce-krog-continuity/` is the record of the run of PR #727 and still shows the break.
+
+## 2026-12-19 — The effect quads are only as large as their shapes; the pixel work of the effects has a report and a budget; no cap of the dust without a phone (#495)
+
+Ticket #495 asks for a replay of a busy effect sequence, isolated toggles, and a cap of the effect with the highest cost if the numbers support it. The phone profile of #476 is deferred. **No phone and no GPU gave the numbers of this entry. The machine draws with SwiftShader (4 CPU cores). The counts of pixels, quads, layers and draw calls do not depend on the GPU; each frame time does, and is not evidence for a phone.** The report with all tables is `reports/fx/495/README.md`.
+
+Decisions:
+
+- The measure is the fill: the area of all effect quads of a frame as a part of the screen, with the quads that overlap counted again. It is the upper limit of the transparent pixel work. `src/render/effects/fx-fill.js` calculates it from the instance arrays and the camera matrices, with no GPU. Reason: Node can then give the number for each tier and each effect in a second, and a Vitest test can hold a budget. The Playwright spec counts the same fragments on the GPU path, and the 2 numbers agree on each of 480 frames (mean 10.686 % and 10.686 %).
+- The sequence is `src/render/effects/busy-sequence.js`: 240 ticks at 11 m/s with a grind, a fall off the rail, a wall slide, a landmark claim, a hard landing, a hard carve and on-beat moves. It comes from the "mixed" scenario of the stress run of #492, with a carve added. `replaySequence()` plays it through the effects layer, one frame for each tick; Node and the page (`__atl.effects.replay`) use the same code. Reason: a ride of the game does not give the same particles on each run, and the software renderer needs minutes for a ride.
+- The isolated toggles are a list of policy rows: `effectsPolicy(tier, { only })`, `?fxonly=dust,sparks`, `__atl.effects.only()`. A toggle never turns an effect on: the low tier, reduced motion and `?fx=0` stay off.
+- The quad trim is on for each tier. A burst shape does not fill its quad: a wall spark is a streak in the middle fifth of it. The vertex shader now makes the quad of a star, a ring, a petal, a spark and a puff only as large as the part that can have a visible pixel (`QUAD_EXTENT`; the GLSL lines come from the same table). The picture does not change: a Vitest test checks that each shape has an alpha under 0.003 outside its extent, and the matched pictures differ in 43 of 1,316,640 pixels. `?fxtrim=0` gives the full quads for a comparison.
+- A held layer (`hold(true)`, a test hook) does not take the ticks of the game. Reason: a tick of the skater at rest stopped the held trails, so 2 pictures of the same held state were different.
+- No cap of the landing dust by default. The dust has the highest frame of all effects after the trim (14.3 % alone), and `EFFECT_CAPS.dust` is a candidate: 0.8 of the puff size on the phone tier, 64 % of the area. It is on only with `?fxcap=dust`. Reason: the dust is the main contact cue of a landing, the ticket says to cap only if the numbers support it, and no number of this machine shows that the pixel work of the dust costs a frame on a phone. The phone profile (#476) must compare `?fxcap=dust` with the default.
+- No change of the cap of 96 instances or of the draw order (the question that the entry of #492 gave to this ticket). On the phone tier the sequence has 70 quads at most and cuts 0. On the high tier it has 114 with the speed lines and cuts 3 skate quads in 240 ticks.
+- No change of the outline. The hull of the player skater is 1 opaque draw call of 23,472 triangles (13.4 % of the triangles of the frame). It is not transparent pixel work, and its ink line is 0.75 % of the picture. The ink switch of the settings menu does not remove the full-screen pass of the lite chain; that is a finding, not a change.
+- `FILL_BUDGET.phone` (a peak of 31.5 % and a mean of 9.2 % for the sequence with the camera of `scripts/fx-fill.mjs`) is 1.25 times the values of today. `scripts/fx-fill.test.js` fails over it, so a new effect or a larger particle shows in a test. The limits do not come from a phone.
+
+Results, phone tier, busy sequence:
+
+| | Mean fill | Peak fill | Most layers on a pixel |
+| --- | --- | --- | --- |
+| Node (16:9, follow camera at 11 m/s), full quads | 10.13 % | 26.60 % | |
+| Node, trim | 7.35 % | 25.13 % | |
+| Node, trim and dust cap (not default) | 6.69 % | 20.54 % | |
+| Page (844 x 390, camera at rest), full quads | 16.09 % | 37.57 % | 11 |
+| Page, trim | 10.69 % | 33.76 % | 8 |
+| Reduced motion, low tier | 0 % | 0 % | 0 |
+
+In the page the trim removes 33.6 % of the effect fragments (28,598,708 to 18,993,580). The wall sparks go from 2.54 % to 0.51 % mean. The quads (70 at most) and the draw calls (2 for each pass) do not change. The 3 skate effects of #501 and the speed lines are 0.5 % together. The frame times of the software renderer are the same with the trim, without it and with no effect (median 83.3 ms): they show no cost and no gain.
+
+The older report `reports/fx/skate-fx-overdraw.json` (#501) has the fill of the full quads; `e2e/skate-fx.spec.js` writes it again on its next run.
+
+NOT verified: a physical phone (the cost in ms, slow frames, heat: #476 and #469); a real GPU; a ride of the game in place of the sequence; the depth test in the fill; the outlines of the NPC skaters and the ink pass of the high tier; the pbr look and the high tier in the browser; a review by real skaters; the full Playwright suite. #495 stays open for the comparison on a phone.

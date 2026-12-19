@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Planter off the west entry line of the skatepark pad (#726), 2026-12-19
+
+Branch `claude/optimistic-babbage-efq7pn` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/skatepark-entry-726/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The planter at pad [-13, -5.6] | `levels/beltline-eastside/skatepark.json` | Before and after pictures (software renderer) |
+| The entry line as data, the 1.6 m rule, `lineClearance()` | `src/level/geo/zone3/placements.js`, `src/level/skatepark.js` | Vitest `skatepark.test.js` |
+| `3-original-entry` out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest; Playwright, the 12 side rides of zone 3, each CLEAN |
+| 20 s of wall time for a package that loads at the end of a ride | `e2e/ponce-krog-continuity.spec.js` | The same Playwright run |
+
+NOT verified: see the report.
+
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 
 Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.

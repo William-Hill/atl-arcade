@@ -5288,3 +5288,39 @@ Decisions:
 - `e2e/landmarks.spec.js` waits for the banner of the spot under test. Before, it could read the banner of the spot before it. The assertion did not change.
 
 No limit of a test changed.
+
+## 2026-12-19 — The supports of the Freedom Parkway model keep the ground paths clear (#724)
+
+Cause. `scripts/blender/landmarks.py` put a bent of columns at each 16 m of a road deck where the deck is 3 m or more above the ground. The builder had no data about the paths under the deck. Three bents of the Freedom Parkway model had columns on the surface of the Eastside trail (strip `w83291377`, 4.3 m wide):
+
+| Deck | Column (level meters x, z) | Distance from the trail line |
+|---|---|---|
+| `w156324725` (road) | (336.58, 8.06) | 0.52 m |
+| `w29094065` (road) | (335.73, 42.80) | 0.14 m (the pier of #724) |
+| `w44851092` (Stone Mountain Trail) | (335.23, 56.55) and (334.81, 55.65) | 0.69 m and 1.10 m |
+
+The ray sweep of #477 found only the second one, because the ray is on the center line of the trail. The model is art only: the landmark models have no colliders, so the skater went through the column.
+
+Decision. The pier moves off the trail; no collider is added. At the real place the trail goes under the bridge and no support stands on it.
+
+- `src/level/geo/bridge-clearance.js` (pure) lists the level strips near the decks of a bridge group. `scripts/assets/bridge-clearance.mjs` writes them to `assets/landmarks/bridge-clearance.json`.
+- The builder keeps each column 0.6 m or more from the edge of each path. A column on a path moves along the cap of its bent to the nearest clear point, and the columns of one clear part are put at equal distances, 4.5 m or more between centers (a bent can lose a column). If the cap has no clear point, the bent moves along the deck, not more than 8 m.
+- The builder writes the column positions to `supports` in `assets/landmarks/landmarks-build.json`. `src/level/geo/bridge-clearance.test.js` checks them against the level and against the trail line of the continuity rides. `e2e/freedom-pier-724.spec.js` runs the ray sweep in the game from station 1,000 m to station 1,120 m.
+- Only `bridge-freedom-parkway` was built again. `sites.json` was not written again (see below).
+
+Rejected: a collider on the pier (a wall in the middle of the main trail, and not the real place); an edit of the GLB by hand (the next build puts the pier back).
+
+Result (headless Chromium, SwiftShader, quality `phone`, look `pbr`): the sweep has 0 hits from 1,000 m to 1,120 m (before: 2 hits at 1,068 m). In the 28 pictures of `docs/fixes/724/after`, no world object is between the camera and the skater (before: 6 pictures). Triangles: LOD0 7,706 to 7,658, LOD1 3,406 to 3,370. File: 70,960 to 72,764 bytes.
+
+Found, not changed:
+
+- `node scripts/assets/landmark-sites.mjs` does not give the stored `assets/landmarks/sites.json` on `main`. For `bridge-freedom-parkway` the deck heights differ by up to 4.3 m and the origin height by 0.81 m. The cause is not known. This change uses the stored file, so the decks of the model did not move.
+- The models of the three trail bridges have columns in the street under them (North Avenue: 0.24 m and 0.50 m from the street line; Ralph McGill Boulevard: 0.93 m and 1.71 m; Ponce de Leon Avenue: 3.11 m and 3.17 m, street 14 m wide). They are not in #724.
+- LOD0 and LOD1 of a bridge put their bents at different points of the deck (a structure point each 3 m and each 6 m). This was so before.
+
+Not verified:
+
+- The build ran in the Blender Python module (`bpy` 5.2.3), not in the Blender program. The old script in the module gives the triangle counts of the old file. No person looked at the model in Blender.
+- A real GPU, a phone, quality `high`, the cel look. No person played.
+- The look of the changed bents from all sides. The pictures are from the trail.
+- The full Playwright suite. Only `e2e/freedom-pier-724.spec.js` and the 2 main legs of `e2e/ponce-krog-continuity.spec.js` ran.

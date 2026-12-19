@@ -4964,3 +4964,13 @@ Remaining variation:
 - The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot or in the pure replay, and the crowd and the walkers look ahead at them. So a seeded `runScript()` is refused on a page with `?skaters=1` (the default is off). The weather seed is not part of the world seed.
 
 NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.
+
+## 2026-12-19 — The 7-day rule applies to packages only
+
+Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages that we install. It does not apply to art, animation files, agent skills or desktop tools.
+
+- Origin: an agent wrote the rule in the first agent guide of `open-data-atl` (2026-10-27, commit `461e02d`), and a Claude session copied it into this repository (2026-10-30). The owner did not ask for it. The old text said "dependency versions", and the tool sweeps also applied it to tools, skills and asset files.
+- Reason to keep it for packages: a harmful package version is often found and removed in its first days.
+- A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
+- Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
+- The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.

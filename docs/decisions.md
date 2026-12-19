@@ -4872,6 +4872,7 @@ Combo and beat, on a 100 BPM clock on the sim time: a SPIN press at each offset 
 Checks: full Vitest suite after the merge of `main` on 2026-12-19, 243 files, 3,341 tests pass and 1 is skipped (the sweep has 30 tests). No Playwright spec ran: this change adds and touches none.
 
 NOT verified: no human player checked the feel. The issue asks for a count of early style presses in a player test at Ponce; no such test ran, so the number of players who press SPIN early is not known. Not measured: a landing from a ramp, a drop or a grind exit in the sweep (the buffer has one unit test from a grind exit air); the touch layer and the gamepad in a browser; the HUD with the later "air" message; the one-button input layer (the test sends SPIN directly to the simulation).
+
 ## 2026-12-19 — A GRIND hold near a rail with no snap starts no manual (#694)
 
 Source: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`, finding 3. The distances in that report (0.56 m, 1.16 m, 3.85 m) are not verified.

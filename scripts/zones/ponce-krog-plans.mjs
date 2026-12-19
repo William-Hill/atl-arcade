@@ -54,8 +54,10 @@ function mainRide(name, env) {
 // A turn back with a carve: ride south across the boundary, brake to a stop,
 // then push and steer round to the trail line and ride north across the
 // boundary again. The turn-backs of continuity-routes.mjs turn in place with
-// the brake held. On a grade the controller rolls a stopped skater back and
-// reverses her heading, so that turn does not always end toward the north.
+// the brake held. Before #725, on a grade the controller rolled a stopped
+// skater back and reversed her heading, so that turn did not always end
+// toward the north. The held brake now holds her; this plan stays as the
+// test of a turn with no brake.
 // This plan steers by the real heading of each tick while it is made, and
 // the browser gets one open-loop input list.
 function carveTurn(boundary, env, k) {

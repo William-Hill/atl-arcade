@@ -187,8 +187,16 @@ function stepRolling(s, input, dt, env, k) {
   const slopeAccel = k.gravity * t[1];
   // Once friction stops the wheels, a grade too gentle to overcome it
   // cannot restart them or flip the heading (and the follow camera).
-  if (s.speed !== 0 || Math.abs(slopeAccel) > drag) s.speed -= slopeAccel * dt;
-  if (s.speed < 0 && pushFromRest && slopeAccel < k.pushAccel) {
+  // The held brake also holds stopped wheels on a steeper grade (#725).
+  // Without this hold, gravity gave a speed below 0 on each tick that the
+  // heading pointed up the grade, and the roll-back branch below added 180
+  // degrees to the yaw: a turn in place could not end up the grade.
+  const brakeHold = input.brake && s.speed === 0;
+  if (!brakeHold && (s.speed !== 0 || Math.abs(slopeAccel) > drag)) s.speed -= slopeAccel * dt;
+  if (s.speed < 0 && input.brake) {
+    // The brake stops her on the way up a grade: no roll back while it is held.
+    s.speed = 0;
+  } else if (s.speed < 0 && pushFromRest && slopeAccel < k.pushAccel) {
     // A push from rest up a grade that the mean push can climb: she stands
     // on this tick, and the stroke moves her forward on the next ticks. On
     // a grade steeper than that, or after she moved (a real stall), she

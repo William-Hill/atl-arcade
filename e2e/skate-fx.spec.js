@@ -14,7 +14,9 @@ import { GRIND } from "../src/sim/skate/constants.js";
 //   measured fill of the effect quads; the low tier draws nothing;
 // - a stress run (#492): 40 rounds of every emitter. It records the spawn
 //   counts, the slow frames and the tier settings, and checks the pool cap,
-//   the reset, and the reuse, also with reduced motion.
+//   the reset, and the reuse, also with reduced motion. It checks the burst
+//   pool (burst-pool.js) the same way, and saves a picture of burst
+//   particles in slots that were used before.
 // The walkers, the NPC skaters, and the moving cars are off, so the pictures
 // are stable.
 
@@ -304,6 +306,7 @@ test("a stress run of every emitter stays in the pool, resets, and is used again
       const before = fx.info;
       const heap0 = heap();
       let maxInstances = 0;
+      let maxLive = 0;
       let slow = 0;
       let frames = 0;
       let last = performance.now();
@@ -321,6 +324,7 @@ test("a stress run of every emitter stays in the pool, resets, and is used again
           last = now;
           frames += 1;
           maxInstances = Math.max(maxInstances, fx.info.bursts);
+          maxLive = Math.max(maxLive, fx.info.burstPool.live);
         }
       }
       const after = fx.info;
@@ -329,11 +333,12 @@ test("a stress run of every emitter stays in the pool, resets, and is used again
       await frame();
       const cleared = fx.info;
       fx.trigger("grindSparks");
+      atl.feel.trigger("dust", { strength: 1 });
       await frame();
       await frame();
       const reused = fx.info;
       fx.clear();
-      return { before, after, cleared, reused, maxInstances, slow, frames, heapDelta: heap0 === null ? null : heap() - heap0 };
+      return { before, after, cleared, reused, maxInstances, maxLive, slow, frames, heapDelta: heap0 === null ? null : heap() - heap0 };
     });
 
   const on = await stress();
@@ -350,6 +355,39 @@ test("a stress run of every emitter stays in the pool, resets, and is used again
   expect(on.cleared.pool.instances).toBe(0);
   expect(on.reused.pool.sparks).toBeGreaterThan(0);
   expect(on.reused.skate).toBeGreaterThan(0);
+  // The burst pool (#492): a ring, 4 dust puffs and 20 wall sparks a round.
+  const bursts = (r) => r.after.burstPool.spawned - r.before.burstPool.spawned;
+  expect(bursts(on)).toBeGreaterThanOrEqual(40 * 20);
+  expect(on.maxLive).toBeGreaterThan(10);
+  expect(on.maxLive).toBeLessThanOrEqual(on.after.burstPool.max);
+  expect(on.after.burstPool.max).toBe(MAX);
+  expect(on.cleared.burstPool.live).toBe(0);
+  expect(on.reused.burstPool.live).toBe(on.after.policy.dust);
+
+  // A picture of burst particles in slots that the run used before: a grind
+  // start ring, landing dust, wall sparks and a landing ring, held still.
+  const held = await page.evaluate(async () => {
+    const atl = window.__atl;
+    const fx = atl.effects;
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    fx.clear();
+    fx.hold(true);
+    fx.trigger("grind");
+    fx.trigger("landRing");
+    atl.feel.trigger("dust", { strength: 1 });
+    atl.feel.trigger("sparks", { strength: 1 });
+    await frame();
+    await frame();
+    return fx.info;
+  });
+  expect(held.burstPool.live).toBeGreaterThan(10);
+  expect(held.bursts).toBe(held.burstPool.live);
+  expect(held.visible.bursts).toBe(true);
+  await page.screenshot({ path: "e2e/__screenshots__/skate-fx-stress-bursts-phone-toon.png", timeout: 300000 });
+  await page.evaluate(() => {
+    window.__atl.effects.hold(false);
+    window.__atl.effects.clear();
+  });
 
   // The same run with prefers-reduced-motion: no spawn at all.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -358,7 +396,10 @@ test("a stress run of every emitter stays in the pool, resets, and is used again
   expect(spawned(reduced)).toEqual({ grind: 0, carve: 0, trail: 0 });
   expect(reduced.maxInstances).toBe(0);
   expect(reduced.reused.pool.sparks).toBe(0);
+  expect(bursts(reduced)).toBe(0);
+  expect(reduced.maxLive).toBe(0);
+  expect(reduced.reused.burstPool.live).toBe(0);
 
-  report("skate-fx-stress", { date: new Date().toISOString(), tier: "phone", look: "toon", rounds: 40, on: { spawned: spawned(on), ...on }, reduced: { spawned: spawned(reduced), ...reduced } });
+  report("skate-fx-stress", { date: new Date().toISOString(), tier: "phone", look: "toon", rounds: 40, on: { spawned: { ...spawned(on), bursts: bursts(on) }, ...on }, reduced: { spawned: { ...spawned(reduced), bursts: bursts(reduced) }, ...reduced } });
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });

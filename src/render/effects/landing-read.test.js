@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FLAT_GROUND, createSkateState } from "../../sim/skate/controller.js";
 import { createRun, stepRun } from "../../sim/skate/run.js";
-import { EFFECT_TIERS, FX, addBurst, createFx, effectsPolicy } from "./fx.js";
+import { EFFECT_TIERS, FX, effectsPolicy } from "./fx.js";
+import { createBurstPool, spawnBurst } from "./burst-pool.js";
 import { LANDING, landingRead, landingSpecs } from "./landing-read.js";
 import { landingCue } from "../../audio/sfx-math.js";
 
@@ -92,9 +93,9 @@ describe("landingSpecs (#481)", () => {
   });
 
   it("stays in the particle pool", () => {
-    let fx = createFx();
-    for (let i = 0; i < 40; i += 1) for (const spec of [...landingSpecs(fall, at, [1, 0], high, i), ...landingSpecs(hard, at, [1, 0], high, i)]) fx = addBurst(fx, spec);
-    expect(fx.bursts.length).toBe(FX.burst.max);
+    const pool = createBurstPool();
+    for (let i = 0; i < 40; i += 1) for (const spec of [...landingSpecs(fall, at, [1, 0], high, i), ...landingSpecs(hard, at, [1, 0], high, i)]) spawnBurst(pool, spec);
+    expect(pool.live).toBe(FX.burst.max);
   });
 });
 

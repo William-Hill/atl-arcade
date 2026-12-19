@@ -126,6 +126,7 @@ The clip `dance_crisscross` is the Cross Step (`docs/decisions.md`, 2026-11-03; 
 
 - In the manual, push and brake are off. W/S (gamepad stick y, touch stick y) move the balance (Formulas F1).
 - The manual rolls with `manualFriction` (0.5) times the present roll friction (`SKATE.coastDecel`, `SKATE.coastDrag`), because a skater on two wheels rolls freely. With the full friction, 8 m/s drops to 3 m/s in about 13.5 m (an estimate, not a run); with 0.5, in about 27 m.
+- **A missed press (#694).** With a rail or a ledge near but not in snap range, the GRIND hold starts no manual: the press was for the rail. Near is `GRIND.nearRadius` (2.5 m) to the side, at the skater or along the next `GRIND.nearAhead` (0.5 s) of travel, at any angle. Push and brake stay on. The hold still snaps if the rail comes in range; a manual needs a new press. The tick has `grindMissed` on the skater state.
 - The manual ends with no penalty when the player lets go of GRIND, jumps, or slows below `manualMinSpeed`.
 - The manual ends in a stumble when the balance reaches the limit (R10).
 - A rail that comes in snap range during the manual takes the GRIND input: the manual ends clean and the grind snaps.

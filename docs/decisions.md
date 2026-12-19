@@ -4805,3 +4805,34 @@ Decisions:
 Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m of each stop place (4 directions, 3 offsets, push held, no steer) and finds no stop longer than 1 s at a prop; it also rides the curb. `e2e/props-692.spec.js` plays one tree ride and the curb ride in the page. Full Vitest suite: 3,306 tests pass.
 
 NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).
+
+## 2026-12-19 — A GRIND hold near a rail with no snap starts no manual (#694)
+
+Source: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`, finding 3. The distances in that report (0.56 m, 1.16 m, 3.85 m) are not verified.
+
+Cause: the manual rule of the trick input (GDD R8, `stepTricks()` in `src/sim/skate/trick-step.js`) read only one fact: no snap came in `manualDelay` (0.15 s) of the GRIND press. It did not read the distance to a rail. Thus a press for a rail that did not snap became a manual.
+
+Measured in the pure simulation before the fix (a roll at 9.3 m/s along a straight ledge, 1.7 m to its side, which is 0.5 m outside `snapRadius`; push and GRIND held):
+
+| Time after the press | With the GRIND hold | With push only |
+|---|---|---|
+| 0.15 s | The state is manual ("Manual"); push and brake go off | 10.5 m/s |
+| 1.33 s | 8.5 m/s, still in the manual | 11.9 m/s |
+| 1.43 s | The balance runs out: a stumble, 5.9 m/s, and 1 "Manual" link in the combo | 11.9 m/s |
+
+The result was the same at 2.05 m and 2.4 m to the side, and with no rail in the level.
+
+Decision (option 3 of the issue: no manual inside a set distance of a grind target):
+
+- At the tick where a GRIND hold would start a manual, the sim looks for a rail or a ledge near the skater (`nearRail()`). With one near, no manual starts. Push and brake stay on, the combo gets no link, and the skater loses no speed.
+- Near is the snap search with a wider range: `GRIND.nearRadius` (2.5 m) to the side in place of `snapRadius` (1.2 m), the same 1.3 m added to the height band, and any angle. The search runs at the skater and along the next `GRIND.nearAhead` (0.5 s) of travel, so a press on the approach counts. The edge must have `minAhead` m ahead, so an edge that the skater left behind does not count.
+- The missed hold is spent for a manual: a manual needs a new GRIND press. The hold still snaps if the rail comes in snap range.
+- The tick of the miss has `grindMissed: { id }` on the skater state, for a cue. No cue is drawn yet.
+- Not changed: the snap range and the snap angle; a manual far from every rail; the grind-to-manual link at a touchdown; a manual that is already in progress when a rail comes near; the one-button manual (a TRICK hold, which is not a GRIND press).
+- Option 1 (a larger snap range) was not used: it moves the limit but keeps the manual just outside it, and it changes every grind. Option 2 (a cue only) keeps the speed loss.
+
+Cost: a manual cannot start next to a rail or a ledge. On the Eastside level, 11.6% of the sample points on the streets and the trail (2 m apart, at the center and 1.5 m to each side) are inside 2.5 m of a grindable at any angle; 9.4% are inside the 1.2 m snap radius at any angle. On the center line of the trail the figure is 0%. The 0.5 s of travel ahead adds to this at speed and is not in the figure.
+
+Checks: `src/sim/skate/missed-grind-694.test.js` (13 tests; 8 fail without the fix): a hold 0.5 m, 0.85 m and 1.2 m outside the snap range, a press 4 m before a ledge, a rail inside the radius at a 65 degree angle, the later snap, the spent hold, and the manual with no rail, with a rail 2.6 m or 30 m to the side, 30 m ahead, and behind. `e2e/missed-grind-694.spec.js` plays one ride beside the dock ledge (`dock-ledge:w741961703`, 2 m to the side) and one manual on the trail in the page. Full Vitest suite: 3,319 tests pass.
+
+NOT verified: a new Autopilot run; the feel with a person at the controls; that the three misses of the report were of this kind (the 3.85 m miss is outside `nearRadius` unless it was on the approach); `nearRadius` and `nearAhead` are first values with no playtest; the full Playwright suite did not run; the owner did not choose the option.

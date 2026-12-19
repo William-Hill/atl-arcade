@@ -1,0 +1,3081 @@
+{
+  "date": "2026-12-19T17:25:45.503Z",
+  "level": "beltline-eastside",
+  "gpu": "swiftshader (software, CPU)",
+  "machine": {
+    "cpus": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "platform": "linux"
+  },
+  "viewport": "1280x720 @1",
+  "rideSeconds": 15,
+  "extra": "",
+  "runs": [
+    {
+      "quality": "high",
+      "look": "pbr",
+      "load": 2,
+      "finished": false,
+      "frames": 122,
+      "frame": {
+        "frames": 117,
+        "meanMs": 4999.9,
+        "p95Ms": 5749.7,
+        "medianFps": 0.2
+      },
+      "renderMs": {
+        "meanMs": 11.439,
+        "p95Ms": 17
+      },
+      "endOfRide": {
+        "calls": 280,
+        "triangles": 1209862,
+        "geometries": 239,
+        "families": {
+          "frames": 1,
+          "total": {
+            "meanCalls": 280,
+            "maxCalls": 280,
+            "meanTriangles": 1209862,
+            "maxTriangles": 1209862
+          },
+          "families": [
+            {
+              "pass": "main",
+              "kind": "mesh:building",
+              "meanCalls": 26,
+              "maxCalls": 26,
+              "meanTriangles": 23841,
+              "maxTriangles": 23841
+            },
+            {
+              "pass": "shadow",
+              "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+              "meanCalls": 23,
+              "maxCalls": 23,
+              "meanTriangles": 170336,
+              "maxTriangles": 170336
+            },
+            {
+              "pass": "main",
+              "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+              "meanCalls": 23,
+              "maxCalls": 23,
+              "meanTriangles": 170336,
+              "maxTriangles": 170336
+            },
+            {
+              "pass": "bloom",
+              "kind": "mesh",
+              "meanCalls": 13,
+              "maxCalls": 13,
+              "meanTriangles": 13,
+              "maxTriangles": 13
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:surface",
+              "meanCalls": 12,
+              "maxCalls": 12,
+              "meanTriangles": 54089,
+              "maxTriangles": 54089
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:edge-fence-posts",
+              "meanCalls": 8,
+              "maxCalls": 8,
+              "meanTriangles": 2304,
+              "maxTriangles": 2304
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:edge-fence-feet",
+              "meanCalls": 8,
+              "maxCalls": 8,
+              "meanTriangles": 2304,
+              "maxTriangles": 2304
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:edge-fence-scrim",
+              "meanCalls": 8,
+              "maxCalls": 8,
+              "meanTriangles": 384,
+              "maxTriangles": 384
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:telephone-factory-lofts_lod",
+              "meanCalls": 7,
+              "maxCalls": 7,
+              "meanTriangles": 1101,
+              "maxTriangles": 1101
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:new-realm-brewing_lod",
+              "meanCalls": 7,
+              "maxCalls": 7,
+              "meanTriangles": 529,
+              "maxTriangles": 529
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:building",
+              "meanCalls": 5,
+              "maxCalls": 5,
+              "meanTriangles": 6994,
+              "maxTriangles": 6994
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Native_bunchgrass",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 20832,
+              "maxTriangles": 20832
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Native_bunchgrass",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 20832,
+              "maxTriangles": 20832
+            },
+            {
+              "pass": "shadow",
+              "kind": "skinned:jogger_lod",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 19210,
+              "maxTriangles": 19210
+            },
+            {
+              "pass": "main",
+              "kind": "skinned:jogger_lod",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 19210,
+              "maxTriangles": 19210
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:mural",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 10,
+              "maxTriangles": 10
+            },
+            {
+              "pass": "gtao",
+              "kind": "mesh",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 4,
+              "maxTriangles": 4
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_grasses",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 17856,
+              "maxTriangles": 17856
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Park_path_concrete",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 12939,
+              "maxTriangles": 12939
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:bridge-ralph-mcgill_lod",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 260,
+              "maxTriangles": 260
+            },
+            {
+              "pass": "shadow",
+              "kind": "skinned:walker_sundress_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 31248,
+              "maxTriangles": 31248
+            },
+            {
+              "pass": "main",
+              "kind": "skinned:walker_sundress_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 31248,
+              "maxTriangles": 31248
+            },
+            {
+              "pass": "shadow",
+              "kind": "skinned:elder_polo_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 31140,
+              "maxTriangles": 31140
+            },
+            {
+              "pass": "main",
+              "kind": "skinned:elder_polo_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 31140,
+              "maxTriangles": 31140
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:depth",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 24144,
+              "maxTriangles": 24144
+            },
+            {
+              "pass": "shadow",
+              "kind": "skinned:stroller_dad_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 16742,
+              "maxTriangles": 16742
+            },
+            {
+              "pass": "main",
+              "kind": "skinned:stroller_dad_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 16742,
+              "maxTriangles": 16742
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Powder-coated_and_galvanized_steel",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 12288,
+              "maxTriangles": 12288
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Powder-coated_and_galvanized_steel",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 12288,
+              "maxTriangles": 12288
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Park_path_concrete",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 9249,
+              "maxTriangles": 9249
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:bridge-freedom-parkway_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 7592,
+              "maxTriangles": 7592
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:THOMAS_TAYLOR",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1860,
+              "maxTriangles": 1860
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:THOMAS_TAYLOR",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1860,
+              "maxTriangles": 1860
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Head",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1680,
+              "maxTriangles": 1680
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:SKATEPARK",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1484,
+              "maxTriangles": 1484
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:SKATEPARK",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1484,
+              "maxTriangles": 1484
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:shop-names",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1316,
+              "maxTriangles": 1316
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:trail-skater",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 408,
+              "maxTriangles": 408
+            },
+            {
+              "pass": "main",
+              "kind": "batched:shop-names-glb",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 28,
+              "maxTriangles": 28
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:props",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 92302,
+              "maxTriangles": 92302
+            },
+            {
+              "pass": "main",
+              "kind": "batched:surface-far",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 75733,
+              "maxTriangles": 75733
+            },
+            {
+              "pass": "main",
+              "kind": "batched:props",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 47206,
+              "maxTriangles": 47206
+            },
+            {
+              "pass": "main",
+              "kind": "batched:facade-kit-glb",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 26350,
+              "maxTriangles": 26350
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_concrete_joints",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 17868,
+              "maxTriangles": 17868
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_abutments_and_girders",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 17340,
+              "maxTriangles": 17340
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_beam_flanges",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 17340,
+              "maxTriangles": 17340
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-dog_walker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 14400,
+              "maxTriangles": 14400
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-jogger",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 10800,
+              "maxTriangles": 10800
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-dog",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 8400,
+              "maxTriangles": 8400
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-walker_sundress",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 8400,
+              "maxTriangles": 8400
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-elder_polo",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 8400,
+              "maxTriangles": 8400
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-dog_walker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 7200,
+              "maxTriangles": 7200
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-stroller_dad",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 7200,
+              "maxTriangles": 7200
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-walker_sundress",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4800,
+              "maxTriangles": 4800
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-elder_polo",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4800,
+              "maxTriangles": 4800
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-jogger",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4800,
+              "maxTriangles": 4800
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-dog",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4200,
+              "maxTriangles": 4200
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4162,
+              "maxTriangles": 4162
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4162,
+              "maxTriangles": 4162
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_brushed_concrete",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3651,
+              "maxTriangles": 3651
+            },
+            {
+              "pass": "main",
+              "kind": "batched:ped-crowd-stroller",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3534,
+              "maxTriangles": 3534
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Bunchgrass_seed_heads",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3472,
+              "maxTriangles": 3472
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Bunchgrass_seed_heads",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3472,
+              "maxTriangles": 3472
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_seed_heads",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 2976,
+              "maxTriangles": 2976
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-stroller_dad",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 2400,
+              "maxTriangles": 2400
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_aggregate",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 2185,
+              "maxTriangles": 2185
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:far-trees",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 2142,
+              "maxTriangles": 2142
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_sawcut",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1846,
+              "maxTriangles": 1846
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_window_in_shade",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1392,
+              "maxTriangles": 1392
+            },
+            {
+              "pass": "shadow",
+              "kind": "batched:ped-crowd-stroller",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1178,
+              "maxTriangles": 1178
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-jogger",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1176,
+              "maxTriangles": 1176
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Freedom_steel_frames",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1104,
+              "maxTriangles": 1104
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_limestone_white",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1104,
+              "maxTriangles": 1104
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:sky",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 960,
+              "maxTriangles": 960
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_gray_masonry",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 828,
+              "maxTriangles": 828
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-picnic_table_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 800,
+              "maxTriangles": 800
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-picnic_table_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 800,
+              "maxTriangles": 800
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-food_cart_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 797,
+              "maxTriangles": 797
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-food_cart_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 797,
+              "maxTriangles": 797
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-city_bike_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 754,
+              "maxTriangles": 754
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:city_bike_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 754,
+              "maxTriangles": 754
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:city_bike_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 754,
+              "maxTriangles": 754
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-city_bike_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 754,
+              "maxTriangles": 754
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-walker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 624,
+              "maxTriangles": 624
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:building-w",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 612,
+              "maxTriangles": 612
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-e_scooter_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 567,
+              "maxTriangles": 567
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-e_scooter_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 567,
+              "maxTriangles": 567
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-dogWalker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 528,
+              "maxTriangles": 528
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-patio_umbrella_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 486,
+              "maxTriangles": 486
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-patio_umbrella_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 486,
+              "maxTriangles": 486
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-drinking_fountain_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 400,
+              "maxTriangles": 400
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-drinking_fountain_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 400,
+              "maxTriangles": 400
+            },
+            {
+              "pass": "shadow",
+              "kind": "instanced:meshy-prop-bike_dock_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 389,
+              "maxTriangles": 389
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-bike_dock_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 389,
+              "maxTriangles": 389
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Ralph_landing_cast_retaining_wall",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 312,
+              "maxTriangles": 312
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-family",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 302,
+              "maxTriangles": 302
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Park_oiled_cedar",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 300,
+              "maxTriangles": 300
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_oxide_siding",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 216,
+              "maxTriangles": 216
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Park_lantern_diffusers",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 120,
+              "maxTriangles": 120
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Wheel contact",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 80,
+              "maxTriangles": 80
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Park_cast_concrete_detail",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 72,
+              "maxTriangles": 72
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:car-lamps",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 72,
+              "maxTriangles": 72
+            },
+            {
+              "pass": "shadow",
+              "kind": "mesh:Park_forest_green_enamel",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 36,
+              "maxTriangles": 36
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Park_forest_green_enamel",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 36,
+              "maxTriangles": 36
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:fx-bursts",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 28,
+              "maxTriangles": 28
+            },
+            {
+              "pass": "main",
+              "kind": "batched:cars",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 20,
+              "maxTriangles": 20
+            },
+            {
+              "pass": "grade",
+              "kind": "mesh",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1,
+              "maxTriangles": 1
+            },
+            {
+              "pass": "post",
+              "kind": "mesh",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1,
+              "maxTriangles": 1
+            }
+          ]
+        }
+      },
+      "ride": {
+        "frames": 122,
+        "total": {
+          "meanCalls": 272,
+          "maxCalls": 287,
+          "meanTriangles": 1127355,
+          "maxTriangles": 1209876
+        },
+        "families": [
+          {
+            "pass": "main",
+            "kind": "mesh:building",
+            "meanCalls": 23.1,
+            "maxCalls": 26,
+            "meanTriangles": 22129,
+            "maxTriangles": 24851
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+            "meanCalls": 23,
+            "maxCalls": 23,
+            "meanTriangles": 170336,
+            "maxTriangles": 170336
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+            "meanCalls": 23,
+            "maxCalls": 23,
+            "meanTriangles": 170336,
+            "maxTriangles": 170336
+          },
+          {
+            "pass": "bloom",
+            "kind": "mesh",
+            "meanCalls": 13,
+            "maxCalls": 13,
+            "meanTriangles": 13,
+            "maxTriangles": 13
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:surface",
+            "meanCalls": 12.7,
+            "maxCalls": 13,
+            "meanTriangles": 61693,
+            "maxTriangles": 72769
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:edge-fence-scrim",
+            "meanCalls": 7.6,
+            "maxCalls": 8,
+            "meanTriangles": 365,
+            "maxTriangles": 384
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-posts",
+            "meanCalls": 7.5,
+            "maxCalls": 8,
+            "meanTriangles": 2162,
+            "maxTriangles": 2304
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-feet",
+            "meanCalls": 7.5,
+            "maxCalls": 8,
+            "meanTriangles": 2158,
+            "maxTriangles": 2304
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:telephone-factory-lofts_lod",
+            "meanCalls": 7,
+            "maxCalls": 7,
+            "meanTriangles": 1101,
+            "maxTriangles": 1101
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:new-realm-brewing_lod",
+            "meanCalls": 7,
+            "maxCalls": 7,
+            "meanTriangles": 529,
+            "maxTriangles": 529
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:building",
+            "meanCalls": 5.3,
+            "maxCalls": 6,
+            "meanTriangles": 7278,
+            "maxTriangles": 7816
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:mural",
+            "meanCalls": 4,
+            "maxCalls": 4,
+            "meanTriangles": 10,
+            "maxTriangles": 10
+          },
+          {
+            "pass": "gtao",
+            "kind": "mesh",
+            "meanCalls": 4,
+            "maxCalls": 4,
+            "meanTriangles": 4,
+            "maxTriangles": 4
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Native_bunchgrass",
+            "meanCalls": 3.4,
+            "maxCalls": 4,
+            "meanTriangles": 17929,
+            "maxTriangles": 20832
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Native_bunchgrass",
+            "meanCalls": 3.4,
+            "maxCalls": 4,
+            "meanTriangles": 17929,
+            "maxTriangles": 20832
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:jogger_lod",
+            "meanCalls": 3.1,
+            "maxCalls": 5,
+            "meanTriangles": 23404,
+            "maxTriangles": 48030
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_grasses",
+            "meanCalls": 3,
+            "maxCalls": 3,
+            "meanTriangles": 17856,
+            "maxTriangles": 17856
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:bridge-ralph-mcgill_lod",
+            "meanCalls": 3,
+            "maxCalls": 3,
+            "meanTriangles": 260,
+            "maxTriangles": 260
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:jogger_lod",
+            "meanCalls": 2.7,
+            "maxCalls": 5,
+            "meanTriangles": 18286,
+            "maxTriangles": 32420
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:elder_polo_lod",
+            "meanCalls": 2.5,
+            "maxCalls": 5,
+            "meanTriangles": 18724,
+            "maxTriangles": 34740
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Park_path_concrete",
+            "meanCalls": 2.4,
+            "maxCalls": 3,
+            "meanTriangles": 9626,
+            "maxTriangles": 12939
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:bridge-freedom-parkway_lod",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 7592,
+            "maxTriangles": 7592
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:shop-names",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 1316,
+            "maxTriangles": 1316
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:walker_sundress_lod",
+            "meanCalls": 1.9,
+            "maxCalls": 3,
+            "meanTriangles": 15750,
+            "maxTriangles": 32448
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:THOMAS_TAYLOR",
+            "meanCalls": 1.8,
+            "maxCalls": 4,
+            "meanTriangles": 1662,
+            "maxTriangles": 3720
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:elder_polo_lod",
+            "meanCalls": 1.6,
+            "maxCalls": 3,
+            "meanTriangles": 10742,
+            "maxTriangles": 31140
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Powder-coated_and_galvanized_steel",
+            "meanCalls": 1.6,
+            "maxCalls": 2,
+            "meanTriangles": 10223,
+            "maxTriangles": 12288
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Park_path_concrete",
+            "meanCalls": 1.6,
+            "maxCalls": 2,
+            "meanTriangles": 6843,
+            "maxTriangles": 9249
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_grasses",
+            "meanCalls": 1.5,
+            "maxCalls": 3,
+            "meanTriangles": 8928,
+            "maxTriangles": 17856
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:THOMAS_TAYLOR",
+            "meanCalls": 1.4,
+            "maxCalls": 2,
+            "meanTriangles": 1326,
+            "maxTriangles": 1860
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:SKATEPARK",
+            "meanCalls": 1.4,
+            "maxCalls": 2,
+            "meanTriangles": 1058,
+            "maxTriangles": 1484
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:SKATEPARK",
+            "meanCalls": 1.4,
+            "maxCalls": 2,
+            "meanTriangles": 1058,
+            "maxTriangles": 1484
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:walker_sundress_lod",
+            "meanCalls": 1.3,
+            "maxCalls": 2,
+            "meanTriangles": 10106,
+            "maxTriangles": 31248
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:stroller_dad_lod",
+            "meanCalls": 1.2,
+            "maxCalls": 2,
+            "meanTriangles": 8793,
+            "maxTriangles": 16742
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:trail-skater",
+            "meanCalls": 1.1,
+            "maxCalls": 2,
+            "meanTriangles": 227,
+            "maxTriangles": 408
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:props",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 96205,
+            "maxTriangles": 119750
+          },
+          {
+            "pass": "main",
+            "kind": "batched:surface-far",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 70114,
+            "maxTriangles": 75733
+          },
+          {
+            "pass": "main",
+            "kind": "batched:props",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 66764,
+            "maxTriangles": 85446
+          },
+          {
+            "pass": "main",
+            "kind": "batched:facade-kit-glb",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 24944,
+            "maxTriangles": 26350
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_concrete_joints",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 17868,
+            "maxTriangles": 17868
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_abutments_and_girders",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 17340,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_beam_flanges",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 17340,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-jogger",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 9236,
+            "maxTriangles": 12000
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-dog_walker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 8518,
+            "maxTriangles": 14400
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-elder_polo",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 8370,
+            "maxTriangles": 9600
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:stroller_dad_lod",
+            "meanCalls": 1,
+            "maxCalls": 2,
+            "meanTriangles": 6882,
+            "maxTriangles": 16742
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-walker_sundress",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 6541,
+            "maxTriangles": 8400
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-dog",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 4969,
+            "maxTriangles": 8400
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-jogger",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 4967,
+            "maxTriangles": 7200
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-stroller_dad",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 4938,
+            "maxTriangles": 7200
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-elder_polo",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 4416,
+            "maxTriangles": 4800
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 3125,
+            "maxTriangles": 4162
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 3125,
+            "maxTriangles": 4162
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_seed_heads",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 2976,
+            "maxTriangles": 2976
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-dog_walker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 2833,
+            "maxTriangles": 7200
+          },
+          {
+            "pass": "main",
+            "kind": "batched:ped-crowd-stroller",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 2424,
+            "maxTriangles": 3534
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-walker_sundress",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 2144,
+            "maxTriangles": 4800
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:far-trees",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 2103,
+            "maxTriangles": 2142
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-dog",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1584,
+            "maxTriangles": 4200
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-jogger",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1288,
+            "maxTriangles": 1512
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Freedom_steel_frames",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1104,
+            "maxTriangles": 1104
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:sky",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 960,
+            "maxTriangles": 960
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-walker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 822,
+            "maxTriangles": 936
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-picnic_table_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 800,
+            "maxTriangles": 800
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-picnic_table_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 800,
+            "maxTriangles": 800
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-food_cart_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 797,
+            "maxTriangles": 797
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-food_cart_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 797,
+            "maxTriangles": 797
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:building-w",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 612,
+            "maxTriangles": 612
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-patio_umbrella_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 486,
+            "maxTriangles": 486
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-patio_umbrella_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 486,
+            "maxTriangles": 486
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-dogWalker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 444,
+            "maxTriangles": 528
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-drinking_fountain_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 400,
+            "maxTriangles": 400
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-drinking_fountain_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 400,
+            "maxTriangles": 400
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Wheel contact",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 80,
+            "maxTriangles": 80
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:car-lamps",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 66,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "grade",
+            "kind": "mesh",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1,
+            "maxTriangles": 1
+          },
+          {
+            "pass": "post",
+            "kind": "mesh",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1,
+            "maxTriangles": 1
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Powder-coated_and_galvanized_steel",
+            "meanCalls": 0.9,
+            "maxCalls": 2,
+            "meanTriangles": 3569,
+            "maxTriangles": 12288
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_brushed_concrete",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 3142,
+            "maxTriangles": 3651
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Bunchgrass_seed_heads",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 2988,
+            "maxTriangles": 3472
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Bunchgrass_seed_heads",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 2988,
+            "maxTriangles": 3472
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_aggregate",
+            "meanCalls": 0.9,
+            "maxCalls": 2,
+            "meanTriangles": 1984,
+            "maxTriangles": 8479
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_sawcut",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 1589,
+            "maxTriangles": 1846
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_window_in_shade",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 1198,
+            "maxTriangles": 1392
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_limestone_white",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 950,
+            "maxTriangles": 1104
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_gray_masonry",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 713,
+            "maxTriangles": 828
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Ralph_landing_cast_retaining_wall",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 269,
+            "maxTriangles": 312
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_oxide_siding",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 186,
+            "maxTriangles": 216
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_painted_lettering_board",
+            "meanCalls": 0.9,
+            "maxCalls": 1,
+            "meanTriangles": 64,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:car-lods",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 1490,
+            "maxTriangles": 3186
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:depth",
+            "meanCalls": 0.8,
+            "maxCalls": 2,
+            "meanTriangles": 821,
+            "maxTriangles": 24144
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Head",
+            "meanCalls": 0.8,
+            "maxCalls": 2,
+            "meanTriangles": 661,
+            "maxTriangles": 1680
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-cyclist",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 494,
+            "maxTriangles": 892
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:edge-fence-posts",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 238,
+            "maxTriangles": 288
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:edge-fence-feet",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 231,
+            "maxTriangles": 288
+          },
+          {
+            "pass": "main",
+            "kind": "batched:cars",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 28,
+            "maxTriangles": 40
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:fx-bursts",
+            "meanCalls": 0.8,
+            "maxCalls": 1,
+            "meanTriangles": 18,
+            "maxTriangles": 28
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:skatepark-features",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 3807,
+            "maxTriangles": 5400
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-stroller_dad",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 1200,
+            "maxTriangles": 2400
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:ped-crowd-stroller",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 599,
+            "maxTriangles": 1178
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Park_oiled_cedar",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 214,
+            "maxTriangles": 300
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Park_lantern_diffusers",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 86,
+            "maxTriangles": 120
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Park_cast_concrete_detail",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 51,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Park_forest_green_enamel",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 26,
+            "maxTriangles": 36
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Park_forest_green_enamel",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 26,
+            "maxTriangles": 36
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:bridge-north-ave_lod",
+            "meanCalls": 0.6,
+            "maxCalls": 3,
+            "meanTriangles": 102,
+            "maxTriangles": 420
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_concrete_joints",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 9520,
+            "maxTriangles": 17868
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_beam_flanges",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 9239,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_abutments_and_girders",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 9239,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_contraction_joints",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 3272,
+            "maxTriangles": 6654
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_gravel_apron",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 2963,
+            "maxTriangles": 6024
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_seed_heads",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 1488,
+            "maxTriangles": 2976
+          },
+          {
+            "pass": "main",
+            "kind": "batched:car-lods",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 669,
+            "maxTriangles": 2124
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_scored_concrete",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 667,
+            "maxTriangles": 1356
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-city_bike_lod",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 365,
+            "maxTriangles": 754
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-city_bike_lod",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 365,
+            "maxTriangles": 754
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-family",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 186,
+            "maxTriangles": 604
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-bike_dock_lod",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 179,
+            "maxTriangles": 389
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-bike_dock_lod",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 179,
+            "maxTriangles": 389
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Marketplace_ochre_canopy_seams",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 87,
+            "maxTriangles": 192
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Marketplace_ochre_canopy_fabric",
+            "meanCalls": 0.5,
+            "maxCalls": 1,
+            "meanTriangles": 7,
+            "maxTriangles": 16
+          },
+          {
+            "pass": "main",
+            "kind": "batched:shop-names-glb",
+            "meanCalls": 0.5,
+            "maxCalls": 2,
+            "meanTriangles": 7,
+            "maxTriangles": 28
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:MEMORIAL_SKATEPARK",
+            "meanCalls": 0.4,
+            "maxCalls": 2,
+            "meanTriangles": 456,
+            "maxTriangles": 2528
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:MARKETPLACE",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 264,
+            "maxTriangles": 748
+          },
+          {
+            "pass": "shadow",
+            "kind": "instanced:meshy-prop-e_scooter_lod",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 228,
+            "maxTriangles": 567
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-e_scooter_lod",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 228,
+            "maxTriangles": 567
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_cream_trim",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 156,
+            "maxTriangles": 360
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_stall_1_paint",
+            "meanCalls": 0.4,
+            "maxCalls": 3,
+            "meanTriangles": 95,
+            "maxTriangles": 728
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-skater",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 91,
+            "maxTriangles": 206
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:stroller_lod",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 538,
+            "maxTriangles": 1564
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_steel_frames",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 362,
+            "maxTriangles": 1104
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:AT_THE_BRIDGE",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 315,
+            "maxTriangles": 916
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:stroller_wheels_rear",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 154,
+            "maxTriangles": 469
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:stroller_wheels_front",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 137,
+            "maxTriangles": 429
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_vermilion_enamel",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 18,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Underpass_warm_fixture",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 8,
+            "maxTriangles": 24
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Eastside zone",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 3,
+            "maxTriangles": 12
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:dog_walker_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 3186,
+            "maxTriangles": 15547
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:dog_walker_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 2549,
+            "maxTriangles": 15547
+          },
+          {
+            "pass": "shadow",
+            "kind": "skinned:dog_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 649,
+            "maxTriangles": 3168
+          },
+          {
+            "pass": "main",
+            "kind": "skinned:dog_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 519,
+            "maxTriangles": 3168
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:stroller_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 359,
+            "maxTriangles": 1564
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:AT_THE_BRIDGE",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 173,
+            "maxTriangles": 916
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:city_bike_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 173,
+            "maxTriangles": 754
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:city_bike_lod",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 173,
+            "maxTriangles": 754
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:MARKETPLACE",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 141,
+            "maxTriangles": 748
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:stroller_wheels_rear",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 104,
+            "maxTriangles": 469
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:stroller_wheels_front",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 91,
+            "maxTriangles": 429
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Market_painted_lettering_board",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 18,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_dark_sign_back",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 6,
+            "maxTriangles": 24
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_shaded_windows",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 5,
+            "maxTriangles": 24
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_varnished_counter",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 5,
+            "maxTriangles": 24
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Market_warm_pale_sign",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 5,
+            "maxTriangles": 24
+          },
+          {
+            "pass": "main",
+            "kind": "line:trail-dogWalker",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 0,
+            "maxTriangles": 0
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:Marketplace",
+            "meanCalls": 0.1,
+            "maxCalls": 1,
+            "meanTriangles": 75,
+            "maxTriangles": 1310
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:LOCAL_FOOD",
+            "meanCalls": 0.1,
+            "maxCalls": 1,
+            "meanTriangles": 58,
+            "maxTriangles": 712
+          },
+          {
+            "pass": "shadow",
+            "kind": "batched:cars",
+            "meanCalls": 0.1,
+            "maxCalls": 1,
+            "meanTriangles": 2,
+            "maxTriangles": 40
+          },
+          {
+            "pass": "shadow",
+            "kind": "mesh:FREEDOM_PKWY",
+            "meanCalls": 0,
+            "maxCalls": 1,
+            "meanTriangles": 27,
+            "maxTriangles": 820
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "quality": "low",
+      "look": "pbr",
+      "load": 1,
+      "finished": true,
+      "frames": 180,
+      "frame": {
+        "frames": 176,
+        "meanMs": 1462.8,
+        "p95Ms": 1749.9,
+        "medianFps": 0.7
+      },
+      "renderMs": {
+        "meanMs": 5.158,
+        "p95Ms": 6.5
+      },
+      "endOfRide": {
+        "calls": 109,
+        "triangles": 418001,
+        "geometries": 135,
+        "families": {
+          "frames": 1,
+          "total": {
+            "meanCalls": 109,
+            "maxCalls": 109,
+            "meanTriangles": 418001,
+            "maxTriangles": 418001
+          },
+          "families": [
+            {
+              "pass": "main",
+              "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+              "meanCalls": 23,
+              "maxCalls": 23,
+              "meanTriangles": 170336,
+              "maxTriangles": 170336
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:building",
+              "meanCalls": 9,
+              "maxCalls": 9,
+              "meanTriangles": 2105,
+              "maxTriangles": 2105
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:surface",
+              "meanCalls": 7,
+              "maxCalls": 7,
+              "meanTriangles": 26995,
+              "maxTriangles": 26995
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:telephone-factory-lofts_lod",
+              "meanCalls": 7,
+              "maxCalls": 7,
+              "meanTriangles": 1101,
+              "maxTriangles": 1101
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Native_bunchgrass",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 20832,
+              "maxTriangles": 20832
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:mural",
+              "meanCalls": 4,
+              "maxCalls": 4,
+              "meanTriangles": 10,
+              "maxTriangles": 10
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:edge-fence-posts",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 864,
+              "maxTriangles": 864
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:edge-fence-feet",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 864,
+              "maxTriangles": 864
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:bridge-ralph-mcgill_lod",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 260,
+              "maxTriangles": 260
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:edge-fence-scrim",
+              "meanCalls": 3,
+              "maxCalls": 3,
+              "meanTriangles": 144,
+              "maxTriangles": 144
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Powder-coated_and_galvanized_steel",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 12288,
+              "maxTriangles": 12288
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Park_path_concrete",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 9249,
+              "maxTriangles": 9249
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:bridge-freedom-parkway_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 7592,
+              "maxTriangles": 7592
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:THOMAS_TAYLOR",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1860,
+              "maxTriangles": 1860
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-picnic_table_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1530,
+              "maxTriangles": 1530
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:SKATEPARK",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 1484,
+              "maxTriangles": 1484
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-patio_umbrella_lod",
+              "meanCalls": 2,
+              "maxCalls": 2,
+              "meanTriangles": 695,
+              "maxTriangles": 695
+            },
+            {
+              "pass": "main",
+              "kind": "batched:surface-far",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 50996,
+              "maxTriangles": 50996
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:peds",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 46800,
+              "maxTriangles": 46800
+            },
+            {
+              "pass": "main",
+              "kind": "batched:props",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 33806,
+              "maxTriangles": 33806
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 4162,
+              "maxTriangles": 4162
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_brushed_concrete",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3651,
+              "maxTriangles": 3651
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Bunchgrass_seed_heads",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3472,
+              "maxTriangles": 3472
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-food_cart_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 3072,
+              "maxTriangles": 3072
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_aggregate",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 2185,
+              "maxTriangles": 2185
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Trail_Zone3_sawcut",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1846,
+              "maxTriangles": 1846
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_window_in_shade",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1392,
+              "maxTriangles": 1392
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_limestone_white",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 1104,
+              "maxTriangles": 1104
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_gray_masonry",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 828,
+              "maxTriangles": 828
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-city_bike_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 754,
+              "maxTriangles": 754
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-jogger",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 672,
+              "maxTriangles": 672
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-walker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 624,
+              "maxTriangles": 624
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:building-w",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 612,
+              "maxTriangles": 612
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-family",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 604,
+              "maxTriangles": 604
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-e_scooter_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 567,
+              "maxTriangles": 567
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-dogWalker",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 528,
+              "maxTriangles": 528
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-cyclist",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 446,
+              "maxTriangles": 446
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-drinking_fountain_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 400,
+              "maxTriangles": 400
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:meshy-prop-bike_dock_lod",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 389,
+              "maxTriangles": 389
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Ralph_landing_cast_retaining_wall",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 312,
+              "maxTriangles": 312
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Block_Lofts_oxide_siding",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 216,
+              "maxTriangles": 216
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:npcs-skater",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 206,
+              "maxTriangles": 206
+            },
+            {
+              "pass": "main",
+              "kind": "instanced:car-lamps",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 56,
+              "maxTriangles": 56
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:street-signs",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 40,
+              "maxTriangles": 40
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:Park_forest_green_enamel",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 36,
+              "maxTriangles": 36
+            },
+            {
+              "pass": "main",
+              "kind": "mesh:skater-blob",
+              "meanCalls": 1,
+              "maxCalls": 1,
+              "meanTriangles": 16,
+              "maxTriangles": 16
+            }
+          ]
+        }
+      },
+      "ride": {
+        "frames": 180,
+        "total": {
+          "meanCalls": 110.2,
+          "maxCalls": 118,
+          "meanTriangles": 471902,
+          "maxTriangles": 557746
+        },
+        "families": [
+          {
+            "pass": "main",
+            "kind": "skinned:tripo_mesh_8b2fecab-d0de-4e01-872f-938e29fe9ae",
+            "meanCalls": 23,
+            "maxCalls": 23,
+            "meanTriangles": 170336,
+            "maxTriangles": 170336
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:building",
+            "meanCalls": 9.5,
+            "maxCalls": 11,
+            "meanTriangles": 4302,
+            "maxTriangles": 8182
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:surface",
+            "meanCalls": 6.8,
+            "maxCalls": 8,
+            "meanTriangles": 35212,
+            "maxTriangles": 49231
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:telephone-factory-lofts_lod",
+            "meanCalls": 6.3,
+            "maxCalls": 7,
+            "meanTriangles": 1089,
+            "maxTriangles": 1101
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Native_bunchgrass",
+            "meanCalls": 4,
+            "maxCalls": 4,
+            "meanTriangles": 20832,
+            "maxTriangles": 20832
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:edge-fence-scrim",
+            "meanCalls": 3.3,
+            "maxCalls": 4,
+            "meanTriangles": 157,
+            "maxTriangles": 192
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-posts",
+            "meanCalls": 3.2,
+            "maxCalls": 4,
+            "meanTriangles": 934,
+            "maxTriangles": 1152
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:edge-fence-feet",
+            "meanCalls": 3.2,
+            "maxCalls": 4,
+            "meanTriangles": 928,
+            "maxTriangles": 1152
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:mural",
+            "meanCalls": 3.2,
+            "maxCalls": 4,
+            "meanTriangles": 7,
+            "maxTriangles": 10
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:bridge-ralph-mcgill_lod",
+            "meanCalls": 3,
+            "maxCalls": 3,
+            "meanTriangles": 260,
+            "maxTriangles": 260
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Park_path_concrete",
+            "meanCalls": 2.1,
+            "maxCalls": 3,
+            "meanTriangles": 9545,
+            "maxTriangles": 12939
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Powder-coated_and_galvanized_steel",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 12261,
+            "maxTriangles": 12288
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:bridge-freedom-parkway_lod",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 7592,
+            "maxTriangles": 7592
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:THOMAS_TAYLOR",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 1839,
+            "maxTriangles": 1860
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:SKATEPARK",
+            "meanCalls": 2,
+            "maxCalls": 2,
+            "meanTriangles": 1468,
+            "maxTriangles": 1484
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_aggregate",
+            "meanCalls": 1.1,
+            "maxCalls": 2,
+            "meanTriangles": 2640,
+            "maxTriangles": 8479
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-picnic_table_lod",
+            "meanCalls": 1.1,
+            "maxCalls": 2,
+            "meanTriangles": 877,
+            "maxTriangles": 1530
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-patio_umbrella_lod",
+            "meanCalls": 1.1,
+            "maxCalls": 2,
+            "meanTriangles": 513,
+            "maxTriangles": 695
+          },
+          {
+            "pass": "main",
+            "kind": "batched:props",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 58153,
+            "maxTriangles": 85446
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:peds",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 46800,
+            "maxTriangles": 46800
+          },
+          {
+            "pass": "main",
+            "kind": "batched:surface-far",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 41196,
+            "maxTriangles": 50996
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_grasses",
+            "meanCalls": 1,
+            "maxCalls": 3,
+            "meanTriangles": 6051,
+            "maxTriangles": 17856
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_brushed_concrete",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 3651,
+            "maxTriangles": 3651
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Bunchgrass_seed_heads",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 3472,
+            "maxTriangles": 3472
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-sculpture_ribbon_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 3459,
+            "maxTriangles": 4162
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Zone3_sawcut",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1846,
+            "maxTriangles": 1846
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_window_in_shade",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1392,
+            "maxTriangles": 1392
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-jogger",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1317,
+            "maxTriangles": 1512
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_limestone_white",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 1104,
+            "maxTriangles": 1104
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-food_cart_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 999,
+            "maxTriangles": 3072
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_gray_masonry",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 828,
+            "maxTriangles": 828
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-walker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 758,
+            "maxTriangles": 936
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:building-w",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 612,
+            "maxTriangles": 612
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-cyclist",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 548,
+            "maxTriangles": 892
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-dogWalker",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 507,
+            "maxTriangles": 528
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-family",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 470,
+            "maxTriangles": 604
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-drinking_fountain_lod",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 400,
+            "maxTriangles": 400
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Ralph_landing_cast_retaining_wall",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 312,
+            "maxTriangles": 312
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Block_Lofts_oxide_siding",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 216,
+            "maxTriangles": 216
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:npcs-skater",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 206,
+            "maxTriangles": 206
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:car-lamps",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 67,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Park_forest_green_enamel",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 36,
+            "maxTriangles": 36
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:skater-blob",
+            "meanCalls": 1,
+            "maxCalls": 1,
+            "meanTriangles": 16,
+            "maxTriangles": 16
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-city_bike_lod",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 490,
+            "maxTriangles": 754
+          },
+          {
+            "pass": "main",
+            "kind": "batched:cars",
+            "meanCalls": 0.7,
+            "maxCalls": 1,
+            "meanTriangles": 22,
+            "maxTriangles": 40
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-e_scooter_lod",
+            "meanCalls": 0.6,
+            "maxCalls": 1,
+            "meanTriangles": 337,
+            "maxTriangles": 567
+          },
+          {
+            "pass": "main",
+            "kind": "instanced:meshy-prop-bike_dock_lod",
+            "meanCalls": 0.6,
+            "maxCalls": 1,
+            "meanTriangles": 246,
+            "maxTriangles": 389
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_concrete_joints",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 6452,
+            "maxTriangles": 17868
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_beam_flanges",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 6262,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_abutments_and_girders",
+            "meanCalls": 0.4,
+            "maxCalls": 1,
+            "meanTriangles": 6262,
+            "maxTriangles": 17340
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_contraction_joints",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 2218,
+            "maxTriangles": 6654
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_gravel_apron",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 2008,
+            "maxTriangles": 6024
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_seed_heads",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 1009,
+            "maxTriangles": 2976
+          },
+          {
+            "pass": "main",
+            "kind": "batched:car-lods",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 453,
+            "maxTriangles": 2124
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Trail_Freedom_scored_concrete",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 452,
+            "maxTriangles": 1356
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:street-signs",
+            "meanCalls": 0.3,
+            "maxCalls": 1,
+            "meanTriangles": 12,
+            "maxTriangles": 40
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Freedom_steel_frames",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 245,
+            "maxTriangles": 1104
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:Market_painted_lettering_board",
+            "meanCalls": 0.2,
+            "maxCalls": 1,
+            "meanTriangles": 12,
+            "maxTriangles": 72
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:AT_THE_BRIDGE",
+            "meanCalls": 0.1,
+            "maxCalls": 1,
+            "meanTriangles": 117,
+            "maxTriangles": 916
+          },
+          {
+            "pass": "main",
+            "kind": "mesh:MARKETPLACE",
+            "meanCalls": 0.1,
+            "maxCalls": 1,
+            "meanTriangles": 96,
+            "maxTriangles": 748
+          }
+        ]
+      },
+      "errors": []
+    }
+  ]
+}

@@ -4934,3 +4934,51 @@ Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the
 
 NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
 
+
+## 2026-12-19 — The burst particles live in a fixed pool; the cap stays at 96 (#492)
+
+Measure first. `scripts/fx-stress.mjs` drives the effects layer (`src/render/effects/effects-view.js`) in Node with controller states that it makes: grinds with a start burst and a fall, wall slides, hard landings, on-beat moves and landmark claims. One rendered frame follows each simulation tick of 1/60 s. The sampling heap profiler of V8 gives the heap bytes that one tick and one frame make, and the functions that make them. No browser and no GPU are in this measurement, and no phone gave a number. The cloud machine has no real GPU.
+
+The result before the change. The grind sparks, the carve sparks and the skate trails already live in a pool of typed arrays (#501) and made almost no garbage. The other particles did: the dust of a landing, the sparks of a wall slide, the ground ring, the skid, the stars, the rings and the petals. They were a list of objects in the effect state of `fx.js`. Each rendered frame made a new list, with a new object and 2 new arrays for each live particle, and each spawn made a copy of the list. A wall slide that does not stop made 28.4 kB on each tick on the high tier, 22 times the 1.3 kB of a roll with no effect. `stepFx()` made 17.9 kB of that and `addBurst()` 3.3 kB. At 60 ticks in a second this is 1.66 MB of garbage in each second of a wall slide.
+
+The decision. The particles of that list now live in a pool of typed arrays, `src/render/effects/burst-pool.js`, made once. A spawn takes a free slot and writes each field of the slot, so a slot keeps nothing of the particle before. When no slot is free, the oldest particle goes. A step changes the arrays in place. `fx.js` has no `addBurst()` and no `bursts` list now. The cap does not change: at most `FX.burst.max` (96) live burst particles, and at most 96 instances in the burst mesh with the skate effects. The emitters, the spawn counts, the tiers and the look of each particle do not change.
+
+Heap bytes for each tick and frame, before → after (Node, no GPU). The spawn counts and the live counts are the same before and after.
+
+| Scenario (ticks) | Tier | Burst spawns | Most live bursts | Most instances | Instances cut | Bytes for each tick | kB for each second at 60 Hz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Roll, no effect (600) | phone | 0 | 0 | 0 | 0 | 1 999 → 1 822 | 117 → 107 |
+| Roll, no effect (600) | high | 0 | 0 | 0 | 0 | 1 306 → 1 242 | 77 → 73 |
+| Wall slide (600) | phone | 1 200 | 38 | 48 | 0 | 17 967 → 3 946 | 1 053 → 231 |
+| Wall slide (600) | high | 1 800 | 54 | 72 | 0 | 28 399 → 3 336 | 1 664 → 195 |
+| Hard landing each 20 ticks (600) | phone | 150 | 16 | 24 | 0 | 10 358 → 2 417 | 607 → 142 |
+| Hard landing each 20 ticks (600) | high | 240 | 25 | 37 | 0 | 15 096 → 2 984 | 885 → 175 |
+| Grind, fall, roll (600) | phone | 40 | 4 | 23 | 0 | 5 074 → 1 783 | 297 → 104 |
+| Grind, fall, roll (600) | high | 80 | 8 | 50 | 0 | 7 863 → 2 506 | 461 → 147 |
+| Mixed (1 200) | phone | 1 800 | 58 | 67 | 0 | 24 575 → 5 361 | 1 440 → 314 |
+| Mixed (1 200) | high | 2 790 | 90 | 96 | 429 | 38 558 → 7 152 | 2 259 → 419 |
+| Flood (600) | phone | 6 835 | 96 | 96 | 7 351 | 93 254 → 17 521 | 5 464 → 1 027 |
+| Flood (600) | high | 13 265 | 96 | 96 | 13 943 | 124 369 → 16 914 | 7 287 → 991 |
+
+The mixed scenario is a grind at 11 m/s, a fall into a wall slide, a hard landing, an on-beat move each 30 ticks and a landmark claim each 120 ticks. The flood has an on-beat move and a claim on each tick: a game cannot ask for it, and it is there to show the cap. In the flood the pool gave the slot of a live particle to a new one 6 739 times on the phone tier and 13 169 times on the high tier, and never had more than 96 live. In the other scenarios no particle lost its slot.
+
+The grind sparks and the trail samples: the grind scenario made 160 sparks and 400 trail samples on the phone tier, and 400 and 400 on the high tier. `Math.hypot()` with 3 values made heap numbers there (0.7 kB to 1.2 kB on each tick), so `skate-fx.js` now uses a square root.
+
+Reduced motion, the low tier and `?fx=0`: 0 spawns, 0 live particles and 0 instances in each scenario, before and after. The layer makes 0.16 kB to 0.9 kB on each tick there (the effect clock). A change to reduced motion in a wall slide empties the pool at once.
+
+Not changed, with the reasons:
+
+- The cap of 96 and the draw order (the burst particles first, then the skate effects). In the mixed scenario on the high tier the layer cut 429 skate instances in 1 200 ticks, before and after: the wall sparks, the petals and the skid fill the mesh while the trails run. A higher cap or a share for the trails changes the pixel cost and the look, and #495 owns the pixel cost.
+- The spec objects of a spawn (`sparkSpecs()`, `dustSpecs()`, `landingSpecs()`, `petalSpecs()`). They are the largest part that stays: 1.1 kB on each tick of a wall slide.
+- The speed lines. `speedLineSegments()` makes 3.2 kB on each frame on the high tier (1.7 kB on the phone tier) above 9.5 m/s. This is the largest allocation of the layer in a fast roll now. It is not a rail or a landing emitter, so it is not in #492.
+- The effect state object of `stepFx()` and the effect clock: about 0.4 kB on each frame.
+
+A change of the look that is possible: the burst particles now draw in slot order, not in the order of their age. The particles do not write depth, so the blend of two particles that overlap can change by a small amount.
+
+Checks. `src/render/effects/burst-pool.test.js` asserts the cap (101 spawns leave 96 live, and the 5 oldest go), that a slot used again has the default of each field and no velocity of the particle before, that the same slot gives the same instance values in 200 uses, and that a stress run through the effects layer stays at 96 or less and draws the live count. It asserts 0 spawns on the low tier, with `?fx=0`, and with reduced motion. `npx vitest run`: 246 files, 3 371 tests passed, 1 skipped.
+
+Browser check: the stress test of `e2e/skate-fx.spec.js` only, in headless Chromium (SwiftShader, 1280 × 720, the phone tier). The cloud machine has no real GPU. 40 rounds made 1 000 burst particles, 384 grind sparks, 256 carve sparks and 640 trail samples. The most live burst particles were 23 of 96, the most instances of one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next landing dust used 4 slots again. With `prefers-reduced-motion` the same run made 0 particles. 79 of the 80 frames took 50 ms or more, with the effects and also with reduced motion, so the software GPU sets the frame time and this run gives no frame rate for the effects. The picture `e2e/__screenshots__/skate-fx-stress-bursts-phone-toon.png` shows the ground ring, the dust and the wall sparks at the feet, from slots that the run used before.
+
+NOT verified: no phone and no real GPU gave a number; no collection pause in the browser was measured (the page has no heap counter in this Chromium, `heapDelta` is 0); the other tests of `e2e/skate-fx.spec.js` and the other effect specs (`landing-reads`, `game-feel`, `claim`) did not run, and no full Playwright suite ran; no picture was compared with a picture of `main` for the slot draw order; no person played.
+
+[Stress data before](../reports/fx/emitter-stress-before.json) · [Stress data after](../reports/fx/emitter-stress.json)

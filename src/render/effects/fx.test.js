@@ -3,8 +3,9 @@ import {
   EFFECT_TIERS,
   FX,
   accentEmissive,
-  addBurst,
+  burstAlpha,
   burstEnvelope,
+  burstScale,
   burstSpecs,
   clearRadius,
   createFx,
@@ -168,39 +169,21 @@ describe("timers", () => {
     expect(startImpact(fx, "bonk", effectsPolicy("low"))).toBe(fx);
   });
 
-  it("a burst lives for its life and is removed after", () => {
-    let fx = addBurst(createFx(), { position: [1, 2, 3], color: [1, 1, 1] });
-    fx = stepFx(fx, FX.burst.life * 0.9);
-    expect(fx.bursts).toHaveLength(1);
-    fx = stepFx(fx, FX.burst.life * 0.2);
-    expect(fx.bursts).toHaveLength(0);
-  });
-
-  it("a burst with a velocity and gravity moves (petals, #221)", () => {
-    let fx = addBurst(createFx(), { position: [0, 3, 0], velocity: [1, 0, 0], gravity: 2, life: 2, shape: "petal" });
-    fx = stepFx(fx, 0.5);
-    const [b] = fx.bursts;
-    expect(b.position[0]).toBeCloseTo(0.5, 5);
-    expect(b.position[1]).toBeLessThan(3);
-  });
-
-  it("a flat particle keeps its flag (a ground decal); the default faces the camera", () => {
-    expect(addBurst(createFx(), { position: [0, 0, 0], shape: "ring", flat: true }).bursts[0].flat).toBe(true);
-    expect(addBurst(createFx(), { position: [0, 0, 0] }).bursts[0].flat).toBe(false);
-  });
-
-  it("the pool keeps the newest bursts", () => {
-    let fx = createFx();
-    for (let i = 0; i < FX.burst.max + 5; i += 1) fx = addBurst(fx, { position: [i, 0, 0] });
-    expect(fx.bursts).toHaveLength(FX.burst.max);
-    expect(fx.bursts[0].position[0]).toBe(5);
-  });
-
   it("the burst envelope grows, holds, and fades to 0", () => {
     expect(burstEnvelope(0).alpha).toBe(1);
     expect(burstEnvelope(0).scale).toBeCloseTo(0.35, 5);
     expect(burstEnvelope(1)).toEqual({ scale: 1, alpha: 0 });
     expect(burstEnvelope(0.5).scale).toBeGreaterThan(burstEnvelope(0.2).scale);
+  });
+
+  it("burstScale and burstAlpha are the parts of the envelope (#492)", () => {
+    for (const u of [-1, 0, 0.2, 0.4, 0.7, 1, 2]) expect({ scale: burstScale(u), alpha: burstAlpha(u) }).toEqual(burstEnvelope(u));
+  });
+
+  it("the effect state holds no particle list (#492)", () => {
+    const fx = stepFx(createFx(), 0.1, { speed: 20 });
+    expect(fx.bursts).toBeUndefined();
+    expect(Object.keys(fx).sort()).toEqual(["cooldown", "impact", "speed", "time"]);
   });
 
   it("pulse goes 0 to 1 to 0", () => {

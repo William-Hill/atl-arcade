@@ -5125,6 +5125,38 @@ Baseline of #189, now explicit in `src/sim/far-step-replay.test.js` (5 tests, on
 
 NOT verified: a time on a phone or in a browser (Node only); the page with the chase camera as a second viewer (the replay has the skater as the one viewer); the NPC skaters as `others` of the crowd and the walkers (they are not in the pure replay); the traffic step; a crowd or a walker count higher than the shipped counts; the walkers on the ticks between each 20th tick; the look of a far agent in the view (the render was not run, so "smooth" here means the simulation position only); a far agent that changes band can take a long step and then a short step on the next ticks, and its effect was not measured; the Playwright suite did not run (this change adds or touches no spec); no person looked at the game.
 
+## 2026-12-19 — Reduced motion gets a slow camera lead; a tree volume at the skater does not pull the camera on her; the turn-back fix of #636 comes to `main` (#474)
+
+The open part of #474 on `main`, measured with a 60 Hz replay of the six Ponce rides through the follow camera (`src/render/follow-camera-ponce.test.js`: the level, the Rapier walls, the trees and the fence of the page, no browser):
+
+- Reduced motion. The lead was 0 (decision of 2026-12-09). On a straight approach the skater covered the rack rail: the rail was clear in 25% of the approach frames on the desktop tier and in 0% on the phone tier. Owner decision (2026-12-19): with reduced motion the lead stays on, at 0.25 rad/s (normal: 0.7 rad/s) and with a softer start (smoothing 3 1/s, normal 6). The targets, the 0.42 rad limit and the blocker checks do not change. `FEATURE_VIEW.reducedRate` and `reducedSmoothing` hold the values; `leadTuning()` is the pure function. `?camlead=0` still turns the lead off. `?camfx=0` gives the slow lead also, because it uses the reduced camera path.
+- Reason: the chase camera already turns with the skater at up to 3 rad/s with reduced motion. A lead at 0.25 rad/s is small next to that, and the player must see the rail before the skater is on it.
+- Turn back. After a U-turn on the phone tier, the lead went back behind the skater: the rail was clear in 43% of the frames, with a gap of 56 ticks. #636 fixed this on `codex/eastside-integration` (PR #643). This change brings the same lines to `main`, with no edit, so the two branches merge clean.
+
+- Low crown. `e2e/ponce-camera.spec.js` failed on `main` at `15a3891` on the two tiers, also with `?camlead=0`: "frames with the skater off the screen". The carve ride ends below a tree at x −102.88, z −878.00 whose crown volume starts 0.87 m over the ground. When the skater comes out from below the crown, the ray from the pivot to the camera goes into the crown volume 0.08 m from the pivot. The clip then put the camera on the skater: she was off the screen for 6 frames (desktop) and 7 frames (phone) at 60 Hz. Fix: a tree volume nearer to the pivot than `canopyNear()` (1.2 m on a wide screen, 2 m on a tall screen) does not stop the camera; only the bark of the trunks does (`canopyDistance(..., bark)` in `src/sim/camera.js`). The camera is then in a tree volume for a short time: 0 frames on desktop and 13 frames in total on phone, in 12 replays of the six rides. A value of 1.2 m on a tall screen left 26 off-screen frames in the frame-rate sweep (1 to 12 ticks for each frame), 1.6 m left 5, and 2 m left 0. The #550 trunk clearance and the crown clip do not change for a volume farther away.
+
+Replay, share of the approach frames with the rail or ramp clear (before → after):
+
+| Ride | Desktop, normal | Phone, normal | Desktop, reduced | Phone, reduced |
+|---|---|---|---|---|
+| approach | 0.924 → 0.924 | 0.949 → 0.949 | 0.253 → 0.709 | 0.000 → 1.000 |
+| carve | 0.811 → 0.811 | 0.676 → 0.676 | 0.324 → 0.270 | 0.297 → 0.784 |
+| ramp | 1.000 → 1.000 | 1.000 → 1.000 | 0.543 → 0.957 | 0.340 → 0.932 |
+| slowTurn | 1.000 → 1.000 | 0.918 → 0.918 | 1.000 → 1.000 | 0.913 → 0.923 |
+| turnBack | 0.880 → 1.000 | 0.432 → 0.784 | 0.712 → 1.000 | 0.312 → 0.720 |
+
+Findings with no code change:
+
+- The gaps that stay (phone turn back 15 ticks, phone slow turn 16 ticks, carve 7 ticks, approach 4 to 6 ticks) have one cause: the lead speed limit. The target is 0.2 to 0.3 rad from the lead when the object becomes the next feature, and the lead closes that at 0.7 rad/s. A higher speed is a feel change, so it waits for a person at the controls.
+- A second framing rule (lead to the middle of a rail that is partly out of the frame) did not change these gaps in the replay. It is not in the code.
+- Trees and the rail: with the lead, no tree volume is between the camera and the next feature on any approach frame of the six rides, on the two tiers. This is the tree data of `main`.
+- The desktop carve with reduced motion is the one case that is lower (0.324 → 0.270): the slow lead does not follow the S carve.
+- The camera was not past a wall, the fence or a tree volume on any frame. The end position and the counts of each ride are equal with no lead, with the lead and with reduced motion.
+
+Browser: `e2e/ponce-camera.spec.js`, headless Chromium (SwiftShader, toon look), 2 passed in 26.3 min. Straight approach, rail clear, no lead → lead → reduced motion: desktop 35% → 100% → 94%, phone 0% → 100% → 100%. Phone turn back: 36% → 84% → 80%. No frame with the camera past a blocker, and no frame with the skater off the screen. The spec now counts each tick one time: while the page held the frame of the picture, the watch loop read that tick 5 or 6 times, and one frame was one quarter of a carve window. With that error the carve check ("the lead does not make a ride worse") failed, with and without the lines of #636. The pictures and the numbers are in `reports/ponce-camera-474/`.
+
+NOT verified: a person with motion sensitivity did not review the slow lead; a physical phone; a person at the controls; the tree and skater models of `codex/eastside-integration` (the "low Ponce oak" of the #474 scope is on that branch); the second skater (Marcus), because the rides of the replay use Nia.
+
 ## 2026-12-19 — The speed lines and the impact spikes write into buffers made one time (#720)
 
 Finding from the stress run of #492 (PR #718, `scripts/fx-stress.mjs`). `speedLineSegments()` in `src/render/effects/fx.js` made a new array and one new object for each streak on each rendered frame when the skater speed was above 9.5 m/s. `impactSpikes()` did the same for the 2 or 3 frames of an impact. `anchorIn()` made one more array for each call. This was out of the scope of #492.

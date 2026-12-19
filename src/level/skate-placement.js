@@ -465,6 +465,8 @@ const round = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
 // feature with no clear position and the reasons. `keepOut` is the list of
 // areas where no object and no lane can be: { id, kind, ring: [[x, z]] }
 // (the planting beds of the art, levels/<level>/planting-beds.json).
+// `block.without` names the objects that a decision keeps out of the block,
+// each with its reason; such a feature is in `skipped` with that reason.
 // `obstacles` is the list of prop colliders: { c: [x, z], r, pad }. `pad` is
 // the reach pad of the skater at that prop (a tree or a lamp): a lane is
 // clear of the collider by the pad.
@@ -485,6 +487,12 @@ export function placeSkateObjects({ level, env, features, manifest, block: block
   for (const rule of rules) {
     const matches = features.filter((f) => inReach(f) && rule.match(f, block, k)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     for (const f of matches) {
+      // An object that a decision keeps out of the block (`without`): { "<rule>:<feature>": reason }.
+      const out = block.without?.[`${rule.id}:${f.id}`];
+      if (out) {
+        skipped.push({ rule: rule.id, feature: f.id, reasons: { [out]: 1 } });
+        continue;
+      }
       const slots = rule.slots ? rule.slots(f, block, k) : [null];
       slots.forEach((slot, index) => {
         const reasons = {};

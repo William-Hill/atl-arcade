@@ -419,7 +419,13 @@ const RAY_DIR = [0, 0, 0];
 // at the edge of a tree volume (the skater is below a low crown, or she
 // passes a trunk), where the volume would put the camera on her. Each other
 // volume on the ray keeps its crown and its clearance.
-export function canopyDistance(from, to, volumes, near = 0) {
+// The exception is for a ray that goes through the edge of the crown and out
+// of it. When `to` (the camera point) is in that crown, the camera would
+// stay in the leaves (#731: a path through a crown at head height). The ray
+// then stops at `hold` (m, default `near`), or where it goes into the crown
+// when that is farther. This is also for a ray that starts in the crown.
+// With `near` 0 a ray that starts in a crown does not stop at that crown.
+export function canopyDistance(from, to, volumes, near = 0, hold = near) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -439,8 +445,12 @@ export function canopyDistance(from, to, volumes, near = 0) {
     const inside = insideTrunk(trunk, from);
     if (inside && (trunk.bark == null || Math.hypot(from[0] - trunk.x, from[2] - trunk.z) < trunk.bark)) continue;
     const radius = inside ? trunk.bark : trunk.r;
-    let t = Math.min(crownEntry(v.crown, from, u), trunkEntry(trunk, from, u, radius));
+    const crown = crownEntry(v.crown, from, u);
+    let t = Math.min(crown, trunkEntry(trunk, from, u, radius));
     if (t < near) t = trunkEntry(trunk, from, u, trunk.bark ?? radius);
+    // The camera point is in the crown (#731): the ray stops where it goes
+    // into the crown, or at `hold` when that is nearer.
+    if (near > 0 && insideCrown(v.crown, to)) t = Math.min(t, Math.max(hold, insideCrown(v.crown, from) ? 0 : crown));
     if (t < best) best = t;
   }
   return best <= len ? best : Infinity;
@@ -503,9 +513,9 @@ export function createCanopyIndex(volumes, cell = 16) {
       collect(minX, minZ, maxX, maxZ);
       return found.slice();
     },
-    distance(from, to, near = 0) {
+    distance(from, to, near = 0, hold = near) {
       if (!collect(Math.min(from[0], to[0]), Math.min(from[2], to[2]), Math.max(from[0], to[0]), Math.max(from[2], to[2]))) return Infinity;
-      return canopyDistance(from, to, found, near);
+      return canopyDistance(from, to, found, near, hold);
     },
     inside(q) {
       collect(q[0], q[2], q[0], q[2]);

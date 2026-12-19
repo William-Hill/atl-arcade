@@ -18,6 +18,32 @@ Branch `claude/vibrant-turing-h4znrb` from `main` (label `playable-now`). Cause 
 
 NOT verified: the Blender program (the build ran in the `bpy` module), a real GPU, a phone, quality `high`, the full Playwright suite. Found, not changed: `sites.json` is not what `landmark-sites.mjs` writes now; the three trail bridge models have columns in the street under them.
 
+## A held BRAKE holds a stopped skater on a grade (#725), 2026-12-19
+
+Branch `claude/focused-feynman-ett8yi` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| With BRAKE held and the speed at 0, the slope adds no speed; a speed below 0 becomes 0 | `src/sim/skate/controller.js` (`stepRolling`) | Vitest `src/sim/skate/brake-hold-725.test.js` (4 of 6 fail without the change) |
+| `turn--275` has no break; its line is out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest (full suite); Playwright `CONTINUITY_ONLY=turn` (software renderer, no real GPU), pictures in `reports/brake-hold-725/` |
+
+NOT verified: the feel has no playtest; a phone, a real GPU, touch input, quality `high`, Marcus, the full Playwright suite, a deployed revision.
+
+## Effect fill on the phone tier (#495), 2026-12-19
+
+Branch `claude/awesome-mendel-2ray7j` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/fx/495/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The fill of the effect quads with no GPU; the quad extents; the budget | `src/render/effects/fx-fill.js` | Vitest `fx-fill.test.js`, `scripts/fx-fill.test.js` |
+| The busy sequence and its replay | `src/render/effects/busy-sequence.js`, `scripts/fx-fill.mjs` (`npm run perf:fx-fill`) | Vitest `busy-sequence.test.js`; a run in Node |
+| The quad trim in the burst shader; `only`, `trim`, `cap`, `replayStep`, `estimateFill` of the layer | `src/render/effects/effects-view.js`, `fx.js` | Vitest `effects-view.test.js`, `fx.test.js` |
+| `?fxonly=`, `?fxtrim=0`, `?fxcap=dust`; `__atl.effects.replay` | `src/main.js` | Playwright `e2e/fx-fill-495.spec.js` (2 passed; software renderer, no real GPU) |
+
+Result: the trim removes 33.6 % of the effect fragments of the sequence on the phone tier with no change of the picture. The dust cap is a switch, not a default. The outline has no change.
+
+NOT verified: a physical phone (#476, #469), a real GPU, a ride of the game, the NPC outlines, the pbr look and the high tier in the browser, real skaters, the full Playwright suite. #495 stays open.
+
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 
 Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.
@@ -208,6 +234,7 @@ Branch `feat/76-teach-moves` from `epic/city-look`; draft PR, base `epic/city-lo
 #76 tests, cloud container: `npm test` 1860 of 1861 pass (the known 5 s timeout in `facade-kit.test.js`). `npm run build` passes. `npm run perf:check -- --no-build --tiers phone,high`: budget PASS; phone 97 draw calls in toon and 113 in pbr lite; the high tier rides stopped at the 240 s wall limit. The low tier did not run.
 
 #76 NOT verified: no person played the prompts; no real phone, GPU, or gamepad; touch in landscape has no test; the browser grind ride starts 25 m before the rail (the full ride from the spawn runs in the pure simulation only); real skaters did not review the prompt words.
+
 ## #262 skatepark: ledge catch, quarter pipe lip, grind score, clipping, 2026-11-21
 
 Branch `fix/262-skatepark` from `epic/city-look`; draft PR with base `epic/city-look` (base changes to `main` after PR #304 merges). Details: `docs/decisions.md`, 2026-11-21.

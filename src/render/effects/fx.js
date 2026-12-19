@@ -16,7 +16,8 @@
 // The burst is a general particle (a position, a velocity, gravity, a
 // shape, a color, a life), so other systems can spawn their own: the
 // landmark claim (#221) spawns a star-and-ring burst and petals with
-// `burst()`, and uses `pulse()` for the map icon.
+// `burst()`, and uses `pulse()` for the map icon. The particles live in the
+// pool of burst-pool.js (#492), not in the effect state.
 
 // Tuning. Speeds in m/s, times in s.
 export const FX = {
@@ -115,9 +116,10 @@ export function effectTriggers(prev, next, moves = [], k = FX) {
   return out;
 }
 
-// Pure: the effect state.
+// Pure: the effect state. The burst particles are not here: they live in
+// the pool of burst-pool.js (#492).
 export function createFx() {
-  return { time: 0, speed: 0, cooldown: 0, impact: { frames: 0, seq: 0, reason: null }, bursts: [], nextId: 1 };
+  return { time: 0, speed: 0, cooldown: 0, impact: { frames: 0, seq: 0, reason: null } };
 }
 
 // Pure: move the speed-line strength toward the target for the skater
@@ -134,17 +136,7 @@ export function stepFx(fx, dt, { speed = 0, active = true } = {}, k = FX) {
   const rate = target > fx.speed ? 1 / k.speed.attack : 1 / k.speed.release;
   const step = rate * dt;
   const s = target > fx.speed ? Math.min(target, fx.speed + step) : Math.max(target, fx.speed - step);
-  const bursts = [];
-  for (const b of fx.bursts) {
-    const t = b.t + dt;
-    if (t >= b.life) continue;
-    const v = b.velocity;
-    const g = b.gravity ?? 0;
-    const velocity = v ? [v[0], v[1] - g * dt, v[2]] : null;
-    const position = velocity ? [b.position[0] + velocity[0] * dt, b.position[1] + velocity[1] * dt, b.position[2] + velocity[2] * dt] : b.position;
-    bursts.push({ ...b, t, position, velocity });
-  }
-  return { ...fx, time: fx.time + dt, speed: s, cooldown: Math.max(0, fx.cooldown - dt), bursts };
+  return { ...fx, time: fx.time + dt, speed: s, cooldown: Math.max(0, fx.cooldown - dt) };
 }
 
 // Pure: start an impact frame, unless one ran in the last `cooldown` s or
@@ -159,32 +151,6 @@ export function startImpact(fx, reason, policy, k = FX) {
 export function impactFrameDone(fx) {
   if (fx.impact.frames <= 0) return fx;
   return { ...fx, impact: { ...fx.impact, frames: fx.impact.frames - 1 } };
-}
-
-// Pure: add a burst particle. `spec` is { position, color, shape: "star" |
-// "ring" | "petal", size, life, core, velocity, gravity, spin, rotation,
-// flat }. A flat particle lies on the ground (a decal); the others face the
-// camera. The oldest particle goes when the pool is full.
-export function addBurst(fx, spec, k = FX) {
-  const b = {
-    id: fx.nextId,
-    t: 0,
-    life: spec.life ?? k.burst.life,
-    position: [...spec.position],
-    velocity: spec.velocity ? [...spec.velocity] : null,
-    gravity: spec.gravity ?? 0,
-    shape: spec.shape ?? "star",
-    color: spec.color,
-    size: spec.size ?? k.burst.size,
-    core: Boolean(spec.core),
-    spin: spec.spin ?? 0,
-    rotation: spec.rotation ?? 0,
-    flat: Boolean(spec.flat),
-    opacity: spec.opacity ?? 1,
-  };
-  const bursts = [...fx.bursts, b];
-  while (bursts.length > k.burst.max) bursts.shift();
-  return { ...fx, bursts, nextId: fx.nextId + 1 };
 }
 
 // Pure: the particles of a grind or beat burst for the policy. A grind
@@ -202,10 +168,19 @@ export function burstSpecs(reason, position, color, policy, k = FX) {
 // Pure: the look of a burst at age fraction u (0..1): the scale grows fast
 // and eases out, the alpha holds and then fades.
 export function burstEnvelope(u) {
+  return { scale: burstScale(u), alpha: burstAlpha(u) };
+}
+
+// Pure: the two parts of burstEnvelope() as numbers, so the frame loop makes
+// no object (#492).
+export function burstScale(u) {
   const t = Math.min(1, Math.max(0, u));
-  const scale = 0.35 + 0.65 * (1 - (1 - t) ** 3);
-  const alpha = t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
-  return { scale, alpha };
+  return 0.35 + 0.65 * (1 - (1 - t) ** 3);
+}
+
+export function burstAlpha(u) {
+  const t = Math.min(1, Math.max(0, u));
+  return t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
 }
 
 // Pure: a single pulse (0..1..0) over `duration` s, for a map icon (#221).

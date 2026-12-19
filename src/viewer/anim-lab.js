@@ -7,6 +7,7 @@ import { grooveRate } from "../render/skater-anim.js";
 import { createSkaterView } from "../render/skater-view.js";
 import { toonSkater } from "../render/toon.js";
 import { BEAT } from "../sim/skate/constants.js";
+import { createResponseSheet } from "./anim-lab-responses.js";
 
 // Test page for the clip blends, the carve lean, and the foot IK (#107):
 // anim-lab.html?skater=nia. The skater stands on the greybox level, with
@@ -346,14 +347,24 @@ function ikCost() {
   return sum / 300;
 }
 
+// The response sheet (#107): the wall slide, the glance, the bonk, the
+// landings, the bail and the missed GRIND press.
+const responses = createResponseSheet({ view, scene, sample, spot: SPOTS.flat, fmtWeights });
+
 const lab = {
   ready: false,
   error: null,
   spots: SPOTS,
   sheet: (kind) => {
+    if (kind === "response") {
+      const out = sheet(responses.rows());
+      responses.done();
+      return out;
+    }
     const rows = kind === "blend" ? blendRows() : kind === "lean" ? leanRows() : contactRows();
     return sheet(rows);
   },
+  landHold: () => responses.landHold(),
   popCheck,
   ikCost,
   get weights() {

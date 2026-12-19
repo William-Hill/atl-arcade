@@ -5,8 +5,6 @@ import {
   LINE_COLOR,
   SEGMENT_STRIDE,
   accentEmissive,
-  addBurst,
-  burstEnvelope,
   burstSpecs,
   createFx,
   createSegmentBuffer,
@@ -19,6 +17,7 @@ import {
   startImpact,
   stepFx,
 } from "./fx.js";
+import { BURST_SHAPES, createBurstPool, resetBurstPool, spawnBurst, stepBurstPool, writeBurstInstances } from "./burst-pool.js";
 import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
 import { createEffectClock, effectTimeMode, setEffectClockMode, stepEffectClock, stopEffectClock } from "./effect-clock.js";
 import { cosmeticHitStopFor } from "../../sim/skate/hit-stop.js";
@@ -53,9 +52,13 @@ import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emi
 // and a ribbon quad (a part of a skate trail, flat on the ground). They live
 // in a pool of typed arrays; the older bursts draw first, and the skate
 // instances take the rest of FX.burst.max.
+//
+// The older bursts live in a pool of typed arrays too (#492,
+// burst-pool.js): at most FX.burst.max live particles, and a rendered frame
+// makes no object for them.
 
 const SCREEN_MAX = 40;
-const SHAPES = { star: 0, ring: 1, petal: 2, spark: 3, puff: 4, streak: 5, ribbon: 6 };
+const SHAPES = { ...BURST_SHAPES, streak: 5, ribbon: 6 };
 
 // Clip-space quads: corner.x (position.x) goes 0..1 along the segment, corner.y -1..1
 // across it. `seg` is the segment in NDC, `width` the widths in px at each
@@ -267,9 +270,11 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   let timeChoice = time;
   let clock = createEffectClock(effectTimeMode(timeChoice, { reducedMotion: reduced }));
   let fx = createFx();
+  // The burst particles (#492): the pool, made once.
+  const pool = createBurstPool();
   let hold = false;
   let forceSpeed = null;
-  const info = { lines: 0, spikes: 0, bursts: 0, impacts: 0, triggers: { bonk: 0, land: 0, grind: 0, beat: 0, dust: 0, sparks: 0, grindSparks: 0, carveSparks: 0, trails: 0, landRing: 0, skid: 0 }, landings: { clean: 0, hard: 0, bail: 0 }, skate: 0 };
+  const info = { lines: 0, spikes: 0, bursts: 0, live: 0, impacts: 0, triggers: { bonk: 0, land: 0, grind: 0, beat: 0, dust: 0, sparks: 0, grindSparks: 0, carveSparks: 0, trails: 0, landRing: 0, skid: 0 }, landings: { clean: 0, hard: 0, bail: 0 }, skate: 0 };
   // The draw calls of the effect meshes in the last frame (all passes).
   let draws = 0;
   let lastDraws = 0;
@@ -346,10 +351,11 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     resetSkatePool(skate);
     if (!policy.enabled) {
       fx = createFx();
+      resetBurstPool(pool);
       screenMesh.visible = false;
       burstMesh.visible = false;
       // update() returns early with no policy: the counts go to 0 here.
-      info.lines = info.spikes = info.bursts = info.skate = 0;
+      info.lines = info.spikes = info.bursts = info.live = info.skate = 0;
       screen.geo.instanceCount = 0;
       bursts.geo.instanceCount = 0;
     }
@@ -416,7 +422,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
 
   // Game feel (#105): the dust of a landing and the sparks of a wall slide.
   function spawnDust(position, strength, seed) {
-    for (const spec of dustSpecs(position, strength, policy.dust, seed)) fx = addBurst(fx, spec);
+    for (const spec of dustSpecs(position, strength, policy.dust, seed)) spawnBurst(pool, spec, line);
   }
   // The travel direction [x, z] of a skater. With no horizontal velocity,
   // the yaw (controller.js heading()).
@@ -427,14 +433,20 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     return n > 1e-6 ? [vx / n, vz / n] : [Math.cos(yaw), -Math.sin(yaw)];
   }
   function spawnSparks(skater, strength, tick) {
-    for (const spec of sparkSpecs(skater.position, headingOf(skater), strength, policy.sparks, tick)) fx = addBurst(fx, spec);
+    for (const spec of sparkSpecs(skater.position, headingOf(skater), strength, policy.sparks, tick)) spawnBurst(pool, spec, line);
   }
   // Landing reads (#481): the ring of a hard landing and the skid of a
   // bail. `from` is the skater that gives the travel direction.
   function spawnLanding(read, position, from, seed) {
     const specs = landingSpecs(read, position, headingOf(from), policy, seed);
     if (specs.length) info.triggers[read.kind === "hard" ? "landRing" : "skid"] += 1;
-    for (const spec of specs) fx = addBurst(fx, spec);
+    for (const spec of specs) spawnBurst(pool, spec, line);
+  }
+
+  // Age the effect state and the burst particles by `dt` s (the hooks).
+  function age(dt) {
+    fx = stepFx(fx, dt, { speed: forceSpeed ?? 0 });
+    stepBurstPool(pool, dt);
   }
 
   function spawn(reason, position) {
@@ -446,8 +458,9 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     const n = Math.hypot(side[0], side[2]) || 1;
     for (const spec of burstSpecs(reason, position, color, policy)) {
       const flat = spec.shape === "ring";
-      const at = flat ? [position[0], position[1] + 0.06, position[2]] : [position[0] + (side[0] / n) * 0.7, position[1] + 0.9, position[2] + (side[2] / n) * 0.7];
-      fx = addBurst(fx, { ...spec, position: at, flat });
+      spec.position = flat ? [position[0], position[1] + 0.06, position[2]] : [position[0] + (side[0] / n) * 0.7, position[1] + 0.9, position[2] + (side[2] / n) * 0.7];
+      spec.flat = flat;
+      spawnBurst(pool, spec, line);
     }
   }
 
@@ -518,10 +531,10 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         spawnSparks(next, feel.slide.strength, next.tick ?? 0);
       }
     },
-    // Add one particle (see fx.js addBurst()). The caller gates it with
-    // its own policy row.
+    // Add one particle (see burst-pool.js spawnBurst()). The caller gates
+    // it with its own policy row.
     burst(spec) {
-      fx = addBurst(fx, spec);
+      spawnBurst(pool, spec, line);
     },
     // Each rendered frame, before the draw. `active` false (photo mode, a
     // pause) fades the speed lines and hides the layer.
@@ -534,6 +547,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       clock = step.clock;
       if (!policy.enabled) return;
       fx = stepFx(fx, step.dt, { speed: forceSpeed ?? skater?.speed ?? 0, active });
+      stepBurstPool(pool, step.dt);
       if (!hold) stepSkatePool(skate, step.dt);
       // The skate trails take the ribbons of the simulation only when the
       // effect time moves (#502), so they hold with the particles. A
@@ -569,32 +583,9 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       if (n > 0) for (const a of screenAttrs) a.needsUpdate = true;
       screenMesh.visible = n > 0;
 
-      const center = bursts.arrays.center.array;
-      const color = bursts.arrays.color.array;
-      const params = bursts.arrays.params.array;
-      const orient = bursts.arrays.orient.array;
-      let m = 0;
-      if (active) {
-        for (const b of fx.bursts) {
-          const env = burstEnvelope(b.t / b.life);
-          const c = b.color ?? line;
-          const i3 = m * 3;
-          center[i3] = b.position[0];
-          center[i3 + 1] = b.position[1];
-          center[i3 + 2] = b.position[2];
-          color[i3] = c[0];
-          color[i3 + 1] = c[1];
-          color[i3 + 2] = c[2];
-          const i4 = m * 4;
-          params[i4] = b.size * env.scale;
-          params[i4 + 1] = env.alpha * (b.opacity ?? 1);
-          params[i4 + 2] = SHAPES[b.shape] ?? 0;
-          params[i4 + 3] = b.core ? FX.emissive.core : 0;
-          orient[m * 2] = b.rotation + b.spin * b.t;
-          orient[m * 2 + 1] = b.flat ? 1 : 0;
-          m += 1;
-        }
-      }
+      // The burst particles draw first, then the skate effects.
+      let m = active ? writeBurstInstances(pool, skateArrays, 0, FX.burst.max) : 0;
+      info.live = m;
       info.skate = 0;
       const ribbons = trailStrips(skate);
       if (active && (skate.live > 0 || ribbons[0].count > 0 || ribbons[1].count > 0)) {
@@ -643,7 +634,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       // { skater }), aged a little, so a held picture shows it.
       if (kind === "landRing" || kind === "skid") {
         spawnLanding(kind === "landRing" ? { kind: "hard", phase: "touchdown" } : { kind: "bail", phase: "fall" }, position, opts.skater ?? {}, 1);
-        fx = stepFx(fx, 0.12, { speed: forceSpeed ?? 0 });
+        age(0.12);
         return;
       }
       if (kind === "dust" || kind === "sparks") {
@@ -651,9 +642,9 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         // Sparks of several ticks, aged, so a held picture shows a spray.
         else for (let t = 0; t < 10; t += 1) {
           spawnSparks({ ...opts.skater, position }, opts.strength ?? 1, t);
-          fx = stepFx(fx, 1 / 60, { speed: forceSpeed ?? 0 });
+          age(1 / 60);
         }
-        if (kind === "dust") fx = stepFx(fx, 0.16, { speed: forceSpeed ?? 0 });
+        if (kind === "dust") age(0.16);
         return;
       }
       if (kind === "speed") {
@@ -663,14 +654,14 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       else if (position) {
         spawn(kind, position);
         // Age the new burst a little, so a held picture shows it grown.
-        fx = stepFx(fx, FX.burst.life * 0.3, { speed: forceSpeed ?? 0 });
+        age(FX.burst.life * 0.3);
         if (forceSpeed) fx = { ...fx, speed: 1 };
       }
     },
     // Age the particles by `dt` s now (a screenshot of an effect at a
     // given age, #221).
     advance(dt) {
-      fx = stepFx(fx, dt, { speed: forceSpeed ?? 0 });
+      age(dt);
       stepSkatePool(skate, dt);
     },
     hold(on) {
@@ -679,12 +670,15 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     },
     clear() {
       resetSkatePool(skate);
+      resetBurstPool(pool);
       fx = createFx();
       forceSpeed = null;
     },
     get info() {
-      const pool = { sparks: skate.live, instances: skateInstanceCount(skate), spawned: { ...skate.spawned }, recycled: skate.recycled, clipped: skate.clipped, budget: skateBudget(policy), max: FX.burst.max };
-      return { ...info, pool, clock: { mode: clock.mode, time: clock.time, shown: clock.shown, stopLeft: clock.stopLeft, stops: clock.stops }, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
+      const skatePool = { sparks: skate.live, instances: skateInstanceCount(skate), spawned: { ...skate.spawned }, recycled: skate.recycled, clipped: skate.clipped, budget: skateBudget(policy), max: FX.burst.max };
+      // `burstPool` (#492): the live burst particles, the cap, all spawns, the
+      // spawns that took the slot of a live particle, and the most live.
+      return { ...info, pool: skatePool, burstPool: { live: pool.live, max: pool.max, spawned: pool.spawned, recycled: pool.recycled, peak: pool.peak }, clock: { mode: clock.mode, time: clock.time, shown: clock.shown, stopLeft: clock.stopLeft, stops: clock.stops }, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
     },
     // The fill of the effect meshes now (#495): each rasterized fragment of
     // each effect quad adds 1 to a pixel of an offscreen target, with no

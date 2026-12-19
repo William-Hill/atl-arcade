@@ -4975,6 +4975,102 @@ Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages th
 - Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
 - The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
 
+## 2026-12-19 — Skater responses for the wall slide, the bonk, the glance and the hard landing (#107)
+
+Scope: the code part of the remaining scope of #107. No new clip, no GLB change, no art tool. The sim modules under `src/sim/skate/` have no edit, and `src/main.js` has no edit.
+
+Audit, on `main` at `2e244e7`. "Before" is the clip that the clip choice (`src/render/skater-anim.js`) gave for the state or event. Both rigs (Nia and Marcus) use the same clip choice, and each clip of the table is in each GLB of each rig.
+
+| State or event | Sim flag | Before | Now |
+|---|---|---|---|
+| Wall slide, on the ground | `wallSlide` | No response. The slide turned the heading in one tick, so a carve clip came for one frame. With the steer held into the wall, the clip changed between `carve_left`, `carve_right` and `coast`. | The carve clip of the side away from the wall, for the slide and for 0.25 s after the last slide tick. It replaces `coast`, `push` and the carves only. |
+| Wall slide, with the brake, in the backward ride, or in a manual | `wallSlide` | `brake`, `ride_back`, `manual` | No change. |
+| Wall slide, in the air | `wallSlide` | `jump` or the grab | No change. |
+| Glance off a street prop (#692) | `glanced` | No response (as the wall slide) | The carve clip of the side of the turn, for 0.4 s. |
+| Bonk on the ground, 3 m/s or faster | `bonked` | `idle`, with a fade of 0.4 s | `land_stumble`: the deep hit and the arm wave. It holds 0.4 s. |
+| Bonk on the ground, 1.5 m/s to 3 m/s | `bonked` | `idle` | `land`: the knee bend. It holds 0.3 s. |
+| Bonk on the ground, slower than 1.5 m/s | `bonked` | `idle` | No change. A walk into a wall is not an impact. |
+| Bonk in the air, in the backward ride, or in a dance | `bonked` | `jump`, `idle`, the dance | No change. |
+| Stumble landing | `landing.result` | `land_stumble` | No change. |
+| Hard landing (air time 0.9 s or more, or fall speed 7 m/s or more) | `landing.airTime`, `landFall` | `land`, the same as a clean landing. Marcus only: a knee compression and a longer hold from the fall speed (`rail-motion.js`). | `land`, played 1.4 times slower and held 1.4 times longer, for both rigs. The stretch of Marcus stays and multiplies. |
+| Bail | `airFrom: "fall"` | `bail`, held 0.9 s through the touchdown | No change. |
+| Missed GRIND press (#694) | `grindMissed` | No response | The focus face of a trick input (the brow of `face-anim.js`) for 0.24 s. No body clip. |
+
+Decisions:
+
+- The responses are in a new pure module, `src/render/skater-response.js`. `stepAnim()` calls it. The view (`skater-view.js`) has two edits: the stretch of a hard landing, and the focus face.
+- The side of a wall comes from the turn of the heading on the first slide tick. The sim state has no wall normal, and the sim does not change in this task. A slide with no turn (a graze, exactly parallel) shows no lean.
+- A render frame can hold two sim ticks, and the flag of the first tick is then gone. The module also reads the counters `stats.bonks`, `stats.slides` and `stats.glances`. `grindMissed` has no counter, so a miss on the first of two ticks in one frame shows no face.
+- The bonk uses the landing clips because the issue asks for an audit against the stumble and the impact recovery. The limits are those of the feedback that exists: 1.5 m/s (`FEEL.shake.minSpeed`) and 3 m/s (`FX.impact.bonkSpeed`). The stumble clip at a bonk changes no score.
+- The limits of a hard landing are those of the cosmetic hit stop (#502) and of the landing reads (#481).
+- A missed GRIND press gets no body clip. A manual clip, a grind clip or a stumble clip would each show a thing that did not occur (#708: a missed press starts no manual).
+
+Rejected: the `brake` clip for a bonk (it reads as a stop on purpose, not as an impact); a longer lock in `CLIPS` for the carve clips (a normal carve would hold too); a wall normal on the sim state (an edit of `src/sim/skate/`).
+
+Responses that still need a new clip (a later task, with a human review, #116):
+
+- Wall slide: a clip with a hand toward the wall or a foot drag. The carve clip leans away, and the arms do not react to the wall.
+- Wall slide and bonk in the air: no response.
+- Wall slide and bonk in the backward ride and in a manual: no response.
+- Bonk: a clip with the hands up to the wall and a push back. The landing clips come from a vertical impact.
+- Glance: a quick step round the prop.
+- Hard landing: a deeper clip (a hand to the ground, a longer roll out). Nia has no knee compression as Marcus has.
+- Missed GRIND press: a body response (a look to the rail, a reach).
+
+Checks: Vitest `src/render/skater-response.test.js` (65 tests: each row of the table for both rigs, with the clip in each GLB; rides of the pure sim at the north wall of the greybox level and at a post). Playwright `e2e/skater-responses.spec.js` (2 tests, headless, software GPU): the pure sim drives each skater in `anim-lab.html?skater=<name>`, and the spec saves `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png`. Measured hold of the land clip on a coast: Nia 20 frames clean and 27 frames hard; Marcus 19 and 37.
+
+Seen in the pictures: the lean away from the wall and round the post shows for both rigs. The bonk shows a crouch with the hands toward the wall. The clean landing and the hard landing look almost the same at 0.10 s; at 0.35 s the clean landing rolls and the hard landing still holds the crouch. The focus face of the missed GRIND press is not clear at the size of the sheet (the measured brow value is 0.62). On the greybox level an arm goes into the wall during a slide. A picture with the lean off shows the same, so this is not new.
+
+NOT verified: no real skater saw the responses (#116); no person played; the motion at full speed (the sheets are still frames); a real phone and the phone tier; the game page with a real key press (the lab drives the view, not `src/main.js`); a BeltLine level and its real props; a moving car as the wall; the stumble, the bail and the missed GRIND press come from a state with the flag added, not from a ride; `e2e/skater-blend.spec.js` uses the same lab page and did not run again; the full Playwright suite did not run.
+
+## 2026-12-19 — The burst particles live in a fixed pool; the cap stays at 96 (#492)
+
+Measure first. `scripts/fx-stress.mjs` drives the effects layer (`src/render/effects/effects-view.js`) in Node with controller states that it makes: grinds with a start burst and a fall, wall slides, hard landings, on-beat moves and landmark claims. One rendered frame follows each simulation tick of 1/60 s. The sampling heap profiler of V8 gives the heap bytes that one tick and one frame make, and the functions that make them. No browser and no GPU are in this measurement, and no phone gave a number. The cloud machine has no real GPU.
+
+The result before the change. The grind sparks, the carve sparks and the skate trails already live in a pool of typed arrays (#501) and made almost no garbage. The other particles did: the dust of a landing, the sparks of a wall slide, the ground ring, the skid, the stars, the rings and the petals. They were a list of objects in the effect state of `fx.js`. Each rendered frame made a new list, with a new object and 2 new arrays for each live particle, and each spawn made a copy of the list. A wall slide that does not stop made 28.4 kB on each tick on the high tier, 22 times the 1.3 kB of a roll with no effect. `stepFx()` made 17.9 kB of that and `addBurst()` 3.3 kB. At 60 ticks in a second this is 1.66 MB of garbage in each second of a wall slide.
+
+The decision. The particles of that list now live in a pool of typed arrays, `src/render/effects/burst-pool.js`, made once. A spawn takes a free slot and writes each field of the slot, so a slot keeps nothing of the particle before. When no slot is free, the oldest particle goes. A step changes the arrays in place. `fx.js` has no `addBurst()` and no `bursts` list now. The cap does not change: at most `FX.burst.max` (96) live burst particles, and at most 96 instances in the burst mesh with the skate effects. The emitters, the spawn counts, the tiers and the look of each particle do not change.
+
+Heap bytes for each tick and frame, before → after (Node, no GPU). The spawn counts and the live counts are the same before and after.
+
+| Scenario (ticks) | Tier | Burst spawns | Most live bursts | Most instances | Instances cut | Bytes for each tick | kB for each second at 60 Hz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Roll, no effect (600) | phone | 0 | 0 | 0 | 0 | 1 999 → 1 822 | 117 → 107 |
+| Roll, no effect (600) | high | 0 | 0 | 0 | 0 | 1 306 → 1 242 | 77 → 73 |
+| Wall slide (600) | phone | 1 200 | 38 | 48 | 0 | 17 967 → 3 946 | 1 053 → 231 |
+| Wall slide (600) | high | 1 800 | 54 | 72 | 0 | 28 399 → 3 336 | 1 664 → 195 |
+| Hard landing each 20 ticks (600) | phone | 150 | 16 | 24 | 0 | 10 358 → 2 417 | 607 → 142 |
+| Hard landing each 20 ticks (600) | high | 240 | 25 | 37 | 0 | 15 096 → 2 984 | 885 → 175 |
+| Grind, fall, roll (600) | phone | 40 | 4 | 23 | 0 | 5 074 → 1 783 | 297 → 104 |
+| Grind, fall, roll (600) | high | 80 | 8 | 50 | 0 | 7 863 → 2 506 | 461 → 147 |
+| Mixed (1 200) | phone | 1 800 | 58 | 67 | 0 | 24 575 → 5 361 | 1 440 → 314 |
+| Mixed (1 200) | high | 2 790 | 90 | 96 | 429 | 38 558 → 7 152 | 2 259 → 419 |
+| Flood (600) | phone | 6 835 | 96 | 96 | 7 351 | 93 254 → 17 521 | 5 464 → 1 027 |
+| Flood (600) | high | 13 265 | 96 | 96 | 13 943 | 124 369 → 16 914 | 7 287 → 991 |
+
+The mixed scenario is a grind at 11 m/s, a fall into a wall slide, a hard landing, an on-beat move each 30 ticks and a landmark claim each 120 ticks. The flood has an on-beat move and a claim on each tick: a game cannot ask for it, and it is there to show the cap. In the flood the pool gave the slot of a live particle to a new one 6 739 times on the phone tier and 13 169 times on the high tier, and never had more than 96 live. In the other scenarios no particle lost its slot.
+
+The grind sparks and the trail samples: the grind scenario made 160 sparks and 400 trail samples on the phone tier, and 400 and 400 on the high tier. `Math.hypot()` with 3 values made heap numbers there (0.7 kB to 1.2 kB on each tick), so `skate-fx.js` now uses a square root.
+
+Reduced motion, the low tier and `?fx=0`: 0 spawns, 0 live particles and 0 instances in each scenario, before and after. The layer makes 0.16 kB to 0.9 kB on each tick there (the effect clock). A change to reduced motion in a wall slide empties the pool at once.
+
+Not changed, with the reasons:
+
+- The cap of 96 and the draw order (the burst particles first, then the skate effects). In the mixed scenario on the high tier the layer cut 429 skate instances in 1 200 ticks, before and after: the wall sparks, the petals and the skid fill the mesh while the trails run. A higher cap or a share for the trails changes the pixel cost and the look, and #495 owns the pixel cost.
+- The spec objects of a spawn (`sparkSpecs()`, `dustSpecs()`, `landingSpecs()`, `petalSpecs()`). They are the largest part that stays: 1.1 kB on each tick of a wall slide.
+- The speed lines. `speedLineSegments()` makes 3.2 kB on each frame on the high tier (1.7 kB on the phone tier) above 9.5 m/s. This is the largest allocation of the layer in a fast roll now. It is not a rail or a landing emitter, so it is not in #492.
+- The effect state object of `stepFx()` and the effect clock: about 0.4 kB on each frame.
+
+A change of the look that is possible: the burst particles now draw in slot order, not in the order of their age. The particles do not write depth, so the blend of two particles that overlap can change by a small amount.
+
+Checks. `src/render/effects/burst-pool.test.js` asserts the cap (101 spawns leave 96 live, and the 5 oldest go), that a slot used again has the default of each field and no velocity of the particle before, that the same slot gives the same instance values in 200 uses, and that a stress run through the effects layer stays at 96 or less and draws the live count. It asserts 0 spawns on the low tier, with `?fx=0`, and with reduced motion. `npx vitest run`, after the merge of `main`: 247 files, 3 389 tests passed, 1 skipped.
+
+Browser check: the stress test of `e2e/skate-fx.spec.js` only, in headless Chromium (SwiftShader, 1280 × 720, the phone tier). The cloud machine has no real GPU. 40 rounds made 1 000 burst particles, 384 grind sparks, 256 carve sparks and 640 trail samples. The most live burst particles were 23 of 96, the most instances of one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next landing dust used 4 slots again. With `prefers-reduced-motion` the same run made 0 particles. 79 of the 80 frames took 50 ms or more, with the effects and also with reduced motion, so the software GPU sets the frame time and this run gives no frame rate for the effects. The picture `e2e/__screenshots__/skate-fx-stress-bursts-phone-toon.png` shows the ground ring, the dust and the wall sparks at the feet, from slots that the run used before.
+
+NOT verified: no phone and no real GPU gave a number; no collection pause in the browser was measured (the page has no heap counter in this Chromium, `heapDelta` is 0); the other tests of `e2e/skate-fx.spec.js` and the other effect specs (`landing-reads`, `game-feel`, `claim`) did not run, and no full Playwright suite ran; no picture was compared with a picture of `main` for the slot draw order; no person played.
+
+[Stress data before](../reports/fx/emitter-stress-before.json) · [Stress data after](../reports/fx/emitter-stress.json)
+
 ## 2026-12-19 — The speed lines and the impact spikes write into buffers made one time (#720)
 
 Finding from the stress run of #492 (PR #718, `scripts/fx-stress.mjs`). `speedLineSegments()` in `src/render/effects/fx.js` made a new array and one new object for each streak on each rendered frame when the skater speed was above 9.5 m/s. `impactSpikes()` did the same for the 2 or 3 frames of an impact. `anchorIn()` made one more array for each call. This was out of the scope of #492.
@@ -4991,9 +5087,18 @@ Heap bytes for each tick and frame, before → after. The measurement is `script
 | `landings` | phone (10 spikes) | impact spikes | 292 | 215 |
 
 - Before, `speedLineSegments` was allocator 3 of the `mixed` scenario on the 2 tiers. After, it is not in the first 5. In a run that lists 80 functions, the new function `writeSpeedLines` is at 49 bytes for each tick.
-- The total of the `mixed` scenario: 41 491 → 33 565 bytes for each tick on high, and 24 685 → 22 922 on phone. The total changes between runs: a second run after the change gave 35 881 on high. `stepFx` (the burst list, 21 kB on high) stays the largest allocator until PR #718 merges.
+- The total of the `mixed` scenario: 41 491 → 33 565 bytes for each tick on high, and 24 685 → 22 922 on phone. The total changes between runs: a second run after the change gave 35 881 on high. `stepFx` (the burst list, 21 kB on high) was the largest allocator in this run, which was made before PR #718 merged.
 - The impact spikes fall less in the `landings` scenario. They make no array and no object now. The bytes that stay are numbers that V8 puts on the heap while the code is not yet optimized: an impact runs for only 3 frames in each 20 ticks, so the function stays cold in this run. A direct check gave 48 bytes for each call after 20 000 calls (2 768 for the object version), and 65 bytes for each call for the speed lines (3 430 for the object version).
 
 NOT verified: the garbage collector pauses in a browser or on a phone; a frame time. The Playwright specs did not run, because this change adds and touches none. No person looked at the speed lines after the change; the proof that the look is the same is the equal numbers in the Vitest tests.
 
-PR #718 changes the same 3 files. The PR that merges second must merge `main` into its branch first.
+After the merge of PR #718 into `main` (the burst pool), this change merged `main` and the run was made again with `node scripts/fx-stress.mjs` on the merged code. The "before" numbers are from `reports/fx/emitter-stress.json` of `main`. Same limits: Node, no browser, no GPU, no phone.
+
+| Scenario | Tier | Total bytes for each tick, `main` → merged | First allocator on `main` | First allocator after |
+| --- | --- | --- | --- | --- |
+| `mixed` | high | 7 152 → 3 722 | `speedLineSegments` 3 186 | `sparkSpecs` 714 |
+| `mixed` | phone | 5 361 → 4 460 | `speedLineSegments` 1 678 | `sampleTrails` 571 |
+| `landings` | high | 2 984 → 2 654 | `impactSpikes` 689 | `writeImpactSpikes` 505 |
+| `landings` | phone | 2 417 → 2 254 | `next` 317 (`impactSpikes` 291) | `update` 373 (`writeImpactSpikes` 205) |
+
+`speedLineSegments` and `writeSpeedLines` are not in the first 5 allocators of the `mixed` scenario. The cold-code bytes of the impact spikes stay, as above. `reports/fx/emitter-stress.json` is not changed by this change.

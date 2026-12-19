@@ -62,6 +62,9 @@ export const KIND = { grind: 0, carve: 1 };
 export const SKATE_SHAPES = { streak: 5, ribbon: 6 };
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
+// The length of a vector. Math.hypot() with 3 values made heap numbers in
+// the stress run of #492 (about 1 kB on each tick of a grind); this does not.
+const dist = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
 
 function strip(m) {
   return { pts: new Float32Array(m * 3), born: new Float32Array(m), link: new Uint8Array(m), tip: new Float32Array(3), head: 0, count: 0, live: false };
@@ -252,7 +255,7 @@ export function emitGrindSparks(pool, state, strength, rate, dt = SKATE_FX.tick,
   const G = k.grind;
   const vx = state.velocity ? state.velocity[0] : 0;
   const vz = state.velocity ? state.velocity[2] : 0;
-  const n = Math.hypot(vx, vz);
+  const n = Math.sqrt(vx * vx + vz * vz);
   const yaw = state.yaw ?? 0;
   // The rail direction of travel. With no horizontal velocity, the yaw.
   const dx = n > 1e-6 ? vx / n : Math.cos(yaw);
@@ -355,11 +358,11 @@ export function sampleTrails(pool, state, on, segs, k = SKATE_FX) {
     const x = pool.skates[j * 3];
     const y = pool.skates[j * 3 + 1] + T.lift;
     const z = pool.skates[j * 3 + 2];
-    const moved = s.live ? Math.hypot(x - s.tip[0], y - s.tip[1], z - s.tip[2]) : 0;
+    const moved = s.live ? dist(x - s.tip[0], y - s.tip[1], z - s.tip[2]) : 0;
     if (!s.live || moved > T.jump) pushSample(pool, s, x, y, z, false, segs);
     else {
       const last = ((s.head - 1 + pool.trailMax) % pool.trailMax) * 3;
-      if (Math.hypot(x - s.pts[last], y - s.pts[last + 1], z - s.pts[last + 2]) >= T.spacing) pushSample(pool, s, x, y, z, true, segs);
+      if (dist(x - s.pts[last], y - s.pts[last + 1], z - s.pts[last + 2]) >= T.spacing) pushSample(pool, s, x, y, z, true, segs);
     }
     s.tip[0] = x;
     s.tip[1] = y;
@@ -487,7 +490,7 @@ export function writeSkateInstances(pool, a, from, room, trailColor, k = SKATE_F
     let bz = s.tip[2];
     let fb = 1;
     const newest = ((s.head - 1 + pool.trailMax) % pool.trailMax) * 3;
-    const frac = s.live ? Math.min(1, Math.hypot(bx - s.pts[newest], by - s.pts[newest + 1], bz - s.pts[newest + 2]) / T.spacing) : 0;
+    const frac = s.live ? Math.min(1, dist(bx - s.pts[newest], by - s.pts[newest + 1], bz - s.pts[newest + 2]) / T.spacing) : 0;
     for (let j = s.live ? -1 : 0; j < s.count - 1 || j === -1; j += 1) {
       // Quad j joins sample j (newer, or the tip for -1) to sample j + 1.
       if (j >= 0) {
@@ -520,7 +523,7 @@ export function writeSkateInstances(pool, a, from, room, trailColor, k = SKATE_F
       const vx = pool.vel[i3];
       const vy = pool.vel[i3 + 1];
       const vz = pool.vel[i3 + 2];
-      const v = Math.hypot(vx, vy, vz) || 1;
+      const v = dist(vx, vy, vz) || 1;
       // The half length of the streak: the travel of `stretch` s, in limits.
       const half = Math.min(K.length[1], Math.max(K.length[0], v * K.stretch)) * 0.5 * pool.size[i];
       const hx = (vx / v) * half;

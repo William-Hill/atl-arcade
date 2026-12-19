@@ -130,7 +130,15 @@ export function replayRecord({ build = null, location = null, seeds, dt, start, 
 
 // Plays `script` from `start` ({ position, yaw }) in `world` and returns
 // the record. The world is not changed: a second call gives the same record.
-export function runReplay(world, { script, start, dt = 1 / 60, build = null, location = null } = {}) {
+// `probes` is optional: { crowd, peds }, each a createPhaseCost() of
+// src/sim/phase-cost.js (#496). A probe gets the time of each phase of its
+// system and does not change the record. `far` is optional: { crowd, peds },
+// each a list of far-step bands in place of CROWD.far and PEDS.far (an
+// empty list: no far-step). `afterStep(tick, { crowd, peds, run })` is
+// optional: a test reads the world after each step with it.
+export function runReplay(world, { script, start, dt = 1 / 60, build = null, location = null, probes = {}, far = {}, afterStep = null } = {}) {
+  const crowdOptions = { probe: probes.crowd ?? null, ...(far.crowd ? { far: far.crowd } : {}) };
+  const pedOptions = { probe: probes.peds ?? null, ...(far.peds ? { far: far.peds } : {}) };
   const { level, skaterEnv } = world;
   let traffic = world.makeTraffic();
   const peds = world.makePeds();
@@ -149,9 +157,10 @@ export function runReplay(world, { script, start, dt = 1 / 60, build = null, loc
       const at = run.skater.position;
       // The skater is the one viewer: no camera reaches the simulation.
       const focus = [at[0], at[2]];
-      if (crowd) crowd = stepCrowd(crowd, dt, at, [], { focus });
+      if (crowd) crowd = stepCrowd(crowd, dt, at, [], { focus, ...crowdOptions });
       if (traffic) traffic = stepTraffic(traffic, dt, at, { focus });
-      if (peds) stepPeds(peds, dt, { focus, nia: at, others: crowd ? crowd.npcs : [], banked: run.banked });
+      if (peds) stepPeds(peds, dt, { focus, nia: at, others: crowd ? crowd.npcs : [], banked: run.banked, ...pedOptions });
+      if (afterStep) afterStep(run.tick, { crowd, peds, run });
     }
   }
   const record = replayRecord({ build, location, seeds: world.seeds, dt, start: { position: [...start.position], yaw: start.yaw }, initial, trace: script, events, final: snap() });

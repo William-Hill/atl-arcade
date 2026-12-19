@@ -746,7 +746,10 @@ function face(p, x, z) {
 // A move off the route (to a place and back): to (x, z) if the walker
 // overlaps no one there. Returns true when it moved.
 function moveFree(state, p, x, z) {
-  if (overlapsPed(state, p, x, z) || touchesMover(state.movers, x, z, [p.x, p.z])) return false;
+  state.probe?.mark("decide");
+  const held = overlapsPed(state, p, x, z) || touchesMover(state.movers, x, z, [p.x, p.z]);
+  state.probe?.mark("proximity");
+  if (held) return false;
   const d = Math.hypot(x - p.x, z - p.z);
   face(p, x, z);
   p.x = x;
@@ -758,6 +761,7 @@ function moveFree(state, p, x, z) {
     p.walked = 0;
     p.y = state.heightAt(p.x, p.z, p.y, state.routes[p.route]);
   }
+  state.probe?.mark("move");
   return true;
 }
 
@@ -886,6 +890,7 @@ function stepMember(state, p, lead, dt) {
       p.fz = lead.fz;
     }
     p.pose = POSE.walk;
+    state.probe?.mark("decide");
     return;
   }
   const room = roomAt(route, p.s);
@@ -893,11 +898,14 @@ function stepMember(state, p, lead, dt) {
   const ds = (slot.s - p.s) * lead.dir;
   if (Math.abs(ds) + Math.abs(slot.offset - p.offset) > ACT.groupLeave) {
     leaveGroup(state, p);
+    state.probe?.mark("decide");
     return;
   }
   let want = clamp(lead.speed + ds * 1.2, 0, p.cruise * 1.4);
   let target = slot.offset;
+  state.probe?.mark("decide");
   const prop = propAhead(state, p);
+  state.probe?.mark("proximity");
   if (prop) {
     target = prop.target;
     const k = clamp((prop.fwd - prop.need * 0.6) / PEDS.look, 0, 1);
@@ -908,7 +916,10 @@ function stepMember(state, p, lead, dt) {
   const offset = clamp(p.offset + clamp(target - p.offset, -step, step), -room, room);
   const s = clamp(p.s + p.dir * p.speed * dt, 0.5, route.path.length - 0.5);
   const [nx, nz] = pathOffsetPoint(route.path, s, offset);
-  if (!routeOpen(state.built, route, s + p.dir * PEDS.radius) || overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]) || hitsProp(state, nx, nz, p.x, p.z)) {
+  state.probe?.mark("move");
+  const held = !routeOpen(state.built, route, s + p.dir * PEDS.radius) || overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]) || hitsProp(state, nx, nz, p.x, p.z);
+  state.probe?.mark("proximity");
+  if (held) {
     p.speed = 0;
     p.stuck += dt;
     if (p.stuck > PEDS.stuck) leaveGroup(state, p);
@@ -952,10 +963,17 @@ function crossingRider(p, player, speed) {
 // NPC skaters ({ x, z, radius }). `banked`: the points of a combo that
 // banked on this step (0 if none); a big one makes the walkers near Nia
 // cheer (ped-activity.js). Mutates and returns the state.
-export function stepPeds(state, dt, { focus = null, nia = null, others = [], banked = 0 } = {}) {
+// `probe` is an optional createPhaseCost() of src/sim/phase-cost.js (#496):
+// it gets the time of each phase of the step. It does not change the step.
+// `far` is the list of far-step bands; an empty list turns the far-step off
+// (the tests and the bench compare the two).
+export function stepPeds(state, dt, { focus = null, nia = null, others = [], banked = 0, probe = null, far = PEDS.far } = {}) {
+  probe?.begin();
+  state.probe = probe;
   state.time += dt;
   state.tick += 1;
   state.movers = moverGrid(others, nia);
+  probe?.mark("proximity");
   state.player = niaMotion(state.player, nia, dt);
   const playerSpeed = state.player ? Math.hypot(state.player.vx, state.player.vz) : 0;
   // A fast shoulder pass can require crossing to the inside of the
@@ -983,11 +1001,13 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     if (!p.live || (p.x - fx) ** 2 + (p.z - fz) ** 2 > r2) {
       p.live = false;
       spawn(state, p, state.radius * 0.75, state.radius);
+      probe?.mark("other");
       continue;
     }
     // Far from the camera and Nia: a longer step on fewer ticks.
-    const stride = farStride(viewerDistance(p.x, p.z, viewers), PEDS.far);
+    const stride = farStride(viewerDistance(p.x, p.z, viewers), far);
     if (!stepsOnTick(state.tick, p.id, stride)) continue;
+    probe?.mark("other");
     dt = full * stride;
     const route = state.routes[p.route];
     // A cheer: stop, turn to Nia, and cheer (a place stays held).
@@ -997,16 +1017,19 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       if (nia) face(p, nia[0], nia[2]);
       p.phase = (p.phase + dt * 7) % (Math.PI * 200);
       p.pose = p.cheer > 0 ? POSE.cheer : p.leg === "stay" && p.goal?.kind === "bench" ? POSE.sit : POSE.walk;
+      probe?.mark("decide");
       continue;
     }
     if (p.goal) {
       stepGoal(state, p, dt);
+      probe?.mark("decide");
       continue;
     }
     const near = nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < trailLook;
     const trailNear = route.kind === "trail" && near;
     if (near && route.kind === "sidewalk" && playerSpeed > 1 && !p.talk && Math.abs(p.y - nia[1]) < 1 && crossingRider(p, state.player, playerSpeed)) {
       p.speed = 0;
+      probe?.mark("decide");
       continue;
     }
     // Resume walking in time to yield, facing along the path again.
@@ -1024,7 +1047,10 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         // Walk on the way the route goes (face it again).
         placePed(state, p);
       }
-      if (p.talk > 0) continue;
+      if (p.talk > 0) {
+        probe?.mark("decide");
+        continue;
+      }
     }
     // The camera pool also walks the trail. Read overtakes from behind
     // and give the player priority over a group slot or a passing lane.
@@ -1045,6 +1071,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       const lead = boundTo(state, p.lead, p.leadSpawns);
       if (lead && !lead.goal && lead.route === p.route) {
         stepMember(state, p, lead, dt);
+        probe?.mark("move");
         continue;
       }
       leaveGroup(state, p);
@@ -1055,6 +1082,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     if (p.pause > 0 && !niaNear) {
       p.pause -= dt;
       p.speed = Math.max(0, p.speed - PEDS.accel * dt);
+      probe?.mark("decide");
       continue;
     }
     if (p.pause > 0) p.pause = 0;
@@ -1067,6 +1095,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     let nearest = Infinity;
     let meet = null;
     const free = p.role === "walk" && p.members === 0;
+    probe?.mark("decide");
     forEachNear(state, p, niaNear ? nia : null, (ox, oz, or, o) => {
       // The members of its own group walk beside it.
       if (o && o.lead === p.id) return;
@@ -1093,6 +1122,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       const k = clamp((fwd - need * 0.6) / PEDS.look, 0, 1);
       want = Math.min(want, p.cruise * (fwd < need * 0.6 ? 0 : 0.35 + 0.65 * k));
     });
+    probe?.mark("proximity");
     if (meet && meet.role === "walk" && meet.members === 0 && meet.lead < 0 && !meet.goal && meet.talk <= 0 && meet.cheer <= 0 && !niaNear) {
       p.met = meet.id;
       meet.met = p.id;
@@ -1101,6 +1131,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         const t = lerp(rand(), ACT.chat);
         startTalk(p, meet, t);
         startTalk(meet, p, t);
+        probe?.mark("decide");
         continue;
       }
     }
@@ -1113,6 +1144,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       target = side * Math.max(PEDS.trailClear, side * target);
     }
     target = clamp(target, -room, room);
+    probe?.mark("decide");
     const step = (yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
     const offset = p.offset + clamp(target - p.offset, -step, step);
     p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
@@ -1124,7 +1156,10 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     else if (end) s = clamp(s, 0.5, route.path.length - 0.5);
     const [nx, nz] = pathOffsetPoint(route.path, s, offset);
     const s0 = p.s;
-    if (overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z])) {
+    probe?.mark("move");
+    const held = overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]);
+    probe?.mark("proximity");
+    if (held) {
       p.speed = 0;
       p.stuck = (p.stuck ?? 0) + dt;
     } else {
@@ -1136,6 +1171,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       placePed(state, p);
       if (Math.abs(p.s - p.ySampled) >= PEDS.heightStep) sampleHeight(state, p);
     }
+    probe?.mark("move");
     if (end || p.stuck > PEDS.stuck) {
       // Turn around; the side step takes the walker to the right side again
       // (a jump across would land on another walker).
@@ -1144,6 +1180,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       p.speed = 0;
       p.pause = p.members > 0 ? 0 : lerp(rand(), PEDS.endPause);
       placePed(state, p);
+      probe?.mark("move");
       continue;
     }
     // A place on the way (a shop door, a bench, a bus stop): go there and
@@ -1156,11 +1193,15 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         p.leg = "to";
         p.home = { s: p.s, offset: p.offset };
         p.stuck = 0;
+        probe?.mark("decide");
         continue;
       }
     }
     if (p.hub > 0 && rand() < PEDS.pauseRate * Math.min(3, p.hub) * dt) p.pause = lerp(rand(), PEDS.pause);
+    probe?.mark("decide");
   }
+  probe?.mark("other");
+  state.probe = null;
   return state;
 }
 

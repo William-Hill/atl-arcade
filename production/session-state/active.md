@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Distant NPC decisions: measured, no time-slice (#496), 2026-12-19
+
+Branch `claude/adoring-ritchie-ftm4nz` from `main` (label `playable-now`). Result and numbers: `docs/decisions.md`, 2026-12-19. The step logic of the crowd and the walkers has no change.
+
+| Part | Where | Verified |
+|---|---|---|
+| The phase probe (decide, proximity, move, other) | `src/sim/phase-cost.js`, optional `probe` in `src/sim/npc/crowd.js` and `src/sim/peds.js` | Vitest `src/sim/phase-cost.test.js` |
+| `probes`, `far` and `afterStep` of the replay | `src/sim/replay.js` | Vitest `src/sim/phase-cost.test.js` (same digest with a probe) |
+| The bench | `scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) | A run in Node on the cloud machine |
+| The far-step of #189 near the player, and no jump | `src/sim/far-step-replay.test.js` | Vitest (5 tests) |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.

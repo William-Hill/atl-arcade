@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { SHADOW_STAND_INS, canMerge, enableShadowStandIns, mergeGeometries, mergeShadow, mergeableParts, plainDepth, sameSkeleton } from "./skin-merge.js";
+import { SHADOW_STAND_INS, canMerge, enableShadowStandIns, mergeGeometries, mergeShadow, mergeableParts, plainDepth, sameSkeleton, shadowGroups } from "./skin-merge.js";
 
 function partGeometry(offset, { indexed = true } = {}) {
   const g = new THREE.BufferGeometry();
@@ -72,13 +72,15 @@ describe("mergeShadow", () => {
   it("keeps the parts' own shadows when no shadow pass shows the stand-ins", () => {
     enableShadowStandIns(false);
     const { root, parts } = skater(3, { clone: true });
-    expect(mergeShadow(root)).toBe(null);
+    expect(mergeShadow(root)).toEqual([]);
     expect(parts.every((p) => p.castShadow)).toBe(true);
     expect(root.children.some((o) => o.name === "skater-shadow")).toBe(false);
   });
   it("adds one hidden stand-in that casts in place of the parts", () => {
     const { root, parts } = skater(3, { clone: true });
-    const caster = mergeShadow(root);
+    const casters = mergeShadow(root);
+    expect(casters).toHaveLength(1);
+    const [caster] = casters;
     expect(caster.visible).toBe(false);
     expect(caster.castShadow).toBe(true);
     expect(caster.material.side).toBe(THREE.DoubleSide);
@@ -87,7 +89,7 @@ describe("mergeShadow", () => {
     expect(parts.every((p) => !p.castShadow)).toBe(true);
     expect(SHADOW_STAND_INS.has(caster)).toBe(true);
     // A second call finds no caster left to merge.
-    expect(mergeShadow(root)).toBe(null);
+    expect(mergeShadow(root)).toEqual([]);
     expect(mergeableParts(root)).toHaveLength(3);
   });
   it("shares the merged geometry between clones of one skater", () => {
@@ -100,6 +102,40 @@ describe("mergeShadow", () => {
       b.root.add(m);
       m.bind(skeleton, new THREE.Matrix4());
     }
-    expect(mergeShadow(a.root).geometry).toBe(mergeShadow(b.root).geometry);
+    expect(mergeShadow(a.root)[0].geometry).toBe(mergeShadow(b.root)[0].geometry);
+  });
+  // The hero Nia (#494): parts with shape keys, parts of two sides, one
+  // transparent part and one hidden part. Before, no part merged, and the
+  // shadow map drew each part.
+  function hero() {
+    const sides = [THREE.FrontSide, THREE.FrontSide, THREE.DoubleSide, THREE.DoubleSide, THREE.DoubleSide, THREE.FrontSide, THREE.FrontSide, THREE.DoubleSide];
+    const s = skater(8, { clone: true, material: (i) => new THREE.MeshStandardMaterial({ side: sides[i], transparent: i === 6 }) });
+    s.parts[5].morphTargetInfluences = [0, 0]; // The face: shape keys.
+    s.parts[7].visible = false; // The teeth: hidden.
+    return s;
+  }
+  it("groups the parts that merge by side and leaves the other parts out", () => {
+    const { parts } = hero();
+    expect(canMerge(parts)).toBe(false);
+    expect(shadowGroups(parts)).toEqual([
+      [parts[0], parts[1]],
+      [parts[2], parts[3], parts[4]],
+    ]);
+    // A part alone on its side saves no draw call.
+    expect(shadowGroups([parts[0], parts[2]])).toEqual([]);
+  });
+  it("adds one stand-in for each group; the other parts keep their own shadow", () => {
+    const { root, parts } = hero();
+    const casters = mergeShadow(root);
+    expect(casters.map((c) => [c.material.side, c.geometry.index.count, c.userData.standIn.length])).toEqual([
+      [THREE.FrontSide, 6, 2],
+      [THREE.DoubleSide, 9, 3],
+    ]);
+    expect(parts.map((p) => p.castShadow)).toEqual([false, false, false, false, false, true, true, true]);
+    // The shadow map draws the visible casters: 2 stand-ins + the face + the
+    // transparent part, in place of 7 parts.
+    const drawn = [...casters, ...parts].filter((o) => o.castShadow && (o.visible || o.userData.standIn));
+    expect(drawn).toHaveLength(4);
+    expect(casters.every((c) => SHADOW_STAND_INS.has(c))).toBe(true);
   });
 });

@@ -1546,6 +1546,20 @@ function runScript(entries, { position, yaw, seed, location = null } = {}) {
   if (seed !== undefined && worldSeeds(seed).seed !== seeds.seed) {
     return Promise.reject(new Error(`runScript: seed ${seed} is not the page seed ${seeds.seed}. Load the page with ?seed=${seed}.`));
   }
+  // The NPC skaters have no seed and are not in the record, and the crowd
+  // and the walkers look ahead at them (review of #707).
+  if (seed !== undefined && npcSkaters) {
+    return Promise.reject(new Error("runScript: a seeded replay does not run with ?skaters=1. Load the page with no NPC skaters."));
+  }
+  // A script that still plays ends here: its promise resolves with the
+  // state now, and a seeded replay keeps its record (review of #707).
+  if (script) {
+    const earlier = scriptResolve;
+    script = null;
+    scriptResolve = null;
+    endSeededReplay();
+    if (earlier) earlier({ ...skater, combo: run.combo });
+  }
   seeded = null;
   resetSkater(position, yaw);
   if (seed !== undefined) {

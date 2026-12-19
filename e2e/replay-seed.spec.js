@@ -107,5 +107,24 @@ test("a seeded replay gives the same record two times in the page (#485)", async
   const refused = await page.evaluate((s) => window.__atl.runScript(s, { seed: 4 }).then(() => null, (err) => String(err.message)), script);
   expect(refused).toContain("?seed=4");
 
+  // A second call while a script plays ends the first one: its promise
+  // resolves, and the first seeded replay keeps a record of its ticks.
+  const cut = await page.evaluate(
+    async ({ script, from }) => {
+      const atl = window.__atl;
+      const first = atl.runScript(script, from);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const second = atl.runScript([{ frames: 5, input: {} }], from);
+      const end = await first;
+      const firstTick = end.tick;
+      await second;
+      return { firstTick, ticks: atl.replay.trace.reduce((n, e) => n + e.frames, 0) };
+    },
+    { script, from },
+  );
+  expect(cut.firstTick).toBeGreaterThan(0);
+  expect(cut.firstTick).toBeLessThan(TICKS);
+  expect(cut.ticks).toBe(5);
+
   expect(errors).toEqual([]);
 });

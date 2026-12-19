@@ -4806,6 +4806,34 @@ Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m
 
 NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).
 
+## 2026-12-19 — The rail snap search needs no locality index; each grindable has a ground box (#486)
+
+Measure first. The level is the full `beltline-eastside` as `LEVELS["beltline-eastside"]()` loads it in Vitest: 262 grindables (199 curb ledges, 22 bench ledges, 22 skatepark edges, 19 skate object edges) with 5,799 points. The input script is 163,056 fixed approaches: 28,995 beside each point of each grindable (3 heights, 5 headings), 15,720 at the snap radius from each ground box (the places where the candidate test changes its answer), and 118,341 on a 4 m grid of the full level (most are misses). A candidate is a grindable that gets the search along its polyline.
+
+| | Before (`main` at `15a3891`) | After |
+|---|---|---|
+| Grindables with no ground box | 1 (the level object `zone3:skatepark`) | 0 |
+| Candidates for one query: p50 / p95 / max | 1 / 2 / 5 | 0 / 1 / 4 |
+| Candidates for one query: mean | 1.34 | 0.34 |
+| Polyline segments for one query: max | 197 | 196 |
+| Time of one query, p50 | 4.9 µs to 5.1 µs | 1.6 µs |
+| Time of one query, p95 | 17.4 µs to 19.6 µs | 12.9 µs to 14.1 µs |
+| Time of one query, p99 | 28.3 µs to 31.4 µs | 21.1 µs to 23.9 µs |
+| Time of one query, mean | 7.1 µs to 7.5 µs | 3.6 µs to 3.9 µs |
+
+The times are from 3 runs on a cloud machine (Intel Xeon 2.1 GHz, 4 cores, Node 22.23), not from a phone. Each time is the mean of 20 calls. The maximum of one query was 124 µs to 129 µs before and 90 µs to 213 µs after; it changes from run to run, so it is noise of the machine and not a property of the search.
+
+Decisions:
+
+- No x/z locality index (grid). The existing box filter already keeps the polyline search to 4 grindables at most. The scan of 262 boxes, with no candidate, is the 1.6 µs of the median query. A frame at 60 Hz is 16,667 µs, and a frame makes a small number of queries (the player, the one-button context, the NPC skaters). An index can save 1 µs to 2 µs for each query at most. This is not a measured cost, so the issue does not ask for the index.
+- `prepareGrindables()` gives each level object grindable a ground box. Before, such a grindable was a candidate for every query on the level: `zone3:skatepark` cost 16 segments in each query, and that was about two thirds of the median time.
+- The candidate test is the exported `isSnapCandidate()` in `src/sim/skate/grind.js`. `findSnap()` calls it. The snap angle rules, the height rules and the level data have no change.
+- `src/sim/skate/snap-candidates-486.test.js` holds the limits: 6 candidates and 330 polyline segments for one query (measured maximum 4 and 196), and no grindable with no box. If denser rail data goes over a limit, measure again before a new limit or an index.
+
+Checks: the same file compares `findSnap()` with a copy of the search of `main` at `15a3891` on all 163,056 approaches (the test asserts more than 5,000 snaps and more than 5,000 misses), again with the wider catch angle (#262), and with a search that has no box test at all on a smaller part of the same approaches. Grindable, position on the edge, direction and distance are equal in each case. `SNAP_PROFILE=1 npx vitest run src/sim/skate/snap-candidates-486.test.js --disable-console-intercept` prints the table numbers.
+
+NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
+
 ## 2026-12-19 — One seed module and a replay record: the crowd, the props and the skate replays repeat by seed (#485)
 
 Audit: the simulation under `src/sim/` and the placement under `src/level/` had no `Math.random` and no clock. Each system had a seeded generator already, but there were three copies of it (`styles.js`, `crowd.js`, `weather.js`), two URL seeds with no common value (`?npcseed`, `?carseed`), and no record to compare two runs. Two inputs of the page did not come from a seed or from the script:
@@ -4833,6 +4861,6 @@ Remaining variation:
 - A `runScript()` with no `seed` still reads the camera and the beat clock, as before.
 - A snapshot value has 1 mm steps. The simulation uses `Math.sin`, `Math.atan2` and `Math.hypot`; another JavaScript engine can round them in a different way, and a long ride can then differ.
 - The record of the page and the record of the pure replay are not the same record: the page has the walker count of its quality tier, the fact cards, the goals and the trick set of its controls.
-- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot. The weather seed is not part of the world seed.
+- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot or in the pure replay, and the crowd and the walkers look ahead at them. So a seeded `runScript()` is refused on a page with `?skaters=1` (the default is off). The weather seed is not part of the world seed.
 
-NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; a replay with `?skaters=1`; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.
+NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.

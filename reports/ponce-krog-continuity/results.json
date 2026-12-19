@@ -18,8 +18,8 @@
   "carsMoving": 68,
   "carsParked": 450,
   "npcSkaters": 5,
-  "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
-  "date": "2026-12-19T19:04:49.230Z"
+  "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+  "date": "2026-12-19T19:09:26.176Z"
  },
  "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
  "clockFps": 12,
@@ -1133,7 +1133,7 @@
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
-   "outOfView": 0,
+   "outOfView": 1,
    "maxOffLine": 0.36,
    "station": [
     208.6,
@@ -1144,41 +1144,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 698
+    "frames": 26,
+    "ms": 4099
    },
    "frames": 244,
-   "wallMs": 40789,
+   "wallMs": 40182,
    "shots": [
     {
      "file": "shots/turn--670-start.jpg",
@@ -1193,6 +1173,9 @@
      "yaw": -1.075,
      "state": "rolling",
      "groundId": "w83294497",
+     "bytes": 38803,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1208,6 +1191,9 @@
      "yaw": 0.479,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 36656,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1223,13 +1209,16 @@
      "yaw": 2.242,
      "state": "rolling",
      "groundId": "w83294497",
+     "bytes": 47605,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:10:10.745Z"
    }
   },
   "turn--275": {
@@ -1269,7 +1258,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 24.86,
+   "maxOffLine": 24.96,
    "station": [
     699.9,
     784.8
@@ -1295,38 +1284,21 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
      "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 497
+    "frames": 25,
+    "ms": 3157
    },
    "frames": 249,
-   "wallMs": 27918,
+   "wallMs": 26066,
    "shots": [
     {
      "file": "shots/turn--275-start.jpg",
@@ -1341,6 +1313,9 @@
      "yaw": -0.867,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 56569,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1356,6 +1331,9 @@
      "yaw": -2.394,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 31841,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1371,13 +1349,16 @@
      "yaw": -2.336,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 32813,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "BREAK",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:10:40.149Z"
    }
   },
   "turn-195": {
@@ -1430,9 +1411,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -1441,27 +1420,17 @@
      "zone3/skatepark",
      "zone3/south-join",
      "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
      "zone4/landings",
      "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone4/steel"
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 665
+    "frames": 25,
+    "ms": 3440
    },
    "frames": 250,
-   "wallMs": 39480,
+   "wallMs": 35831,
    "shots": [
     {
      "file": "shots/turn-195-start.jpg",
@@ -1476,6 +1445,9 @@
      "yaw": -1.9,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37824,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1491,6 +1463,9 @@
      "yaw": -0.399,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 27120,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1506,13 +1481,16 @@
      "yaw": 1.244,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 46416,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:11:19.617Z"
    }
   },
   "turn-470": {
@@ -1565,9 +1543,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -1586,17 +1562,15 @@
      "zone6/ladybird",
      "zone6/mariposa",
      "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone6/village"
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 566
+    "frames": 63,
+    "ms": 7998
    },
    "frames": 251,
-   "wallMs": 38336,
+   "wallMs": 32616,
    "shots": [
     {
      "file": "shots/turn-470-start.jpg",
@@ -1611,6 +1585,9 @@
      "yaw": -2.463,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 32635,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1626,6 +1603,9 @@
      "yaw": -0.821,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 35467,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1641,13 +1621,16 @@
      "yaw": 0.683,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 39634,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:12:00.425Z"
    }
   },
   "turn-760": {
@@ -1700,9 +1683,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -1727,11 +1708,11 @@
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 564
+    "frames": 11,
+    "ms": 1131
    },
    "frames": 249,
-   "wallMs": 34543,
+   "wallMs": 29788,
    "shots": [
     {
      "file": "shots/turn-760-start.jpg",
@@ -1746,6 +1727,9 @@
      "yaw": -1.862,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37929,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1761,6 +1745,9 @@
      "yaw": -0.111,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 29346,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1776,13 +1763,16 @@
      "yaw": 1.284,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40779,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:12:31.529Z"
    }
   },
   "ralph-deck": {
@@ -1835,9 +1825,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -1863,10 +1851,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 585
+    "ms": 599
    },
    "frames": 292,
-   "wallMs": 44137,
+   "wallMs": 38110,
    "shots": [
     {
      "file": "shots/ralph-deck-start.jpg",
@@ -1881,6 +1869,9 @@
      "yaw": 2.145,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36812,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1896,6 +1887,9 @@
      "yaw": -2.352,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 38412,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -1911,13 +1905,16 @@
      "yaw": -0.943,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40054,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:13:10.464Z"
    }
   },
   "turn--670-carve": {
@@ -1974,9 +1971,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -2002,10 +1997,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 776
+    "ms": 687
    },
    "frames": 237,
-   "wallMs": 45755,
+   "wallMs": 40135,
    "shots": [
     {
      "file": "shots/turn--670-carve-start.jpg",
@@ -2020,6 +2015,9 @@
      "yaw": -1.075,
      "state": "rolling",
      "groundId": "w83294497",
+     "bytes": 45031,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2035,6 +2033,9 @@
      "yaw": 2.604,
      "state": "rolling",
      "groundId": "w187955939",
+     "bytes": 40684,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2050,13 +2051,16 @@
      "yaw": 2.187,
      "state": "rolling",
      "groundId": "w83294497",
+     "bytes": 47357,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:13:51.486Z"
    }
   },
   "turn--275-carve": {
@@ -2113,9 +2117,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -2141,10 +2143,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 638
+    "ms": 497
    },
    "frames": 244,
-   "wallMs": 34977,
+   "wallMs": 32217,
    "shots": [
     {
      "file": "shots/turn--275-carve-start.jpg",
@@ -2159,6 +2161,9 @@
      "yaw": -0.867,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 56678,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2174,6 +2179,9 @@
      "yaw": 1.264,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 30278,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2189,13 +2197,16 @@
      "yaw": 2.275,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 62096,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:14:24.370Z"
    }
   },
   "turn-195-carve": {
@@ -2252,9 +2263,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -2280,10 +2289,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 568
+    "ms": 576
    },
    "frames": 247,
-   "wallMs": 35686,
+   "wallMs": 33506,
    "shots": [
     {
      "file": "shots/turn-195-carve-start.jpg",
@@ -2298,6 +2307,9 @@
      "yaw": -1.9,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 38049,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2313,6 +2325,9 @@
      "yaw": -0.183,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 25427,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2328,13 +2343,16 @@
      "yaw": 1.243,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 47567,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:14:58.650Z"
    }
   },
   "turn-470-carve": {
@@ -2391,9 +2409,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -2419,10 +2435,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 658
+    "ms": 530
    },
    "frames": 246,
-   "wallMs": 33401,
+   "wallMs": 30743,
    "shots": [
     {
      "file": "shots/turn-470-carve-start.jpg",
@@ -2437,6 +2453,9 @@
      "yaw": -2.463,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 32560,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2452,6 +2471,9 @@
      "yaw": 2.062,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 25431,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2467,13 +2489,16 @@
      "yaw": 0.681,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37568,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:15:30.104Z"
    }
   },
   "turn-760-carve": {
@@ -2530,9 +2555,7 @@
      "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
      "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -2558,10 +2581,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 455
+    "ms": 427
    },
    "frames": 246,
-   "wallMs": 33048,
+   "wallMs": 28926,
    "shots": [
     {
      "file": "shots/turn-760-carve-start.jpg",
@@ -2576,6 +2599,9 @@
      "yaw": -1.862,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37849,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2591,6 +2617,9 @@
      "yaw": 0.04,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 29227,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2606,13 +2635,16 @@
      "yaw": 1.278,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 41588,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:15:59.625Z"
    }
   },
   "1-approach": {
@@ -3440,11 +3472,11 @@
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 570
+    "frames": 11,
+    "ms": 1357
    },
    "frames": 1061,
-   "wallMs": 116509,
+   "wallMs": 119146,
    "shots": [
     {
      "file": "shots/2-trail-to-park-start.jpg",
@@ -3459,6 +3491,9 @@
      "yaw": -1,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 43891,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3474,6 +3509,9 @@
      "yaw": -2.863,
      "state": "rolling",
      "groundId": "w496236682",
+     "bytes": 36668,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3489,13 +3527,16 @@
      "yaw": -1.543,
      "state": "rolling",
      "groundId": "w182470303",
+     "bytes": 33940,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:18:00.651Z"
    }
   },
   "2-park-to-trail": {
@@ -3574,10 +3615,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 533
+    "ms": 588
    },
    "frames": 1106,
-   "wallMs": 139331,
+   "wallMs": 145016,
    "shots": [
     {
      "file": "shots/2-park-to-trail-start.jpg",
@@ -3592,6 +3633,9 @@
      "yaw": 1.586,
      "state": "rolling",
      "groundId": "w182470303",
+     "bytes": 34277,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3607,6 +3651,9 @@
      "yaw": 0.286,
      "state": "rolling",
      "groundId": "w496236682",
+     "bytes": 34852,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3622,13 +3669,16 @@
      "yaw": 2.135,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 48743,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:20:26.729Z"
    }
   },
   "2-park-lower-loop": {
@@ -3707,10 +3757,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 366
+    "ms": 397
    },
    "frames": 1244,
-   "wallMs": 140228,
+   "wallMs": 137314,
    "shots": [
     {
      "file": "shots/2-park-lower-loop-start.jpg",
@@ -3725,6 +3775,9 @@
      "yaw": -2.684,
      "state": "rolling",
      "groundId": "w182470301",
+     "bytes": 32415,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3740,6 +3793,9 @@
      "yaw": -0.003,
      "state": "rolling",
      "groundId": "w182470301",
+     "bytes": 33273,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3755,13 +3811,16 @@
      "yaw": -3.022,
      "state": "rolling",
      "groundId": "w182470301",
+     "bytes": 33367,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:22:45.026Z"
    }
   },
   "2-angier-springs": {
@@ -3840,10 +3899,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 560
+    "ms": 588
    },
    "frames": 205,
-   "wallMs": 24426,
+   "wallMs": 24989,
    "shots": [
     {
      "file": "shots/2-angier-springs-start.jpg",
@@ -3858,6 +3917,9 @@
      "yaw": -1,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 44488,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3873,6 +3935,9 @@
      "yaw": 2.164,
      "state": "rolling",
      "groundId": "w9273319",
+     "bytes": 33608,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3888,13 +3953,16 @@
      "yaw": 1.498,
      "state": "rolling",
      "groundId": "w502484220",
+     "bytes": 32924,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:23:10.803Z"
    }
   },
   "2-ralph-bridge-handoff": {
@@ -3973,10 +4041,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 602
+    "ms": 575
    },
    "frames": 292,
-   "wallMs": 41884,
+   "wallMs": 39214,
    "shots": [
     {
      "file": "shots/2-ralph-bridge-handoff-start.jpg",
@@ -3991,6 +4059,9 @@
      "yaw": -0.875,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 44083,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4006,6 +4077,9 @@
      "yaw": -0.875,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 45307,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4021,13 +4095,16 @@
      "yaw": -0.924,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40356,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:23:50.810Z"
    }
   },
   "2-ralph-bridge-northbound": {
@@ -4106,10 +4183,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 578
+    "ms": 568
    },
    "frames": 292,
-   "wallMs": 57034,
+   "wallMs": 53690,
    "shots": [
     {
      "file": "shots/2-ralph-bridge-northbound-start.jpg",
@@ -4124,6 +4201,9 @@
      "yaw": 2.239,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40430,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4139,6 +4219,9 @@
      "yaw": 2.267,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 60069,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4154,13 +4237,16 @@
      "yaw": 2.27,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 50681,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:24:45.242Z"
    }
   },
   "2-comparison-75m": {
@@ -4239,10 +4325,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 424
+    "ms": 428
    },
    "frames": 188,
-   "wallMs": 24832,
+   "wallMs": 23608,
    "shots": [
     {
      "file": "shots/2-comparison-75m-start.jpg",
@@ -4257,6 +4343,9 @@
      "yaw": 2.564,
      "state": "rolling",
      "groundId": "w182470306",
+     "bytes": 39237,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4272,6 +4361,9 @@
      "yaw": 1.228,
      "state": "rolling",
      "groundId": "w182470306",
+     "bytes": 41999,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4287,13 +4379,16 @@
      "yaw": 2.557,
      "state": "rolling",
      "groundId": "w182470301",
+     "bytes": 39306,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:25:09.443Z"
    }
   },
   "3-comparison-75m": {
@@ -4376,10 +4471,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 625
+    "ms": 548
    },
    "frames": 121,
-   "wallMs": 16711,
+   "wallMs": 16105,
    "shots": [
     {
      "file": "shots/3-comparison-75m-start.jpg",
@@ -4394,6 +4489,9 @@
      "yaw": -0.848,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 50628,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4409,6 +4507,9 @@
      "yaw": -0.868,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 50039,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4424,13 +4525,16 @@
      "yaw": -0.897,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 46055,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:25:26.278Z"
    }
   },
   "3-ralph-northbound": {
@@ -4474,7 +4578,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.07,
+   "maxOffLine": 0.37,
    "station": null,
    "breaks": [],
    "packages": {
@@ -4513,10 +4617,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 574
+    "ms": 586
    },
    "frames": 183,
-   "wallMs": 32217,
+   "wallMs": 30930,
    "shots": [
     {
      "file": "shots/3-ralph-northbound-start.jpg",
@@ -4531,6 +4635,9 @@
      "yaw": 2.143,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37466,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4546,6 +4653,9 @@
      "yaw": 2.239,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 49169,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4561,13 +4671,16 @@
      "yaw": 2.295,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 58769,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:25:57.967Z"
    }
   },
   "3-corridor-to-spawn": {
@@ -4611,7 +4724,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.11,
+   "maxOffLine": 0.41,
    "station": null,
    "breaks": [],
    "packages": {
@@ -4650,10 +4763,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 539
+    "ms": 459
    },
    "frames": 433,
-   "wallMs": 60544,
+   "wallMs": 52427,
    "shots": [
     {
      "file": "shots/3-corridor-to-spawn-start.jpg",
@@ -4668,6 +4781,9 @@
      "yaw": -0.867,
      "state": "rolling",
      "groundId": "w83291376",
+     "bytes": 57280,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4683,6 +4799,9 @@
      "yaw": -1.21,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40010,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4698,13 +4817,16 @@
      "yaw": -1.679,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 42321,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:26:51.028Z"
    }
   },
   "3-original-entry": {
@@ -4740,7 +4862,7 @@
    "seconds": 77,
    "meters": 273.5,
    "finishError": 18.44,
-   "bonks": 1395,
+   "bonks": 1398,
    "slides": 0,
    "falls": 0,
    "respawns": 0,
@@ -4819,10 +4941,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 580
+    "ms": 527
    },
    "frames": 924,
-   "wallMs": 110625,
+   "wallMs": 96638,
    "shots": [
     {
      "file": "shots/3-original-entry-start.jpg",
@@ -4837,6 +4959,9 @@
      "yaw": -1.291,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36500,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4852,6 +4977,9 @@
      "yaw": -1.636,
      "state": "rolling",
      "groundId": "w182470299",
+     "bytes": 35802,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4867,13 +4995,16 @@
      "yaw": 0.229,
      "state": "rolling",
      "groundId": "skatepark:h4w-skatepark",
+     "bytes": 39412,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "BREAK",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:28:28.539Z"
    }
   },
   "3-willoughby-to-skatepark": {
@@ -4956,10 +5087,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 563
+    "ms": 534
    },
    "frames": 544,
-   "wallMs": 62096,
+   "wallMs": 55544,
    "shots": [
     {
      "file": "shots/3-willoughby-to-skatepark-start.jpg",
@@ -4974,6 +5105,9 @@
      "yaw": -1.291,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36499,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -4989,6 +5123,9 @@
      "yaw": -1.641,
      "state": "rolling",
      "groundId": "w182470299",
+     "bytes": 33183,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5004,13 +5141,16 @@
      "yaw": 0.057,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 39628,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:29:24.914Z"
    }
   },
   "3-park-pad": {
@@ -5054,7 +5194,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.02,
+   "maxOffLine": 0.16,
    "station": null,
    "breaks": [],
    "packages": {
@@ -5093,10 +5233,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 537
+    "ms": 452
    },
    "frames": 39,
-   "wallMs": 5681,
+   "wallMs": 4940,
    "shots": [
     {
      "file": "shots/3-park-pad-start.jpg",
@@ -5111,6 +5251,9 @@
      "yaw": 3.107,
      "state": "rolling",
      "groundId": "zone3:skatepark:street-course",
+     "bytes": 29848,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5126,6 +5269,9 @@
      "yaw": 3.132,
      "state": "rolling",
      "groundId": "zone3:skatepark:manual-pad",
+     "bytes": 29936,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5141,13 +5287,16 @@
      "yaw": 3.138,
      "state": "rolling",
      "groundId": "zone3:skatepark:street-course",
+     "bytes": 34188,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:29:30.423Z"
    }
   },
   "3-park-bank": {
@@ -5191,7 +5340,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0,
+   "maxOffLine": 0.15,
    "station": null,
    "breaks": [],
    "packages": {
@@ -5230,10 +5379,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 580
+    "ms": 553
    },
    "frames": 27,
-   "wallMs": 4459,
+   "wallMs": 3960,
    "shots": [
     {
      "file": "shots/3-park-bank-start.jpg",
@@ -5248,6 +5397,9 @@
      "yaw": -1.571,
      "state": "rolling",
      "groundId": "zone3:skatepark:street-course",
+     "bytes": 24295,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5263,6 +5415,9 @@
      "yaw": -1.571,
      "state": "rolling",
      "groundId": "zone3:skatepark:street-course",
+     "bytes": 31500,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5278,13 +5433,16 @@
      "yaw": -1.572,
      "state": "rolling",
      "groundId": "zone3:skatepark:street-course",
+     "bytes": 32312,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:29:35.064Z"
    }
   },
   "3-park-return-to-trail": {
@@ -5367,10 +5525,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 476
+    "ms": 404
    },
    "frames": 163,
-   "wallMs": 21583,
+   "wallMs": 18181,
    "shots": [
     {
      "file": "shots/3-park-return-to-trail-start.jpg",
@@ -5385,6 +5543,9 @@
      "yaw": 0.167,
      "state": "rolling",
      "groundId": "skatepark:h4w-skatepark",
+     "bytes": 35699,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5400,6 +5561,9 @@
      "yaw": -0.228,
      "state": "rolling",
      "groundId": "zone3:skatepark:east-entry",
+     "bytes": 37919,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5415,13 +5579,16 @@
      "yaw": -1.598,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 35183,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:29:53.785Z"
    }
   },
   "3-freedom-east-path": {
@@ -5465,7 +5632,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.42,
+   "maxOffLine": 0.54,
    "station": null,
    "breaks": [],
    "packages": {
@@ -5504,10 +5671,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 872
+    "ms": 627
    },
    "frames": 224,
-   "wallMs": 26225,
+   "wallMs": 22755,
    "shots": [
     {
      "file": "shots/3-freedom-east-path-start.jpg",
@@ -5522,6 +5689,9 @@
      "yaw": -1.568,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 17973,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5537,6 +5707,9 @@
      "yaw": 0.392,
      "state": "rolling",
      "groundId": "w186814444",
+     "bytes": 31813,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5552,13 +5725,16 @@
      "yaw": -0.141,
      "state": "rolling",
      "groundId": "w186814444",
+     "bytes": 31683,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:30:17.366Z"
    }
   },
   "3-freedom-east-return": {
@@ -5641,10 +5817,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 557
+    "ms": 535
    },
    "frames": 213,
-   "wallMs": 35342,
+   "wallMs": 32643,
    "shots": [
     {
      "file": "shots/3-freedom-east-return-start.jpg",
@@ -5659,6 +5835,9 @@
      "yaw": 3.011,
      "state": "rolling",
      "groundId": "w186814444",
+     "bytes": 30826,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5674,6 +5853,9 @@
      "yaw": -2.736,
      "state": "rolling",
      "groundId": "w186814444",
+     "bytes": 42540,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5689,13 +5871,16 @@
      "yaw": 1.566,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 34146,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:30:50.717Z"
    }
   },
   "3-freedom-to-south-seam": {
@@ -5739,7 +5924,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.18,
+   "maxOffLine": 0.52,
    "station": null,
    "breaks": [],
    "packages": {
@@ -5778,10 +5963,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 627
+    "ms": 611
    },
    "frames": 255,
-   "wallMs": 44570,
+   "wallMs": 41106,
    "shots": [
     {
      "file": "shots/3-freedom-to-south-seam-start.jpg",
@@ -5796,6 +5981,9 @@
      "yaw": -1.568,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 30017,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5811,6 +5999,9 @@
      "yaw": -1.831,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 59381,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5826,13 +6017,16 @@
      "yaw": -1.954,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 48988,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:31:32.617Z"
    }
   },
   "3-east-avenue-curb-ramps": {
@@ -5915,10 +6109,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 545
+    "ms": 539
    },
    "frames": 61,
-   "wallMs": 9916,
+   "wallMs": 8601,
    "shots": [
     {
      "file": "shots/3-east-avenue-curb-ramps-start.jpg",
@@ -5933,6 +6127,9 @@
      "yaw": -1.305,
      "state": "rolling",
      "groundId": "w1043074288",
+     "bytes": 34523,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5948,6 +6145,9 @@
      "yaw": -1.335,
      "state": "rolling",
      "groundId": "zone3:east-avenue:crosswalk-return",
+     "bytes": 26764,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -5963,13 +6163,16 @@
      "yaw": 0.243,
      "state": "rolling",
      "groundId": "w1043074287",
+     "bytes": 35823,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:31:41.899Z"
    }
   },
   "3-willoughby-street-to-field": {
@@ -6013,7 +6216,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.29,
+   "maxOffLine": 0.47,
    "station": null,
    "breaks": [],
    "packages": {
@@ -6052,10 +6255,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 515
+    "ms": 462
    },
    "frames": 254,
-   "wallMs": 30472,
+   "wallMs": 28779,
    "shots": [
     {
      "file": "shots/3-willoughby-street-to-field-start.jpg",
@@ -6070,6 +6273,9 @@
      "yaw": -0.003,
      "state": "rolling",
      "groundId": "junction:87.36,89.8",
+     "bytes": 28188,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6085,6 +6291,9 @@
      "yaw": 0.427,
      "state": "rolling",
      "groundId": "w182470307",
+     "bytes": 33609,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6100,13 +6309,16 @@
      "yaw": 0.923,
      "state": "rolling",
      "groundId": "w182470299",
+     "bytes": 35918,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:32:11.299Z"
    }
   },
   "4-comparison": {
@@ -6189,10 +6401,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 575
+    "ms": 541
    },
    "frames": 119,
-   "wallMs": 18642,
+   "wallMs": 18623,
    "shots": [
     {
      "file": "shots/4-comparison-start.jpg",
@@ -6207,6 +6419,9 @@
      "yaw": -2.351,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 42873,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6222,6 +6437,9 @@
      "yaw": -2.38,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 43794,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6237,13 +6455,16 @@
      "yaw": -2.38,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 44248,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:32:30.666Z"
    }
   },
   "4-bridge-to-inman-village": {
@@ -6326,10 +6547,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 477
+    "ms": 505
    },
    "frames": 327,
-   "wallMs": 35327,
+   "wallMs": 33059,
    "shots": [
     {
      "file": "shots/4-bridge-to-inman-village-start.jpg",
@@ -6344,6 +6565,9 @@
      "yaw": -0.002,
      "state": "rolling",
      "groundId": "w44062174",
+     "bytes": 36889,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6359,6 +6583,9 @@
      "yaw": 0.529,
      "state": "rolling",
      "groundId": "w44062166",
+     "bytes": 28719,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6374,13 +6601,16 @@
      "yaw": -1.294,
      "state": "rolling",
      "groundId": "w93729375",
+     "bytes": 30362,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:33:04.429Z"
    }
   },
   "4-bridge-to-inman-village-return": {
@@ -6463,10 +6693,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 409
+    "ms": 408
    },
    "frames": 339,
-   "wallMs": 48004,
+   "wallMs": 45869,
    "shots": [
     {
      "file": "shots/4-bridge-to-inman-village-return-start.jpg",
@@ -6481,6 +6711,9 @@
      "yaw": 1.818,
      "state": "rolling",
      "groundId": "w93729375",
+     "bytes": 36586,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6496,6 +6729,9 @@
      "yaw": -2.605,
      "state": "rolling",
      "groundId": "w44062166",
+     "bytes": 27382,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6511,13 +6747,16 @@
      "yaw": -3.141,
      "state": "rolling",
      "groundId": "w44062174",
+     "bytes": 38214,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:33:50.866Z"
    }
   },
   "4-bridge-to-alaska": {
@@ -6607,10 +6846,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 528
+    "ms": 521
    },
    "frames": 260,
-   "wallMs": 29745,
+   "wallMs": 28175,
    "shots": [
     {
      "file": "shots/4-bridge-to-alaska-start.jpg",
@@ -6625,6 +6864,9 @@
      "yaw": 3.133,
      "state": "rolling",
      "groundId": "w638316217",
+     "bytes": 37829,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6640,6 +6882,9 @@
      "yaw": -3.109,
      "state": "rolling",
      "groundId": "w1510444346",
+     "bytes": 33309,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6655,13 +6900,16 @@
      "yaw": 1.575,
      "state": "rolling",
      "groundId": "w9278236",
+     "bytes": 28878,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:34:19.748Z"
    }
   },
   "4-bridge-to-alaska-return": {
@@ -6751,10 +6999,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 631
+    "ms": 572
    },
    "frames": 306,
-   "wallMs": 40202,
+   "wallMs": 38491,
    "shots": [
     {
      "file": "shots/4-bridge-to-alaska-return-start.jpg",
@@ -6769,6 +7017,9 @@
      "yaw": -1.586,
      "state": "rolling",
      "groundId": "w9278236",
+     "bytes": 32918,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6784,6 +7035,9 @@
      "yaw": 0.032,
      "state": "rolling",
      "groundId": "w1510444346",
+     "bytes": 35541,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6799,13 +7053,16 @@
      "yaw": -0.009,
      "state": "rolling",
      "groundId": "w638316217",
+     "bytes": 45098,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:34:59.014Z"
    }
   },
   "4-alaska-crosswalk": {
@@ -6849,7 +7106,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.01,
+   "maxOffLine": 0.33,
    "station": null,
    "breaks": [],
    "packages": {
@@ -6888,10 +7145,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 409
+    "ms": 429
    },
    "frames": 45,
-   "wallMs": 5167,
+   "wallMs": 5245,
    "shots": [
     {
      "file": "shots/4-alaska-crosswalk-start.jpg",
@@ -6906,6 +7163,9 @@
      "yaw": 1.815,
      "state": "rolling",
      "groundId": "w638312732",
+     "bytes": 32716,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6921,6 +7181,9 @@
      "yaw": 1.806,
      "state": "rolling",
      "groundId": "w41545422",
+     "bytes": 30480,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -6936,13 +7199,16 @@
      "yaw": 1.807,
      "state": "rolling",
      "groundId": "zone4:alaska:east-landing",
+     "bytes": 32826,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:35:04.816Z"
    }
   },
   "4-alaska-crosswalk-return": {
@@ -6986,7 +7252,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.01,
+   "maxOffLine": 0.19,
    "station": null,
    "breaks": [],
    "packages": {
@@ -7025,10 +7291,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 531
+    "ms": 574
    },
    "frames": 40,
-   "wallMs": 6499,
+   "wallMs": 6428,
    "shots": [
     {
      "file": "shots/4-alaska-crosswalk-return-start.jpg",
@@ -7043,6 +7309,9 @@
      "yaw": -1.342,
      "state": "rolling",
      "groundId": "w1510444346",
+     "bytes": 36068,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7058,6 +7327,9 @@
      "yaw": -1.334,
      "state": "rolling",
      "groundId": "w41545422",
+     "bytes": 32805,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7073,13 +7345,16 @@
      "yaw": -1.323,
      "state": "rolling",
      "groundId": "w638312732",
+     "bytes": 34472,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:35:11.974Z"
    }
   },
   "4-bernina-neighborhood": {
@@ -7162,10 +7437,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 613
+    "ms": 621
    },
    "frames": 173,
-   "wallMs": 21914,
+   "wallMs": 21300,
    "shots": [
     {
      "file": "shots/4-bernina-neighborhood-start.jpg",
@@ -7180,6 +7455,9 @@
      "yaw": -1.897,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36133,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7195,6 +7473,9 @@
      "yaw": 2.889,
      "state": "rolling",
      "groundId": "w1431135523",
+     "bytes": 32999,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7210,13 +7491,16 @@
      "yaw": -1.905,
      "state": "rolling",
      "groundId": "w1043074286",
+     "bytes": 38544,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:35:34.083Z"
    }
   },
   "4-bernina-neighborhood-return": {
@@ -7260,7 +7544,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.5,
+   "maxOffLine": 0.57,
    "station": null,
    "breaks": [],
    "packages": {
@@ -7299,10 +7583,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 516
+    "ms": 453
    },
    "frames": 168,
-   "wallMs": 18441,
+   "wallMs": 18862,
    "shots": [
     {
      "file": "shots/4-bernina-neighborhood-return-start.jpg",
@@ -7317,6 +7601,9 @@
      "yaw": 1.236,
      "state": "rolling",
      "groundId": "w1043074286",
+     "bytes": 33232,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7332,6 +7619,9 @@
      "yaw": -0.16,
      "state": "rolling",
      "groundId": "w1043074286",
+     "bytes": 40211,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7347,13 +7637,16 @@
      "yaw": 1.237,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 49220,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:35:53.578Z"
    }
   },
   "4-steel-at-grade-access": {
@@ -7436,10 +7729,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 675
+    "ms": 624
    },
    "frames": 201,
-   "wallMs": 25004,
+   "wallMs": 23738,
    "shots": [
     {
      "file": "shots/4-steel-at-grade-access-start.jpg",
@@ -7454,6 +7747,9 @@
      "yaw": -2.205,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 48449,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7469,6 +7765,9 @@
      "yaw": -0.913,
      "state": "rolling",
      "groundId": "w208783340",
+     "bytes": 30967,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7484,13 +7783,16 @@
      "yaw": 0.543,
      "state": "rolling",
      "groundId": "w44062166",
+     "bytes": 35291,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:36:18.159Z"
    }
   },
   "4-steel-at-grade-access-return": {
@@ -7573,10 +7875,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 689
+    "ms": 724
    },
    "frames": 205,
-   "wallMs": 28110,
+   "wallMs": 30727,
    "shots": [
     {
      "file": "shots/4-steel-at-grade-access-return-start.jpg",
@@ -7591,6 +7893,9 @@
      "yaw": -2.548,
      "state": "rolling",
      "groundId": "w44062166",
+     "bytes": 30098,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7606,6 +7911,9 @@
      "yaw": 2.22,
      "state": "rolling",
      "groundId": "w208783340",
+     "bytes": 37734,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7621,13 +7929,16 @@
      "yaw": 0.938,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 48539,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:36:49.817Z"
    }
   },
   "4-freedom-park-to-sampson": {
@@ -7710,10 +8021,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 574
+    "ms": 550
    },
    "frames": 169,
-   "wallMs": 23236,
+   "wallMs": 23028,
    "shots": [
     {
      "file": "shots/4-freedom-park-to-sampson-start.jpg",
@@ -7728,6 +8039,9 @@
      "yaw": -2.574,
      "state": "rolling",
      "groundId": "w44851091",
+     "bytes": 30482,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7743,6 +8057,9 @@
      "yaw": -2.542,
      "state": "rolling",
      "groundId": "w44851091",
+     "bytes": 28857,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7758,13 +8075,16 @@
      "yaw": -1.784,
      "state": "rolling",
      "groundId": "w30977521",
+     "bytes": 37405,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:37:13.596Z"
    }
   },
   "4-freedom-park-to-sampson-return": {
@@ -7847,10 +8167,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 585
+    "ms": 638
    },
    "frames": 170,
-   "wallMs": 20145,
+   "wallMs": 21653,
    "shots": [
     {
      "file": "shots/4-freedom-park-to-sampson-return-start.jpg",
@@ -7865,6 +8185,9 @@
      "yaw": 1.35,
      "state": "rolling",
      "groundId": "w30977521",
+     "bytes": 35102,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7880,6 +8203,9 @@
      "yaw": 0.561,
      "state": "rolling",
      "groundId": "w44851091",
+     "bytes": 33587,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -7895,13 +8221,16 @@
      "yaw": 0.562,
      "state": "rolling",
      "groundId": "w44851091",
+     "bytes": 30091,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:37:36.082Z"
    }
   },
   "4-montag-access": {
@@ -7984,10 +8313,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 545
+    "ms": 807
    },
    "frames": 97,
-   "wallMs": 13149,
+   "wallMs": 15317,
    "shots": [
     {
      "file": "shots/4-montag-access-start.jpg",
@@ -8002,6 +8331,9 @@
      "yaw": -2.38,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40197,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8017,6 +8349,9 @@
      "yaw": -0.589,
      "state": "rolling",
      "groundId": "w1431135522",
+     "bytes": 29931,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8032,13 +8367,16 @@
      "yaw": 0.013,
      "state": "rolling",
      "groundId": "w9239208",
+     "bytes": 30917,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:37:52.379Z"
    }
   },
   "4-montag-access-return": {
@@ -8121,10 +8459,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 648
+    "ms": 767
    },
    "frames": 83,
-   "wallMs": 12844,
+   "wallMs": 15135,
    "shots": [
     {
      "file": "shots/4-montag-access-return-start.jpg",
@@ -8139,6 +8477,9 @@
      "yaw": -2.948,
      "state": "rolling",
      "groundId": "w9239208",
+     "bytes": 36175,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8154,6 +8495,9 @@
      "yaw": 2.386,
      "state": "rolling",
      "groundId": "w1431135522",
+     "bytes": 41632,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8169,13 +8513,16 @@
      "yaw": 0.761,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 28060,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:38:08.504Z"
    }
   },
   "4-through-zone": {
@@ -8219,7 +8566,7 @@
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 0.13,
+   "maxOffLine": 0.19,
    "station": null,
    "breaks": [],
    "packages": {
@@ -8258,10 +8605,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 567
+    "ms": 595
    },
    "frames": 535,
-   "wallMs": 74529,
+   "wallMs": 78556,
    "shots": [
     {
      "file": "shots/4-through-zone-start.jpg",
@@ -8276,6 +8623,9 @@
      "yaw": -1.95,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 35268,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8291,6 +8641,9 @@
      "yaw": -2.379,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 45574,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8306,13 +8659,16 @@
      "yaw": -2.464,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 41934,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:39:27.946Z"
    }
   },
   "5-dobbsEast": {
@@ -8391,11 +8747,11 @@
     ]
    },
    "settle": {
-    "frames": 19,
-    "ms": 2007
+    "frames": 18,
+    "ms": 2084
    },
    "frames": 895,
-   "wallMs": 108720,
+   "wallMs": 125871,
    "shots": [
     {
      "file": "shots/5-dobbsEast-start.jpg",
@@ -8410,6 +8766,9 @@
      "yaw": -0.017,
      "state": "rolling",
      "groundId": "w1386528071",
+     "bytes": 39706,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8425,6 +8784,9 @@
      "yaw": -0.029,
      "state": "rolling",
      "groundId": "junction:-277.87,587.33",
+     "bytes": 30354,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8440,13 +8802,16 @@
      "yaw": -2.083,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36266,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:41:36.298Z"
    }
   },
   "5-dobbsWest": {
@@ -8526,10 +8891,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 545
+    "ms": 587
    },
    "frames": 919,
-   "wallMs": 94025,
+   "wallMs": 105409,
    "shots": [
     {
      "file": "shots/5-dobbsWest-start.jpg",
@@ -8544,6 +8909,9 @@
      "yaw": 1.06,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36268,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8559,6 +8927,9 @@
      "yaw": 3.107,
      "state": "rolling",
      "groundId": "junction:-277.87,587.33",
+     "bytes": 25034,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8574,13 +8945,16 @@
      "yaw": 3.122,
      "state": "rolling",
      "groundId": "w1386528071",
+     "bytes": 24543,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:43:22.666Z"
    }
   },
   "5-mcGruderEast": {
@@ -8660,10 +9034,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 546
+    "ms": 555
    },
    "frames": 599,
-   "wallMs": 69889,
+   "wallMs": 75287,
    "shots": [
     {
      "file": "shots/5-mcGruderEast-start.jpg",
@@ -8678,6 +9052,9 @@
      "yaw": -0.026,
      "state": "rolling",
      "groundId": "w1386521191",
+     "bytes": 34616,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8693,6 +9070,9 @@
      "yaw": -0.025,
      "state": "rolling",
      "groundId": "w1386521191",
+     "bytes": 34503,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8708,13 +9088,16 @@
      "yaw": -1.857,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 39658,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:44:38.835Z"
    }
   },
   "5-mcGruderWest": {
@@ -8794,10 +9177,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 538
+    "ms": 554
    },
    "frames": 614,
-   "wallMs": 60801,
+   "wallMs": 61078,
    "shots": [
     {
      "file": "shots/5-mcGruderWest-start.jpg",
@@ -8812,6 +9195,9 @@
      "yaw": 1.28,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 42914,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8827,6 +9213,9 @@
      "yaw": 3.117,
      "state": "rolling",
      "groundId": "w1386521191",
+     "bytes": 33513,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8842,13 +9231,16 @@
      "yaw": 3.121,
      "state": "rolling",
      "groundId": "w1386521191",
+     "bytes": 28760,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:45:40.717Z"
    }
   },
   "5-sampsonCross": {
@@ -8928,10 +9320,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 592
+    "ms": 543
    },
    "frames": 76,
-   "wallMs": 10944,
+   "wallMs": 10879,
    "shots": [
     {
      "file": "shots/5-sampsonCross-start.jpg",
@@ -8946,6 +9338,9 @@
      "yaw": -0.089,
      "state": "rolling",
      "groundId": "w1384422449",
+     "bytes": 29901,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8961,6 +9356,9 @@
      "yaw": -0.353,
      "state": "rolling",
      "groundId": "w1386510623",
+     "bytes": 25178,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -8976,13 +9374,16 @@
      "yaw": -1.608,
      "state": "rolling",
      "groundId": "w1390910905",
+     "bytes": 25663,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:45:52.303Z"
    }
   },
   "5-krogSeam": {
@@ -9062,10 +9463,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 453
+    "ms": 458
    },
    "frames": 168,
-   "wallMs": 19100,
+   "wallMs": 18479,
    "shots": [
     {
      "file": "shots/5-krogSeam-start.jpg",
@@ -9080,6 +9481,9 @@
      "yaw": -1.862,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 38658,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9095,6 +9499,9 @@
      "yaw": -1.79,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 43651,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9110,13 +9517,16 @@
      "yaw": -1.739,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 39503,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:46:11.389Z"
    }
   },
   "5-comparison": {
@@ -9196,10 +9606,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 572
+    "ms": 567
    },
    "frames": 107,
-   "wallMs": 13869,
+   "wallMs": 13458,
    "shots": [
     {
      "file": "shots/5-comparison-start.jpg",
@@ -9214,6 +9624,9 @@
      "yaw": -2.177,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 33677,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9229,6 +9642,9 @@
      "yaw": -2.082,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37336,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9244,13 +9660,16 @@
      "yaw": -2.003,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 45435,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:46:25.574Z"
    }
   },
   "6-trailSouth": {
@@ -9330,10 +9749,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 547
+    "ms": 564
    },
    "frames": 180,
-   "wallMs": 23851,
+   "wallMs": 23270,
    "shots": [
     {
      "file": "shots/6-trailSouth-start.jpg",
@@ -9348,6 +9767,9 @@
      "yaw": -2.463,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37153,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9363,6 +9785,9 @@
      "yaw": -2.399,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 45221,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9378,13 +9803,16 @@
      "yaw": -2.243,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37975,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:46:49.604Z"
    }
   },
   "6-trailNorth": {
@@ -9464,10 +9892,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 525
+    "ms": 542
    },
    "frames": 178,
-   "wallMs": 23521,
+   "wallMs": 23371,
    "shots": [
     {
      "file": "shots/6-trailNorth-start.jpg",
@@ -9482,6 +9910,9 @@
      "yaw": 0.902,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 36410,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9497,6 +9928,9 @@
      "yaw": 0.756,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 48395,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9512,13 +9946,16 @@
      "yaw": 0.676,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40905,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:47:13.676Z"
    }
   },
   "6-curveWalk": {
@@ -9598,10 +10035,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 504
+    "ms": 521
    },
    "frames": 216,
-   "wallMs": 25483,
+   "wallMs": 25320,
    "shots": [
     {
      "file": "shots/6-curveWalk-start.jpg",
@@ -9616,6 +10053,9 @@
      "yaw": 1.388,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 37319,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9631,6 +10071,9 @@
      "yaw": -0.994,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 24262,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9646,13 +10089,16 @@
      "yaw": -0.742,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 23764,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:47:39.692Z"
    }
   },
   "6-curveWalkBack": {
@@ -9732,10 +10178,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 525
+    "ms": 531
    },
    "frames": 213,
-   "wallMs": 28176,
+   "wallMs": 26262,
    "shots": [
     {
      "file": "shots/6-curveWalkBack-start.jpg",
@@ -9750,6 +10196,9 @@
      "yaw": 2.396,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 30940,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9765,6 +10214,9 @@
      "yaw": 2.297,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 25519,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9780,13 +10232,16 @@
      "yaw": -1.754,
      "state": "rolling",
      "groundId": "inman-curve-sidewalk",
+     "bytes": 33792,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:48:06.664Z"
    }
   },
   "6-houseWalk": {
@@ -9866,10 +10321,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 638
+    "ms": 636
    },
    "frames": 171,
-   "wallMs": 25402,
+   "wallMs": 22243,
    "shots": [
     {
      "file": "shots/6-houseWalk-start.jpg",
@@ -9884,6 +10339,9 @@
      "yaw": -2.385,
      "state": "rolling",
      "groundId": "w211062141",
+     "bytes": 30694,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9899,6 +10357,9 @@
      "yaw": -0.845,
      "state": "rolling",
      "groundId": "inman-townhome-sidewalk",
+     "bytes": 26993,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -9914,13 +10375,16 @@
      "yaw": -0.669,
      "state": "rolling",
      "groundId": "inman-townhome-sidewalk",
+     "bytes": 21223,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:48:29.732Z"
    }
   },
   "6-eastToTrail": {
@@ -10000,10 +10464,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 533
+    "ms": 430
    },
    "frames": 420,
-   "wallMs": 59934,
+   "wallMs": 50645,
    "shots": [
     {
      "file": "shots/6-eastToTrail-start.jpg",
@@ -10018,6 +10482,9 @@
      "yaw": 2.25,
      "state": "rolling",
      "groundId": "w1384938388",
+     "bytes": 33163,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10033,6 +10500,9 @@
      "yaw": 2.299,
      "state": "rolling",
      "groundId": "w1384938389",
+     "bytes": 33050,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10048,13 +10518,16 @@
      "yaw": -2.407,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40368,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:49:20.996Z"
    }
   },
   "6-trailToEast": {
@@ -10134,10 +10607,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 730
+    "ms": 623
    },
    "frames": 354,
-   "wallMs": 46789,
+   "wallMs": 39821,
    "shots": [
     {
      "file": "shots/6-trailToEast-start.jpg",
@@ -10152,6 +10625,9 @@
      "yaw": -2.407,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 42716,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10167,6 +10643,9 @@
      "yaw": 0.708,
      "state": "rolling",
      "groundId": "w334597491",
+     "bytes": 25105,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10182,13 +10661,16 @@
      "yaw": -0.839,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 32094,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:50:01.692Z"
    }
   },
   "6-lakeAvenue": {
@@ -10269,11 +10751,11 @@
     ]
    },
    "settle": {
-    "frames": 19,
-    "ms": 2376
+    "frames": 18,
+    "ms": 2056
    },
    "frames": 670,
-   "wallMs": 79973,
+   "wallMs": 78266,
    "shots": [
     {
      "file": "shots/6-lakeAvenue-start.jpg",
@@ -10288,6 +10770,9 @@
      "yaw": -2.41,
      "state": "rolling",
      "groundId": "w742982443",
+     "bytes": 35643,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10303,6 +10788,9 @@
      "yaw": -2.444,
      "state": "rolling",
      "groundId": "w742982443",
+     "bytes": 29485,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10318,13 +10806,16 @@
      "yaw": -2.493,
      "state": "rolling",
      "groundId": "w1384816631",
+     "bytes": 33696,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:51:22.315Z"
    }
   },
   "6-lakeCross": {
@@ -10406,10 +10897,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 394
+    "ms": 428
    },
    "frames": 253,
-   "wallMs": 28703,
+   "wallMs": 31329,
    "shots": [
     {
      "file": "shots/6-lakeCross-start.jpg",
@@ -10424,6 +10915,9 @@
      "yaw": 1.554,
      "state": "rolling",
      "groundId": "w1384831585",
+     "bytes": 36247,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10439,6 +10933,9 @@
      "yaw": 1.556,
      "state": "rolling",
      "groundId": "w1384831585",
+     "bytes": 39598,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10454,13 +10951,16 @@
      "yaw": 0.833,
      "state": "rolling",
      "groundId": "w93729374",
+     "bytes": 29665,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:51:54.232Z"
    }
   },
   "6-ashlandWest": {
@@ -10542,10 +11042,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 616
+    "ms": 715
    },
    "frames": 283,
-   "wallMs": 38392,
+   "wallMs": 40976,
    "shots": [
     {
      "file": "shots/6-ashlandWest-start.jpg",
@@ -10560,6 +11060,9 @@
      "yaw": -2.947,
      "state": "rolling",
      "groundId": "junction:98.05,718.25",
+     "bytes": 21620,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10575,6 +11078,9 @@
      "yaw": -2.95,
      "state": "rolling",
      "groundId": "w1384940340",
+     "bytes": 26539,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10590,13 +11096,16 @@
      "yaw": 2.992,
      "state": "rolling",
      "groundId": "w1384940340",
+     "bytes": 32203,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:52:36.198Z"
    }
   },
   "6-comparison": {
@@ -10678,10 +11187,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 576
+    "ms": 533
    },
    "frames": 107,
-   "wallMs": 14387,
+   "wallMs": 14993,
    "shots": [
     {
      "file": "shots/6-comparison-start.jpg",
@@ -10696,6 +11205,9 @@
      "yaw": -2.442,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40015,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10711,6 +11223,9 @@
      "yaw": -2.407,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 46962,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10726,13 +11241,16 @@
      "yaw": -2.298,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 37935,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:52:51.881Z"
    }
   },
   "7-seamToKrog": {
@@ -10818,10 +11336,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 474
+    "ms": 517
    },
    "frames": 164,
-   "wallMs": 20360,
+   "wallMs": 19672,
    "shots": [
     {
      "file": "shots/7-seamToKrog-start.jpg",
@@ -10836,6 +11354,9 @@
      "yaw": -1.861,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 38655,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10851,6 +11372,9 @@
      "yaw": -1.79,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 44344,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10866,13 +11390,16 @@
      "yaw": -1.739,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 39817,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:53:12.254Z"
    }
   },
   "7-comparison": {
@@ -10958,10 +11485,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 457
+    "ms": 462
    },
    "frames": 106,
-   "wallMs": 14488,
+   "wallMs": 13480,
    "shots": [
     {
      "file": "shots/7-comparison-start.jpg",
@@ -10976,6 +11503,9 @@
      "yaw": -1.79,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 40005,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -10991,6 +11521,9 @@
      "yaw": -1.74,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 39650,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11006,13 +11539,16 @@
      "yaw": -1.739,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 38952,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:53:26.320Z"
    }
   },
   "7-crossingMarketSouth": {
@@ -11098,10 +11634,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 562
+    "ms": 453
    },
    "frames": 460,
-   "wallMs": 53082,
+   "wallMs": 53821,
    "shots": [
     {
      "file": "shots/7-crossingMarketSouth-start.jpg",
@@ -11116,6 +11652,9 @@
      "yaw": -1.729,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 39235,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11131,6 +11670,9 @@
      "yaw": -1.681,
      "state": "rolling",
      "groundId": "w742982435",
+     "bytes": 24319,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11146,13 +11688,16 @@
      "yaw": -1.486,
      "state": "rolling",
      "groundId": "w742982435",
+     "bytes": 22280,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:54:20.820Z"
    }
   },
   "7-marketCanopy": {
@@ -11238,10 +11783,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 423
+    "ms": 449
    },
    "frames": 348,
-   "wallMs": 41052,
+   "wallMs": 39951,
    "shots": [
     {
      "file": "shots/7-marketCanopy-start.jpg",
@@ -11256,6 +11801,9 @@
      "yaw": -1.729,
      "state": "rolling",
      "groundId": "w83291377",
+     "bytes": 39246,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11271,6 +11819,9 @@
      "yaw": -0.083,
      "state": "rolling",
      "groundId": "w742982437",
+     "bytes": 30801,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11286,13 +11837,16 @@
      "yaw": -1.921,
      "state": "rolling",
      "groundId": "zone7-market-forecourt",
+     "bytes": 22611,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:55:01.439Z"
    }
   },
   "7-krogToSouthTrail": {
@@ -11378,10 +11932,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 486
+    "ms": 495
    },
    "frames": 177,
-   "wallMs": 18263,
+   "wallMs": 17471,
    "shots": [
     {
      "file": "shots/7-krogToSouthTrail-start.jpg",
@@ -11396,6 +11950,9 @@
      "yaw": -1.739,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 37336,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11411,6 +11968,9 @@
      "yaw": -1.739,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 43766,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11426,13 +11986,16 @@
      "yaw": -1.731,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 30468,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:55:19.544Z"
    }
   },
   "7-studioplex": {
@@ -11519,10 +12082,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 422
+    "ms": 416
    },
    "frames": 225,
-   "wallMs": 22560,
+   "wallMs": 21612,
    "shots": [
     {
      "file": "shots/7-studioplex-start.jpg",
@@ -11537,6 +12100,9 @@
      "yaw": -1.738,
      "state": "rolling",
      "groundId": "w1043756762",
+     "bytes": 38648,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11552,6 +12118,9 @@
      "yaw": 2.998,
      "state": "rolling",
      "groundId": "w1396654868",
+     "bytes": 33260,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11567,13 +12136,16 @@
      "yaw": 3.11,
      "state": "rolling",
      "groundId": "w1396654868",
+     "bytes": 27856,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:55:41.718Z"
    }
   },
   "7-auburn": {
@@ -11610,14 +12182,14 @@
    "meters": 268.4,
    "finishError": 0.09,
    "bonks": 0,
-   "slides": 54,
+   "slides": 56,
    "falls": 0,
    "respawns": 0,
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 3.37,
+   "maxOffLine": 3.73,
    "station": null,
    "breaks": [],
    "packages": {
@@ -11660,10 +12232,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 440
+    "ms": 464
    },
    "frames": 489,
-   "wallMs": 42901,
+   "wallMs": 42367,
    "shots": [
     {
      "file": "shots/7-auburn-start.jpg",
@@ -11678,6 +12250,9 @@
      "yaw": -2.411,
      "state": "rolling",
      "groundId": "w1390892437",
+     "bytes": 27687,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11693,6 +12268,9 @@
      "yaw": -2.402,
      "state": "rolling",
      "groundId": "w1390892437",
+     "bytes": 30813,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11708,13 +12286,16 @@
      "yaw": -3.142,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 28040,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:56:24.764Z"
    }
   },
   "7-euclid": {
@@ -11751,14 +12332,14 @@
    "meters": 194.9,
    "finishError": 0.05,
    "bonks": 0,
-   "slides": 50,
+   "slides": 55,
    "falls": 0,
    "respawns": 0,
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
    "outOfView": 0,
-   "maxOffLine": 2.94,
+   "maxOffLine": 3.24,
    "station": null,
    "breaks": [],
    "packages": {
@@ -11801,10 +12382,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 402
+    "ms": 432
    },
    "frames": 372,
-   "wallMs": 35771,
+   "wallMs": 37202,
    "shots": [
     {
      "file": "shots/7-euclid-start.jpg",
@@ -11819,6 +12400,9 @@
      "yaw": -2.462,
      "state": "rolling",
      "groundId": "w1384906428",
+     "bytes": 34309,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11834,6 +12418,9 @@
      "yaw": -2.462,
      "state": "rolling",
      "groundId": "w1384906428",
+     "bytes": 36620,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -11849,13 +12436,16 @@
      "yaw": -3.142,
      "state": "rolling",
      "groundId": "ground",
+     "bytes": 25234,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
    "verdict": "CLEAN",
    "run": {
-    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-    "date": "2026-12-19T17:04:12.403Z"
+    "commit": "8c8a73b01a25b5338c5e4fbe05e3e79648a36323",
+    "date": "2026-12-19T19:57:02.579Z"
    }
   },
   "fallback-south": {

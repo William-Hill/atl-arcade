@@ -5202,6 +5202,8 @@ Decisions:
 - The spec writes to the Playwright output directory. `CONTINUITY_OUT` selects another directory. Reason: a normal run must not change files of the checkout.
 - A visible object with no collider is not a break for the ride check, because the skater does not stop. The Freedom Parkway pier on the trail line (#724) was found in the pictures. `scripts/zones/ponce-krog-line-probe.mjs` is a ray sweep of the main trail line for such objects. It is a probe, not a test in the spec: the object names that are permitted on the line (for example a fact card) are not a stable list yet.
 
-Results (headless Chromium, SwiftShader software renderer, no real GPU): the 2 main legs are clean (2,043.7 m and 2,043.8 m, 0 bonk ticks); 10 of 11 turn-backs and 67 of 68 side paths are clean; the 2 fallback rides are the same as the loaded rides (0.0000 m). New issues: #724, #725, #726.
+Results (headless Chromium, SwiftShader software renderer, no real GPU): the 2 main legs are clean (2,043.7 m and 2,043.8 m, 0 bonk ticks); 10 of 11 turn-backs and 67 of 68 side paths are clean; the 2 fallback rides are the same as the loaded rides (0.0000 m). New issues: #724, #725, #726, #731.
+
+After review (same day): a package that is not ready at the end of a ride is a break; each ride in `results.json` has the revision of its run; a picture that one object fills fails the test unless `KNOWN_VIEWS` names an issue. Reason for the last rule: `main` moved during the work, and on the merged `main` the camera goes into a tree on the side path `1-comparison` (#731). Each test of the spec passed again on the merged `main`.
 
 NOT verified: see the list in `reports/ponce-krog-continuity/README.md` (the phone part, the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite).

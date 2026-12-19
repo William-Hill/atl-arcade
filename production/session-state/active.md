@@ -17,7 +17,7 @@ Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No gam
 | The rides in the game, the pictures, the fallback rides | `e2e/ponce-krog-continuity.spec.js` | Playwright, this spec only (software renderer, no real GPU) |
 | Ray sweep of the trail line | `scripts/zones/ponce-krog-line-probe.mjs` | 1 run; 1 world object on the line |
 
-New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer turn on the grade south of Ralph McGill), #726 (planter on the mapped west entry of the skatepark pad).
+New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer turn on the grade south of Ralph McGill), #726 (planter on the mapped west entry of the skatepark pad), #731 (camera in a tree on the side path `1-comparison`, on the merged `main`).
 
 NOT verified: the phone part (#469), the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite. #477 stays open.
 

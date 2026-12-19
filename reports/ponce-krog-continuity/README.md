@@ -1,18 +1,19 @@
 # Ponce City Market to Krog Street continuity, desktop part (#477)
 
-Run on 2026-12-19. Game code: `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). The 2 full route rides and the 2 fallback rides were run again on the merge with that revision (`197bc076`), with the same result. The turn-backs and the side paths were not run again on it. `meta.commit` in `results.json` is the commit of that last run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
+Run on 2026-12-19. The work started on `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). Each test of the spec ran again on the merge with that revision, and each one passed. The numbers and the pictures of this report are from those last runs. The `run` field of each ride in `results.json` has the revision of its run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
 
 ## Result
 
 The skater rides the full Eastside route from Ponce City Market to Krog Street, and back, with no break: no stop, no fall through the ground, no wall, and no art package that fails to load. Each of the 5 package boundaries can be crossed and crossed back. 67 of the 68 side path rides are clean.
 
-Three faults were found. Each one has an issue.
+Four faults were found. Each one has an issue.
 
 | Fault | Where (local meters: x east, y up, z south) | Heading | Picture | Issue |
 | --- | --- | --- | --- | --- |
 | A pier of the Freedom Parkway bridge model stands in the middle of the trail. It has no collider on the trail, so the skater rides through it. It hides the skater and fills the camera. | (335.87, 25.38, 42.33), 1,068 m from Ponce City Market | Each direction on the trail (yaw -1.57 rad southbound) | [pier-south-1068](probe/pier-south-1068.jpg) · [1070](probe/pier-south-1070.jpg) · [1072](probe/pier-south-1072.jpg) · [1074](probe/pier-south-1074.jpg) | #724 |
 | BRAKE and steer on the grade south of the Ralph McGill bridge does not turn the skater round. The ride `turn--275` ends 82.1 m from its planned end. The route is open: the carve turn-back at the same place is clean. | Stop at (253.28, 22.68, -268.16); end at (278.93, 22.07, -229.87) | yaw -0.894 rad (-51 degrees) at the stop | [start](shots/turn--275-start.jpg) · [turn](shots/turn--275-turn.jpg) · [end](shots/turn--275-end.jpg) | #725 |
 | The mapped west entry of the Thomas Taylor Memorial Skatepark pad runs into a planter. The ride `3-original-entry` stops for 29.8 s and ends 18.44 m from the mapped end. A way round exists: `3-willoughby-to-skatepark` is clean. | (258.66, 24.31, -1.55) | yaw 0.186 rad (11 degrees) | [end](shots/3-original-entry-end.jpg) | #726 |
+| On the side path `1-comparison` the follow camera goes into the leaves of a tree, and the leaves fill the view. The ride is clean. The fault came with the camera change of #722: on `2e244e7f` the same picture shows the skater. | Skater at (-48.14, 14.26, -724.73) | yaw 3.127 rad (to the west) | [1-comparison-middle](shots/1-comparison-middle.jpg) | #731 |
 
 The first fault is not a break by the rule of the ride check (the skater does not stop). The pictures showed it, and a ray sweep of the trail line confirmed it.
 
@@ -43,6 +44,7 @@ The 81 rides with the packages on cover 15,072 m and 145,462 sim ticks (40.4 min
 - Clock: the stepped capture clock at 12 frames for each second of game time (5 sim ticks for each frame). The result does not change with the speed of the renderer.
 - Settings: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5. The ride view is 320 x 180. At 1280 x 720 the software renderer needs 2.5 s for one frame at quality `high` and 0.6 s at quality `phone`, so the rides use quality `phone` and a small view.
 - Pictures: the game canvas (no HUD) at 640 x 360. The main legs have a picture at each 75 m and at the end. The other rides have a picture at the start, the middle (or the turn) and the end. All 353 pictures were looked at on contact sheets.
+- Pictures: a picture that one object fills (less than 8 kB as a JPEG) fails the test, unless `KNOWN_VIEWS` in the spec names an issue for it. This rule found #731.
 - Known breaks: `KNOWN_BREAKS` in the spec and in the Vitest file names each break and its issue. A new break fails the test. A known break that is gone also fails the test, so the line is removed with the fix.
 
 ## Other observations (no issue opened)
@@ -51,9 +53,9 @@ These are not breaks by the rule above. They are recorded for the owner of each 
 
 | Observation | Ride and place |
 | --- | --- |
-| The projected skater is out of the view for 2 to 4 frames, and one picture shows the camera inside the skater model. PR #615 recorded the same camera fault at the North Avenue approach. | `1-approach` (4 frames), `1-return` (2), `1-comparison` (3); [picture](shots/1-comparison-middle.jpg) |
+| The projected skater is out of the view for 1 frame. On `2e244e7f` the zone 1 rides had 2 to 4 such frames; on the merged `main` they have none. | `turn--670` (1 frame) |
 | A snag with no stop on the Alaska approach. | `4-bridge-to-alaska`: 1 bonk tick and 15 slide ticks, first bonk at (115.07, 32.90, 369.24). `4-bridge-to-alaska-return`: 27 bonk ticks and 3 slide ticks, first bonk at (114.93, 32.90, 369.24) |
-| The skater slides along the edge fence of the level at the end of the ride. The fence is the planned end of the map. | `7-auburn` (54 slide ticks), `7-euclid` (50 slide ticks); [picture](shots/7-auburn-end.jpg) |
+| The skater slides along the edge fence of the level at the end of the ride. The fence is the planned end of the map. | `7-auburn` (56 slide ticks), `7-euclid` (55 slide ticks); [picture](shots/7-auburn-end.jpg) |
 | One slide tick. | `turn--275`, `turn--275-carve`, `4-steel-at-grade-access-return` (end error 0.70 m), `6-trailToEast` |
 | The ride starts beside a parked car and the camera is against the car body. | `4-steel-at-grade-access-return`; [picture](shots/4-steel-at-grade-access-return-start.jpg) |
 | Some crowd members show as figures with box bodies at quality `phone`. This report does not judge it. | For example [north-0675](shots/north-0675.jpg) |

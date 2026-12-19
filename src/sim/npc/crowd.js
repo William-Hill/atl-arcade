@@ -295,7 +295,12 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null 
 // not in the overlap test, so a skater never freezes the crowd. `focus` is
 // the camera [x, z]: with it, an NPC far from the camera and Nia steps less
 // often (CROWD.far); without it (the tests), every NPC steps on every tick.
-export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } = {}) {
+// `probe` is an optional createPhaseCost() of src/sim/phase-cost.js (#496):
+// it gets the time of each phase of the step. It does not change the step.
+// `far` is the list of far-step bands; an empty list turns the far-step off
+// (the tests and the bench compare the two).
+export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, probe = null, far = CROWD.far } = {}) {
+  probe?.begin();
   const { lines } = crowd;
   const full = dt;
   const viewers = focus ? [focus] : [];
@@ -309,8 +314,9 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
 
   for (let i = 0; i < list.length; i += 1) {
     const n = list[i];
-    const stride = viewers.length ? farStride(viewerDistance(n.x, n.z, viewers), CROWD.far) : 1;
+    const stride = viewers.length ? farStride(viewerDistance(n.x, n.z, viewers), far) : 1;
     if (!stepsOnTick(crowd.tick, n.id, stride)) continue;
+    probe?.mark("other");
     dt = full * stride;
     const line = lines[n.line];
     const maxOff = line.halfWidth - n.radius;
@@ -349,6 +355,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
       want = Math.min(want, Math.max(0, Math.max(0, otherAlong) + (gap - 1.5) * 0.8));
       if (otherAlong < n.cruise * 0.85) blocked = true;
     }
+    probe?.mark("proximity");
     // Pass in the middle lane, but not when an NPC comes the other way.
     if (blocked && !oncoming) target = n.dir * line.passLane;
     if (oncoming) target = n.dir * maxOff;
@@ -372,6 +379,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
       want = Math.min(want, plan.want);
     }
     target = clamp(target, -maxOff, maxOff);
+    probe?.mark("decide");
 
     const accel = CROWD.accel * dt;
     n.speed = clamp(want, n.speed - accel, n.speed + accel);
@@ -395,7 +403,10 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     let moved = false;
     for (const [ts, toff] of tries) {
       const c = place({ ...n, s: ts, offset: toff, dir }, lines);
-      if (!overlapsAny(list, i, c.x, c.z, n.radius) && !intoOthers(others, n.x, n.z, c.x, c.z, n.radius)) {
+      probe?.mark("move");
+      const free = !overlapsAny(list, i, c.x, c.z, n.radius) && !intoOthers(others, n.x, n.z, c.x, c.z, n.radius);
+      probe?.mark("proximity");
+      if (free) {
         Object.assign(n, c);
         moved = true;
         break;
@@ -411,6 +422,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
       Object.assign(n, place({ ...n, dir: -n.dir }, lines));
       n.stuck = 0;
     }
+    probe?.mark("move");
 
     // A soft bump from Nia: the NPC slides aside (if there is room) and
     // wobbles. It never falls.
@@ -430,7 +442,9 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null } =
     }
     n.lean = (n.bump / CROWD.bumpTime) * CROWD.maxLean;
     n.phase += dt * (1 + n.speed * 2);
+    probe?.mark("proximity");
   }
+  probe?.mark("other");
   return { lines, npcs: list, tick: crowd.tick + 1, bumps, nia: motion };
 }
 

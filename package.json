@@ -28,6 +28,7 @@
     "eval:stomp": "node scripts/stride/stomp.mjs",
     "eval:surf": "playwright test e2e/swag-surf.spec.js --project chromium",
     "perf:sim": "node scripts/sim-bench.mjs",
+    "perf:crowd-phases": "node scripts/crowd-phase-bench.mjs",
     "npc:variety": "node scripts/npc-variety.mjs"
   },
   "devDependencies": {

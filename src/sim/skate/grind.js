@@ -10,13 +10,39 @@ import { GRIND, SKATE } from "./constants.js";
 import { heading, yawFromHeading } from "./controller.js";
 import { nearestOnPolyline, pointAtDistance, sampleSpline, polylineLength } from "../../level/splines.js";
 
+// The ground box of a polyline, for the candidate test of findSnap (#486).
+function groundBox(points) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const p of points) {
+    if (p[0] < minX) minX = p[0];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[2] < minZ) minZ = p[2];
+    if (p[2] > maxZ) maxZ = p[2];
+  }
+  return { minX, maxX, minZ, maxZ };
+}
+
 export function prepareGrindables(level, samples = 16) {
   return level.objects
     .filter((o) => o.spline)
     .map((o) => {
       const points = sampleSpline(o.spline, samples);
-      return { id: o.id, kind: o.kind, points, total: polylineLength(points) };
+      return { id: o.id, kind: o.kind, points, total: polylineLength(points), box: groundBox(points) };
     });
+}
+
+// The candidate test of findSnap (#486): true when the position `p` is in
+// the ground box of the grindable, made larger by the snap radius. Only a
+// candidate gets the search along its polyline. The nearest point of a
+// polyline is in its box, so a grindable that fails this test is farther
+// than the snap radius: the test never changes the result. A grindable
+// with no box is always a candidate.
+export function isSnapCandidate(g, p, k = GRIND) {
+  const b = g.box;
+  return !b || !(p[0] < b.minX - k.snapRadius || p[0] > b.maxX + k.snapRadius || p[2] < b.minZ - k.snapRadius || p[2] > b.maxZ + k.snapRadius);
 }
 
 // Looks for a spline the skater may snap to. Returns
@@ -26,9 +52,8 @@ export function findSnap(grindables, skater, k = GRIND) {
   const h = heading(skater.yaw);
   let best = null;
   for (const g of grindables) {
-    // A grindable with a ground box (a geodata ledge) is skipped at once
-    // when the skater is far from it.
-    if (g.box && (p[0] < g.box.minX - k.snapRadius || p[0] > g.box.maxX + k.snapRadius || p[2] < g.box.minZ - k.snapRadius || p[2] > g.box.maxZ + k.snapRadius)) continue;
+    // A grindable far from the skater is skipped at once.
+    if (!isSnapCandidate(g, p, k)) continue;
     const near = nearestOnPolyline(g.points, [p[0], p[1], p[2]]);
     const dx = near.point[0] - p[0];
     const dz = near.point[2] - p[2];

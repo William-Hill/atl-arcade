@@ -5205,6 +5205,7 @@ Decisions:
 - The far ground tiles are one `BatchedMesh` (`src/render/tile-batch.js`). Each tile is one geometry and one instance, so each tile is still a spatial group: three.js culls each instance, and the box view test of #490 hides each instance by the box of its tile (`addBatch` in `src/render/ground-cull.js`). The material object, the vertices and the triangles do not change.
 - `?farbatch=0` keeps one mesh for each tile, for a comparison.
 - The batch stays on by default. The owner chose this on 2026-12-19 from 3 options (on by default, off by default, numbers only), with the knowledge that the frame time did not change on a machine with no GPU.
+- The toon ground material makes its wetness uniform one time, not at each shader compile. The far ground batch and the ground tiles are two shader variants of one material, and the weather writes one object (review of #730). The pbr ground material already did this. Check: a test in `src/render/tile-batch.test.js`, which fails with the old code. Rain was not looked at in the browser.
 - No other family changes. The building tiles have the build-in animation and the overlay swaps on each mesh. The edge fence (22.6 draw calls on desktop) and the landmark far models have many materials: that is texture packing (#491). The distant meshes of #487 are not touched.
 - The player skater takes 23 draw calls in the main pass, and 23 more in the shadow pass of the desktop tier. This is not an Eastside mesh family and is not changed here.
 

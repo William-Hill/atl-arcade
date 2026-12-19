@@ -141,3 +141,22 @@ describe("tile batch", () => {
     expect(cull.info.hidden).toBe(0);
   });
 });
+
+// The far ground batch and the ground tiles are two shader variants of one
+// material: three.js calls onBeforeCompile one time for each (#494 review).
+describe("toon ground material with two shader variants", () => {
+  it("gives each variant the wetness uniform that the weather writes", async () => {
+    const { createSurfaceMaterial } = await import("./geo-view.js");
+    const material = createSurfaceMaterial(null, { maps: new Array(16).fill(null) });
+    const variant = () => {
+      const shader = { uniforms: {}, vertexShader: "", fragmentShader: "" };
+      material.onBeforeCompile(shader);
+      return shader;
+    };
+    const [tiles, batch] = [variant(), variant()];
+    material.userData.uWet.value = 0.8;
+    expect(tiles.uniforms.uWet.value).toBe(0.8);
+    expect(batch.uniforms.uWet.value).toBe(0.8);
+    expect(batch.uniforms.uWet).toBe(material.userData.uWet);
+  });
+});

@@ -669,6 +669,12 @@ export function createSurfaceMaterial(gradientMap, { maps = null, look = "toon" 
   const kindColor = kinds.map((k) => new THREE.Vector3(...SURFACE_COLORS[k]));
   const kindSet = kinds.map((k) => GROUND_OF[k][0]);
   const kindStrength = kinds.map((k) => GROUND_OF[k][1]);
+  // The ground wetness (src/render/weather-view.js): 0 dry, 1 soaked. One
+  // object for the material: three.js compiles the material one time for
+  // each shader variant (the tiles and the far ground batch, #494), and
+  // each variant must read the value that the weather writes.
+  const uWet = { value: 0 };
+  mat.userData.uWet = uWet;
   mat.onBeforeCompile = (shader) => {
     GROUND.forEach((g, i) => {
       shader.uniforms[`uGround${i}`] = { value: maps[i] };
@@ -678,10 +684,7 @@ export function createSurfaceMaterial(gradientMap, { maps = null, look = "toon" 
     shader.uniforms.uKindColor = { value: kindColor };
     shader.uniforms.uKindSet = { value: kindSet };
     shader.uniforms.uKindStrength = { value: kindStrength };
-    // The ground wetness (src/render/weather-view.js): 0 dry, 1 soaked.
-    // Kept on the material so the weather can write it after compile.
-    shader.uniforms.uWet = { value: 0 };
-    mat.userData.uWet = shader.uniforms.uWet;
+    shader.uniforms.uWet = uWet;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vGroundXZ;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGroundXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");

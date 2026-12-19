@@ -6,6 +6,21 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Effect fill on the phone tier (#495), 2026-12-19
+
+Branch `claude/awesome-mendel-2ray7j` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/fx/495/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The fill of the effect quads with no GPU; the quad extents; the budget | `src/render/effects/fx-fill.js` | Vitest `fx-fill.test.js`, `scripts/fx-fill.test.js` |
+| The busy sequence and its replay | `src/render/effects/busy-sequence.js`, `scripts/fx-fill.mjs` (`npm run perf:fx-fill`) | Vitest `busy-sequence.test.js`; a run in Node |
+| The quad trim in the burst shader; `only`, `trim`, `cap`, `replayStep`, `estimateFill` of the layer | `src/render/effects/effects-view.js`, `fx.js` | Vitest `effects-view.test.js`, `fx.test.js` |
+| `?fxonly=`, `?fxtrim=0`, `?fxcap=dust`; `__atl.effects.replay` | `src/main.js` | Playwright `e2e/fx-fill-495.spec.js` (2 passed; software renderer, no real GPU) |
+
+Result: the trim removes 33.6 % of the effect fragments of the sequence on the phone tier with no change of the picture. The dust cap is a switch, not a default. The outline has no change.
+
+NOT verified: a physical phone (#476, #469), a real GPU, a ride of the game, the NPC outlines, the pbr look and the high tier in the browser, real skaters, the full Playwright suite. #495 stays open.
+
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 
 Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.

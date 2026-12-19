@@ -86,18 +86,46 @@ export const EFFECT_TIERS = {
 // Pure: the effects policy for a tier. `reducedMotion` (the
 // prefers-reduced-motion media query) and `off` (?fx=0) turn every effect
 // off on every tier. `enabled` is false when nothing draws, so the view adds
-// no meshes.
-export function effectsPolicy(tier, { reducedMotion = false, off = false } = {}, table = EFFECT_TIERS) {
-  const pick = (row, none) => (off || reducedMotion || !row ? none : row[tier] ?? none);
+// no meshes. `only` (#495, ?fxonly=) is a list of row names: every other
+// row is off, so a measurement can show one effect alone. "impact" keeps
+// its spikes. An empty list or null keeps every row.
+export function effectsPolicy(tier, { reducedMotion = false, off = false, only = null } = {}, table = EFFECT_TIERS) {
+  const kept = (key) => !only?.length || only.includes(key) || (key === "spikes" && only.includes("impact"));
+  const pick = (key, none) => (off || reducedMotion || !table[key] || !kept(key) ? none : table[key][tier] ?? none);
   const policy = {
-    lines: pick(table.lines, 0),
-    impact: pick(table.impact, 0),
-    spikes: pick(table.spikes, 0),
-    burst: pick(table.burst, null),
+    lines: pick("lines", 0),
+    impact: pick("impact", 0),
+    spikes: pick("spikes", 0),
+    burst: pick("burst", null),
   };
-  for (const key of Object.keys(table)) if (!(key in policy)) policy[key] = pick(table[key], null);
+  for (const key of Object.keys(table)) if (!(key in policy)) policy[key] = pick(key, null);
   policy.enabled = Object.entries(policy).some(([, v]) => (typeof v === "number" ? v > 0 : Boolean(v)));
   return policy;
+}
+
+// Candidate caps (#495). A cap is not on by default: the game applies it
+// only with ?fxcap=<name> (a list with commas), so a phone can show the same
+// ride with and without it (#476). `size` is a factor on the particle size
+// for a tier; the area of the quad goes with its square.
+// - dust: the landing dust has the most fill of all effects on the phone
+//   tier. A size of 0.8 gives 64 % of the area.
+export const EFFECT_CAPS = {
+  dust: { size: { phone: 0.8 } },
+};
+
+// Pure: the size factor of an effect for a tier. `caps` is the list of the
+// caps that are on. 1 with no cap.
+export function capScale(kind, tier, caps, table = EFFECT_CAPS) {
+  if (!caps?.includes(kind)) return 1;
+  return table[kind]?.size?.[tier] ?? 1;
+}
+
+// Pure: the list of the names in a value with commas ("dust,sparks") that
+// are keys of `table`, or null for no name.
+export function parseList(value, table) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const list = value.split(",").map((v) => v.trim()).filter((v) => Object.hasOwn(table, v));
+  return list.length ? list : null;
 }
 
 // Pure: the effects one simulation tick asks for, from the skater before

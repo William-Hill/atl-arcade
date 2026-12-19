@@ -56,6 +56,11 @@ const GRAB_LEFT = [
   { frames: 6, input: {} },
 ];
 
+// The start of the manual rides: the west end of the greybox street, 4 m or
+// more from every rail and ledge on the way. A GRIND hold near a rail starts
+// no manual (#694), and the kinked rail is beside the ride from [0, 0, 0].
+const OPEN_STREET = { position: [-24, 0, 4], yaw: 0 };
+
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 test.describe("desktop 1280 x 720", () => {
@@ -194,9 +199,9 @@ test.describe("desktop 1280 x 720", () => {
   test("E4: the manual bar is 180 px high beside the skater, off the HUD column and the minimap", async ({ page }) => {
     const errors = collectErrors(page);
     await ready(page);
-    await page.evaluate((script) => {
-      window.__atl.runScript(script, { position: [0, 0, 0], yaw: 0 });
-    }, [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: 0 } }]);
+    await page.evaluate(({ script, from }) => {
+      window.__atl.runScript(script, from);
+    }, { script: [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: 0 } }], from: OPEN_STREET });
     await page.waitForFunction(
       () => {
         const m = window.__atl.skater.manual;
@@ -304,6 +309,23 @@ test.describe("desktop 1280 x 720", () => {
   });
 });
 
+test.describe("the trick list close", () => {
+  // The focus stays in a closed dialog until the next rendered frame. A key
+  // in that time must go to the page: before, the closed list took it.
+  test("a key right after the close goes to the page: O opens the settings", async ({ page }) => {
+    await ready(page);
+    const state = await page.evaluate(() => {
+      const list = window.__atl.trickHud.trickList;
+      list.open();
+      list.close();
+      const inList = Boolean(document.activeElement?.closest("#trick-list"));
+      document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyO", key: "o", bubbles: true, cancelable: true }));
+      return { list: list.isOpen, inList, settings: document.getElementById("settings-menu").open };
+    });
+    expect(state).toEqual({ list: false, inList: true, settings: true });
+  });
+});
+
 test.describe("saved bindings", () => {
   test("E6: a saved jump on pad button 8 keeps its move; View does not open or close the list", async ({ page }) => {
     await page.addInitScript(() => {
@@ -330,9 +352,9 @@ test.describe("reduced motion", () => {
   test("E4: the manual bar has a fixed place, no pulse, and the ! mark near the limit", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await ready(page);
-    await page.evaluate((script) => {
-      window.__atl.runScript(script, { position: [0, 0, 0], yaw: 0 });
-    }, [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: -0.3 } }]);
+    await page.evaluate(({ script, from }) => {
+      window.__atl.runScript(script, from);
+    }, { script: [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: -0.3 } }], from: OPEN_STREET });
     await page.waitForFunction(
       () => {
         const m = window.__atl.skater.manual;
@@ -434,9 +456,9 @@ for (const orientation of ["portrait", "landscape"]) {
     test(`E4 and E6: the manual bar is 160 px high and off the touch controls; the TRICKS button opens the list (${orientation})`, async ({ page }) => {
       const errors = collectErrors(page);
       await ready(page);
-      await page.evaluate((script) => {
-        window.__atl.runScript(script, { position: [0, 0, 0], yaw: 0 });
-      }, [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: 0 } }]);
+      await page.evaluate(({ script, from }) => {
+        window.__atl.runScript(script, from);
+      }, { script: [{ frames: 50, input: { push: true } }, { frames: 300, input: { grind: true, balance: 0 } }], from: OPEN_STREET });
       await page.waitForFunction(
         () => {
           const m = window.__atl.skater.manual;

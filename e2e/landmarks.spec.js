@@ -287,7 +287,8 @@ for (const look of LOOKS) {
         },
         { id, start: plan.start },
       );
-      await page.waitForFunction(() => window.__atl.landmarkFx.rings.rings > 0 && window.__atl.landmarkFx.banner.opacity > 0.95, null, { timeout: 60000 });
+      // The banner of the spot before can still show: wait for the banner of this spot.
+      await page.waitForFunction((title) => window.__atl.landmarkFx.rings.rings > 0 && window.__atl.landmarkFx.banner.title === title && window.__atl.landmarkFx.banner.opacity > 0.95, s.name, { timeout: 60000 });
       const found = await fx(page);
       expect(found.banner).toMatchObject({ type: "found", title: s.name, text: s.short });
       expect(found.rings.shapes.every((x) => x === w.shape)).toBe(true);

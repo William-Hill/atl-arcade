@@ -221,3 +221,16 @@ for (const quality of ["high", "phone"]) {
     });
   }
 }
+
+// #711: the planner of the rides and the page had different ground, and each
+// ride test then ended only at its timeout of 5 to 15 minutes.
+test("a script start below the ground fails at once with a clear message", async ({ page }) => {
+  await open(page, "quality=phone");
+  const { script, start: from } = comboLine();
+  const [x, y, z] = from.position;
+  const t0 = Date.now();
+  await expect(page.evaluate(({ script, from }) => {
+    window.__atl.runScript(script, from).then(() => {});
+  }, { script, from: { ...from, position: [x, y - 0.582, z] } })).rejects.toThrow(/0\.582 m below the ground/);
+  expect(Date.now() - t0).toBeLessThan(10000);
+});

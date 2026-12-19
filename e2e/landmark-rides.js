@@ -266,7 +266,9 @@ function comboPlans(spot) {
         const push = !slow || t < 40;
         if (t < (slow ? 40 : 80)) return { push: true, steer };
         if (comboValue(run.combo) >= c.points) return { steer };
-        if (s.state !== "rolling" || s.style) return { push, steer };
+        // A dance press with no direction waits 0.06 s for one (`trickPend`,
+        // GDD R3): a jump in that time would cancel the dance.
+        if (s.state !== "rolling" || s.style || s.trickPend) return { push, steer };
         if (wait > 0) {
           wait -= 1;
           return { push, steer };

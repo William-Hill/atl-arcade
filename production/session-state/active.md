@@ -438,3 +438,17 @@ Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #
 | Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
 
 NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.
+
+## #107 Skater responses, 2026-12-19
+
+PR #717 is merged into `main`. It is the code part of the remaining scope of #107. Issue #107 stays open. Design and audit table: `docs/decisions.md`, 2026-12-19. Open items: the comment of 2026-12-19 on #107.
+
+| Part | Where | Verified |
+|---|---|---|
+| Responses from the sim flags (pure): wall slide, glance, bonk, hard landing, missed GRIND press | `src/render/skater-response.js`, called from `stepAnim()` in `src/render/skater-anim.js` | Vitest `skater-response.test.js`, 65 tests, each row of the audit table for both rigs |
+| Stretch of a hard landing, focus face of a missed GRIND press | `src/render/skater-view.js` (two edits) | Playwright `e2e/skater-responses.spec.js` 2 of 2 |
+| Response sheet of the animation lab | `src/viewer/anim-lab-responses.js`, `anim-lab.html?skater=<name>` | Same spec; contact sheets `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png` |
+
+Not done: new clips for the wall slide, the bonk, the glance and the hard landing, and a body response for the missed GRIND press (a later task, with a human review); a wall slide or a bonk in the air, in the backward ride or in a manual has no response; real skaters did not review the responses (#116).
+
+NOT verified: the motion at full speed; the game page with a real key press; a BeltLine level and a moving car as the wall; a real phone; `e2e/skater-blend.spec.js` did not run again; the full Playwright suite did not run.

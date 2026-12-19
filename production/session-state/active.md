@@ -6,6 +6,17 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## A held BRAKE holds a stopped skater on a grade (#725), 2026-12-19
+
+Branch `claude/focused-feynman-ett8yi` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| With BRAKE held and the speed at 0, the slope adds no speed; a speed below 0 becomes 0 | `src/sim/skate/controller.js` (`stepRolling`) | Vitest `src/sim/skate/brake-hold-725.test.js` (4 of 6 fail without the change) |
+| `turn--275` has no break; its line is out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest (full suite); Playwright `CONTINUITY_ONLY=turn` (software renderer, no real GPU), pictures in `reports/brake-hold-725/` |
+
+NOT verified: the feel has no playtest; a phone, a real GPU, touch input, quality `high`, Marcus, the full Playwright suite, a deployed revision.
+
 ## Effect fill on the phone tier (#495), 2026-12-19
 
 Branch `claude/awesome-mendel-2ray7j` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/fx/495/README.md`.
@@ -211,6 +222,7 @@ Branch `feat/76-teach-moves` from `epic/city-look`; draft PR, base `epic/city-lo
 #76 tests, cloud container: `npm test` 1860 of 1861 pass (the known 5 s timeout in `facade-kit.test.js`). `npm run build` passes. `npm run perf:check -- --no-build --tiers phone,high`: budget PASS; phone 97 draw calls in toon and 113 in pbr lite; the high tier rides stopped at the 240 s wall limit. The low tier did not run.
 
 #76 NOT verified: no person played the prompts; no real phone, GPU, or gamepad; touch in landscape has no test; the browser grind ride starts 25 m before the rail (the full ride from the spawn runs in the pure simulation only); real skaters did not review the prompt words.
+
 ## #262 skatepark: ledge catch, quarter pipe lip, grind score, clipping, 2026-11-21
 
 Branch `fix/262-skatepark` from `epic/city-look`; draft PR with base `epic/city-look` (base changes to `main` after PR #304 merges). Details: `docs/decisions.md`, 2026-11-21.

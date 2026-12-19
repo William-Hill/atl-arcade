@@ -5289,6 +5289,26 @@ Decisions:
 
 No limit of a test changed.
 
+## 2026-12-19 — A held BRAKE holds a stopped skater on a grade (#725)
+
+The fault: south of the Ralph McGill bridge, a skater who stopped and held BRAKE and steer did not turn round. The ride `turn--275` of the continuity spec ended 82.1 m from its planned end.
+
+The cause is in the controller rule, not in the test plan. In the slope step of `stepRolling()` (`src/sim/skate/controller.js`), the brake set the speed to 0, and gravity then gave a speed below 0 on the same tick when the heading pointed up a grade steeper than the roll friction (`coastDecel` 1.2 m/s^2 against `gravity` 20 m/s^2: a grade of about 6 percent). The roll-back branch then added 180 degrees to the yaw. Thus a player on such a grade could not point the skater up the grade with BRAKE and steer.
+
+Decisions:
+
+- While BRAKE is held and the speed is 0, the slope step adds no speed. The skater stays in position, and the steer input turns her in place at the standstill rate.
+- While BRAKE is held, a speed below 0 becomes 0. A skater who brakes on the way up a grade stops and does not roll back.
+- No constant changed. On flat ground the slope term is 0, so the 2 rules change nothing there. A skater who does not brake rolls back on a steep grade as before.
+- A release of BRAKE gives the slope back its effect on the next tick.
+- The carve turn-backs stay in the plans. They test a different turn.
+
+Tests: `src/sim/skate/brake-hold-725.test.js` (6 tests; 4 fail without the change). The line `turn--275` is removed from `KNOWN_BREAKS` in `e2e/ponce-krog-continuity.spec.js` and in `src/playtest/ponce-krog-routes.test.js`. In headless Chromium (SwiftShader software renderer, no real GPU), `CONTINUITY_ONLY=turn` gave `turn--275` CLEAN with an end error of 0.25 m; the other 4 BRAKE turn-backs and the 5 carve turn-backs are CLEAN.
+
+Seen during the work, not changed: on a grade between about 6 percent and 15 percent, a stopped skater with no input moves at about 0.05 m/s and does not get faster. The cause is the `stopSpeed` rule: it sets the speed of one tick of gravity to 0 on the next tick. The issue #725 puts the feel of the grade out of scope.
+
+NOT verified: the feel has no playtest (no person played the change); a phone and a real GPU; touch input; quality `high`; Marcus; the full Playwright suite; a deployed revision. `reports/ponce-krog-continuity/` is the record of the run of PR #727 and still shows the break.
+
 ## 2026-12-19 — The effect quads are only as large as their shapes; the pixel work of the effects has a report and a budget; no cap of the dust without a phone (#495)
 
 Ticket #495 asks for a replay of a busy effect sequence, isolated toggles, and a cap of the effect with the highest cost if the numbers support it. The phone profile of #476 is deferred. **No phone and no GPU gave the numbers of this entry. The machine draws with SwiftShader (4 CPU cores). The counts of pixels, quads, layers and draw calls do not depend on the GPU; each frame time does, and is not evidence for a phone.** The report with all tables is `reports/fx/495/README.md`.

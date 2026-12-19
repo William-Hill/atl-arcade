@@ -1,0 +1,2937 @@
+{
+ "meta": {
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "render": {
+   "quality": "phone",
+   "look": "pbr",
+   "lite": true,
+   "pixelRatio": 1,
+   "post": "lite",
+   "rung": null,
+   "ladder": null,
+   "lastMedianMs": null,
+   "lookDown": null
+  },
+  "player": "nia",
+  "crowd": 40,
+  "peds": 45,
+  "carsMoving": 68,
+  "carsParked": 450,
+  "npcSkaters": 5,
+  "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+  "date": "2026-12-19T21:59:55.670Z"
+ },
+ "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+ "clockFps": 12,
+ "rideView": {
+  "width": 320,
+  "height": 180
+ },
+ "shotView": {
+  "width": 640,
+  "height": 360
+ },
+ "known": {
+  "3-original-entry": {
+   "kinds": [
+    "short",
+    "stop"
+   ],
+   "issue": 726
+  }
+ },
+ "rides": {
+  "turn--670": {
+   "name": "turn--670",
+   "group": "turn",
+   "zone": null,
+   "boundary": -670,
+   "start": {
+    "position": [
+     -57.584,
+     15.645,
+     -694.032
+    ],
+    "yaw": -1.0903905102118416
+   },
+   "planned": [
+    -56.324,
+    15.834,
+    -692.251
+   ],
+   "target": null,
+   "finish": [
+    -56.44,
+    15.821,
+    -692.179
+   ],
+   "replayError": 0.137,
+   "ticks": 1218,
+   "seconds": 20.3,
+   "meters": 74,
+   "finishError": 0.14,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 1,
+   "maxOffLine": 0.36,
+   "station": [
+    208.6,
+    210.8
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/park",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/skatepark",
+     "zone3/south-join"
+    ]
+   },
+   "settle": {
+    "frames": 28,
+    "ms": 3525
+   },
+   "frames": 244,
+   "wallMs": 35961,
+   "shots": [
+    {
+     "file": "shots/turn--670-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -57.58,
+      15.65,
+      -694.03
+     ],
+     "yaw": -1.075,
+     "state": "rolling",
+     "groundId": "w83294497",
+     "bytes": 39555,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--670-turn.jpg",
+     "label": "turn",
+     "tick": 640,
+     "seconds": 10.67,
+     "position": [
+      -37.68,
+      14.65,
+      -662.43
+     ],
+     "yaw": 0.479,
+     "state": "rolling",
+     "groundId": "w83294499",
+     "bytes": 36468,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--670-end.jpg",
+     "label": "end",
+     "tick": 1225,
+     "seconds": 20.42,
+     "position": [
+      -56.73,
+      15.9,
+      -692.54
+     ],
+     "yaw": 2.243,
+     "state": "rolling",
+     "groundId": "w83294497",
+     "bytes": 47853,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:00:35.451Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn--275": {
+   "name": "turn--275",
+   "group": "turn",
+   "zone": null,
+   "boundary": -275,
+   "start": {
+    "position": [
+     229.017,
+     23.009,
+     -298.33
+    ],
+    "yaw": -0.867484442191109
+   },
+   "planned": [
+    230.739,
+    22.993,
+    -296.305
+   ],
+   "target": null,
+   "finish": [
+    230.763,
+    22.992,
+    -296.057
+   ],
+   "replayError": 0.249,
+   "ticks": 1239,
+   "seconds": 20.65,
+   "meters": 74.5,
+   "finishError": 0.25,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.14,
+   "station": [
+    699.9,
+    702.8
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join"
+    ]
+   },
+   "settle": {
+    "frames": 26,
+    "ms": 2860
+   },
+   "frames": 248,
+   "wallMs": 27502,
+   "shots": [
+    {
+     "file": "shots/turn--275-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      229.02,
+      23.01,
+      -298.33
+     ],
+     "yaw": -0.867,
+     "state": "rolling",
+     "groundId": "w83291376",
+     "bytes": 56839,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--275-turn.jpg",
+     "label": "turn",
+     "tick": 670,
+     "seconds": 11.17,
+     "position": [
+      253.26,
+      22.68,
+      -268.19
+     ],
+     "yaw": 0.748,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 27110,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--275-end.jpg",
+     "label": "end",
+     "tick": 1245,
+     "seconds": 20.75,
+     "position": [
+      230.4,
+      23,
+      -296.48
+     ],
+     "yaw": 2.277,
+     "state": "rolling",
+     "groundId": "w83291376",
+     "bytes": 63492,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:01:05.962Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-195": {
+   "name": "turn-195",
+   "group": "turn",
+   "zone": null,
+   "boundary": 195,
+   "start": {
+    "position": [
+     308.012,
+     25.335,
+     166.961
+    ],
+    "yaw": -1.8997747295373737
+   },
+   "planned": [
+    307.07,
+    25.359,
+    169.728
+   ],
+   "target": null,
+   "finish": [
+    306.878,
+    25.361,
+    169.812
+   ],
+   "replayError": 0.21,
+   "ticks": 1250,
+   "seconds": 20.83,
+   "meters": 74.8,
+   "finishError": 0.21,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.17,
+   "station": [
+    1197,
+    1200.1
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/steel"
+    ]
+   },
+   "settle": {
+    "frames": 26,
+    "ms": 2718
+   },
+   "frames": 250,
+   "wallMs": 28740,
+   "shots": [
+    {
+     "file": "shots/turn-195-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      308.01,
+      25.33,
+      166.96
+     ],
+     "yaw": -1.9,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 37802,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-195-turn.jpg",
+     "label": "turn",
+     "tick": 685,
+     "seconds": 11.42,
+     "position": [
+      293.43,
+      25.79,
+      203.01
+     ],
+     "yaw": -0.399,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 27097,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-195-end.jpg",
+     "label": "end",
+     "tick": 1255,
+     "seconds": 20.92,
+     "position": [
+      306.98,
+      25.36,
+      169.5
+     ],
+     "yaw": 1.244,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 46573,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:01:37.574Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-470": {
+   "name": "turn-470",
+   "group": "turn",
+   "zone": null,
+   "boundary": 470,
+   "start": {
+    "position": [
+     66.498,
+     28.582,
+     451.158
+    ],
+    "yaw": -2.4625399162713575
+   },
+   "planned": [
+    64.614,
+    28.604,
+    452.679
+   ],
+   "target": null,
+   "finish": [
+    64.678,
+    28.603,
+    452.448
+   ],
+   "replayError": 0.239,
+   "ticks": 1253,
+   "seconds": 20.88,
+   "meters": 74.7,
+   "finishError": 0.24,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.14,
+   "station": [
+    1575.3,
+    1577.5
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village"
+    ]
+   },
+   "settle": {
+    "frames": 66,
+    "ms": 6619
+   },
+   "frames": 251,
+   "wallMs": 25962,
+   "shots": [
+    {
+     "file": "shots/turn-470-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      66.5,
+      28.58,
+      451.16
+     ],
+     "yaw": -2.463,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 32554,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-470-turn.jpg",
+     "label": "turn",
+     "tick": 685,
+     "seconds": 11.42,
+     "position": [
+      36.58,
+      28.94,
+      475.31
+     ],
+     "yaw": -0.821,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 35438,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-470-end.jpg",
+     "label": "end",
+     "tick": 1260,
+     "seconds": 21,
+     "position": [
+      65.15,
+      28.6,
+      452.07
+     ],
+     "yaw": 0.683,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 39671,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:02:10.295Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-760": {
+   "name": "turn-760",
+   "group": "turn",
+   "zone": null,
+   "boundary": 760,
+   "start": {
+    "position": [
+     -135.844,
+     32.639,
+     730.995
+    ],
+    "yaw": -1.8615073946217453
+   },
+   "planned": [
+    -136.605,
+    32.68,
+    733.519
+   ],
+   "target": null,
+   "finish": [
+    -136.743,
+    32.68,
+    733.503
+   ],
+   "replayError": 0.139,
+   "ticks": 1241,
+   "seconds": 20.68,
+   "meters": 74.6,
+   "finishError": 0.14,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.14,
+   "station": [
+    1927.3,
+    1929.9
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 11,
+    "ms": 954
+   },
+   "frames": 249,
+   "wallMs": 27979,
+   "shots": [
+    {
+     "file": "shots/turn-760-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -135.84,
+      32.64,
+      731
+     ],
+     "yaw": -1.862,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 37992,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-760-turn.jpg",
+     "label": "turn",
+     "tick": 685,
+     "seconds": 11.42,
+     "position": [
+      -145.32,
+      33.25,
+      768.45
+     ],
+     "yaw": -0.111,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 29317,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-760-end.jpg",
+     "label": "end",
+     "tick": 1250,
+     "seconds": 20.83,
+     "position": [
+      -136.55,
+      32.67,
+      732.86
+     ],
+     "yaw": 1.284,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 40874,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:02:39.375Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn--670-carve": {
+   "name": "turn--670-carve",
+   "group": "turn",
+   "zone": null,
+   "boundary": -670,
+   "start": {
+    "position": [
+     -57.584,
+     15.645,
+     -694.032
+    ],
+    "yaw": -1.0903905102118416
+   },
+   "planned": [
+    -57.048,
+    15.905,
+    -693.233
+   ],
+   "target": [
+    -57.584,
+    15.645,
+    -694.032
+   ],
+   "finish": [
+    -57.05,
+    15.904,
+    -693.234
+   ],
+   "replayError": 0.002,
+   "ticks": 1183,
+   "seconds": 19.72,
+   "meters": 81.9,
+   "finishError": 0.96,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 4.05,
+   "station": [
+    208.6,
+    209.6
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 584
+   },
+   "frames": 237,
+   "wallMs": 36784,
+   "shots": [
+    {
+     "file": "shots/turn--670-carve-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -57.58,
+      15.65,
+      -694.03
+     ],
+     "yaw": -1.075,
+     "state": "rolling",
+     "groundId": "w83294497",
+     "bytes": 44982,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--670-carve-middle.jpg",
+     "label": "middle",
+     "tick": 600,
+     "seconds": 10,
+     "position": [
+      -40.77,
+      14.86,
+      -660.31
+     ],
+     "yaw": 2.604,
+     "state": "rolling",
+     "groundId": "w187955939",
+     "bytes": 40535,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--670-carve-end.jpg",
+     "label": "end",
+     "tick": 1190,
+     "seconds": 19.83,
+     "position": [
+      -57.35,
+      15.77,
+      -693.65
+     ],
+     "yaw": 2.187,
+     "state": "rolling",
+     "groundId": "w83294497",
+     "bytes": 47447,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:03:16.925Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn--275-carve": {
+   "name": "turn--275-carve",
+   "group": "turn",
+   "zone": null,
+   "boundary": -275,
+   "start": {
+    "position": [
+     229.017,
+     23.009,
+     -298.33
+    ],
+    "yaw": -0.867484442191109
+   },
+   "planned": [
+    229.655,
+    23.004,
+    -297.583
+   ],
+   "target": [
+    229.017,
+    23.009,
+    -298.33
+   ],
+   "finish": [
+    229.644,
+    23.004,
+    -297.588
+   ],
+   "replayError": 0.012,
+   "ticks": 1213,
+   "seconds": 20.22,
+   "meters": 83.3,
+   "finishError": 0.97,
+   "bonks": 0,
+   "slides": 1,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 4.14,
+   "station": [
+    699.9,
+    700.9
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 430
+   },
+   "frames": 243,
+   "wallMs": 29068,
+   "shots": [
+    {
+     "file": "shots/turn--275-carve-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      229.02,
+      23.01,
+      -298.33
+     ],
+     "yaw": -0.867,
+     "state": "rolling",
+     "groundId": "w83291376",
+     "bytes": 56902,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--275-carve-middle.jpg",
+     "label": "middle",
+     "tick": 615,
+     "seconds": 10.25,
+     "position": [
+      256.64,
+      22.63,
+      -269.13
+     ],
+     "yaw": 1.264,
+     "state": "rolling",
+     "groundId": "ground",
+     "bytes": 30137,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn--275-carve-end.jpg",
+     "label": "end",
+     "tick": 1220,
+     "seconds": 20.33,
+     "position": [
+      229.35,
+      23.01,
+      -297.93
+     ],
+     "yaw": 2.275,
+     "state": "rolling",
+     "groundId": "w83291376",
+     "bytes": 62012,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:03:46.570Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-195-carve": {
+   "name": "turn-195-carve",
+   "group": "turn",
+   "zone": null,
+   "boundary": 195,
+   "start": {
+    "position": [
+     308.012,
+     25.335,
+     166.961
+    ],
+    "yaw": -1.8997747295373737
+   },
+   "planned": [
+    307.706,
+    25.343,
+    167.866
+   ],
+   "target": [
+    308.012,
+    25.335,
+    166.961
+   ],
+   "finish": [
+    307.706,
+    25.343,
+    167.866
+   ],
+   "replayError": 0,
+   "ticks": 1235,
+   "seconds": 20.58,
+   "meters": 83.5,
+   "finishError": 0.96,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 4.07,
+   "station": [
+    1197,
+    1198
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 482
+   },
+   "frames": 247,
+   "wallMs": 30298,
+   "shots": [
+    {
+     "file": "shots/turn-195-carve-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      308.01,
+      25.33,
+      166.96
+     ],
+     "yaw": -1.9,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 37962,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-195-carve-middle.jpg",
+     "label": "middle",
+     "tick": 625,
+     "seconds": 10.42,
+     "position": [
+      295.09,
+      25.73,
+      205.5
+     ],
+     "yaw": -0.183,
+     "state": "rolling",
+     "groundId": "ground",
+     "bytes": 25525,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-195-carve-end.jpg",
+     "label": "end",
+     "tick": 1240,
+     "seconds": 20.67,
+     "position": [
+      307.81,
+      25.34,
+      167.56
+     ],
+     "yaw": 1.243,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 47521,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:04:17.538Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-470-carve": {
+   "name": "turn-470-carve",
+   "group": "turn",
+   "zone": null,
+   "boundary": 470,
+   "start": {
+    "position": [
+     66.498,
+     28.582,
+     451.158
+    ],
+    "yaw": -2.4625399162713575
+   },
+   "planned": [
+    65.765,
+    28.591,
+    451.754
+   ],
+   "target": [
+    66.498,
+    28.582,
+    451.158
+   ],
+   "finish": [
+    65.764,
+    28.591,
+    451.755
+   ],
+   "replayError": 0.001,
+   "ticks": 1227,
+   "seconds": 20.45,
+   "meters": 82.8,
+   "finishError": 0.95,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 4.09,
+   "station": [
+    1575.3,
+    1576.2
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 538
+   },
+   "frames": 246,
+   "wallMs": 27903,
+   "shots": [
+    {
+     "file": "shots/turn-470-carve-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      66.5,
+      28.58,
+      451.16
+     ],
+     "yaw": -2.463,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 32593,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-470-carve-middle.jpg",
+     "label": "middle",
+     "tick": 620,
+     "seconds": 10.33,
+     "position": [
+      33.81,
+      28.92,
+      474.43
+     ],
+     "yaw": 2.062,
+     "state": "rolling",
+     "groundId": "ground",
+     "bytes": 25360,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-470-carve-end.jpg",
+     "label": "end",
+     "tick": 1235,
+     "seconds": 20.58,
+     "position": [
+      66.17,
+      28.59,
+      451.43
+     ],
+     "yaw": 0.681,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 37507,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:04:46.129Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "turn-760-carve": {
+   "name": "turn-760-carve",
+   "group": "turn",
+   "zone": null,
+   "boundary": 760,
+   "start": {
+    "position": [
+     -135.844,
+     32.639,
+     730.995
+    ],
+    "yaw": -1.8615073946217453
+   },
+   "planned": [
+    -136.128,
+    32.654,
+    731.929
+   ],
+   "target": [
+    -135.844,
+    32.639,
+    730.995
+   ],
+   "finish": [
+    -136.127,
+    32.654,
+    731.929
+   ],
+   "replayError": 0.001,
+   "ticks": 1227,
+   "seconds": 20.45,
+   "meters": 83.1,
+   "finishError": 0.98,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 4.08,
+   "station": [
+    1927.3,
+    1928.2
+   ],
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 384
+   },
+   "frames": 246,
+   "wallMs": 25661,
+   "shots": [
+    {
+     "file": "shots/turn-760-carve-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -135.84,
+      32.64,
+      731
+     ],
+     "yaw": -1.862,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 37932,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-760-carve-middle.jpg",
+     "label": "middle",
+     "tick": 620,
+     "seconds": 10.33,
+     "position": [
+      -143.15,
+      33.2,
+      770.5
+     ],
+     "yaw": 0.04,
+     "state": "rolling",
+     "groundId": "ground",
+     "bytes": 29398,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/turn-760-carve-end.jpg",
+     "label": "end",
+     "tick": 1235,
+     "seconds": 20.58,
+     "position": [
+      -135.98,
+      32.65,
+      731.43
+     ],
+     "yaw": 1.278,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 41461,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:05:12.320Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "1-return": {
+   "name": "1-return",
+   "group": "side",
+   "zone": 1,
+   "boundary": null,
+   "start": {
+    "position": [
+     -43.52,
+     14.365,
+     -683.989
+    ],
+    "yaw": 1.4304551722466228
+   },
+   "planned": [
+    22.786,
+    14.044,
+    -719.654
+   ],
+   "target": [
+    22.764,
+    14.547,
+    -719.732
+   ],
+   "finish": [
+    22.789,
+    14.044,
+    -719.654
+   ],
+   "replayError": 0.003,
+   "ticks": 1255,
+   "seconds": 20.92,
+   "meters": 114.8,
+   "finishError": 0.08,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.91,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 576
+   },
+   "frames": 251,
+   "wallMs": 30366,
+   "shots": [
+    {
+     "file": "shots/1-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -43.52,
+      14.36,
+      -683.99
+     ],
+     "yaw": 1.43,
+     "state": "rolling",
+     "groundId": "w741961707",
+     "bytes": 42853,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/1-return-middle.jpg",
+     "label": "middle",
+     "tick": 635,
+     "seconds": 10.58,
+     "position": [
+      -34.12,
+      13.89,
+      -724.07
+     ],
+     "yaw": -0.05,
+     "state": "rolling",
+     "groundId": "w1118174881:graded",
+     "bytes": 35155,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/1-return-end.jpg",
+     "label": "end",
+     "tick": 1260,
+     "seconds": 21,
+     "position": [
+      23.17,
+      14.07,
+      -719.65
+     ],
+     "yaw": -0.002,
+     "state": "rolling",
+     "groundId": "w1389258256",
+     "bytes": 31753,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:05:43.480Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "3-park-return-to-trail": {
+   "name": "3-park-return-to-trail",
+   "group": "side",
+   "zone": 3,
+   "boundary": null,
+   "start": {
+    "position": [
+     274.2,
+     24.31,
+     -6.5
+    ],
+    "yaw": 0.16717501709307714
+   },
+   "planned": [
+    336.795,
+    24.339,
+    5.508
+   ],
+   "target": [
+    336.798,
+    24.332,
+    5.427
+   ],
+   "finish": [
+    336.795,
+    24.339,
+    5.508
+   ],
+   "replayError": 0.001,
+   "ticks": 812,
+   "seconds": 13.53,
+   "meters": 84.6,
+   "finishError": 0.08,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 1.14,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 367
+   },
+   "frames": 163,
+   "wallMs": 16671,
+   "shots": [
+    {
+     "file": "shots/3-park-return-to-trail-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      274.2,
+      24.31,
+      -6.5
+     ],
+     "yaw": 0.167,
+     "state": "rolling",
+     "groundId": "skatepark:h4w-skatepark",
+     "bytes": 35649,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/3-park-return-to-trail-middle.jpg",
+     "label": "middle",
+     "tick": 415,
+     "seconds": 6.92,
+     "position": [
+      313.16,
+      25.92,
+      -8.26
+     ],
+     "yaw": -0.228,
+     "state": "rolling",
+     "groundId": "zone3:skatepark:east-entry",
+     "bytes": 37690,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/3-park-return-to-trail-end.jpg",
+     "label": "end",
+     "tick": 820,
+     "seconds": 13.67,
+     "position": [
+      336.77,
+      24.39,
+      6.16
+     ],
+     "yaw": -1.598,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 34307,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:06:00.675Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "3-freedom-east-return": {
+   "name": "3-freedom-east-return",
+   "group": "side",
+   "zone": 3,
+   "boundary": null,
+   "start": {
+    "position": [
+     425.75,
+     27.767,
+     65.81
+    ],
+    "yaw": 3.0110200389077844
+   },
+   "planned": [
+    335.883,
+    24.939,
+    47.069
+   ],
+   "target": [
+    335.883,
+    24.938,
+    47.154
+   ],
+   "finish": [
+    335.883,
+    24.939,
+    47.069
+   ],
+   "replayError": 0,
+   "ticks": 1064,
+   "seconds": 17.73,
+   "meters": 111.6,
+   "finishError": 0.09,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.4,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 452
+   },
+   "frames": 213,
+   "wallMs": 26488,
+   "shots": [
+    {
+     "file": "shots/3-freedom-east-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      425.75,
+      27.77,
+      65.81
+     ],
+     "yaw": 3.011,
+     "state": "rolling",
+     "groundId": "w186814444",
+     "bytes": 30782,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/3-freedom-east-return-middle.jpg",
+     "label": "middle",
+     "tick": 540,
+     "seconds": 9,
+     "position": [
+      373.24,
+      26.8,
+      74.31
+     ],
+     "yaw": -2.736,
+     "state": "rolling",
+     "groundId": "w186814444",
+     "bytes": 42658,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/3-freedom-east-return-end.jpg",
+     "label": "end",
+     "tick": 1070,
+     "seconds": 17.83,
+     "position": [
+      335.89,
+      24.95,
+      46.4
+     ],
+     "yaw": 1.566,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 34061,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:06:27.774Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-bridge-to-inman-village-return": {
+   "name": "4-bridge-to-inman-village-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     299.9,
+     26.008,
+     362
+    ],
+    "yaw": 1.8179540008880597
+   },
+   "planned": [
+    135.998,
+    32.785,
+    377.61
+   ],
+   "target": [
+    135.967,
+    32.785,
+    377.61
+   ],
+   "finish": [
+    135.998,
+    32.785,
+    377.61
+   ],
+   "replayError": 0.001,
+   "ticks": 1691,
+   "seconds": 28.18,
+   "meters": 204,
+   "finishError": 0.03,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 1.21,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 353
+   },
+   "frames": 339,
+   "wallMs": 40256,
+   "shots": [
+    {
+     "file": "shots/4-bridge-to-inman-village-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      299.9,
+      26.01,
+      362
+     ],
+     "yaw": 1.818,
+     "state": "rolling",
+     "groundId": "w93729375",
+     "bytes": 36477,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bridge-to-inman-village-return-middle.jpg",
+     "label": "middle",
+     "tick": 855,
+     "seconds": 14.25,
+     "position": [
+      237.43,
+      30.92,
+      361.39
+     ],
+     "yaw": -2.605,
+     "state": "rolling",
+     "groundId": "w44062166",
+     "bytes": 27391,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bridge-to-inman-village-return-end.jpg",
+     "label": "end",
+     "tick": 1700,
+     "seconds": 28.33,
+     "position": [
+      134.78,
+      32.78,
+      377.61
+     ],
+     "yaw": -3.141,
+     "state": "rolling",
+     "groundId": "w44062174",
+     "bytes": 38077,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:07:08.534Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-bridge-to-alaska-return": {
+   "name": "4-bridge-to-alaska-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     45.5,
+     36.33,
+     349
+    ],
+    "yaw": -1.5861797285754922
+   },
+   "planned": [
+    147.986,
+    32.91,
+    369.53
+   ],
+   "target": [
+    147.936,
+    32.91,
+    369.53
+   ],
+   "finish": [
+    147.986,
+    32.91,
+    369.53
+   ],
+   "replayError": 0,
+   "ticks": 1527,
+   "seconds": 25.45,
+   "meters": 128.8,
+   "finishError": 0.05,
+   "bonks": 27,
+   "slides": 3,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": {
+    "tick": 1015,
+    "position": [
+     114.93,
+     32.9,
+     369.24
+    ]
+   },
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 2.06,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 527
+   },
+   "frames": 306,
+   "wallMs": 31899,
+   "shots": [
+    {
+     "file": "shots/4-bridge-to-alaska-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      45.5,
+      36.33,
+      349.01
+     ],
+     "yaw": -1.586,
+     "state": "rolling",
+     "groundId": "w9278236",
+     "bytes": 32878,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bridge-to-alaska-return-middle.jpg",
+     "label": "middle",
+     "tick": 770,
+     "seconds": 12.83,
+     "position": [
+      91.73,
+      32.89,
+      369.88
+     ],
+     "yaw": 0.032,
+     "state": "rolling",
+     "groundId": "w1510444346",
+     "bytes": 35534,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bridge-to-alaska-return-end.jpg",
+     "label": "end",
+     "tick": 1535,
+     "seconds": 25.58,
+     "position": [
+      148.79,
+      32.91,
+      369.54
+     ],
+     "yaw": -0.009,
+     "state": "rolling",
+     "groundId": "w638316217",
+     "bytes": 44930,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:07:41.135Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-alaska-crosswalk-return": {
+   "name": "4-alaska-crosswalk-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     51.14,
+     34.367,
+     371.19
+    ],
+    "yaw": -1.3415247298656938
+   },
+   "planned": [
+    54.558,
+    33.2,
+    385.493
+   ],
+   "target": [
+    54.543,
+    33.202,
+    385.428
+   ],
+   "finish": [
+    54.558,
+    33.2,
+    385.493
+   ],
+   "replayError": 0,
+   "ticks": 197,
+   "seconds": 3.28,
+   "meters": 14.7,
+   "finishError": 0.07,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.01,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 493
+   },
+   "frames": 40,
+   "wallMs": 5183,
+   "shots": [
+    {
+     "file": "shots/4-alaska-crosswalk-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      51.14,
+      34.37,
+      371.19
+     ],
+     "yaw": -1.342,
+     "state": "rolling",
+     "groundId": "w1510444346",
+     "bytes": 36028,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-alaska-crosswalk-return-middle.jpg",
+     "label": "middle",
+     "tick": 105,
+     "seconds": 1.75,
+     "position": [
+      52.75,
+      33.76,
+      378.14
+     ],
+     "yaw": -1.334,
+     "state": "rolling",
+     "groundId": "w41545422",
+     "bytes": 32786,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-alaska-crosswalk-return-end.jpg",
+     "label": "end",
+     "tick": 205,
+     "seconds": 3.42,
+     "position": [
+      54.69,
+      33.18,
+      386
+     ],
+     "yaw": -1.323,
+     "state": "rolling",
+     "groundId": "w638312732",
+     "bytes": 34488,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:07:46.934Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-bernina-neighborhood-return": {
+   "name": "4-bernina-neighborhood-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     265.5,
+     27.214,
+     205.84
+    ],
+    "yaw": 1.235804761087743
+   },
+   "planned": [
+    310.044,
+    25.284,
+    160.89
+   ],
+   "target": [
+    310.018,
+    25.285,
+    160.967
+   ],
+   "finish": [
+    310.044,
+    25.284,
+    160.89
+   ],
+   "replayError": 0,
+   "ticks": 836,
+   "seconds": 13.93,
+   "meters": 84,
+   "finishError": 0.08,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.5,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 430
+   },
+   "frames": 168,
+   "wallMs": 16047,
+   "shots": [
+    {
+     "file": "shots/4-bernina-neighborhood-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      265.5,
+      27.21,
+      205.84
+     ],
+     "yaw": 1.236,
+     "state": "rolling",
+     "groundId": "w1043074286",
+     "bytes": 33212,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bernina-neighborhood-return-middle.jpg",
+     "label": "middle",
+     "tick": 425,
+     "seconds": 7.08,
+     "position": [
+      278.04,
+      27.12,
+      172.47
+     ],
+     "yaw": -0.16,
+     "state": "rolling",
+     "groundId": "w1043074286",
+     "bytes": 39978,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-bernina-neighborhood-return-end.jpg",
+     "label": "end",
+     "tick": 845,
+     "seconds": 14.08,
+     "position": [
+      310.38,
+      25.28,
+      159.91
+     ],
+     "yaw": 1.237,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 49243,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:08:03.548Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-steel-at-grade-access-return": {
+   "name": "4-steel-at-grade-access-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     304.8,
+     24.838,
+     316.6
+    ],
+    "yaw": -2.548049940518455
+   },
+   "planned": [
+    257.099,
+    26.436,
+    263.524
+   ],
+   "target": [
+    257.041,
+    26.437,
+    263.598
+   ],
+   "finish": [
+    257.534,
+    26.43,
+    263.102
+   ],
+   "replayError": 0.606,
+   "ticks": 1023,
+   "seconds": 17.05,
+   "meters": 98.5,
+   "finishError": 0.7,
+   "bonks": 0,
+   "slides": 1,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 1.52,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 530
+   },
+   "frames": 205,
+   "wallMs": 23169,
+   "shots": [
+    {
+     "file": "shots/4-steel-at-grade-access-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      304.8,
+      24.84,
+      316.6
+     ],
+     "yaw": -2.548,
+     "state": "rolling",
+     "groundId": "w44062166",
+     "bytes": 30081,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-steel-at-grade-access-return-middle.jpg",
+     "label": "middle",
+     "tick": 520,
+     "seconds": 8.67,
+     "position": [
+      271.12,
+      25.83,
+      301.58
+     ],
+     "yaw": 2.22,
+     "state": "rolling",
+     "groundId": "w208783340",
+     "bytes": 37804,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-steel-at-grade-access-return-end.jpg",
+     "label": "end",
+     "tick": 1030,
+     "seconds": 17.17,
+     "position": [
+      257.98,
+      26.42,
+      262.5
+     ],
+     "yaw": 0.938,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 48533,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:08:27.414Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-freedom-park-to-sampson-return": {
+   "name": "4-freedom-park-to-sampson-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     -208.12,
+     40.953,
+     363.17
+    ],
+    "yaw": 1.3502441439759358
+   },
+   "planned": [
+    -139.787,
+    40.29,
+    311.194
+   ],
+   "target": [
+    -139.856,
+    40.29,
+    311.238
+   ],
+   "finish": [
+    -139.787,
+    40.29,
+    311.194
+   ],
+   "replayError": 0,
+   "ticks": 848,
+   "seconds": 14.13,
+   "meters": 89.1,
+   "finishError": 0.08,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.43,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 445
+   },
+   "frames": 170,
+   "wallMs": 16900,
+   "shots": [
+    {
+     "file": "shots/4-freedom-park-to-sampson-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      -208.12,
+      40.95,
+      363.17
+     ],
+     "yaw": 1.35,
+     "state": "rolling",
+     "groundId": "w30977521",
+     "bytes": 35073,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-freedom-park-to-sampson-return-middle.jpg",
+     "label": "middle",
+     "tick": 430,
+     "seconds": 7.17,
+     "position": [
+      -176.48,
+      40.76,
+      337.21
+     ],
+     "yaw": 0.561,
+     "state": "rolling",
+     "groundId": "w44851091",
+     "bytes": 33520,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-freedom-park-to-sampson-return-end.jpg",
+     "label": "end",
+     "tick": 855,
+     "seconds": 14.25,
+     "position": [
+      -139.13,
+      40.29,
+      310.78
+     ],
+     "yaw": 0.562,
+     "state": "rolling",
+     "groundId": "w44851091",
+     "bytes": 30023,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:08:44.917Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "4-montag-access-return": {
+   "name": "4-montag-access-return",
+   "group": "side",
+   "zone": 4,
+   "boundary": null,
+   "start": {
+    "position": [
+     155.3,
+     29.204,
+     401.75
+    ],
+    "yaw": -2.9476335063299013
+   },
+   "planned": [
+    144.138,
+    27.943,
+    387.098
+   ],
+   "target": [
+    144.1,
+    27.945,
+    387.133
+   ],
+   "finish": [
+    144.138,
+    27.943,
+    387.098
+   ],
+   "replayError": 0,
+   "ticks": 412,
+   "seconds": 6.87,
+   "meters": 45.6,
+   "finishError": 0.05,
+   "bonks": 0,
+   "slides": 0,
+   "falls": 0,
+   "respawns": 0,
+   "longestStall": 0,
+   "firstBonk": null,
+   "bumps": 0,
+   "outOfView": 0,
+   "maxOffLine": 0.53,
+   "station": null,
+   "breaks": [],
+   "packages": {
+    "failed": [],
+    "loadingAtEnd": [],
+    "ready": [
+     "zone2/east",
+     "zone2/gateway",
+     "zone2/legacy-angier",
+     "zone2/legacy-factory",
+     "zone2/park",
+     "zone3/arboretum",
+     "zone3/corridor",
+     "zone3/freedom",
+     "zone3/ralph-mcgill",
+     "zone3/skatepark",
+     "zone3/south-join",
+     "zone4/bernina",
+     "zone4/freedom-west",
+     "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
+     "zone4/south-trail",
+     "zone4/steel",
+     "zone5/dobbs",
+     "zone6/ladybird",
+     "zone6/mariposa",
+     "zone6/mid",
+     "zone6/village",
+     "zone7/irwin-krog",
+     "zone7/mcgruder"
+    ]
+   },
+   "settle": {
+    "frames": 5,
+    "ms": 553
+   },
+   "frames": 83,
+   "wallMs": 9998,
+   "shots": [
+    {
+     "file": "shots/4-montag-access-return-start.jpg",
+     "label": "start",
+     "tick": 5,
+     "seconds": 0.08,
+     "position": [
+      155.28,
+      29.2,
+      401.75
+     ],
+     "yaw": -2.948,
+     "state": "rolling",
+     "groundId": "w9239208",
+     "bytes": 36094,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-montag-access-return-middle.jpg",
+     "label": "middle",
+     "tick": 215,
+     "seconds": 3.58,
+     "position": [
+      133.39,
+      27.97,
+      402.08
+     ],
+     "yaw": 2.386,
+     "state": "rolling",
+     "groundId": "w1431135522",
+     "bytes": 41193,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    },
+    {
+     "file": "shots/4-montag-access-return-end.jpg",
+     "label": "end",
+     "tick": 420,
+     "seconds": 7,
+     "position": [
+      144.72,
+      27.92,
+      386.55
+     ],
+     "yaw": 0.761,
+     "state": "rolling",
+     "groundId": "w83291377",
+     "bytes": 28064,
+     "hidden": false,
+     "issue": null,
+     "station": null
+    }
+   ],
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "date": "2026-12-19T22:08:55.611Z",
+    "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
+    "clockFps": 12,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  }
+ }
+}

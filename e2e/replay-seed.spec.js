@@ -128,3 +128,16 @@ test("a seeded replay gives the same record two times in the page (#485)", async
 
   expect(errors).toEqual([]);
 });
+
+// The NPC skaters have no seed and are not in the record (review of #707).
+test("a seeded replay is refused on a page with NPC skaters (#485)", async ({ page }) => {
+  test.setTimeout(400000);
+  await page.goto("/?level=beltline-eastside&quality=low&mute=1&governor=0&weather=clear&time=14&teach=0&facts=0&run=free&seed=3&skaters=1");
+  await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 180000 });
+  const short = [{ frames: 5, input: {} }];
+  const refused = await page.evaluate((s) => window.__atl.runScript(s, { seed: 3 }).then(() => null, (err) => String(err.message)), short);
+  expect(refused).toContain("?skaters=1");
+  // A script with no seed plays as before.
+  const state = await page.evaluate((s) => window.__atl.runScript(s).then((end) => end.state), short);
+  expect(typeof state).toBe("string");
+});

@@ -4974,3 +4974,26 @@ Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages th
 - A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
 - Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
 - The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
+
+## 2026-12-19 — The speed lines and the impact spikes write into buffers made one time (#720)
+
+Finding from the stress run of #492 (PR #718, `scripts/fx-stress.mjs`). `speedLineSegments()` in `src/render/effects/fx.js` made a new array and one new object for each streak on each rendered frame when the skater speed was above 9.5 m/s. `impactSpikes()` did the same for the 2 or 3 frames of an impact. `anchorIn()` made one more array for each call. This was out of the scope of #492.
+
+The decision. `createSegmentBuffer(max)` in `fx.js` makes a buffer: a `Float64Array` with 5 numbers for each segment (ax, ay, bx, by, alpha) and a `count`. `speedLineSegments()` and `impactSpikes()` take an optional last argument `out`. With `out`, the function writes the numbers into the buffer, sets `count`, makes no object and returns `out`. With no `out`, the function returns the list of objects as before, from the same code, so the tests of the layout do not change. The effects layer (`effects-view.js`) makes 2 buffers of 40 segments when it starts, and `writeSegments()` copies the numbers from a buffer into the instance arrays of the screen mesh. The look, the streak count of each tier (18 on high, 10 on phone) and the reduced-motion gate do not change. The numbers in the instance arrays are the same: the tests compare the buffer with the returned objects, and compare the returned objects with values recorded from the code before the change.
+
+Heap bytes for each tick and frame, before → after. The measurement is `scripts/fx-stress.mjs` from PR #718 (not merged at this time; the script is not in this change), Node v22.23.5, sampling heap profiler of V8. No browser and no GPU are in this measurement. No phone gave a number. The cloud machine has no real GPU.
+
+| Scenario | Tier | Function | Bytes for each tick before | Bytes for each tick after |
+| --- | --- | --- | --- | --- |
+| `mixed` | high (18 streaks) | speed lines | 3 196 | 49 |
+| `mixed` | phone (10 streaks) | speed lines | 1 671 | 49 |
+| `landings` | high (16 spikes) | impact spikes | 692 | 510 |
+| `landings` | phone (10 spikes) | impact spikes | 292 | 215 |
+
+- Before, `speedLineSegments` was allocator 3 of the `mixed` scenario on the 2 tiers. After, it is not in the first 5. In a run that lists 80 functions, the new function `writeSpeedLines` is at 49 bytes for each tick.
+- The total of the `mixed` scenario: 41 491 → 33 565 bytes for each tick on high, and 24 685 → 22 922 on phone. The total changes between runs: a second run after the change gave 35 881 on high. `stepFx` (the burst list, 21 kB on high) stays the largest allocator until PR #718 merges.
+- The impact spikes fall less in the `landings` scenario. They make no array and no object now. The bytes that stay are numbers that V8 puts on the heap while the code is not yet optimized: an impact runs for only 3 frames in each 20 ticks, so the function stays cold in this run. A direct check gave 48 bytes for each call after 20 000 calls (2 768 for the object version), and 65 bytes for each call for the speed lines (3 430 for the object version).
+
+NOT verified: the garbage collector pauses in a browser or on a phone; a frame time. The Playwright specs did not run, because this change adds and touches none. No person looked at the speed lines after the change; the proof that the look is the same is the equal numbers in the Vitest tests.
+
+PR #718 changes the same 3 files. The PR that merges second must merge `main` into its branch first.

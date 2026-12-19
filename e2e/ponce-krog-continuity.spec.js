@@ -119,6 +119,11 @@ async function openGame(page, { fallback = false } = {}) {
         tool.ride = ride;
         a.runScript(script, start).then((s) => {
           ride.finish = [...s.position];
+          // The end state: the ground under the end position, and the counters
+          // at the moment that the script ends.
+          const [x, y, z] = ride.finish;
+          const st = a.skater.stats;
+          ride.terminal = { ground: a.level.sample(x, z, y)?.height ?? null, bonks: st.bonks ?? 0, slides: st.slides ?? 0, falls: st.falls ?? 0, respawns: st.respawns ?? 0 };
           ride.done = true;
         });
         a.skater.speed = speed;
@@ -172,7 +177,7 @@ async function openGame(page, { fallback = false } = {}) {
       end() {
         const ride = tool.ride;
         ride.log.push({ tick: ride.samples[ride.samples.length - 1].tick, packages: packages() });
-        return { samples: ride.samples, log: ride.log, finish: ride.finish, frames: ride.frames, ms: Math.round(performance.now() - ride.t0) };
+        return { samples: ride.samples, log: ride.log, finish: ride.finish, terminal: ride.terminal ?? null, frames: ride.frames, ms: Math.round(performance.now() - ride.t0) };
       },
     };
     window.__continuity = tool;
@@ -250,15 +255,13 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
     if (r.done && marks.length === 0) break;
     if (Date.now() - began > 40 * 60000) throw new Error(`${plan.name}: the ride did not end in 40 minutes`);
   }
-  const { samples: all, log, finish, frames, ms } = await page.evaluate(() => window.__continuity.end());
+  const { samples: all, log, finish, terminal, frames, ms } = await page.evaluate(() => window.__continuity.end());
   expect(finish, `${plan.name}: the script did not end`).not.toBeNull();
   // The samples of the script only. The last sample is the end state of runScript.
   const samples = all.filter((s) => s.tick < plan.ticks);
-  // The counters and the ground of the end state come from the first sample at
-  // or after the end of the script. The counters only go up, so no event of the
-  // last ticks is lost. The position is the end position of runScript.
-  const terminal = all.find((s) => s.tick >= plan.ticks) ?? samples[samples.length - 1];
-  samples.push({ ...terminal, tick: plan.ticks, position: finish });
+  // The end sample: the end position of runScript, the ground under that
+  // position, and the counters at the moment that the script ended.
+  samples.push({ ...samples[samples.length - 1], ...terminal, tick: plan.ticks, position: finish });
   const target = plan.target ?? plan.expected;
   const { breaks, summary } = rideBreaks(samples, { script: plan.script, expected: target });
   const packages = packageBreaks(log);
@@ -276,7 +279,7 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
     breaks, packages, settle: { frames: settle.frames, ms: settle.ms }, frames, wallMs: ms, shots: taken,
     verdict: breaks.length ? "BREAK" : "CLEAN",
     // The revision and the time of the run that made this ride.
-    run: { commit: meta?.commit ?? null, date: new Date().toISOString() },
+    run: { commit: meta?.commit ?? null, date: new Date().toISOString(), query: QUERY, clockFps: CLOCK_FPS, gpu: meta?.gpu ?? null },
   };
   note(`${plan.name}: ${result.verdict} ${summary.meters} m, ${summary.seconds} s of game time in ${Math.round(ms / 1000)} s; bonks ${summary.bonks}, slides ${summary.slides}, end error ${summary.finishError} m${breaks.length ? `; ${breaks.map((b) => b.kind).join(", ")}` : ""}`);
   return { result, samples };

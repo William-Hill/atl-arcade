@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08T21:48:40.444Z",
+  "date": "2026-12-19T15:30:46.019Z",
   "tier": "phone",
   "look": "toon",
   "rounds": 40,
@@ -7,12 +7,14 @@
     "spawned": {
       "grind": 384,
       "carve": 256,
-      "trail": 640
+      "trail": 640,
+      "bursts": 1000
     },
     "before": {
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -23,7 +25,14 @@
         "sparks": 0,
         "grindSparks": 0,
         "carveSparks": 0,
-        "trails": 0
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -44,6 +53,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 0,
+        "recycled": 0,
+        "peak": 0
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 1.2,
+        "shown": 1.2,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": true,
       "reducedMotion": false,
@@ -67,6 +90,8 @@
         "grindSparks": 24,
         "carveSparks": 16,
         "trails": 5,
+        "landRing": 1,
+        "skid": 3,
         "enabled": true
       },
       "speed": 0,
@@ -80,6 +105,7 @@
       "lines": 0,
       "spikes": 0,
       "bursts": 27,
+      "live": 12,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -90,7 +116,14 @@
         "sparks": 0,
         "grindSparks": 40,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 15,
       "pool": {
@@ -111,6 +144,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 12,
+        "max": 96,
+        "spawned": 1000,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 9.199999999999983,
+        "shown": 9.199999999999983,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 1,
       "enabled": true,
       "reducedMotion": false,
@@ -134,6 +181,8 @@
         "grindSparks": 24,
         "carveSparks": 16,
         "trails": 5,
+        "landRing": 1,
+        "skid": 3,
         "enabled": true
       },
       "speed": 0,
@@ -147,6 +196,7 @@
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -157,7 +207,14 @@
         "sparks": 0,
         "grindSparks": 40,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -178,6 +235,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 1000,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 9.399999999999983,
+        "shown": 9.399999999999983,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": true,
       "reducedMotion": false,
@@ -201,6 +272,8 @@
         "grindSparks": 24,
         "carveSparks": 16,
         "trails": 5,
+        "landRing": 1,
+        "skid": 3,
         "enabled": true
       },
       "speed": 0,
@@ -213,7 +286,8 @@
     "reused": {
       "lines": 0,
       "spikes": 0,
-      "bursts": 3,
+      "bursts": 7,
+      "live": 4,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -224,7 +298,14 @@
         "sparks": 0,
         "grindSparks": 41,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 3,
       "pool": {
@@ -244,6 +325,20 @@
           "max": 96
         },
         "max": 96
+      },
+      "burstPool": {
+        "live": 4,
+        "max": 96,
+        "spawned": 1004,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 9.599999999999982,
+        "shown": 9.599999999999982,
+        "stopLeft": 0,
+        "stops": 0
       },
       "draws": 1,
       "enabled": true,
@@ -268,6 +363,8 @@
         "grindSparks": 24,
         "carveSparks": 16,
         "trails": 5,
+        "landRing": 1,
+        "skid": 3,
         "enabled": true
       },
       "speed": 0,
@@ -278,6 +375,7 @@
       }
     },
     "maxInstances": 47,
+    "maxLive": 23,
     "slow": 79,
     "frames": 80,
     "heapDelta": 0
@@ -286,12 +384,14 @@
     "spawned": {
       "grind": 0,
       "carve": 0,
-      "trail": 0
+      "trail": 0,
+      "bursts": 0
     },
     "before": {
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -302,7 +402,14 @@
         "sparks": 0,
         "grindSparks": 41,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 1,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -323,6 +430,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 1030,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 10.09999999999998,
+        "shown": 10.09999999999998,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": false,
       "reducedMotion": true,
@@ -338,6 +459,8 @@
         "grindSparks": null,
         "carveSparks": null,
         "trails": null,
+        "landRing": null,
+        "skid": null,
         "enabled": false
       },
       "speed": 0,
@@ -351,6 +474,7 @@
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -361,7 +485,14 @@
         "sparks": 0,
         "grindSparks": 41,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 1,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -382,6 +513,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 1030,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 18.099999999999987,
+        "shown": 18.099999999999987,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": false,
       "reducedMotion": true,
@@ -397,6 +542,8 @@
         "grindSparks": null,
         "carveSparks": null,
         "trails": null,
+        "landRing": null,
+        "skid": null,
         "enabled": false
       },
       "speed": 0,
@@ -410,6 +557,7 @@
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -420,7 +568,14 @@
         "sparks": 0,
         "grindSparks": 41,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 1,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -441,6 +596,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 1030,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 18.29999999999999,
+        "shown": 18.29999999999999,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": false,
       "reducedMotion": true,
@@ -456,6 +625,8 @@
         "grindSparks": null,
         "carveSparks": null,
         "trails": null,
+        "landRing": null,
+        "skid": null,
         "enabled": false
       },
       "speed": 0,
@@ -469,6 +640,7 @@
       "lines": 0,
       "spikes": 0,
       "bursts": 0,
+      "live": 0,
       "impacts": 0,
       "triggers": {
         "bonk": 0,
@@ -479,7 +651,14 @@
         "sparks": 0,
         "grindSparks": 41,
         "carveSparks": 40,
-        "trails": 40
+        "trails": 40,
+        "landRing": 1,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
       },
       "skate": 0,
       "pool": {
@@ -500,6 +679,20 @@
         },
         "max": 96
       },
+      "burstPool": {
+        "live": 0,
+        "max": 96,
+        "spawned": 1030,
+        "recycled": 0,
+        "peak": 25
+      },
+      "clock": {
+        "mode": "smooth",
+        "time": 18.499999999999993,
+        "shown": 18.499999999999993,
+        "stopLeft": 0,
+        "stops": 0
+      },
       "draws": 0,
       "enabled": false,
       "reducedMotion": true,
@@ -515,6 +708,8 @@
         "grindSparks": null,
         "carveSparks": null,
         "trails": null,
+        "landRing": null,
+        "skid": null,
         "enabled": false
       },
       "speed": 0,
@@ -525,6 +720,7 @@
       }
     },
     "maxInstances": 0,
+    "maxLive": 0,
     "slow": 79,
     "frames": 80,
     "heapDelta": 0

@@ -45,6 +45,7 @@ import { walkStrip } from "./aprons.js";
 import { roofPlan } from "./roof-plan.js";
 import { createGeoGroundSampler } from "./geo-ground.js";
 import { STYLES, chooseStyle, hash32, seededRandom } from "./styles.js";
+import { DEFAULT_PROP_SEED, seedSalt } from "../../sim/seed.js";
 import { cornerSpots, shortName, streetIntersections } from "./signs.js";
 import { buildingSpan, terrainOf } from "./terrain.js";
 import { medianSpots, medianStrips } from "./medians.js";
@@ -216,7 +217,8 @@ export function planterSpots(b, style, front) {
 // `report` object, report.furniture gets the counts of the mapped points
 // (placed, moved, refused by reason), and report.refusedPoints lists each
 // refused point.
-export function streetProps(level, sample, fronts = null, report = null) {
+export function streetProps(level, sample, fronts = null, report = null, { seed = DEFAULT_PROP_SEED } = {}) {
+  const salt = seedSalt(seed);
   const areaIds = new Set((level.areas ?? []).map((a) => a.id));
   // A sign may also stand on a sidewalk.
   const signIds = new Set([...areaIds, ...(level.strips ?? []).filter((s) => s.kind === "sidewalk").map((s) => s.id)]);
@@ -374,14 +376,14 @@ export function streetProps(level, sample, fronts = null, report = null) {
   const medians = medianStrips(level);
   const medianIds = new Set([...areaIds, ...medians.map((m) => m.id)]);
   for (const m of medianSpots(level, medians)) {
-    const rand = seededRandom(hash32(`median:${m.x},${m.z}`));
+    const rand = seededRandom(hash32(`median:${m.x},${m.z}${salt}`));
     rowTree(put(rand() < 0.7 ? "tree_round" : "tree_tall", m.x, m.z, rand() * Math.PI * 2, 0.85 + rand() * 0.3, { median: m.median }, medianIds), "street");
   }
 
   const strips = (level.strips ?? []).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const s of strips) {
     const half = s.width / 2;
-    const rand = seededRandom(hash32(s.id));
+    const rand = seededRandom(hash32(`${s.id}${salt}`));
     if (s.kind === "trail") {
       // The BeltLine stops go first, so the row trees leave them room:
       // tables (long side along the trail), umbrellas,
@@ -407,7 +409,7 @@ export function streetProps(level, sample, fronts = null, report = null) {
         put("e_scooter", bx - dx * 2.6, bz - dz * 2.6, yawFrontToward(dx, dz));
       });
       // Its own seed: the row trees keep their draws.
-      const turn = seededRandom(hash32(`sculpture:${s.id}`));
+      const turn = seededRandom(hash32(`sculpture:${s.id}${salt}`));
       along(s.points, 480, 240, (x, z, dx, dz) => {
         put("sculpture_ribbon", x - dz * (half + 5), z + dx * (half + 5), turn() * Math.PI * 2);
       });
@@ -516,10 +518,11 @@ export function propObstacles(props) {
 
 // Every prop in a level: the street props and the roof props.
 // A street prop stands on the terrain (y is the terrain height under it).
-export function levelProps(level) {
+// `seed` is the prop seed (src/sim/seed.js): 0 is the shipped placement.
+export function levelProps(level, { seed = DEFAULT_PROP_SEED } = {}) {
   const t = terrainOf(level);
   const inSpan = level.clearBridgePropIds?.length ? bridgePropClearance(level, level.clearBridgePropIds) : null;
-  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level))
+  const street = streetProps(level, createGeoGroundSampler(level), frontEdges(level), null, { seed })
     .filter((p) => !inSpan?.(p))
     .map((p) => (t.flat ? p : { ...p, y: Math.round(t.height(p.x, p.z) * 100) / 100 }));
   return [...street, ...allRoofProps(level)];

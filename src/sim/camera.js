@@ -396,13 +396,30 @@ function trunkEntry(t, o, d, radius) {
   return best;
 }
 
+// Pure: the tree volume distance (m from the pivot) under which a tree
+// volume does not stop the camera, for a screen of aspect width / height
+// (#474). A volume that near would put the camera on the skater: she is
+// below a low crown, or she passes a trunk. On a wide screen this is the
+// closest camera distance. On a tall screen the camera aims higher, and the
+// skater leaves the frame when the camera is nearer than 2 m.
+// min k.minDistance / typical 2 / max 2.5 for the tall value.
+export const CANOPY_NEAR_TALL = 2;
+export function canopyNear(aspect, k = CAMERA) {
+  return aspect < k.portraitAspect ? Math.max(k.minDistance, CANOPY_NEAR_TALL) : k.minDistance;
+}
+
 // The unit ray direction of canopyDistance, reused each call.
 const RAY_DIR = [0, 0, 0];
 
 // Pure: the distance from `from` toward `to` to the first canopy volume on
 // the segment, or Infinity. Starting under a low crown still leaves its
-// trunk between the camera and the skater.
-export function canopyDistance(from, to, volumes) {
+// trunk between the camera and the skater. `near` (m, #474): a volume that
+// the ray goes into nearer than this stops the ray only at the bark of its
+// trunk, with no crown and no trunk clearance. It is for a ray that starts
+// at the edge of a tree volume (the skater is below a low crown, or she
+// passes a trunk), where the volume would put the camera on her. Each other
+// volume on the ray keeps its crown and its clearance.
+export function canopyDistance(from, to, volumes, near = 0) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -419,12 +436,11 @@ export function canopyDistance(from, to, volumes) {
     // Inside the extra clearance, the ray has already crossed its outer
     // boundary. Test the bark so the camera can still swing to a clear side.
     const { trunk } = v;
-    let radius = trunk.r;
-    if (insideTrunk(trunk, from)) {
-      if (trunk.bark == null || Math.hypot(from[0] - trunk.x, from[2] - trunk.z) < trunk.bark) continue;
-      radius = trunk.bark;
-    }
-    const t = Math.min(crownEntry(v.crown, from, u), trunkEntry(trunk, from, u, radius));
+    const inside = insideTrunk(trunk, from);
+    if (inside && (trunk.bark == null || Math.hypot(from[0] - trunk.x, from[2] - trunk.z) < trunk.bark)) continue;
+    const radius = inside ? trunk.bark : trunk.r;
+    let t = Math.min(crownEntry(v.crown, from, u), trunkEntry(trunk, from, u, radius));
+    if (t < near) t = trunkEntry(trunk, from, u, trunk.bark ?? radius);
     if (t < best) best = t;
   }
   return best <= len ? best : Infinity;
@@ -487,9 +503,9 @@ export function createCanopyIndex(volumes, cell = 16) {
       collect(minX, minZ, maxX, maxZ);
       return found.slice();
     },
-    distance(from, to) {
+    distance(from, to, near = 0) {
       if (!collect(Math.min(from[0], to[0]), Math.min(from[2], to[2]), Math.max(from[0], to[0]), Math.max(from[2], to[2]))) return Infinity;
-      return canopyDistance(from, to, found);
+      return canopyDistance(from, to, found, near);
     },
     inside(q) {
       collect(q[0], q[2], q[0], q[2]);

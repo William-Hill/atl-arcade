@@ -16,7 +16,8 @@
 // The burst is a general particle (a position, a velocity, gravity, a
 // shape, a color, a life), so other systems can spawn their own: the
 // landmark claim (#221) spawns a star-and-ring burst and petals with
-// `burst()`, and uses `pulse()` for the map icon.
+// `burst()`, and uses `pulse()` for the map icon. The particles live in the
+// pool of burst-pool.js (#492), not in the effect state.
 
 // Tuning. Speeds in m/s, times in s.
 export const FX = {
@@ -115,9 +116,10 @@ export function effectTriggers(prev, next, moves = [], k = FX) {
   return out;
 }
 
-// Pure: the effect state.
+// Pure: the effect state. The burst particles are not here: they live in
+// the pool of burst-pool.js (#492).
 export function createFx() {
-  return { time: 0, speed: 0, cooldown: 0, impact: { frames: 0, seq: 0, reason: null }, bursts: [], nextId: 1 };
+  return { time: 0, speed: 0, cooldown: 0, impact: { frames: 0, seq: 0, reason: null } };
 }
 
 // Pure: move the speed-line strength toward the target for the skater
@@ -134,17 +136,7 @@ export function stepFx(fx, dt, { speed = 0, active = true } = {}, k = FX) {
   const rate = target > fx.speed ? 1 / k.speed.attack : 1 / k.speed.release;
   const step = rate * dt;
   const s = target > fx.speed ? Math.min(target, fx.speed + step) : Math.max(target, fx.speed - step);
-  const bursts = [];
-  for (const b of fx.bursts) {
-    const t = b.t + dt;
-    if (t >= b.life) continue;
-    const v = b.velocity;
-    const g = b.gravity ?? 0;
-    const velocity = v ? [v[0], v[1] - g * dt, v[2]] : null;
-    const position = velocity ? [b.position[0] + velocity[0] * dt, b.position[1] + velocity[1] * dt, b.position[2] + velocity[2] * dt] : b.position;
-    bursts.push({ ...b, t, position, velocity });
-  }
-  return { ...fx, time: fx.time + dt, speed: s, cooldown: Math.max(0, fx.cooldown - dt), bursts };
+  return { ...fx, time: fx.time + dt, speed: s, cooldown: Math.max(0, fx.cooldown - dt) };
 }
 
 // Pure: start an impact frame, unless one ran in the last `cooldown` s or
@@ -159,32 +151,6 @@ export function startImpact(fx, reason, policy, k = FX) {
 export function impactFrameDone(fx) {
   if (fx.impact.frames <= 0) return fx;
   return { ...fx, impact: { ...fx.impact, frames: fx.impact.frames - 1 } };
-}
-
-// Pure: add a burst particle. `spec` is { position, color, shape: "star" |
-// "ring" | "petal", size, life, core, velocity, gravity, spin, rotation,
-// flat }. A flat particle lies on the ground (a decal); the others face the
-// camera. The oldest particle goes when the pool is full.
-export function addBurst(fx, spec, k = FX) {
-  const b = {
-    id: fx.nextId,
-    t: 0,
-    life: spec.life ?? k.burst.life,
-    position: [...spec.position],
-    velocity: spec.velocity ? [...spec.velocity] : null,
-    gravity: spec.gravity ?? 0,
-    shape: spec.shape ?? "star",
-    color: spec.color,
-    size: spec.size ?? k.burst.size,
-    core: Boolean(spec.core),
-    spin: spec.spin ?? 0,
-    rotation: spec.rotation ?? 0,
-    flat: Boolean(spec.flat),
-    opacity: spec.opacity ?? 1,
-  };
-  const bursts = [...fx.bursts, b];
-  while (bursts.length > k.burst.max) bursts.shift();
-  return { ...fx, bursts, nextId: fx.nextId + 1 };
 }
 
 // Pure: the particles of a grind or beat burst for the policy. A grind
@@ -202,10 +168,19 @@ export function burstSpecs(reason, position, color, policy, k = FX) {
 // Pure: the look of a burst at age fraction u (0..1): the scale grows fast
 // and eases out, the alpha holds and then fades.
 export function burstEnvelope(u) {
+  return { scale: burstScale(u), alpha: burstAlpha(u) };
+}
+
+// Pure: the two parts of burstEnvelope() as numbers, so the frame loop makes
+// no object (#492).
+export function burstScale(u) {
   const t = Math.min(1, Math.max(0, u));
-  const scale = 0.35 + 0.65 * (1 - (1 - t) ** 3);
-  const alpha = t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
-  return { scale, alpha };
+  return 0.35 + 0.65 * (1 - (1 - t) ** 3);
+}
+
+export function burstAlpha(u) {
+  const t = Math.min(1, Math.max(0, u));
+  return t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
 }
 
 // Pure: a single pulse (0..1..0) over `duration` s, for a map icon (#221).
@@ -260,27 +235,45 @@ export function screenAnchor(ndcX, ndcY, behind) {
   return { x: x * s, y: y * s };
 }
 
-// Clamp the anchor (the skater on the screen, NDC) inside the frame.
-function anchorIn(anchor, aspect) {
-  const x = Math.min(0.8, Math.max(-0.8, anchor?.x ?? 0)) * aspect;
-  const y = Math.min(0.8, Math.max(-0.8, anchor?.y ?? 0));
-  return [x, y];
+// Clamp one anchor coordinate (the skater on the screen, NDC) inside the
+// frame. A function for each number, so a frame makes no array.
+function anchorCoord(v) {
+  return Math.min(0.8, Math.max(-0.8, v ?? 0));
 }
 
-// Pure: the speed-line streaks for `count` lines at `time` s and strength
-// `strength` (0..1). `anchor` is the skater in NDC { x, y, r } (r: the
-// skater's half height on the screen). Each streak lies on a
-// ray from the skater, in the outer band of the frame (from `inner` of the
-// way to the edge), and drifts out over its period. No streak comes nearer
-// to the skater than clearRadius(). Returns NDC segments
-// { ax, ay, bx, by, alpha }; a is the inner end.
-export function speedLineSegments(count, time, anchor, aspect, strength, k = FX) {
-  const out = [];
+// The numbers of one segment in a segment buffer: ax, ay, bx, by, alpha.
+export const SEGMENT_STRIDE = 5;
+
+// A buffer for `max` segments. Make it one time and give it as `out` to
+// speedLineSegments() and impactSpikes(): then a frame makes no object for
+// the segments. `data` holds SEGMENT_STRIDE numbers for each segment and
+// `count` is the number of segments of the last call.
+export function createSegmentBuffer(max) {
+  return { data: new Float64Array(Math.max(0, max) * SEGMENT_STRIDE), count: 0 };
+}
+
+// The segments of a buffer as objects { ax, ay, bx, by, alpha }.
+function segmentObjects(buffer) {
+  const list = [];
+  const d = buffer.data;
+  for (let i = 0; i < buffer.count; i += 1) {
+    const a = i * SEGMENT_STRIDE;
+    list.push({ ax: d[a], ay: d[a + 1], bx: d[a + 2], by: d[a + 3], alpha: d[a + 4] });
+  }
+  return list;
+}
+
+function writeSpeedLines(out, count, time, anchor, aspect, strength, k) {
+  out.count = 0;
   if (count <= 0 || strength <= 0) return out;
-  const [cx, cy] = anchorIn(anchor, aspect);
+  const d = out.data;
+  const max = Math.floor(d.length / SEGMENT_STRIDE);
+  const cx = anchorCoord(anchor?.x) * aspect;
+  const cy = anchorCoord(anchor?.y);
   const L = k.lines;
   const clear = clearRadius(anchor, L.clear);
-  for (let i = 0; i < count; i += 1) {
+  let n = 0;
+  for (let i = 0; i < count && n < max; i += 1) {
     const offset = hash01(i, 7) * L.period;
     const cycle = Math.floor((time + offset) / L.period);
     const u = (time + offset) / L.period - cycle;
@@ -293,24 +286,45 @@ export function speedLineSegments(count, time, anchor, aspect, strength, k = FX)
     const start = Math.max(clear, edge * (L.inner + (1 - L.inner) * 0.5 * u));
     const end = Math.min(edge * 1.02, start + len * edge);
     if (end <= start) continue;
+    const a = n * SEGMENT_STRIDE;
+    d[a] = (cx + dx * start) / aspect;
+    d[a + 1] = cy + dy * start;
+    d[a + 2] = (cx + dx * end) / aspect;
+    d[a + 3] = cy + dy * end;
     // Fade in and out over the period.
-    const alpha = strength * Math.sin(Math.PI * u);
-    out.push({ ax: (cx + dx * start) / aspect, ay: cy + dy * start, bx: (cx + dx * end) / aspect, by: cy + dy * end, alpha });
+    d[a + 4] = strength * Math.sin(Math.PI * u);
+    n += 1;
   }
+  out.count = n;
   return out;
 }
 
-// Pure: the impact spikes for an impact `seq` on frame `frame` of the
-// impact. Spikes go out from a ring around the skater; each frame turns the
-// burst, so it reads as a hit and not as a still sticker. Returns NDC
-// segments { ax, ay, bx, by, alpha }.
-export function impactSpikes(count, seq, frame, anchor, aspect, k = FX) {
-  const out = [];
+// Pure: the speed-line streaks for `count` lines at `time` s and strength
+// `strength` (0..1). `anchor` is the skater in NDC { x, y, r } (r: the
+// skater's half height on the screen). Each streak lies on a
+// ray from the skater, in the outer band of the frame (from `inner` of the
+// way to the edge), and drifts out over its period. No streak comes nearer
+// to the skater than clearRadius(). Returns NDC segments
+// { ax, ay, bx, by, alpha }; a is the inner end.
+// With `out` (a buffer from createSegmentBuffer()), the function writes the
+// same numbers into the buffer, makes no object and returns `out`. The
+// buffer takes no more segments than its size.
+export function speedLineSegments(count, time, anchor, aspect, strength, k = FX, out = null) {
+  if (out) return writeSpeedLines(out, count, time, anchor, aspect, strength, k);
+  return segmentObjects(writeSpeedLines(createSegmentBuffer(count), count, time, anchor, aspect, strength, k));
+}
+
+function writeImpactSpikes(out, count, seq, frame, anchor, aspect, k) {
+  out.count = 0;
   if (count <= 0) return out;
-  const [cx, cy] = anchorIn(anchor, aspect);
+  const d = out.data;
+  const max = Math.floor(d.length / SEGMENT_STRIDE);
+  const cx = anchorCoord(anchor?.x) * aspect;
+  const cy = anchorCoord(anchor?.y);
   const S = k.spikes;
   const base = clearRadius(anchor, S.inner);
-  for (let i = 0; i < count; i += 1) {
+  let n = 0;
+  for (let i = 0; i < count && n < max; i += 1) {
     const angle = ((i + 0.5 * hash01(seq * 31 + frame, i)) / count) * Math.PI * 2;
     const dx = Math.cos(angle);
     const dy = Math.sin(angle);
@@ -319,9 +333,25 @@ export function impactSpikes(count, seq, frame, anchor, aspect, k = FX) {
     const edge = edgeDistance(cx, cy, dx, dy, aspect);
     const end = Math.min(edge, inner + len);
     if (end <= inner) continue;
-    out.push({ ax: (cx + dx * inner) / aspect, ay: cy + dy * inner, bx: (cx + dx * end) / aspect, by: cy + dy * end, alpha: 1 });
+    const a = n * SEGMENT_STRIDE;
+    d[a] = (cx + dx * inner) / aspect;
+    d[a + 1] = cy + dy * inner;
+    d[a + 2] = (cx + dx * end) / aspect;
+    d[a + 3] = cy + dy * end;
+    d[a + 4] = 1;
+    n += 1;
   }
+  out.count = n;
   return out;
+}
+
+// Pure: the impact spikes for an impact `seq` on frame `frame` of the
+// impact. Spikes go out from a ring around the skater; each frame turns the
+// burst, so it reads as a hit and not as a still sticker. Returns NDC
+// segments { ax, ay, bx, by, alpha }. `out` is as in speedLineSegments().
+export function impactSpikes(count, seq, frame, anchor, aspect, k = FX, out = null) {
+  if (out) return writeImpactSpikes(out, count, seq, frame, anchor, aspect, k);
+  return segmentObjects(writeImpactSpikes(createSegmentBuffer(count), count, seq, frame, anchor, aspect, k));
 }
 
 // Pure: the effect color for a district look: its brightest accent, so a

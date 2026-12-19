@@ -17,6 +17,19 @@ Branch `claude/adoring-brown-hom6qx` from `main` (label `playable-now`). Design:
 
 NOT verified: see the entry in `docs/decisions.md`. No phone and no GPU gave the numbers.
 
+## Distant NPC decisions: measured, no time-slice (#496), 2026-12-19
+
+Branch `claude/adoring-ritchie-ftm4nz` from `main` (label `playable-now`). Result and numbers: `docs/decisions.md`, 2026-12-19. The step logic of the crowd and the walkers has no change.
+
+| Part | Where | Verified |
+|---|---|---|
+| The phase probe (decide, proximity, move, other) | `src/sim/phase-cost.js`, optional `probe` in `src/sim/npc/crowd.js` and `src/sim/peds.js` | Vitest `src/sim/phase-cost.test.js` |
+| `probes`, `far` and `afterStep` of the replay | `src/sim/replay.js` | Vitest `src/sim/phase-cost.test.js` (same digest with a probe) |
+| The bench | `scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) | A run in Node on the cloud machine |
+| The far-step of #189 near the player, and no jump | `src/sim/far-step-replay.test.js` | Vitest (5 tests) |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.
@@ -25,6 +38,17 @@ Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: 
 |---|---|---|
 | `without` list of a block; the ledge is in `skipped` | `src/level/skate-placement.js`, `scripts/place-skate-objects.mjs`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js`; `node scripts/place-skate-objects.mjs --check` |
 | The measured 75.9 degrees, no grind target, a ride through the old position | `src/playtest/path-ledge-695.test.js` | Vitest (fails with the level data of `main`) |
+
+## Replays by seed (#485), 2026-12-19
+
+Branch `claude/clever-thompson-wozjsq` from `main`. Design: `docs/decisions.md`, 2026-12-19. No change to `src/sim/skate/grind.js` or the chase camera.
+
+| Part | Where | Verified |
+|---|---|---|
+| The one generator, the world seed, the prop seed | `src/sim/seed.js`, `src/level/geo/props.js`, `src/level/ground.js` | Vitest `src/sim/replay.test.js` |
+| The pure replay and its record | `src/sim/replay.js` | Vitest `src/sim/replay.test.js` (same seed two times, another seed, a changed crowd seed) |
+| The Ponce and Ralph McGill cases | `src/playtest/replay-cases.js` | Vitest `src/sim/replay.test.js` |
+| `?seed=<n>`, `__atl.runScript(script, { seed })`, `__atl.replay` | `src/main.js` | Playwright `e2e/replay-seed.spec.js` |
 
 NOT verified: see the entry in `docs/decisions.md`.
 
@@ -425,3 +449,17 @@ Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #
 | Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
 
 NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.
+
+## #107 Skater responses, 2026-12-19
+
+PR #717 is merged into `main`. It is the code part of the remaining scope of #107. Issue #107 stays open. Design and audit table: `docs/decisions.md`, 2026-12-19. Open items: the comment of 2026-12-19 on #107.
+
+| Part | Where | Verified |
+|---|---|---|
+| Responses from the sim flags (pure): wall slide, glance, bonk, hard landing, missed GRIND press | `src/render/skater-response.js`, called from `stepAnim()` in `src/render/skater-anim.js` | Vitest `skater-response.test.js`, 65 tests, each row of the audit table for both rigs |
+| Stretch of a hard landing, focus face of a missed GRIND press | `src/render/skater-view.js` (two edits) | Playwright `e2e/skater-responses.spec.js` 2 of 2 |
+| Response sheet of the animation lab | `src/viewer/anim-lab-responses.js`, `anim-lab.html?skater=<name>` | Same spec; contact sheets `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png` |
+
+Not done: new clips for the wall slide, the bonk, the glance and the hard landing, and a body response for the missed GRIND press (a later task, with a human review); a wall slide or a bonk in the air, in the backward ride or in a manual has no response; real skaters did not review the responses (#116).
+
+NOT verified: the motion at full speed; the game page with a real key press; a BeltLine level and a moving car as the wall; a real phone; `e2e/skater-blend.spec.js` did not run again; the full Playwright suite did not run.

@@ -1,0 +1,1544 @@
+{
+  "label": "before",
+  "date": "2026-12-19",
+  "node": "v22.23.5",
+  "note": "Node, no browser and no GPU. One rendered frame for each simulation tick of 1/60 s. bytesPerTick: heap bytes that one tick and one frame of the effects layer make.",
+  "rows": [
+    {
+      "scenario": "idle",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 429,
+      "kilobytesPerSecond": 25,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 308
+        },
+        {
+          "fn": "stepHitStop",
+          "bytesPerTick": 73
+        },
+        {
+          "fn": "max",
+          "bytesPerTick": 46
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "Promise",
+          "bytesPerTick": 1
+        }
+      ]
+    },
+    {
+      "scenario": "idle",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 1999,
+      "kilobytesPerSecond": 117,
+      "topAllocators": [
+        {
+          "fn": "next",
+          "bytesPerTick": 336
+        },
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 249
+        },
+        {
+          "fn": "values",
+          "bytesPerTick": 236
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 202
+        },
+        {
+          "fn": "anchorOf",
+          "bytesPerTick": 174
+        }
+      ]
+    },
+    {
+      "scenario": "idle",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 1306,
+      "kilobytesPerSecond": 77,
+      "topAllocators": [
+        {
+          "fn": "next",
+          "bytesPerTick": 266
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 197
+        },
+        {
+          "fn": "anchorOf",
+          "bytesPerTick": 180
+        },
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 141
+        },
+        {
+          "fn": "values",
+          "bytesPerTick": 102
+        }
+      ]
+    },
+    {
+      "scenario": "idle",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 163,
+      "kilobytesPerSecond": 10,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 160
+        },
+        {
+          "fn": "post",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "#onMessage",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "Promise",
+          "bytesPerTick": 0
+        }
+      ]
+    },
+    {
+      "scenario": "wallSlide",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 158,
+      "kilobytesPerSecond": 9,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 149
+        },
+        {
+          "fn": "observe",
+          "bytesPerTick": 7
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "run",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "wrappedFn",
+          "bytesPerTick": 0
+        }
+      ]
+    },
+    {
+      "scenario": "wallSlide",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 600,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 1,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 400
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 38,
+      "maxSkateInstances": 10,
+      "maxInstances": 48,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 17967,
+      "kilobytesPerSecond": 1053,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 11808
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 2642
+        },
+        {
+          "fn": "sparkSpecs",
+          "bytesPerTick": 987
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 559
+        },
+        {
+          "fn": "hypot",
+          "bytesPerTick": 443
+        }
+      ]
+    },
+    {
+      "scenario": "wallSlide",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 600,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 1,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 400
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 54,
+      "maxSkateInstances": 18,
+      "maxInstances": 72,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 28399,
+      "kilobytesPerSecond": 1664,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 17940
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 3321
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 1720
+        },
+        {
+          "fn": "spawnSparks",
+          "bytesPerTick": 1576
+        },
+        {
+          "fn": "sparkSpecs",
+          "bytesPerTick": 1094
+        }
+      ]
+    },
+    {
+      "scenario": "wallSlide",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 156,
+      "kilobytesPerSecond": 9,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 153
+        },
+        {
+          "fn": "#onMessage",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "post",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "wrappedFn",
+          "bytesPerTick": 0
+        }
+      ]
+    },
+    {
+      "scenario": "landings",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 546,
+      "kilobytesPerSecond": 32,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 347
+        },
+        {
+          "fn": "stepHitStop",
+          "bytesPerTick": 90
+        },
+        {
+          "fn": "observe",
+          "bytesPerTick": 51
+        },
+        {
+          "fn": "max",
+          "bytesPerTick": 48
+        },
+        {
+          "fn": "stopEffectClock",
+          "bytesPerTick": 6
+        }
+      ]
+    },
+    {
+      "scenario": "landings",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 30,
+        "grind": 0,
+        "beat": 0,
+        "dust": 30,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 31,
+        "landRing": 30,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 30,
+        "bail": 0
+      },
+      "impacts": 15,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 420
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 16,
+      "maxSkateInstances": 10,
+      "maxInstances": 24,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 10358,
+      "kilobytesPerSecond": 607,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 4448
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 2713
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 514
+        },
+        {
+          "fn": "burstEnvelope",
+          "bytesPerTick": 479
+        },
+        {
+          "fn": "impactSpikes",
+          "bytesPerTick": 298
+        }
+      ]
+    },
+    {
+      "scenario": "landings",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 30,
+        "grind": 0,
+        "beat": 0,
+        "dust": 30,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 31,
+        "landRing": 30,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 30,
+        "bail": 0
+      },
+      "impacts": 15,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 420
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 25,
+      "maxSkateInstances": 14,
+      "maxInstances": 37,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 15096,
+      "kilobytesPerSecond": 885,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 7558
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 3108
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 725
+        },
+        {
+          "fn": "impactSpikes",
+          "bytesPerTick": 686
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 453
+        }
+      ]
+    },
+    {
+      "scenario": "landings",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 246,
+      "kilobytesPerSecond": 14,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 243
+        },
+        {
+          "fn": "Promise",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "post",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "run",
+          "bytesPerTick": 0
+        }
+      ]
+    },
+    {
+      "scenario": "grinds",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 268,
+      "kilobytesPerSecond": 16,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 238
+        },
+        {
+          "fn": "observe",
+          "bytesPerTick": 25
+        },
+        {
+          "fn": "stopEffectClock",
+          "bytesPerTick": 2
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "post",
+          "bytesPerTick": 1
+        }
+      ]
+    },
+    {
+      "scenario": "grinds",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 10,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trails": 1,
+        "landRing": 0,
+        "skid": 10
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 10
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 160,
+        "carveSparks": 0,
+        "trailSamples": 400
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 4,
+      "maxSkateInstances": 21,
+      "maxInstances": 23,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 5074,
+      "kilobytesPerSecond": 297,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 1156
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 943
+        },
+        {
+          "fn": "hypot",
+          "bytesPerTick": 683
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 475
+        },
+        {
+          "fn": "writeSkateInstances",
+          "bytesPerTick": 284
+        }
+      ]
+    },
+    {
+      "scenario": "grinds",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 10,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trails": 1,
+        "landRing": 0,
+        "skid": 10
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 10
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trailSamples": 400
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 8,
+      "maxSkateInstances": 44,
+      "maxInstances": 50,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 7863,
+      "kilobytesPerSecond": 461,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 2009
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 1454
+        },
+        {
+          "fn": "hypot",
+          "bytesPerTick": 1134
+        },
+        {
+          "fn": "writeSkateInstances",
+          "bytesPerTick": 711
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 570
+        }
+      ]
+    },
+    {
+      "scenario": "grinds",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 241,
+      "kilobytesPerSecond": 14,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 238
+        },
+        {
+          "fn": "post",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "Promise",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "(top)",
+          "bytesPerTick": 0
+        },
+        {
+          "fn": "run",
+          "bytesPerTick": 0
+        }
+      ]
+    },
+    {
+      "scenario": "mixed",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 1200,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 269,
+      "kilobytesPerSecond": 16,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 242
+        },
+        {
+          "fn": "observe",
+          "bytesPerTick": 13
+        },
+        {
+          "fn": "stopEffectClock",
+          "bytesPerTick": 2
+        },
+        {
+          "fn": "districtWeights",
+          "bytesPerTick": 1
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 1
+        }
+      ]
+    },
+    {
+      "scenario": "mixed",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 1200,
+      "triggers": {
+        "bonk": 0,
+        "land": 10,
+        "grind": 10,
+        "beat": 40,
+        "dust": 10,
+        "sparks": 790,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trails": 11,
+        "landRing": 10,
+        "skid": 10
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 10,
+        "bail": 10
+      },
+      "impacts": 10,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 160,
+        "carveSparks": 0,
+        "trailSamples": 801
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 58,
+      "maxSkateInstances": 21,
+      "maxInstances": 67,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 24575,
+      "kilobytesPerSecond": 1440,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 13244
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 3575
+        },
+        {
+          "fn": "speedLineSegments",
+          "bytesPerTick": 1678
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 1564
+        },
+        {
+          "fn": "spawnSparks",
+          "bytesPerTick": 805
+        }
+      ]
+    },
+    {
+      "scenario": "mixed",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 1200,
+      "triggers": {
+        "bonk": 0,
+        "land": 10,
+        "grind": 10,
+        "beat": 40,
+        "dust": 10,
+        "sparks": 790,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trails": 11,
+        "landRing": 10,
+        "skid": 10
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 10,
+        "bail": 10
+      },
+      "impacts": 10,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 400,
+        "carveSparks": 0,
+        "trailSamples": 801
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 90,
+      "maxSkateInstances": 43,
+      "maxInstances": 96,
+      "cap": 96,
+      "clipped": 429,
+      "bytesPerTick": 38558,
+      "kilobytesPerSecond": 2259,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 21163
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 5046
+        },
+        {
+          "fn": "speedLineSegments",
+          "bytesPerTick": 3178
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 2725
+        },
+        {
+          "fn": "spawnSparks",
+          "bytesPerTick": 2072
+        }
+      ]
+    },
+    {
+      "scenario": "mixed",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 1200,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 322,
+      "kilobytesPerSecond": 19,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 249
+        },
+        {
+          "fn": "observe",
+          "bytesPerTick": 62
+        },
+        {
+          "fn": "districtWeights",
+          "bytesPerTick": 2
+        },
+        {
+          "fn": "values",
+          "bytesPerTick": 2
+        },
+        {
+          "fn": "accentAt",
+          "bytesPerTick": 1
+        }
+      ]
+    },
+    {
+      "scenario": "flood",
+      "tier": "low",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 986,
+      "kilobytesPerSecond": 58,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 240
+        },
+        {
+          "fn": "values",
+          "bytesPerTick": 167
+        },
+        {
+          "fn": "entries",
+          "bytesPerTick": 128
+        },
+        {
+          "fn": "next",
+          "bytesPerTick": 114
+        },
+        {
+          "fn": "accentAt",
+          "bytesPerTick": 111
+        }
+      ]
+    },
+    {
+      "scenario": "flood",
+      "tier": "phone",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 5,
+        "grind": 5,
+        "beat": 600,
+        "dust": 5,
+        "sparks": 395,
+        "grindSparks": 200,
+        "carveSparks": 0,
+        "trails": 6,
+        "landRing": 5,
+        "skid": 5
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 5,
+        "bail": 5
+      },
+      "impacts": 5,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 80,
+        "carveSparks": 0,
+        "trailSamples": 401
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 96,
+      "maxSkateInstances": 9,
+      "maxInstances": 96,
+      "cap": 96,
+      "clipped": 7351,
+      "bytesPerTick": 93254,
+      "kilobytesPerSecond": 5464,
+      "topAllocators": [
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 37718
+        },
+        {
+          "fn": "burst",
+          "bytesPerTick": 20542
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 8864
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 8420
+        },
+        {
+          "fn": "petalSpecs",
+          "bytesPerTick": 3668
+        }
+      ]
+    },
+    {
+      "scenario": "flood",
+      "tier": "high",
+      "reducedMotion": false,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 5,
+        "grind": 5,
+        "beat": 600,
+        "dust": 5,
+        "sparks": 395,
+        "grindSparks": 200,
+        "carveSparks": 0,
+        "trails": 6,
+        "landRing": 5,
+        "skid": 5
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 5,
+        "bail": 5
+      },
+      "impacts": 5,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 200,
+        "carveSparks": 0,
+        "trailSamples": 401
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 96,
+      "maxSkateInstances": 8,
+      "maxInstances": 96,
+      "cap": 96,
+      "clipped": 13943,
+      "bytesPerTick": 124369,
+      "kilobytesPerSecond": 7287,
+      "topAllocators": [
+        {
+          "fn": "burst",
+          "bytesPerTick": 44687
+        },
+        {
+          "fn": "stepFx",
+          "bytesPerTick": 37907
+        },
+        {
+          "fn": "addBurst",
+          "bytesPerTick": 12624
+        },
+        {
+          "fn": "update",
+          "bytesPerTick": 9071
+        },
+        {
+          "fn": "petalSpecs",
+          "bytesPerTick": 6230
+        }
+      ]
+    },
+    {
+      "scenario": "flood",
+      "tier": "high",
+      "reducedMotion": true,
+      "ticks": 600,
+      "triggers": {
+        "bonk": 0,
+        "land": 0,
+        "grind": 0,
+        "beat": 0,
+        "dust": 0,
+        "sparks": 0,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trails": 0,
+        "landRing": 0,
+        "skid": 0
+      },
+      "landings": {
+        "clean": 0,
+        "hard": 0,
+        "bail": 0
+      },
+      "impacts": 0,
+      "spawned": {
+        "bursts": null,
+        "grindSparks": 0,
+        "carveSparks": 0,
+        "trailSamples": 0
+      },
+      "reused": {
+        "bursts": null,
+        "skateSparks": 0
+      },
+      "maxLiveBursts": 0,
+      "maxSkateInstances": 0,
+      "maxInstances": 0,
+      "cap": 96,
+      "clipped": 0,
+      "bytesPerTick": 871,
+      "kilobytesPerSecond": 51,
+      "topAllocators": [
+        {
+          "fn": "stepEffectClock",
+          "bytesPerTick": 241
+        },
+        {
+          "fn": "claimSpecs",
+          "bytesPerTick": 155
+        },
+        {
+          "fn": "entries",
+          "bytesPerTick": 119
+        },
+        {
+          "fn": "accentAt",
+          "bytesPerTick": 95
+        },
+        {
+          "fn": "petalSpecs",
+          "bytesPerTick": 59
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ Skate ATL: a free-skate roller skate game in real Atlanta neighborhoods, Tony Ha
 - Keep the skate controller and scoring as pure modules with Vitest tests. Rendering stays separate.
 - Verify in a real browser with Playwright (headless). Screenshots are evidence. Do not claim "it works" without a run.
 - Test scope: in a PR, run the full Vitest suite and only the Playwright specs that the PR adds or touches. Run the full Playwright suite once on `main` after a group of merges, before an Autopilot playtest. Never run two full Playwright suites at the same time.
-- Use dependency versions published at least 7 days ago.
+- Use versions of npm and pip packages that were published at least 7 days ago. This rule does not apply to art, animation files, agent skills or desktop tools.
 - Never commit secrets, GLB files over 10 MB, or generated art without a `provenance.json` next to it (tool, prompt, credits, date).
 - Record decisions in `docs/decisions.md`.
 - Ask the owner every question with the `AskUserQuestion` tool (the chat input). Never put a question in a chat reply, a list of action items, a PR, or an issue. Give 2 to 4 options, with the recommended option first. When an item needs an owner decision, ask it at once; do not only list it.

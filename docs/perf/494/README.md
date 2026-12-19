@@ -127,6 +127,7 @@ The screenshots are `e2e/__screenshots__/far-batch-494-<tier>-<view>-<before|aft
 
 ## Not verified
 
+- The rides and the desktop test of the spec ran before the merge of 8 new commits of `main` (effect emitters, skater responses, crowd measurement, camera). They were not run again after that merge.
 - No phone and no computer with a GPU ran the change. The frame time is from a machine with no GPU.
 - The effect on the frame time of a real GPU is not known.
 - A browser with no `WEBGL_multi_draw` was not run. three.js then draws each visible instance with its own call, as before the change.

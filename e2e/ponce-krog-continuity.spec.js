@@ -71,7 +71,10 @@ async function openGame(page, { fallback = false } = {}) {
     const names = packageNames();
     await page.route(/\.glb(\?|$)/, (route) => {
       const path = new URL(route.request().url()).pathname;
-      const key = path.split("/").pop().replace(/(-[\w-]{8})?\.glb$/, "");
+      // A build adds a hash to the name. The plain name is tried first, because
+      // a name such as "legacy-junction" also looks like a name with a hash.
+      const base = path.split("/").pop().replace(/\.glb$/, "");
+      const key = names.has(base) ? base : base.replace(/-[\w-]{8}$/, "");
       // "<file>.glb?import&url" is a module of the page: only the file itself is stopped.
       if (!names.has(key) || /[?&]import/.test(route.request().url())) return route.continue();
       blocked.add(path);

@@ -18,8 +18,8 @@
   "carsMoving": 68,
   "carsParked": 450,
   "npcSkaters": 5,
-  "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
-  "date": "2026-12-19T17:04:12.403Z"
+  "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
+  "date": "2026-12-19T18:28:41.344Z"
  },
  "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
  "clockFps": 12,
@@ -124,11 +124,11 @@
     ]
    },
    "settle": {
-    "frames": 28,
-    "ms": 4138
+    "frames": 27,
+    "ms": 3295
    },
    "frames": 2782,
-   "wallMs": 411496,
+   "wallMs": 413068,
    "shots": [
     {
      "file": "shots/south-0000.jpg",
@@ -646,10 +646,10 @@
    },
    "settle": {
     "frames": 5,
-    "ms": 580
+    "ms": 753
    },
    "frames": 2755,
-   "wallMs": 390925,
+   "wallMs": 442038,
    "shots": [
     {
      "file": "shots/north-2046.jpg",
@@ -11650,6 +11650,7 @@
      "zone2/legacy-angier",
      "zone2/legacy-common-ground",
      "zone2/legacy-factory",
+     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -11660,6 +11661,8 @@
      "zone4/bernina",
      "zone4/freedom-west",
      "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
      "zone4/south-trail",
      "zone4/steel",
      "zone5/dobbs",
@@ -11676,6 +11679,7 @@
      "zone2/legacy-angier",
      "zone2/legacy-common-ground",
      "zone2/legacy-factory",
+     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -11686,6 +11690,8 @@
      "zone4/bernina",
      "zone4/freedom-west",
      "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
      "zone4/south-trail",
      "zone4/steel",
      "zone5/dobbs",
@@ -11696,18 +11702,14 @@
      "zone7/irwin-krog",
      "zone7/mcgruder"
     ],
-    "ready": [
-     "zone2/legacy-junction",
-     "zone4/landings",
-     "zone4/painted-park"
-    ]
+    "ready": []
    },
    "settle": {
     "frames": 5,
-    "ms": 1234
+    "ms": 1347
    },
    "frames": 2782,
-   "wallMs": 310538,
+   "wallMs": 300195,
    "shots": [
     {
      "file": "fallback/south-0000.jpg",
@@ -12154,6 +12156,7 @@
     "/assets/eastside/eastside-zone-2/legacy-angier.glb",
     "/assets/eastside/eastside-zone-2/legacy-common-ground.glb",
     "/assets/eastside/eastside-zone-2/legacy-factory.glb",
+    "/assets/eastside/eastside-zone-2/legacy-junction.glb",
     "/assets/eastside/eastside-zone-2/park.glb",
     "/assets/eastside/eastside-zone-5/dobbs.glb",
     "/assets/eastside/eastside-zone-6/inman-village.glb",
@@ -12166,11 +12169,13 @@
     "/assets/eastside/eastside-zone4/bernina-south.glb",
     "/assets/eastside/eastside-zone4/freedom-west.glb",
     "/assets/eastside/eastside-zone4/highland-current.glb",
+    "/assets/eastside/eastside-zone4/highland-landings.glb",
     "/assets/eastside/eastside-zone4/south-trail.glb",
     "/assets/eastside/freedom-south/freedom-south-pbr.glb",
     "/assets/eastside/freedom-spawn/freedom-spawn.glb",
     "/assets/eastside/highland-steel/highland-steel-pbr.glb",
     "/assets/eastside/mcgruder/mcgruder-pbr.glb",
+    "/assets/eastside/painted-park/painted-park-pbr.glb",
     "/assets/eastside/ponce-trial/ponce-trail.glb",
     "/assets/eastside/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
     "/assets/eastside/zone7/irwin-krog.glb"
@@ -12227,6 +12232,7 @@
      "zone2/legacy-angier",
      "zone2/legacy-common-ground",
      "zone2/legacy-factory",
+     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -12237,6 +12243,8 @@
      "zone4/bernina",
      "zone4/freedom-west",
      "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
      "zone4/south-trail",
      "zone4/steel",
      "zone5/dobbs",
@@ -12253,6 +12261,7 @@
      "zone2/legacy-angier",
      "zone2/legacy-common-ground",
      "zone2/legacy-factory",
+     "zone2/legacy-junction",
      "zone2/park",
      "zone3/arboretum",
      "zone3/corridor",
@@ -12263,6 +12272,8 @@
      "zone4/bernina",
      "zone4/freedom-west",
      "zone4/highland",
+     "zone4/landings",
+     "zone4/painted-park",
      "zone4/south-trail",
      "zone4/steel",
      "zone5/dobbs",
@@ -12273,18 +12284,14 @@
      "zone7/irwin-krog",
      "zone7/mcgruder"
     ],
-    "ready": [
-     "zone2/legacy-junction",
-     "zone4/landings",
-     "zone4/painted-park"
-    ]
+    "ready": []
    },
    "settle": {
     "frames": 5,
-    "ms": 571
+    "ms": 454
    },
    "frames": 2755,
-   "wallMs": 306747,
+   "wallMs": 286005,
    "shots": [
     {
      "file": "fallback/north-2046.jpg",
@@ -12731,6 +12738,7 @@
     "/assets/eastside/eastside-zone-2/legacy-angier.glb",
     "/assets/eastside/eastside-zone-2/legacy-common-ground.glb",
     "/assets/eastside/eastside-zone-2/legacy-factory.glb",
+    "/assets/eastside/eastside-zone-2/legacy-junction.glb",
     "/assets/eastside/eastside-zone-2/park.glb",
     "/assets/eastside/eastside-zone-5/dobbs.glb",
     "/assets/eastside/eastside-zone-6/inman-village.glb",
@@ -12743,11 +12751,13 @@
     "/assets/eastside/eastside-zone4/bernina-south.glb",
     "/assets/eastside/eastside-zone4/freedom-west.glb",
     "/assets/eastside/eastside-zone4/highland-current.glb",
+    "/assets/eastside/eastside-zone4/highland-landings.glb",
     "/assets/eastside/eastside-zone4/south-trail.glb",
     "/assets/eastside/freedom-south/freedom-south-pbr.glb",
     "/assets/eastside/freedom-spawn/freedom-spawn.glb",
     "/assets/eastside/highland-steel/highland-steel-pbr.glb",
     "/assets/eastside/mcgruder/mcgruder-pbr.glb",
+    "/assets/eastside/painted-park/painted-park-pbr.glb",
     "/assets/eastside/ponce-trial/ponce-trail.glb",
     "/assets/eastside/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
     "/assets/eastside/zone7/irwin-krog.glb"

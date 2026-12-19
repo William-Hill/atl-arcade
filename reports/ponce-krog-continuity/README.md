@@ -1,6 +1,6 @@
 # Ponce City Market to Krog Street continuity, desktop part (#477)
 
-Run on 2026-12-19. Game code: `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). The spec was not run again on that revision. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
+Run on 2026-12-19. Game code: `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). The 2 full route rides and the 2 fallback rides were run again on the merge with that revision (`197bc076`), with the same result. The turn-backs and the side paths were not run again on it. `meta.commit` in `results.json` is the commit of that last run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
 
 ## Result
 
@@ -27,7 +27,7 @@ All times and rates in this report are from headless Chromium with the SwiftShad
 | Turn back with BRAKE and steer at z = -670, -275, 195, 470, 760, and on the Ralph McGill deck | 6 rides | 5 CLEAN, 1 BREAK (`turn--275`, #725) |
 | Turn back with a carve at z = -670, -275, 195, 470, 760 | 5 rides | 5 CLEAN |
 | Side paths of zones 1 to 7 | 68 rides | 67 CLEAN, 1 BREAK (`3-original-entry`, #726; its alternate `3-willoughby-to-skatepark` is CLEAN) |
-| Full route with the location package files stopped (the loading fallback) | 2 rides | CLEAN. 27 files stopped. The largest difference from the loaded ride at the same tick is 0.0000 m |
+| Full route with the location package files stopped (the loading fallback) | 2 rides | CLEAN. 30 files stopped. The largest difference from the loaded ride at the same tick is 0.0000 m |
 | Ray sweep of the trail line, 0 m to 2,045 m | About 4,100 rays | 1 world object on the line (#724), 1 fact card (a collectible) |
 
 The 81 rides with the packages on cover 15,072 m and 145,462 sim ticks (40.4 minutes of game time). In those rides no package was in the `failed` state, and each package that started to load was `ready` at the end of its ride. 32 packages were ready at some time.
@@ -57,7 +57,7 @@ These are not breaks by the rule above. They are recorded for the owner of each 
 | One slide tick. | `turn--275`, `turn--275-carve`, `4-steel-at-grade-access-return` (end error 0.70 m), `6-trailToEast` |
 | The ride starts beside a parked car and the camera is against the car body. | `4-steel-at-grade-access-return`; [picture](shots/4-steel-at-grade-access-return-start.jpg) |
 | Some crowd members show as figures with box bodies at quality `phone`. This report does not judge it. | For example [north-0675](shots/north-0675.jpg) |
-| With the package files stopped, 24 packages go to `failed` and 3 packages still load. The trail stays in view and the ride is the same. | `fallback-south`, `fallback-north` |
+| With the package files stopped, all 27 packages go to `failed`. The trail stays in view and the ride is the same. | `fallback-south`, `fallback-north` |
 
 ## Not verified
 

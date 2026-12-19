@@ -2,7 +2,7 @@
 
 # Rides and locations
 
-Commit `17b94fa8a9aff6ea05e35007a46552d5c9456b3f`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
+Commit `197bc0765ad3fefd1379dfc7933e4caebf9a07aa`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
 
 The clock is stepped at 12 frames for each second of game time (5 sim ticks for each frame). The ride runs in a 320 x 180 viewport. Each picture is the game canvas (no HUD) at 640 x 360. Positions are local meters (x east, y up, z south). The heading is the yaw in degrees.
 
@@ -11,7 +11,7 @@ The clock is stepped at 12 frames for each second of game time (5 sim ticks for 
 | Ride | Group | Game time (s) | Distance (m) | Bonk ticks | Slide ticks | Falls | Respawns | Crowd bumps | End error (m) | Frames with the skater out of view | Game time for each wall second (%) | Result | Pictures |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | `south` | main | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 56 | CLEAN | 29 (see below) |
-| `north` | main | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 59 | CLEAN | 29 (see below) |
+| `north` | main | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 52 | CLEAN | 29 (see below) |
 | `turn--670` | turn | 20.3 | 74.1 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 50 | CLEAN | [start](shots/turn--670-start.jpg) · [turn](shots/turn--670-turn.jpg) · [end](shots/turn--670-end.jpg) |
 | `turn--275` | turn | 20.7 | 87.8 | 0 | 1 | 0 | 0 | 0 | 82.10 | 0 | 74 | **BREAK** (short) #725 | [start](shots/turn--275-start.jpg) · [turn](shots/turn--275-turn.jpg) · [end](shots/turn--275-end.jpg) |
 | `turn-195` | turn | 20.8 | 74.8 | 0 | 0 | 0 | 0 | 0 | 0.21 | 0 | 53 | CLEAN | [start](shots/turn-195-start.jpg) · [turn](shots/turn-195-turn.jpg) · [end](shots/turn-195-end.jpg) |
@@ -91,8 +91,8 @@ The clock is stepped at 12 frames for each second of game time (5 sim ticks for 
 | `7-studioplex` | side 7 | 18.7 | 105.5 | 0 | 0 | 0 | 0 | 0 | 0.10 | 0 | 83 | CLEAN | [start](shots/7-studioplex-start.jpg) · [middle](shots/7-studioplex-middle.jpg) · [end](shots/7-studioplex-end.jpg) |
 | `7-auburn` | side 7 | 40.7 | 268.4 | 0 | 54 | 0 | 0 | 0 | 0.09 | 0 | 95 | CLEAN | [start](shots/7-auburn-start.jpg) · [middle](shots/7-auburn-middle.jpg) · [end](shots/7-auburn-end.jpg) |
 | `7-euclid` | side 7 | 31.0 | 194.9 | 0 | 50 | 0 | 0 | 0 | 0.05 | 0 | 87 | CLEAN | [start](shots/7-euclid-start.jpg) · [middle](shots/7-euclid-middle.jpg) · [end](shots/7-euclid-end.jpg) |
-| `fallback-south` | fallback | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 75 | CLEAN | 29 (see below) |
-| `fallback-north` | fallback | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 75 | CLEAN | 29 (see below) |
+| `fallback-south` | fallback | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 77 | CLEAN | 29 (see below) |
+| `fallback-north` | fallback | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 80 | CLEAN | 29 (see below) |
 
 ## Breaks
 
@@ -127,8 +127,8 @@ The state of the art packages that started to load in each main ride.
 | --- | --- | --- | --- |
 | `south` | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/legacy-junction, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/landings, zone4/painted-park, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none | none |
 | `north` | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/legacy-junction, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/landings, zone4/painted-park, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none | none |
-| `fallback-south` | zone2/legacy-junction, zone4/landings, zone4/painted-park | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none |
-| `fallback-north` | zone2/legacy-junction, zone4/landings, zone4/painted-park | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none |
+| `fallback-south` | none | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/legacy-junction, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/landings, zone4/painted-park, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none |
+| `fallback-north` | none | zone2/east, zone2/gateway, zone2/legacy-angier, zone2/legacy-common-ground, zone2/legacy-factory, zone2/legacy-junction, zone2/park, zone3/arboretum, zone3/corridor, zone3/freedom, zone3/ralph-mcgill, zone3/skatepark, zone3/south-join, zone4/bernina, zone4/freedom-west, zone4/highland, zone4/landings, zone4/painted-park, zone4/south-trail, zone4/steel, zone5/dobbs, zone6/ladybird, zone6/mariposa, zone6/mid, zone6/village, zone7/irwin-krog, zone7/mcgruder | none |
 
 Packages that failed in a ride with the packages on: none.
 
@@ -202,7 +202,7 @@ Packages that failed in a ride with the packages on: none.
 
 ## Locations of `fallback-south`
 
-27 package files were stopped. The largest difference from the loaded ride at the same tick: 0.0000 m.
+30 package files were stopped. The largest difference from the loaded ride at the same tick: 0.0000 m.
 
 | Station from Ponce City Market (m) | Game time (s) | Position | Heading (deg) | Ground | Picture |
 | ---: | ---: | --- | ---: | --- | --- |
@@ -238,7 +238,7 @@ Packages that failed in a ride with the packages on: none.
 
 ## Locations of `fallback-north`
 
-27 package files were stopped. The largest difference from the loaded ride at the same tick: 0.0000 m.
+30 package files were stopped. The largest difference from the loaded ride at the same tick: 0.0000 m.
 
 | Station from Ponce City Market (m) | Game time (s) | Position | Heading (deg) | Ground | Picture |
 | ---: | ---: | --- | ---: | --- | --- |

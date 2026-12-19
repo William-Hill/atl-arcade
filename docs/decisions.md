@@ -5274,3 +5274,17 @@ Results (headless Chromium, SwiftShader software renderer, no real GPU): the 2 m
 After review (same day): a package that is not ready at the end of a ride is a break; each ride in `results.json` has the revision of its run; a picture that one object fills fails the test unless `KNOWN_VIEWS` names an issue. Reason for the last rule: `main` moved during the work, and on the merged `main` the camera goes into a tree on the side path `1-comparison` (#731). Each test of the spec passed again on the merged `main`.
 
 NOT verified: see the list in `reports/ponce-krog-continuity/README.md` (the phone part, the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite).
+
+## 2026-12-19 — The ride planner of the browser tests uses the level and the trick rules of the page (#711, #697)
+
+The planner in `e2e/skatepark-ride.js` built its own level: the base level, the canopy and the skatepark. The page adds the districts, the zones, the facade rules and the skate objects (`src/level/levels.js`). Zone 3 (#497) raised the ground around the skatepark pad, and the planner did not know it. The combo ride started 0.58 m below the ground of the page, the skater bonked on each tick, and the test ended only at its timeout. The planner also had no trick rules, but the page has them on since #402.
+
+Decisions:
+
+- `park()` takes the level from `world()` in `e2e/skate-objects-ride.js`, the planner level that the newer ride tests use, and sets `simTricks({})`. There is no second list of level parts in the planner.
+- `src/level/ride-level.test.js` loads the level of the page through `LEVELS` and compares it with the planner level, key by key. A new zone that is not in `baseLevel()` (`scripts/place-skate-objects.mjs`) fails this unit test.
+- `__atl.runScript()` throws when the start is more than `maxStep` (0.25 m) below the ground, with the place, the depth and the ground id. It throws and does not return a rejected promise, because most callers do not read the rejection.
+- The planner plays with the trick rules on. In a combo ride it waits for the dance before it jumps: a press with no direction waits 0.06 s (GDD R3), and a jump in that time cancels the dance. In the pin ride it presses GRIND 2.5 m before the rail, because an early GRIND hold starts a manual (GDD R8), and it presses SPIN with the left direction for the Toe Spin (GDD R7).
+- `e2e/landmarks.spec.js` waits for the banner of the spot under test. Before, it could read the banner of the spot before it. The assertion did not change.
+
+No limit of a test changed.

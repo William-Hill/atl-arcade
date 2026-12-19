@@ -24,14 +24,17 @@ function replay(plan, env, k) {
   s.speed = plan.speed;
   let tick = 0;
   let bonks = 0;
+  let respawns = 0;
   const samples = [];
-  const sample = () => samples.push({ tick, position: [...s.position], yaw: s.yaw, ground: env.sampleGround(s.position[0], s.position[2], s.position[1])?.height ?? null, bonks });
+  const sample = () => samples.push({ tick, position: [...s.position], yaw: s.yaw, ground: env.sampleGround(s.position[0], s.position[2], s.position[1])?.height ?? null, bonks, respawns });
   sample();
   for (const { frames, input } of plan.script) {
     for (let i = 0; i < frames; i += 1) {
       s = stepSkate(s, input, 1 / 60, env, k);
       tick += 1;
       if (s.bonked) bonks += 1;
+      // Each tick is counted, so a respawn between 2 samples is not lost.
+      if (s.respawned) respawns += 1;
       if (tick % 5 === 0) sample();
     }
   }

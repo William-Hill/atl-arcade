@@ -220,10 +220,15 @@ async function shoot(page, plan, mark, folder) {
   const { jpeg, at } = await page.evaluate(() => window.__continuity.shot(0.8));
   await page.setViewportSize(RIDE_VIEW);
   const bytes = Buffer.from(jpeg, "base64");
-  // A blank canvas compresses to a few kB.
-  expect(bytes.length, `${file} is a blank picture`).toBeGreaterThan(8000);
+  // The file is written first, so a blank picture is there to look at.
   writeFileSync(`${OUT}/${folder}/${file}`, bytes);
-  return { file: `${folder}/${file}`, label: mark.label, tick: at.tick, seconds: +(at.tick / 60).toFixed(2), position: at.position.map((v) => +v.toFixed(2)), yaw: +at.yaw.toFixed(3), state: at.state, groundId: at.groundId };
+  // A blank canvas compresses to less than 3 kB. A view that one object fills
+  // (the camera is in a tree, for example) compresses to less than 8 kB.
+  expect(bytes.length, `${file} is a blank picture`).toBeGreaterThan(3000);
+  const hidden = bytes.length <= 8000;
+  const known = KNOWN_VIEWS[file.replace(/\.jpg$/, "")];
+  expect(hidden && !known, `${file}: one object fills the view (${bytes.length} bytes), and no issue is named for it`).toBe(false);
+  return { file: `${folder}/${file}`, label: mark.label, tick: at.tick, seconds: +(at.tick / 60).toFixed(2), position: at.position.map((v) => +v.toFixed(2)), yaw: +at.yaw.toFixed(3), state: at.state, groundId: at.groundId, bytes: bytes.length, hidden, issue: hidden ? known.issue : null };
 }
 
 async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
@@ -249,11 +254,17 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
   expect(finish, `${plan.name}: the script did not end`).not.toBeNull();
   // The samples of the script only. The last sample is the end state of runScript.
   const samples = all.filter((s) => s.tick < plan.ticks);
-  samples.push({ ...samples[samples.length - 1], tick: plan.ticks, position: finish });
+  // The counters and the ground of the end state come from the first sample at
+  // or after the end of the script. The counters only go up, so no event of the
+  // last ticks is lost. The position is the end position of runScript.
+  const terminal = all.find((s) => s.tick >= plan.ticks) ?? samples[samples.length - 1];
+  samples.push({ ...terminal, tick: plan.ticks, position: finish });
   const target = plan.target ?? plan.expected;
   const { breaks, summary } = rideBreaks(samples, { script: plan.script, expected: target });
   const packages = packageBreaks(log);
   for (const name of packages.failed) breaks.push({ kind: "package", tick: null, seconds: null, position: null, yaw: null, detail: `The package ${name} failed to load.` });
+  // A package that started to load and is not ready at the end is also a break.
+  for (const name of packages.loadingAtEnd.filter((n) => !packages.failed.includes(n))) breaks.push({ kind: "package", tick: null, seconds: null, position: null, yaw: null, detail: `The package ${name} started to load and was not ready at the end of the ride.` });
   const end = samples[samples.length - 1];
   const result = {
     name: plan.name, group: plan.group, zone: plan.zone, boundary: plan.boundary, start: plan.start, planned: plan.expected, target: plan.target,
@@ -264,6 +275,8 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
     station: plan.group === "side" ? null : [samples[0], end].map((s) => +projectOnLine(trail, s.position[0], s.position[2]).s.toFixed(1)),
     breaks, packages, settle: { frames: settle.frames, ms: settle.ms }, frames, wallMs: ms, shots: taken,
     verdict: breaks.length ? "BREAK" : "CLEAN",
+    // The revision and the time of the run that made this ride.
+    run: { commit: meta?.commit ?? null, date: new Date().toISOString() },
   };
   note(`${plan.name}: ${result.verdict} ${summary.meters} m, ${summary.seconds} s of game time in ${Math.round(ms / 1000)} s; bonks ${summary.bonks}, slides ${summary.slides}, end error ${summary.finishError} m${breaks.length ? `; ${breaks.map((b) => b.kind).join(", ")}` : ""}`);
   return { result, samples };
@@ -277,6 +290,12 @@ function save() {
   const rides = { ...old.rides, ...results };
   writeFileSync(file, `${JSON.stringify({ meta: meta ?? old.meta, query: QUERY, clockFps: CLOCK_FPS, rideView: RIDE_VIEW, shotView: SHOT_VIEW, known: KNOWN_BREAKS, rides }, null, 1)}\n`);
 }
+
+// The pictures in which one object fills the view, each with its issue.
+// A picture with this fault and no line here fails the test.
+const KNOWN_VIEWS = {
+  "1-comparison-middle": { issue: 731 }, // The camera is in a tree.
+};
 
 function check(result) {
   const kinds = [...new Set(result.breaks.map((b) => b.kind))].sort();
@@ -328,6 +347,7 @@ test.describe("Ponce City Market to Krog Street continuity (#477)", () => {
       expect(result.shots.length).toBe(Math.ceil(data.trailMeters / 75) + 1);
       // Each package that started to load on the way is in the scene at the end.
       expect(result.packages.failed).toEqual([]);
+      expect(result.packages.loadingAtEnd).toEqual([]);
     });
   }
 

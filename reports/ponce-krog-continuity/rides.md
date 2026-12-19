@@ -2,9 +2,11 @@
 
 # Rides and locations
 
-Commit `197bc0765ad3fefd1379dfc7933e4caebf9a07aa`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
+Commit `79aeb22f8407452aba6ea31cd43a87f9b7dba6d8`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
 
 The clock is stepped at 12 frames for each second of game time (5 sim ticks for each frame). The ride runs in a 320 x 180 viewport. Each picture is the game canvas (no HUD) at 640 x 360. Positions are local meters (x east, y up, z south). The heading is the yaw in degrees.
+
+Rides for each revision: `197bc076` 4, `17b94fa8` 73, `79aeb22f` 6. The `run` field of each ride in `results.json` has its revision and its date.
 
 ## Rides
 
@@ -23,12 +25,12 @@ The clock is stepped at 12 frames for each second of game time (5 sim ticks for 
 | `turn-195-carve` | turn | 20.6 | 83.5 | 0 | 0 | 0 | 0 | 0 | 0.96 | 0 | 58 | CLEAN | [start](shots/turn-195-carve-start.jpg) · [middle](shots/turn-195-carve-middle.jpg) · [end](shots/turn-195-carve-end.jpg) |
 | `turn-470-carve` | turn | 20.4 | 82.8 | 0 | 0 | 0 | 0 | 0 | 0.95 | 0 | 61 | CLEAN | [start](shots/turn-470-carve-start.jpg) · [middle](shots/turn-470-carve-middle.jpg) · [end](shots/turn-470-carve-end.jpg) |
 | `turn-760-carve` | turn | 20.4 | 83.1 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0 | 62 | CLEAN | [start](shots/turn-760-carve-start.jpg) · [middle](shots/turn-760-carve-middle.jpg) · [end](shots/turn-760-carve-end.jpg) |
-| `1-approach` | side 1 | 21.4 | 127.1 | 0 | 0 | 0 | 0 | 0 | 0.04 | 4 | 48 | CLEAN | [start](shots/1-approach-start.jpg) · [middle](shots/1-approach-middle.jpg) · [end](shots/1-approach-end.jpg) |
-| `1-return` | side 1 | 20.9 | 114.8 | 0 | 0 | 0 | 0 | 0 | 0.08 | 2 | 63 | CLEAN | [start](shots/1-return-start.jpg) · [middle](shots/1-return-middle.jpg) · [end](shots/1-return-end.jpg) |
-| `1-comparison` | side 1 | 10.7 | 73.9 | 0 | 0 | 0 | 0 | 0 | 0.13 | 3 | 50 | CLEAN | [start](shots/1-comparison-start.jpg) · [middle](shots/1-comparison-middle.jpg) · [end](shots/1-comparison-end.jpg) |
-| `1-ponce` | side 1 | 6.7 | 36.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 63 | CLEAN | [start](shots/1-ponce-start.jpg) · [middle](shots/1-ponce-middle.jpg) · [end](shots/1-ponce-end.jpg) |
-| `1-underpass` | side 1 | 11.6 | 80.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 69 | CLEAN | [start](shots/1-underpass-start.jpg) · [middle](shots/1-underpass-middle.jpg) · [end](shots/1-underpass-end.jpg) |
-| `1-mainBridge` | side 1 | 12.4 | 74.5 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 52 | CLEAN | [start](shots/1-mainBridge-start.jpg) · [middle](shots/1-mainBridge-middle.jpg) · [end](shots/1-mainBridge-end.jpg) |
+| `1-approach` | side 1 | 21.4 | 127.1 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 44 | CLEAN | [start](shots/1-approach-start.jpg) · [middle](shots/1-approach-middle.jpg) · [end](shots/1-approach-end.jpg) |
+| `1-return` | side 1 | 20.9 | 114.8 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 53 | CLEAN | [start](shots/1-return-start.jpg) · [middle](shots/1-return-middle.jpg) · [end](shots/1-return-end.jpg) |
+| `1-comparison` | side 1 | 10.7 | 73.9 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 48 | CLEAN | [start](shots/1-comparison-start.jpg) · [middle](shots/1-comparison-middle.jpg) · [end](shots/1-comparison-end.jpg) |
+| `1-ponce` | side 1 | 6.7 | 36.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 62 | CLEAN | [start](shots/1-ponce-start.jpg) · [middle](shots/1-ponce-middle.jpg) · [end](shots/1-ponce-end.jpg) |
+| `1-underpass` | side 1 | 11.6 | 80.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 62 | CLEAN | [start](shots/1-underpass-start.jpg) · [middle](shots/1-underpass-middle.jpg) · [end](shots/1-underpass-end.jpg) |
+| `1-mainBridge` | side 1 | 12.4 | 74.5 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 44 | CLEAN | [start](shots/1-mainBridge-start.jpg) · [middle](shots/1-mainBridge-middle.jpg) · [end](shots/1-mainBridge-end.jpg) |
 | `2-trail-to-park` | side 2 | 88.3 | 312.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 76 | CLEAN | [start](shots/2-trail-to-park-start.jpg) · [middle](shots/2-trail-to-park-middle.jpg) · [end](shots/2-trail-to-park-end.jpg) |
 | `2-park-to-trail` | side 2 | 92.2 | 312.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/2-park-to-trail-start.jpg) · [middle](shots/2-park-to-trail-middle.jpg) · [end](shots/2-park-to-trail-end.jpg) |
 | `2-park-lower-loop` | side 2 | 103.7 | 378.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 74 | CLEAN | [start](shots/2-park-lower-loop-start.jpg) · [middle](shots/2-park-lower-loop-middle.jpg) · [end](shots/2-park-lower-loop-end.jpg) |
@@ -94,6 +96,12 @@ The clock is stepped at 12 frames for each second of game time (5 sim ticks for 
 | `fallback-south` | fallback | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 77 | CLEAN | 29 (see below) |
 | `fallback-north` | fallback | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 80 | CLEAN | 29 (see below) |
 
+## Pictures in which one object fills the view
+
+| Ride | Picture | Game time (s) | Position | Heading (deg) | Issue |
+| --- | --- | ---: | --- | ---: | --- |
+| `1-comparison` | [middle](shots/1-comparison-middle.jpg) | 5.42 | (-48.1, 14.3, -724.7) | 179 | #731 |
+
 ## Breaks
 
 | Ride | Kind | Game time (s) | Position | Heading (deg) | Detail | Issue |
@@ -109,9 +117,6 @@ These rides reached the end with no stop. The table gives the contact counters.
 | Ride | Bonk ticks | First bonk at | Slide ticks | Falls | Crowd bumps | Frames with the skater out of view |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | `turn--275-carve` | 0 |  | 1 | 0 | 0 | 0 |
-| `1-approach` | 0 |  | 0 | 0 | 0 | 4 |
-| `1-return` | 0 |  | 0 | 0 | 0 | 2 |
-| `1-comparison` | 0 |  | 0 | 0 | 0 | 3 |
 | `4-bridge-to-alaska` | 1 | (115.1, 32.9, 369.2) at 5.92 s | 15 | 0 | 0 | 0 |
 | `4-bridge-to-alaska-return` | 27 | (114.9, 32.9, 369.2) at 16.92 s | 3 | 0 | 0 | 0 |
 | `4-steel-at-grade-access-return` | 0 |  | 1 | 0 | 0 | 0 |

@@ -18,8 +18,8 @@
   "carsMoving": 68,
   "carsParked": 450,
   "npcSkaters": 5,
-  "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
-  "date": "2026-12-19T18:28:41.344Z"
+  "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+  "date": "2026-12-19T19:04:49.230Z"
  },
  "query": "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1",
  "clockFps": 12,
@@ -566,7 +566,11 @@
      "station": 2045.541152404974
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
+    "date": "2026-12-19T18:29:00.000Z"
+   }
   },
   "north": {
    "name": "north",
@@ -1087,7 +1091,11 @@
      "station": 0
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
+    "date": "2026-12-19T18:29:00.000Z"
+   }
   },
   "turn--670": {
    "name": "turn--670",
@@ -1218,7 +1226,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn--275": {
    "name": "turn--275",
@@ -1362,7 +1374,11 @@
      "station": null
     }
    ],
-   "verdict": "BREAK"
+   "verdict": "BREAK",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-195": {
    "name": "turn-195",
@@ -1493,7 +1509,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-470": {
    "name": "turn-470",
@@ -1624,7 +1644,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-760": {
    "name": "turn-760",
@@ -1755,7 +1779,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "ralph-deck": {
    "name": "ralph-deck",
@@ -1886,7 +1914,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn--670-carve": {
    "name": "turn--670-carve",
@@ -2021,7 +2053,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn--275-carve": {
    "name": "turn--275-carve",
@@ -2156,7 +2192,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-195-carve": {
    "name": "turn-195-carve",
@@ -2291,7 +2331,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-470-carve": {
    "name": "turn-470-carve",
@@ -2426,7 +2470,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "turn-760-carve": {
    "name": "turn-760-carve",
@@ -2561,7 +2609,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "1-approach": {
    "name": "1-approach",
@@ -2603,7 +2655,7 @@
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
-   "outOfView": 4,
+   "outOfView": 0,
    "maxOffLine": 0.82,
    "station": null,
    "breaks": [],
@@ -2611,41 +2663,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
-    "frames": 5,
-    "ms": 695
+    "frames": 29,
+    "ms": 4167
    },
    "frames": 257,
-   "wallMs": 44544,
+   "wallMs": 48800,
    "shots": [
     {
      "file": "shots/1-approach-start.jpg",
@@ -2660,6 +2692,9 @@
      "yaw": -3.139,
      "state": "rolling",
      "groundId": "w1389258256",
+     "bytes": 32518,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2675,6 +2710,9 @@
      "yaw": 3.094,
      "state": "rolling",
      "groundId": "w1118174881:graded",
+     "bytes": 35252,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2690,10 +2728,17 @@
      "yaw": -1.2,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 46389,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:05:43.028Z"
+   }
   },
   "1-return": {
    "name": "1-return",
@@ -2735,7 +2780,7 @@
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
-   "outOfView": 2,
+   "outOfView": 0,
    "maxOffLine": 0.91,
    "station": null,
    "breaks": [],
@@ -2743,41 +2788,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
     "frames": 5,
-    "ms": 655
+    "ms": 750
    },
    "frames": 251,
-   "wallMs": 33103,
+   "wallMs": 39272,
    "shots": [
     {
      "file": "shots/1-return-start.jpg",
@@ -2792,6 +2817,9 @@
      "yaw": 1.43,
      "state": "rolling",
      "groundId": "w741961707",
+     "bytes": 42912,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2807,6 +2835,9 @@
      "yaw": -0.05,
      "state": "rolling",
      "groundId": "w1118174881:graded",
+     "bytes": 35029,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2822,10 +2853,17 @@
      "yaw": -0.002,
      "state": "rolling",
      "groundId": "w1389258256",
+     "bytes": 31768,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:06:23.302Z"
+   }
   },
   "1-comparison": {
    "name": "1-comparison",
@@ -2867,7 +2905,7 @@
    "longestStall": 0,
    "firstBonk": null,
    "bumps": 0,
-   "outOfView": 3,
+   "outOfView": 0,
    "maxOffLine": 1.18,
    "station": null,
    "breaks": [],
@@ -2875,41 +2913,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
     "frames": 5,
-    "ms": 612
+    "ms": 672
    },
    "frames": 128,
-   "wallMs": 21217,
+   "wallMs": 22169,
    "shots": [
     {
      "file": "shots/1-comparison-start.jpg",
@@ -2924,6 +2942,9 @@
      "yaw": 3.094,
      "state": "rolling",
      "groundId": "w1118174881:graded",
+     "bytes": 34010,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -2939,6 +2960,9 @@
      "yaw": 3.127,
      "state": "rolling",
      "groundId": "w1118174881:graded",
+     "bytes": 6647,
+     "hidden": true,
+     "issue": 731,
      "station": null
     },
     {
@@ -2954,10 +2978,17 @@
      "yaw": -1.621,
      "state": "rolling",
      "groundId": "w741961707",
+     "bytes": 42889,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:06:46.325Z"
+   }
   },
   "1-ponce": {
    "name": "1-ponce",
@@ -3007,41 +3038,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
     "frames": 5,
-    "ms": 487
+    "ms": 546
    },
    "frames": 81,
-   "wallMs": 10772,
+   "wallMs": 10792,
    "shots": [
     {
      "file": "shots/1-ponce-start.jpg",
@@ -3056,6 +3067,9 @@
      "yaw": -0.09,
      "state": "rolling",
      "groundId": "w824056132",
+     "bytes": 32085,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3071,6 +3085,9 @@
      "yaw": -0.088,
      "state": "rolling",
      "groundId": "w824056132",
+     "bytes": 31063,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3086,10 +3103,17 @@
      "yaw": -0.089,
      "state": "rolling",
      "groundId": "w824056132",
+     "bytes": 32302,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:06:57.812Z"
+   }
   },
   "1-underpass": {
    "name": "1-underpass",
@@ -3139,41 +3163,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
     "frames": 5,
-    "ms": 494
+    "ms": 468
    },
    "frames": 140,
-   "wallMs": 16980,
+   "wallMs": 18806,
    "shots": [
     {
      "file": "shots/1-underpass-start.jpg",
@@ -3188,6 +3192,9 @@
      "yaw": 0.012,
      "state": "rolling",
      "groundId": "w1216499871",
+     "bytes": 35136,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3203,6 +3210,9 @@
      "yaw": 0.008,
      "state": "rolling",
      "groundId": "w782645243",
+     "bytes": 21200,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3218,10 +3228,17 @@
      "yaw": 0.004,
      "state": "rolling",
      "groundId": "w782645243",
+     "bytes": 32515,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:07:17.243Z"
+   }
   },
   "1-mainBridge": {
    "name": "1-mainBridge",
@@ -3271,41 +3288,21 @@
     "failed": [],
     "loadingAtEnd": [],
     "ready": [
-     "zone2/east",
      "zone2/gateway",
      "zone2/legacy-angier",
-     "zone2/legacy-common-ground",
-     "zone2/legacy-factory",
-     "zone2/legacy-junction",
      "zone2/park",
-     "zone3/arboretum",
      "zone3/corridor",
      "zone3/freedom",
-     "zone3/ralph-mcgill",
      "zone3/skatepark",
-     "zone3/south-join",
-     "zone4/bernina",
-     "zone4/freedom-west",
-     "zone4/highland",
-     "zone4/landings",
-     "zone4/painted-park",
-     "zone4/south-trail",
-     "zone4/steel",
-     "zone5/dobbs",
-     "zone6/ladybird",
-     "zone6/mariposa",
-     "zone6/mid",
-     "zone6/village",
-     "zone7/irwin-krog",
-     "zone7/mcgruder"
+     "zone3/south-join"
     ]
    },
    "settle": {
     "frames": 5,
-    "ms": 626
+    "ms": 741
    },
    "frames": 149,
-   "wallMs": 24035,
+   "wallMs": 27831,
    "shots": [
     {
      "file": "shots/1-mainBridge-start.jpg",
@@ -3320,6 +3317,9 @@
      "yaw": -1.217,
      "state": "rolling",
      "groundId": "w83291378",
+     "bytes": 38955,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3335,6 +3335,9 @@
      "yaw": -1.24,
      "state": "rolling",
      "groundId": "w83294497",
+     "bytes": 46408,
+     "hidden": false,
+     "issue": null,
      "station": null
     },
     {
@@ -3350,10 +3353,17 @@
      "yaw": -1.085,
      "state": "rolling",
      "groundId": "w83294499",
+     "bytes": 43022,
+     "hidden": false,
+     "issue": null,
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "79aeb22f8407452aba6ea31cd43a87f9b7dba6d8",
+    "date": "2026-12-19T19:07:46.057Z"
+   }
   },
   "2-trail-to-park": {
    "name": "2-trail-to-park",
@@ -3482,7 +3492,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-park-to-trail": {
    "name": "2-park-to-trail",
@@ -3611,7 +3625,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-park-lower-loop": {
    "name": "2-park-lower-loop",
@@ -3740,7 +3758,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-angier-springs": {
    "name": "2-angier-springs",
@@ -3869,7 +3891,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-ralph-bridge-handoff": {
    "name": "2-ralph-bridge-handoff",
@@ -3998,7 +4024,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-ralph-bridge-northbound": {
    "name": "2-ralph-bridge-northbound",
@@ -4127,7 +4157,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "2-comparison-75m": {
    "name": "2-comparison-75m",
@@ -4256,7 +4290,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-comparison-75m": {
    "name": "3-comparison-75m",
@@ -4389,7 +4427,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-ralph-northbound": {
    "name": "3-ralph-northbound",
@@ -4522,7 +4564,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-corridor-to-spawn": {
    "name": "3-corridor-to-spawn",
@@ -4655,7 +4701,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-original-entry": {
    "name": "3-original-entry",
@@ -4820,7 +4870,11 @@
      "station": null
     }
    ],
-   "verdict": "BREAK"
+   "verdict": "BREAK",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-willoughby-to-skatepark": {
    "name": "3-willoughby-to-skatepark",
@@ -4953,7 +5007,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-park-pad": {
    "name": "3-park-pad",
@@ -5086,7 +5144,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-park-bank": {
    "name": "3-park-bank",
@@ -5219,7 +5281,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-park-return-to-trail": {
    "name": "3-park-return-to-trail",
@@ -5352,7 +5418,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-freedom-east-path": {
    "name": "3-freedom-east-path",
@@ -5485,7 +5555,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-freedom-east-return": {
    "name": "3-freedom-east-return",
@@ -5618,7 +5692,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-freedom-to-south-seam": {
    "name": "3-freedom-to-south-seam",
@@ -5751,7 +5829,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-east-avenue-curb-ramps": {
    "name": "3-east-avenue-curb-ramps",
@@ -5884,7 +5966,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "3-willoughby-street-to-field": {
    "name": "3-willoughby-street-to-field",
@@ -6017,7 +6103,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-comparison": {
    "name": "4-comparison",
@@ -6150,7 +6240,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bridge-to-inman-village": {
    "name": "4-bridge-to-inman-village",
@@ -6283,7 +6377,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bridge-to-inman-village-return": {
    "name": "4-bridge-to-inman-village-return",
@@ -6416,7 +6514,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bridge-to-alaska": {
    "name": "4-bridge-to-alaska",
@@ -6556,7 +6658,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bridge-to-alaska-return": {
    "name": "4-bridge-to-alaska-return",
@@ -6696,7 +6802,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-alaska-crosswalk": {
    "name": "4-alaska-crosswalk",
@@ -6829,7 +6939,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-alaska-crosswalk-return": {
    "name": "4-alaska-crosswalk-return",
@@ -6962,7 +7076,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bernina-neighborhood": {
    "name": "4-bernina-neighborhood",
@@ -7095,7 +7213,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-bernina-neighborhood-return": {
    "name": "4-bernina-neighborhood-return",
@@ -7228,7 +7350,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-steel-at-grade-access": {
    "name": "4-steel-at-grade-access",
@@ -7361,7 +7487,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-steel-at-grade-access-return": {
    "name": "4-steel-at-grade-access-return",
@@ -7494,7 +7624,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-freedom-park-to-sampson": {
    "name": "4-freedom-park-to-sampson",
@@ -7627,7 +7761,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-freedom-park-to-sampson-return": {
    "name": "4-freedom-park-to-sampson-return",
@@ -7760,7 +7898,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-montag-access": {
    "name": "4-montag-access",
@@ -7893,7 +8035,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-montag-access-return": {
    "name": "4-montag-access-return",
@@ -8026,7 +8172,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "4-through-zone": {
    "name": "4-through-zone",
@@ -8159,7 +8309,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-dobbsEast": {
    "name": "5-dobbsEast",
@@ -8289,7 +8443,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-dobbsWest": {
    "name": "5-dobbsWest",
@@ -8419,7 +8577,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-mcGruderEast": {
    "name": "5-mcGruderEast",
@@ -8549,7 +8711,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-mcGruderWest": {
    "name": "5-mcGruderWest",
@@ -8679,7 +8845,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-sampsonCross": {
    "name": "5-sampsonCross",
@@ -8809,7 +8979,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-krogSeam": {
    "name": "5-krogSeam",
@@ -8939,7 +9113,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "5-comparison": {
    "name": "5-comparison",
@@ -9069,7 +9247,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-trailSouth": {
    "name": "6-trailSouth",
@@ -9199,7 +9381,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-trailNorth": {
    "name": "6-trailNorth",
@@ -9329,7 +9515,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-curveWalk": {
    "name": "6-curveWalk",
@@ -9459,7 +9649,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-curveWalkBack": {
    "name": "6-curveWalkBack",
@@ -9589,7 +9783,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-houseWalk": {
    "name": "6-houseWalk",
@@ -9719,7 +9917,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-eastToTrail": {
    "name": "6-eastToTrail",
@@ -9849,7 +10051,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-trailToEast": {
    "name": "6-trailToEast",
@@ -9979,7 +10185,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-lakeAvenue": {
    "name": "6-lakeAvenue",
@@ -10111,7 +10321,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-lakeCross": {
    "name": "6-lakeCross",
@@ -10243,7 +10457,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-ashlandWest": {
    "name": "6-ashlandWest",
@@ -10375,7 +10593,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "6-comparison": {
    "name": "6-comparison",
@@ -10507,7 +10729,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-seamToKrog": {
    "name": "7-seamToKrog",
@@ -10643,7 +10869,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-comparison": {
    "name": "7-comparison",
@@ -10779,7 +11009,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-crossingMarketSouth": {
    "name": "7-crossingMarketSouth",
@@ -10915,7 +11149,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-marketCanopy": {
    "name": "7-marketCanopy",
@@ -11051,7 +11289,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-krogToSouthTrail": {
    "name": "7-krogToSouthTrail",
@@ -11187,7 +11429,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-studioplex": {
    "name": "7-studioplex",
@@ -11324,7 +11570,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-auburn": {
    "name": "7-auburn",
@@ -11461,7 +11711,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "7-euclid": {
    "name": "7-euclid",
@@ -11598,7 +11852,11 @@
      "station": null
     }
    ],
-   "verdict": "CLEAN"
+   "verdict": "CLEAN",
+   "run": {
+    "commit": "17b94fa8a9aff6ea05e35007a46552d5c9456b3f",
+    "date": "2026-12-19T17:04:12.403Z"
+   }
   },
   "fallback-south": {
    "name": "fallback-south",
@@ -12180,7 +12438,11 @@
     "/assets/eastside/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
     "/assets/eastside/zone7/irwin-krog.glb"
    ],
-   "differenceFromLoaded": 0
+   "differenceFromLoaded": 0,
+   "run": {
+    "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
+    "date": "2026-12-19T18:29:00.000Z"
+   }
   },
   "fallback-north": {
    "name": "fallback-north",
@@ -12762,7 +13024,11 @@
     "/assets/eastside/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
     "/assets/eastside/zone7/irwin-krog.glb"
    ],
-   "differenceFromLoaded": 0
+   "differenceFromLoaded": 0,
+   "run": {
+    "commit": "197bc0765ad3fefd1379dfc7933e4caebf9a07aa",
+    "date": "2026-12-19T18:29:00.000Z"
+   }
   }
  }
 }

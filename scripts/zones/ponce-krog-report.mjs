@@ -26,12 +26,25 @@ p(`Commit \`${meta.commit}\`, run on ${meta.date.slice(0, 10)}. Renderer: \`${me
   "",
   `The clock is stepped at ${clockFps} frames for each second of game time (5 sim ticks for each frame). The ride runs in a ${rideView.width} x ${rideView.height} viewport. Each picture is the game canvas (no HUD) at ${shotView.width} x ${shotView.height}. Positions are local meters (x east, y up, z south). The heading is the yaw in degrees.`);
 
+// A run of a part of the spec keeps the other rides of the file, so each ride has its own revision.
+const byCommit = new Map();
+for (const r of list) byCommit.set(r.run?.commit ?? meta.commit, (byCommit.get(r.run?.commit ?? meta.commit) ?? 0) + 1);
+p(`Rides for each revision: ${[...byCommit].map(([commit, n]) => `\`${commit.slice(0, 8)}\` ${n}`).join(", ")}. The \`run\` field of each ride in \`results.json\` has its revision and its date.`);
+
 p("## Rides");
 p("| Ride | Group | Game time (s) | Distance (m) | Bonk ticks | Slide ticks | Falls | Respawns | Crowd bumps | End error (m) | Frames with the skater out of view | Game time for each wall second (%) | Result | Pictures |",
   "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
   ...list.map((r) => `| \`${r.name}\` | ${r.group}${r.zone ? ` ${r.zone}` : ""} | ${r.seconds.toFixed(1)} | ${r.meters.toFixed(1)} | ${r.bonks} | ${r.slides} | ${r.falls} | ${r.respawns} | ${r.bumps} | ${r.finishError.toFixed(2)} | ${r.outOfView} | ${rate(r)} | ${verdict(r)} | ${r.group === "main" || r.group === "fallback" ? `${r.shots.length} (see below)` : shotLinks(r)} |`));
 
-const broken = list.filter((r) => r.group !== "fallback" && r.breaks.length);
+const broken = list.filter((r) => r.breaks.length);
+const hiddenViews = list.flatMap((r) => r.shots.filter((shot) => shot.hidden).map((shot) => ({ r, shot })));
+p("## Pictures in which one object fills the view");
+if (hiddenViews.length === 0) p("None.");
+else {
+  p("| Ride | Picture | Game time (s) | Position | Heading (deg) | Issue |", "| --- | --- | ---: | --- | ---: | --- |",
+    ...hiddenViews.map(({ r, shot }) => `| \`${r.name}\` | [${shot.label}](${shot.file}) | ${shot.seconds} | ${xyz(shot.position)} | ${deg(shot.yaw)} | #${shot.issue} |`));
+}
+
 p("## Breaks");
 if (broken.length === 0) p("None.");
 else {

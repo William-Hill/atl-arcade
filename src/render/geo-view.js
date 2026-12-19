@@ -28,6 +28,7 @@ import { createPbrSurfaceMaterial } from "./pbr-ground.js";
 import { LAMP_GLOBE } from "./ground-light.js";
 import { FAR_TREE_DISTANCE, createFarTrees } from "./far-trees.js";
 import { groundCull } from "./ground-cull.js";
+import { createTileBatch } from "./tile-batch.js";
 import brickInfo from "../../assets/landmarks/textures/brick/set.json";
 import stoneInfo from "../../assets/landmarks/textures/trim/set.json";
 import asphaltInfo from "../../assets/ground/asphalt/set.json";
@@ -1107,7 +1108,7 @@ function precompileProps({ renderer, scene, lights }, { props: material, surface
 // The build options of the far surface tiles (the low tier).
 export const FAR_TERRAIN_BUILD = { terrainStep: 2, surfacesOnly: true };
 
-export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null, warmProps = null } = {}) {
+export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Distance = PROP_LOD0_DISTANCE, drawDistance = PROP_DRAW_DISTANCE, groundDetail = true, markings = true, aprons = true, kit = true, depth = true, depthDistance = DEPTH_DISTANCE, interiors = false, farTerrain = false, farTerrainDistance = FAR_TERRAIN_DISTANCE, trees = true, wind = true, season = "summer", look = "toon", kitGlb = null, pbrGround = true, farMeshes = null, leafCoverage = false, leafCut = "procedural", leafCards = true, smallMurals = false, groundAnisotropy = null, groundCuts = [], defer = {}, farTrees = true, farTreeDistance = FAR_TREE_DISTANCE, buildIn = null, warmProps = null, farBatch = true } = {}) {
   const root = new THREE.Group();
   root.name = level.name;
   const gradientMap = toonRamp();
@@ -1212,13 +1213,28 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
     for (const { tile, mesh } of farMeshes ?? buildGeoMeshes(level, FAR_TERRAIN_BUILD)) {
       const near = byId.get(`surface-${tile}`);
       if (!near) continue;
-      const far = addMesh(root, byId, `surface-far-${tile}`, geoGeometry(mesh), materials.surface);
-      far.visible = false;
+      // With `farBatch` the far tile is an instance of one batch (below).
+      const far = farBatch ? geoGeometry(mesh) : addMesh(root, byId, `surface-far-${tile}`, geoGeometry(mesh), materials.surface);
+      if (!farBatch) far.visible = false;
       const bounds = unionBounds(meshBounds({ positions: near.geometry.attributes.position.array }), meshBounds(mesh));
-      terrainLods.push({ near, far, bounds });
+      terrainLods.push({ tile, near, far, bounds });
     }
   }
-  const terrainLod = { tiles: terrainLods.length, far: 0, nearestFar: Infinity };
+  // All the far tiles in one batch (#494): one draw call, and each tile is
+  // still culled alone (tile-batch.js). `farBatch: false` keeps one mesh for
+  // each tile, for a comparison.
+  const farTileBatch = farBatch && terrainLods.length
+    ? createTileBatch(terrainLods.map((t) => ({ id: t.tile, geometry: t.far })), materials.surface, { name: "surface-far", shown: false })
+    : null;
+  if (farTileBatch) {
+    for (const t of terrainLods) t.far.dispose();
+    for (const mesh of farTileBatch.meshes) {
+      root.add(mesh);
+      mesh.updateMatrixWorld(true);
+    }
+    byId.set("surface-far", farTileBatch.meshes[0]);
+  }
+  const terrainLod = { tiles: terrainLods.length, far: 0, nearestFar: Infinity, batches: farTileBatch ? farTileBatch.info.batches : 0 };
   for (const [tile, mesh] of kitTiles) addMesh(root, byId, `kit-${tile}`, geoGeometry(mesh), materials.building, { castShadow: true });
 
   // The shop-name decals on the kit's sign boards, and the district names
@@ -1246,6 +1262,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // The box view test of the ground tiles, the markings, the murals and the
   // depth tiles (#490, ground-cull.js). They cast no shadow.
   groundCull.add(root);
+  if (farTileBatch) groundCull.addBatch(farTileBatch);
 
   // Kit props load after the level shows. All props are one batch (one
   // draw call); update() picks the LOD of each prop.
@@ -1384,11 +1401,13 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       for (const { id, object } of buildingStructures) object.visible = !replacedBuildings?.includes(id);
       let farTiles = 0;
       let nearestFar = Infinity;
-      for (const t of terrainLods) {
+      for (let i = 0; i < terrainLods.length; i += 1) {
+        const t = terrainLods[i];
         const d = boundsDistance(t.bounds, cameraPosition.x, cameraPosition.z);
         const far = d > farTerrainDistance;
         t.near.visible = !far;
-        t.far.visible = far;
+        if (farTileBatch) farTileBatch.setShown(i, far);
+        else t.far.visible = far;
         if (far) {
           farTiles += 1;
           nearestFar = Math.min(nearestFar, d);

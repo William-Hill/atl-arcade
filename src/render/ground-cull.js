@@ -20,6 +20,8 @@ const SHOWN = 1; // Layer 0, the layer of the camera.
 export function createGroundCull() {
   const entries = [];
   const pavement = [];
+  // The instances of a batch (tile-batch.js): { box, setSeen(seen) }.
+  const items = [];
   const info = { meshes: 0, hidden: 0 };
 
   // Registers each mesh of `root` that casts no shadow. Call it after the
@@ -33,7 +35,14 @@ export function createGroundCull() {
       entries.push({ object, box });
       if (isPavement(object.userData.name ?? object.name)) pavement.push({ object, box });
     });
-    info.meshes = entries.length;
+    info.meshes = entries.length + items.length;
+  }
+
+  // Registers the tiles of a batch (createTileBatch). A batch is one object
+  // for the renderer, so each tile gets the box test here.
+  function addBatch(batch) {
+    batch.ids.forEach((id, i) => items.push({ box: batch.box(i), setSeen: (seen) => batch.setSeen(i, seen) }));
+    info.meshes = entries.length + items.length;
   }
 
   // Streamed concrete sits a few centimetres above the collision surface.
@@ -66,16 +75,22 @@ export function createGroundCull() {
       object.layers.mask = seen ? SHOWN : 0;
       if (!seen) hidden += 1;
     }
+    for (const item of items) {
+      const seen = viewCull.seesBox(item.box);
+      item.setSeen(seen);
+      if (!seen) hidden += 1;
+    }
     info.hidden = hidden;
   }
 
   // Shows each mesh again (for a camera that the cull did not test).
   function reset() {
     for (const { object } of entries) object.layers.mask = SHOWN;
+    for (const item of items) item.setSeen(true);
     info.hidden = 0;
   }
 
-  return { add, update, reset, info, skateGround };
+  return { add, addBatch, update, reset, info, skateGround };
 }
 
 // The ground cull of the play scene. The level view and the package loaders

@@ -4934,3 +4934,38 @@ Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the
 
 NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
 
+
+## 2026-12-19 — One batch for the far ground tiles; the draw calls of each Eastside mesh family (#494)
+
+Ticket #494 asks for a batch of one repeated mesh family where the draw submission is the cost. The phone profile of #476 is deferred, so the evidence is a measurement in headless Chromium. **No phone gave these numbers. The machine has no GPU (SwiftShader, 4 CPU cores), and each frame time is from that machine.** The report with all the tables is `docs/perf/494/README.md`.
+
+Measurement (the trail ride of `scripts/perf.mjs`, 900 ticks, `window.__atl.runScript`; `node scripts/draw-families.mjs` reads `renderer.info` around each draw of each frame):
+
+- Before, at 1280 x 720: 304.0 draw calls and 1,141,154 triangles for each frame on the desktop tier (`quality=high`); 128.7 draw calls and 471,902 triangles on the low tier (`quality=low`).
+- The kit props, the facade kit and each crowd batch are already 1 draw call. No repeated draw calls remain there.
+- The repeated family with the most draw calls is the far ground (`surface-far`): 31.6 draw calls for each frame on the desktop tier (maximum 36) and 19.4 on the low tier (maximum 23). Each far tile was one mesh. All the tiles have one material.
+
+Decisions:
+
+- The far ground tiles are one `BatchedMesh` (`src/render/tile-batch.js`). Each tile is one geometry and one instance, so each tile is still a spatial group: three.js culls each instance, and the box view test of #490 hides each instance by the box of its tile (`addBatch` in `src/render/ground-cull.js`). The material object, the vertices and the triangles do not change.
+- `?farbatch=0` keeps one mesh for each tile, for a comparison.
+- No other family changes. The building tiles have the build-in animation and the overlay swaps on each mesh. The edge fence (22.6 draw calls on desktop) and the landmark far models have many materials: that is texture packing (#491). The distant meshes of #487 are not touched.
+- The player skater takes 23 draw calls in the main pass, and 23 more in the shadow pass of the desktop tier. This is not an Eastside mesh family and is not changed here.
+
+Result on the same route (matched rides, one build, page 320 x 180, 2 runs for each variant, 180 frames each):
+
+| Tier | Draw calls for each frame | Far ground draw calls | Triangles for each frame | Frame p95 (ms) | Frame mean (ms) |
+|---|---|---|---|---|---|
+| Desktop, before | 283.3 and 282.4 | 25.9 | 1,073,325 and 1,071,544 | 1,649.9 and 1,699.8 | 1,298.8 and 1,347.8 |
+| Desktop, after | 258.2 and 257.2 | 1 | 1,072,586 and 1,067,422 | 1,699.9 and 1,766.6 | 1,313.9 and 1,350.6 |
+| Low, before | 118.1 and 118.1 | 14.2 | 457,228 and 457,231 | 333.3 and 333.3 | 254.3 and 252.9 |
+| Low, after | 104.9 and 104.9 | 1 | 457,231 and 457,231 | 333.3 and 333.3 | 256.1 and 268.3 |
+
+At 1280 x 720: desktop 304.0 to 272.0 draw calls (the two rides stopped at the wall time limit and are not matched); low 128.7 to 110.2 draw calls with 471,902 triangles before and after (matched, 180 frames).
+
+- The draw calls of a frame go down by 9% to 14%. The triangles do not change.
+- The frame time did not change on this machine: the difference between "before" and "after" is not larger than the difference between two runs of the same variant. A software GPU puts most of the frame time in the vertices and the pixels. Thus this measurement does not show that the draw submission is a cost, and it does not show the opposite for a phone.
+
+Checks: `src/render/tile-batch.test.js` (the instance count, the groups by attribute set, the box of each tile, the shown and seen states, the box view test), `src/perf/draw-families.test.js`. Full Vitest suite: 247 files, 3,369 tests pass, 1 skipped. `e2e/far-batch-494.spec.js` (headless, software GPU): 2 passed. It saves 8 matched screenshots (2 views, 2 tiers, before and after). In each pair the far tiles in use, the far ground triangles and each other family of the frame are the same, and 2 to 530 of 921,600 pixels differ (tree leaves and grass with a dither that changes with time).
+
+NOT verified: no phone and no computer with a GPU ran the change; the effect on the frame time of a real GPU is not known; a browser with no `WEBGL_multi_draw` was not run; `quality=phone` has no far ground and was not run; the `toon` look was not run in the browser; the full Playwright suite and `e2e/far-terrain.spec.js` were not run; rain, photo mode and the full map were not looked at with the batch; the cause of the 23 skater draw calls in the shadow pass was not examined.

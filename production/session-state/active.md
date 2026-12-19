@@ -6,6 +6,17 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## One batch for the far ground tiles (#494), 2026-12-19
+
+Branch `claude/adoring-brown-hom6qx` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `docs/perf/494/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Draw calls and triangles of each family on the trail ride | `scripts/draw-families.mjs`, `src/perf/draw-families.js` | Vitest `draw-families.test.js`; rides on the desktop tier and the low tier (software GPU) |
+| The far ground tiles as one `BatchedMesh`, one instance for each tile; `?farbatch=0` | `src/render/tile-batch.js`, `src/render/geo-view.js`, `src/render/ground-cull.js`, `src/main.js` (1 option) | Vitest `tile-batch.test.js`; Playwright `e2e/far-batch-494.spec.js` (matched screenshots, 2 passed) |
+
+NOT verified: see the entry in `docs/decisions.md`. No phone and no GPU gave the numbers.
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.

@@ -5133,7 +5133,7 @@ The open part of #474 on `main`, measured with a 60 Hz replay of the six Ponce r
 - Reason: the chase camera already turns with the skater at up to 3 rad/s with reduced motion. A lead at 0.25 rad/s is small next to that, and the player must see the rail before the skater is on it.
 - Turn back. After a U-turn on the phone tier, the lead went back behind the skater: the rail was clear in 43% of the frames, with a gap of 56 ticks. #636 fixed this on `codex/eastside-integration` (PR #643). This change brings the same lines to `main`, with no edit, so the two branches merge clean.
 
-- Low crown. `e2e/ponce-camera.spec.js` failed on `main` at `15a3891` on the two tiers, also with `?camlead=0`: "frames with the skater off the screen". The carve ride ends below a tree at x −102.88, z −878.00 whose crown volume starts 0.87 m over the ground. When the skater comes out from below the crown, the ray from the pivot to the camera goes into the crown volume 0.08 m from the pivot. The clip then put the camera on the skater: she was off the screen for 6 frames (desktop) and 7 frames (phone) at 60 Hz. Fix: a tree volume nearer to the pivot than `canopyNear()` (1.2 m on a wide screen, 2 m on a tall screen) does not stop the camera; only the bark of the trunks does (`canopyDistance(..., bark)` in `src/sim/camera.js`). The camera is then in a tree volume for a short time: 0 frames on desktop and 13 frames in total on phone, in 12 replays of the six rides. A value of 1.2 m on a tall screen left 26 off-screen frames in the frame-rate sweep (1 to 12 ticks for each frame), 1.6 m left 5, and 2 m left 0. The #550 trunk clearance and the crown clip do not change for a volume farther away.
+- Low crown. `e2e/ponce-camera.spec.js` failed on `main` at `15a3891` on the two tiers, also with `?camlead=0`: "frames with the skater off the screen". The carve ride ends below a tree at x −102.88, z −878.00 whose crown volume starts 0.87 m over the ground. When the skater comes out from below the crown, the ray from the pivot to the camera goes into the crown volume 0.08 m from the pivot. The clip then put the camera on the skater: she was off the screen for 6 frames (desktop) and 7 frames (phone) at 60 Hz. Fix: a tree volume nearer to the pivot than `canopyNear()` (1.2 m on a wide screen, 2 m on a tall screen) does not stop the camera; only the bark of its trunk does (`canopyDistance(..., near)` in `src/sim/camera.js`). The exception is for that tree only: each other tree on the ray keeps its crown and its trunk clearance. The camera is then in a tree volume for a short time: 0 frames on desktop and 13 frames in total on phone, in 12 replays of the six rides. A value of 1.2 m on a tall screen left 26 off-screen frames in the frame-rate sweep (1 to 12 ticks for each frame), 1.6 m left 5, and 2 m left 0. The #550 trunk clearance and the crown clip do not change for a volume farther away.
 
 Replay, share of the approach frames with the rail or ramp clear (before → after):
 
@@ -5153,7 +5153,7 @@ Findings with no code change:
 - The desktop carve with reduced motion is the one case that is lower (0.324 → 0.270): the slow lead does not follow the S carve.
 - The camera was not past a wall, the fence or a tree volume on any frame. The end position and the counts of each ride are equal with no lead, with the lead and with reduced motion.
 
-Browser: `e2e/ponce-camera.spec.js`, headless Chromium (SwiftShader, toon look), 2 passed in 26.3 min. Straight approach, rail clear, no lead → lead → reduced motion: desktop 35% → 100% → 94%, phone 0% → 100% → 100%. Phone turn back: 36% → 84% → 80%. No frame with the camera past a blocker, and no frame with the skater off the screen. The spec now counts each tick one time: while the page held the frame of the picture, the watch loop read that tick 5 or 6 times, and one frame was one quarter of a carve window. With that error the carve check ("the lead does not make a ride worse") failed, with and without the lines of #636. The pictures and the numbers are in `reports/ponce-camera-474/`.
+Browser: `e2e/ponce-camera.spec.js`, headless Chromium (SwiftShader, toon look), 2 passed in 27.2 min on the merge with `main` at `f0f7ef2`. Straight approach, rail clear, no lead → lead → reduced motion: desktop 38% → 100% → 94%, phone 0% → 100% → 100%. Phone turn back: 36% → 85% → 81%. Carve: desktop 69% → 81% → 69%, phone 47% → 47% → 33% (15 samples; the slow lead is 2 samples lower than no lead there). No frame with the camera past a blocker, and no frame with the skater off the screen. The spec now counts each tick one time: while the page held the frame of the picture, the watch loop read that tick 5 or 6 times, and one frame was one quarter of a carve window. With that error the carve check ("the lead does not make a ride worse") failed, with and without the lines of #636. The pictures and the numbers are in `reports/ponce-camera-474/`.
 
 NOT verified: a person with motion sensitivity did not review the slow lead; a physical phone; a person at the controls; the tree and skater models of `codex/eastside-integration` (the "low Ponce oak" of the #474 scope is on that branch); the second skater (Marcus), because the rides of the replay use Nia.
 
@@ -5188,6 +5188,44 @@ After the merge of PR #718 into `main` (the burst pool), this change merged `mai
 | `landings` | phone | 2 417 → 2 254 | `next` 317 (`impactSpikes` 291) | `update` 373 (`writeImpactSpikes` 205) |
 
 `speedLineSegments` and `writeSpeedLines` are not in the first 5 allocators of the `mixed` scenario. The cold-code bytes of the impact spikes stay, as above. `reports/fx/emitter-stress.json` is not changed by this change.
+
+
+## 2026-12-19 — One batch for the far ground tiles; the draw calls of each Eastside mesh family (#494)
+
+Ticket #494 asks for a batch of one repeated mesh family where the draw submission is the cost. The phone profile of #476 is deferred, so the evidence is a measurement in headless Chromium. **No phone gave these numbers. The machine has no GPU (SwiftShader, 4 CPU cores), and each frame time is from that machine.** The report with all the tables is `docs/perf/494/README.md`.
+
+Measurement (the trail ride of `scripts/perf.mjs`, 900 ticks, `window.__atl.runScript`; `node scripts/draw-families.mjs` reads `renderer.info` around each draw of each frame):
+
+- Before, at 1280 x 720: 304.0 draw calls and 1,141,154 triangles for each frame on the desktop tier (`quality=high`); 128.7 draw calls and 471,902 triangles on the low tier (`quality=low`).
+- The kit props, the facade kit and each crowd batch are already 1 draw call. No repeated draw calls remain there.
+- The repeated family with the most draw calls is the far ground (`surface-far`): 31.6 draw calls for each frame on the desktop tier (maximum 36) and 19.4 on the low tier (maximum 23). Each far tile was one mesh. All the tiles have one material.
+
+Decisions:
+
+- The far ground tiles are one `BatchedMesh` (`src/render/tile-batch.js`). Each tile is one geometry and one instance, so each tile is still a spatial group: three.js culls each instance, and the box view test of #490 hides each instance by the box of its tile (`addBatch` in `src/render/ground-cull.js`). The material object, the vertices and the triangles do not change.
+- `?farbatch=0` keeps one mesh for each tile, for a comparison.
+- The batch stays on by default. The owner chose this on 2026-12-19 from 3 options (on by default, off by default, numbers only), with the knowledge that the frame time did not change on a machine with no GPU.
+- The toon ground material makes its wetness uniform one time, not at each shader compile. The far ground batch and the ground tiles are two shader variants of one material, and the weather writes one object (review of #730). The pbr ground material already did this. Check: a test in `src/render/tile-batch.test.js`, which fails with the old code. Rain was not looked at in the browser.
+- No other family changes. The building tiles have the build-in animation and the overlay swaps on each mesh. The edge fence (22.6 draw calls on desktop) and the landmark far models have many materials: that is texture packing (#491). The distant meshes of #487 are not touched.
+- The player skater takes 23 draw calls in the main pass, and 23 more in the shadow pass of the desktop tier. This is not an Eastside mesh family and is not changed here.
+
+Result on the same route (matched rides, one build, page 320 x 180, 2 runs for each variant, 180 frames each):
+
+| Tier | Draw calls for each frame | Far ground draw calls | Triangles for each frame | Frame p95 (ms) | Frame mean (ms) |
+|---|---|---|---|---|---|
+| Desktop, before | 283.3 and 282.4 | 25.9 | 1,073,325 and 1,071,544 | 1,649.9 and 1,699.8 | 1,298.8 and 1,347.8 |
+| Desktop, after | 258.2 and 257.2 | 1 | 1,072,586 and 1,067,422 | 1,699.9 and 1,766.6 | 1,313.9 and 1,350.6 |
+| Low, before | 118.1 and 118.1 | 14.2 | 457,228 and 457,231 | 333.3 and 333.3 | 254.3 and 252.9 |
+| Low, after | 104.9 and 104.9 | 1 | 457,231 and 457,231 | 333.3 and 333.3 | 256.1 and 268.3 |
+
+At 1280 x 720: desktop 304.0 to 272.0 draw calls (the two rides stopped at the wall time limit and are not matched); low 128.7 to 110.2 draw calls with 471,902 triangles before and after (matched, 180 frames).
+
+- The draw calls of a frame go down by 9% to 14%. The triangles do not change.
+- The frame time did not change on this machine: the difference between "before" and "after" is not larger than the difference between two runs of the same variant. A software GPU puts most of the frame time in the vertices and the pixels. Thus this measurement does not show that the draw submission is a cost, and it does not show the opposite for a phone.
+
+Checks: `src/render/tile-batch.test.js` (the instance count, the groups by attribute set, the box of each tile, the shown and seen states, the box view test), `src/perf/draw-families.test.js`. Full Vitest suite: 3,369 tests pass, 1 skipped; after the merge of the 8 new commits of `main`, 253 files, 3,497 tests pass, 1 skipped. `e2e/far-batch-494.spec.js` (headless, software GPU): 2 passed, before that merge. It saves 8 matched screenshots (2 views, 2 tiers, before and after). In each pair the far tiles in use, the far ground triangles and each other family of the frame are the same, and 2 to 530 of 921,600 pixels differ (tree leaves and grass with a dither that changes with time).
+
+NOT verified: no phone and no computer with a GPU ran the change; the rides and the desktop test of the spec were not run again after the merge of the 8 new commits of `main` (the low tier test ran again and passed); the effect on the frame time of a real GPU is not known; a browser with no `WEBGL_multi_draw` was not run; `quality=phone` has no far ground and was not run; the `toon` look was not run in the browser; the full Playwright suite and `e2e/far-terrain.spec.js` were not run; rain, photo mode and the full map were not looked at with the batch; the cause of the 23 skater draw calls in the shadow pass was not examined.
 
 ## 2026-12-19 — The shadow map draws the player skater's parts in groups (#494)
 

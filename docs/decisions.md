@@ -4934,6 +4934,46 @@ Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the
 
 NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
 
+## 2026-12-19 — One seed module and a replay record: the crowd, the props and the skate replays repeat by seed (#485)
+
+Audit: the simulation under `src/sim/` and the placement under `src/level/` had no `Math.random` and no clock. Each system had a seeded generator already, but there were three copies of it (`styles.js`, `crowd.js`, `weather.js`), two URL seeds with no common value (`?npcseed`, `?carseed`), and no record to compare two runs. Two inputs of the page did not come from a seed or from the script:
+
+| Input | Where it reached the simulation | Effect on a replay |
+|---|---|---|
+| The camera position | `focus` of `stepCrowd()`, `stepTraffic()`, `stepPeds()` and `stepNpcSkaters()` in `src/main.js` | The far-step stride of an agent and the center of the walker pool change with the camera, and the camera moves with the render frames and the mouse. |
+| The audio beat clock | `stepRun()` (the on-beat bonus) and `stepNpcSkaters()` (the dance start) | The score and the move tags change with wall time when the beat runs. |
+
+`Math.random` stays in the audio noise buffers and in the rain streak offsets (`src/audio/`, `src/render/rain.js`). They do not reach the simulation.
+
+Decisions:
+
+- `src/sim/seed.js` holds the one generator: `seededRandom()` (mulberry32) and `hash32()` (FNV-1a). `styles.js` and `crowd.js` export the same functions again, and `weather.js` uses it, so no draw of a shipped system changed.
+- One world seed. `worldSeeds(seed, over)` gives `{ seed, crowd, peds, traffic, props }`. The crowd, the walkers and the traffic take the world seed, and a caller can set one apart. The page reads `?seed=<n>`; `?npcseed` and `?carseed` stay and set one system apart. Seed 1 is the world that the game ships.
+- The prop seed is apart and its default is 0. `streetProps()`, `levelProps()` and `createLevelEnv({ propSeed })` receive it as a parameter. Seed 0 adds no text to the hash keys, so the shipped placement keeps its draws. The world seed does not change the props: the skate objects (`skate-objects.json`), the planting bed rings and the approach art were made for the placement of seed 0. The page always uses prop seed 0; another prop seed is for the pure replay and for tests only.
+- `src/sim/replay.js` is the pure replay. `createReplayWorld(level, { seed, seeds })` makes the systems as `src/main.js` makes them, and `runReplay(world, { script, start })` returns the record: `{ v, build, location, seed, dt, start, initial, trace, events, final, digest }`. A snapshot has the skater, the crowd, the cars (parked and moving), the walkers and the props, with values to 1 mm. Each thing has a stable id: the crowd index, `car:<n>` and `parked:<n>`, the walker index, and `<kind>@<x>,<z>` for a prop. `replayDiff(a, b)` lists the parts that differ.
+- In a replay the skater position is the one viewer (`focus`) and there is no beat. `window.__atl.runScript(script, { position, yaw, seed, location })` does the same in the page when `seed` is given, and `__atl.replay` then gives the record. With no `seed`, `runScript()` works as before, so the specs of the other sessions do not change. `seed` must be the page seed: the crowd view and the car view are made at load for that world, so another seed is refused with a message that names `?seed=<n>`.
+- `src/playtest/replay-cases.js` has the two named cases on the Eastside Trail: `ponce` (south from Ponce City Market, 900 ticks) and `ralph-mcgill` (north over the bridge `w83291376`, 1200 ticks). Each is a start and a fixed input script with three jumps.
+
+Checks: `src/sim/replay.test.js` (18 tests) plays each case two times with seed 1 and gets the same snapshots, events, digest and full skater state. Seed 2 gives another crowd, other cars and other walkers with the same props. Crowd seed 77 alone gives another crowd, and the ride has no fall, no bonk and no respawn and ends on the ground; the skater part is the same, because the crowd gives way and does not push her. Prop seed 7 gives other props, the same each time. `e2e/replay-seed.spec.js` plays 480 ticks of the Ponce case two times in the page with `?seed=3`, with a camera drag (which also starts the beat) between the runs, and gets the same digest. Full Vitest suite: 3,324 tests pass.
+
+Remaining variation:
+
+- A `runScript()` with no `seed` still reads the camera and the beat clock, as before.
+- A snapshot value has 1 mm steps. The simulation uses `Math.sin`, `Math.atan2` and `Math.hypot`; another JavaScript engine can round them in a different way, and a long ride can then differ.
+- The record of the page and the record of the pure replay are not the same record: the page has the walker count of its quality tier, the fact cards, the goals and the trick set of its controls.
+- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot or in the pure replay, and the crowd and the walkers look ahead at them. So a seeded `runScript()` is refused on a page with `?skaters=1` (the default is off). The weather seed is not part of the world seed.
+
+NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.
+
+## 2026-12-19 — The 7-day rule applies to packages only
+
+Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages that we install. It does not apply to art, animation files, agent skills or desktop tools.
+
+- Origin: an agent wrote the rule in the first agent guide of `open-data-atl` (2026-10-27, commit `461e02d`), and a Claude session copied it into this repository (2026-10-30). The owner did not ask for it. The old text said "dependency versions", and the tool sweeps also applied it to tools, skills and asset files.
+- Reason to keep it for packages: a harmful package version is often found and removed in its first days.
+- A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
+- Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
+- The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
 
 ## 2026-12-19 — Skater responses for the wall slide, the bonk, the glance and the hard landing (#107)
 

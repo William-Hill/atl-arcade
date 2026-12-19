@@ -16,6 +16,7 @@ import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
 import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
 import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
+import { seededRandom } from "../seed.js";
 
 // radius: the circle that must not overlap (m). speed: the cruise speed
 // (m/s). lane: the keep-right offset from the center line (m).
@@ -68,17 +69,8 @@ export const DEFAULT_MIX = {
 // keep-right lane (m) on the narrowest walk.
 export const WALK = { maxWidth: 3.5, minLane: 0.45 };
 
-// A small seeded random generator (mulberry32).
-export function seededRandom(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// The seeded generator lives in src/sim/seed.js (#485).
+export { seededRandom };
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));

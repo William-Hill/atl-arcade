@@ -46,6 +46,9 @@ const FX_TUNING = { ...CAMERA_FX, speedFov: 0 };
 // read it. With reduced motion the lead is slow (leadTuning): the owner
 // decision of 2026-12-19 replaced the zero lead, because the skater covered
 // the rail on each straight approach.
+// The test point of the camera for a crown at the skater is this far (m) past the hold distance.
+const CLIP_PROBE = 0.01;
+
 export const FEATURE_VIEW = {
   far: 24, // m: a feature farther than this is not the next feature. min 12 / typical 24 / max 40.
   near: 1.5, // m: a feature nearer than this is at the skates; the lead lets go. min 0.5 / typical 1.5 / max 3.
@@ -297,6 +300,14 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     camera.position.lerp(candidate, free / length);
   }
 
+  // The distance from the pivot to the first tree volume that stops the
+  // camera on the ray to a camera point, or Infinity.
+  function leavesAt(pivot, position) {
+    if (!canopyOn || !canopy.count) return Infinity;
+    const near = canopyNear(camera.aspect);
+    return canopy.distance(pivot, position, near, near + CAMERA.clipMargin);
+  }
+
   // The blockers on the ray from the pivot to a camera point: the walls
   // (Rapier), the edge fence and the tree canopies.
   function blockers(pivot, position) {
@@ -304,7 +315,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     // A tree volume very near the pivot: the skater is at the edge of a low
     // crown or of the clearance of a trunk. That volume would put the camera
     // on her, so only its bark stops the camera (#474).
-    const leaves = canopyOn && canopy.count ? canopy.distance(pivot, position, canopyNear(camera.aspect)) : Infinity;
+    const leaves = leavesAt(pivot, position);
     return { wall, leaves, distance: Math.min(wall, leaves) };
   }
 
@@ -445,7 +456,22 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       lastHit = Number.isFinite(hits.wall) ? hits.wall : null;
       lastCanopyHit = Number.isFinite(hits.leaves) ? hits.leaves : null;
       allowed = resolveClip(allowed, full, hits.distance, dt);
-      const placed = placeCamera(state, pivot, allowed);
+      let placed = placeCamera(state, pivot, allowed);
+      // A camera pulled in on its ray (in front of a wall, or on its way
+      // out again) can be in a crown that the full ray goes through and
+      // out of. The crown then holds the camera at `canopyNear` (#731). The
+      // test point is not nearer than that, so the camera does not go out
+      // into the crown and back in again.
+      if (allowed < full) {
+        const reach = Math.min(full, Math.max(allowed, canopyNear(camera.aspect) + CAMERA.clipMargin + CLIP_PROBE));
+        const leaves = leavesAt(pivot, placeCamera(state, pivot, reach).position);
+        if (leaves < reach) {
+          lastCanopyHit = Math.min(lastCanopyHit ?? Infinity, leaves);
+          // Only nearer: the camera does not go out past a wall here.
+          allowed = Math.min(allowed, resolveClip(Infinity, full, leaves, dt));
+          placed = placeCamera(state, pivot, allowed);
+        }
+      }
       // The bonk punch: toward the pivot on the clear ray, never past 1 m from it.
       const punch = motionPolicy(motion()).shake ? Math.min(shakePunch(shake), Math.max(0, Math.min(allowed, full) - 1)) : 0;
       const pos = placed.position;

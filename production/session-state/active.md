@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## The camera in a tree on the side path `1-comparison` (#731), 2026-12-19
+
+Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Pictures: `reports/camera-crown-731/`.
+
+| Part | Where | Verified |
+|---|---|---|
+| A crown at the skater holds the camera at `canopyNear()` when the camera point is in the crown | `canopyDistance(..., near, hold)` in `src/sim/camera.js` | Vitest `camera.test.js` |
+| The follow camera asks for the hold, also for a camera that the clip pulled in | `src/render/follow-camera.js` | Vitest `follow-camera-ponce.test.js` (replay of the ride, 2 screens, 6 frame rates) |
+| The line of #731 is removed from `KNOWN_VIEWS` | `e2e/ponce-krog-continuity.spec.js` | Playwright, zone 1 side rides (`CONTINUITY_ONLY='^1-'`): 6 of 6 clean, no hidden picture |
+| The results of #474 stay | `e2e/ponce-camera.spec.js` | Playwright: 2 passed in 27.2 min (desktop tier and phone tier); `reports/ponce-camera-474/` has no change |
+
+NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 
 Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.

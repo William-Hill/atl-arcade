@@ -50,7 +50,21 @@ export const BEDS_OUT = new URL(`${DIR}planting-beds.json`, import.meta.url);
 // Ponce City Market start of the baseline ride (reports/eastside-baseline).
 // `least` is the smallest count of grindable objects (rails and ledges) and
 // of ramps that the block must have (#14, #518). `--check` fails under it.
-export const BLOCKS = [{ id: "ponce", name: "Ponce City Market to North Avenue", way: "w83291378", from: [-111, -894], meters: 175, least: { grindable: 6, ramp: 1 } }];
+// `without` names the objects that a decision keeps out of the block. The
+// seat wall of path `w310394974` was 75.9 degrees across the trail, over the
+// 60 degree snap limit, and its path has no clear position along the trail
+// (#695, docs/decisions.md, December 19, 2026).
+export const BLOCKS = [
+  {
+    id: "ponce",
+    name: "Ponce City Market to North Avenue",
+    way: "w83291378",
+    from: [-111, -894],
+    meters: 175,
+    least: { grindable: 6, ramp: 1 },
+    without: { "path-ledge:w310394974": "not a grind target: across the trail, over the snap angle (#695)" },
+  },
+];
 
 // The level as src/level/levels.js loads it, with no skate object.
 export function baseLevel() {
@@ -122,7 +136,8 @@ export function plantingBeds() {
 // The tags that a rule reads, for the output file.
 const KEEP = /^(amenity|bicycle_parking|capacity|highway|footway|ramp|ramp:wheelchair|handrail.*|building|name|surface)$/;
 
-export function build(beds = plantingBeds()) {
+// `blocks`: a test gives a block with a different `without` list (#695).
+export function build(beds = plantingBeds(), blocks = BLOCKS) {
   const level = baseLevel();
   const manifest = read("../assets/skate-features/features.json");
   const features = mappedFeatures(level);
@@ -134,7 +149,7 @@ export function build(beds = plantingBeds()) {
   // two ground samples. In the game the trees and the lamps are wider by the
   // reach pad of the skater (#286), so a lane is clear of them by the pad.
   const obstacles = propObstacles(env.props.filter((p) => !p.roof)).map(({ id, c, r }) => ({ c, r, pad: REACH_PROPS.has(id) ? BODY_REACH_PAD : 0 }));
-  const blocks = BLOCKS.map((block) => {
+  const placed = blocks.map((block) => {
     const { objects, skipped } = placeSkateObjects({ level, env, features, manifest, block, keepOut: beds.beds, obstacles });
     return { ...block, objects: objects.map((o) => ({ ...o, tags: Object.fromEntries(Object.entries(o.tags).filter(([key]) => KEEP.test(key))) })), skipped };
   });
@@ -143,7 +158,7 @@ export function build(beds = plantingBeds()) {
     note: "The output of scripts/place-skate-objects.mjs. Do not edit a position: change a rule in src/level/skate-placement.js and run the script again. `feature` is the OpenStreetMap id (n = node, w = way). `position` is [x, y, z] in level meters, `yaw` is the model turn about +y, `station` is the distance along the block, and `offset` is the distance from the trail center line.",
     source: "OpenStreetMap (ODbL 1.0), levels/beltline-eastside/raw/overpass.json and raw/street-furniture.json. Keep-out: levels/beltline-eastside/planting-beds.json",
     constants: PLACEMENT,
-    blocks,
+    blocks: placed,
   };
 }
 

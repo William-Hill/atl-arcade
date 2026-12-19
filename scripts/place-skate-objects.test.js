@@ -129,10 +129,13 @@ describe("the planting beds and the checks of --check", () => {
     }
   }, 60000);
 
-  it("uses 5 or more mapped features, and the park way has less than half of the grindable objects", () => {
+  it("uses 4 or more mapped features, and the park way has no more than half of the grindable objects", () => {
+    // Before #695 the limits were 5 features and less than half. The seat wall of path
+    // `w310394974` is out of the block (owner decision, December 19, 2026).
     const grindable = PONCE.objects.filter((o) => o.kind !== "ramp");
-    expect(new Set(grindable.map((o) => o.feature)).size).toBeGreaterThanOrEqual(5);
-    expect(grindable.filter((o) => o.feature === "w187954728").length).toBeLessThan(grindable.length / 2);
+    expect(new Set(grindable.map((o) => o.feature)).size).toBeGreaterThanOrEqual(4);
+    expect(grindable.filter((o) => o.feature === "w187954728").length).toBeLessThanOrEqual(grindable.length / 2);
+    expect(PONCE.skipped).toContainEqual({ rule: "path-ledge", feature: "w310394974", reasons: { [BLOCKS[0].without["path-ledge:w310394974"]]: 1 } });
   });
 
   it("keeps the triangle cost of the objects on the phone tier under 5,000", () => {
@@ -142,8 +145,8 @@ describe("the planting beds and the checks of --check", () => {
     expect(planters).toHaveLength(3);
     expect(cost(planters, false)).toBe(11868);
     expect(cost(planters, true)).toBe(4605);
-    expect(cost(PONCE.objects, false)).toBe(12140);
-    expect(cost(PONCE.objects, true)).toBe(4877);
+    expect(cost(PONCE.objects, false)).toBe(12104);
+    expect(cost(PONCE.objects, true)).toBe(4841);
     expect(cost(PONCE.objects, true)).toBeLessThan(5000);
   });
 });

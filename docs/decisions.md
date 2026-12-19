@@ -4833,3 +4833,32 @@ Decisions:
 Checks: the same file compares `findSnap()` with a copy of the search of `main` at `15a3891` on all 163,056 approaches (the test asserts more than 5,000 snaps and more than 5,000 misses), again with the wider catch angle (#262), and with a search that has no box test at all on a smaller part of the same approaches. Grindable, position on the edge, direction and distance are equal in each case. `SNAP_PROFILE=1 npx vitest run src/sim/skate/snap-candidates-486.test.js --disable-console-intercept` prints the table numbers.
 
 NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
+
+## 2026-12-19 — Path ledge `w310394974` is out of the first Ponce block (#695)
+
+Measure, from the level data on `main` at `15a3891`: the two grind edges of `path-ledge:w310394974` were 75.9 degrees from the trail direction at their station (88.0 m, 6.1 m east of the trail center). The snap limit is 60 degrees (`GRIND.minAlongDot`, 0.5). The 61 to 76 degrees of the Autopilot report is thus correct at its upper value.
+
+Cause: the `path-ledge` rule puts the seat wall along the path, at the path point nearest to the trail. Way `w310394974` is a loop of 5 points, and it meets the trail almost square at that point. This is a fault of the placement, not of the snap rules.
+
+Positions that were tested for a move, with the clearance checks of the solver:
+
+| Position | Result |
+|---|---|
+| Along the path, where the path is 37 degrees or less from the trail | One clear position: station 81.3 m, 17.4 m east, 16.3 degrees from the trail. The scripted lap ground it in the pure simulation. In the page (Playwright, software GPU) the position is in the timber porch of the trail art at Ford Factory Lofts. The art has no collider, so the solver cannot see it. Rejected. |
+| Along the trail, at each path point 10 m or less from the trail | No clear position. This rule also moved `path-ledge:w431795702` and the rack rail, and planter 1 had no position. Rejected. |
+| Along the trail, each 1 m of stations 66 to 112, 3 m to 14 m east | No clear position: planting beds, the path, and ground that is not flat (a bank). |
+| 20 to 45 degrees from the trail, stations 60 to 115, 3 m to 16 m east | Clear positions only 7.8 m or more from the path (near station 97, 12 m east), or 15 m from the trail by the porch. Not at the mapped path. The art there was not checked. |
+
+Decisions (the owner chose them on 2026-12-19, from 3 options each):
+
+- `path-ledge:w310394974` is out of the block. It is not an object and not a grind target. `BLOCKS[0].without` in `scripts/place-skate-objects.mjs` names it with its reason, and the solver writes it to the `skipped` list of `skate-objects.json`. No other object moved.
+- The block now has 6 grindable objects (1 rail and 5 ledges) and 1 ramp, on 5 mapped features. This is the minimum of `least`.
+- The variety check of #518 is relaxed: 4 or more mapped features for the grindable objects (5 before), and the park way has no more than half of them (less than half before). The park way has 3 of 6. This gives back a part of the gain of #518.
+- The snap rules do not change. `src/sim/skate/grind.js` has no edit.
+- `path-ledge:w431795702` stays, 89.0 degrees across the trail. A rider gets to it from its path, and the Playwright rides of `jump-windows` and `ponce-camera` use it as a curb. It is not in the scope of #695.
+- The scripted lap does not change: the rack rail, planter 2, and planter 3.
+
+Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the level data (the rule with no `without` list), finds no object and no grind target for the way in the level, and rides from the trail center at station 76 through the old position with GRIND held: no snap, no bonk, no fall. The 3 tests fail with the level data of `main`. `src/level/skate-placement.test.js` has a test of the `without` list. `node scripts/place-skate-objects.mjs --check` passes. Full Vitest suite: 3,315 tests pass, 1 skipped. The two stored pictures of the ledge in `e2e/__screenshots__/` are deleted.
+
+NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
+

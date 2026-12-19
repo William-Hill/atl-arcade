@@ -101,6 +101,8 @@ import { createLookInput } from "./input/look.js";
 import { mapLook } from "./sim/camera.js";
 import { createScriptPlayer } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
+import { replayEvents, replayRecord, replaySnapshot } from "./sim/replay.js";
+import { worldSeeds } from "./sim/seed.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
 import { createTrailModels } from "./render/trail-models.js";
 import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
@@ -671,7 +673,10 @@ if (geo && params.get("props") !== "0") {
 
 // NPCs on the trail and the park paths (M1-09). ?npcs=0 leaves them out,
 // and ?npcseed=<n> picks another seeded crowd.
-const npcSeed = Number(params.get("npcseed") ?? 1) || 1;
+// The seeds of the world (src/sim/seed.js, #485): ?seed=<n> sets the crowd,
+// the walkers and the traffic together. ?npcseed and ?carseed set one apart.
+const seeds = worldSeeds(params.get("seed"), { crowd: params.get("npcseed"), peds: params.get("npcseed"), traffic: params.get("carseed") });
+const npcSeed = seeds.crowd;
 const npcsOn = geo && params.get("npcs") !== "0";
 // stepCrowd is pure. Reuse the seeded start and its ground profiles on
 // reset, before parked and moving cars are added to the ground sampler.
@@ -689,7 +694,7 @@ if (npcView) {
 // controller bonks or slides on it as on a wall. A moving car is a soft
 // wall (#261): she glances off it, with no bonk and no bail.
 const carsOn = geo && params.get("cars") !== "0";
-const carSeed = Number(params.get("carseed") ?? 1) || 1;
+const carSeed = seeds.traffic;
 const levelSample = env.sampleGround;
 const levelTerrain = geo ? terrainOf(level) : null;
 // The car heights come from the streets alone (streetsOnly).
@@ -1327,6 +1332,13 @@ window.addEventListener("keydown", startBeat, { once: false });
 window.addEventListener("pointerdown", startBeat);
 let script = null;
 let scriptResolve = null;
+// The seeded replay (#485), or null: { location, start, trace, initial,
+// events }. It is set by runScript(script, { seed }) while the script plays.
+// The camera and the beat clock then do not reach the simulation, so the
+// same seed and script give the same record (src/sim/replay.js).
+let seeded = null;
+let lastReplay = null;
+const worldSnapshot = () => replaySnapshot({ skater, crowd, traffic, parked, peds, props: env.props });
 
 // `t` is the sim time of the step that reads the input (src/input/input.js).
 function sampleInput(t) {
@@ -1340,6 +1352,7 @@ function sampleInput(t) {
     const done = scriptResolve;
     script = null;
     scriptResolve = null;
+    endSeededReplay();
     if (done) done({ ...skater, combo: run.combo });
   }
   const frame = input.sample(t);
@@ -1363,7 +1376,8 @@ function simulate(dt) {
   const comboBefore = run.combo;
   perf.begin("skater");
   const applied = attract || (goals && goals.ended) ? {} : sampled;
-  run = stepRun(run, applied, dt, env, skaterEnv, beat.running ? beat : null);
+  run = stepRun(run, applied, dt, env, skaterEnv, beat.running && !seeded ? beat : null);
+  if (seeded) seeded.events.push(...replayEvents(run));
   perf.end("skater");
   // A PERFECT link starts the hit stop (#338). The HUD does not stop.
   const end = run.skater.manualEnd;
@@ -1385,18 +1399,21 @@ function simulate(dt) {
     for (const id of goals.justCleared) events.push({ tick: run.tick, type: "gap", id });
     if (goals.ended) events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
   }
+  // The viewer of the far-step and of the walker pool: the camera, or the
+  // skater in a seeded replay (the camera moves with the render frames).
+  const focus = seeded ? [skater.position[0], skater.position[2]] : [camera.position.x, camera.position.z];
   perf.begin("crowd");
-  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus: [camera.position.x, camera.position.z] });
+  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus });
   perf.end("crowd");
   perf.begin("traffic");
-  if (traffic) traffic = stepTraffic(traffic, dt, skater.position, { focus: [camera.position.x, camera.position.z] });
+  if (traffic) traffic = stepTraffic(traffic, dt, skater.position, { focus });
   perf.end("traffic");
   perf.begin("walkers");
-  if (peds) stepPeds(peds, dt, { focus: [camera.position.x, camera.position.z], nia: skater.position, others: [...(crowd ? crowd.npcs : []), ...(npcSkaters ? skaterObstacles(npcSkaters) : [])], banked: run.banked + pedCheer });
+  if (peds) stepPeds(peds, dt, { focus, nia: skater.position, others: [...(crowd ? crowd.npcs : []), ...(npcSkaters ? skaterObstacles(npcSkaters) : [])], banked: run.banked + pedCheer });
   pedCheer = 0;
   perf.end("walkers");
   perf.begin("npcSkaters");
-  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beatTime() });
+  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus, beat: seeded ? null : beatTime() });
   perf.end("npcSkaters");
   for (const m of run.moves) events.push({ tick: run.tick, type: "move", ...m });
   if (run.banked) {
@@ -1511,16 +1528,50 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   if (follow) follow.reset(skater);
 }
 
+// Closes the seeded replay and keeps its record for __atl.replay.
+function endSeededReplay() {
+  if (!seeded) return;
+  lastReplay = replayRecord({ build: typeof __GAME_VERSION__ === "string" ? __GAME_VERSION__ : null, location: seeded.location, seeds: { ...seeds }, dt: stepper.dt, start: seeded.start, initial: seeded.initial, trace: seeded.trace, events: seeded.events, final: worldSnapshot() });
+  seeded = null;
+}
+
 // Plays a scripted input list from a reset skater and resolves with the end
 // state. Used by Playwright. Deterministic: one script tick per fixed step.
-function runScript(entries, { position, yaw } = {}) {
+// `seed` (#485) makes a seeded replay: the world starts again from the page
+// seed, the camera and the beat clock do not reach the simulation, and
+// __atl.replay gives the record at the end. `seed` must be the world seed of
+// the page (?seed=<n>): the views are made for that crowd. `location` is a
+// name for the record, such as a case of src/playtest/replay-cases.js.
+function runScript(entries, { position, yaw, seed, location = null } = {}) {
+  if (seed !== undefined && worldSeeds(seed).seed !== seeds.seed) {
+    return Promise.reject(new Error(`runScript: seed ${seed} is not the page seed ${seeds.seed}. Load the page with ?seed=${seed}.`));
+  }
+  // The NPC skaters have no seed and are not in the record, and the crowd
+  // and the walkers look ahead at them (review of #707).
+  if (seed !== undefined && npcSkaters) {
+    return Promise.reject(new Error("runScript: a seeded replay does not run with ?skaters=1. Load the page with no NPC skaters."));
+  }
+  // A script that still plays ends here: its promise resolves with the
+  // state now, and a seeded replay keeps its record (review of #707).
+  if (script) {
+    const earlier = scriptResolve;
+    script = null;
+    scriptResolve = null;
+    endSeededReplay();
+    if (earlier) earlier({ ...skater, combo: run.combo });
+  }
+  seeded = null;
   resetSkater(position, yaw);
+  if (seed !== undefined) {
+    seeded = { location: { level: resolveLevelName(params.get("level")), case: location, name: null }, start: { position: [...skater.position], yaw: skater.yaw }, trace: entries, initial: worldSnapshot(), events: [] };
+  }
   script = createScriptPlayer(entries);
   return new Promise((resolve) => {
     scriptResolve = resolve;
     if (script.done) {
       script = null;
       scriptResolve = null;
+      endSeededReplay();
       resolve({ ...skater, combo: run.combo });
     }
   });
@@ -2995,6 +3046,12 @@ window.__atl = {
   resetSkater,
   fastTravel: (x, z) => fastTravel(x, z),
   runScript,
+  // The seeds of the world, and the record of the last seeded replay or
+  // null (#485, src/sim/replay.js).
+  seeds: { ...seeds },
+  get replay() {
+    return lastReplay;
+  },
   view,
   projectSkater,
   get cameraState() {

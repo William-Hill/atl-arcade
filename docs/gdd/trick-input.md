@@ -106,7 +106,7 @@ The name order is: [Long] [edge] [stance] Grind. "Long" comes from `grindName` i
 
 On a phone, the touch layer sends the GRIND press at the touch-down, so the snap buffer starts at once. The stance comes at the flick resolve (R11). If the snap comes before the resolve, the stance changes once, at the resolve frame (at most `flickMaxMs` after the touch-down). This is the only stance change during a grind.
 
-**R7. Ground: dances.** On the ground at `STYLE.minSpeed` (1.5 m/s) or faster, a press of TRICK or SPIN starts the dance of that slot. The dance length and the hold-to-repeat rule stay as now. One dance clip is new: ATL Rydin.
+**R7. Ground: dances.** On the ground at `STYLE.minSpeed` (1.5 m/s) or faster, a press of TRICK or SPIN starts the dance of that slot. The dance length and the hold-to-repeat rule stay as now. One dance clip is new: ATL Rydin. A SPIN press in the last `spinBuffer` (0.1 s) of an air starts its dance on the roll-out, one time (#482): SPIN has no function in the air. The buffer ends at its time limit, on a rail, at a stumble, in a bail air and at a respawn. A TRICK press in the air is a grab (R4) and has no buffer.
 
 | Direction | TRICK (Nia) | TRICK (Marcus) | SPIN (both) |
 |---|---|---|---|
@@ -393,6 +393,7 @@ All knobs go in `src/sim/skate/constants.js` (a new `TRICK` block, and `COMBO` a
 | `spinPer180` | 20 / 40 / 80 | Spins not worth it | Spin farm |
 | `spinCapHalfTurns` | 4 / 6 / 8 | — | Spin farm |
 | `landingGrace` (s) | 0.05 / 0.1 / 0.2 | A late press pays and then stumbles | Late grabs are void too often (no points) |
+| `spinBuffer` (s) | 0 / 0.1 / 0.15 | A SPIN press just before the touchdown is dropped (0 is off) | A SPIN press high in the air starts a dance that the player did not expect |
 | `stumbleStyleLoss` | 0 / 0.25 / 0.5 | No cost | Harsh |
 | `perfectHitStopMs` (ms) | 0 / 60 / 100 | No punch on PERFECT | The game feels to stop |
 | `stumbleKeep` | 0.25 / 0.5 / 0.75 | Harsh | No cost |

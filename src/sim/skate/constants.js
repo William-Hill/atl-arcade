@@ -245,6 +245,9 @@ export const TRICK = {
   spinPer180: 40, // F3 points per full half turn of |airYaw|. min 20 / typical 40 / max 80.
   spinCapHalfTurns: 6, // F3. min 4 / typical 6 / max 8.
   // R10: landings.
+  // s a SPIN press in the air waits for the touchdown and then starts its dance, one time (#482).
+  // 0.1 s is 6 ticks, the same as SKATE.jumpBuffer. 0 turns the buffer off. min 0 / typical 0.1 / max 0.15.
+  spinBuffer: 0.1,
   landingGrace: 0.1, // s: a grab younger than this at the touchdown is void (no points, no stumble). Larger is more lenient. min 0.05 / typical 0.1 / max 0.2.
 };
 

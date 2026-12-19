@@ -4834,6 +4834,44 @@ Checks: the same file compares `findSnap()` with a copy of the search of `main` 
 
 NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
 
+## 2026-12-19 — A SPIN press in the last 0.1 s of an air starts its dance on the roll-out; TRICK at the landing does not change (#482)
+
+Measure first. `src/sim/skate/style-landing-482.test.js` does one hop on flat ground at 6 m/s (the touchdown is 30 ticks after the jump press) and presses TRICK or SPIN on each tick from 14 ticks before the touchdown tick to 8 ticks after it. Offset 0 is the touchdown tick. One tick is 1/60 s. A press "with a direction" has a fresh direction at the press; a neutral press waits `dirAfter` (4 ticks) for one.
+
+Measured before (`main` at `15a3891`):
+
+| Press | Offsets with a result | Offsets with no result | Offsets with a penalty |
+|---|---|---|---|
+| SPIN, tap or hold | 0 and later: a dance | -14 to -1: the "air" message, no dance | none |
+| TRICK tap, with a direction | -14 to -6: a grab. 0 and later: a dance | -5 to -1: the grab is void (`landingGrace`) | none |
+| TRICK tap, neutral | -14 to -10: a grab. 0 and later: a dance | -9 to -1 | none |
+| TRICK hold, with a direction | 0 and later: a dance | -5 to -1 | -14 to -6: a stumble (GDD R10) |
+| TRICK hold, neutral | 0 and later: a dance | -9 to -1 | -14 to -10: a stumble (GDD R10) |
+
+- The accepted window for a dance started at the touchdown tick and had no early side. A SPIN press 1 tick (17 ms) before the touchdown was dropped. The jump has 6 ticks for the same press (`SKATE.jumpBuffer`) and the grind has 9 (`GRIND.buffer`).
+- No press from 5 ticks before the touchdown is punished. The only penalty is the stumble of a grab that is 6 ticks old or more and still held at the touchdown. That is the rule of R10, not a timing fault.
+
+Decisions:
+
+- SPIN gets a one-shot buffer, `TRICK.spinBuffer` = 0.1 s (6 ticks; min 0 / typical 0.1 / max 0.15; 0 turns it off). SPIN has no function in the air, so a SPIN press there can only be for the ground. The dance starts on the touchdown tick. A neutral press keeps its 4 ticks of direction time from the press, not from the touchdown.
+- The buffer ends with no dance after 0.1 s in the air, on a rail, at a stumble, in the air after a grind balance out (the bail air) and at a respawn. A roll-out under `STYLE.minSpeed` starts no dance and shows the "slow" message.
+- The "air" message for a SPIN press in the air now comes when the buffer ends (6 ticks later), not at the press, so a press that becomes a dance shows no refusal.
+- Owner decision 2026-12-19: the buffer stays on (0.1 s) in this change, before the player test that the issue names. The sweep is the evidence. `TRICK.spinBuffer` 0 turns it off.
+- TRICK does not change. A TRICK press in the air is a grab (R4), and #334 decided that a late grab gives no result. A buffer there needs a guess about what the player wanted. This stays open for the player test that the issue names.
+
+Measured after:
+
+| Press | Offsets with a result | Offsets with no result |
+|---|---|---|
+| SPIN, tap or hold, with a direction | -6 to -1: a dance at offset 0. 0 and later: a dance at the press | -14 to -7: the "air" message |
+| SPIN, tap or hold, neutral | -6 to -4: a dance at offset 0. -3 and later: a dance 4 ticks after the press | -14 to -7: the "air" message |
+| TRICK (all 4 rows) | no change | no change |
+
+Combo and beat, on a 100 BPM clock on the sim time: a SPIN press at each offset from -6 to -1 gives the same links as a press at offset 0 (Hop, then Toe Spin 36 ticks later, 160 points), with the same earned points, beat tag, beat offset, combo state and bank. One tap gives one dance and one link.
+
+Checks: full Vitest suite after the merge of `main` on 2026-12-19, 243 files, 3,341 tests pass and 1 is skipped (the sweep has 30 tests). No Playwright spec ran: this change adds and touches none.
+
+NOT verified: no human player checked the feel. The issue asks for a count of early style presses in a player test at Ponce; no such test ran, so the number of players who press SPIN early is not known. Not measured: a landing from a ramp, a drop or a grind exit in the sweep (the buffer has one unit test from a grind exit air); the touch layer and the gamepad in a browser; the HUD with the later "air" message; the one-button input layer (the test sends SPIN directly to the simulation).
 ## 2026-12-19 — A GRIND hold near a rail with no snap starts no manual (#694)
 
 Source: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`, finding 3. The distances in that report (0.56 m, 1.16 m, 3.85 m) are not verified.

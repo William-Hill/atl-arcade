@@ -173,8 +173,9 @@ export function nearRail(grindables, s, kg = GRIND) {
   const [x, y, z] = s.position;
   const [vx, , vz] = s.velocity ?? [0, 0, 0];
   const ahead = kg.nearAhead ?? 0;
-  // The points are nearRadius m apart or less, so no rail falls between two of them.
-  const steps = Math.ceil((Math.hypot(vx, vz) * ahead) / kg.nearRadius);
+  // The points are nearRadius / 2 m apart or less. Between two points the
+  // search thus reaches 0.97 of nearRadius to the side of the path or more.
+  const steps = Math.ceil((Math.hypot(vx, vz) * ahead * 2) / kg.nearRadius);
   for (let i = 0; i <= steps; i += 1) {
     const dt = steps ? (ahead * i) / steps : 0;
     const hit = findSnap(grindables, { position: [x + vx * dt, y, z + vz * dt], yaw: s.yaw }, k);

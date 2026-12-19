@@ -119,6 +119,12 @@ describe("a manual far from every rail works as before (#694)", () => {
     });
   }
 
+  it("nearRail() finds a short ledge 2.4 m to the side of the path, between the points of the travel ahead", () => {
+    const points = [[1, 0.4, 2.4], [1.6, 0.4, 2.4]];
+    const short = [{ id: "ledge:short", kind: "ledge", points, total: 0.6 }];
+    expect(nearRail(short, { position: [0, 0, 0], yaw: 0, velocity: [10, 0, 0] })?.grindable.id).toBe("ledge:short");
+  });
+
   it("nearRail() is null with no grindable and with nearRadius at snapRadius", () => {
     const s = { position: [0, 0, 2], yaw: 0, velocity: [5, 0, 0] };
     expect(nearRail([], s)).toBe(null);

@@ -4974,3 +4974,51 @@ Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages th
 - A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
 - Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
 - The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
+
+## 2026-12-19 — Skater responses for the wall slide, the bonk, the glance and the hard landing (#107)
+
+Scope: the code part of the remaining scope of #107. No new clip, no GLB change, no art tool. The sim modules under `src/sim/skate/` have no edit, and `src/main.js` has no edit.
+
+Audit, on `main` at `2e244e7`. "Before" is the clip that the clip choice (`src/render/skater-anim.js`) gave for the state or event. Both rigs (Nia and Marcus) use the same clip choice, and each clip of the table is in each GLB of each rig.
+
+| State or event | Sim flag | Before | Now |
+|---|---|---|---|
+| Wall slide, on the ground | `wallSlide` | No response. The slide turned the heading in one tick, so a carve clip came for one frame. With the steer held into the wall, the clip changed between `carve_left`, `carve_right` and `coast`. | The carve clip of the side away from the wall, for the slide and for 0.25 s after the last slide tick. It replaces `coast`, `push` and the carves only. |
+| Wall slide, with the brake, in the backward ride, or in a manual | `wallSlide` | `brake`, `ride_back`, `manual` | No change. |
+| Wall slide, in the air | `wallSlide` | `jump` or the grab | No change. |
+| Glance off a street prop (#692) | `glanced` | No response (as the wall slide) | The carve clip of the side of the turn, for 0.4 s. |
+| Bonk on the ground, 3 m/s or faster | `bonked` | `idle`, with a fade of 0.4 s | `land_stumble`: the deep hit and the arm wave. It holds 0.4 s. |
+| Bonk on the ground, 1.5 m/s to 3 m/s | `bonked` | `idle` | `land`: the knee bend. It holds 0.3 s. |
+| Bonk on the ground, slower than 1.5 m/s | `bonked` | `idle` | No change. A walk into a wall is not an impact. |
+| Bonk in the air, in the backward ride, or in a dance | `bonked` | `jump`, `idle`, the dance | No change. |
+| Stumble landing | `landing.result` | `land_stumble` | No change. |
+| Hard landing (air time 0.9 s or more, or fall speed 7 m/s or more) | `landing.airTime`, `landFall` | `land`, the same as a clean landing. Marcus only: a knee compression and a longer hold from the fall speed (`rail-motion.js`). | `land`, played 1.4 times slower and held 1.4 times longer, for both rigs. The stretch of Marcus stays and multiplies. |
+| Bail | `airFrom: "fall"` | `bail`, held 0.9 s through the touchdown | No change. |
+| Missed GRIND press (#694) | `grindMissed` | No response | The focus face of a trick input (the brow of `face-anim.js`) for 0.24 s. No body clip. |
+
+Decisions:
+
+- The responses are in a new pure module, `src/render/skater-response.js`. `stepAnim()` calls it. The view (`skater-view.js`) has two edits: the stretch of a hard landing, and the focus face.
+- The side of a wall comes from the turn of the heading on the first slide tick. The sim state has no wall normal, and the sim does not change in this task. A slide with no turn (a graze, exactly parallel) shows no lean.
+- A render frame can hold two sim ticks, and the flag of the first tick is then gone. The module also reads the counters `stats.bonks`, `stats.slides` and `stats.glances`. `grindMissed` has no counter, so a miss on the first of two ticks in one frame shows no face.
+- The bonk uses the landing clips because the issue asks for an audit against the stumble and the impact recovery. The limits are those of the feedback that exists: 1.5 m/s (`FEEL.shake.minSpeed`) and 3 m/s (`FX.impact.bonkSpeed`). The stumble clip at a bonk changes no score.
+- The limits of a hard landing are those of the cosmetic hit stop (#502) and of the landing reads (#481).
+- A missed GRIND press gets no body clip. A manual clip, a grind clip or a stumble clip would each show a thing that did not occur (#708: a missed press starts no manual).
+
+Rejected: the `brake` clip for a bonk (it reads as a stop on purpose, not as an impact); a longer lock in `CLIPS` for the carve clips (a normal carve would hold too); a wall normal on the sim state (an edit of `src/sim/skate/`).
+
+Responses that still need a new clip (a later task, with a human review, #116):
+
+- Wall slide: a clip with a hand toward the wall or a foot drag. The carve clip leans away, and the arms do not react to the wall.
+- Wall slide and bonk in the air: no response.
+- Wall slide and bonk in the backward ride and in a manual: no response.
+- Bonk: a clip with the hands up to the wall and a push back. The landing clips come from a vertical impact.
+- Glance: a quick step round the prop.
+- Hard landing: a deeper clip (a hand to the ground, a longer roll out). Nia has no knee compression as Marcus has.
+- Missed GRIND press: a body response (a look to the rail, a reach).
+
+Checks: Vitest `src/render/skater-response.test.js` (65 tests: each row of the table for both rigs, with the clip in each GLB; rides of the pure sim at the north wall of the greybox level and at a post). Playwright `e2e/skater-responses.spec.js` (2 tests, headless, software GPU): the pure sim drives each skater in `anim-lab.html?skater=<name>`, and the spec saves `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png`. Measured hold of the land clip on a coast: Nia 20 frames clean and 27 frames hard; Marcus 19 and 37.
+
+Seen in the pictures: the lean away from the wall and round the post shows for both rigs. The bonk shows a crouch with the hands toward the wall. The clean landing and the hard landing look almost the same at 0.10 s; at 0.35 s the clean landing rolls and the hard landing still holds the crouch. The focus face of the missed GRIND press is not clear at the size of the sheet (the measured brow value is 0.62). On the greybox level an arm goes into the wall during a slide. A picture with the lean off shows the same, so this is not new.
+
+NOT verified: no real skater saw the responses (#116); no person played; the motion at full speed (the sheets are still frames); a real phone and the phone tier; the game page with a real key press (the lab drives the view, not `src/main.js`); a BeltLine level and its real props; a moving car as the wall; the stumble, the bail and the missed GRIND press come from a state with the flag added, not from a ride; `e2e/skater-blend.spec.js` uses the same lab page and did not run again; the full Playwright suite did not run.

@@ -4805,3 +4805,34 @@ Decisions:
 Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m of each stop place (4 directions, 3 offsets, push held, no steer) and finds no stop longer than 1 s at a prop; it also rides the curb. `e2e/props-692.spec.js` plays one tree ride and the curb ride in the page. Full Vitest suite: 3,306 tests pass.
 
 NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).
+
+## 2026-12-19 — One seed module and a replay record: the crowd, the props and the skate replays repeat by seed (#485)
+
+Audit: the simulation under `src/sim/` and the placement under `src/level/` had no `Math.random` and no clock. Each system had a seeded generator already, but there were three copies of it (`styles.js`, `crowd.js`, `weather.js`), two URL seeds with no common value (`?npcseed`, `?carseed`), and no record to compare two runs. Two inputs of the page did not come from a seed or from the script:
+
+| Input | Where it reached the simulation | Effect on a replay |
+|---|---|---|
+| The camera position | `focus` of `stepCrowd()`, `stepTraffic()`, `stepPeds()` and `stepNpcSkaters()` in `src/main.js` | The far-step stride of an agent and the center of the walker pool change with the camera, and the camera moves with the render frames and the mouse. |
+| The audio beat clock | `stepRun()` (the on-beat bonus) and `stepNpcSkaters()` (the dance start) | The score and the move tags change with wall time when the beat runs. |
+
+`Math.random` stays in the audio noise buffers and in the rain streak offsets (`src/audio/`, `src/render/rain.js`). They do not reach the simulation.
+
+Decisions:
+
+- `src/sim/seed.js` holds the one generator: `seededRandom()` (mulberry32) and `hash32()` (FNV-1a). `styles.js` and `crowd.js` export the same functions again, and `weather.js` uses it, so no draw of a shipped system changed.
+- One world seed. `worldSeeds(seed, over)` gives `{ seed, crowd, peds, traffic, props }`. The crowd, the walkers and the traffic take the world seed, and a caller can set one apart. The page reads `?seed=<n>`; `?npcseed` and `?carseed` stay and set one system apart. Seed 1 is the world that the game ships.
+- The prop seed is apart and its default is 0. `streetProps()`, `levelProps()` and `createLevelEnv({ propSeed })` receive it as a parameter. Seed 0 adds no text to the hash keys, so the shipped placement keeps its draws. The world seed does not change the props: the skate objects (`skate-objects.json`), the planting bed rings and the approach art were made for the placement of seed 0. The page always uses prop seed 0; another prop seed is for the pure replay and for tests only.
+- `src/sim/replay.js` is the pure replay. `createReplayWorld(level, { seed, seeds })` makes the systems as `src/main.js` makes them, and `runReplay(world, { script, start })` returns the record: `{ v, build, location, seed, dt, start, initial, trace, events, final, digest }`. A snapshot has the skater, the crowd, the cars (parked and moving), the walkers and the props, with values to 1 mm. Each thing has a stable id: the crowd index, `car:<n>` and `parked:<n>`, the walker index, and `<kind>@<x>,<z>` for a prop. `replayDiff(a, b)` lists the parts that differ.
+- In a replay the skater position is the one viewer (`focus`) and there is no beat. `window.__atl.runScript(script, { position, yaw, seed, location })` does the same in the page when `seed` is given, and `__atl.replay` then gives the record. With no `seed`, `runScript()` works as before, so the specs of the other sessions do not change. `seed` must be the page seed: the crowd view and the car view are made at load for that world, so another seed is refused with a message that names `?seed=<n>`.
+- `src/playtest/replay-cases.js` has the two named cases on the Eastside Trail: `ponce` (south from Ponce City Market, 900 ticks) and `ralph-mcgill` (north over the bridge `w83291376`, 1200 ticks). Each is a start and a fixed input script with three jumps.
+
+Checks: `src/sim/replay.test.js` (18 tests) plays each case two times with seed 1 and gets the same snapshots, events, digest and full skater state. Seed 2 gives another crowd, other cars and other walkers with the same props. Crowd seed 77 alone gives another crowd, and the ride has no fall, no bonk and no respawn and ends on the ground; the skater part is the same, because the crowd gives way and does not push her. Prop seed 7 gives other props, the same each time. `e2e/replay-seed.spec.js` plays 480 ticks of the Ponce case two times in the page with `?seed=3`, with a camera drag (which also starts the beat) between the runs, and gets the same digest. Full Vitest suite: 3,324 tests pass.
+
+Remaining variation:
+
+- A `runScript()` with no `seed` still reads the camera and the beat clock, as before.
+- A snapshot value has 1 mm steps. The simulation uses `Math.sin`, `Math.atan2` and `Math.hypot`; another JavaScript engine can round them in a different way, and a long ride can then differ.
+- The record of the page and the record of the pure replay are not the same record: the page has the walker count of its quality tier, the fact cards, the goals and the trick set of its controls.
+- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot. The weather seed is not part of the world seed.
+
+NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; a replay with `?skaters=1`; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.

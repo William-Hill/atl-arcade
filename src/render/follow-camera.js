@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { yawFromHeading } from "../sim/skate/controller.js";
-import { NO_LOOK, cameraGoal, cameraPivot, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, smoothFactor, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
+import { NO_LOOK, cameraGoal, cameraPivot, canopyNear, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, smoothFactor, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
 import { CAMERA_FX, cameraFxOffsets, createCameraFx, stepCameraFx } from "../sim/camera-fx.js";
 import { CAMERA } from "../sim/skate/constants.js";
 import { ALL_GROUPS, GROUP, collisionGroups } from "../physics/world.js";
@@ -43,7 +43,9 @@ const FX_TUNING = { ...CAMERA_FX, speedFov: 0 };
 // orbit offset like the swing) to show the next feature at one side of her,
 // or to bring it back into the frame. The functions below are pure: plain
 // arrays, no Three.js. The lead is render state only; the simulation does not
-// read it. With reduced motion the lead stays 0.
+// read it. With reduced motion the lead is slow (leadTuning): the owner
+// decision of 2026-12-19 replaced the zero lead, because the skater covered
+// the rail on each straight approach.
 export const FEATURE_VIEW = {
   far: 24, // m: a feature farther than this is not the next feature. min 12 / typical 24 / max 40.
   near: 1.5, // m: a feature nearer than this is at the skates; the lead lets go. min 0.5 / typical 1.5 / max 3.
@@ -60,7 +62,23 @@ export const FEATURE_VIEW = {
   rate: 0.7, // rad/s: the largest lead speed. min 0.3 / typical 0.7 / max 2.
   smoothing: 6, // 1/s rate the lead chases its target. min 1.5 / typical 6 / max 10.
   deadband: 0.02, // rad: a target change smaller than this does not move the lead. min 0 / typical 0.02 / max 0.06.
+  reducedRate: 0.25, // rad/s: the largest lead speed with reduced motion. min 0 (no lead) / typical 0.25 / max rate.
+  reducedSmoothing: 3, // 1/s rate the lead chases its target with reduced motion. min 1 / typical 3 / max smoothing.
 };
+
+// Pure: the lead tuning for the motion setting. With reduced motion the lead
+// has the same targets and the same limit, but a lower speed and a softer
+// start. Returns `k` itself for normal motion.
+const reducedTunings = new WeakMap();
+export function leadTuning(reduced, k = FEATURE_VIEW) {
+  if (!reduced) return k;
+  let slow = reducedTunings.get(k);
+  if (!slow) {
+    slow = { ...k, rate: Math.min(k.rate, k.reducedRate), smoothing: Math.min(k.smoothing, k.reducedSmoothing) };
+    reducedTunings.set(k, slow);
+  }
+  return slow;
+}
 
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -283,7 +301,11 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
   // (Rapier), the edge fence and the tree canopies.
   function blockers(pivot, position) {
     const wall = Math.min(wallDistance({ position }, pivot), fenceRayDistance(fence, pivot, position));
-    const leaves = canopyOn && canopy.count ? canopy.distance(pivot, position) : Infinity;
+    let leaves = canopyOn && canopy.count ? canopy.distance(pivot, position) : Infinity;
+    // A tree volume very near the pivot: the skater is at the edge of a low
+    // crown or of the clearance of a trunk. The volume would put the camera
+    // on her, so only the bark stops the camera there (#474).
+    if (leaves < canopyNear(camera.aspect)) leaves = canopy.distance(pivot, position, true);
     return { wall, leaves, distance: Math.min(wall, leaves) };
   }
 
@@ -339,13 +361,13 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       look = stepLook(look, lookDelta ?? NO_LOOK, dt);
       const k = framingFor(camera.aspect);
       const pivot = cameraPivot(current);
-      // The lead to the next feature. Off with reduced motion, on vert, while
-      // the player turns the camera, and while a wall swings the camera.
+      // The lead to the next feature. Off on vert, while the player turns the
+      // camera, and while a wall swings the camera. Slow with reduced motion.
       next = features.length ? pickFeature(current, features, next?.feature.id ?? null) : null;
       const fov = camera.userData.baseFov ?? camera.fov ?? 60;
       const still = motion().reducedMotion || fxOpts.reduced;
       let want = 0;
-      if (leadOn && next && !still && !isVert(current) && swing === 0 && look.yaw === 0 && look.pitch === 0) {
+      if (leadOn && next && !isVert(current) && swing === 0 && look.yaw === 0 && look.pitch === 0) {
         const base = cameraGoal(current, state.yaw, k, look);
         const range = Math.hypot(base.position[0] - current.position[0], base.position[2] - current.position[2]);
         const target = { distance: next.distance, angle: wrapAngle(current.yaw + next.bearing - state.yaw), y: next.point[1] - current.position[1] };
@@ -357,9 +379,27 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
         const f = next.feature;
         const mx = (f.a[0] + f.b[0]) / 2 - current.position[0];
         const mz = (f.a[2] + f.b[2]) / 2 - current.position[2];
-        const mid = sideAngle(Math.hypot(mx, mz), wrapAngle(yawFromHeading(mx, mz) - state.yaw), range);
+        const sideSlop = 0.03;
+        const midYaw = yawFromHeading(mx, mz);
+        const midAngle = wrapAngle(midYaw - state.yaw);
+        const midDistance = Math.hypot(mx, mz);
+        const mid = sideAngle(midDistance, midAngle, range);
         const shownNow = Math.abs(lead) > 1e-3 ? Math.sign(sideAngle(target.distance, target.angle - lead, range)) : 0;
-        const view = { range, height: k.height, halfWidth: Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect), side: Math.abs(mid) > 0.03 ? Math.sign(mid) : shownNow || leadSide };
+        const halfWidth = Math.atan(Math.tan((fov * Math.PI) / 360) * camera.aspect);
+        const view = { range, height: k.height, halfWidth, side: Math.abs(mid) > sideSlop ? Math.sign(mid) : shownNow || leadSide };
+        // On an oblique approach the rail's middle can cross the heading
+        // before the smoothed camera catches up. Aim for the side it will
+        // occupy, so the lead doesn't turn back through the skater (#636).
+        const bearing = wrapAngle(midYaw - current.yaw);
+        const spread = wrapAngle(bearing - next.bearing);
+        const side = Math.sign(spread);
+        if (f.kind === "rail" && Math.abs(spread) > sideSlop && side * bearing >= -sideSlop &&
+            side * mid < 0 && Math.abs(mid) < halfWidth * FEATURE_VIEW.frame) {
+          view.side = side;
+          target.distance = midDistance;
+          target.y = (f.a[1] + f.b[1]) / 2 - current.position[1];
+          target.angle = midAngle;
+        }
         // A rail dead ahead with no side yet: the side where the lead stays
         // clear nearer the rail, where the lead is largest. A tree beside
         // the line can block one side only there (#474).
@@ -383,7 +423,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       }
       // The side holds while a lead is on, so the camera does not change sides.
       if (want === 0 && Math.abs(lead) < 1e-3) leadSide = 0;
-      lead = leadOn ? stepLead(lead, want, dt) : 0;
+      lead = leadOn ? stepLead(lead, want, dt, leadTuning(Boolean(still))) : 0;
       const orbit = (offset) => (offset + lead === 0 ? look : { yaw: look.yaw + offset + lead, pitch: look.pitch });
       state = stepCamera(state, current, dt, k, orbit(swing));
       let hits = blockers(pivot, state.position);

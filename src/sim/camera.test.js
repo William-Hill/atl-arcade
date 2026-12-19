@@ -261,7 +261,7 @@ describe("player look", () => {
 });
 
 // #230: the follow camera went inside a tree canopy and hid the skater.
-import { canopyDistance, canopyVolumes, createCanopyIndex, fitCrown, insideVolume, treeVolume } from "./camera.js";
+import { canopyDistance, canopyNear, canopyVolumes, createCanopyIndex, fitCrown, insideVolume, treeVolume } from "./camera.js";
 import { TREE_SPECIES, TREE_VARIANTS, treeKindFor, treeTemplate, treeTrunkRadius } from "../level/geo/trees.js";
 import { CANOPY_FIT } from "./canopy-fit.js";
 
@@ -551,4 +551,27 @@ describe("framingFor (portrait framing)", () => {
     expect(first.position).toEqual(cameraGoal(s, s.yaw, tall).position);
     expect(first.position).not.toEqual(createCameraState(s).position);
   });
+});
+
+// #474: a low crown over the skater, or the clearance of a trunk beside her,
+// starts a hit at the pivot. The bark test ignores both.
+it("canopyDistance with bark only: no crown and no trunk clearance", () => {
+  const v = [{ crown: { center: [0, 3, 0], radii: [3, 2, 3] }, trunk: { x: 0, z: 0, r: 0.5, bark: 0.15, y0: 0, y1: 3 } }];
+  // A pivot 0.9 m from the trunk and below the crown: the ray up and back to the camera goes into the crown at once.
+  const pivot = [0.9, 0.95, 0.6];
+  const cam = [-5, 2.8, 0.6];
+  expect(canopyDistance(pivot, cam, v)).toBeLessThan(1);
+  expect(canopyDistance(pivot, cam, v, true)).toBe(Infinity);
+  // A ray beside the trunk: in the clearance, but not in the bark.
+  expect(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v)).toBeCloseTo(3.6, 9);
+  expect(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v, true)).toBe(Infinity);
+  // The bark still stops the camera.
+  expect(canopyDistance([-4, 1, 0], [4, 1, 0], v, true)).toBeCloseTo(3.85, 9);
+  expect(createCanopyIndex(v).distance([-4, 1, 0], [4, 1, 0], true)).toBeCloseTo(3.85, 9);
+});
+
+it("canopyNear: the closest camera distance on a wide screen, 2 m on a tall screen", () => {
+  expect(canopyNear(16 / 9)).toBe(1.2);
+  expect(canopyNear(393 / 852)).toBe(2);
+  expect(canopyNear(0.5, { portraitAspect: 0.8, minDistance: 3 })).toBe(3);
 });

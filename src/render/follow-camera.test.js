@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import * as THREE from "three";
-import { FEATURE_VIEW, coverDistance, createFollowCamera, featureView, leadTarget, nearestOnFeature, pickFeature, screenPoint, sideAngle, skateFeatures, stepLead } from "./follow-camera.js";
+import { FEATURE_VIEW, coverDistance, createFollowCamera, featureView, leadTarget, leadTuning, nearestOnFeature, pickFeature, screenPoint, sideAngle, skateFeatures, stepLead } from "./follow-camera.js";
 import { cameraPivot, createCameraState } from "../sim/camera.js";
 
 const offsets = vi.hoisted(() => ({ right: 0, up: 0, roll: 0, fov: 0, flash: 0 }));
@@ -253,14 +253,44 @@ test("with no feature the camera is the same as before, and it has no lead", () 
   expect(off.quaternion).toEqual(none.quaternion);
 });
 
-test("reduced motion: no lead, and the camera pose does not change", () => {
-  const none = ride({ features: [] });
-  for (const opts of [{ motion: () => ({ reducedMotion: true }) }, { fxOpts: { reduced: true } }]) {
-    const still = ride({ features: [railAt(14)], ...opts });
-    expect(still.most).toBe(0);
-    expect(still.position).toEqual(none.position);
-    expect(still.quaternion).toEqual(none.quaternion);
+test("leadTuning: reduced motion keeps the targets and the limit, with a lower speed", () => {
+  expect(leadTuning(false)).toBe(FEATURE_VIEW);
+  const slow = leadTuning(true);
+  expect(slow).toMatchObject({ rate: 0.25, smoothing: 3, max: FEATURE_VIEW.max, deadband: FEATURE_VIEW.deadband, clear: FEATURE_VIEW.clear });
+  expect(leadTuning(true)).toBe(slow);
+  // A reduced rate of 0 gives no lead; a rate above the normal rate does not make the lead faster.
+  expect(stepLead(0, 0.3, 1 / 60, leadTuning(true, { ...FEATURE_VIEW, reducedRate: 0 }))).toBe(0);
+  expect(leadTuning(true, { ...FEATURE_VIEW, reducedRate: 5, reducedSmoothing: 50 })).toMatchObject({ rate: FEATURE_VIEW.rate, smoothing: FEATURE_VIEW.smoothing });
+  // One second toward a far target: 0.25 rad at most, against 0.7 rad.
+  const after = (k) => Array.from({ length: 60 }).reduce((lead) => stepLead(lead, 0.42, 1 / 60, k), 0);
+  expect(after(slow)).toBeLessThanOrEqual(0.25 + 1e-9);
+  expect(after(slow)).toBeGreaterThan(0.2);
+  expect(after(FEATURE_VIEW)).toBeGreaterThan(0.35);
+});
+
+// Owner decision of 2026-12-19 (#474): with reduced motion the lead is slow, not 0.
+test.each([["the setting", { motion: () => ({ reducedMotion: true }) }], ["the system or ?camfx=0", { fxOpts: { reduced: true } }]])("reduced motion (%s): a slow lead shows a rail dead ahead", (_name, opts) => {
+  for (const aspect of [16 / 9, 393 / 852]) {
+    const log = rideLog({ features: [railAt(14)], aspect, frames: 130, ...opts }).frames;
+    const normal = rideLog({ features: [railAt(14)], aspect, frames: 130 }).frames;
+    const speed = (frames) => Math.max(...frames.map((f, i) => Math.abs(f.lead - (i ? frames[i - 1].lead : 0)) * 60));
+    expect(speed(log)).toBeLessThanOrEqual(FEATURE_VIEW.reducedRate + 1e-9);
+    expect(speed(normal)).toBeGreaterThan(FEATURE_VIEW.reducedRate);
+    expect(Math.max(...log.map((f) => Math.abs(f.lead)))).toBeGreaterThan(0.1);
+    expect(Math.max(...log.map((f) => Math.abs(f.lead)))).toBeLessThanOrEqual(FEATURE_VIEW.max + 1e-9);
+    // From 6 m to 2.5 m before the rail, the player sees it.
+    const near = log.filter((f) => f.distance >= 2.5 && f.distance <= 6);
+    expect(near.length).toBeGreaterThan(30);
+    expect(near.filter((f) => f.clear >= 0.5).length / near.length).toBeGreaterThanOrEqual(0.9);
   }
+});
+
+test("reduced motion with ?camlead=0: no lead, and the camera pose does not change", () => {
+  const none = ride({ features: [] });
+  const still = ride({ features: [railAt(14)], lead: false, motion: () => ({ reducedMotion: true }), fxOpts: { reduced: true } });
+  expect(still.most).toBe(0);
+  expect(still.position).toEqual(none.position);
+  expect(still.quaternion).toEqual(none.quaternion);
 });
 
 test("the lead does not go to a side where a wall blocks the camera", () => {
@@ -315,15 +345,15 @@ test.each([[-1], [1]])("a tree beside the line (z %d) does not stop the lead to 
   expect(tall(props)).toBe(tall([]));
 });
 
-function rideLog({ features, aspect, frames, props = [] }) {
+function rideLog({ features, aspect, frames, props = [], motion, fxOpts }) {
   let skater = at(0);
   const camera = new THREE.PerspectiveCamera(60, aspect);
   const RAPIER = { Ray: class { constructor(origin, dir) { Object.assign(this, { origin, dir }); } } };
-  const follow = createFollowCamera(camera, { RAPIER, world: { castRay: () => null }, skater, features, props });
+  const follow = createFollowCamera(camera, { RAPIER, world: { castRay: () => null }, skater, features, props, motion });
   const log = [];
   for (let i = 0; i < frames; i += 1) {
     skater = { ...skater, position: [skater.position[0] + 5 / 60, 0, 0] };
-    follow.update(skater, 1 / 60);
+    follow.update(skater, 1 / 60, null, [], fxOpts);
     log.push({ ...follow.feature });
   }
   return { frames: log };

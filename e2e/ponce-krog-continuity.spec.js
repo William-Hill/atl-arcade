@@ -30,8 +30,6 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 const KNOWN_BREAKS = {
   // BRAKE and steer on the grade south of Ralph McGill does not turn the skater round.
   "turn--275": { kinds: ["short"], issue: 725 },
-  // The mapped west entry of the skatepark pad runs into a planter.
-  "3-original-entry": { kinds: ["short", "stop"], issue: 726 },
 };
 
 const QUERY = "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1";

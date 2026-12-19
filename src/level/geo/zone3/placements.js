@@ -25,6 +25,10 @@ const entrance = (id, width, points) => ({ id, kind: "path", highway: "footway",
 export const parkWest = entrance("zone3:skatepark:west-entry", 2.8, [
   [217.12, -0.8], [219.6, -0.35], [222.8, 1.1], [226.7, 1.8], [229.0, 1.8],
 ]);
+// The west entry line on the deck (#726): from the end of the west entry
+// path, along the north edge of the pad, to the east end of the pad. The
+// features of the pad keep clear of it (SKATEPARK.entryClear, skatepark.js).
+export const parkWestLine = [[232.8, 0.15], [243.5, -0.45], [257.5, -1.2], [269.5, -4.25], [276.2, -7.5]];
 export const parkEast = entrance("zone3:skatepark:east-entry", 3.2, [
   [301.9, -10.5], [306.9, -10.0], [310.7, -8.8], [316.14, -7.58],
 ]);

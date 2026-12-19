@@ -15,6 +15,8 @@ Four faults were found. Each one has an issue.
 | The mapped west entry of the Thomas Taylor Memorial Skatepark pad runs into a planter. The ride `3-original-entry` stops for 29.8 s and ends 18.44 m from the mapped end. A way round exists: `3-willoughby-to-skatepark` is clean. | (258.66, 24.31, -1.55) | yaw 0.186 rad (11 degrees) | [end](shots/3-original-entry-end.jpg) | #726 |
 | On the side path `1-comparison` the follow camera goes into the leaves of a tree, and the leaves fill the view. The ride is clean. The fault came with the camera change of #722: on `2e244e7f` the same picture shows the skater. | Skater at (-48.14, 14.26, -724.73) | yaw 3.127 rad (to the west) | [1-comparison-middle](shots/1-comparison-middle.jpg) | #731 |
 
+Update (#731): the camera fault of `1-comparison` has a fix. The line of #731 is removed from `KNOWN_VIEWS`. The picture and the tables of this report are those of the run before the fix. The pictures before and after the fix are in `reports/camera-crown-731/`.
+
 The first fault is not a break by the rule of the ride check (the skater does not stop). The pictures showed it, and a ray sweep of the trail line confirmed it.
 
 ## What ran

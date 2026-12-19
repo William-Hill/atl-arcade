@@ -5347,6 +5347,35 @@ The older report `reports/fx/skate-fx-overdraw.json` (#501) has the fill of the 
 
 NOT verified: a physical phone (the cost in ms, slow frames, heat: #476 and #469); a real GPU; a ride of the game in place of the sequence; the depth test in the fill; the outlines of the NPC skaters and the ink pass of the high tier; the pbr look and the high tier in the browser; a review by real skaters; the full Playwright suite. #495 stays open for the comparison on a phone.
 
+## 2026-12-19 — A crown at the skater holds the camera at the closest distance when the camera point is in the leaves (#731)
+
+Fault: on the side path `1-comparison` of the first Ponce block (continuity check, #477), the follow camera was in the leaves of a tree. The leaves filled the view at game time 5.42 s.
+
+Cause: the path is 3.3 m over the foot of the tree at (-43.25, -722.43), so the skater goes through its crown volume at head height. When she came out of the crown, the ray from the pivot to the camera went into the crown again 0.02 m from the pivot. The `near` exception of #474 (PR #722) then removed that crown from the ray: `canopyDistance()` gave no hit. The exception was made for a ray that goes through the edge of a low crown and out of it (the carve ride of #474). Here the camera point itself was in the crown, 6 m to 8 m behind the skater. In the 60 Hz replay of the ride, the camera was in the crown for 13 frames on the wide screen and for 31 frames on the tall screen. Before #722 the crown put the camera on the skater at this place.
+
+Decision: the exception stays, with one limit. When the camera point is in the crown at the skater, the ray stops at the hold distance, or where it goes into the crown when that is farther. The hold distance puts the camera at `canopyNear()` from the pivot (1.2 m on a wide screen, 2 m on a tall screen): the camera is not in the leaves at 7 m, and it is not on the skater. A ray that goes through that crown and out of it does not stop, as before. The bark of the trunk stops the camera, as before.
+
+- `canopyDistance(from, to, volumes, near, hold)` in `src/sim/camera.js`: the new `hold` (default `near`) and the test of `to`. The rule is also for a ray that starts in the crown (the skater is in the crown, and the camera point also). With `near` 0 the function does not change.
+- `src/render/follow-camera.js`: the camera asks for `hold` = `canopyNear()` + `CAMERA.clipMargin`, because `resolveClip()` puts the camera one clip margin in front of a hit. A second test is for a camera that the clip pulled in on its ray (in front of a wall, or on its way out again): the full ray can go through the crown and out of it, while the camera on that ray is in the crown. The test point is not nearer than the hold distance, so the camera does not go out into the crown and back in again on each frame.
+- The hold is a blocker for the swing. The camera thus swings to a clear side of the skater, as it does for a wall.
+- Reason for a hold and not a full stop at the crown: a stop at 0.02 m is the fault that #474 removed (the skater off the screen). Reason for no depth limit or chord limit: the measured values of the two cases are not apart. The ray goes through 3.8 m to 4.8 m of the low crown of #474 and through 4.8 m to 7.7 m of this crown. The camera point is the difference: out of the crown in #474 on the wide screen, in the crown here.
+
+Verified:
+
+- Vitest, pure: `src/sim/camera.test.js` ("a camera point in the crown at the skater stops at `near`"), with the positions of this ride. It fails on the code of `main`.
+- Vitest, replay with no browser: `src/render/follow-camera-ponce.test.js` ("Ponce side path through a crown"), the straight part of the ride with the level, the walls, the trees and the fence of the page, on the wide screen and the tall screen, at 1, 2, 3, 5, 7 and 12 ticks for each frame. No frame with the camera in a tree volume farther than `canopyNear()` from the pivot. On the code of `main` at 60 Hz: 3 frames (wide) and 15 frames (tall). The tests of the six rides of #474 in the same file pass with no change of a limit.
+- Browser: `CONTINUITY_ONLY='^1-'`, the zone 1 side rides of `e2e/ponce-krog-continuity.spec.js`: 6 of 6 rides clean, no hidden picture. `1-comparison-middle.jpg` is 41,654 bytes (before: 6,354 bytes). The line of #731 is removed from `KNOWN_VIEWS`. The pictures are in `reports/camera-crown-731/`.
+- Browser: `e2e/ponce-camera.spec.js` (#474): 2 passed in 27.2 min (desktop tier and phone tier). The numbers of the run are those of `reports/ponce-camera-474/` but for the frame counts of the browser (58 or 60 frames in a window, for example), so the stored report has no change.
+- `npm test`: 3,524 tests pass, 1 is skipped.
+
+Limits that stay:
+
+- On the wide screen the picture at 5.42 s shows the skater from 1.2 m. That is the closest camera distance. The camera is behind a crown at head height there, and the swing to a clear side takes some frames.
+- On the tall screen, the camera is in the crown volume while the crown holds it, not more than 2 m from the skater (the skater is in the volume also at that time).
+- At 12 Hz and less on the tall screen, the swing after the crown puts the skater out of the narrow frame for 1 or 2 frames. The cause is the swing at a low frame rate, not the hold. The replay test does the on-screen check at 20 Hz and more.
+
+NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
 ## 2026-12-19 — The supports of the Freedom Parkway model keep the ground paths clear (#724)
 
 Cause. `scripts/blender/landmarks.py` put a bent of columns at each 16 m of a road deck where the deck is 3 m or more above the ground. The builder had no data about the paths under the deck. Three bents of the Freedom Parkway model had columns on the surface of the Eastside trail (strip `w83291377`, 4.3 m wide):

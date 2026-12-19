@@ -296,9 +296,7 @@ function save() {
 
 // The pictures in which one object fills the view, each with its issue.
 // A picture with this fault and no line here fails the test.
-const KNOWN_VIEWS = {
-  "1-comparison-middle": { issue: 731 }, // The camera is in a tree.
-};
+const KNOWN_VIEWS = {};
 
 function check(result) {
   const kinds = [...new Set(result.breaks.map((b) => b.kind))].sort();

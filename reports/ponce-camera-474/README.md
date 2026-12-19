@@ -31,32 +31,32 @@ The approach window is the set of frames with the object of the ride as the next
 
 | Ride | Clear, no lead | Clear, lead | Clear, reduced motion | In frame, no lead | In frame, lead | Largest lead (rad) | Largest lead, reduced motion (rad) | Frames with the camera past a blocker | Frames with the skater off the screen |
 |---|---|---|---|---|---|---|---|---|---|
-| approach | 35% | 100% | 94% | 100% | 100% | 0.402 | 0.369 | 0 | 0 |
-| carve | 67% | 81% | 67% | 100% | 100% | 0.236 | 0.1 | 0 | 0 |
-| ramp | 55% | 100% | 100% | 100% | 100% | 0.403 | 0.372 | 0 | 0 |
-| slowTurn | 100% | 100% | 100% | 100% | 100% | 0.407 | 0.403 | 0 | 0 |
+| approach | 38% | 100% | 94% | 100% | 100% | 0.404 | 0.368 | 0 | 0 |
+| carve | 69% | 81% | 69% | 100% | 100% | 0.236 | 0.1 | 0 | 0 |
+| ramp | 56% | 100% | 100% | 100% | 100% | 0.403 | 0.369 | 0 | 0 |
+| slowTurn | 100% | 100% | 100% | 100% | 100% | 0.408 | 0.402 | 0 | 0 |
 | reverse | 38% | 100% | 94% | 100% | 100% | 0.404 | 0.369 | 0 | 0 |
-| turnBack | 72% | 100% | 100% | 100% | 100% | 0.407 | 0.399 | 0 | 0 |
+| turnBack | 72% | 100% | 100% | 100% | 100% | 0.409 | 0.394 | 0 | 0 |
 
 ### Phone tier (`quality=phone`)
 
 | Ride | Clear, no lead | Clear, lead | Clear, reduced motion | In frame, no lead | In frame, lead | Largest lead (rad) | Largest lead, reduced motion (rad) | Frames with the camera past a blocker | Frames with the skater off the screen |
 |---|---|---|---|---|---|---|---|---|---|
-| approach | 0% | 100% | 100% | 100% | 100% | 0.398 | 0.365 | 0 | 0 |
-| carve | 40% | 47% | 53% | 100% | 100% | 0.327 | 0.153 | 0 | 0 |
-| ramp | 33% | 100% | 97% | 100% | 100% | 0.392 | 0.355 | 0 | 0 |
-| slowTurn | 100% | 100% | 100% | 100% | 100% | 0.409 | 0.4 | 0 | 0 |
-| reverse | 0% | 100% | 100% | 100% | 100% | 0.404 | 0.366 | 0 | 0 |
-| turnBack | 36% | 84% | 80% | 88% | 96% | 0.408 | 0.389 | 0 | 0 |
+| approach | 0% | 100% | 100% | 100% | 100% | 0.405 | 0.371 | 0 | 0 |
+| carve | 47% | 47% | 33% | 100% | 100% | 0.327 | 0.137 | 0 | 0 |
+| ramp | 34% | 100% | 97% | 100% | 100% | 0.396 | 0.351 | 0 | 0 |
+| slowTurn | 100% | 100% | 100% | 100% | 100% | 0.403 | 0.402 | 0 | 0 |
+| reverse | 0% | 100% | 100% | 100% | 100% | 0.405 | 0.361 | 0 | 0 |
+| turnBack | 36% | 85% | 81% | 88% | 96% | 0.403 | 0.391 | 0 | 0 |
 
 The full numbers are in `metrics-desktop.json` and `metrics-phone.json`.
 
 Results:
 
-- The lead shows the rail and the ramp on the straight approaches: 35% to 100% (desktop) and 0% to 100% (phone) for the rail, 55% to 100% and 33% to 100% for the ramp.
+- The lead shows the rail and the ramp on the straight approaches: 38% to 100% (desktop) and 0% to 100% (phone) for the rail, 56% to 100% and 34% to 100% for the ramp.
 - With reduced motion the slow lead shows them also: 94% (desktop) and 100% (phone) for the rail, 100% and 97% for the ramp. Before December 19 the lead was 0 with reduced motion, and the numbers were those of the "no lead" column.
-- The phone turnBack ride has 84% with the lead. Before the turn-back fix of #636 came to `main`, the lead went back behind the skater after the U-turn (57% in a run of the same day with no fix).
-- The carve rides are the weak case: 81% (desktop) and 47% (phone) with the lead. The rail goes behind the skater as she swings across the line, and the lead does not follow each swing. Each carve window has 15 to 21 samples, so one sample is 5% to 7%.
+- The phone turnBack ride has 85% with the lead. Before the turn-back fix of #636 came to `main`, the lead went back behind the skater after the U-turn (57% in a run of the same day with no fix).
+- The carve rides are the weak case: 81% (desktop) and 47% (phone) with the lead, and 69% and 33% with reduced motion. On the phone tier the slow lead is lower than no lead on this ride (33% and 47%, a difference of 2 samples). The rail goes behind the skater as she swings across the line, and the lead does not follow each swing. Each carve window has 15 or 16 samples, so one sample is 6% to 7%.
 - The camera was not past a wall, the fence or a tree volume on any frame. The camera was not below the skater, and the skater was on the screen on each frame. Before December 19 the carve ride had one frame with the skater off the screen on each tier: the ride ends below a low tree crown, and the crown volume pulled the camera on her.
 - The end position, the skate events, the counts and the combo of each ride are equal for the three camera variants. For the rides with no grind, the end position is also equal to the pure simulation (0.01 m).
 - `src/render/follow-camera-ponce.test.js` replays the same rides at 60 Hz with no browser. Its numbers are different from this table, because the page has about 5 ticks for each frame and does not reset the camera between rides.

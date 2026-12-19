@@ -4974,3 +4974,57 @@ Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages th
 - A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
 - Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
 - The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
+
+## 2026-12-19 — Distant NPC decisions: measured, no time-slice added (#496)
+
+Question of #496: do the decisions of distant NPCs cost enough to stagger them? Answer: no. The decision work is 4 to 6 % of the crowd step and 16 to 23 % of the walker step, about 20 microseconds for each tick on the phone tier. No step logic changed. The far-step of #189 stays as it is and now has an explicit baseline and tests.
+
+A cloud machine gave all the times (4 CPUs, Node v22.23.5, load average under 1), not a phone. The phone profile of #476 is deferred. `docs/perf/baseline.md` puts a mid-range phone at 2 to 4 times slower for each core.
+
+How the times were made:
+
+- `src/sim/phase-cost.js` (pure, the clock is a parameter): a probe with `begin()` and `mark(phase)`. `stepCrowd()` and `stepPeds()` take an optional `probe` and call `mark()` after each piece of work. With no probe they read no clock. The phases: `decide` (give way, the lane, the speed, a talk, a goal, a pause), `proximity` (the neighbor search, the overlap tests, the contact with Nia), `move` (the new position on the line, the ground height, the grid), `other` (the far-step test, the state copy, a walker that spawns again).
+- `node scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) plays the two replay cases of #485 (`ponce`, 900 ticks; `ralph-mcgill`, 1200 ticks) with `runReplay()`, seed 1, 7 runs for each row, the first 120 ticks left out. Each number is the median over the runs. Each row gave the same replay digest in all its runs (14 replays), so each run was the same world. `Total` comes from a run with two clock reads a step. The phase columns come from a second run with the phase probe; its clock reads add a few microseconds, so the phases sum to a little more than `Total`.
+- `runReplay()` takes `probes`, `far` (other far-step bands; an empty list turns the far-step off) and `afterStep`. `stepCrowd()` and `stepPeds()` take `far`. The page does not pass them, so `src/main.js` has no change.
+
+Microseconds for each tick, mean (95th percentile). "Far-step on" is the game. "Far-step off" is the baseline of #189: each agent steps on each tick.
+
+| Tier | Case | System | Agents | Far-step | Total | Decide | Proximity | Move | Other | Decide share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all | ponce | crowd | 40 | on | 39.2 (65.6) | 1.6 (2.1) | 7.6 (8.5) | 23.3 (33.4) | 11.4 (11.9) | 4 % |
+| all | ponce | crowd | 40 | off | 103.1 (136.4) | 6.0 (6.8) | 26.1 (31.3) | 79.7 (109.6) | 11.3 (12.2) | 5 % |
+| all | ralph-mcgill | crowd | 40 | on | 44.2 (72.2) | 2.9 (3.3) | 8.5 (9.9) | 29.0 (41.8) | 10.1 (11.7) | 6 % |
+| all | ralph-mcgill | crowd | 40 | off | 110.2 (144.4) | 7.6 (9.1) | 27.5 (33.9) | 87.8 (118.6) | 12.0 (13.1) | 6 % |
+| phone | ponce | walkers | 45 | on | 70.6 (112.0) | 18.2 (24.0) | 30.4 (48.1) | 18.3 (37.4) | 14.2 (34.7) | 22 % |
+| phone | ponce | walkers | 45 | off | 90.9 (141.0) | 25.9 (33.7) | 48.1 (71.7) | 28.7 (47.4) | 10.6 (25.1) | 23 % |
+| phone | ralph-mcgill | walkers | 45 | on | 82.7 (125.5) | 17.5 (23.4) | 40.2 (69.5) | 25.4 (46.1) | 14.9 (13.7) | 18 % |
+| phone | ralph-mcgill | walkers | 45 | off | 112.7 (168.1) | 28.6 (33.9) | 60.8 (92.9) | 38.4 (67.7) | 10.4 (10.5) | 21 % |
+| low | ponce | walkers | 60 | on | 71.1 (112.1) | 16.0 (18.3) | 31.3 (41.2) | 18.8 (32.1) | 14.2 (23.9) | 20 % |
+| low | ponce | walkers | 60 | off | 107.3 (151.3) | 29.6 (36.0) | 58.9 (87.6) | 34.0 (57.9) | 11.7 (21.2) | 22 % |
+| low | ralph-mcgill | walkers | 60 | on | 77.2 (118.1) | 17.3 (20.5) | 40.6 (68.8) | 23.1 (37.3) | 11.5 (12.1) | 19 % |
+| low | ralph-mcgill | walkers | 60 | off | 118.5 (166.2) | 32.9 (37.1) | 68.4 (101.1) | 39.8 (68.2) | 10.7 (10.6) | 22 % |
+| high | ponce | walkers | 90 | on | 96.6 (147.7) | 17.6 (23.6) | 41.9 (75.0) | 30.4 (60.7) | 23.0 (30.5) | 16 % |
+| high | ponce | walkers | 90 | off | 150.2 (212.4) | 39.2 (65.3) | 87.9 (125.1) | 51.9 (94.7) | 19.7 (28.4) | 20 % |
+| high | ralph-mcgill | walkers | 90 | on | 137.4 (200.4) | 29.4 (39.0) | 65.2 (101.8) | 39.8 (68.4) | 25.1 (36.4) | 18 % |
+| high | ralph-mcgill | walkers | 90 | off | 249.8 (461.6) | 63.0 (92.7) | 132.6 (179.4) | 78.6 (122.4) | 20.3 (30.1) | 21 % |
+
+Before and after this change: the step logic is the same, so the "far-step on" rows are the cost before and after. `npm run perf:sim -- --peds 45` (the perf ride with the NPC skaters and the traffic, 3 runs each, ms for each step): crowd 0.108, 0.110, 0.109 before and 0.100, 0.113, 0.102 after; walkers 0.132, 0.135, 0.149 before and 0.111, 0.145, 0.124 after. The difference is inside the noise of the machine: the probe that is off has no cost that this bench can see.
+
+What the numbers say:
+
+- Phone tier, the game path: the crowd and the walkers together take 0.11 to 0.13 ms for each tick, and 0.18 to 0.20 ms at the 95th percentile. `docs/perf/baseline.md` gives all the sim steps together 2 ms on this machine, so the two systems use about 6 % of it. On a phone at 4 times slower that is about 0.5 ms of a 16.7 ms frame. They are not over the budget.
+- The decisions take about 20 microseconds of that (1.6 to 2.9 for the crowd, 17.5 to 18.2 for the walkers). A stagger of the decisions of distant agents can save only a part of 20 microseconds, because the far-step of #189 already makes a distant agent do all its work (the decision also) on 1 tick of 2, 4 or 6.
+- The larger parts are the proximity checks of the walkers and the movement of the crowd (`place()` samples the ground two times). They are also small.
+- The far-step of #189 saves 60 to 62 % of the crowd step and 22 to 45 % of the walker step on these rides.
+- Slow frames: the 95th percentile is in the table. A frame time needs the page and a device; this entry has none.
+
+Decision: no time-slice of decisions. Open #496 again only if a profile on a phone (#476) shows the crowd or the walkers over their part of the frame.
+
+Baseline of #189, now explicit in `src/sim/far-step-replay.test.js` (5 tests, on the two replay cases, seed 1):
+
+- Near the player the far-step changes no decision. The same world state gets one step with the far-step and one step with no far-step, and each agent near the player (crowd: 40 m, walkers: 25 m) has the same lane offset, speed, give-way side, bump, pause, talk, goal and position. The crowd check runs on each tick (217 and 1098 agent steps, 204 with a give-way). The walker check runs on each 20th tick, because the walker state changes in place and has no copy. The test fails with a larger near circle (120 m and 70 m), so it can fail.
+- The first far-step band (crowd 80 m, walkers 40 m) is past the near circle plus the look-ahead and the give-way reach of an agent. A test holds this.
+- No jump: on each tick, an agent moves at most the distance of one tick at its top speed times its stride, and inside the first band at most the distance of one tick, also on the tick that it comes into range. One exception is not from the far-step: a walker that is 0.12 m (`ACT.arrive`) from a place takes that place.
+- Two full runs with and without the far-step are not the same record (the digests differ). A far agent takes longer steps on other ticks, so it is at a slightly different place when it comes near. That is a property of #189.
+
+NOT verified: a time on a phone or in a browser (Node only); the page with the chase camera as a second viewer (the replay has the skater as the one viewer); the NPC skaters as `others` of the crowd and the walkers (they are not in the pure replay); the traffic step; a crowd or a walker count higher than the shipped counts; the walkers on the ticks between each 20th tick; the look of a far agent in the view (the render was not run, so "smooth" here means the simulation position only); a far agent that changes band can take a long step and then a short step on the next ticks, and its effect was not measured; the Playwright suite did not run (this change adds or touches no spec); no person looked at the game.

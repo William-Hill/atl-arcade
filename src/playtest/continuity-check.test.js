@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brakeTicks, CONTINUITY, packageBreaks, rideBreaks } from "./continuity-check.js";
+import { brakeTicks, CONTINUITY, endSample, packageBreaks, rideBreaks } from "./continuity-check.js";
 
 // A straight ride along +x at `speed` m/s, one sample for each 5 ticks.
 // `edit(sample, tick)` changes a sample.
@@ -134,5 +134,18 @@ describe("packageBreaks", () => {
 
   it("gives empty lists for an empty log", () => {
     expect(packageBreaks([])).toEqual({ failed: [], loadingAtEnd: [], ready: [] });
+  });
+});
+
+describe("endSample", () => {
+  it("takes the counters and the ground of the end state, not of a sample before or after it", () => {
+    const previous = { tick: 595, position: [0, 0, 59.5], yaw: 0, ground: 0, bonks: 2, slides: 1, falls: 0, respawns: 0 };
+    // The skater respawned on the last tick of the script.
+    const end = { tick: 600, position: [0, 0, 5], ground: 0.2, bonks: 2, slides: 1, falls: 0, respawns: 1 };
+    // A sample after the end of the script has one more bonk. It is not used.
+    const later = { ...end, tick: 605, bonks: 3 };
+    const sample = endSample(previous, end);
+    expect(sample).toMatchObject({ tick: 600, position: [0, 0, 5], ground: 0.2, bonks: 2, respawns: 1, yaw: 0 });
+    expect(sample.bonks).not.toBe(later.bonks);
   });
 });

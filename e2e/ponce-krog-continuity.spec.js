@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { expect, test } from "@playwright/test";
-import { packageBreaks, rideBreaks } from "../src/playtest/continuity-check.js";
+import { endSample, packageBreaks, rideBreaks } from "../src/playtest/continuity-check.js";
 import { projectOnLine } from "../src/playtest/trail-script.js";
 
 // #477, the desktop part: the skater rides the Eastside route from Ponce
@@ -122,7 +122,9 @@ async function openGame(page, { fallback = false } = {}) {
           // The end state: the ground under the end position, and the counters
           // at the moment that the script ends.
           const [x, y, z] = ride.finish;
-          const st = a.skater.stats;
+          // The state that runScript returns is a copy from the last tick of
+          // the script, so an event after the script is not in its counters.
+          const st = s.stats;
           ride.terminal = { ground: a.level.sample(x, z, y)?.height ?? null, bonks: st.bonks ?? 0, slides: st.slides ?? 0, falls: st.falls ?? 0, respawns: st.respawns ?? 0 };
           ride.done = true;
         });
@@ -261,7 +263,7 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
   const samples = all.filter((s) => s.tick < plan.ticks);
   // The end sample: the end position of runScript, the ground under that
   // position, and the counters at the moment that the script ended.
-  samples.push({ ...samples[samples.length - 1], ...terminal, tick: plan.ticks, position: finish });
+  samples.push(endSample(samples[samples.length - 1], { tick: plan.ticks, position: finish, ...terminal }));
   const target = plan.target ?? plan.expected;
   const { breaks, summary } = rideBreaks(samples, { script: plan.script, expected: target });
   const packages = packageBreaks(log);

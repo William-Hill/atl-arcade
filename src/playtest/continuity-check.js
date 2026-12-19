@@ -122,3 +122,14 @@ export function packageBreaks(log) {
   const loadingAtEnd = [...started].filter((name) => last[name] !== "ready").sort();
   return { failed: [...failed].sort(), loadingAtEnd, ready };
 }
+
+// The last sample of a ride: the state at the last tick of the script.
+//   previous: the last sample before the end of the script.
+//   end: { tick, position, ground, bonks, slides, falls, respawns } from the
+//        state that the script returns at its end.
+// The counters and the ground come from `end` only, so an event after the end
+// of the script is not in the ride.
+export function endSample(previous, end) {
+  const { tick, position, ground, bonks, slides, falls, respawns } = end;
+  return { ...previous, tick, position: [...position], ground, bonks, slides, falls, respawns };
+}

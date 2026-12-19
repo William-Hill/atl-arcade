@@ -137,6 +137,16 @@ describe("#482 after: the SPIN buffer", () => {
     expect(pressAt(-12, { dir: "l" }).refusals).toEqual([{ at: LAND - 5, reason: "air" }]);
   });
 
+  it("a different press on the tick that the buffer ends does not hide the \"air\" message", () => {
+    // SPIN at -12 ends at -5. A neutral TRICK press at -5 starts to wait for a direction on that tick.
+    const o = hop((f) => ({ ...(f === LAND - 12 ? { style2: true, flick: { style2: "l" } } : {}), ...(f === LAND - 5 || f === LAND - 4 ? { style1: true } : {}) }));
+    expect(o.refusals).toEqual([{ at: LAND - 5, reason: "air" }]);
+    // SPIN at -7 ends on the touchdown tick. A TRICK press on that tick starts a dance.
+    const g = hop((f) => ({ ...(f === LAND - 7 ? { style2: true, flick: { style2: "l" } } : {}), ...(f === LAND ? { style1: true, flick: { style1: "l" } } : {}) }));
+    expect(g.dance?.at).toBe(LAND);
+    expect(g.refusals).toEqual([{ at: LAND, reason: "air" }]);
+  });
+
   it("follows the constant: 0.15 s accepts 9 ticks before and refuses 10", () => {
     const tricks = { k: { spinBuffer: 0.15 } };
     expect(outcome(pressAt(-9, { dir: "l", tricks }))).toBe("dance+0");

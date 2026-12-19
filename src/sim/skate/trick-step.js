@@ -402,12 +402,15 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
     const pressedSpin = edge("style2");
     const pressedTrick = ob ? Boolean(obDance) : edge("style1");
     let reason = null;
-    // A SPIN press in the buffer (#482) is not refused until the buffer ends.
-    if ((s.state === "air" && pressedSpin && !bufPress) || bufExpired) reason = "air";
+    // A SPIN press in the buffer (#482) is not refused here. Its message comes when the buffer ends (below).
+    if (s.state === "air" && pressedSpin && !bufPress) reason = "air";
     else if (s.state === "grind" && (pressedSpin || pressedTrick)) reason = "grind";
     else if (s.state === "rolling" && !s.manual && (pressedSpin || pressedTrick || bufLanded) && v0 + EPS < STYLE.minSpeed) reason = "slow";
     if (reason) s.refused = { reason, seq: (prev.refused?.seq ?? 0) + 1 };
   }
+  // The SPIN buffer ended with no dance (#482): the press gets its "air"
+  // message, also on a tick where a different press starts a dance or waits.
+  if (bufExpired) s.refused = { reason: "air", seq: (s.refused?.seq ?? prev.refused?.seq ?? 0) + 1 };
   s.trickPend = pend;
   s.style = style;
   s.styleHeld = [held.style1, held.style2];

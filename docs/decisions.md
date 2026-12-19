@@ -4806,6 +4806,34 @@ Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m
 
 NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).
 
+## 2026-12-19 — The rail snap search needs no locality index; each grindable has a ground box (#486)
+
+Measure first. The level is the full `beltline-eastside` as `LEVELS["beltline-eastside"]()` loads it in Vitest: 262 grindables (199 curb ledges, 22 bench ledges, 22 skatepark edges, 19 skate object edges) with 5,799 points. The input script is 163,056 fixed approaches: 28,995 beside each point of each grindable (3 heights, 5 headings), 15,720 at the snap radius from each ground box (the places where the candidate test changes its answer), and 118,341 on a 4 m grid of the full level (most are misses). A candidate is a grindable that gets the search along its polyline.
+
+| | Before (`main` at `15a3891`) | After |
+|---|---|---|
+| Grindables with no ground box | 1 (the level object `zone3:skatepark`) | 0 |
+| Candidates for one query: p50 / p95 / max | 1 / 2 / 5 | 0 / 1 / 4 |
+| Candidates for one query: mean | 1.34 | 0.34 |
+| Polyline segments for one query: max | 197 | 196 |
+| Time of one query, p50 | 4.9 µs to 5.1 µs | 1.6 µs |
+| Time of one query, p95 | 17.4 µs to 19.6 µs | 12.9 µs to 14.1 µs |
+| Time of one query, p99 | 28.3 µs to 31.4 µs | 21.1 µs to 23.9 µs |
+| Time of one query, mean | 7.1 µs to 7.5 µs | 3.6 µs to 3.9 µs |
+
+The times are from 3 runs on a cloud machine (Intel Xeon 2.1 GHz, 4 cores, Node 22.23), not from a phone. Each time is the mean of 20 calls. The maximum of one query was 124 µs to 129 µs before and 90 µs to 213 µs after; it changes from run to run, so it is noise of the machine and not a property of the search.
+
+Decisions:
+
+- No x/z locality index (grid). The existing box filter already keeps the polyline search to 4 grindables at most. The scan of 262 boxes, with no candidate, is the 1.6 µs of the median query. A frame at 60 Hz is 16,667 µs, and a frame makes a small number of queries (the player, the one-button context, the NPC skaters). An index can save 1 µs to 2 µs for each query at most. This is not a measured cost, so the issue does not ask for the index.
+- `prepareGrindables()` gives each level object grindable a ground box. Before, such a grindable was a candidate for every query on the level: `zone3:skatepark` cost 16 segments in each query, and that was about two thirds of the median time.
+- The candidate test is the exported `isSnapCandidate()` in `src/sim/skate/grind.js`. `findSnap()` calls it. The snap angle rules, the height rules and the level data have no change.
+- `src/sim/skate/snap-candidates-486.test.js` holds the limits: 6 candidates and 330 polyline segments for one query (measured maximum 4 and 196), and no grindable with no box. If denser rail data goes over a limit, measure again before a new limit or an index.
+
+Checks: the same file compares `findSnap()` with a copy of the search of `main` at `15a3891` on all 163,056 approaches (the test asserts more than 5,000 snaps and more than 5,000 misses), again with the wider catch angle (#262), and with a search that has no box test at all on a smaller part of the same approaches. Grindable, position on the edge, direction and distance are equal in each case. `SNAP_PROFILE=1 npx vitest run src/sim/skate/snap-candidates-486.test.js --disable-console-intercept` prints the table numbers.
+
+NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
+
 ## 2026-12-19 — A SPIN press in the last 0.1 s of an air starts its dance on the roll-out; TRICK at the landing does not change (#482)
 
 Measure first. `src/sim/skate/style-landing-482.test.js` does one hop on flat ground at 6 m/s (the touchdown is 30 ticks after the jump press) and presses TRICK or SPIN on each tick from 14 ticks before the touchdown tick to 8 ticks after it. Offset 0 is the touchdown tick. One tick is 1/60 s. A press "with a direction" has a fresh direction at the press; a neutral press waits `dirAfter` (4 ticks) for one.
@@ -4828,6 +4856,7 @@ Decisions:
 - SPIN gets a one-shot buffer, `TRICK.spinBuffer` = 0.1 s (6 ticks; min 0 / typical 0.1 / max 0.15; 0 turns it off). SPIN has no function in the air, so a SPIN press there can only be for the ground. The dance starts on the touchdown tick. A neutral press keeps its 4 ticks of direction time from the press, not from the touchdown.
 - The buffer ends with no dance after 0.1 s in the air, on a rail, at a stumble, in the air after a grind balance out (the bail air) and at a respawn. A roll-out under `STYLE.minSpeed` starts no dance and shows the "slow" message.
 - The "air" message for a SPIN press in the air now comes when the buffer ends (6 ticks later), not at the press, so a press that becomes a dance shows no refusal.
+- Owner decision 2026-12-19: the buffer stays on (0.1 s) in this change, before the player test that the issue names. The sweep is the evidence. `TRICK.spinBuffer` 0 turns it off.
 - TRICK does not change. A TRICK press in the air is a grab (R4), and #334 decided that a late grab gives no result. A buffer there needs a guess about what the player wanted. This stays open for the player test that the issue names.
 
 Measured after:
@@ -4840,6 +4869,6 @@ Measured after:
 
 Combo and beat, on a 100 BPM clock on the sim time: a SPIN press at each offset from -6 to -1 gives the same links as a press at offset 0 (Hop, then Toe Spin 36 ticks later, 160 points), with the same earned points, beat tag, beat offset, combo state and bank. One tap gives one dance and one link.
 
-Checks: full Vitest suite, 242 files, 3,335 tests pass (3,306 before, plus the 29 of the sweep). No Playwright spec ran: this change adds and touches none.
+Checks: full Vitest suite after the merge of `main` on 2026-12-19, 243 files, 3,341 tests pass and 1 is skipped (the sweep has 30 tests). No Playwright spec ran: this change adds and touches none.
 
 NOT verified: no human player checked the feel. The issue asks for a count of early style presses in a player test at Ponce; no such test ran, so the number of players who press SPIN early is not known. Not measured: a landing from a ramp, a drop or a grind exit in the sweep (the buffer has one unit test from a grind exit air); the touch layer and the gamepad in a browser; the HUD with the later "air" message; the one-button input layer (the test sends SPIN directly to the simulation).

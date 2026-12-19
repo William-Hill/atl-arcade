@@ -19,7 +19,7 @@ import { createManualBar, barLabels } from "./ui/manual-bar.js";
 import { createFlickCard } from "./ui/flick-card.js";
 import { createTrickList } from "./ui/trick-list.js";
 import { hitStopFor, startHitStop, stepHitStop } from "./sim/skate/hit-stop.js";
-import { COMBO } from "./sim/skate/constants.js";
+import { COMBO, SKATE } from "./sim/skate/constants.js";
 import { createMinimap } from "./ui/minimap.js";
 import { createFullMap } from "./ui/fullmap.js";
 import { travelMode } from "./ui/travel-rule.js";
@@ -99,7 +99,7 @@ import { createRemapScreen } from "./ui/remap-screen.js";
 import { wantsTouch } from "./input/touch-map.js";
 import { createLookInput } from "./input/look.js";
 import { mapLook } from "./sim/camera.js";
-import { createScriptPlayer } from "./input/scripted.js";
+import { createScriptPlayer, startFault } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
 import { replayEvents, replayRecord, replaySnapshot } from "./sim/replay.js";
 import { worldSeeds } from "./sim/seed.js";
@@ -1551,6 +1551,10 @@ function runScript(entries, { position, yaw, seed, location = null } = {}) {
   if (seed !== undefined && npcSkaters) {
     return Promise.reject(new Error("runScript: a seeded replay does not run with ?skaters=1. Load the page with no NPC skaters."));
   }
+  // A throw, not a rejected promise: most callers do not read the rejection,
+  // and then the test ends only at its timeout (#711).
+  const fault = position ? startFault(position, env.sampleGround(position[0], position[2], position[1]), SKATE.maxStep) : null;
+  if (fault) throw new Error(fault);
   // A script that still plays ends here: its promise resolves with the
   // state now, and a seeded replay keeps its record (review of #707).
   if (script) {

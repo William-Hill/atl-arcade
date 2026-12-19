@@ -295,3 +295,125 @@ describe("the effect clock in the layer (#502)", () => {
     off.dispose();
   });
 });
+
+describe("the switches of #495 in the layer", () => {
+  const camera = () => {
+    const c = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 2000);
+    c.position.set(-7, 2.6, 0);
+    c.lookAt(0, 1, 0);
+    c.updateMatrixWorld(true);
+    return c;
+  };
+  const burstMesh = (fx) => fx.meshes.find((m) => m.name === "fx-bursts");
+  const at = { state: "rolling", position: [0, 0, 0], velocity: [0, 0, 0], speed: 0, yaw: 0 };
+
+  it("the quad trim is on by default, and the shader has the extents of fx-fill.js", () => {
+    const fx = createEffects({ camera: camera(), tier: "phone", win: null });
+    const mat = burstMesh(fx).material;
+    expect(mat.uniforms.uTrim.value).toBe(1);
+    expect(mat.vertexShader).toContain("if (shape < 3.5) ext = vec2(1.0, 0.2);");
+    expect(fx.info.trim).toBe(true);
+    fx.setTrim(false);
+    expect(mat.uniforms.uTrim.value).toBe(0);
+    expect(createEffects({ camera: camera(), tier: "phone", trim: false, win: null }).info.trim).toBe(false);
+  });
+
+  it("the trim changes the fill of the wall sparks and not their number", () => {
+    const fx = createEffects({ camera: camera(), tier: "phone", win: null });
+    fx.hold(true);
+    fx.trigger("sparks", [0, 0, 0], { skater: at });
+    fx.update(0, { skater: at });
+    const n = fx.info.bursts;
+    const cut = fx.estimateFill().fill;
+    fx.setTrim(false);
+    fx.update(0, { skater: at });
+    expect(fx.info.bursts).toBe(n);
+    expect(fx.estimateFill().fill).toBeCloseTo(cut * 5, 6);
+  });
+
+  it("setOnly draws one effect row, and null gives all rows back", () => {
+    const fx = createEffects({ camera: camera(), tier: "phone", win: null });
+    fx.hold(true);
+    fx.setOnly(["dust"]);
+    expect(fx.info.only).toEqual(["dust"]);
+    fx.trigger("sparks", [0, 0, 0], { skater: at });
+    fx.trigger("dust", [0, 0, 0], { strength: 1 });
+    fx.update(0, { skater: at });
+    expect(fx.info.bursts).toBe(fx.policy.dust);
+    expect(fx.estimateFill().byShape.spark).toBe(0);
+    expect(fx.estimateFill().byShape.puff).toBeGreaterThan(0);
+    // A change of the toggles empties the pools.
+    fx.setOnly(null);
+    fx.update(0, { skater: at });
+    expect(fx.info.bursts).toBe(0);
+    expect(fx.policy.sparks).toBe(2);
+    expect(createEffects({ camera: camera(), tier: "phone", only: ["trails"], win: null }).policy.dust).toBe(null);
+  });
+
+  it("the dust cap is off by default; with it the puffs have 0.64 of the area", () => {
+    const fill = (cap) => {
+      const fx = createEffects({ camera: camera(), tier: "phone", cap, win: null });
+      fx.hold(true);
+      fx.trigger("dust", [0, 0, 0], { strength: 1 });
+      fx.update(0, { skater: at });
+      return { fill: fx.estimateFill().fill, cap: fx.info.cap, n: fx.info.bursts };
+    };
+    const plain = fill(null);
+    const capped = fill(["dust"]);
+    expect(plain.cap).toBe(null);
+    expect(capped.cap).toEqual(["dust"]);
+    expect(capped.n).toBe(plain.n);
+    expect(capped.fill / plain.fill).toBeCloseTo(0.64, 2);
+    // The cap is for the phone tier only.
+    const high = createEffects({ camera: camera(), tier: "high", cap: ["dust"], win: null });
+    const full = createEffects({ camera: camera(), tier: "high", win: null });
+    for (const fx of [high, full]) {
+      fx.hold(true);
+      fx.trigger("dust", [0, 0, 0], { strength: 1 });
+      fx.update(0, { skater: at });
+    }
+    expect(high.estimateFill().fill).toBeCloseTo(full.estimateFill().fill, 9);
+  });
+
+  it("replayStep moves a held layer by one tick", () => {
+    const fx = createEffects({ camera: camera(), tier: "phone", win: null });
+    fx.hold(true);
+    fx.trigger("dust", [0, 0, 0], { strength: 1 });
+    fx.update(0, { skater: at });
+    const before = fx.estimateFill().fill;
+    // A frame of the game does not move a held layer.
+    fx.update(0.1, { skater: at });
+    expect(fx.estimateFill().fill).toBe(before);
+    // 60 ticks: the dust is at the end of its life.
+    for (let t = 0; t < 60; t += 1) fx.replayStep(at, at, [], 1 / 60);
+    fx.update(0, { skater: at });
+    expect(fx.info.bursts).toBe(0);
+    expect(fx.estimateFill().fill).toBe(0);
+  });
+});
+
+describe("a held layer and the ticks of the game (#495)", () => {
+  it("a held layer does not take a tick of the game, so the held trails stay", () => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 2000);
+    camera.position.set(-7, 2.6, 0);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+    const fx = createEffects({ camera, tier: "phone", win: null });
+    const rest = { state: "rolling", position: [0, 0, 0], velocity: [0, 0, 0], speed: 0, yaw: 0 };
+    fx.hold(true);
+    fx.trigger("trails", [0, 0, 0], { skater: rest });
+    fx.update(0, { skater: rest });
+    const held = fx.info.skate;
+    expect(held).toBeGreaterThan(2);
+    // A tick of the skater at rest, and a landing: no change while held.
+    fx.observe(rest, rest, [], 1 / 60);
+    fx.observe({ ...rest, state: "air", airTime: 1.2, velocity: [0, -9, 0] }, { ...rest, justLanded: true }, [], 1 / 60);
+    fx.update(0, { skater: rest });
+    expect(fx.info.skate).toBe(held);
+    expect(fx.info.triggers.land).toBe(0);
+    // With the hold off, the layer takes the ticks again.
+    fx.hold(false);
+    fx.observe({ ...rest, state: "air", airTime: 1.2, velocity: [0, -9, 0] }, { ...rest, justLanded: true }, [], 1 / 60);
+    expect(fx.info.triggers.land).toBe(1);
+  });
+});

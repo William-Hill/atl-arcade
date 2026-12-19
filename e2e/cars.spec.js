@@ -63,6 +63,11 @@ async function aimAtTraffic(page) {
 // The kit car bodies are one draw call. The lamp layer (#173: lamp quads and
 // headlight pools) adds at most 2, and the GLB cars of the pbr look add
 // their own.
+// 300 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 300000 });
+
 test("parked cars and calm traffic show on a street, the bodies in one draw call", async ({ page }) => {
   const errors = collectErrors(page);
   await open(page, "view=fixed&skater=capsule&quality=low");

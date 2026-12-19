@@ -235,7 +235,7 @@ async function openPlanMap(page, zoom) {
 const iconOf = (page, id) => page.evaluate((id) => window.__atl.fullmap.iconsOnScreen().find((i) => i.id === id), id);
 
 test("a click opens the panel of each state; Escape, the close button and a click outside close it", async ({ page }) => {
-  test.setTimeout(180000);
+  test.setTimeout(900000); // 900 s: each click waits for a frame, about 1 s with no GPU (#519).
   await ready(page);
   await setStates(page);
   await moveSkater(page, 425, -150);
@@ -276,7 +276,7 @@ test("a click opens the panel of each state; Escape, the close button and a clic
 });
 
 test("the keyboard opens the Guide tab and the panel of each state", async ({ page }) => {
-  test.setTimeout(300000);
+  test.setTimeout(900000); // 900 s: each click waits for a frame, about 1 s with no GPU (#519).
   await ready(page);
   await setStates(page);
   await page.keyboard.press("KeyM");
@@ -331,7 +331,7 @@ test.describe("phone", () => {
   test.use(PHONE);
 
   test("a tap opens the panel of each state; the close button and a tap outside close it", async ({ page }) => {
-    test.setTimeout(180000);
+    test.setTimeout(900000); // 900 s: each click waits for a frame, about 1 s with no GPU (#519).
     await ready(page);
     await setStates(page);
     await moveSkater(page, 425, -150);
@@ -377,6 +377,7 @@ test.describe("phone", () => {
 });
 
 test("a free run: a Found spot reads 'Start a timed run to claim it', and an edge marker keeps its facts", async ({ page }) => {
+  test.setTimeout(300000); // The default 30 s limit is too short with no GPU (#519).
   await ready(page, "&run=free");
   await setStates(page);
   await page.evaluate(() => window.__atl.fullmap.open());
@@ -422,6 +423,7 @@ test("?travel=found: travel goes only to a Found or Claimed spot (#271)", async 
 });
 
 test("a newly claimed icon pulses once on the minimap and the full map", async ({ page }) => {
+  test.setTimeout(300000); // The default 30 s limit is too short with no GPU (#519).
   await ready(page);
   await setStates(page);
   await moveSkater(page, -150, -925);

@@ -20,6 +20,10 @@ import { CAR_MODEL_HALF_WIDTH, carBodyDistance } from "../src/sim/traffic/traffi
 // - a wall: the footprint and the facade relief (the piers, 0.16 m).
 // She also stops on the selected target, not short of it on another solid:
 // her end is the body radius off its collider (GAP_TOLERANCE).
+// Since #692 a tree and a lamp are glance obstacles: she does not stop at
+// them, she goes off along the side. For these two the checks are at the
+// frame where she is nearest to the prop: there she is the body radius off
+// its collider, and no vertex is inside the shape (#519).
 // The screenshots are in reports/city-clipping-286 (the high tier).
 const SHOTS = process.env.CLIP_SHOTS ?? "reports/city-clipping-286";
 const LAMP_POLE = 0.158;
@@ -27,6 +31,7 @@ const RELIEF = Math.max(KIT.pier.out, KIT.sill.out);
 const BAND = [0.1, 1.9]; // m over the base of the shape: the body, over the roots.
 const RUN = 7; // m from the start to the target face.
 const GAP_TOLERANCE = 0.08; // m, the stop of the ring probes around the body radius.
+const GLANCE = new Set(["tree", "lamp"]);
 const SCRIPT = [
   { frames: 50, input: { push: true } },
   { frames: 130, input: {} },
@@ -96,7 +101,7 @@ function depthInside(target, points) {
 }
 
 for (const skater of ["nia", "marcus"]) {
-  test(`${skater} stops against a tree, a lamp, a parked car and a wall with no mesh inside them (#286)`, async ({ page }) => {
+  test(`${skater} glances off a tree and a lamp, and stops against a parked car and a wall, with no mesh inside them (#286)`, async ({ page }) => {
     test.setTimeout(1500000);
     mkdirSync(SHOTS, { recursive: true });
     const errors = collectErrors(page);
@@ -175,28 +180,44 @@ for (const skater of ["nia", "marcus"]) {
               ? { kind, car: f.car, base: f.car.y }
               : { kind, rings: f.wall.rings, base: f.position[1] };
       const out = await page.evaluate(
-        async ({ f, script }) => {
+        async ({ f, script, center }) => {
           const a = window.__atl;
+          // The nearest frame to a glance prop: the position and the mesh.
+          let near = null;
+          let running = Boolean(center);
+          const watch = () => {
+            if (!running) return;
+            const [px, , pz] = a.skater.position;
+            const d = Math.hypot(px - center[0], pz - center[1]);
+            if (!near || d < near.d) near = { d, position: [...a.skater.position], points: a.skaterModel.bodyPoints(1) };
+            requestAnimationFrame(watch);
+          };
+          if (running) requestAnimationFrame(watch);
           const end = await a.runScript(script, { position: f.position, yaw: f.yaw });
+          running = false;
           const [x, y, z] = end.position;
           // A camera to the side of the contact, at chest height.
           const [dx, dz] = f.dir;
           a.setFixedCamera(x - dx * 1.2 + dz * 3.6, y + 1.3, z - dz * 1.2 - dx * 3.6, x - dx * 0.6, y + 0.9, z - dz * 0.6);
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          return { end: { position: end.position, speed: end.speed, bonked: end.bonked, state: end.state }, points: a.skaterModel.bodyPoints(1) };
+          return { end: { position: end.position, speed: end.speed, bonked: end.bonked, state: end.state }, points: a.skaterModel.bodyPoints(1), near };
         },
-        { f, script: SCRIPT },
+        { f, script: SCRIPT, center: GLANCE.has(kind) ? [f.prop.x, f.prop.z] : null },
       );
       await page.screenshot({ path: `${SHOTS}/${skater}-${kind}.png`, timeout: 300000 });
-      const depth = depthInside(target, out.points);
-      const gap = gapToCollider(target, out.end.position);
-      results[kind] = { depth: Math.round(depth * 1000) / 1000, gap: Math.round(gap * 1000) / 1000, end: out.end, start: f.position, yaw: f.yaw, target: kind === "car" ? f.car : kind === "wall" ? f.wall.id : f.prop };
+      const glance = GLANCE.has(kind);
+      expect(!glance || out.near, `${kind}: no frame of the ride was read`).toBeTruthy();
+      const depth = depthInside(target, glance ? out.near.points : out.points);
+      const gap = gapToCollider(target, glance ? out.near.position : out.end.position);
+      results[kind] = { glance, depth: Math.round(depth * 1000) / 1000, gap: Math.round(gap * 1000) / 1000, end: out.end, start: f.position, yaw: f.yaw, target: kind === "car" ? f.car : kind === "wall" ? f.wall.id : f.prop };
     }
     writeFileSync(`${SHOTS}/${skater}.json`, JSON.stringify(results, null, 2));
     for (const kind of Object.keys(results)) {
       // She came to rest on the selected target: the body radius off its
       // collider, not short of it on another solid.
-      expect(results[kind].end.speed, kind).toBeLessThan(1);
+      // A glance prop does not stop her and gives no bonk (#692).
+      if (results[kind].glance) expect(results[kind].end.bonked, kind).toBe(false);
+      else expect(results[kind].end.speed, kind).toBeLessThan(1);
       expect(Math.abs(results[kind].gap - SKATE.bodyRadius), `${kind} gap: ${JSON.stringify(results[kind])}`).toBeLessThanOrEqual(GAP_TOLERANCE);
       // No mesh vertex inside the rendered shape.
       expect(results[kind].depth, `${kind}: ${JSON.stringify(results[kind])}`).toBeLessThanOrEqual(0.01);

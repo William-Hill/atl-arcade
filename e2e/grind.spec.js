@@ -53,6 +53,11 @@ async function ready(page) {
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 20000 });
 }
 
+// 300 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 300000 });
+
 test("a scripted approach grinds the straight rail end to end and lands rolling", async ({ page }) => {
   const errors = collectErrors(page);
   await ready(page);

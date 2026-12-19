@@ -42,6 +42,11 @@ async function sampleScript(page, script) {
   }, script);
 }
 
+// 300 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 300000 });
+
 test("the speed FOV widens the view and the landing dips the camera", async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page);

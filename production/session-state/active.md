@@ -45,6 +45,18 @@ Result: the trim removes 33.6 % of the effect fragments of the sequence on the p
 
 NOT verified: a physical phone (#476, #469), a real GPU, a ride of the game, the NPC outlines, the pbr look and the high tier in the browser, real skaters, the full Playwright suite. #495 stays open.
 
+## Freedom Parkway pier off the Eastside trail (#724), 2026-12-19
+
+Branch `claude/vibrant-turing-h4znrb` from `main` (label `playable-now`). Cause and design: `docs/decisions.md`, 2026-12-19. Pictures: `docs/fixes/724/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The ground paths under the decks | `src/level/geo/bridge-clearance.js`, `scripts/assets/bridge-clearance.mjs`, `assets/landmarks/bridge-clearance.json` | Vitest `bridge-clearance.test.js` |
+| Bents keep the paths clear; the model built again | `scripts/blender/landmarks.py`, `assets/landmarks/bridge-freedom-parkway/` | Vitest (the `supports` of `landmarks-build.json`); Playwright `e2e/freedom-pier-724.spec.js` (ray sweep, software renderer) |
+| Before and after pictures | `scripts/zones/freedom-pier-shots.mjs`, `docs/fixes/724/` | 28 pictures of each state |
+
+NOT verified: the Blender program (the build ran in the `bpy` module), a real GPU, a phone, quality `high`, the full Playwright suite. Found, not changed: `sites.json` is not what `landmark-sites.mjs` writes now; the three trail bridge models have columns in the street under them.
+
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 
 Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.

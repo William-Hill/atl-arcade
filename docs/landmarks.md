@@ -24,6 +24,23 @@ node scripts/assets/landmark-sites.mjs
 ~/tools/blender -b -P scripts/blender/landmarks.py -- --only ponce-city-market
 ```
 
+Bridge supports (#724): `node scripts/assets/bridge-clearance.mjs` writes
+`assets/landmarks/bridge-clearance.json`, the ground paths under the decks of
+`bridge-freedom-parkway` (from `src/level/geo/bridge-clearance.js`). The
+generator puts no column of a bent nearer than 0.6 m to the edge of such a
+path: it moves the column along the cap of the bent, or it moves the bent
+along the deck. It writes the column positions to `supports` in
+`landmarks-build.json`, and `src/level/geo/bridge-clearance.test.js` checks
+them against the level. After a change to the paths of the level, run the
+script and build `bridge-freedom-parkway` again. The three trail bridges do
+not have this rule.
+
+Without the Blender program, the generator also runs in the Blender Python
+module (`pip install bpy==5.2.3`, then `import bpy` before the script runs).
+The module has no Draco encoder: run `scripts/assets/compress-glb.mjs` on the
+output. See `rebuild_2026_12_19` in
+`assets/landmarks/bridge-freedom-parkway/provenance.json`.
+
 ## Placement
 
 Every model uses the level axes (+x east, +y up, +z south), which are also
@@ -61,7 +78,7 @@ show more floors than the uphill walls. Bridge structure follows
 | `assets/landmarks/bridge-north-ave/bridge-north-ave.glb` | lod0 1,444 / lod1 420 | 0.09 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
 | `assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb` | lod0 828 / lod1 260 | 0.08 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
 | `assets/landmarks/bridge-ponce/bridge-ponce.glb` | lod0 844 / lod1 276 | 0.08 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
-| `assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb` | lod0 7,706 / lod1 3,406 | 0.15 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
+| `assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb` | lod0 7,658 / lod1 3,370 | 0.07 MB (rebuilt and compressed on 2026-12-19, #724) | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
 
 GPU memory is an estimate: RGBA8 with mipmaps (w x h x 4 x 4/3) per image in
 the file. All building GLBs use the same images (`lm_brick_*`, `lm_trim_*`,

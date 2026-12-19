@@ -2411,6 +2411,7 @@ This changes 2 rules of `design/gdd/landmark-discovery.md`. That GDD is on `main
 
 - The find formula ("Buildings and parks: the skater is Found when the distance to the footprint outline is `d_edge` or less"): add the `find.reach` cut for a large spot.
 - The banner rules ("A Found banner that does not fit is dropped") and acceptance criterion F-7 ("a third Found has no banner"): a third Found banner merges into the last one that waits.
+
 ## 2026-11-11: Camera effects as a pure module on top of the follow camera (#253)
 
 The follow camera gets short effects for the big moments of a run, as RenderATL Rush has (`src/fx/cameraEvents.js` there): a speed FOV, a landing dip, a shake on a hard landing or a fall, a grind lean, a zoom punch and a flash on a gap or a big bank. The pure module `src/sim/camera-fx.js` reads the skater and the sim events and gives offsets. `src/render/follow-camera.js` applies them after the wall clip.
@@ -2656,6 +2657,7 @@ After: 0.00 m for the planter and the quarter pipe, 0.02 m for the bank. The kic
 Not changed: on a ramp face the ring stays off (#58). The renderer keeps the body upright, so just under the quarter pipe lip the deck is up to 0.18 m into the legs for about 4 ticks before the launch. A body that tilts with the ramp is a render change, not in #262.
 
 **Not in this branch:** the beat lines that cross the park features (a render change), and an Autopilot run in the park (the acceptance asks for one; the Playwright rides replace it here: vert air off the quarter pipe and ramp air off the kicker score links).
+
 ## 2026-11-21: A stopped car never holds the skater (#285)
 
 Autopilot run `20261114-135744` found a van-size car on Freedom Parkway near (454, -262) that held the skater for more than 60 s. Cause: a deadlock between two yield rules.
@@ -3407,6 +3409,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Every fault is checked on the full-size frame. The "no spin" fault of Toe Spin and Sit Spin is false: the game turns the skater in code, and the film shows the clip only.
 - Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). Owner decision (2026-11-29): the bar is 5 of 10, the lower judge score. 26 clips are below it; each gets its own follow-up issue. The drafts are in `docs/characters/clip-scorecard/README.md`.
 - AI judges do not replace the review by real skaters, and cannot confirm that a dance is true to Atlanta (#22, #116).
+
 ## 2026-11-29: Wet streets get puddles from a street depth map (#450)
 
 - In rain, the high tier of the pbr ground no longer has one wetness. Water collects in the gutters, in the wheel tracks, and in low spots. The raised aggregate stays out of the water and stays rougher. Standing water is darker, almost a mirror, and has a flat normal.
@@ -3414,6 +3417,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Why a map and not a vertex attribute: the street joint disks overlap the street quads at each bend. A per-vertex value would differ between the two and flicker at a low angle. A world map gives one value at each point.
 - No new draw call, no new pass, no geometry change, and no physics change. With `uWet` at 0 the shader skips all the water work.
 - The phone and low tiers keep the uniform wetness. `?groundcuts=noPuddles` gives the uniform wetness on the high tier too (a before and after check in one build).
+
 ## 2026-11-29: "What is new" and one version source (#453)
 
 - `src/content/changelog.js` is the one version source: one entry for each player release, newest first, with the version, date, title, player notes, source revision, and a pending mark. The version on screen is the newest released entry. `vite.config.js` reads it at build time into `__GAME_VERSION__`, so the first download holds only the version text.
@@ -3421,6 +3425,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - A pending entry stays off the screen and does not give the version. Vitest checks unique versions, newest first, valid dates, non-empty notes, the banned words, no team words (issue numbers, commit ids, file names, code words), and that the shown version is the newest released entry.
 - Backfill: v0.9.0 only (released 2026-11-25, revision `d855dc03`, the commit the release notes tested). The notes say again, for the player, the game changes of the GitHub release notes; the pitch, deploy, and test items are left out. There were no older releases. "Zoom punch" is "a zoom": "punch" is a banned word.
 - Kept: the milestone versions (v0.9.0, v1.0.0, v1.1.0), with no patch bump for each deploy. The `package.json` version (0.0.1) does not change: the build does not use it. A release stays the owner's decision. The release steps are in `README.md`, "Release" (there was no release routine document before).
+
 ## 2026-11-29 — Skin stretch and crush limits for all clips (#447)
 
 - Tool: `scripts/blender/skater_rig_audit.py --check-deformation` now selects regions by skin weight (shoulder, upper arm, forearm, hand, thigh, shin; each side). It checks every frame of every clip, reads the clip count from the file, and collects all failures before it stops. Math: `scripts/blender/skin_strain.py`, unit tests in `test_skin_strain.py`. `--self-test` passes the rest pose and fails a broken weight and a crushed shoulder.
@@ -5370,3 +5375,39 @@ Limits that stay:
 - At 12 Hz and less on the tall screen, the swing after the crown puts the skater out of the narrow frame for 1 or 2 frames. The cause is the swing at a low frame rate, not the hold. The replay test does the on-screen check at 20 Hz and more.
 
 NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
+## 2026-12-19 — The supports of the Freedom Parkway model keep the ground paths clear (#724)
+
+Cause. `scripts/blender/landmarks.py` put a bent of columns at each 16 m of a road deck where the deck is 3 m or more above the ground. The builder had no data about the paths under the deck. Three bents of the Freedom Parkway model had columns on the surface of the Eastside trail (strip `w83291377`, 4.3 m wide):
+
+| Deck | Column (level meters x, z) | Distance from the trail line |
+|---|---|---|
+| `w156324725` (road) | (336.58, 8.06) | 0.52 m |
+| `w29094065` (road) | (335.73, 42.80) | 0.14 m (the pier of #724) |
+| `w44851092` (Stone Mountain Trail) | (335.23, 56.55) and (334.81, 55.65) | 0.69 m and 1.10 m |
+
+The ray sweep of #477 found only the second one, because the ray is on the center line of the trail. The model is art only: the landmark models have no colliders, so the skater went through the column.
+
+Decision. The pier moves off the trail; no collider is added. At the real place the trail goes under the bridge and no support stands on it.
+
+- `src/level/geo/bridge-clearance.js` (pure) lists the level strips near the decks of a bridge group. `scripts/assets/bridge-clearance.mjs` writes them to `assets/landmarks/bridge-clearance.json`.
+- The builder keeps each column 0.6 m or more from the edge of each path. A column on a path moves along the cap of its bent to the nearest clear point, and the columns of one clear part are put at equal distances, 4.5 m or more between centers (a bent can lose a column). If the cap has no clear point, the bent moves along the deck, not more than 8 m.
+- The builder writes the column positions to `supports` in `assets/landmarks/landmarks-build.json`. `src/level/geo/bridge-clearance.test.js` checks them against the level and against the trail line of the continuity rides. `e2e/freedom-pier-724.spec.js` runs the ray sweep in the game from station 1,000 m to station 1,120 m.
+- Only `bridge-freedom-parkway` was built again. `sites.json` was not written again (see below).
+
+Rejected: a collider on the pier (a wall in the middle of the main trail, and not the real place); an edit of the GLB by hand (the next build puts the pier back).
+
+Result (headless Chromium, SwiftShader, quality `phone`, look `pbr`): the sweep has 0 hits from 1,000 m to 1,120 m (before: 2 hits at 1,068 m). In the 28 pictures of `docs/fixes/724/after`, no world object is between the camera and the skater (before: 6 pictures). Triangles: LOD0 7,706 to 7,658, LOD1 3,406 to 3,370. File: 70,960 to 72,764 bytes.
+
+Found, not changed:
+
+- `node scripts/assets/landmark-sites.mjs` does not give the stored `assets/landmarks/sites.json` on `main`. For `bridge-freedom-parkway` the deck heights differ by up to 4.3 m and the origin height by 0.81 m. The cause is not known. This change uses the stored file, so the decks of the model did not move.
+- The models of the three trail bridges have columns in the street under them (North Avenue: 0.24 m and 0.50 m from the street line; Ralph McGill Boulevard: 0.93 m and 1.71 m; Ponce de Leon Avenue: 3.11 m and 3.17 m, street 14 m wide). They are not in #724.
+- LOD0 and LOD1 of a bridge put their bents at different points of the deck (a structure point each 3 m and each 6 m). This was so before.
+
+Not verified:
+
+- The build ran in the Blender Python module (`bpy` 5.2.3), not in the Blender program. The old script in the module gives the triangle counts of the old file. No person looked at the model in Blender.
+- A real GPU, a phone, quality `high`, the cel look. No person played.
+- The look of the changed bents from all sides. The pictures are from the trail.
+- The full Playwright suite. Only `e2e/freedom-pier-724.spec.js` and the 2 main legs of `e2e/ponce-krog-continuity.spec.js` ran.

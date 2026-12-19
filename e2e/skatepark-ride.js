@@ -238,7 +238,8 @@ export function rides262() {
   // of the planter (before #262 the body went 0.26 m into a cap). The
   // picture is 3 ticks after the bonk.
   const pa = (195 * Math.PI) / 180;
-  const planterStart = startAt(-2 - 4 * Math.cos(pa), -6.2 - 4 * Math.sin(pa), Math.cos(pa), Math.sin(pa));
+  const [pu, pv] = PARK.features.find((f) => f.id === "planter").at;
+  const planterStart = startAt(pu - 4 * Math.cos(pa), pv - 4 * Math.sin(pa), Math.cos(pa), Math.sin(pa));
   const planterScript = [{ frames: 30, input: { push: true } }, { frames: 1, input: { jump: true } }, { frames: 60, input: {} }];
   const ps = trace(planterScript, planterStart);
   // The back of the quarter pipe: from the grass east of the pad into its back.

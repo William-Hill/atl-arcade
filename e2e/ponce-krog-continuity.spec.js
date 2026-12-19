@@ -20,6 +20,7 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 //
 // A break is a stop, a fall through the ground, an end far from the planned
 // end, or an art package that fails to load (src/playtest/continuity-check.js).
+// A package that loads at the end of a ride gets 20 s of wall time to be ready.
 // KNOWN_BREAKS lists the breaks that have an issue. A new break fails the
 // spec. A known break that is gone also fails the spec: remove its line.
 //
@@ -28,8 +29,6 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 // makes the report from results.json.
 
 const KNOWN_BREAKS = {
-  // The mapped west entry of the skatepark pad runs into a planter.
-  "3-original-entry": { kinds: ["short", "stop"], issue: 726 },
 };
 
 const QUERY = "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1";
@@ -174,8 +173,16 @@ async function openGame(page, { fallback = false } = {}) {
           at: { tick: a.ticks - ride.tick0, position: [...s.position], yaw: s.yaw, state: s.state, groundId: s.groundId ?? null },
         };
       },
-      end() {
+      // A package load takes wall time, and the game clock is stepped. Thus a
+      // package that starts to load near the end of a short ride can be in
+      // the "loading" state at the last tick. Frames are stepped (at most
+      // `ms` of wall time) until no package loads; a package that is not
+      // ready then is a break (#726: a run of one zone found this on
+      // `3-park-return-to-trail`, the first ride near zone3/arboretum).
+      async end(ms = 20000) {
         const ride = tool.ride;
+        const t0 = performance.now();
+        while (Object.values(packages()).includes("loading") && performance.now() - t0 < ms) await a.capture.step(1);
         ride.log.push({ tick: ride.samples[ride.samples.length - 1].tick, packages: packages() });
         return { samples: ride.samples, log: ride.log, finish: ride.finish, terminal: ride.terminal ?? null, frames: ride.frames, ms: Math.round(performance.now() - ride.t0) };
       },

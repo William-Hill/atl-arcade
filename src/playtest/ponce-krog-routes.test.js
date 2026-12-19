@@ -12,7 +12,6 @@ import { BOUNDARIES, planEnv, plans, SKATER, TRAIL_METERS } from "../../scripts/
 
 // The breaks that have an issue. The same list is in the browser spec.
 const KNOWN_BREAKS = {
-  "3-original-entry": ["short", "stop"], // #726
 };
 
 let all;

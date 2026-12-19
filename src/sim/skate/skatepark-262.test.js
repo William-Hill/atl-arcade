@@ -209,7 +209,7 @@ describe("#262 problem 4: the body stays out of the park features", () => {
   // The kicker: 1 tick (16.7 ms). Its back is tall only in its last few cm,
   // between the ring probes; a skater who jumps onto it from behind is in it
   // for 1 tick, then lands on its face.
-  const FEATURES = { planter: [-2, -6.2, 0], quarter: [13.6, 3, 0], kicker: [-8, 0, 1], bank: [-13.5, 3, 0] };
+  const FEATURES = { planter: [-13, -5.6, 0], quarter: [13.6, 3, 0], kicker: [-8, 0, 1], bank: [-13.5, 3, 0] };
   for (const [name, [tu, tv, allowed]] of Object.entries(FEATURES)) {
     it(`keeps the body out of the ${name} from 24 directions, rolling and jumping`, () => {
       let worst = { depth: 0 };

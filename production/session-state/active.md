@@ -19,6 +19,19 @@ Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Des
 
 NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
 
+## Planter off the west entry line of the skatepark pad (#726), 2026-12-19
+
+Branch `claude/optimistic-babbage-efq7pn` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/skatepark-entry-726/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The planter at pad [-13, -5.6] | `levels/beltline-eastside/skatepark.json` | Before and after pictures (software renderer) |
+| The entry line as data, the 1.6 m rule, `lineClearance()` | `src/level/geo/zone3/placements.js`, `src/level/skatepark.js` | Vitest `skatepark.test.js` |
+| `3-original-entry` out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest; Playwright, the 12 side rides of zone 3, each CLEAN |
+| 20 s of wall time for a package that loads at the end of a ride | `e2e/ponce-krog-continuity.spec.js` | The same Playwright run |
+
+NOT verified: see the report.
+
 ## A held BRAKE holds a stopped skater on a grade (#725), 2026-12-19
 
 Branch `claude/focused-feynman-ett8yi` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19.

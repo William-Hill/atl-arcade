@@ -2,6 +2,10 @@
 
 Run on 2026-12-19. The numbers and the pictures of this report are from one run of the full spec on commit `82403bc1` of the branch: `main` at `b184a7a` merged in, plus the changes of this PR (no game code). The work started on `main` at `2e244e7f`; `main` moved 2 times during the work (camera, effects, crowd, replay and renderer changes; no change to the skate controller). The `run` field of each ride in `results.json` has the revision of its run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
 
+## Update, 2026-12-19: #726 is closed
+
+The planter of the skatepark pad is now at the northwest corner of the pad, off the west entry line (`docs/decisions.md`, 2026-12-19, #726). The 12 side rides of zone 3 ran again on commit `1fefccc7` (`CONTINUITY_ONLY='^3-'`): each one is CLEAN. `3-original-entry` goes 292.0 m in 50.6 s of game time with 0 bonk ticks and an end error of 0.01 m. `results.json`, `rides.md` and the zone 3 pictures in `shots/` are from that run; the other rides and the text below are from the first run. Report of the change: `reports/skatepark-entry-726/README.md`.
+
 ## Result
 
 The skater rides the full Eastside route from Ponce City Market to Krog Street, and back, with no break: no stop, no fall through the ground, no wall, and no art package that fails to load. Each of the 5 package boundaries can be crossed and crossed back. 67 of the 68 side path rides are clean.

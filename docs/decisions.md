@@ -5411,3 +5411,35 @@ Not verified:
 - A real GPU, a phone, quality `high`, the cel look. No person played.
 - The look of the changed bents from all sides. The pictures are from the trail.
 - The full Playwright suite. Only `e2e/freedom-pier-724.spec.js` and the 2 main legs of `e2e/ponce-krog-continuity.spec.js` ran.
+
+## 2026-12-19 — The planter of the skatepark pad moves off the west entry line (#726)
+
+**Fault.** The ride `3-original-entry` follows the mapped west entry of the Thomas Taylor Memorial Skatepark from the trail to the east end of the pad. It stopped at (258.66, -1.55) for 29.8 s and ended 18.44 m short.
+
+**The collider.** The object is the pad feature `h4w-skatepark:planter`: the model `ledge_planter` (3.04 m by 1.24 m, 0.85 m high) from `levels/beltline-eastside/skatepark.json`, at pad position [-2, -6.2], which is (260.52, -1.93) in level meters.
+
+**Root cause.** The planter was in the wrong place. The entry line was correct. Two pieces of work made the park:
+
+- #222 made the pad: a 30 m by 14 m rectangle with a grind line at v = -3.5 and the ramps at v = 0 to 3. It put the planter in the band between the grind line and the north edge of the pad (v = -6.8 to -5.6). At that time the pad had grass on each side and no entry.
+- The zone 3 work put the photo-referenced deck around the pad and the west entry path `zone3:skatepark:west-entry`. From the end of that path the deck goes along the north edge of the pad. The deck is 2.5 m wide north of the pad, and the grind line is 3.5 m in from the edge. Thus the north band of the pad is the only clear lane from the west entry to the east end, and the entry line goes along it at v = -6.5 to -5.5. The planter was across that lane: the line went through its footprint.
+
+No other position of the line is better: a line north of the pad edge leaves the pad, and a line south of the planter is on the run of the long rail.
+
+**Decision.** The planter moves to pad position [-13, -5.6], which is (250.29, 2.17): the northwest corner of the pad, on the right of a skater who comes in from the west entry. The planter stays in the park and it stays near the grind line, so the look of the park is the same: 11 features, the same models. No other feature moves. The entry line does not change.
+
+**Rule.** No pad feature is nearer than 1.6 m to the center line of a mapped entry (`SKATEPARK.entryClear` in `src/level/skatepark.js`). 1.6 m is half the width of the 2.8 m entry path plus 0.2 m, the same edge margin that the free route check of `docs/skate-object-placement.md` uses for a path. The entry line is now data: `parkWestLine` in `src/level/geo/zone3/placements.js` (before, the points were only in the ride script `scripts/zone3/replay.mjs`). `lineClearance()` in `src/level/skatepark.js` gives the distance from each feature to a line.
+
+**Result.** Distance from the west entry line to each feature (m): line ledge 1.78, planter 1.97, end rail 2.27, long rail 2.70, each other feature 6.2 or more. Before, the planter was at 0 (on the line). The planter is 1.30 m from the long rail (the prop rule of the placement checks is 1.2 m).
+
+**Alternatives.** (1) Move the entry line north of the planter, as the ride `3-willoughby-to-skatepark` does: rejected, because the map path and the deck lead straight to the planter, and a player follows what she sees. (2) Remove the planter: rejected, it is part of the look of the park and a grind object. (3) Put the planter on the south edge: rejected, the pyramid is 0.5 m from that position. (4) Remove the collider of the planter: rejected, a body in a solid object is the fault that #262 repaired.
+
+**Changes.**
+
+- `levels/beltline-eastside/skatepark.json`: the planter position.
+- `src/level/skatepark.js`: `SKATEPARK.entryClear`, `lineClearance()`. `src/level/geo/zone3/placements.js`: `parkWestLine`.
+- `e2e/skatepark-ride.js` and `src/sim/skate/skatepark-262.test.js`: the planter rides of #262 read the new position.
+- `3-original-entry` is out of `KNOWN_BREAKS` in `e2e/ponce-krog-continuity.spec.js` and in `src/playtest/ponce-krog-routes.test.js`. The ride `3-willoughby-to-skatepark` (the line north of the old planter position) stays, so the count of side rides is 68.
+
+**Verified.** Vitest: `src/level/skatepark.test.js` (each feature is 1.6 m or more from the entry line; with the planter at its old position the check gives 0), `src/playtest/ponce-krog-routes.test.js` (the pure controller: no break on `3-original-entry`), `src/sim/skate/skatepark-262.test.js` (no body in the planter from 24 directions at the new position). Playwright: see `reports/skatepark-entry-726/README.md`.
+
+**Not verified.** See `reports/skatepark-entry-726/README.md`.

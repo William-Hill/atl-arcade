@@ -80,6 +80,14 @@ A block can have a `without` list in `BLOCKS` (`scripts/place-skate-objects.mjs`
 
 A rider cannot snap to an edge that is more than 60 degrees from the heading (`GRIND.minAlongDot`). The `path-ledge` rule puts a seat wall along its path, and a footpath frequently meets the trail almost square. Such a seat wall is not a grind target for a rider on the trail. `path-ledge:w310394974` (75.9 degrees) is in the `without` list of the first block. `path-ledge:w431795702` (89.0 degrees) stays: a rider gets to it from its path, and the Playwright rides use it as a curb.
 
+## Features of a skatepark pad
+
+The features of a skatepark pad are not placed by the solver. A data file gives each position (`levels/<level>/skatepark.json`). One rule of this page applies to them also (#726):
+
+- **Entry lane.** No feature of the pad is nearer than 1.6 m to the center line of a mapped entry of the pad. 1.6 m is half the width of the 2.8 m entry path plus the 0.2 m path margin of the free route check. The constant is `SKATEPARK.entryClear` in `src/level/skatepark.js`.
+- The west entry line of the Thomas Taylor Memorial Skatepark is `parkWestLine` in `src/level/geo/zone3/placements.js`. `lineClearance()` in `src/level/skatepark.js` measures the distance. `src/level/skatepark.test.js` does the check.
+- When a feature is on an entry line, move the feature. Move the line only when the map path changes.
+
 ## Result for the first Ponce block
 
 | Object | Model | Mapped feature | Along the block | From the trail |

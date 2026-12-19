@@ -4834,6 +4834,78 @@ Checks: the same file compares `findSnap()` with a copy of the search of `main` 
 
 NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
 
+## 2026-12-19 — A SPIN press in the last 0.1 s of an air starts its dance on the roll-out; TRICK at the landing does not change (#482)
+
+Measure first. `src/sim/skate/style-landing-482.test.js` does one hop on flat ground at 6 m/s (the touchdown is 30 ticks after the jump press) and presses TRICK or SPIN on each tick from 14 ticks before the touchdown tick to 8 ticks after it. Offset 0 is the touchdown tick. One tick is 1/60 s. A press "with a direction" has a fresh direction at the press; a neutral press waits `dirAfter` (4 ticks) for one.
+
+Measured before (`main` at `15a3891`):
+
+| Press | Offsets with a result | Offsets with no result | Offsets with a penalty |
+|---|---|---|---|
+| SPIN, tap or hold | 0 and later: a dance | -14 to -1: the "air" message, no dance | none |
+| TRICK tap, with a direction | -14 to -6: a grab. 0 and later: a dance | -5 to -1: the grab is void (`landingGrace`) | none |
+| TRICK tap, neutral | -14 to -10: a grab. 0 and later: a dance | -9 to -1 | none |
+| TRICK hold, with a direction | 0 and later: a dance | -5 to -1 | -14 to -6: a stumble (GDD R10) |
+| TRICK hold, neutral | 0 and later: a dance | -9 to -1 | -14 to -10: a stumble (GDD R10) |
+
+- The accepted window for a dance started at the touchdown tick and had no early side. A SPIN press 1 tick (17 ms) before the touchdown was dropped. The jump has 6 ticks for the same press (`SKATE.jumpBuffer`) and the grind has 9 (`GRIND.buffer`).
+- No press from 5 ticks before the touchdown is punished. The only penalty is the stumble of a grab that is 6 ticks old or more and still held at the touchdown. That is the rule of R10, not a timing fault.
+
+Decisions:
+
+- SPIN gets a one-shot buffer, `TRICK.spinBuffer` = 0.1 s (6 ticks; min 0 / typical 0.1 / max 0.15; 0 turns it off). SPIN has no function in the air, so a SPIN press there can only be for the ground. The dance starts on the touchdown tick. A neutral press keeps its 4 ticks of direction time from the press, not from the touchdown.
+- The buffer ends with no dance after 0.1 s in the air, on a rail, at a stumble, in the air after a grind balance out (the bail air) and at a respawn. A roll-out under `STYLE.minSpeed` starts no dance and shows the "slow" message.
+- The "air" message for a SPIN press in the air now comes when the buffer ends (6 ticks later), not at the press, so a press that becomes a dance shows no refusal.
+- Owner decision 2026-12-19: the buffer stays on (0.1 s) in this change, before the player test that the issue names. The sweep is the evidence. `TRICK.spinBuffer` 0 turns it off.
+- TRICK does not change. A TRICK press in the air is a grab (R4), and #334 decided that a late grab gives no result. A buffer there needs a guess about what the player wanted. This stays open for the player test that the issue names.
+
+Measured after:
+
+| Press | Offsets with a result | Offsets with no result |
+|---|---|---|
+| SPIN, tap or hold, with a direction | -6 to -1: a dance at offset 0. 0 and later: a dance at the press | -14 to -7: the "air" message |
+| SPIN, tap or hold, neutral | -6 to -4: a dance at offset 0. -3 and later: a dance 4 ticks after the press | -14 to -7: the "air" message |
+| TRICK (all 4 rows) | no change | no change |
+
+Combo and beat, on a 100 BPM clock on the sim time: a SPIN press at each offset from -6 to -1 gives the same links as a press at offset 0 (Hop, then Toe Spin 36 ticks later, 160 points), with the same earned points, beat tag, beat offset, combo state and bank. One tap gives one dance and one link.
+
+Checks: full Vitest suite after the merge of `main` on 2026-12-19, 243 files, 3,341 tests pass and 1 is skipped (the sweep has 30 tests). No Playwright spec ran: this change adds and touches none.
+
+NOT verified: no human player checked the feel. The issue asks for a count of early style presses in a player test at Ponce; no such test ran, so the number of players who press SPIN early is not known. Not measured: a landing from a ramp, a drop or a grind exit in the sweep (the buffer has one unit test from a grind exit air); the touch layer and the gamepad in a browser; the HUD with the later "air" message; the one-button input layer (the test sends SPIN directly to the simulation).
+
+## 2026-12-19 — A GRIND hold near a rail with no snap starts no manual (#694)
+
+Source: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`, finding 3. The distances in that report (0.56 m, 1.16 m, 3.85 m) are not verified.
+
+Cause: the manual rule of the trick input (GDD R8, `stepTricks()` in `src/sim/skate/trick-step.js`) read only one fact: no snap came in `manualDelay` (0.15 s) of the GRIND press. It did not read the distance to a rail. Thus a press for a rail that did not snap became a manual.
+
+Measured in the pure simulation before the fix (a roll at 9.3 m/s along a straight ledge, 1.7 m to its side, which is 0.5 m outside `snapRadius`; push and GRIND held):
+
+| Time after the press | With the GRIND hold | With push only |
+|---|---|---|
+| 0.15 s | The state is manual ("Manual"); push and brake go off | 10.5 m/s |
+| 1.33 s | 8.5 m/s, still in the manual | 11.9 m/s |
+| 1.43 s | The balance runs out: a stumble, 5.9 m/s, and 1 "Manual" link in the combo | 11.9 m/s |
+
+The result was the same at 2.05 m and 2.4 m to the side, and with no rail in the level.
+
+Decision (option 3 of the issue: no manual inside a set distance of a grind target):
+
+- At the tick where a GRIND hold would start a manual, the sim looks for a rail or a ledge near the skater (`nearRail()`). With one near, no manual starts. Push and brake stay on, the combo gets no link, and the skater loses no speed.
+- Near is the snap search with a wider range: `GRIND.nearRadius` (2.5 m) to the side in place of `snapRadius` (1.2 m), the same 1.3 m added to the height band, and any angle. The search runs at the skater and along the next `GRIND.nearAhead` (0.5 s) of travel, so a press on the approach counts. The edge must have `minAhead` m ahead, so an edge that the skater left behind does not count.
+- The missed hold is spent for a manual: a manual needs a new GRIND press. The hold still snaps if the rail comes in snap range.
+- The tick of the miss has `grindMissed: { id }` on the skater state, for a cue. No cue is drawn yet.
+- Not changed: the snap range and the snap angle; a manual far from every rail; the grind-to-manual link at a touchdown; a manual that is already in progress when a rail comes near; the one-button manual (a TRICK hold, which is not a GRIND press).
+- Option 1 (a larger snap range) was not used: it moves the limit but keeps the manual just outside it, and it changes every grind. Option 2 (a cue only) keeps the speed loss.
+
+Cost: a manual cannot start next to a rail or a ledge. On the Eastside level, 11.6% of the sample points on the streets and the trail (2 m apart, at the center and 1.5 m to each side) are inside 2.5 m of a grindable at any angle; 9.4% are inside the 1.2 m snap radius at any angle. On the center line of the trail the figure is 0%. The 0.5 s of travel ahead adds to this at speed and is not in the figure.
+
+Checks: `src/sim/skate/missed-grind-694.test.js` (13 tests; 8 fail without the fix): a hold 0.5 m, 0.85 m and 1.2 m outside the snap range, a press 4 m before a ledge, a rail inside the radius at a 65 degree angle, the later snap, the spent hold, and the manual with no rail, with a rail 2.6 m or 30 m to the side, 30 m ahead, and behind. `e2e/missed-grind-694.spec.js` plays one ride beside the dock ledge (`dock-ledge:w741961703`, 2 m to the side) and one manual on the trail in the page. Full Vitest suite: 3,319 tests pass.
+
+NOT verified: a new Autopilot run; the feel with a person at the controls; that the three misses of the report were of this kind (the 3.85 m miss is outside `nearRadius` unless it was on the approach); `nearRadius` and `nearAhead` are first values with no playtest; the full Playwright suite did not run.
+
+Owner choice (2026-12-19): keep option 3.
+
 ## 2026-12-19 — Path ledge `w310394974` is out of the first Ponce block (#695)
 
 Measure, from the level data on `main` at `15a3891`: the two grind edges of `path-ledge:w310394974` were 75.9 degrees from the trail direction at their station (88.0 m, 6.1 m east of the trail center). The snap limit is 60 degrees (`GRIND.minAlongDot`, 0.5). The 61 to 76 degrees of the Autopilot report is thus correct at its upper value.

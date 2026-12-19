@@ -8,6 +8,7 @@
 
 import { BEAT } from "../sim/skate/constants.js";
 import { FIXED_DT } from "../sim/fixed-step.js";
+import { RESPONSE, createResponseState, isHardLanding, stepResponse } from "./skater-response.js";
 
 // Clip names in assets/skaters/nia/skater.glb.
 //   once: the clip plays one time and holds the last frame.
@@ -88,6 +89,9 @@ export const ANIM = {
 
 const AIR = new Set(["jump", ...GRAB_CLIPS]);
 const GROUND = new Set(["idle", "push", "brake", "coast", "ride_back", "carve_left", "carve_right", ...MANUAL_CLIPS]);
+// The clips that a wall slide or a glance replaces with its lean (#107). The
+// brake, the backward ride and a manual keep their clip.
+const SLIDE_BASE = new Set(["push", "coast", "carve_left", "carve_right"]);
 
 // --- Fade times for each state change (#107) ---------------------------
 //
@@ -181,6 +185,7 @@ export function createAnimState() {
     decel: 0,
     slowing: 0,
     facing: 0,
+    response: createResponseState(),
   };
 }
 
@@ -271,15 +276,30 @@ export function stepAnim(prev, state, dt) {
   const next = { ...prev, prevYaw: state.yaw, prevSpeed: state.speed, prevTick: state.tick ?? null, yawRate, decel, slowing: decel > ANIM.brakeDecel ? (prev.slowing ?? 0) + dt : 0, time: prev.time + dt, lock: Math.max(0, prev.lock - dt) };
 
   let wanted = clipFor(state, { yawRate, slowing: next.slowing });
+  // The contact responses (#107, skater-response.js). A wall slide or a
+  // glance leans away from the wall with the carve clip of that side.
+  const contact = stepResponse(prev.response ?? createResponseState(), state, { yawRate, speed: prev.prevSpeed, dt });
+  next.response = contact.response;
+  if (contact.lean && SLIDE_BASE.has(wanted)) wanted = contact.lean;
+  let stretch = 1;
 
   // The skater lands from a jump or an air trick with the land clip, or
   // with its stumble variant when the sim says the landing is a stumble.
-  if (AIR.has(prev.clip) && GROUND.has(wanted)) wanted = landingResult(state) === "stumble" ? "land_stumble" : "land";
+  if (AIR.has(prev.clip) && GROUND.has(wanted)) {
+    wanted = landingResult(state) === "stumble" ? "land_stumble" : "land";
+    // A hard landing plays the land clip slower and holds it longer. The
+    // stumble is already deeper and longer.
+    if (wanted === "land" && isHardLanding(state)) stretch = RESPONSE.hardStretch;
+  }
   // A manual that ends in a balance-out stumble (R8, R10) plays the same
   // recovery. Only the frame that leaves the manual starts it, and only with
   // a new landing value (a value or an object that the last frame did not
   // have), so an old "stumble" in the state does not play on a clean exit.
   else if (MANUAL_CLIPS.includes(prev.clip) && !MANUAL_CLIPS.includes(wanted) && GROUND.has(wanted) && landingResult(state) === "stumble" && state.landing !== prev.landingRef) wanted = "land_stumble";
+  // A bonk on the ground plays the impact recovery: the land clip, or the
+  // stumble for a fast hit. A bail holds, and the backward ride, a manual
+  // and a dance keep their clip.
+  else if (contact.bonk && GROUND.has(wanted) && !MANUAL_CLIPS.includes(wanted) && !state.backward && prev.clip !== "bail") wanted = contact.bonk;
   next.landingRef = state.landing ?? null;
   // A bail or a landing holds for its lock time before a ground clip.
   if (prev.lock > 0 && GROUND.has(wanted)) wanted = prev.clip;
@@ -290,7 +310,9 @@ export function stepAnim(prev, state, dt) {
   next.time = 0;
   next.lock = CLIPS[wanted].lock ?? 0;
   const fade = fadeFor(prev.clip, wanted);
-  return { anim: next, change: { from: prev.clip, to: wanted, fade } };
+  // `stretch` is 1, or RESPONSE.hardStretch for a hard landing: the renderer
+  // divides the clip rate and multiplies the lock by it.
+  return { anim: next, change: { from: prev.clip, to: wanted, fade, stretch } };
 }
 
 // The anim state for a skater that respawns (#231): the clip and the facing
@@ -299,7 +321,10 @@ export function stepAnim(prev, state, dt) {
 // turn from the old place.
 export function respawnAnim(state) {
   const clip = clipFor(state);
-  return { ...createAnimState(), clip, lock: 0, facing: facingFor(clip, state), prevYaw: state.yaw, prevSpeed: state.speed, prevTick: state.tick ?? null };
+  // The counters of the new state are the last values, so an old bonk or
+  // slide does not play on the first frame.
+  const response = stepResponse(createResponseState(), { stats: state.stats, grindMissed: state.grindMissed }).response;
+  return { ...createAnimState(), clip, lock: 0, facing: facingFor(clip, state), prevYaw: state.yaw, prevSpeed: state.speed, prevTick: state.tick ?? null, response };
 }
 
 // The model yaw offset: PI faces backward. The skater faces backward on the

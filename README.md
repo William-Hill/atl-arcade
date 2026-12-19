@@ -39,7 +39,7 @@ npm run build
 ## Rules
 
 - Prototype code never imports production code, and production never imports prototypes.
-- Use dependency versions published at least 7 days ago.
+- Use versions of npm and pip packages that were published at least 7 days ago. This rule does not apply to art, animation files, agent skills or desktop tools.
 - Record decisions in `docs/decisions.md`.
 
 ## Release

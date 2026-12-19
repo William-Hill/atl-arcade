@@ -46,6 +46,8 @@ export const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:l
 // with the street props as solid obstacles. `props` lists the placements
 // for the render. `{ props: false }` leaves the props out (the M1-03 level).
 // `placed`: the props, made before by levelProps(level) (in a worker, #98).
+// `propSeed`: the prop seed when the props are made here (src/sim/seed.js,
+// #485). 0 is the shipped placement.
 // A geodata level also gets the edge fence (edge-fence.js, #229): a wall a
 // short distance inside the bounds, so the skater cannot ride off the level.
 // `fence` is the fence rectangle for the render and the HUD, or null, and
@@ -58,10 +60,10 @@ export const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:l
 // has their tops and ramp faces in its ground and their edges in its
 // grindables. A rail at a mapped bicycle parking node is the rack: the rack
 // prop of that node is not in the props.
-export function createLevelEnv(level, { props = true, placed: made = null, reach = true } = {}) {
+export function createLevelEnv(level, { props = true, placed: made = null, reach = true, propSeed = 0 } = {}) {
   const geo = typeof level.format === "string" && level.format.startsWith("geo-level/");
   if (!geo) return { sampleGround: createGroundSampler(level), bounds: level.bounds, spawn: level.spawn, props: [], grindables: [], fence: null };
-  const placed = offSkateObjects(offPad(props ? (made ?? levelProps(level)) : [], level.skatepark), level.skateObjects);
+  const placed = offSkateObjects(offPad(props ? (made ?? levelProps(level, { seed: propSeed })) : [], level.skatepark), level.skateObjects);
   // The skater mesh reaches past the body radius (#286): the trees and the
   // lamps are wider by the reach pad, and each building wall has a skin of
   // the pad and the facade relief (the piers and the sills). `reach: false`

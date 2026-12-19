@@ -4934,3 +4934,19 @@ Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the
 
 NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
 
+## 2026-12-19 — The Ponce to Krog continuity check: what a break is, and how the ride runs (#477, desktop part)
+
+Scope: a new Playwright spec, ride plans, a pure ride check and a report. No game code changed. Report: `reports/ponce-krog-continuity/README.md`.
+
+Decisions:
+
+- A break is one of 4 things, with fixed limits in `src/playtest/continuity-check.js`: a stop (2 s with no brake input and less than 1 m of movement), a fall through the ground (more than 1 m under the ground, no ground, or a respawn), a short ride (the end is more than 2 m from the mapped end), and an art package in the `failed` state. A bonk or a slide that does not stop the skater is a contact, not a break. The report lists the contacts.
+- The rides use the plans of the earlier audit (`scripts/zones/continuity-routes.mjs`, PR #615): the 2 main legs, 6 turn-backs and 68 side paths. `scripts/zones/ponce-krog-plans.mjs` collects them and adds 5 carve turn-backs. Reason: the BRAKE turn of the earlier plans fails at z = -275 because of a controller rule (#725), and that result says nothing about the route. The carve turn-back shows that each boundary can be crossed back.
+- The spec uses the stepped capture clock at 12 frames for each second of game time, quality `phone`, and a 320 x 180 ride view. Reason: the software renderer of the cloud machine needs 2.5 s for one frame at quality `high` and 1280 x 720. With the stepped clock the ride does not change with the speed of the renderer. The pictures are the game canvas at 640 x 360.
+- `KNOWN_BREAKS` in the spec and in `src/playtest/ponce-krog-routes.test.js` names each break that has an issue. A new break fails the test, and a known break that is gone also fails the test. Reason: the spec must pass on `main` today, and the fix of #725 or #726 must remove its line.
+- The spec writes to the Playwright output directory. `CONTINUITY_OUT` selects another directory. Reason: a normal run must not change files of the checkout.
+- A visible object with no collider is not a break for the ride check, because the skater does not stop. The Freedom Parkway pier on the trail line (#724) was found in the pictures. `scripts/zones/ponce-krog-line-probe.mjs` is a ray sweep of the main trail line for such objects. It is a probe, not a test in the spec: the object names that are permitted on the line (for example a fact card) are not a stable list yet.
+
+Results (headless Chromium, SwiftShader software renderer, no real GPU): the 2 main legs are clean (2,043.7 m and 2,043.8 m, 0 bonk ticks); 10 of 11 turn-backs and 67 of 68 side paths are clean; the 2 fallback rides are the same as the loaded rides (0.0000 m). New issues: #724, #725, #726.
+
+NOT verified: see the list in `reports/ponce-krog-continuity/README.md` (the phone part, the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite).

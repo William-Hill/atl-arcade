@@ -6,6 +6,21 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Ponce to Krog continuity, desktop part (#477), 2026-12-19
+
+Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| Break rule: stop, fall through the ground, short ride, failed package | `src/playtest/continuity-check.js` | Vitest `continuity-check.test.js` |
+| Ride plans: 2 main legs, 11 turn-backs, 68 side paths | `scripts/zones/ponce-krog-plans.mjs` | Vitest `ponce-krog-routes.test.js` (pure controller) |
+| The rides in the game, the pictures, the fallback rides | `e2e/ponce-krog-continuity.spec.js` | Playwright, this spec only (software renderer, no real GPU) |
+| Ray sweep of the trail line | `scripts/zones/ponce-krog-line-probe.mjs` | 1 run; 1 world object on the line |
+
+New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer turn on the grade south of Ralph McGill), #726 (planter on the mapped west entry of the skatepark pad).
+
+NOT verified: the phone part (#469), the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite. #477 stays open.
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.

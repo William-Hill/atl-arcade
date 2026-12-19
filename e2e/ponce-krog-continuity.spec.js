@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { expect, test } from "@playwright/test";
 import { packageBreaks, rideBreaks } from "../src/playtest/continuity-check.js";
 import { projectOnLine } from "../src/playtest/trail-script.js";
@@ -27,8 +28,10 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 // makes the report from results.json.
 
 const KNOWN_BREAKS = {
-  "turn--275": { kinds: ["short"], issue: 0 },
-  "3-original-entry": { kinds: ["short", "stop"], issue: 0 },
+  // BRAKE and steer on the grade south of Ralph McGill does not turn the skater round.
+  "turn--275": { kinds: ["short"], issue: 725 },
+  // The mapped west entry of the skatepark pad runs into a planter.
+  "3-original-entry": { kinds: ["short", "stop"], issue: 726 },
 };
 
 const QUERY = "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1";
@@ -48,8 +51,7 @@ let meta = null;
 
 function loadPlans() {
   if (data) return data;
-  mkdirSync(OUT, { recursive: true });
-  const file = `${OUT}/plans.json`;
+  const file = `${mkdtempSync(`${tmpdir()}/ponce-krog-`)}/plans.json`;
   // The planner rides each path in the pure controller (about 20 s).
   execFileSync(process.execPath, ["scripts/zones/ponce-krog-plans.mjs", file], { stdio: "inherit" });
   data = JSON.parse(readFileSync(file, "utf8"));
@@ -359,7 +361,9 @@ test.describe("Ponce City Market to Krog Street continuity (#477)", () => {
             if (p) largest = Math.max(largest, Math.hypot(s.position[0] - p[0], s.position[1] - p[1], s.position[2] - p[2]));
           }
         }
-        results[name] = { ...result, name, group: "fallback", stopped: [...game.blocked].sort(), differenceFromLoaded: largest };
+        // A stopped package is the test condition here, not a break.
+        const breaks = result.breaks.filter((b) => b.kind !== "package");
+        results[name] = { ...result, name, group: "fallback", breaks, verdict: breaks.length ? "BREAK" : "CLEAN", stopped: [...game.blocked].sort(), differenceFromLoaded: largest };
         save();
         note(`${name}: ${game.blocked.size} package files stopped; the largest difference from the loaded ride is ${largest === null ? "not measured" : `${largest.toFixed(4)} m`}`);
       }
@@ -367,7 +371,7 @@ test.describe("Ponce City Market to Krog Street continuity (#477)", () => {
       for (const plan of plans) {
         const result = results[`fallback-${plan.name}`];
         // The base world carries the ride: no break without the packages.
-        expect(result.breaks.filter((b) => b.kind !== "package"), JSON.stringify(result.breaks)).toEqual([]);
+        expect(result.breaks, JSON.stringify(result.breaks)).toEqual([]);
         expect(result.meters).toBeGreaterThan(data.trailMeters - 10);
         if (result.differenceFromLoaded !== null) expect(result.differenceFromLoaded).toBeLessThan(0.01);
       }

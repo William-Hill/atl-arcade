@@ -29,7 +29,7 @@ p(`Commit \`${meta.commit}\`, run on ${meta.date.slice(0, 10)}. Renderer: \`${me
 p("## Rides");
 p("| Ride | Group | Game time (s) | Distance (m) | Bonk ticks | Slide ticks | Falls | Respawns | Crowd bumps | End error (m) | Frames with the skater out of view | Game time for each wall second (%) | Result | Pictures |",
   "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
-  ...list.map((r) => `| \`${r.name}\` | ${r.group}${r.zone ? ` ${r.zone}` : ""} | ${r.seconds.toFixed(1)} | ${r.meters.toFixed(1)} | ${r.bonks} | ${r.slides} | ${r.falls} | ${r.respawns} | ${r.bumps} | ${r.finishError.toFixed(2)} | ${r.outOfView} | ${rate(r)} | ${r.group === "fallback" ? (r.breaks.some((b) => b.kind !== "package") ? "**BREAK**" : "CLEAN") : verdict(r)} | ${r.group === "main" || r.group === "fallback" ? `${r.shots.length} (see below)` : shotLinks(r)} |`));
+  ...list.map((r) => `| \`${r.name}\` | ${r.group}${r.zone ? ` ${r.zone}` : ""} | ${r.seconds.toFixed(1)} | ${r.meters.toFixed(1)} | ${r.bonks} | ${r.slides} | ${r.falls} | ${r.respawns} | ${r.bumps} | ${r.finishError.toFixed(2)} | ${r.outOfView} | ${rate(r)} | ${verdict(r)} | ${r.group === "main" || r.group === "fallback" ? `${r.shots.length} (see below)` : shotLinks(r)} |`));
 
 const broken = list.filter((r) => r.group !== "fallback" && r.breaks.length);
 p("## Breaks");

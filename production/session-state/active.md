@@ -6,6 +6,28 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
+
+Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| `without` list of a block; the ledge is in `skipped` | `src/level/skate-placement.js`, `scripts/place-skate-objects.mjs`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js`; `node scripts/place-skate-objects.mjs --check` |
+| The measured 75.9 degrees, no grind target, a ride through the old position | `src/playtest/path-ledge-695.test.js` | Vitest (fails with the level data of `main`) |
+
+## Replays by seed (#485), 2026-12-19
+
+Branch `claude/clever-thompson-wozjsq` from `main`. Design: `docs/decisions.md`, 2026-12-19. No change to `src/sim/skate/grind.js` or the chase camera.
+
+| Part | Where | Verified |
+|---|---|---|
+| The one generator, the world seed, the prop seed | `src/sim/seed.js`, `src/level/geo/props.js`, `src/level/ground.js` | Vitest `src/sim/replay.test.js` |
+| The pure replay and its record | `src/sim/replay.js` | Vitest `src/sim/replay.test.js` (same seed two times, another seed, a changed crowd seed) |
+| The Ponce and Ralph McGill cases | `src/playtest/replay-cases.js` | Vitest `src/sim/replay.test.js` |
+| `?seed=<n>`, `__atl.runScript(script, { seed })`, `__atl.replay` | `src/main.js` | Playwright `e2e/replay-seed.spec.js` |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
 ## Skate objects out of the planting beds (#518), 2026-12-09
 
 Branch `claude/gracious-ride-aojebp` from `main` (train 2, lane L5). Design: `docs/decisions.md`, December 9, 2026. Rules: `docs/skate-object-placement.md`.

@@ -52,6 +52,9 @@
         "grindable": 6,
         "ramp": 1
       },
+      "without": {
+        "path-ledge:w310394974": "not a grind target: across the trail, over the snap angle (#695)"
+      },
       "objects": [
         {
           "id": "access-ramp:w431795703",
@@ -133,26 +136,6 @@
           "side": "right"
         },
         {
-          "id": "path-ledge:w310394974",
-          "rule": "path-ledge",
-          "kind": "ledge",
-          "model": "ledge_concrete_3m",
-          "feature": "w310394974",
-          "tags": {
-            "highway": "footway",
-            "name": "Beltline Access Line"
-          },
-          "position": [
-            -85.6,
-            13.52,
-            -809.91
-          ],
-          "yaw": -2.6137,
-          "station": 88,
-          "offset": 6.1,
-          "side": "left"
-        },
-        {
           "id": "park-planter:w187954728:2",
           "rule": "park-planter",
           "kind": "ledge",
@@ -208,6 +191,13 @@
         }
       ],
       "skipped": [
+        {
+          "rule": "path-ledge",
+          "feature": "w310394974",
+          "reasons": {
+            "not a grind target: across the trail, over the snap angle (#695)": 1
+          }
+        },
         {
           "rule": "rack-rail",
           "feature": "n10226559253",

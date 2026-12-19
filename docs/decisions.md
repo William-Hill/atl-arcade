@@ -4806,6 +4806,175 @@ Checks: `src/sim/skate/props-692.test.js` rides into every solid prop within 9 m
 
 NOT verified: a new Autopilot run with the train 3 prompt (the last acceptance item of #692); the feel of the glance with a person at the controls; the bonk sound and camera shake do not play on a glance (no new effect was added).
 
+## 2026-12-19 — The rail snap search needs no locality index; each grindable has a ground box (#486)
+
+Measure first. The level is the full `beltline-eastside` as `LEVELS["beltline-eastside"]()` loads it in Vitest: 262 grindables (199 curb ledges, 22 bench ledges, 22 skatepark edges, 19 skate object edges) with 5,799 points. The input script is 163,056 fixed approaches: 28,995 beside each point of each grindable (3 heights, 5 headings), 15,720 at the snap radius from each ground box (the places where the candidate test changes its answer), and 118,341 on a 4 m grid of the full level (most are misses). A candidate is a grindable that gets the search along its polyline.
+
+| | Before (`main` at `15a3891`) | After |
+|---|---|---|
+| Grindables with no ground box | 1 (the level object `zone3:skatepark`) | 0 |
+| Candidates for one query: p50 / p95 / max | 1 / 2 / 5 | 0 / 1 / 4 |
+| Candidates for one query: mean | 1.34 | 0.34 |
+| Polyline segments for one query: max | 197 | 196 |
+| Time of one query, p50 | 4.9 µs to 5.1 µs | 1.6 µs |
+| Time of one query, p95 | 17.4 µs to 19.6 µs | 12.9 µs to 14.1 µs |
+| Time of one query, p99 | 28.3 µs to 31.4 µs | 21.1 µs to 23.9 µs |
+| Time of one query, mean | 7.1 µs to 7.5 µs | 3.6 µs to 3.9 µs |
+
+The times are from 3 runs on a cloud machine (Intel Xeon 2.1 GHz, 4 cores, Node 22.23), not from a phone. Each time is the mean of 20 calls. The maximum of one query was 124 µs to 129 µs before and 90 µs to 213 µs after; it changes from run to run, so it is noise of the machine and not a property of the search.
+
+Decisions:
+
+- No x/z locality index (grid). The existing box filter already keeps the polyline search to 4 grindables at most. The scan of 262 boxes, with no candidate, is the 1.6 µs of the median query. A frame at 60 Hz is 16,667 µs, and a frame makes a small number of queries (the player, the one-button context, the NPC skaters). An index can save 1 µs to 2 µs for each query at most. This is not a measured cost, so the issue does not ask for the index.
+- `prepareGrindables()` gives each level object grindable a ground box. Before, such a grindable was a candidate for every query on the level: `zone3:skatepark` cost 16 segments in each query, and that was about two thirds of the median time.
+- The candidate test is the exported `isSnapCandidate()` in `src/sim/skate/grind.js`. `findSnap()` calls it. The snap angle rules, the height rules and the level data have no change.
+- `src/sim/skate/snap-candidates-486.test.js` holds the limits: 6 candidates and 330 polyline segments for one query (measured maximum 4 and 196), and no grindable with no box. If denser rail data goes over a limit, measure again before a new limit or an index.
+
+Checks: the same file compares `findSnap()` with a copy of the search of `main` at `15a3891` on all 163,056 approaches (the test asserts more than 5,000 snaps and more than 5,000 misses), again with the wider catch angle (#262), and with a search that has no box test at all on a smaller part of the same approaches. Grindable, position on the edge, direction and distance are equal in each case. `SNAP_PROFILE=1 npx vitest run src/sim/skate/snap-candidates-486.test.js --disable-console-intercept` prints the table numbers.
+
+NOT verified: the time on a phone or in a browser; the count of `findSnap()` calls in one frame of real play; a ride in the page (no Playwright spec ran, because this change adds and touches none); the separate "Ponce line" input of the issue text (the grid and the near set cover the full level, the Ponce trial line included, but no recorded ride was replayed).
+
+## 2026-12-19 — A SPIN press in the last 0.1 s of an air starts its dance on the roll-out; TRICK at the landing does not change (#482)
+
+Measure first. `src/sim/skate/style-landing-482.test.js` does one hop on flat ground at 6 m/s (the touchdown is 30 ticks after the jump press) and presses TRICK or SPIN on each tick from 14 ticks before the touchdown tick to 8 ticks after it. Offset 0 is the touchdown tick. One tick is 1/60 s. A press "with a direction" has a fresh direction at the press; a neutral press waits `dirAfter` (4 ticks) for one.
+
+Measured before (`main` at `15a3891`):
+
+| Press | Offsets with a result | Offsets with no result | Offsets with a penalty |
+|---|---|---|---|
+| SPIN, tap or hold | 0 and later: a dance | -14 to -1: the "air" message, no dance | none |
+| TRICK tap, with a direction | -14 to -6: a grab. 0 and later: a dance | -5 to -1: the grab is void (`landingGrace`) | none |
+| TRICK tap, neutral | -14 to -10: a grab. 0 and later: a dance | -9 to -1 | none |
+| TRICK hold, with a direction | 0 and later: a dance | -5 to -1 | -14 to -6: a stumble (GDD R10) |
+| TRICK hold, neutral | 0 and later: a dance | -9 to -1 | -14 to -10: a stumble (GDD R10) |
+
+- The accepted window for a dance started at the touchdown tick and had no early side. A SPIN press 1 tick (17 ms) before the touchdown was dropped. The jump has 6 ticks for the same press (`SKATE.jumpBuffer`) and the grind has 9 (`GRIND.buffer`).
+- No press from 5 ticks before the touchdown is punished. The only penalty is the stumble of a grab that is 6 ticks old or more and still held at the touchdown. That is the rule of R10, not a timing fault.
+
+Decisions:
+
+- SPIN gets a one-shot buffer, `TRICK.spinBuffer` = 0.1 s (6 ticks; min 0 / typical 0.1 / max 0.15; 0 turns it off). SPIN has no function in the air, so a SPIN press there can only be for the ground. The dance starts on the touchdown tick. A neutral press keeps its 4 ticks of direction time from the press, not from the touchdown.
+- The buffer ends with no dance after 0.1 s in the air, on a rail, at a stumble, in the air after a grind balance out (the bail air) and at a respawn. A roll-out under `STYLE.minSpeed` starts no dance and shows the "slow" message.
+- The "air" message for a SPIN press in the air now comes when the buffer ends (6 ticks later), not at the press, so a press that becomes a dance shows no refusal.
+- Owner decision 2026-12-19: the buffer stays on (0.1 s) in this change, before the player test that the issue names. The sweep is the evidence. `TRICK.spinBuffer` 0 turns it off.
+- TRICK does not change. A TRICK press in the air is a grab (R4), and #334 decided that a late grab gives no result. A buffer there needs a guess about what the player wanted. This stays open for the player test that the issue names.
+
+Measured after:
+
+| Press | Offsets with a result | Offsets with no result |
+|---|---|---|
+| SPIN, tap or hold, with a direction | -6 to -1: a dance at offset 0. 0 and later: a dance at the press | -14 to -7: the "air" message |
+| SPIN, tap or hold, neutral | -6 to -4: a dance at offset 0. -3 and later: a dance 4 ticks after the press | -14 to -7: the "air" message |
+| TRICK (all 4 rows) | no change | no change |
+
+Combo and beat, on a 100 BPM clock on the sim time: a SPIN press at each offset from -6 to -1 gives the same links as a press at offset 0 (Hop, then Toe Spin 36 ticks later, 160 points), with the same earned points, beat tag, beat offset, combo state and bank. One tap gives one dance and one link.
+
+Checks: full Vitest suite after the merge of `main` on 2026-12-19, 243 files, 3,341 tests pass and 1 is skipped (the sweep has 30 tests). No Playwright spec ran: this change adds and touches none.
+
+NOT verified: no human player checked the feel. The issue asks for a count of early style presses in a player test at Ponce; no such test ran, so the number of players who press SPIN early is not known. Not measured: a landing from a ramp, a drop or a grind exit in the sweep (the buffer has one unit test from a grind exit air); the touch layer and the gamepad in a browser; the HUD with the later "air" message; the one-button input layer (the test sends SPIN directly to the simulation).
+
+## 2026-12-19 — A GRIND hold near a rail with no snap starts no manual (#694)
+
+Source: `reports/autopilot/eastside-precheck-2026-12-17-run2/README.md`, finding 3. The distances in that report (0.56 m, 1.16 m, 3.85 m) are not verified.
+
+Cause: the manual rule of the trick input (GDD R8, `stepTricks()` in `src/sim/skate/trick-step.js`) read only one fact: no snap came in `manualDelay` (0.15 s) of the GRIND press. It did not read the distance to a rail. Thus a press for a rail that did not snap became a manual.
+
+Measured in the pure simulation before the fix (a roll at 9.3 m/s along a straight ledge, 1.7 m to its side, which is 0.5 m outside `snapRadius`; push and GRIND held):
+
+| Time after the press | With the GRIND hold | With push only |
+|---|---|---|
+| 0.15 s | The state is manual ("Manual"); push and brake go off | 10.5 m/s |
+| 1.33 s | 8.5 m/s, still in the manual | 11.9 m/s |
+| 1.43 s | The balance runs out: a stumble, 5.9 m/s, and 1 "Manual" link in the combo | 11.9 m/s |
+
+The result was the same at 2.05 m and 2.4 m to the side, and with no rail in the level.
+
+Decision (option 3 of the issue: no manual inside a set distance of a grind target):
+
+- At the tick where a GRIND hold would start a manual, the sim looks for a rail or a ledge near the skater (`nearRail()`). With one near, no manual starts. Push and brake stay on, the combo gets no link, and the skater loses no speed.
+- Near is the snap search with a wider range: `GRIND.nearRadius` (2.5 m) to the side in place of `snapRadius` (1.2 m), the same 1.3 m added to the height band, and any angle. The search runs at the skater and along the next `GRIND.nearAhead` (0.5 s) of travel, so a press on the approach counts. The edge must have `minAhead` m ahead, so an edge that the skater left behind does not count.
+- The missed hold is spent for a manual: a manual needs a new GRIND press. The hold still snaps if the rail comes in snap range.
+- The tick of the miss has `grindMissed: { id }` on the skater state, for a cue. No cue is drawn yet.
+- Not changed: the snap range and the snap angle; a manual far from every rail; the grind-to-manual link at a touchdown; a manual that is already in progress when a rail comes near; the one-button manual (a TRICK hold, which is not a GRIND press).
+- Option 1 (a larger snap range) was not used: it moves the limit but keeps the manual just outside it, and it changes every grind. Option 2 (a cue only) keeps the speed loss.
+
+Cost: a manual cannot start next to a rail or a ledge. On the Eastside level, 11.6% of the sample points on the streets and the trail (2 m apart, at the center and 1.5 m to each side) are inside 2.5 m of a grindable at any angle; 9.4% are inside the 1.2 m snap radius at any angle. On the center line of the trail the figure is 0%. The 0.5 s of travel ahead adds to this at speed and is not in the figure.
+
+Checks: `src/sim/skate/missed-grind-694.test.js` (13 tests; 8 fail without the fix): a hold 0.5 m, 0.85 m and 1.2 m outside the snap range, a press 4 m before a ledge, a rail inside the radius at a 65 degree angle, the later snap, the spent hold, and the manual with no rail, with a rail 2.6 m or 30 m to the side, 30 m ahead, and behind. `e2e/missed-grind-694.spec.js` plays one ride beside the dock ledge (`dock-ledge:w741961703`, 2 m to the side) and one manual on the trail in the page. Full Vitest suite: 3,319 tests pass.
+
+NOT verified: a new Autopilot run; the feel with a person at the controls; that the three misses of the report were of this kind (the 3.85 m miss is outside `nearRadius` unless it was on the approach); `nearRadius` and `nearAhead` are first values with no playtest; the full Playwright suite did not run.
+
+Owner choice (2026-12-19): keep option 3.
+
+## 2026-12-19 — Path ledge `w310394974` is out of the first Ponce block (#695)
+
+Measure, from the level data on `main` at `15a3891`: the two grind edges of `path-ledge:w310394974` were 75.9 degrees from the trail direction at their station (88.0 m, 6.1 m east of the trail center). The snap limit is 60 degrees (`GRIND.minAlongDot`, 0.5). The 61 to 76 degrees of the Autopilot report is thus correct at its upper value.
+
+Cause: the `path-ledge` rule puts the seat wall along the path, at the path point nearest to the trail. Way `w310394974` is a loop of 5 points, and it meets the trail almost square at that point. This is a fault of the placement, not of the snap rules.
+
+Positions that were tested for a move, with the clearance checks of the solver:
+
+| Position | Result |
+|---|---|
+| Along the path, where the path is 37 degrees or less from the trail | One clear position: station 81.3 m, 17.4 m east, 16.3 degrees from the trail. The scripted lap ground it in the pure simulation. In the page (Playwright, software GPU) the position is in the timber porch of the trail art at Ford Factory Lofts. The art has no collider, so the solver cannot see it. Rejected. |
+| Along the trail, at each path point 10 m or less from the trail | No clear position. This rule also moved `path-ledge:w431795702` and the rack rail, and planter 1 had no position. Rejected. |
+| Along the trail, each 1 m of stations 66 to 112, 3 m to 14 m east | No clear position: planting beds, the path, and ground that is not flat (a bank). |
+| 20 to 45 degrees from the trail, stations 60 to 115, 3 m to 16 m east | Clear positions only 7.8 m or more from the path (near station 97, 12 m east), or 15 m from the trail by the porch. Not at the mapped path. The art there was not checked. |
+
+Decisions (the owner chose them on 2026-12-19, from 3 options each):
+
+- `path-ledge:w310394974` is out of the block. It is not an object and not a grind target. `BLOCKS[0].without` in `scripts/place-skate-objects.mjs` names it with its reason, and the solver writes it to the `skipped` list of `skate-objects.json`. No other object moved.
+- The block now has 6 grindable objects (1 rail and 5 ledges) and 1 ramp, on 5 mapped features. This is the minimum of `least`.
+- The variety check of #518 is relaxed: 4 or more mapped features for the grindable objects (5 before), and the park way has no more than half of them (less than half before). The park way has 3 of 6. This gives back a part of the gain of #518.
+- The snap rules do not change. `src/sim/skate/grind.js` has no edit.
+- `path-ledge:w431795702` stays, 89.0 degrees across the trail. A rider gets to it from its path, and the Playwright rides of `jump-windows` and `ponce-camera` use it as a curb. It is not in the scope of #695.
+- The scripted lap does not change: the rack rail, planter 2, and planter 3.
+
+Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the level data (the rule with no `without` list), finds no object and no grind target for the way in the level, and rides from the trail center at station 76 through the old position with GRIND held: no snap, no bonk, no fall. The 3 tests fail with the level data of `main`. `src/level/skate-placement.test.js` has a test of the `without` list. `node scripts/place-skate-objects.mjs --check` passes. Full Vitest suite: 3,315 tests pass, 1 skipped. The two stored pictures of the ledge in `e2e/__screenshots__/` are deleted.
+
+NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
+
+## 2026-12-19 — One seed module and a replay record: the crowd, the props and the skate replays repeat by seed (#485)
+
+Audit: the simulation under `src/sim/` and the placement under `src/level/` had no `Math.random` and no clock. Each system had a seeded generator already, but there were three copies of it (`styles.js`, `crowd.js`, `weather.js`), two URL seeds with no common value (`?npcseed`, `?carseed`), and no record to compare two runs. Two inputs of the page did not come from a seed or from the script:
+
+| Input | Where it reached the simulation | Effect on a replay |
+|---|---|---|
+| The camera position | `focus` of `stepCrowd()`, `stepTraffic()`, `stepPeds()` and `stepNpcSkaters()` in `src/main.js` | The far-step stride of an agent and the center of the walker pool change with the camera, and the camera moves with the render frames and the mouse. |
+| The audio beat clock | `stepRun()` (the on-beat bonus) and `stepNpcSkaters()` (the dance start) | The score and the move tags change with wall time when the beat runs. |
+
+`Math.random` stays in the audio noise buffers and in the rain streak offsets (`src/audio/`, `src/render/rain.js`). They do not reach the simulation.
+
+Decisions:
+
+- `src/sim/seed.js` holds the one generator: `seededRandom()` (mulberry32) and `hash32()` (FNV-1a). `styles.js` and `crowd.js` export the same functions again, and `weather.js` uses it, so no draw of a shipped system changed.
+- One world seed. `worldSeeds(seed, over)` gives `{ seed, crowd, peds, traffic, props }`. The crowd, the walkers and the traffic take the world seed, and a caller can set one apart. The page reads `?seed=<n>`; `?npcseed` and `?carseed` stay and set one system apart. Seed 1 is the world that the game ships.
+- The prop seed is apart and its default is 0. `streetProps()`, `levelProps()` and `createLevelEnv({ propSeed })` receive it as a parameter. Seed 0 adds no text to the hash keys, so the shipped placement keeps its draws. The world seed does not change the props: the skate objects (`skate-objects.json`), the planting bed rings and the approach art were made for the placement of seed 0. The page always uses prop seed 0; another prop seed is for the pure replay and for tests only.
+- `src/sim/replay.js` is the pure replay. `createReplayWorld(level, { seed, seeds })` makes the systems as `src/main.js` makes them, and `runReplay(world, { script, start })` returns the record: `{ v, build, location, seed, dt, start, initial, trace, events, final, digest }`. A snapshot has the skater, the crowd, the cars (parked and moving), the walkers and the props, with values to 1 mm. Each thing has a stable id: the crowd index, `car:<n>` and `parked:<n>`, the walker index, and `<kind>@<x>,<z>` for a prop. `replayDiff(a, b)` lists the parts that differ.
+- In a replay the skater position is the one viewer (`focus`) and there is no beat. `window.__atl.runScript(script, { position, yaw, seed, location })` does the same in the page when `seed` is given, and `__atl.replay` then gives the record. With no `seed`, `runScript()` works as before, so the specs of the other sessions do not change. `seed` must be the page seed: the crowd view and the car view are made at load for that world, so another seed is refused with a message that names `?seed=<n>`.
+- `src/playtest/replay-cases.js` has the two named cases on the Eastside Trail: `ponce` (south from Ponce City Market, 900 ticks) and `ralph-mcgill` (north over the bridge `w83291376`, 1200 ticks). Each is a start and a fixed input script with three jumps.
+
+Checks: `src/sim/replay.test.js` (18 tests) plays each case two times with seed 1 and gets the same snapshots, events, digest and full skater state. Seed 2 gives another crowd, other cars and other walkers with the same props. Crowd seed 77 alone gives another crowd, and the ride has no fall, no bonk and no respawn and ends on the ground; the skater part is the same, because the crowd gives way and does not push her. Prop seed 7 gives other props, the same each time. `e2e/replay-seed.spec.js` plays 480 ticks of the Ponce case two times in the page with `?seed=3`, with a camera drag (which also starts the beat) between the runs, and gets the same digest. Full Vitest suite: 3,324 tests pass.
+
+Remaining variation:
+
+- A `runScript()` with no `seed` still reads the camera and the beat clock, as before.
+- A snapshot value has 1 mm steps. The simulation uses `Math.sin`, `Math.atan2` and `Math.hypot`; another JavaScript engine can round them in a different way, and a long ride can then differ.
+- The record of the page and the record of the pure replay are not the same record: the page has the walker count of its quality tier, the fact cards, the goals and the trick set of its controls.
+- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot or in the pure replay, and the crowd and the walkers look ahead at them. So a seeded `runScript()` is refused on a page with `?skaters=1` (the default is off). The weather seed is not part of the world seed.
+
+NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.
+
+## 2026-12-19 — The 7-day rule applies to packages only
+
+Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages that we install. It does not apply to art, animation files, agent skills or desktop tools.
+
+- Origin: an agent wrote the rule in the first agent guide of `open-data-atl` (2026-10-27, commit `461e02d`), and a Claude session copied it into this repository (2026-10-30). The owner did not ask for it. The old text said "dependency versions", and the tool sweeps also applied it to tools, skills and asset files.
+- Reason to keep it for packages: a harmful package version is often found and removed in its first days.
+- A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
+- Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
+- The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
+
 ## 2026-12-19 — Reduced motion gets a slow camera lead; a tree volume at the skater does not pull the camera on her; the turn-back fix of #636 comes to `main` (#474)
 
 The open part of #474 on `main`, measured with a 60 Hz replay of the six Ponce rides through the follow camera (`src/render/follow-camera-ponce.test.js`: the level, the Rapier walls, the trees and the fence of the page, no browser):

@@ -122,6 +122,17 @@ describe("the rules", () => {
     expect(place([{ ...path({}), points: [[-60, 40], [-30, 40]] }]).objects).toEqual([]);
   });
 
+  it("keeps an object out of the block when a decision names it (#695)", () => {
+    const path = { id: "w1", tags: { highway: "footway" }, points: [[-30, 40], [-2, 40]], closed: false, width: 2 };
+    const rack = node("n1", -6, 60, { amenity: "bicycle_parking" });
+    const without = { "path-ledge:w1": "not a grind target" };
+    const { objects, skipped } = placeSkateObjects({ level: LEVEL, env: envWith(), features: [path, rack], manifest: MANIFEST, block: { ...BLOCK, without } });
+    expect(objects.map((o) => o.id)).toEqual(["rack-rail:n1"]);
+    expect(skipped).toEqual([{ rule: "path-ledge", feature: "w1", reasons: { "not a grind target": 1 } }]);
+    // With no decision the path has its seat wall.
+    expect(place([path, rack]).objects.map((o) => o.id)).toEqual(["path-ledge:w1", "rack-rail:n1"]);
+  });
+
   it("places the seat walls first, so a rail at a rack moves from a path", () => {
     expect(RULES[0].id).toBe("path-ledge");
   });

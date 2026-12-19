@@ -74,6 +74,12 @@ The constants are in `PLACEMENT` in `src/level/skate-placement.js`. The output f
 
 A feature with no clear candidate is in the `skipped` list of the output, with the count of each failure reason.
 
+## Objects that a decision keeps out
+
+A block can have a `without` list in `BLOCKS` (`scripts/place-skate-objects.mjs`): `{ "<rule>:<feature id>": reason }`. The solver places no object for that rule and feature. The feature is in the `skipped` list of the output with the reason.
+
+A rider cannot snap to an edge that is more than 60 degrees from the heading (`GRIND.minAlongDot`). The `path-ledge` rule puts a seat wall along its path, and a footpath frequently meets the trail almost square. Such a seat wall is not a grind target for a rider on the trail. `path-ledge:w310394974` (75.9 degrees) is in the `without` list of the first block. `path-ledge:w431795702` (89.0 degrees) stays: a rider gets to it from its path, and the Playwright rides use it as a curb.
+
 ## Result for the first Ponce block
 
 | Object | Model | Mapped feature | Along the block | From the trail |
@@ -82,15 +88,15 @@ A feature with no clear candidate is in the `skipped` list of the output, with t
 | `path-ledge:w431795702` | `ledge_concrete_3m` | Beltline Access Line footpath, way 431795702 | 16.2 m | 8.2 m, west |
 | `rack-rail:n10226559258` | `rail_flatbar_3m` | Bicycle parking, node 10226559258 | 20.8 m | 4.4 m, west |
 | `park-planter:w187954728:1` | `ledge_planter` | BeltLine corridor park, way 187954728 | 30.0 m | 8.5 m, west |
-| `path-ledge:w310394974` | `ledge_concrete_3m` | Beltline Access Line footpath loop, way 310394974 | 88.0 m | 6.1 m, east |
 | `park-planter:w187954728:2` | `ledge_planter` | BeltLine corridor park, way 187954728 | 92.0 m | 6.5 m, west |
 | `park-planter:w187954728:3` | `ledge_planter` | BeltLine corridor park, way 187954728 | 138.0 m | 9.5 m, west |
 | `dock-ledge:w741961703` | `ledge_concrete_6m` | 725 Ponce, building way 741961703 | 157.4 m | 7.8 m, east |
 
-The block has 7 grindable objects (1 rail and 6 ledges) and 1 ramp, on 6 mapped features. The park way has 3 of the 7 grindable objects.
+The block has 6 grindable objects (1 rail and 5 ledges) and 1 ramp, on 5 mapped features. The park way has 3 of the 6 grindable objects.
 
 Skipped features:
 
+- `path-ledge:w310394974` (Beltline Access Line footpath loop). A decision keeps it out of the block (#695): the rule put the seat wall 75.9 degrees across the trail, over the 60 degree snap limit, and the path has no clear position along the trail. See "Objects that a decision keeps out".
 - `rack-rail:n10226559253` (bicycle parking, capacity 46). The node is on a sidewalk junction on a slope.
 - `handrail-rail:w431795700` (steps with three handrails). Paths are on each side of the steps.
 - `stair-ledge:w1118174882` (steps to North Avenue). The ground is an embankment.

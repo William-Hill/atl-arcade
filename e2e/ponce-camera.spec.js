@@ -8,7 +8,8 @@ import { CASE_NAMES, cameraRide } from "./ponce-camera-rides.js";
 //
 //   base     ?camlead=0: the camera before #474
 //   lead     the camera of #474
-//   reduced  the camera of #474 with prefers-reduced-motion
+//   reduced  the camera of #474 with prefers-reduced-motion: a slow lead
+//            (0.25 rad/s, owner decision of 2026-12-19)
 //
 // The page replays the input scripts of the pure simulation tick for tick.
 // The test reads `__atl.cameraFeature` on each frame: the next skate feature,
@@ -95,8 +96,13 @@ const round = (v, n = 3) => Number(v.toFixed(n));
 // The numbers of one ride. The approach window: the frames with the object
 // of the ride as the next feature, 2.5 m or more ahead and within 0.6 rad of
 // the heading, with the skater on the ground.
+// One sample for each tick: while the page holds the frame of the picture,
+// the watch loop reads that tick 5 or 6 times, and one frame was then one
+// quarter of the window.
 function measure(ride, got) {
-  const window = got.feature.filter((f) => f.object === ride.object && f.state === "rolling" && f.distance >= 2.5 && Math.abs(f.bearing) < 0.6);
+  const ticks = new Set();
+  const once = got.feature.filter((f) => !ticks.has(f.tick) && ticks.add(f.tick));
+  const window = once.filter((f) => f.object === ride.object && f.state === "rolling" && f.distance >= 2.5 && Math.abs(f.bearing) < 0.6);
   const share = (key) => (window.length ? window.filter((f) => f[key] >= 0.5).length / window.length : 0);
   // The camera and a blocker on its ray. The ray starts 1 m over the feet
   // (the pivot). The camera is nearer to the pivot than the blocker.
@@ -163,9 +169,10 @@ async function tier(page, name, query) {
       expect(m.cameraPastBlocker, `${label}: frames with the camera past a blocker`).toBe(0);
       expect(m.cameraLow, `${label}: frames with the camera under the skater`).toBe(0);
       expect(m.skaterOffScreen, `${label}: frames with the skater off the screen`).toBe(0);
-      expect(m.windowFrames, `${label}: frames with the object as the next feature`).toBeGreaterThan(10);
-      // No lead before #474, and no lead with reduced motion.
-      if (variant.name !== "lead") expect(m.maxLead, label).toBe(0);
+      expect(m.windowFrames, `${label}: frames with the object as the next feature`).toBeGreaterThanOrEqual(10);
+      // No lead before #474. The lead has a limit in each variant.
+      if (variant.name === "base") expect(m.maxLead, label).toBe(0);
+      expect(m.maxLead, label).toBeLessThanOrEqual(0.42 + 1e-6);
     }
   }
   writeFileSync(`${OUT}/metrics-${name}.json`, `${JSON.stringify({ tier: name, query, rides: rides.map((r) => ({ name: r.name, object: r.object, start: r.start, ticks: r.ticks, shot: r.shot })), result }, null, 2)}\n`);
@@ -189,6 +196,9 @@ async function tier(page, name, query) {
   expect(result.base.approach.clear, `${name}: the base camera hides the rail`).toBeLessThan(0.8);
   expect(result.lead.approach.clear, `${name}: the lead shows the rail`).toBeGreaterThanOrEqual(0.9);
   expect(result.lead.approach.maxLead).toBeGreaterThan(0.1);
+  // Reduced motion: the slow lead shows more of the rail than no lead.
+  expect(result.reduced.approach.maxLead, `${name}: the reduced-motion lead`).toBeGreaterThan(0.1);
+  expect(result.reduced.approach.clear, `${name}: the slow lead shows the rail`).toBeGreaterThanOrEqual(result.base.approach.clear + 0.2);
   expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
 }
 

@@ -1,6 +1,6 @@
 # Ponce City Market to Krog Street continuity, desktop part (#477)
 
-Run on 2026-12-19. Game code: `main` at `2e244e7f`. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
+Run on 2026-12-19. Game code: `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). The spec was not run again on that revision. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
 
 ## Result
 
@@ -82,4 +82,4 @@ node scripts/zones/ponce-krog-report.mjs
 npx vitest run src/playtest/continuity-check.test.js src/playtest/ponce-krog-routes.test.js
 ```
 
-`CONTINUITY_ONLY='^3-'` rides a part of the plans. The full spec takes about 1.2 hours on the software renderer. For the ray sweep, start `npx vite --config e2e/vite-e2e.config.js --port 5199 --strictPort`, then run `node scripts/zones/ponce-krog-line-probe.mjs out.json`.
+`CONTINUITY_ONLY='^3-'` rides a part of the plans. The full spec takes about 1.3 hours on the software renderer. For the ray sweep, start `npx vite --config e2e/vite-e2e.config.js --port 5199 --strictPort`, then run `node scripts/zones/ponce-krog-line-probe.mjs out.json`.

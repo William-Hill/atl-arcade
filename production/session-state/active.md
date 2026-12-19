@@ -21,6 +21,20 @@ New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer
 
 NOT verified: the phone part (#469), the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite. #477 stays open.
 
+## Distant NPC decisions: measured, no time-slice (#496), 2026-12-19
+
+Branch `claude/adoring-ritchie-ftm4nz` from `main` (label `playable-now`). Result and numbers: `docs/decisions.md`, 2026-12-19. The step logic of the crowd and the walkers has no change.
+
+| Part | Where | Verified |
+|---|---|---|
+| The phase probe (decide, proximity, move, other) | `src/sim/phase-cost.js`, optional `probe` in `src/sim/npc/crowd.js` and `src/sim/peds.js` | Vitest `src/sim/phase-cost.test.js` |
+| `probes`, `far` and `afterStep` of the replay | `src/sim/replay.js` | Vitest `src/sim/phase-cost.test.js` (same digest with a probe) |
+| The bench | `scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) | A run in Node on the cloud machine |
+| The far-step of #189 near the player, and no jump | `src/sim/far-step-replay.test.js` | Vitest (5 tests) |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.
@@ -29,6 +43,17 @@ Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: 
 |---|---|---|
 | `without` list of a block; the ledge is in `skipped` | `src/level/skate-placement.js`, `scripts/place-skate-objects.mjs`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js`; `node scripts/place-skate-objects.mjs --check` |
 | The measured 75.9 degrees, no grind target, a ride through the old position | `src/playtest/path-ledge-695.test.js` | Vitest (fails with the level data of `main`) |
+
+## Replays by seed (#485), 2026-12-19
+
+Branch `claude/clever-thompson-wozjsq` from `main`. Design: `docs/decisions.md`, 2026-12-19. No change to `src/sim/skate/grind.js` or the chase camera.
+
+| Part | Where | Verified |
+|---|---|---|
+| The one generator, the world seed, the prop seed | `src/sim/seed.js`, `src/level/geo/props.js`, `src/level/ground.js` | Vitest `src/sim/replay.test.js` |
+| The pure replay and its record | `src/sim/replay.js` | Vitest `src/sim/replay.test.js` (same seed two times, another seed, a changed crowd seed) |
+| The Ponce and Ralph McGill cases | `src/playtest/replay-cases.js` | Vitest `src/sim/replay.test.js` |
+| `?seed=<n>`, `__atl.runScript(script, { seed })`, `__atl.replay` | `src/main.js` | Playwright `e2e/replay-seed.spec.js` |
 
 NOT verified: see the entry in `docs/decisions.md`.
 

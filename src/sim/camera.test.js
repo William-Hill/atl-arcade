@@ -554,20 +554,31 @@ describe("framingFor (portrait framing)", () => {
 });
 
 // #474: a low crown over the skater, or the clearance of a trunk beside her,
-// starts a hit at the pivot. The bark test ignores both.
-it("canopyDistance with bark only: no crown and no trunk clearance", () => {
-  const v = [{ crown: { center: [0, 3, 0], radii: [3, 2, 3] }, trunk: { x: 0, z: 0, r: 0.5, bark: 0.15, y0: 0, y1: 3 } }];
+// starts a hit at the pivot. With `near`, only the bark of that tree stops the ray.
+it("canopyDistance with `near`: a volume at the start of the ray stops it only at its bark", () => {
+  const tree = (x) => ({ crown: { center: [x, 3, 0], radii: [3, 2, 3] }, trunk: { x, z: 0, r: 0.5, bark: 0.15, y0: 0, y1: 3 } });
+  const v = [tree(0)];
   // A pivot 0.9 m from the trunk and below the crown: the ray up and back to the camera goes into the crown at once.
   const pivot = [0.9, 0.95, 0.6];
   const cam = [-5, 2.8, 0.6];
   expect(canopyDistance(pivot, cam, v)).toBeLessThan(1);
-  expect(canopyDistance(pivot, cam, v, true)).toBe(Infinity);
-  // A ray beside the trunk: in the clearance, but not in the bark.
-  expect(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v)).toBeCloseTo(3.6, 9);
-  expect(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v, true)).toBe(Infinity);
+  expect(canopyDistance(pivot, cam, v, 1.2)).toBe(Infinity);
+  // A ray that starts 0.2 m from the trunk clearance: in the clearance, but not in the bark.
+  expect(canopyDistance([-0.7, 1, 0.3], [4, 1, 0.3], v)).toBeCloseTo(0.3, 9);
+  expect(canopyDistance([-0.7, 1, 0.3], [4, 1, 0.3], v, 1.2)).toBe(Infinity);
   // The bark still stops the camera.
-  expect(canopyDistance([-4, 1, 0], [4, 1, 0], v, true)).toBeCloseTo(3.85, 9);
-  expect(createCanopyIndex(v).distance([-4, 1, 0], [4, 1, 0], true)).toBeCloseTo(3.85, 9);
+  expect(canopyDistance([-0.7, 1, 0], [4, 1, 0], v, 1.2)).toBeCloseTo(0.55, 9);
+  expect(createCanopyIndex(v).distance([-0.7, 1, 0], [4, 1, 0], 1.2)).toBeCloseTo(0.55, 9);
+  // A volume farther than `near` stops the ray as before.
+  expect(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v, 1.2)).toBeCloseTo(canopyDistance([-4, 1, 0.3], [4, 1, 0.3], v), 9);
+  // Two trees on the ray: the exception is for the near tree only. The
+  // crown of the second tree, 8 m behind, still stops the camera.
+  const two = [tree(0), tree(-8)];
+  const far = canopyDistance(pivot, [-12, 4.4, 0.6], [tree(-8)]);
+  expect(far).toBeGreaterThan(1.2);
+  expect(far).toBeLessThan(Infinity);
+  expect(canopyDistance(pivot, [-12, 4.4, 0.6], two)).toBeLessThan(1);
+  expect(canopyDistance(pivot, [-12, 4.4, 0.6], two, 1.2)).toBeCloseTo(far, 9);
 });
 
 it("canopyNear: the closest camera distance on a wide screen, 2 m on a tall screen", () => {

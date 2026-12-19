@@ -301,11 +301,10 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
   // (Rapier), the edge fence and the tree canopies.
   function blockers(pivot, position) {
     const wall = Math.min(wallDistance({ position }, pivot), fenceRayDistance(fence, pivot, position));
-    let leaves = canopyOn && canopy.count ? canopy.distance(pivot, position) : Infinity;
     // A tree volume very near the pivot: the skater is at the edge of a low
-    // crown or of the clearance of a trunk. The volume would put the camera
-    // on her, so only the bark stops the camera there (#474).
-    if (leaves < canopyNear(camera.aspect)) leaves = canopy.distance(pivot, position, true);
+    // crown or of the clearance of a trunk. That volume would put the camera
+    // on her, so only its bark stops the camera (#474).
+    const leaves = canopyOn && canopy.count ? canopy.distance(pivot, position, canopyNear(camera.aspect)) : Infinity;
     return { wall, leaves, distance: Math.min(wall, leaves) };
   }
 

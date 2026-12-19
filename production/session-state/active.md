@@ -18,6 +18,20 @@ Branch `claude/optimistic-babbage-efq7pn` from `main` (label `playable-now`). De
 | 20 s of wall time for a package that loads at the end of a ride | `e2e/ponce-krog-continuity.spec.js` | The same Playwright run |
 
 NOT verified: see the report.
+
+## The camera in a tree on the side path `1-comparison` (#731), 2026-12-19
+
+Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Pictures: `reports/camera-crown-731/`.
+
+| Part | Where | Verified |
+|---|---|---|
+| A crown at the skater holds the camera at `canopyNear()` when the camera point is in the crown | `canopyDistance(..., near, hold)` in `src/sim/camera.js` | Vitest `camera.test.js` |
+| The follow camera asks for the hold, also for a camera that the clip pulled in | `src/render/follow-camera.js` | Vitest `follow-camera-ponce.test.js` (replay of the ride, 2 screens, 6 frame rates) |
+| The line of #731 is removed from `KNOWN_VIEWS` | `e2e/ponce-krog-continuity.spec.js` | Playwright, zone 1 side rides (`CONTINUITY_ONLY='^1-'`): 6 of 6 clean, no hidden picture |
+| The results of #474 stay | `e2e/ponce-camera.spec.js` | Playwright: 2 passed in 27.2 min (desktop tier and phone tier); `reports/ponce-camera-474/` has no change |
+
+NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
 ## A held BRAKE holds a stopped skater on a grade (#725), 2026-12-19
 
 Branch `claude/focused-feynman-ett8yi` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19.
@@ -43,6 +57,18 @@ Branch `claude/awesome-mendel-2ray7j` from `main` (label `playable-now`). Design
 Result: the trim removes 33.6 % of the effect fragments of the sequence on the phone tier with no change of the picture. The dust cap is a switch, not a default. The outline has no change.
 
 NOT verified: a physical phone (#476, #469), a real GPU, a ride of the game, the NPC outlines, the pbr look and the high tier in the browser, real skaters, the full Playwright suite. #495 stays open.
+
+## Freedom Parkway pier off the Eastside trail (#724), 2026-12-19
+
+Branch `claude/vibrant-turing-h4znrb` from `main` (label `playable-now`). Cause and design: `docs/decisions.md`, 2026-12-19. Pictures: `docs/fixes/724/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The ground paths under the decks | `src/level/geo/bridge-clearance.js`, `scripts/assets/bridge-clearance.mjs`, `assets/landmarks/bridge-clearance.json` | Vitest `bridge-clearance.test.js` |
+| Bents keep the paths clear; the model built again | `scripts/blender/landmarks.py`, `assets/landmarks/bridge-freedom-parkway/` | Vitest (the `supports` of `landmarks-build.json`); Playwright `e2e/freedom-pier-724.spec.js` (ray sweep, software renderer) |
+| Before and after pictures | `scripts/zones/freedom-pier-shots.mjs`, `docs/fixes/724/` | 28 pictures of each state |
+
+NOT verified: the Blender program (the build ran in the `bpy` module), a real GPU, a phone, quality `high`, the full Playwright suite. Found, not changed: `sites.json` is not what `landmark-sites.mjs` writes now; the three trail bridge models have columns in the street under them.
 
 ## Ponce to Krog continuity, desktop part (#477), 2026-12-19
 

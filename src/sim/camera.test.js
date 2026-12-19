@@ -581,6 +581,42 @@ it("canopyDistance with `near`: a volume at the start of the ray stops it only a
   expect(canopyDistance(pivot, [-12, 4.4, 0.6], two, 1.2)).toBeCloseTo(far, 9);
 });
 
+// #731: the side path `1-comparison` of the first Ponce block goes through a
+// crown at head height (tree at x -43.25, z -722.43; the path is 3.3 m over
+// the foot of the tree). The `near` exception let the camera stay in the
+// leaves, 7 m from the skater.
+it("canopyDistance with `near`: a camera point in the crown at the skater stops at `near` (#731)", () => {
+  const tree = { crown: { center: [-43.25, 16.438, -722.43], radii: [4.41, 3.528, 4.41] }, trunk: { x: -43.25, z: -722.43, r: 0.543, bark: 0.243, y0: 10.93, y1: 16.438 } };
+  const v = [tree];
+  // The skater comes out of the crown to the west. The camera point is 7.5 m behind her, in the crown.
+  const pivot = [-46.77, 15.22, -724.68];
+  const cam = [-39.29, 17.0, -723.8];
+  expect(insideVolume(tree, cam)).toBe(true);
+  expect(canopyDistance(pivot, cam, v)).toBeLessThan(0.1);
+  expect(canopyDistance(pivot, cam, v, 1.2)).toBeCloseTo(1.2, 9);
+  expect(canopyDistance(pivot, cam, v, 2)).toBeCloseTo(2, 9);
+  expect(createCanopyIndex(v).distance(pivot, cam, 1.2)).toBeCloseTo(1.2, 9);
+  // `hold`: the stop distance, when it is not `near` (the follow camera adds its clip margin).
+  expect(canopyDistance(pivot, cam, v, 1.2, 1.5)).toBeCloseTo(1.5, 9);
+  expect(createCanopyIndex(v).distance(pivot, cam, 1.2, 1.5)).toBeCloseTo(1.5, 9);
+  // The skater is in the crown, and the camera point also.
+  const within = [-45.67, 15.19, -724.62];
+  const behind = [-39.21, 16.36, -724.0];
+  expect(insideVolume(tree, within)).toBe(true);
+  expect(insideVolume(tree, behind)).toBe(true);
+  expect(canopyDistance(within, behind, v)).toBe(Infinity);
+  expect(canopyDistance(within, behind, v, 2)).toBeCloseTo(2, 9);
+  // A camera point nearer than `near` stays where it is.
+  expect(canopyDistance(pivot, [-45.7, 15.5, -724.55], v, 1.2)).toBe(Infinity);
+  // A ray that goes through the crown and out of it (#474) does not stop.
+  const past = [-46.77 + (cam[0] + 46.77) * 2, 15.22 + (cam[1] - 15.22) * 2, -724.68 + (cam[2] + 724.68) * 2];
+  expect(insideVolume(tree, past)).toBe(false);
+  expect(canopyDistance(pivot, past, v, 1.2)).toBe(Infinity);
+  // The bark of the trunk still stops the camera before `near`.
+  const low = { crown: { center: [0, 3, 0], radii: [3, 2, 3] }, trunk: { x: 0, z: 0, r: 0.5, bark: 0.15, y0: 0, y1: 3 } };
+  expect(canopyDistance([-0.7, 1.2, 0], [1.5, 2.4, 0], [low], 1.2)).toBeLessThan(0.7);
+});
+
 it("canopyNear: the closest camera distance on a wide screen, 2 m on a tall screen", () => {
   expect(canopyNear(16 / 9)).toBe(1.2);
   expect(canopyNear(393 / 852)).toBe(2);

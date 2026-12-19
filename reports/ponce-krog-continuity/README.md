@@ -1,6 +1,6 @@
 # Ponce City Market to Krog Street continuity, desktop part (#477)
 
-Run on 2026-12-19. The work started on `main` at `2e244e7f`. `main` moved on during the work (to `ee094b19`: camera, effects, crowd and replay changes; no change to the skate controller). Each test of the spec ran again on the merge with that revision, and each one passed. The numbers and the pictures of this report are from those last runs. The `run` field of each ride in `results.json` has the revision of its run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
+Run on 2026-12-19. The numbers and the pictures of this report are from one run of the full spec on commit `82403bc1` of the branch: `main` at `b184a7a` merged in, plus the changes of this PR (no game code). The work started on `main` at `2e244e7f`; `main` moved 2 times during the work (camera, effects, crowd, replay and renderer changes; no change to the skate controller). The `run` field of each ride in `results.json` has the revision of its run. This report is for the headless desktop part of #477 only. The phone part (#469) and the human review are not done.
 
 ## Result
 
@@ -53,7 +53,7 @@ These are not breaks by the rule above. They are recorded for the owner of each 
 
 | Observation | Ride and place |
 | --- | --- |
-| The projected skater is out of the view for 1 frame. On `2e244e7f` the zone 1 rides had 2 to 4 such frames; on the merged `main` they have none. | `turn--670` (1 frame) |
+| On `2e244e7f` the projected skater was out of the view for 2 to 4 frames in 3 rides of zone 1. On the merged `main` no ride has such a frame. | The first run on `2e244e7f` |
 | A snag with no stop on the Alaska approach. | `4-bridge-to-alaska`: 1 bonk tick and 15 slide ticks, first bonk at (115.07, 32.90, 369.24). `4-bridge-to-alaska-return`: 27 bonk ticks and 3 slide ticks, first bonk at (114.93, 32.90, 369.24) |
 | The skater slides along the edge fence of the level at the end of the ride. The fence is the planned end of the map. | `7-auburn` (56 slide ticks), `7-euclid` (55 slide ticks); [picture](shots/7-auburn-end.jpg) |
 | One slide tick. | `turn--275`, `turn--275-carve`, `4-steel-at-grade-access-return` (end error 0.70 m), `6-trailToEast` |

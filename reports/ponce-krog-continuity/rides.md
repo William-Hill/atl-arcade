@@ -2,99 +2,99 @@
 
 # Rides and locations
 
-Commit `8c8a73b01a25b5338c5e4fbe05e3e79648a36323`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
+Commit `82403bc19a02a86d2af59c8650bc76967733cfa1`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
 
 The clock is stepped at 12 frames for each second of game time (5 sim ticks for each frame). The ride runs in a 320 x 180 viewport. Each picture is the game canvas (no HUD) at 640 x 360. Positions are local meters (x east, y up, z south). The heading is the yaw in degrees.
 
-Rides for each revision: `197bc076` 4, `8c8a73b0` 73, `79aeb22f` 6. The `run` field of each ride in `results.json` has its revision and its date.
+Rides for each revision: `82403bc1` 83. The `run` field of each ride in `results.json` has its revision and its date.
 
 ## Rides
 
 | Ride | Group | Game time (s) | Distance (m) | Bonk ticks | Slide ticks | Falls | Respawns | Crowd bumps | End error (m) | Frames with the skater out of view | Game time for each wall second (%) | Result | Pictures |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| `south` | main | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 56 | CLEAN | 29 (see below) |
-| `north` | main | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 52 | CLEAN | 29 (see below) |
-| `turn--670` | turn | 20.3 | 74.1 | 0 | 0 | 0 | 0 | 0 | 0.11 | 1 | 51 | CLEAN | [start](shots/turn--670-start.jpg) · [turn](shots/turn--670-turn.jpg) · [end](shots/turn--670-end.jpg) |
+| `south` | main | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | 29 (see below) |
+| `north` | main | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 53 | CLEAN | 29 (see below) |
+| `turn--670` | turn | 20.3 | 74.1 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 47 | CLEAN | [start](shots/turn--670-start.jpg) · [turn](shots/turn--670-turn.jpg) · [end](shots/turn--670-end.jpg) |
 | `turn--275` | turn | 20.7 | 87.8 | 0 | 1 | 0 | 0 | 0 | 82.10 | 0 | 79 | **BREAK** (short) #725 | [start](shots/turn--275-start.jpg) · [turn](shots/turn--275-turn.jpg) · [end](shots/turn--275-end.jpg) |
-| `turn-195` | turn | 20.8 | 74.8 | 0 | 0 | 0 | 0 | 0 | 0.21 | 0 | 58 | CLEAN | [start](shots/turn-195-start.jpg) · [turn](shots/turn-195-turn.jpg) · [end](shots/turn-195-end.jpg) |
-| `turn-470` | turn | 20.9 | 74.7 | 0 | 0 | 0 | 0 | 0 | 0.24 | 0 | 64 | CLEAN | [start](shots/turn-470-start.jpg) · [turn](shots/turn-470-turn.jpg) · [end](shots/turn-470-end.jpg) |
-| `turn-760` | turn | 20.7 | 74.6 | 0 | 0 | 0 | 0 | 0 | 0.14 | 0 | 69 | CLEAN | [start](shots/turn-760-start.jpg) · [turn](shots/turn-760-turn.jpg) · [end](shots/turn-760-end.jpg) |
-| `ralph-deck` | turn | 24.3 | 93.0 | 0 | 0 | 0 | 0 | 0 | 0.25 | 0 | 64 | CLEAN | [start](shots/ralph-deck-start.jpg) · [turn](shots/ralph-deck-turn.jpg) · [end](shots/ralph-deck-end.jpg) |
-| `turn--670-carve` | turn | 19.7 | 81.9 | 0 | 0 | 0 | 0 | 0 | 0.96 | 0 | 49 | CLEAN | [start](shots/turn--670-carve-start.jpg) · [middle](shots/turn--670-carve-middle.jpg) · [end](shots/turn--670-carve-end.jpg) |
-| `turn--275-carve` | turn | 20.3 | 83.4 | 0 | 1 | 0 | 0 | 0 | 0.94 | 0 | 63 | CLEAN | [start](shots/turn--275-carve-start.jpg) · [middle](shots/turn--275-carve-middle.jpg) · [end](shots/turn--275-carve-end.jpg) |
-| `turn-195-carve` | turn | 20.6 | 83.5 | 0 | 0 | 0 | 0 | 0 | 0.96 | 0 | 61 | CLEAN | [start](shots/turn-195-carve-start.jpg) · [middle](shots/turn-195-carve-middle.jpg) · [end](shots/turn-195-carve-end.jpg) |
-| `turn-470-carve` | turn | 20.4 | 82.8 | 0 | 0 | 0 | 0 | 0 | 0.95 | 0 | 67 | CLEAN | [start](shots/turn-470-carve-start.jpg) · [middle](shots/turn-470-carve-middle.jpg) · [end](shots/turn-470-carve-end.jpg) |
-| `turn-760-carve` | turn | 20.4 | 83.1 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0 | 71 | CLEAN | [start](shots/turn-760-carve-start.jpg) · [middle](shots/turn-760-carve-middle.jpg) · [end](shots/turn-760-carve-end.jpg) |
-| `1-approach` | side 1 | 21.4 | 127.1 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 44 | CLEAN | [start](shots/1-approach-start.jpg) · [middle](shots/1-approach-middle.jpg) · [end](shots/1-approach-end.jpg) |
-| `1-return` | side 1 | 20.9 | 114.8 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 53 | CLEAN | [start](shots/1-return-start.jpg) · [middle](shots/1-return-middle.jpg) · [end](shots/1-return-end.jpg) |
-| `1-comparison` | side 1 | 10.7 | 73.9 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 48 | CLEAN | [start](shots/1-comparison-start.jpg) · [middle](shots/1-comparison-middle.jpg) · [end](shots/1-comparison-end.jpg) |
-| `1-ponce` | side 1 | 6.7 | 36.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 62 | CLEAN | [start](shots/1-ponce-start.jpg) · [middle](shots/1-ponce-middle.jpg) · [end](shots/1-ponce-end.jpg) |
+| `turn-195` | turn | 20.8 | 74.8 | 0 | 0 | 0 | 0 | 0 | 0.21 | 0 | 61 | CLEAN | [start](shots/turn-195-start.jpg) · [turn](shots/turn-195-turn.jpg) · [end](shots/turn-195-end.jpg) |
+| `turn-470` | turn | 20.9 | 74.7 | 0 | 0 | 0 | 0 | 0 | 0.24 | 0 | 61 | CLEAN | [start](shots/turn-470-start.jpg) · [turn](shots/turn-470-turn.jpg) · [end](shots/turn-470-end.jpg) |
+| `turn-760` | turn | 20.7 | 74.6 | 0 | 0 | 0 | 0 | 0 | 0.14 | 0 | 65 | CLEAN | [start](shots/turn-760-start.jpg) · [turn](shots/turn-760-turn.jpg) · [end](shots/turn-760-end.jpg) |
+| `ralph-deck` | turn | 24.3 | 93.0 | 0 | 0 | 0 | 0 | 0 | 0.25 | 0 | 53 | CLEAN | [start](shots/ralph-deck-start.jpg) · [turn](shots/ralph-deck-turn.jpg) · [end](shots/ralph-deck-end.jpg) |
+| `turn--670-carve` | turn | 19.7 | 81.9 | 0 | 0 | 0 | 0 | 0 | 0.96 | 0 | 44 | CLEAN | [start](shots/turn--670-carve-start.jpg) · [middle](shots/turn--670-carve-middle.jpg) · [end](shots/turn--670-carve-end.jpg) |
+| `turn--275-carve` | turn | 20.3 | 83.4 | 0 | 1 | 0 | 0 | 0 | 0.94 | 0 | 60 | CLEAN | [start](shots/turn--275-carve-start.jpg) · [middle](shots/turn--275-carve-middle.jpg) · [end](shots/turn--275-carve-end.jpg) |
+| `turn-195-carve` | turn | 20.6 | 83.5 | 0 | 0 | 0 | 0 | 0 | 0.96 | 0 | 60 | CLEAN | [start](shots/turn-195-carve-start.jpg) · [middle](shots/turn-195-carve-middle.jpg) · [end](shots/turn-195-carve-end.jpg) |
+| `turn-470-carve` | turn | 20.4 | 82.8 | 0 | 0 | 0 | 0 | 0 | 0.95 | 0 | 62 | CLEAN | [start](shots/turn-470-carve-start.jpg) · [middle](shots/turn-470-carve-middle.jpg) · [end](shots/turn-470-carve-end.jpg) |
+| `turn-760-carve` | turn | 20.4 | 83.1 | 0 | 0 | 0 | 0 | 0 | 0.98 | 0 | 69 | CLEAN | [start](shots/turn-760-carve-start.jpg) · [middle](shots/turn-760-carve-middle.jpg) · [end](shots/turn-760-carve-end.jpg) |
+| `1-approach` | side 1 | 21.4 | 127.1 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 50 | CLEAN | [start](shots/1-approach-start.jpg) · [middle](shots/1-approach-middle.jpg) · [end](shots/1-approach-end.jpg) |
+| `1-return` | side 1 | 20.9 | 114.8 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 62 | CLEAN | [start](shots/1-return-start.jpg) · [middle](shots/1-return-middle.jpg) · [end](shots/1-return-end.jpg) |
+| `1-comparison` | side 1 | 10.7 | 73.9 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 50 | CLEAN | [start](shots/1-comparison-start.jpg) · [middle](shots/1-comparison-middle.jpg) · [end](shots/1-comparison-end.jpg) |
+| `1-ponce` | side 1 | 6.7 | 36.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 64 | CLEAN | [start](shots/1-ponce-start.jpg) · [middle](shots/1-ponce-middle.jpg) · [end](shots/1-ponce-end.jpg) |
 | `1-underpass` | side 1 | 11.6 | 80.2 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 62 | CLEAN | [start](shots/1-underpass-start.jpg) · [middle](shots/1-underpass-middle.jpg) · [end](shots/1-underpass-end.jpg) |
-| `1-mainBridge` | side 1 | 12.4 | 74.5 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 44 | CLEAN | [start](shots/1-mainBridge-start.jpg) · [middle](shots/1-mainBridge-middle.jpg) · [end](shots/1-mainBridge-end.jpg) |
-| `2-trail-to-park` | side 2 | 88.3 | 312.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 74 | CLEAN | [start](shots/2-trail-to-park-start.jpg) · [middle](shots/2-trail-to-park-middle.jpg) · [end](shots/2-trail-to-park-end.jpg) |
-| `2-park-to-trail` | side 2 | 92.2 | 312.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 64 | CLEAN | [start](shots/2-park-to-trail-start.jpg) · [middle](shots/2-park-to-trail-middle.jpg) · [end](shots/2-park-to-trail-end.jpg) |
-| `2-park-lower-loop` | side 2 | 103.7 | 378.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 75 | CLEAN | [start](shots/2-park-lower-loop-start.jpg) · [middle](shots/2-park-lower-loop-middle.jpg) · [end](shots/2-park-lower-loop-end.jpg) |
-| `2-angier-springs` | side 2 | 17.0 | 69.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 68 | CLEAN | [start](shots/2-angier-springs-start.jpg) · [middle](shots/2-angier-springs-middle.jpg) · [end](shots/2-angier-springs-end.jpg) |
+| `1-mainBridge` | side 1 | 12.4 | 74.5 | 0 | 0 | 0 | 0 | 0 | 0.13 | 0 | 45 | CLEAN | [start](shots/1-mainBridge-start.jpg) · [middle](shots/1-mainBridge-middle.jpg) · [end](shots/1-mainBridge-end.jpg) |
+| `2-trail-to-park` | side 2 | 88.3 | 312.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/2-trail-to-park-start.jpg) · [middle](shots/2-trail-to-park-middle.jpg) · [end](shots/2-trail-to-park-end.jpg) |
+| `2-park-to-trail` | side 2 | 92.2 | 312.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 60 | CLEAN | [start](shots/2-park-to-trail-start.jpg) · [middle](shots/2-park-to-trail-middle.jpg) · [end](shots/2-park-to-trail-end.jpg) |
+| `2-park-lower-loop` | side 2 | 103.7 | 378.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 76 | CLEAN | [start](shots/2-park-lower-loop-start.jpg) · [middle](shots/2-park-lower-loop-middle.jpg) · [end](shots/2-park-lower-loop-end.jpg) |
+| `2-angier-springs` | side 2 | 17.0 | 69.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 69 | CLEAN | [start](shots/2-angier-springs-start.jpg) · [middle](shots/2-angier-springs-middle.jpg) · [end](shots/2-angier-springs-end.jpg) |
 | `2-ralph-bridge-handoff` | side 2 | 24.3 | 137.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | [start](shots/2-ralph-bridge-handoff-start.jpg) · [middle](shots/2-ralph-bridge-handoff-middle.jpg) · [end](shots/2-ralph-bridge-handoff-end.jpg) |
 | `2-ralph-bridge-northbound` | side 2 | 24.3 | 137.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 45 | CLEAN | [start](shots/2-ralph-bridge-northbound-start.jpg) · [middle](shots/2-ralph-bridge-northbound-middle.jpg) · [end](shots/2-ralph-bridge-northbound-end.jpg) |
 | `2-comparison-75m` | side 2 | 15.6 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/2-comparison-75m-start.jpg) · [middle](shots/2-comparison-75m-middle.jpg) · [end](shots/2-comparison-75m-end.jpg) |
-| `3-comparison-75m` | side 3 | 10.1 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 62 | CLEAN | [start](shots/3-comparison-75m-start.jpg) · [middle](shots/3-comparison-75m-middle.jpg) · [end](shots/3-comparison-75m-end.jpg) |
+| `3-comparison-75m` | side 3 | 10.1 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 63 | CLEAN | [start](shots/3-comparison-75m-start.jpg) · [middle](shots/3-comparison-75m-middle.jpg) · [end](shots/3-comparison-75m-end.jpg) |
 | `3-ralph-northbound` | side 3 | 15.2 | 122.1 | 0 | 0 | 0 | 0 | 0 | 0.06 | 0 | 49 | CLEAN | [start](shots/3-ralph-northbound-start.jpg) · [middle](shots/3-ralph-northbound-middle.jpg) · [end](shots/3-ralph-northbound-end.jpg) |
-| `3-corridor-to-spawn` | side 3 | 36.0 | 323.9 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 69 | CLEAN | [start](shots/3-corridor-to-spawn-start.jpg) · [middle](shots/3-corridor-to-spawn-middle.jpg) · [end](shots/3-corridor-to-spawn-end.jpg) |
-| `3-original-entry` | side 3 | 77.0 | 273.5 | 1398 | 0 | 0 | 0 | 0 | 18.44 | 0 | 80 | **BREAK** (stop, short) #726 | [start](shots/3-original-entry-start.jpg) · [middle](shots/3-original-entry-middle.jpg) · [end](shots/3-original-entry-end.jpg) |
-| `3-willoughby-to-skatepark` | side 3 | 45.3 | 291.9 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 82 | CLEAN | [start](shots/3-willoughby-to-skatepark-start.jpg) · [middle](shots/3-willoughby-to-skatepark-middle.jpg) · [end](shots/3-willoughby-to-skatepark-end.jpg) |
-| `3-park-pad` | side 3 | 3.2 | 21.4 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 65 | CLEAN | [start](shots/3-park-pad-start.jpg) · [middle](shots/3-park-pad-middle.jpg) · [end](shots/3-park-pad-end.jpg) |
-| `3-park-bank` | side 3 | 2.2 | 9.2 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 56 | CLEAN | [start](shots/3-park-bank-start.jpg) · [middle](shots/3-park-bank-middle.jpg) · [end](shots/3-park-bank-end.jpg) |
-| `3-park-return-to-trail` | side 3 | 13.5 | 84.6 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 74 | CLEAN | [start](shots/3-park-return-to-trail-start.jpg) · [middle](shots/3-park-return-to-trail-middle.jpg) · [end](shots/3-park-return-to-trail-end.jpg) |
+| `3-corridor-to-spawn` | side 3 | 36.0 | 323.9 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 70 | CLEAN | [start](shots/3-corridor-to-spawn-start.jpg) · [middle](shots/3-corridor-to-spawn-middle.jpg) · [end](shots/3-corridor-to-spawn-end.jpg) |
+| `3-original-entry` | side 3 | 77.0 | 273.5 | 1398 | 0 | 0 | 0 | 0 | 18.44 | 0 | 82 | **BREAK** (stop, short) #726 | [start](shots/3-original-entry-start.jpg) · [middle](shots/3-original-entry-middle.jpg) · [end](shots/3-original-entry-end.jpg) |
+| `3-willoughby-to-skatepark` | side 3 | 45.3 | 291.9 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 81 | CLEAN | [start](shots/3-willoughby-to-skatepark-start.jpg) · [middle](shots/3-willoughby-to-skatepark-middle.jpg) · [end](shots/3-willoughby-to-skatepark-end.jpg) |
+| `3-park-pad` | side 3 | 3.2 | 21.4 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 67 | CLEAN | [start](shots/3-park-pad-start.jpg) · [middle](shots/3-park-pad-middle.jpg) · [end](shots/3-park-pad-end.jpg) |
+| `3-park-bank` | side 3 | 2.2 | 9.2 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 57 | CLEAN | [start](shots/3-park-bank-start.jpg) · [middle](shots/3-park-bank-middle.jpg) · [end](shots/3-park-bank-end.jpg) |
+| `3-park-return-to-trail` | side 3 | 13.5 | 84.6 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 75 | CLEAN | [start](shots/3-park-return-to-trail-start.jpg) · [middle](shots/3-park-return-to-trail-middle.jpg) · [end](shots/3-park-return-to-trail-end.jpg) |
 | `3-freedom-east-path` | side 3 | 18.6 | 111.7 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 82 | CLEAN | [start](shots/3-freedom-east-path-start.jpg) · [middle](shots/3-freedom-east-path-middle.jpg) · [end](shots/3-freedom-east-path-end.jpg) |
-| `3-freedom-east-return` | side 3 | 17.7 | 111.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 54 | CLEAN | [start](shots/3-freedom-east-return-start.jpg) · [middle](shots/3-freedom-east-return-middle.jpg) · [end](shots/3-freedom-east-return-end.jpg) |
-| `3-freedom-to-south-seam` | side 3 | 21.2 | 186.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 52 | CLEAN | [start](shots/3-freedom-to-south-seam-start.jpg) · [middle](shots/3-freedom-to-south-seam-middle.jpg) · [end](shots/3-freedom-to-south-seam-end.jpg) |
-| `3-east-avenue-curb-ramps` | side 3 | 5.0 | 23.0 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 58 | CLEAN | [start](shots/3-east-avenue-curb-ramps-start.jpg) · [middle](shots/3-east-avenue-curb-ramps-middle.jpg) · [end](shots/3-east-avenue-curb-ramps-end.jpg) |
-| `3-willoughby-street-to-field` | side 3 | 21.1 | 138.4 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 73 | CLEAN | [start](shots/3-willoughby-street-to-field-start.jpg) · [middle](shots/3-willoughby-street-to-field-middle.jpg) · [end](shots/3-willoughby-street-to-field-end.jpg) |
-| `4-comparison` | side 4 | 9.9 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 53 | CLEAN | [start](shots/4-comparison-start.jpg) · [middle](shots/4-comparison-middle.jpg) · [end](shots/4-comparison-end.jpg) |
-| `4-bridge-to-inman-village` | side 4 | 27.2 | 204.7 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 82 | CLEAN | [start](shots/4-bridge-to-inman-village-start.jpg) · [middle](shots/4-bridge-to-inman-village-middle.jpg) · [end](shots/4-bridge-to-inman-village-end.jpg) |
-| `4-bridge-to-inman-village-return` | side 4 | 28.2 | 204.0 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 61 | CLEAN | [start](shots/4-bridge-to-inman-village-return-start.jpg) · [middle](shots/4-bridge-to-inman-village-return-middle.jpg) · [end](shots/4-bridge-to-inman-village-return-end.jpg) |
+| `3-freedom-east-return` | side 3 | 17.7 | 111.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 58 | CLEAN | [start](shots/3-freedom-east-return-start.jpg) · [middle](shots/3-freedom-east-return-middle.jpg) · [end](shots/3-freedom-east-return-end.jpg) |
+| `3-freedom-to-south-seam` | side 3 | 21.2 | 186.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 54 | CLEAN | [start](shots/3-freedom-to-south-seam-start.jpg) · [middle](shots/3-freedom-to-south-seam-middle.jpg) · [end](shots/3-freedom-to-south-seam-end.jpg) |
+| `3-east-avenue-curb-ramps` | side 3 | 5.0 | 23.0 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 61 | CLEAN | [start](shots/3-east-avenue-curb-ramps-start.jpg) · [middle](shots/3-east-avenue-curb-ramps-middle.jpg) · [end](shots/3-east-avenue-curb-ramps-end.jpg) |
+| `3-willoughby-street-to-field` | side 3 | 21.1 | 138.4 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 79 | CLEAN | [start](shots/3-willoughby-street-to-field-start.jpg) · [middle](shots/3-willoughby-street-to-field-middle.jpg) · [end](shots/3-willoughby-street-to-field-end.jpg) |
+| `4-comparison` | side 4 | 9.9 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 57 | CLEAN | [start](shots/4-comparison-start.jpg) · [middle](shots/4-comparison-middle.jpg) · [end](shots/4-comparison-end.jpg) |
+| `4-bridge-to-inman-village` | side 4 | 27.2 | 204.7 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 85 | CLEAN | [start](shots/4-bridge-to-inman-village-start.jpg) · [middle](shots/4-bridge-to-inman-village-middle.jpg) · [end](shots/4-bridge-to-inman-village-end.jpg) |
+| `4-bridge-to-inman-village-return` | side 4 | 28.2 | 204.0 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 63 | CLEAN | [start](shots/4-bridge-to-inman-village-return-start.jpg) · [middle](shots/4-bridge-to-inman-village-return-middle.jpg) · [end](shots/4-bridge-to-inman-village-return-end.jpg) |
 | `4-bridge-to-alaska` | side 4 | 21.7 | 123.3 | 1 | 15 | 0 | 0 | 0 | 0.08 | 0 | 77 | CLEAN | [start](shots/4-bridge-to-alaska-start.jpg) · [middle](shots/4-bridge-to-alaska-middle.jpg) · [end](shots/4-bridge-to-alaska-end.jpg) |
-| `4-bridge-to-alaska-return` | side 4 | 25.4 | 128.8 | 27 | 3 | 0 | 0 | 0 | 0.05 | 0 | 66 | CLEAN | [start](shots/4-bridge-to-alaska-return-start.jpg) · [middle](shots/4-bridge-to-alaska-return-middle.jpg) · [end](shots/4-bridge-to-alaska-return-end.jpg) |
-| `4-alaska-crosswalk` | side 4 | 3.7 | 14.7 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 70 | CLEAN | [start](shots/4-alaska-crosswalk-start.jpg) · [middle](shots/4-alaska-crosswalk-middle.jpg) · [end](shots/4-alaska-crosswalk-end.jpg) |
-| `4-alaska-crosswalk-return` | side 4 | 3.3 | 14.7 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 51 | CLEAN | [start](shots/4-alaska-crosswalk-return-start.jpg) · [middle](shots/4-alaska-crosswalk-return-middle.jpg) · [end](shots/4-alaska-crosswalk-return-end.jpg) |
-| `4-bernina-neighborhood` | side 4 | 14.4 | 83.9 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 68 | CLEAN | [start](shots/4-bernina-neighborhood-start.jpg) · [middle](shots/4-bernina-neighborhood-middle.jpg) · [end](shots/4-bernina-neighborhood-end.jpg) |
-| `4-bernina-neighborhood-return` | side 4 | 13.9 | 84.0 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 74 | CLEAN | [start](shots/4-bernina-neighborhood-return-start.jpg) · [middle](shots/4-bernina-neighborhood-return-middle.jpg) · [end](shots/4-bernina-neighborhood-return-end.jpg) |
-| `4-steel-at-grade-access` | side 4 | 16.7 | 98.1 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 70 | CLEAN | [start](shots/4-steel-at-grade-access-start.jpg) · [middle](shots/4-steel-at-grade-access-middle.jpg) · [end](shots/4-steel-at-grade-access-end.jpg) |
-| `4-steel-at-grade-access-return` | side 4 | 17.1 | 98.5 | 0 | 1 | 0 | 0 | 0 | 0.70 | 0 | 55 | CLEAN | [start](shots/4-steel-at-grade-access-return-start.jpg) · [middle](shots/4-steel-at-grade-access-return-middle.jpg) · [end](shots/4-steel-at-grade-access-return-end.jpg) |
-| `4-freedom-park-to-sampson` | side 4 | 14.1 | 89.0 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 61 | CLEAN | [start](shots/4-freedom-park-to-sampson-start.jpg) · [middle](shots/4-freedom-park-to-sampson-middle.jpg) · [end](shots/4-freedom-park-to-sampson-end.jpg) |
-| `4-freedom-park-to-sampson-return` | side 4 | 14.1 | 89.1 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 65 | CLEAN | [start](shots/4-freedom-park-to-sampson-return-start.jpg) · [middle](shots/4-freedom-park-to-sampson-return-middle.jpg) · [end](shots/4-freedom-park-to-sampson-return-end.jpg) |
-| `4-montag-access` | side 4 | 8.1 | 45.8 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 53 | CLEAN | [start](shots/4-montag-access-start.jpg) · [middle](shots/4-montag-access-middle.jpg) · [end](shots/4-montag-access-end.jpg) |
-| `4-montag-access-return` | side 4 | 6.9 | 45.6 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 45 | CLEAN | [start](shots/4-montag-access-return-start.jpg) · [middle](shots/4-montag-access-return-middle.jpg) · [end](shots/4-montag-access-return-end.jpg) |
-| `4-through-zone` | side 4 | 44.6 | 408.7 | 0 | 0 | 0 | 0 | 0 | 0.02 | 0 | 57 | CLEAN | [start](shots/4-through-zone-start.jpg) · [middle](shots/4-through-zone-middle.jpg) · [end](shots/4-through-zone-end.jpg) |
-| `5-dobbsEast` | side 5 | 74.6 | 448.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 59 | CLEAN | [start](shots/5-dobbsEast-start.jpg) · [middle](shots/5-dobbsEast-middle.jpg) · [end](shots/5-dobbsEast-end.jpg) |
-| `5-dobbsWest` | side 5 | 76.6 | 448.5 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 73 | CLEAN | [start](shots/5-dobbsWest-start.jpg) · [middle](shots/5-dobbsWest-middle.jpg) · [end](shots/5-dobbsWest-end.jpg) |
-| `5-mcGruderEast` | side 5 | 49.9 | 310.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/5-mcGruderEast-start.jpg) · [middle](shots/5-mcGruderEast-middle.jpg) · [end](shots/5-mcGruderEast-end.jpg) |
-| `5-mcGruderWest` | side 5 | 51.1 | 310.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 84 | CLEAN | [start](shots/5-mcGruderWest-start.jpg) · [middle](shots/5-mcGruderWest-middle.jpg) · [end](shots/5-mcGruderWest-end.jpg) |
+| `4-bridge-to-alaska-return` | side 4 | 25.4 | 128.8 | 27 | 3 | 0 | 0 | 0 | 0.05 | 0 | 68 | CLEAN | [start](shots/4-bridge-to-alaska-return-start.jpg) · [middle](shots/4-bridge-to-alaska-return-middle.jpg) · [end](shots/4-bridge-to-alaska-return-end.jpg) |
+| `4-alaska-crosswalk` | side 4 | 3.7 | 14.7 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 72 | CLEAN | [start](shots/4-alaska-crosswalk-start.jpg) · [middle](shots/4-alaska-crosswalk-middle.jpg) · [end](shots/4-alaska-crosswalk-end.jpg) |
+| `4-alaska-crosswalk-return` | side 4 | 3.3 | 14.7 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 53 | CLEAN | [start](shots/4-alaska-crosswalk-return-start.jpg) · [middle](shots/4-alaska-crosswalk-return-middle.jpg) · [end](shots/4-alaska-crosswalk-return-end.jpg) |
+| `4-bernina-neighborhood` | side 4 | 14.4 | 83.9 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 69 | CLEAN | [start](shots/4-bernina-neighborhood-start.jpg) · [middle](shots/4-bernina-neighborhood-middle.jpg) · [end](shots/4-bernina-neighborhood-end.jpg) |
+| `4-bernina-neighborhood-return` | side 4 | 13.9 | 84.0 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 77 | CLEAN | [start](shots/4-bernina-neighborhood-return-start.jpg) · [middle](shots/4-bernina-neighborhood-return-middle.jpg) · [end](shots/4-bernina-neighborhood-return-end.jpg) |
+| `4-steel-at-grade-access` | side 4 | 16.7 | 98.1 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 76 | CLEAN | [start](shots/4-steel-at-grade-access-start.jpg) · [middle](shots/4-steel-at-grade-access-middle.jpg) · [end](shots/4-steel-at-grade-access-end.jpg) |
+| `4-steel-at-grade-access-return` | side 4 | 17.1 | 98.5 | 0 | 1 | 0 | 0 | 0 | 0.70 | 0 | 63 | CLEAN | [start](shots/4-steel-at-grade-access-return-start.jpg) · [middle](shots/4-steel-at-grade-access-return-middle.jpg) · [end](shots/4-steel-at-grade-access-return-end.jpg) |
+| `4-freedom-park-to-sampson` | side 4 | 14.1 | 89.0 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 65 | CLEAN | [start](shots/4-freedom-park-to-sampson-start.jpg) · [middle](shots/4-freedom-park-to-sampson-middle.jpg) · [end](shots/4-freedom-park-to-sampson-end.jpg) |
+| `4-freedom-park-to-sampson-return` | side 4 | 14.1 | 89.1 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 73 | CLEAN | [start](shots/4-freedom-park-to-sampson-return-start.jpg) · [middle](shots/4-freedom-park-to-sampson-return-middle.jpg) · [end](shots/4-freedom-park-to-sampson-return-end.jpg) |
+| `4-montag-access` | side 4 | 8.1 | 45.8 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 63 | CLEAN | [start](shots/4-montag-access-start.jpg) · [middle](shots/4-montag-access-middle.jpg) · [end](shots/4-montag-access-end.jpg) |
+| `4-montag-access-return` | side 4 | 6.9 | 45.6 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 57 | CLEAN | [start](shots/4-montag-access-return-start.jpg) · [middle](shots/4-montag-access-return-middle.jpg) · [end](shots/4-montag-access-return-end.jpg) |
+| `4-through-zone` | side 4 | 44.6 | 408.7 | 0 | 0 | 0 | 0 | 0 | 0.02 | 0 | 62 | CLEAN | [start](shots/4-through-zone-start.jpg) · [middle](shots/4-through-zone-middle.jpg) · [end](shots/4-through-zone-end.jpg) |
+| `5-dobbsEast` | side 5 | 74.6 | 448.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 70 | CLEAN | [start](shots/5-dobbsEast-start.jpg) · [middle](shots/5-dobbsEast-middle.jpg) · [end](shots/5-dobbsEast-end.jpg) |
+| `5-dobbsWest` | side 5 | 76.6 | 448.5 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 81 | CLEAN | [start](shots/5-dobbsWest-start.jpg) · [middle](shots/5-dobbsWest-middle.jpg) · [end](shots/5-dobbsWest-end.jpg) |
+| `5-mcGruderEast` | side 5 | 49.9 | 310.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 70 | CLEAN | [start](shots/5-mcGruderEast-start.jpg) · [middle](shots/5-mcGruderEast-middle.jpg) · [end](shots/5-mcGruderEast-end.jpg) |
+| `5-mcGruderWest` | side 5 | 51.1 | 310.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 85 | CLEAN | [start](shots/5-mcGruderWest-start.jpg) · [middle](shots/5-mcGruderWest-middle.jpg) · [end](shots/5-mcGruderWest-end.jpg) |
 | `5-sampsonCross` | side 5 | 6.3 | 27.2 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 58 | CLEAN | [start](shots/5-sampsonCross-start.jpg) · [middle](shots/5-sampsonCross-middle.jpg) · [end](shots/5-sampsonCross-end.jpg) |
 | `5-krogSeam` | side 5 | 13.9 | 120.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 75 | CLEAN | [start](shots/5-krogSeam-start.jpg) · [middle](shots/5-krogSeam-middle.jpg) · [end](shots/5-krogSeam-end.jpg) |
-| `5-comparison` | side 5 | 8.8 | 75.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/5-comparison-start.jpg) · [middle](shots/5-comparison-middle.jpg) · [end](shots/5-comparison-end.jpg) |
-| `6-trailSouth` | side 6 | 14.9 | 128.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 64 | CLEAN | [start](shots/6-trailSouth-start.jpg) · [middle](shots/6-trailSouth-middle.jpg) · [end](shots/6-trailSouth-end.jpg) |
-| `6-trailNorth` | side 6 | 14.8 | 128.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 63 | CLEAN | [start](shots/6-trailNorth-start.jpg) · [middle](shots/6-trailNorth-middle.jpg) · [end](shots/6-trailNorth-end.jpg) |
-| `6-curveWalk` | side 6 | 17.9 | 94.3 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 71 | CLEAN | [start](shots/6-curveWalk-start.jpg) · [middle](shots/6-curveWalk-middle.jpg) · [end](shots/6-curveWalk-end.jpg) |
-| `6-curveWalkBack` | side 6 | 17.7 | 94.3 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 67 | CLEAN | [start](shots/6-curveWalkBack-start.jpg) · [middle](shots/6-curveWalkBack-middle.jpg) · [end](shots/6-curveWalkBack-end.jpg) |
-| `6-houseWalk` | side 6 | 14.2 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 64 | CLEAN | [start](shots/6-houseWalk-start.jpg) · [middle](shots/6-houseWalk-middle.jpg) · [end](shots/6-houseWalk-end.jpg) |
+| `5-comparison` | side 5 | 8.8 | 75.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 61 | CLEAN | [start](shots/5-comparison-start.jpg) · [middle](shots/5-comparison-middle.jpg) · [end](shots/5-comparison-end.jpg) |
+| `6-trailSouth` | side 6 | 14.9 | 128.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 63 | CLEAN | [start](shots/6-trailSouth-start.jpg) · [middle](shots/6-trailSouth-middle.jpg) · [end](shots/6-trailSouth-end.jpg) |
+| `6-trailNorth` | side 6 | 14.8 | 128.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | [start](shots/6-trailNorth-start.jpg) · [middle](shots/6-trailNorth-middle.jpg) · [end](shots/6-trailNorth-end.jpg) |
+| `6-curveWalk` | side 6 | 17.9 | 94.3 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 69 | CLEAN | [start](shots/6-curveWalk-start.jpg) · [middle](shots/6-curveWalk-middle.jpg) · [end](shots/6-curveWalk-end.jpg) |
+| `6-curveWalkBack` | side 6 | 17.7 | 94.3 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 63 | CLEAN | [start](shots/6-curveWalkBack-start.jpg) · [middle](shots/6-curveWalkBack-middle.jpg) · [end](shots/6-curveWalkBack-end.jpg) |
+| `6-houseWalk` | side 6 | 14.2 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | [start](shots/6-houseWalk-start.jpg) · [middle](shots/6-houseWalk-middle.jpg) · [end](shots/6-houseWalk-end.jpg) |
 | `6-eastToTrail` | side 6 | 35.0 | 190.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 69 | CLEAN | [start](shots/6-eastToTrail-start.jpg) · [middle](shots/6-eastToTrail-middle.jpg) · [end](shots/6-eastToTrail-end.jpg) |
 | `6-trailToEast` | side 6 | 29.4 | 162.7 | 0 | 1 | 0 | 0 | 0 | 0.00 | 0 | 74 | CLEAN | [start](shots/6-trailToEast-start.jpg) · [middle](shots/6-trailToEast-middle.jpg) · [end](shots/6-trailToEast-end.jpg) |
-| `6-lakeAvenue` | side 6 | 55.8 | 346.2 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 71 | CLEAN | [start](shots/6-lakeAvenue-start.jpg) · [middle](shots/6-lakeAvenue-middle.jpg) · [end](shots/6-lakeAvenue-end.jpg) |
-| `6-lakeCross` | side 6 | 21.0 | 100.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 67 | CLEAN | [start](shots/6-lakeCross-start.jpg) · [middle](shots/6-lakeCross-middle.jpg) · [end](shots/6-lakeCross-end.jpg) |
-| `6-ashlandWest` | side 6 | 23.5 | 142.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 57 | CLEAN | [start](shots/6-ashlandWest-start.jpg) · [middle](shots/6-ashlandWest-middle.jpg) · [end](shots/6-ashlandWest-end.jpg) |
-| `6-comparison` | side 6 | 8.9 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 59 | CLEAN | [start](shots/6-comparison-start.jpg) · [middle](shots/6-comparison-middle.jpg) · [end](shots/6-comparison-end.jpg) |
-| `7-seamToKrog` | side 7 | 13.6 | 120.0 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 69 | CLEAN | [start](shots/7-seamToKrog-start.jpg) · [middle](shots/7-seamToKrog-middle.jpg) · [end](shots/7-seamToKrog-end.jpg) |
-| `7-comparison` | side 7 | 8.8 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.06 | 0 | 65 | CLEAN | [start](shots/7-comparison-start.jpg) · [middle](shots/7-comparison-middle.jpg) · [end](shots/7-comparison-end.jpg) |
-| `7-crossingMarketSouth` | side 7 | 38.3 | 240.7 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 71 | CLEAN | [start](shots/7-crossingMarketSouth-start.jpg) · [middle](shots/7-crossingMarketSouth-middle.jpg) · [end](shots/7-crossingMarketSouth-end.jpg) |
-| `7-marketCanopy` | side 7 | 28.9 | 172.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 72 | CLEAN | [start](shots/7-marketCanopy-start.jpg) · [middle](shots/7-marketCanopy-middle.jpg) · [end](shots/7-marketCanopy-end.jpg) |
-| `7-krogToSouthTrail` | side 7 | 14.7 | 124.6 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 84 | CLEAN | [start](shots/7-krogToSouthTrail-start.jpg) · [middle](shots/7-krogToSouthTrail-middle.jpg) · [end](shots/7-krogToSouthTrail-end.jpg) |
-| `7-studioplex` | side 7 | 18.7 | 105.5 | 0 | 0 | 0 | 0 | 0 | 0.10 | 0 | 86 | CLEAN | [start](shots/7-studioplex-start.jpg) · [middle](shots/7-studioplex-middle.jpg) · [end](shots/7-studioplex-end.jpg) |
-| `7-auburn` | side 7 | 40.7 | 268.4 | 0 | 56 | 0 | 0 | 0 | 0.09 | 0 | 96 | CLEAN | [start](shots/7-auburn-start.jpg) · [middle](shots/7-auburn-middle.jpg) · [end](shots/7-auburn-end.jpg) |
-| `7-euclid` | side 7 | 31.0 | 194.9 | 0 | 55 | 0 | 0 | 0 | 0.05 | 0 | 83 | CLEAN | [start](shots/7-euclid-start.jpg) · [middle](shots/7-euclid-middle.jpg) · [end](shots/7-euclid-end.jpg) |
-| `fallback-south` | fallback | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 77 | CLEAN | 29 (see below) |
-| `fallback-north` | fallback | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 80 | CLEAN | 29 (see below) |
+| `6-lakeAvenue` | side 6 | 55.8 | 346.2 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 73 | CLEAN | [start](shots/6-lakeAvenue-start.jpg) · [middle](shots/6-lakeAvenue-middle.jpg) · [end](shots/6-lakeAvenue-end.jpg) |
+| `6-lakeCross` | side 6 | 21.0 | 100.4 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 78 | CLEAN | [start](shots/6-lakeCross-start.jpg) · [middle](shots/6-lakeCross-middle.jpg) · [end](shots/6-lakeCross-end.jpg) |
+| `6-ashlandWest` | side 6 | 23.5 | 142.1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 61 | CLEAN | [start](shots/6-ashlandWest-start.jpg) · [middle](shots/6-ashlandWest-middle.jpg) · [end](shots/6-ashlandWest-end.jpg) |
+| `6-comparison` | side 6 | 8.9 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | [start](shots/6-comparison-start.jpg) · [middle](shots/6-comparison-middle.jpg) · [end](shots/6-comparison-end.jpg) |
+| `7-seamToKrog` | side 7 | 13.6 | 120.0 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 74 | CLEAN | [start](shots/7-seamToKrog-start.jpg) · [middle](shots/7-seamToKrog-middle.jpg) · [end](shots/7-seamToKrog-end.jpg) |
+| `7-comparison` | side 7 | 8.8 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.06 | 0 | 68 | CLEAN | [start](shots/7-comparison-start.jpg) · [middle](shots/7-comparison-middle.jpg) · [end](shots/7-comparison-end.jpg) |
+| `7-crossingMarketSouth` | side 7 | 38.3 | 240.7 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 80 | CLEAN | [start](shots/7-crossingMarketSouth-start.jpg) · [middle](shots/7-crossingMarketSouth-middle.jpg) · [end](shots/7-crossingMarketSouth-end.jpg) |
+| `7-marketCanopy` | side 7 | 28.9 | 172.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 75 | CLEAN | [start](shots/7-marketCanopy-start.jpg) · [middle](shots/7-marketCanopy-middle.jpg) · [end](shots/7-marketCanopy-end.jpg) |
+| `7-krogToSouthTrail` | side 7 | 14.7 | 124.6 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 87 | CLEAN | [start](shots/7-krogToSouthTrail-start.jpg) · [middle](shots/7-krogToSouthTrail-middle.jpg) · [end](shots/7-krogToSouthTrail-end.jpg) |
+| `7-studioplex` | side 7 | 18.7 | 105.5 | 0 | 0 | 0 | 0 | 0 | 0.10 | 0 | 83 | CLEAN | [start](shots/7-studioplex-start.jpg) · [middle](shots/7-studioplex-middle.jpg) · [end](shots/7-studioplex-end.jpg) |
+| `7-auburn` | side 7 | 40.7 | 268.4 | 0 | 56 | 0 | 0 | 0 | 0.09 | 0 | 95 | CLEAN | [start](shots/7-auburn-start.jpg) · [middle](shots/7-auburn-middle.jpg) · [end](shots/7-auburn-end.jpg) |
+| `7-euclid` | side 7 | 31.0 | 194.9 | 0 | 55 | 0 | 0 | 0 | 0.05 | 0 | 87 | CLEAN | [start](shots/7-euclid-start.jpg) · [middle](shots/7-euclid-middle.jpg) · [end](shots/7-euclid-end.jpg) |
+| `fallback-south` | fallback | 231.8 | 2043.7 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 82 | CLEAN | 29 (see below) |
+| `fallback-north` | fallback | 229.6 | 2043.8 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 83 | CLEAN | 29 (see below) |
 
 ## Pictures in which one object fills the view
 
@@ -116,7 +116,6 @@ These rides reached the end with no stop. The table gives the contact counters.
 
 | Ride | Bonk ticks | First bonk at | Slide ticks | Falls | Crowd bumps | Frames with the skater out of view |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| `turn--670` | 0 |  | 0 | 0 | 0 | 1 |
 | `turn--275-carve` | 0 |  | 1 | 0 | 0 | 0 |
 | `4-bridge-to-alaska` | 1 | (115.1, 32.9, 369.2) at 5.92 s | 15 | 0 | 0 | 0 |
 | `4-bridge-to-alaska-return` | 27 | (114.9, 32.9, 369.2) at 16.92 s | 3 | 0 | 0 | 0 |

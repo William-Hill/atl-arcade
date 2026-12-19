@@ -63,8 +63,8 @@ function turnback(boundary, skater, northbound = false) {
 
 export const turns = skater => [
   ...[-670, -275, 195, 470, 760].map(z => turnback(z, skater)),
-  // Braking seven metres beyond the Ralph seam can reverse the heading
-  // mid-turn on the grade. Also turn north of the seam on the deck.
+  // Before #725, the brake seven metres beyond the Ralph seam could reverse
+  // the heading mid-turn on the grade. Also turn north of the seam on the deck.
   { ...turnback(-275, skater, true), name: "ralph-deck" },
 ];
 

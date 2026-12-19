@@ -3,9 +3,11 @@ import { DISTRICT_LOOKS, districtWeights, hexToLinear } from "../pbr-palette.js"
 import {
   FX,
   LINE_COLOR,
+  SEGMENT_STRIDE,
   accentEmissive,
   burstSpecs,
   createFx,
+  createSegmentBuffer,
   effectTriggers,
   effectsPolicy,
   impactFrameDone,
@@ -56,7 +58,6 @@ import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emi
 // makes no object for them.
 
 const SCREEN_MAX = 40;
-const NONE = Object.freeze([]);
 const SHAPES = { ...BURST_SHAPES, streak: 5, ribbon: 6 };
 
 // Clip-space quads: corner.x (position.x) goes 0..1 along the segment, corner.y -1..1
@@ -366,6 +367,10 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   const anchor = { x: 0, y: 0, r: 0 };
   const lineWidths = [0, 0];
   const spikeWidths = [0, 0];
+  // The segments of the speed lines and of the impact spikes, made one time:
+  // a frame makes no object for them.
+  const lineBuffer = createSegmentBuffer(SCREEN_MAX);
+  const spikeBuffer = createSegmentBuffer(SCREEN_MAX);
   function anchorOf(skater) {
     const [x, y, z] = skater.position;
     // A point behind the camera projects mirrored (screenAnchor()). The
@@ -387,22 +392,25 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   }
 
   // Write the attribute values by index: no temporary arrays each frame.
-  function writeSegments(list, color, widths, style, from) {
+  // `buffer` is a segment buffer of fx.js (made one time).
+  function writeSegments(buffer, color, widths, style, from) {
     const seg = screen.arrays.seg.array;
     const width = screen.arrays.width.array;
     const tint = screen.arrays.tint.array;
+    const src = buffer.data;
     let i = from;
-    for (const s of list) {
+    for (let j = 0; j < buffer.count; j += 1) {
       if (i >= SCREEN_MAX) break;
+      const s = j * SEGMENT_STRIDE;
       const a = i * 4;
-      seg[a] = s.ax;
-      seg[a + 1] = s.ay;
-      seg[a + 2] = s.bx;
-      seg[a + 3] = s.by;
+      seg[a] = src[s];
+      seg[a + 1] = src[s + 1];
+      seg[a + 2] = src[s + 2];
+      seg[a + 3] = src[s + 3];
       tint[a] = color[0];
       tint[a + 1] = color[1];
       tint[a + 2] = color[2];
-      tint[a + 3] = s.alpha;
+      tint[a + 3] = src[s + 4];
       const b = i * 3;
       width[b] = widths[0];
       width[b + 1] = widths[1];
@@ -553,22 +561,23 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       else anchor.x = anchor.y = anchor.r = 0;
 
       let n = 0;
-      const lines = active ? speedLineSegments(policy.lines, fx.time, anchor, aspect, fx.speed) : NONE;
+      if (active) speedLineSegments(policy.lines, fx.time, anchor, aspect, fx.speed, FX, lineBuffer);
+      else lineBuffer.count = 0;
       lineWidths[0] = 1.5 * pr;
       lineWidths[1] = 3.5 * pr;
-      n = writeSegments(lines, line, lineWidths, 0, n);
-      info.lines = lines.length;
-      let spikes = NONE;
+      n = writeSegments(lineBuffer, line, lineWidths, 0, n);
+      info.lines = lineBuffer.count;
+      spikeBuffer.count = 0;
       if (active && fx.impact.frames > 0) {
         const frame = policy.impact - fx.impact.frames;
-        spikes = impactSpikes(policy.spikes, fx.impact.seq, frame, anchor, aspect);
+        impactSpikes(policy.spikes, fx.impact.seq, frame, anchor, aspect, FX, spikeBuffer);
         const { color } = skater ? accentAt(skater.position[0], skater.position[2]) : { color: line };
         spikeWidths[0] = 14 * pr;
         spikeWidths[1] = 1.5 * pr;
-        n = writeSegments(spikes, color, spikeWidths, 1, n);
+        n = writeSegments(spikeBuffer, color, spikeWidths, 1, n);
         if (!hold) fx = impactFrameDone(fx);
       }
-      info.spikes = spikes.length;
+      info.spikes = spikeBuffer.count;
       screen.geo.instanceCount = n;
       // No upload when nothing draws.
       if (n > 0) for (const a of screenAttrs) a.needsUpdate = true;

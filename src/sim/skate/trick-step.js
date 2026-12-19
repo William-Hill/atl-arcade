@@ -349,6 +349,31 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
     style = { id: move.id, button: BUTTONS.indexOf(button), name: d.name, clip: d.clip, dir: st.dir ?? "n", time: 0, duration: styleDuration(d, skaterEnv.bpm), points: d.points, anim: move.anim, held: false };
   };
   const obDance = ob && ob.start && ob.start.kind === "dance" ? ob.start : null;
+  // The SPIN buffer (#482): a SPIN press in the last spinBuffer s of an air
+  // starts its dance on the roll-out, one time. SPIN has no function in the
+  // air, so the press can only be for the ground. A TRICK press in the air
+  // is a grab and has no buffer. The buffer ends at its time limit, on a
+  // rail, at a stumble, in a bail air and at a respawn.
+  let buf = s.respawned ? null : (prev.spinBuffer ?? null);
+  let bufExpired = false;
+  let bufLanded = false; // the buffer came to the ground on this tick and started nothing
+  if (buf && t - buf.at > k.spinBuffer + EPS) {
+    buf = null;
+    bufExpired = true; // the press gets its "air" message now
+  }
+  if (buf && (s.state === "grind" || s.landing?.result === "stumble")) buf = null;
+  const bufPress = s.state === "air" && prev.state === "air" && s.airFrom !== "fall" && k.spinBuffer > EPS && edge("style2");
+  if (bufPress) buf = { at: t, res: resolvePress(t, dIn, "style2", kd) };
+  else if (buf && buf.res.pending !== undefined) buf = { ...buf, res: resolvePending(buf.res, t, dIn, "style2", kd) };
+  if (buf && s.state === "rolling") {
+    // The touchdown: the press goes on as a ground press of its own time.
+    if (!style && !repeat && !obDance && !pend && canDance) {
+      if (buf.res.dir) startDance("style2", buf.res.dir);
+      else pend = { button: "style2", ctx: "ground", res: buf.res };
+    } else bufLanded = true;
+    buf = null;
+  }
+  s.spinBuffer = buf;
   if (pend && pend.done) {
     if (!style && canDance) startDance(pend.button, pend.res.dir);
     pend = null;
@@ -377,9 +402,10 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
     const pressedSpin = edge("style2");
     const pressedTrick = ob ? Boolean(obDance) : edge("style1");
     let reason = null;
-    if (s.state === "air" && pressedSpin) reason = "air";
+    // A SPIN press in the buffer (#482) is not refused until the buffer ends.
+    if ((s.state === "air" && pressedSpin && !bufPress) || bufExpired) reason = "air";
     else if (s.state === "grind" && (pressedSpin || pressedTrick)) reason = "grind";
-    else if (s.state === "rolling" && !s.manual && (pressedSpin || pressedTrick) && v0 + EPS < STYLE.minSpeed) reason = "slow";
+    else if (s.state === "rolling" && !s.manual && (pressedSpin || pressedTrick || bufLanded) && v0 + EPS < STYLE.minSpeed) reason = "slow";
     if (reason) s.refused = { reason, seq: (prev.refused?.seq ?? 0) + 1 };
   }
   s.trickPend = pend;

@@ -6,6 +6,21 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Ponce to Krog continuity, desktop part (#477), 2026-12-19
+
+Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| Break rule: stop, fall through the ground, short ride, failed package | `src/playtest/continuity-check.js` | Vitest `continuity-check.test.js` |
+| Ride plans: 2 main legs, 11 turn-backs, 68 side paths | `scripts/zones/ponce-krog-plans.mjs` | Vitest `ponce-krog-routes.test.js` (pure controller) |
+| The rides in the game, the pictures, the fallback rides | `e2e/ponce-krog-continuity.spec.js` | Playwright, this spec only (software renderer, no real GPU) |
+| Ray sweep of the trail line | `scripts/zones/ponce-krog-line-probe.mjs` | 1 run; 1 world object on the line |
+
+New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer turn on the grade south of Ralph McGill), #726 (planter on the mapped west entry of the skatepark pad), #731 (camera in a tree on the side path `1-comparison`, on the merged `main`).
+
+NOT verified: the phone part (#469), the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite. #477 stays open.
+
 ## One batch for the far ground tiles (#494), 2026-12-19
 
 Branch `claude/adoring-brown-hom6qx` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `docs/perf/494/README.md`.
@@ -16,6 +31,7 @@ Branch `claude/adoring-brown-hom6qx` from `main` (label `playable-now`). Design:
 | The far ground tiles as one `BatchedMesh`, one instance for each tile; `?farbatch=0` | `src/render/tile-batch.js`, `src/render/geo-view.js`, `src/render/ground-cull.js`, `src/main.js` (1 option) | Vitest `tile-batch.test.js`; Playwright `e2e/far-batch-494.spec.js` (matched screenshots, 2 passed) |
 
 NOT verified: see the entry in `docs/decisions.md`. No phone and no GPU gave the numbers.
+
 
 ## Distant NPC decisions: measured, no time-slice (#496), 2026-12-19
 
@@ -29,6 +45,7 @@ Branch `claude/adoring-ritchie-ftm4nz` from `main` (label `playable-now`). Resul
 | The far-step of #189 near the player, and no jump | `src/sim/far-step-replay.test.js` | Vitest (5 tests) |
 
 NOT verified: see the entry in `docs/decisions.md`.
+
 
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 

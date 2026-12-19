@@ -6,6 +6,15 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
+
+Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| `without` list of a block; the ledge is in `skipped` | `src/level/skate-placement.js`, `scripts/place-skate-objects.mjs`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js`; `node scripts/place-skate-objects.mjs --check` |
+| The measured 75.9 degrees, no grind target, a ride through the old position | `src/playtest/path-ledge-695.test.js` | Vitest (fails with the level data of `main`) |
+
 ## Replays by seed (#485), 2026-12-19
 
 Branch `claude/clever-thompson-wozjsq` from `main`. Design: `docs/decisions.md`, 2026-12-19. No change to `src/sim/skate/grind.js` or the chase camera.

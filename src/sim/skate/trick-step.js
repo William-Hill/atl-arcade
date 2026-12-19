@@ -9,6 +9,8 @@
 //   s.justManual   a manual started on this tick ({ link } for the grind-to-manual link;
 //                  { judgeNow } for a one-button manual, judged at its start)
 //   s.grindPressed a GRIND press on this tick (the judged moment of a manual)
+//   s.grindMissed  a GRIND hold near a rail started no manual on this tick (#694):
+//                  { id } of the rail, for a cue
 //
 // One-button mode (R12.1, #328): the input layer runs stepOneButton()
 // (src/input/one-button.js) with the sim context and puts its intent on the
@@ -22,8 +24,9 @@
 // GRIND press gives the neutral stance, and a snap that the TRICK intent
 // causes takes the next stance of the grind set (ONE_BUTTON_STANCES).
 
-import { STYLE, TRICK, TRICK_RELAXED, COMBO, styleDuration } from "./constants.js";
+import { GRIND, STYLE, TRICK, TRICK_RELAXED, COMBO, styleDuration } from "./constants.js";
 import { freshDir, dirHistory, resolvePending, resolvePress } from "./direction.js";
+import { findSnap } from "./grind.js";
 import { manualOut, manualStep } from "./manual.js";
 import { MANUALS, ONE_BUTTON_AIR, ONE_BUTTON_STANCES, STANCES, danceFor, danceNamed, grabFor, grindName, stanceFor } from "./tricks.js";
 
@@ -157,7 +160,31 @@ function endManual(s, reason, result, c) {
   s.manualSide = m.side;
 }
 
-export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
+// #694: the rail or ledge that a GRIND press with no snap was for. It is the
+// snap search with a wider range: nearRadius m to the side, the same margin
+// added to the height band, and any angle. The search runs at the skater and
+// at the points of the next nearAhead s of travel, so a press on the approach
+// counts too. The edge must still have minAhead m ahead, so an edge that the
+// skater left behind does not count. Returns the result of findSnap() or null.
+export function nearRail(grindables, s, kg = GRIND) {
+  const margin = kg.nearRadius - kg.snapRadius;
+  if (!(margin > 0) || !grindables?.length) return null;
+  const k = { ...kg, snapRadius: kg.nearRadius, snapAbove: kg.snapAbove + margin, snapBelow: kg.snapBelow + margin, minAlongDot: 0 };
+  const [x, y, z] = s.position;
+  const [vx, , vz] = s.velocity ?? [0, 0, 0];
+  const ahead = kg.nearAhead ?? 0;
+  // The points are nearRadius / 2 m apart or less. Between two points the
+  // search thus reaches 0.97 of nearRadius to the side of the path or more.
+  const steps = Math.ceil((Math.hypot(vx, vz) * ahead * 2) / kg.nearRadius);
+  for (let i = 0; i <= steps; i += 1) {
+    const dt = steps ? (ahead * i) / steps : 0;
+    const hit = findSnap(grindables, { position: [x + vx * dt, y, z + vz * dt], yaw: s.yaw }, k);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+export function stepTricks(prev, s, input, dt, stats, skaterEnv, T, kg = GRIND) {
   const { k, c } = T;
   const t = s.time; // set by stepSkater
   s.landing = null;
@@ -165,6 +192,7 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
   s.manualCap = null;
   s.manualEnd = null;
   s.justManual = null;
+  s.grindMissed = null;
   s.justStyled = null;
   s.refused = prev.refused ?? null;
   s.ignored = prev.ignored ?? null;
@@ -307,7 +335,15 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
 
   // A GRIND held for manualDelay on the ground with no rail starts a manual.
   if (!s.manual && !prev.manual && s.state === "rolling" && prev.state === "rolling" && wantsGrind && gp && !s.grindNeedsRepress && t - gp.at + EPS >= k.manualDelay && v0 + EPS >= k.manualMinSpeed) {
-    startManual(s, { dir: gp.dir ?? "n", pressT: gp.at, side: -s.manualSide });
+    // A missed press (#694): with a rail near, the press was for the rail. No
+    // manual starts, so push and brake stay on and the combo gets no link.
+    // The hold is spent for a manual, but it still snaps if the rail comes
+    // in range. Far from every rail, the manual starts as before.
+    const near = nearRail(skaterEnv.grindables, s, kg);
+    if (near) {
+      s.grindNeedsRepress = true;
+      s.grindMissed = { id: near.grindable.id };
+    } else startManual(s, { dir: gp.dir ?? "n", pressT: gp.at, side: -s.manualSide });
   }
 
   // One-button: a TRICK hold of oneButtonHold on the ground starts a manual (R12.1).
@@ -349,6 +385,31 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
     style = { id: move.id, button: BUTTONS.indexOf(button), name: d.name, clip: d.clip, dir: st.dir ?? "n", time: 0, duration: styleDuration(d, skaterEnv.bpm), points: d.points, anim: move.anim, held: false };
   };
   const obDance = ob && ob.start && ob.start.kind === "dance" ? ob.start : null;
+  // The SPIN buffer (#482): a SPIN press in the last spinBuffer s of an air
+  // starts its dance on the roll-out, one time. SPIN has no function in the
+  // air, so the press can only be for the ground. A TRICK press in the air
+  // is a grab and has no buffer. The buffer ends at its time limit, on a
+  // rail, at a stumble, in a bail air and at a respawn.
+  let buf = s.respawned ? null : (prev.spinBuffer ?? null);
+  let bufExpired = false;
+  let bufLanded = false; // the buffer came to the ground on this tick and started nothing
+  if (buf && t - buf.at > k.spinBuffer + EPS) {
+    buf = null;
+    bufExpired = true; // the press gets its "air" message now
+  }
+  if (buf && (s.state === "grind" || s.landing?.result === "stumble")) buf = null;
+  const bufPress = s.state === "air" && prev.state === "air" && s.airFrom !== "fall" && k.spinBuffer > EPS && edge("style2");
+  if (bufPress) buf = { at: t, res: resolvePress(t, dIn, "style2", kd) };
+  else if (buf && buf.res.pending !== undefined) buf = { ...buf, res: resolvePending(buf.res, t, dIn, "style2", kd) };
+  if (buf && s.state === "rolling") {
+    // The touchdown: the press goes on as a ground press of its own time.
+    if (!style && !repeat && !obDance && !pend && canDance) {
+      if (buf.res.dir) startDance("style2", buf.res.dir);
+      else pend = { button: "style2", ctx: "ground", res: buf.res };
+    } else bufLanded = true;
+    buf = null;
+  }
+  s.spinBuffer = buf;
   if (pend && pend.done) {
     if (!style && canDance) startDance(pend.button, pend.res.dir);
     pend = null;
@@ -377,11 +438,15 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T) {
     const pressedSpin = edge("style2");
     const pressedTrick = ob ? Boolean(obDance) : edge("style1");
     let reason = null;
-    if (s.state === "air" && pressedSpin) reason = "air";
+    // A SPIN press in the buffer (#482) is not refused here. Its message comes when the buffer ends (below).
+    if (s.state === "air" && pressedSpin && !bufPress) reason = "air";
     else if (s.state === "grind" && (pressedSpin || pressedTrick)) reason = "grind";
-    else if (s.state === "rolling" && !s.manual && (pressedSpin || pressedTrick) && v0 + EPS < STYLE.minSpeed) reason = "slow";
+    else if (s.state === "rolling" && !s.manual && (pressedSpin || pressedTrick || bufLanded) && v0 + EPS < STYLE.minSpeed) reason = "slow";
     if (reason) s.refused = { reason, seq: (prev.refused?.seq ?? 0) + 1 };
   }
+  // The SPIN buffer ended with no dance (#482): the press gets its "air"
+  // message, also on a tick where a different press starts a dance or waits.
+  if (bufExpired) s.refused = { reason: "air", seq: (s.refused?.seq ?? prev.refused?.seq ?? 0) + 1 };
   s.trickPend = pend;
   s.style = style;
   s.styleHeld = [held.style1, held.style2];

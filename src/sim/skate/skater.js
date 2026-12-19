@@ -157,7 +157,7 @@ export function stepSkater(prev, input = {}, dt, env = FLAT_GROUND, skaterEnv = 
   s.stats = stats;
 
   // The trick input rules: grabs, stances, manual, landings, dance slots.
-  if (T) return stepTricks(prev, s, input, dt, stats, skaterEnv, T);
+  if (T) return stepTricks(prev, s, input, dt, stats, skaterEnv, T, k.grind);
 
   // Style moves: a button press starts the next dance in that button's list,
   // while rolling at speed. A dance runs for its beats, and a held button

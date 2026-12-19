@@ -120,6 +120,13 @@ export const GRIND = {
   // just after the hit, snaps to its edge at a wider angle and keeps the speed from before the hit.
   catchAlongDot: 0.2, // |cos| between heading and edge needed for a catch (about 78 degrees). min 0 / typical 0.2 / max 0.5.
   catchWindow: 0.25, // s after a bonk in which a grind press still catches with the speed from before it. min 0.1 / typical 0.25 / max 0.4.
+  // Missed press (#694): a GRIND hold with a rail or a ledge inside nearRadius m, but with no snap, starts
+  // no manual. The press was for the rail. Keep it above snapRadius. min 1.5 / typical 2.5 / max 4.
+  nearRadius: 2.5,
+  // s of travel ahead in which a rail inside nearRadius m of the path also counts as near (#694), for a
+  // press on the approach. With manualDelay, a press up to 0.65 s before the rail is a press for the rail.
+  // min 0 / typical 0.5 / max 1.
+  nearAhead: 0.5,
 };
 
 // Style (dance) moves on the roll-out. Each button has a list of dances.

@@ -4903,47 +4903,107 @@
  ],
  "rebakes": [
   {
-   "name": "normal",
-   "size": "1024x1024",
-   "variants": 8,
-   "notShared": 7,
-   "bytes": 1787610,
-   "packages": 5
-  },
-  {
-   "name": "normal",
+   "name": "Montag concrete fence pads PBR",
+   "role": "normal",
    "size": "512x512",
-   "variants": 21,
-   "notShared": 10,
-   "bytes": 544956,
-   "packages": 32
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 60712,
+   "packages": 2
   },
   {
-   "name": "normal.001",
-   "size": "512x512",
-   "variants": 3,
-   "notShared": 0,
-   "bytes": 127172,
-   "packages": 13
-  },
-  {
-   "name": "normal.002",
+   "name": "Cotton Docks brick piers PBR",
+   "role": "normal",
    "size": "512x512",
    "variants": 2,
    "notShared": 0,
-   "bytes": 86000,
-   "packages": 11
+   "bytes": 60536,
+   "packages": 2
   },
   {
-   "name": "rough",
+   "name": "Cotton Docks warm red common brick PBR",
+   "role": "normal",
    "size": "512x512",
-   "variants": 18,
-   "notShared": 7,
-   "bytes": 55052,
-   "packages": 22
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 60536,
+   "packages": 2
+  },
+  {
+   "name": "Angier architectural cast concrete",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 58598,
+   "packages": 3
+  },
+  {
+   "name": "Cotton Docks concrete platform cap PBR",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 58598,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks pale warehouse roof PBR",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 58598,
+   "packages": 2
   },
   {
    "name": "Cotton Docks stone loading platform PBR",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 58598,
+   "packages": 2
+  },
+  {
+   "name": "Trail_Angier brushed pale concrete",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 58598,
+   "packages": 4
+  },
+  {
+   "name": "755 North warm brick",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 58156,
+   "packages": 2
+  },
+  {
+   "name": "Park path concrete",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 55172,
+   "packages": 3
+  },
+  {
+   "name": "Trail_Zone3 brushed concrete",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 55172,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks stone loading platform PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -4952,6 +5012,7 @@
   },
   {
    "name": "Cotton Docks pale warehouse roof PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -4959,7 +5020,17 @@
    "packages": 2
   },
   {
+   "name": "Trail_Zone3 aggregate",
+   "role": "normal",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 31142,
+   "packages": 3
+  },
+  {
    "name": "Cotton Docks concrete platform cap PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -4968,6 +5039,7 @@
   },
   {
    "name": "Montag concrete fence pads PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -4976,6 +5048,7 @@
   },
   {
    "name": "Angier architectural cast concrete",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 1,
@@ -4984,6 +5057,7 @@
   },
   {
    "name": "Cotton Docks warm red common brick PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -4992,6 +5066,7 @@
   },
   {
    "name": "Trail_Angier brushed pale concrete",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 0,
@@ -5000,6 +5075,7 @@
   },
   {
    "name": "Cotton Docks brick piers PBR",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
@@ -5008,10 +5084,65 @@
   },
   {
    "name": "755 North warm brick",
+   "role": "base",
    "size": "512x512",
    "variants": 2,
    "notShared": 2,
    "bytes": 5290,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks brick piers PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 3928,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks warm red common brick PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 3928,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks concrete platform cap PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 2456,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks pale warehouse roof PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 2456,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks stone loading platform PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 2456,
+   "packages": 2
+  },
+  {
+   "name": "Montag concrete fence pads PBR",
+   "role": "orm",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 2358,
    "packages": 2
   }
  ],

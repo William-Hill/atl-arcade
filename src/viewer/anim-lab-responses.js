@@ -3,7 +3,8 @@ import { BEAT, SKATE } from "../sim/skate/constants.js";
 import { createSkateState, stepSkate } from "../sim/skate/controller.js";
 
 // The response sheet of the animation lab (#107): the wall slide, the
-// glance, the bonk, the hard landing, the bail and the missed GRIND press.
+// glance, the bonk, the hard landing, the bail and the missed GRIND press,
+// each with its response clip (scripts/assets/response-clips.mjs).
 // The pure sim (stepSkate) drives the skater on the greybox level where it
 // can: the wall slide and the bonk at the north building, the glance at a
 // post, and the landings. The stumble, the bail and the missed GRIND press
@@ -189,21 +190,29 @@ export function createResponseSheet({ view, scene, sample, spot, fmtWeights }) {
     },
   });
   const faceCam = { cam: front(1.7), lookY: 1.3 };
-  const missTile = (label, miss) => ({
+  // `side`: +1 with the rail on her left, -1 on her right, 0 for no miss.
+  const missTile = (label, side, after, cam = faceCam) => ({
     label,
-    ...faceCam,
+    ...cam,
     setup() {
-      start({ x: spot.x, z: spot.z, yaw: 0, speed: 5 });
+      // To the side of the post of the glance tiles, so the camera sees her.
+      start({ x: spot.x, z: spot.z + 3, yaw: 0, speed: 5 });
       beat = 0;
       steps(40);
       // The sim sets grindMissed on one tick (#694).
-      tick({}, env, miss ? { grindMissed: { id: "lab-rail" } } : null);
-      steps(5);
+      tick({}, env, side ? { grindMissed: { id: "lab-rail", side } } : null);
+      steps(after - 1);
       beat = null;
       return info({ intent: view.faceIntent, text: `${view.clip} | face intent ${view.faceIntent.toFixed(2)}` });
     },
   });
-  const rowBail = [bailTile("bail, in the air", 0), bailTile(`bail, touchdown ${sec(12)}`, 12), missTile("GRIND press with a rail (no miss)", false), missTile(`missed GRIND press ${sec(6)}`, true)];
+  const rowBail = [
+    bailTile(`bail, touchdown ${sec(12)}`, 12),
+    missTile("GRIND press with a rail (no miss)", 0, 6),
+    missTile(`missed GRIND press, the face ${sec(6)}`, 1, 6),
+    missTile(`missed press, the rail on her left ${sec(10)}`, 1, 10, { cam: front() }),
+    missTile(`missed press, the rail on her right ${sec(10)}`, -1, 10, { cam: front() }),
+  ];
 
   return {
     rows() {

@@ -196,7 +196,10 @@ for (const name of ["nia", "marcus"]) {
         expect(contact.gap).toBeLessThan(0.003);
       }
       expect(hop.minHip - hard.minHip).toBeGreaterThan(0.08);
-      expect(stumble.minHip).toBeLessThan(hard.minHip);
+      // A hard clean landing plays `land_hard` (#107): the hand goes to the
+      // ground, so its hips are the lowest. The stumble stays the longer one.
+      expect(hard.minHip).toBeLessThan(stumble.minHip);
+      expect(stumble.minHip).toBeLessThan(hop.minHip);
       expect(hard.recovery - hop.recovery).toBeGreaterThan(8);
       expect(stumble.recovery).toBeGreaterThan(hard.recovery);
       expect(cut).toEqual({ jump: "jump", weights: { coast: 1 } });

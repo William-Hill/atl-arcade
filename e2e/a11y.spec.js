@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect as baseExpect, test, devices } from "@playwright/test";
 import { fixtureFacts } from "../src/facts/client.js";
 import { FACTS_LINK_TEXT, FACTS_PAGE } from "../src/ui/front-screen-text.js";
-import { axeScan, blocking, contrastReport, focusRing, lowContrast, runningMotion, settle } from "./a11y-helpers.js";
+import { axeScan, blocking, contrastReport, focusRing, lowContrast, runningMotion, settle, settled } from "./a11y-helpers.js";
 
 // The WCAG 2.1 AA check (#259): axe-core on the start screen, the settings
 // menu, the map and its Guide tab, the results screen, the fact cards and
@@ -50,9 +50,15 @@ const hold = async (page, on) => {
 
 // One screen: no serious or critical axe violation, and each text in `root`
 // has a contrast of 4.5:1 or more over any scene. Saves a picture.
-async function checkScreen(page, name, root) {
-  // The entry animation of a card (teach-in, 0.25 s) ends before the scan (#714).
+// The check waits for the settled screen first (#751): the load screen is
+// gone, the round end callout is done and no text of `root` fades.
+// `shot: false` saves no picture.
+async function checkScreen(page, name, root, { shot = true } = {}) {
+  // The scan of axe-core reads the full page, not only `root`: each view shows
+  // the current state, and the entry animation of a card (teach-in, 0.25 s)
+  // is done (#714).
   await settle(page);
+  await settled(page, root);
   const scan = await axeScan(page);
   expect(blocking(scan), `${name}: axe violations`).toEqual([]);
   // A lower impact (moderate, minor) must not pass in silence.
@@ -60,7 +66,7 @@ async function checkScreen(page, name, root) {
   const report = await contrastReport(page, { root });
   expect(report.rows.length, `${name}: texts measured in ${root}`).toBeGreaterThan(0);
   expect(lowContrast(report), `${name}: text under 4.5:1`).toEqual([]);
-  await page.screenshot({ path: `${SHOTS}/a11y-${name}.jpg`, type: "jpeg", quality: 80 });
+  if (shot) await page.screenshot({ path: `${SHOTS}/a11y-${name}.jpg`, type: "jpeg", quality: 80 });
   return { scan, report };
 }
 
@@ -176,6 +182,56 @@ test.describe("the accessible text page", () => {
     await page.setViewportSize({ width: 640, height: 800 });
     await page.evaluate(() => (document.documentElement.style.fontSize = "36px"));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(errors, errors.join(" | ")).toEqual([]);
+  });
+});
+
+// #751: on a fast computer the check ran while a layer of the game hid the
+// screen, and the contrast check measured 0 texts. This test makes the 2
+// layers stay for a known time, on any computer.
+test.describe("the check waits for the settled screen", () => {
+  test("the load screen over the start screen, and the round end callout over the results card", async ({ page }) => {
+    test.setTimeout(900000);
+    const errors = collectErrors(page);
+    // The load screen goes 0.4 s after it starts to fade (src/ui/loader.js).
+    // Here it stays until the test lets it go.
+    await page.addInitScript(() => {
+      const timeout = window.setTimeout;
+      window.__heldTimers = [];
+      window.setTimeout = (fn, ms, ...rest) => (ms === 400 && window.__heldTimers ? window.__heldTimers.push(fn) : timeout(fn, ms, ...rest));
+      window.__releaseTimers = (after) =>
+        timeout(() => {
+          const held = window.__heldTimers;
+          window.__heldTimers = null;
+          for (const fn of held) fn();
+        }, after);
+    });
+    await open(page, "&intro=title");
+    await page.waitForFunction(() => window.__atl.skaterModel.loaded, null, { timeout: 120000 });
+    await expect(page.locator('#loader[data-hidden="1"]')).toHaveCount(1);
+    // The cause: each text of the start screen is behind the load screen.
+    const start = await contrastReport(page, { root: "#front" });
+    expect(start.rows.length, "texts measured under the load screen").toBe(0);
+    expect(start.behind.length, "texts behind the load screen").toBeGreaterThan(0);
+    await page.evaluate(() => window.__releaseTimers(1500));
+    const first = await checkScreen(page, "settled-start", "#front", { shot: false });
+    expect(first.report.behind).toEqual([]);
+
+    // The round end callout plays very slowly, so it does not end
+    // before the results card shows. The card then has an opacity of 0.
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => window.__atl.front.phase === "play");
+    await claimSpots(page);
+    await page.evaluate(() => window.__atl.callouts.maxStep(0.00001));
+    await page.evaluate(() => window.__atl.goals.setTimeLeft(0));
+    await page.waitForFunction(() => window.__atl.goals.shown, null, { timeout: 60000 });
+    await expect(page.locator("body")).toHaveClass(/callout-end/);
+    expect(await page.locator("#results .results-card").evaluate((n) => getComputedStyle(n).opacity)).toBe("0");
+    const results = await contrastReport(page, { root: "#results" });
+    expect(results.rows.length, "texts measured under the round end callout").toBe(0);
+    await page.evaluate(() => setTimeout(() => window.__atl.callouts.maxStep(null), 1500));
+    await checkScreen(page, "settled-results", "#results", { shot: false });
+    expect(await page.locator("#results .results-card").evaluate((n) => getComputedStyle(n).opacity)).toBe("1");
     expect(errors, errors.join(" | ")).toEqual([]);
   });
 });
@@ -412,6 +468,8 @@ test.describe("reduced motion", () => {
     await page.screenshot({ path: `${SHOTS}/a11y-reduced-motion-story-card.jpg`, type: "jpeg", quality: 80 });
     await page.evaluate(() => window.__atl.fullmap.close());
     await endRun(page);
+    // The results card shows at once after the round end callout: no fade (#751).
+    expect(await page.locator("#results .results-card").evaluate((n) => getComputedStyle(n).transitionDuration)).toBe("0s");
     expect(await runningMotion(page), "results").toEqual([]);
     await page.locator(`.results-spot[data-spot="${HARD}"]`).click();
     expect(await page.locator("#story-view .fullmap-card").evaluate((n) => getComputedStyle(n).animationName)).toBe("none");

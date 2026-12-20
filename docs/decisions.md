@@ -5652,6 +5652,183 @@ Two failures of the Metal run of 2026-12-20. Report, numbers and pictures: `repo
 **Verified.** Vitest: 3,600 pass, 1 skipped. New tests: `src/render/follow-camera-blockers.test.js` (the two places with the level, the walls, the trees and the fence of the page, no browser; the fence ride at 30, 60 and 120 Hz) and 2 tests in `src/sim/camera.test.js`. The Ponce replays of #474 and #731 pass with no change of a limit. Browser, headless Chromium with SwiftShader (a cloud container, no GPU): `e2e/camera-pushin.spec.js` passes; in `e2e/nia.spec.js:7` the grove assertion passes, and the full test passes in 5.7 min with a local limit of 1,500 s. Its 180 s limit is too short for SwiftShader in this container, on `main` also; the limit has no change here.
 
 NOT verified: a hardware GPU (no Metal run and no T4 run after the change); a person at the two places; `e2e/ponce-camera.spec.js`, `e2e/ponce-krog-continuity.spec.js` and the other specs that use the follow camera; the other 3 tests of `e2e/nia.spec.js`; a tall screen at the two places.
+
+## 2026-12-20 — The pbr material audit names 3 materials that are not lit, and the intro wait test keeps the model file back (#702, #703)
+
+Two failures of the Metal run of 2026-12-20 (`reports/playwright-519/2026-12-20-full-run.md`). The two causes are tests that were out of date. The game does not change.
+
+**#702, cause.** `e2e/pbr-materials.spec.js` "high tier: no toon material" fails on each material that is not a lit pbr material and is not on a list in the spec. Three changes added such a material, and none of them ran this spec. The spec stops at the first one that it finds, so each failure hid the next one. Runs of the test alone with SwiftShader:
+
+| Commit | Result |
+| --- | --- |
+| `e556c717` (before #565) | Pass |
+| `1517d59c` (#565) | Fail near (120, -476): `LineBasicMaterial Nia root fibers<Nia close details<LOD<mixamorigHead<mixamorigNeck` |
+| `ca112524` (before #598) | Fail, the same text |
+| `33e06596` (#598) | Fail at the spawn: unlit `Wheel contact<skater-model<skater-facing<skater<Scene` |
+| `b3e5c1d3` (`main`) | Fail at the spawn, the same text as `33e06596` |
+| `b3e5c1d3` with only the wheel contact on the list | Fail at the spawn: `LineBasicMaterial Line<trail-dogWalker-20<trail-models<Scene` |
+
+- The hair fibers of Nia: #565 (`portraitFibers()` in `src/render/nia-detail.js`). The mesh is made only when the camera is near her head, so the test finds it at some landmarks and not at the spawn. Thus issue #702 gives #565 as the first bad commit and gives the error text of a later commit.
+- The wheel contact shadows: the mesh is from #570 (`skateContacts()` in `src/render/marcus-detail.js`), for Marcus only. #598 (`33e06596`) gave it to each skater with wheel probes, so the default skater (Nia) got it.
+- The lead of a dog walker: #572 (`dogLead()` in `src/render/trail-models.js`).
+
+**#702, decision.** The 3 materials stay, and the spec lists them. The purpose of the audit is to find a toon material that stays in the pbr look, or a new material that no person examined. These 3 are not toon materials, and they are examined here:
+
+- `Wheel contact` is a `MeshBasicMaterial`: 8 black patches on the ground below the wheels, with the opacity in the vertex colors. It is a shadow, as `skater-blob` and `skater-shadow`, which are on the list. A black surface is the same with or without light. The entry is the full path from the scene, so only the player skater gets it.
+- `Nia root fibers` and the dog lead are `LineBasicMaterial`. Three.js has no lit material for a line, so a line cannot be a pbr material. The entries give the mesh and its parents.
+- Not chosen: to make the 3 parts from lit meshes. That changes the reviewed look of Nia and Marcus (#565, #570) to satisfy a test, and it adds triangles.
+- A new unlit material or a new line fails the spec as before. A person must examine it and add it to the list with a reason.
+
+**#703, cause.** `e2e/intro.spec.js` "the intro waits for the skater model" examines the frames that come before the model loads: the intro clock must stay at 0 and the load screen must stay. Its first check is that there is such a frame. #612 (`d4d94e2b`) decodes the desktop skater while the level is built (`parseSkaterGltf()` early in `src/main.js`), and its decision says that the player is in the first frame. On a local server the model is thus always loaded at the first frame, the test has no frame to examine, and its validity check gets 0. Runs of the test alone with SwiftShader: pass at `64328a38` (before #612), fail with `Expected: > 0, Received: 0` at `d4d94e2b` and at `main`. The wait in the game (`frontHeld()` in `src/ui/intro.js`, `frontWait()` in `src/main.js`) did not change.
+
+**#703, decision.** The wait is still necessary: with a slow connection the model file comes after the first frame. The test now makes that condition. It keeps the request for `skater-transfer.glb` back until the first frame, then lets it continue. All the checks of the test stay as they were, and none of its limits changed.
+
+- Control: with `frontHeld()` set to give `false` at all times, the corrected test fails (`held: false`, `covered: false` in a frame before the model). With the game as it is, it passes.
+- Not chosen: the phone tier, which loads its model later. The order there is not sure, so the test could again have no frame to examine.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change); the audit with Marcus as the player (his curls are `LineSegments`; the spec uses the default skater); the look of the dog lead at night, because an unlit line does not get darker; the full Playwright suite.
+## 2026-12-20 — SWITCH is a 60 px circle; the contrast check waits for the settled screen; the results card has no fade with reduced motion; the claim target test checks TRICK and SPIN in the air (#699, #751, #712)
+
+Three failures of the full Playwright runs for #519. Each has a cause that a test proves.
+
+**#699, cause.** A defect in the game. First bad commit: `6cf59f21` (PR #545, the style tokens). The type scale of that pull request has no 10 px size, so the SWITCH label went from 10 px to 11 px (`--ui-text-2xs`). The circle stayed 56 px. The label then had 2.10 px of space to the inner edge of the circle on the Mac and 2.25 px in the cloud container. The rule of 2026-11-10 is 4 px or more.
+
+**#699, decision.** The circle of SWITCH is 60 px (`src/shell.css`: `right: 130px; bottom: 88px`). The label stays 11 px and the 4 px limit of `e2e/touch.spec.js` does not change. After: 4.25 px in the cloud container.
+
+- The left edge stays 190 px from the pad right edge, so SWITCH stays clear of the stick base on a 360 px screen. The top edge is 148 px above the pad bottom (the limit is 162 px).
+- The space between the SWITCH circle and the TRICK circle goes from 5.1 px to 1.2 px. The space to the GRIND circle goes from 13.7 px to 11.1 px. The up arrow of GRIND (finger down) stays 1.2 px clear of SWITCH.
+- Not chosen: a 10 px size in the type scale. The decision of 2026-12-09 made 11 px the smallest text. Not chosen: a tighter letter spacing, which makes a small label harder to read.
+- `src/input/touch-layout.test.js` (new, Vitest) reads the 5 circles from the sheet: no 2 circles touch, each is in the pad, the top row limit, the stick base limit and the GRIND arrow.
+
+**#751, cause.** A defect in the test, from its first commit (`b98d765e`, PR #544). `checkScreen()` in `e2e/a11y.spec.js` did not wait for the settled screen. Two layers of the game hide a screen for a short time, and `contrastReport()` then measures 0 texts:
+
+- The start screen (`#front`): the load screen (`#loader`, z-index 50) stays over it for 0.4 s while it fades (`src/ui/loader.js`, #74). Each text is then behind a layer.
+- The results screen (`#results`): the card has an opacity of 0 while the round end callout plays (`body.callout-end` in `src/ui/callouts.css`, #305). The callout clock is real time, and the hold before the results is game time. On a fast computer the callout is longer than the hold, so the card shows only after some seconds. On a slow software renderer the callout ends first. That is why the failed screen changed with the renderer.
+- The text is on the screen for a player after the fade and after the callout. This is the design of #74 and #305, so the game does not change for this cause.
+
+**#751, decision.** `settled()` in `e2e/a11y-helpers.js` waits until `#loader` is gone, `body.callout-end` is off and no opacity transition runs in the root of the check. `checkScreen()` calls it first. No limit changes. A new test in `e2e/a11y.spec.js` holds the two layers for a known time on any computer: it shows 0 measured texts under each layer, then the check must pass. Without the wait that test fails with the error text of the issue (`texts measured in #front`: 0).
+
+**#751, a second finding: a defect in the game.** With reduced motion, the results card still faded in for 0.25 s after the round end callout (`#results .results-card { transition: opacity 0.25s }`, from `529c7e4c`, #305). The reduced motion test of `e2e/a11y.spec.js` fails when it reads the motion list during that fade. It failed 1 time in the cloud container. Decision: with reduced motion the card shows at once (`transition: none` for `body.reduced-motion` and for `prefers-reduced-motion: reduce`). The test now reads the transition time of the card: `0.25s` before, `0s` after.
+
+**#712, cause.** The test was out of date. PR #402 (`b29cef70`, 2026-11-26) turned on the trick rules in the game. With them, TRICK in the air starts a grab, so the game does not refuse that press. PR #741 (`4184b782`, 2026-12-19) changed the press of the test to SPIN before this work started, and the timeout was gone on `main` at `b3e5c1d`.
+
+**#712, decision.** The test now checks the two rules for a press in the air:
+
+- TRICK starts the Mute Grab (`skater.trick` is `{ kind: "grab", id: "mute" }`) and the count of refusals does not change.
+- SPIN with no direction, before the landing buffer of #482, is refused with `REFUSED_TEXT.air` ("Dance on the ground, not in the air").
+- `REFUSED_TEXT.air` stays. The game uses it for a SPIN press in the air and for a SPIN press whose landing buffer ends with no dance (`src/sim/skate/trick-step.js`; Vitest `src/sim/skate/skater.test.js` and `src/sim/skate/style-landing-482.test.js`).
+
+**Verified.** Renderer: headless Chromium with SwiftShader, in a cloud container with no GPU. The numbers are in the pull request.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change; the acceptance item of #751 for 3 runs with a hardware GPU is open); a physical phone and a thumb on the 60 px SWITCH next to TRICK; real skaters did not review the SWITCH place; the other specs that show the touch buttons (`callouts`, `hud-goals`, `minimap`, `photo-mode`, `settings`, `style-pass`, `ui-tokens`); `e2e/style-pass.spec.js` and `e2e/ui-tokens.spec.js` also call `contrastReport()` and do not call `settled()`; the two desktop failures of `e2e/claim-targets.spec.js` at lines 207 and 208 with Metal (#713).
+## 2026-12-20 — The Marcus blend test reads the two push takes, the fade of each skater and the real wheels. Swag Surf has its own hand limit in the dance entry test (#700, #704)
+
+Two failures of the Metal run of 2026-12-20. The two fail the same way with SwiftShader on `main` at `b3e5c1d`. In the two cases the game is correct and the test was out of date. No game motion, no clip and no GLB changes.
+
+**#700, cause.** `e2e/skater-blend.spec.js` "marcus: blend, lean, and foot contact sheets" has 3 checks that are out of date. The first hides the others. The issue names PR #551 from the exit code only; the error text is different at each commit.
+
+1. Push weight 0.007, limit more than 0.1. First bad commit: `04f687fa` (PR #603). Marcus has 2 takes of the push, `push` and `push_relaxed`. They share the blend weight of the push, and the speed sets the part of each take. At 4 m/s the relaxed take has 0.93 of it. The test read only `push`. The sum at that tile is 0.151.
+2. Push weight after a push of 7 frames: 0.272, limit more than 0.3. Marcus has a fade of 0.34 s between the push and the glide (`begin()` in `src/render/marcus-motion.js`), so that the trailing skate completes the drive. The lab used the times of the 0.15 s fade of Nia, so 7 frames were not "past the middle" of the fade of Marcus.
+3. Skate gap on the ramp 0.053 m, limit less than 0.05 m. First bad commit: `47d83c7a` (PR #551, the reviewed Marcus model). The lab measured the gap from the ankle bone and the toe bone. The ankle of the reviewed model is 0.325 m above the ground (Nia: 0.172 m). On the 27 degree slope his toe bone is up the slope from the ankle, so the lab read a ground that is too high. The real wheels are correct: with foot IK on, the 8 wheels are from -0.001 m to 0.005 m from the ramp. With foot IK off, the lowest wheels are at -0.125 m and 0.055 m.
+
+**#700, decision.** Correct the test and the lab. No limit changes.
+
+- The test adds the 2 takes (`pushOf()`). The limits stay 0.1 and 0.3.
+- The lab (`src/viewer/anim-lab.js`) measures the 2 fades of the skater in frames and puts the tiles at fractions of them. Nia keeps her tiles (9 and 15 frames, push of 7 frames). Marcus gets 21 and 21 frames and a push of 17 frames.
+- On the ramp, the test reads the real wheels when the model has them: the lowest and the highest wheel of each skate must be less than 0.05 m from the ramp, and foot IK must decrease the gap. This is a harder check than before, because the lowest wheel alone cannot show a skate that does not tilt. `wheelSpread` in `src/render/player-controls.js` gives the values (`spreadOf()`, pure, with Vitest tests). The ankle value stays for the stairs and for the "IK is better than no IK" check.
+
+**#704, cause.** `e2e/skater-model.spec.js` "Marcus enters all 14 dances" gives a hand travel of 0.206 m in one frame at 30 Hz for Swag Surf from a settled coast; the limit is 0.2 m. First bad commit: `349ce488` in PR #632 ("Lift both hands and sweep through a center dip", 0.236 m; the last commit of the PR lowered it to 0.206 m). The commit before it passes. The limit is from PR #601, before Swag Surf had the arm wave. The owner asked for the arm wave (decision 2026-12-15, #626). The entry lifts the 2 hands approximately 0.96 m in 8 frames. The travel in each frame is a smooth curve (0.07, 0.145, 0.206, 0.202, 0.145 m), not a jump in one frame. The loop has a peak of 0.128 m.
+
+- A longer entry does not help without a change of the look: 0.5 beats gives 0.206 m again. 0.6 beats gives 0.195 m, but then the first step of Swag Surf lifts only 0.037 m (`e2e/swag-surf.spec.js` needs more than 0.06 m).
+
+**#704, decision (owner, 2026-12-20).** Keep the game as reviewed. Swag Surf has its own hand limit of 0.22 m in a frame in this test. The other 13 dances keep 0.2 m. The leg limit (0.09 m) and the foot limit (0.18 m) do not change for a dance. The real skater review of the move set includes the Swag Surf entry.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change); the IK cost check of `e2e/skater-blend.spec.js` (less than 1 ms), which depends on the CPU: in the cloud container it fails for Nia (1.3 to 1.7 ms, also on `main` with no change), and for Marcus it failed one time (1.06 ms) and passed one time. This check comes after the corrected checks; a person who looks at the Swag Surf entry.
+
+## 2026-12-20 — The response clips of the skater: wall slide, bonk, glance, hard landing and missed GRIND press (#107)
+
+Scope: the clips that the entry of 2026-12-19 (#107) left open, for both skaters, and the clip choice for them. The review by real skaters (#116) stays open.
+
+**Tools.** Cascadeur is not in the cloud session of the agent, and no Cascadeur file is in the repository. Blender 5.2.2 is available there as the `bpy` package, but it was not used: `marcus/skater.glb` and `nia/hero/skater.glb` come from later builds (Blender 5.3 and Unreal Engine), and the `.blend` sources in git are those of the compact bodies only. The clips are keyed by a Node.js script on each GLB, the method of `scripts/assets/atl-rydin.mjs` (2026-12-13). No paid credit, no AI generation, no motion capture.
+
+**The clips** (`scripts/assets/response-clips.mjs`, 30 keys per second):
+
+| Clip | Length | Motion |
+|---|---|---|
+| `wall_slide_left`, `wall_slide_right` | 0.8 s, a loop | The wall is on that side. The hand of that side is on the wall at shoulder height, the elbow down. The head turns to the wall. The other arm is out and low. |
+| `bonk` | 0.6 s, one time | The hands come up to the wall and the knees bend. The arms push, and the body goes back. The palms stay at the wall. |
+| `glance_left`, `glance_right` | 0.5 s, one time | A turn to that side round a prop on the other side. The skate of the prop side comes up and steps in and ahead. The arm of the prop side comes in front of the chest. |
+| `land_hard` | 0.8 s, one time | The hips go down by 0.47 of the leg length. One hand goes to the ground beside the back skate (Nia: the right hand; Marcus: the left hand). The extension takes 0.56 s. |
+| `rail_miss_left`, `rail_miss_right` | 0.5 s, one time | The head and the chest turn to the rail on that side, and the hand of that side goes out and down to it. |
+
+That is 8 clips for 5 responses. The count of 6 in the issue did not have the two sides of each clip.
+
+**Method.** Each pose starts from the first key of the coast clip of that GLB. The hips, the spine and the head turn about the world axes. Each skate and each wrist is solved with the two-bone IK of the game (`src/render/foot-ik.js`), and each boot keeps the pitch of the coast clip. Thus each of the five bodies gets its own keys: `nia/skater.glb`, `nia/skater-1024.glb`, `nia/hero/skater.glb`, `marcus/skater.glb` and `marcus/skater-1024.glb`. The largest distance between a skate and its target is 0.0 mm in each clip. The script adds float buffers: one hips translation track and 65 rotation tracks for each clip, as the ATL Rydin clip of Nia. The meshes, the skin and the textures keep their bytes. `scripts/assets/pack-skater-transfer.mjs` packs the two desktop players again. Before the change, the pack script gave the same bytes as the files in `main`.
+
+The palms are at a fixed distance from the center of the skater (wrist 0.28 m), because the body stops 0.3 m from a wall (`SKATE.bodyRadius`). The first keys put the hand 0.45 m to the side, and it went into the wall in the lab.
+
+**Sizes.** Each GLB is under 10 MB.
+
+| File | Before | Now | Clips |
+|---|---:|---:|---:|
+| `nia/skater.glb` | 2,545,588 | 2,692,976 | 41 |
+| `nia/skater-1024.glb` (phone) | 2,095,632 | 2,243,024 | 41 |
+| `nia/hero/skater.glb` | 8,081,324 | 8,228,920 | 41 |
+| `nia/hero/skater-transfer.glb` (desktop) | 4,848,980 | 4,932,316 | 41 |
+| `marcus/skater.glb` | 9,823,472 | 9,973,956 | 45 |
+| `marcus/skater-1024.glb` (phone) | 2,464,888 | 2,614,660 | 45 |
+| `marcus/skater-transfer.glb` (desktop) | 5,304,796 | 5,393,124 | 45 |
+
+`marcus/skater.glb` is 26,044 bytes under 10,000,000 bytes. The browser does not download it: the game loads `skater-transfer.glb`. A next clip on that file needs a smaller track format or a clip file of its own. With Brotli quality 4, the files that the game loads grow by 10,715 bytes to 33,941 bytes (0.010 MiB to 0.032 MiB). The last recorded first-frame download of the phone Marcus was 4.22 MiB against the cap of 4.3 MiB (`docs/perf/561/README.md`), so the estimate is 4.25 MiB. `npm run perf:first-frame` did not run.
+
+**Clip choice** (`src/render/skater-response.js`, `src/render/skater-anim.js`):
+
+| State or event | Before (2026-12-19) | Now | A model with no response clip |
+|---|---|---|---|
+| Wall slide, on the ground, a wall of 1.2 m or more | The carve clip away from the wall | `wall_slide_left` or `wall_slide_right`, for the slide and 0.25 s after it | The carve clip, as before |
+| Wall slide at a lower wall (a ledge, a planter) | The carve clip | The carve clip. The hand of the clip is at shoulder height. | The carve clip |
+| Glance off a street prop | The carve clip of the side of the turn, 0.4 s | `glance_left` or `glance_right`, 0.4 s | The carve clip |
+| Bonk on the ground, 1.5 m/s or faster | `land` (to 3 m/s) or `land_stumble` | `bonk`. It holds 0.45 s. | `land` or `land_stumble` |
+| Hard landing | `land`, 1.4 times slower | `land_hard`. It holds 0.6 s. The stretch of Marcus (`rail-motion.js`) stays. | `land`, 1.4 times slower |
+| Missed GRIND press | The focus face, 0.24 s | The focus face, and `rail_miss_left` or `rail_miss_right` for 0.4 s | The face only |
+
+Decisions:
+
+- `stepAnim(prev, state, dt, clips)` has a fourth argument: the set of the clips that the model can play now. A response clip that is not in the set gives its fallback (`RESPONSE_CLIPS`). The NPC bodies (`skater-npc.glb`) do not get the clips: an NPC does not use `stepAnim()`, and the clips cost download bytes.
+- The wall height: the view (`skater-view.js`) takes the wall slide clip out of the set when the ground sampler gives less than 1.2 m, 0.55 m to the side of the skater (`wallIsTall()`). The sim state has no wall height. In the game on the greybox level, the north ledge (0.55 m) gives the lean and the north building gives the hand.
+- The speed loss of a slide tick is not a brake. On a long frame (the software renderer, a slow device) the slow-down time of one frame reached `ANIM.brakeHold`, and the brake clip played at a wall slide. A frame with a slide or a glance event sets the slow-down time to 0. The first game run of this task showed the fault.
+- The side of the missed rail comes from the sim: `grindMissed` is `{ id, side }`, with +1 for a rail on the left of the heading. This is the one edit in `src/sim/skate/`. It changes no movement and no score. With no side, the face alone responds.
+- The clip names for a missed press start with `rail_`, not `grind_`. The view and the face read a `grind_` clip as a grind.
+- Fades: `bonk` and `land_hard` are in the group `land` (in 0.05 s, out 0.25 s). The other 6 clips are in a new group `contact` (in 0.1 s, out 0.25 s), after the rules of the jump, the rails, the dances and the brake.
+- The face: `land_hard` and `bonk` get the rough face of `land_stumble` (`face-anim.js`).
+- `e2e/skater-anim.spec.js`: the clip sheet test has a limit of 180 s. With 41 and 46 screenshots, the default 30 s is too short on a software renderer (it stopped after about 23 clips).
+
+Still open (no response at this time): the wall slide and the bonk in the air, in the backward ride and in a manual. The clips of this task face forward, and the backward ride turns the model.
+
+Checks:
+
+- Vitest, full suite (after the merge of `main` at 14c03d5): 262 files, 3682 tests passed, 1 skipped. `src/render/skater-response.test.js` has each row of the table for both rigs, with the clip in each GLB, and the same row for a model with no response clip. `src/sim/skate/missed-grind-694.test.js` has the side of the rail.
+- Playwright (headless, software GPU), the specs that this task adds or touches: `e2e/skater-responses.spec.js` (2 passed: the lab sheet with each response clip at a weight over 0.9), `e2e/skater-response-game.spec.js` (new, 4 passed: the game page with real key presses), `e2e/skater-anim.spec.js`, the clip sheet tests (2 passed).
+- Pictures: `e2e/__screenshots__/anim-107-{nia,marcus}-responses.png` (lab), `anim-107-{nia,marcus}-game-{bonk,wall-slide}.png` (game), and one sheet for each new clip in `assets/skaters/{nia,marcus}/clips/`.
+
+Seen in the pictures: the palm is at the wall in the wall slide and in the bonk. The fingertips are at the ground in the hard landing. In the wall slide the shoulder is still near the wall or in it, as before this task. The game pictures are from behind and are small; the SKATE! banner covers Nia in her bonk picture.
+
+## 2026-12-20 — The `land_hard` clip holds as long as a hard `land` (#107, #749)
+
+**Problem.** The first version of the `land_hard` clip had a lock of 0.6 s (36 ticks). With the impact scale of Marcus (`rail-motion.js` `touchdown()`), the hold was 0.72 s. After the merge of `main` with #749, `e2e/rail-balance.spec.js:4` failed for Marcus with "Landing never released": the `hard` drop must go back to `coast` by tick 40, and a hard landing must stay shorter than a stumble from the same fall. PR 757 did not run that spec before.
+
+**Decision.**
+- The lock of `land_hard` is 0.42 s, the hold of a hard `land` (0.3 s × `hardStretch`). `hardClipHold(landLock, extra)` in `src/render/skater-response.js` (pure) gives the hold and the clip rate. It uses `landingHold()` of #749, so the impact scale of Marcus does not add to the hold. A hard landing has the same length with the clip and with the fallback.
+- The clip keys did not change. The view plays `RESPONSE.hardSpan` (0.6 s) of the clip in the hold, thus at 1.43 times the key rate. The GLB files did not change.
+- The limit of 40 ticks in the spec did not change.
+- One assertion of the spec changed (owner decision, 2026-12-20): for a hard clean landing the hips are now lower than for a stumble, because the hand goes to the ground in `land_hard`. Before, the spec required the stumble to be the lower one. The stumble stays the longer one, and the stumble must stay lower than a hop.
+- A bonk does not go through `touchdown()`. The clip `bonk` is in the group `land` for its fades and its lock, but it is not a touchdown: the sim keeps `landFall` after a landing, and a bonk from the jump clip could get the impact scale and the knee compression of that old fall.
+
+**Measured** (`e2e/rail-balance.spec.js`, headless, software GPU), recovery ticks for `hop` / `hard` / `stumble`, Marcus, the two model sizes: 16 / 26 / 32. Before the correction: `hard` did not release in 40 ticks. Lowest hips of Marcus (desktop body): hop 0.787 m, hard 0.517 m, stumble 0.648 m. The Nia variant has no drop rows; its `land` / `land_stumble` rows are 20 / 26 ticks, without change.
+
+Real skaters must review this tuning (AGENTS.md).
+
+NOT verified: a person did not look at the faster `land_hard` in the game; a hardware GPU; the full Playwright suite; `e2e/skater-blend.spec.js`.
 ## 2026-12-20 — A test sets its tier and waits for the frame that shows the state. The IK cost limit uses the median (#713, #714, #747)
 
 19 tests of the Metal run of 2026-12-20 that pass with SwiftShader. Report, numbers and methods: `reports/gpu-tests-713-714-747/`. No hardware GPU ran in this work: each "reproduced" is the hardware behavior with the software renderer.

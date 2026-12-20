@@ -192,6 +192,29 @@ export async function contrastReport(page, { root = "body" } = {}) {
   }, root);
 }
 
+// Waits until the screen under `root` holds still, so contrastReport() can
+// measure its text (#751). 2 layers of the game hide a screen for a moment:
+// - The load screen (#loader, z-index 50) stays over the start screen for
+//   0.4 s while it fades. contrastReport() then puts each text in `behind`.
+// - The results card has an opacity of 0 while the round end callout plays
+//   (body.callout-end, src/ui/callouts.css), then fades in. contrastReport()
+//   does not measure a text with an opacity of 0.
+// The function also waits for the end of each opacity transition in `root`:
+// a text that fades has a part opacity, and the contrast is then too low.
+export async function settled(page, root = "body", { timeout = 30000 } = {}) {
+  await page.waitForFunction(
+    (sel) => {
+      if (document.getElementById("loader")) return false;
+      if (document.body.classList.contains("callout-end")) return false;
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      return !el.getAnimations({ subtree: true }).some((a) => a.transitionProperty === "opacity" && a.playState !== "finished");
+    },
+    root,
+    { timeout },
+  );
+}
+
 // The texts under `min`:1 (the default is 4.5, the WCAG AA level of normal
 // text; this project uses it for large text too, #302).
 export const lowContrast = (report, min = 4.5) => report.rows.filter((r) => r.ratio < min).map((r) => `${r.id} "${r.text}" ${Math.floor(r.ratio * 100) / 100}:1`);

@@ -14,6 +14,9 @@ function collectErrors(page) {
 }
 
 const SKATERS = ["nia", "marcus"];
+// Marcus has 2 takes of the push, `push` and `push_relaxed` (#603). The
+// speed sets the part of each take, and the 2 share one blend weight (#700).
+const pushOf = (w) => (w.push ?? 0) + (w.push_relaxed ?? 0);
 const sum = (w) => Object.entries(w).filter(([k]) => !k.startsWith("lean:")).reduce((a, [, v]) => a + v, 0);
 
 for (const name of SKATERS) {
@@ -35,10 +38,10 @@ for (const name of SKATERS) {
     for (const row of blend) for (const tile of row) expect(sum(tile.weights), tile.label).toBeCloseTo(1, 2);
     const mid = blend[0][2].weights;
     expect(mid.coast).toBeGreaterThan(0.1);
-    expect(mid.push).toBeGreaterThan(0.1);
+    expect(pushOf(mid)).toBeGreaterThan(0.1);
     const cut = blend[2];
-    expect(cut[0].weights.push).toBeGreaterThan(0.3);
-    expect(cut[1].weights.push).toBeGreaterThan(0.3);
+    expect(pushOf(cut[0].weights)).toBeGreaterThan(0.3);
+    expect(pushOf(cut[1].weights)).toBeGreaterThan(0.3);
     expect(cut[4].weights).toEqual({ coast: 1 });
 
     // Lean: into the turn, 0 with no turn, the same size both ways.
@@ -61,8 +64,19 @@ for (const name of SKATERS) {
     expect(stairsOff.gap.left).toBeGreaterThan(0.15);
     expect(Math.abs(stairsOn.gap.left)).toBeLessThan(0.01);
     expect(Math.abs(stairsOn.gap.right)).toBeLessThan(0.01);
+    // On the ramp, the test measures the real wheels when the model has
+    // them (#700): all 4 wheels of each skate must touch. `gap` uses the
+    // ankle and the toe bones. On a slope, a toe that points up the slope
+    // gives a wrong ground height, and the error grows with the ankle height
+    // (Marcus: 0.32 m, 0.053 m of error with the wheels 0.005 m from the ramp).
     for (const side of ["left", "right"]) {
-      expect(Math.abs(rampOn.gap[side])).toBeLessThan(0.05);
+      if (rampOn.wheels) {
+        expect(Math.abs(rampOn.wheels[side].low)).toBeLessThan(0.05);
+        expect(Math.abs(rampOn.wheels[side].high)).toBeLessThan(0.05);
+        expect(Math.abs(rampOn.wheels[side].low)).toBeLessThan(Math.abs(rampOff.wheels[side].low));
+      } else {
+        expect(Math.abs(rampOn.gap[side])).toBeLessThan(0.05);
+      }
       expect(Math.abs(rampOn.gap[side])).toBeLessThan(Math.abs(rampOff.gap[side]));
     }
 
@@ -83,8 +97,8 @@ for (const name of SKATERS) {
     const ms = ik.median;
     expect(ik.count).toBe(300);
     expect(ms, JSON.stringify(ik)).toBeLessThan(1);
-    test.info().annotations.push({ type: "result", description: JSON.stringify({ name, pop, ikMs: ms, ik, ramp: [rampOff.gap, rampOn.gap], stairs: [stairsOff.gap, stairsOn.gap] }) });
-    console.log(`#107 ${name}`, JSON.stringify({ pop: { steady: pop.steady, change: pop.change, changeAt: pop.changeAt, pushPhases: pop.pushPhases, idlePhases: pop.idlePhases }, ikMs: ms, ik, ramp: [rampOff.gap, rampOn.gap], stairs: [stairsOff.gap, stairsOn.gap] }));
+    test.info().annotations.push({ type: "result", description: JSON.stringify({ name, pop, ikMs: ms, ik, ramp: [rampOff.gap, rampOn.gap], rampWheels: [rampOff.wheels, rampOn.wheels], stairs: [stairsOff.gap, stairsOn.gap] }) });
+    console.log(`#107 ${name}`, JSON.stringify({ pop: { steady: pop.steady, change: pop.change, changeAt: pop.changeAt, pushPhases: pop.pushPhases, idlePhases: pop.idlePhases }, ikMs: ms, ik, ramp: [rampOff.gap, rampOn.gap], rampWheels: [rampOff.wheels, rampOn.wheels], stairs: [stairsOff.gap, stairsOn.gap] }));
     expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
   });
 }

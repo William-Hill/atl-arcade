@@ -270,6 +270,10 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
   let forcedBoost = null;
   let shakeAt = null;
   let swing = 0;
+  // True until the first update after the start or a reset: a camera cut.
+  // A wall or the fence at the skater then swings the camera in that frame,
+  // not at swingRate: at the rate, the camera was on her back for 0.2 s (#746).
+  let cut = true;
   // The lead to the next skate feature (#474): the orbit offset, the feature,
   // the side of the skater that shows it, and what the player sees of it.
   let lead = 0;
@@ -302,10 +306,10 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
 
   // The distance from the pivot to the first tree volume that stops the
   // camera on the ray to a camera point, or Infinity.
-  function leavesAt(pivot, position) {
+  function leavesAt(pivot, position, clearance = false) {
     if (!canopyOn || !canopy.count) return Infinity;
     const near = canopyNear(camera.aspect);
-    return canopy.distance(pivot, position, near, near + CAMERA.clipMargin);
+    return canopy.distance(pivot, position, near, near + CAMERA.clipMargin, clearance);
   }
 
   // The blockers on the ray from the pivot to a camera point: the walls
@@ -317,6 +321,14 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     // on her, so only its bark stops the camera (#474).
     const leaves = leavesAt(pivot, position);
     return { wall, leaves, distance: Math.min(wall, leaves) };
+  }
+
+  // The room for the swing on the ray from the pivot to a camera point: the
+  // blockers, and also the trunk clearance of a tree at the skater (#748).
+  // The clip does not stop at that clearance (the camera would be on her,
+  // #474), so the swing must turn the camera away from the trunk.
+  function swingRoom(pivot, position, clip = blockers(pivot, position).distance) {
+    return Math.min(clip, leavesAt(pivot, position, true));
   }
 
   // The side (+1 or -1) of the skater for a feature dead ahead: the side
@@ -440,12 +452,13 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       let full = Math.hypot(state.position[0] - pivot[0], state.position[1] - pivot[1], state.position[2] - pivot[2]);
       // Swing around the skater when a blocker is close (not on vert, where
       // the orbit yaw holds). The probes test the camera goal at each offset.
-      if (!isVert(current) && (swing !== 0 || hits.distance < CAMERA.swingBelow * full)) {
+      if (!isVert(current) && (swing !== 0 || swingRoom(pivot, state.position, hits.distance) < CAMERA.swingBelow * full)) {
         const goalAt = (offset) => cameraGoal(current, state.yaw, k, orbit(offset)).position;
         const g = goalAt(0);
         const range = Math.hypot(g[0] - pivot[0], g[1] - pivot[1], g[2] - pivot[2]);
-        const target = chooseSwing((offset) => blockers(pivot, goalAt(offset)).distance, range, swing);
-        const next = stepSwing(swing, target, dt);
+        const target = chooseSwing((offset) => swingRoom(pivot, goalAt(offset)), range, swing);
+        // The first frame after a cut goes to the clear side at once (#746).
+        const next = stepSwing(swing, target, cut ? Infinity : dt);
         if (next !== swing) {
           state = { ...state, position: orbitAbout(state.position, current.position, next - swing) };
           swing = next;
@@ -453,6 +466,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
           full = Math.hypot(state.position[0] - pivot[0], state.position[1] - pivot[1], state.position[2] - pivot[2]);
         }
       }
+      cut = false;
       lastHit = Number.isFinite(hits.wall) ? hits.wall : null;
       lastCanopyHit = Number.isFinite(hits.leaves) ? hits.leaves : null;
       allowed = resolveClip(allowed, full, hits.distance, dt);
@@ -517,6 +531,7 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
       look = createLook();
       allowed = Infinity;
       swing = 0;
+      cut = true;
       lead = 0;
       next = null;
       leadSide = 0;

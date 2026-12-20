@@ -125,8 +125,20 @@ test.describe("intro and title screen", () => {
       };
       requestAnimationFrame(tick);
     });
+    // Since #612 the desktop skater is decoded while the level is built, so
+    // on a fast connection the model is there at the first frame and the
+    // wait has no frame to hold (#703). The test keeps the model file back
+    // until the first frame, as a slow connection does. This makes the
+    // wait occur in each run.
+    let heldBack = 0;
+    await page.route("**/skater-transfer*.glb*", async (route) => {
+      heldBack += 1;
+      await page.waitForFunction(() => window.__atl?.frames > 0, null, { timeout: 240000 });
+      await route.continue();
+    });
     await page.goto(`/?${QUERY}&quality=low&intro=1`);
     await page.waitForFunction(() => window.__atl?.skaterModel.loaded && window.__atl.front.state.t > 0.5, null, { timeout: 240000 });
+    expect(heldBack).toBe(1);
     const samples = await page.evaluate(() => window.__reveal);
     const before = samples.filter((s) => !s.loaded);
     // The test is valid only if the first frame came before the model.

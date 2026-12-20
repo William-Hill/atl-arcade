@@ -6,6 +6,19 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## Texture audit of the Eastside packages (#491), 2026-12-20
+
+Branch `claude/texture-audit-491` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Report: `reports/texture-audit-491/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The tables of each image, material and draw of the 35 packages; the shared maps of #620 subtracted | `src/perf/texture-audit.js`, `scripts/texture-audit.mjs` | Vitest `texture-audit.test.js`; a run in Node; `--check` |
+| The decision: no atlas | `docs/decisions.md` | The tables in `reports/texture-audit-491/audit.md` |
+
+Result: no texture family to pack. 139 of the 141 images that #620 does not share repeat on their meshes, the signs are letter geometry with flat colors, and #476 has no device result. #491 stays open.
+
+NOT verified: a phone, a real GPU, a browser run (no game code changed, no Playwright spec added or touched), the sign legibility on a device, the real GPU memory of a ride, the low tier and the toon look. No person played the change.
+
 ## The camera in a tree on the side path `1-comparison` (#731), 2026-12-19
 
 Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Pictures: `reports/camera-crown-731/`.

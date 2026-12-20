@@ -5464,3 +5464,25 @@ The owner stopped the full Playwright run at test 183 of 485, because merges to 
 - A spec on the phone tier that does not test the governor sets `governor=0`. With no GPU the governor loads the page again in the toon look (#246), and the reload breaks a test in progress.
 - `facadeKitReady()` in `src/main.js` stops its timer when the kit loads in time. Before, a page that stayed open longer than `kitwait` printed the fallback warning after a good load.
 - 3 tests (`callouts:127`, `fact-cards:94`, `intro:114`) get no change. They need a frame rate that a machine with no GPU does not have. No run on a machine with a GPU confirms this cause yet.
+
+## 2026-12-20 — No atlas for the Eastside packages: the audit finds no texture family to pack (#491)
+
+**Question.** #491 asks for an atlas of one compatible material family of the Eastside pilot, if an audit shows repeated textures or material changes and #476 shows a cost.
+
+**Audit.** `node scripts/texture-audit.mjs` reads the 35 GLB files of `assets/eastside` (pure part: `src/perf/texture-audit.js`). Report and tables: `reports/texture-audit-491/`.
+
+- 863 draws, 815 materials, 182 different images (5,120.4 KB).
+- #620 shares 41 images (765.3 KB, 184 uses). 141 images stay (4,355.1 KB). None of them is in more than one package.
+- 139 of the 141 repeat on their meshes (UV outside 0..1). The other 2 have one draw each in two packages.
+- The signs of the packages are letter geometry with a flat color: 54 draws, 16 materials, no texture.
+- 618 materials are flat colors, on 665 of the 863 draws.
+- #476 is open and has no device trace.
+
+**Decision.** No atlas. No asset and no game code changes. An atlas cell cannot hold a texture that repeats, the signs have no texture, and an atlas of the 2 other images removes no draw. #491 stays open until #476 gives a device result (owner, 2026-12-20).
+
+**Recorded, with no new issue (owner, 2026-12-20).** No device measured these costs. #476 ranks them first.
+
+- Each loaded package makes its own GPU texture from a shared map: at most 198.7 MB of 522.7 MB if all 35 packages are loaded (a calculation, RGBA8 with mips).
+- A merge of the flat-color meshes of each package can remove at most 635 draws. A merge of the meshes that already have one material can remove 48.
+
+**Not verified.** A phone, a real GPU, a browser run, the sign legibility on a device, the real GPU memory of a ride. See the report.

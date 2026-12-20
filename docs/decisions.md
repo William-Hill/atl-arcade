@@ -5583,3 +5583,24 @@ The owner asked for the full run on the local Mac, because a Claude cloud contai
 - No gate verdict for #564 comes from this run.
 
 NOT verified: the T4; a second run; the causes in #746, #748, #749, #750 and #751; `main` after `b6bd6c2c`.
+
+## 2026-12-20 — A hard landing of Marcus holds one time, not two (#749)
+
+**Problem.** `e2e/rail-balance.spec.js:4` failed for Marcus on `main` with "Landing never released". The Nia variant passed. First bad commit: `a05ea60` (#717). The test passes on its parent.
+
+**Cause.** Two rules made the same landing longer, and the view multiplied them.
+- #606 (`src/render/rail-motion.js` `touchdown()`, Marcus only): the lock of a landing clip becomes `lock + 0.18 * impact - 0.06`, and the clip plays slower by the same ratio. At the full impact (a fall of 9 m/s), `land` holds for 0.42 s.
+- #717 (`RESPONSE.hardStretch`, both rigs): a hard landing (a fall of 7 m/s or more, or 0.9 s of air) multiplies the lock of `land` by 1.4. For Nia this gives 0.3 × 1.4 = 0.42 s.
+- For Marcus the view applied the two: 0.42 × 1.4 = 0.588 s, 36 ticks. With the 5 ticks of hit stop, the clip went back to `coast` after tick 40, the limit of the test. The hard landing (36 ticks) was also longer than the stumble (32 ticks), and the test and the comment in `stepAnim` say that the stumble is the longer one.
+
+The drop that failed: `hard` (`drop(9, "clean")`), for the two model sizes. Measured recovery ticks for `hop` / `hard` / `stumble`: 16 / 26 / 32 before #717, 16 / 36 / 32 after it.
+
+**Decision.** The two rules do not multiply. `landingHold(base, scaled, stretch)` in `src/render/skater-response.js` (pure) gives the hold: for a hard landing, the longer of the impact-scaled lock and `base * stretch`; for all other landings, the impact-scaled lock without change. The view plays the clip at the rate `base / hold`. The limit of 40 ticks in the test did not change.
+
+- Nia: no change (0.42 s for a hard landing).
+- Marcus, hard landing from a fast fall: 0.42 s again, as before #717.
+- Marcus, hard landing after a long air with a slow fall: 0.42 s (before this correction, 0.24 s × 1.4 = 0.336 s).
+
+Real skaters must review this tuning (AGENTS.md).
+
+NOT verified: a person did not look at the landings in the game; a hardware GPU (the tests ran with SwiftShader); the full Playwright suite.

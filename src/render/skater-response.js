@@ -66,6 +66,17 @@ export function isHardLanding(state, k = RESPONSE) {
   return airTime >= k.hardAirTime || (state.landFall ?? 0) >= k.hardFallSpeed;
 }
 
+// The hold of a landing clip in seconds (#749). `base` is the lock of the
+// clip, `scaled` is that lock after the impact scale of the rig (Marcus,
+// rail-motion.js touchdown; a rig with no impact scale gives `base`), and
+// `stretch` is the stretch of the clip choice (1, or `hardStretch` for a
+// hard landing). The two rules make the same landing longer, so they do not
+// multiply: a hard landing holds for the longer of the two. The renderer
+// plays the clip at the rate `base / hold`.
+export function landingHold(base, scaled, stretch = 1) {
+  return stretch > 1 ? Math.max(scaled, base * stretch) : scaled;
+}
+
 // One frame. `yawRate` is the yaw rate of this frame (rad/s) and `speed`
 // the speed of the frame before (m/s). Returns { response, lean, bonk }:
 // - response: the next response state;

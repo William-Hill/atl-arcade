@@ -1,6 +1,6 @@
 # Eastside ride cold transfer · #477
 
-The cold transfer of the southbound ride from Ponce City Market to Krog (level `beltline-eastside`, Nia, High PBR) goes from **36,429,471 bytes** to **33,058,157 bytes**. The budget of #18 is 25,000,000 bytes. The ride is **8,058,157 bytes over the budget**. The decision and the causes are in `docs/decisions.md`, 2026-12-20.
+The cold transfer of the southbound ride from Ponce City Market to Krog (level `beltline-eastside`, Nia, High PBR) goes from **36,429,471 bytes** to **33,058,157 bytes**. The target of #18 was 25,000,000 bytes, and the ride is 8,058,157 bytes over it. By owner decision of 2026-12-20, a cap of 34,000,000 bytes for this local method replaces that target (`docs/perf/budget.json`), and **the ride is in the new budget**. The decision and the causes are in `docs/decisions.md`, 2026-12-20.
 
 ## Method
 
@@ -30,9 +30,9 @@ The cold transfer of the southbound ride from Ponce City Market to Krog (level `
 
 The ride was muted, so it has no audio request. Make the table again with `node scripts/zones/transfer-groups.mjs reports/eastside-transfer/before.json reports/eastside-transfer/after.json`. [Inventory before](before.json) · [Inventory after](after.json)
 
-## Files over the budget
+## Largest files
 
-No one file is over the budget. These 20 files of 400,000 bytes or more are 20,133,336 bytes of the 33,058,157 bytes after the change. The two `skater-npc.glb` rows are the Nia and the Marcus NPC models.
+No one file is over the old target. These 20 files of 400,000 bytes or more are 20,133,336 bytes of the 33,058,157 bytes after the change. The two `skater-npc.glb` rows are the Nia and the Marcus NPC models.
 
 | File | Group | Bytes before | Bytes after |
 | --- | --- | ---: | ---: |

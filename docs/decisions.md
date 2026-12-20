@@ -5465,7 +5465,7 @@ The owner stopped the full Playwright run at test 183 of 485, because merges to 
 - `facadeKitReady()` in `src/main.js` stops its timer when the kit loads in time. Before, a page that stayed open longer than `kitwait` printed the fallback warning after a good load.
 - 3 tests (`callouts:127`, `fact-cards:94`, `intro:114`) get no change. They need a frame rate that a machine with no GPU does not have. No run on a machine with a GPU confirms this cause yet.
 
-## 2026-12-20 — The cold transfer of the Eastside ride: 36.43 MB to 33.06 MB; the 25 MB budget stays open (#477)
+## 2026-12-20 — The cold transfer of the Eastside ride: 36.43 MB to 33.06 MB; the 25 MB target is not met (#477)
 
 **Problem.** The full-neighborhood cold transfer has a budget of 25 MB (#18). The last local number was about 36.41 MB (2026-12-15).
 
@@ -5522,6 +5522,18 @@ The budget is not met: the ride is 8,058,157 bytes over 25,000,000. The inventor
 **Verified.** See `reports/eastside-transfer/README.md`: the two inventories, and matched screenshots at 14 stations of the trail before and after.
 
 **Not verified.** See `reports/eastside-transfer/README.md`.
+
+## 2026-12-20 — The full-route transfer cap is 34 MB; the 25 MB target of #18 ends (#477, #18, owner decision)
+
+**Question.** After the entry above, the Eastside ride is 33,058,157 bytes on the local server. The 25 MB target needs about 8 MB more, and each remaining decrease changes the look.
+
+**Where 25 MB came from.** Issue #18 set it on 2026-10-31, before a neighborhood level was built, for "a full neighborhood (4 to 8 blocks)" with 5 to 10 landmark models. The route is now 2.05 km through seven zones with 35 location packages. No document ties the number to a load time, a connection speed or a phone data limit. The player does not wait for the full transfer: the first frame needs about 4.9 MiB (#561, #613), and the packages stream in during the ride.
+
+**Decision (owner, 2026-12-20).** A cap near the measured value replaces the target. `docs/perf/budget.json` has `routes["beltline-eastside"].coldTransferBytes = 34000000` for the local method (the south leg of `continuity.mjs bench nia` against `scripts/zones/serve-dist.mjs`). `node scripts/zones/transfer-groups.mjs <bench.json> --budget docs/perf/budget.json` fails a run over the cap. A PR that goes over the cap must decrease its bytes or raise the cap on purpose, with a line in this file. The "25 MB" of the High PBR row in `docs/perf/baseline.md` and of the 2026-12-03 roadmap now reads as this cap.
+
+**Result.** The 2026-12-20 run is in the budget: 33,058,157 of 34,000,000 bytes.
+
+**Not decided.** A cap for the public host: it compresses with its own setting, so it needs one measurement of this build after the deploy. A transfer target for the phone: it comes from the physical-phone measurement of #469. The look-changing decreases of the entry above (plant instances, NPC skater maps, 512 px normal maps) are not planned.
 
 ## 2026-12-20 — No atlas for the Eastside packages: the audit finds no texture family to pack (#491)
 

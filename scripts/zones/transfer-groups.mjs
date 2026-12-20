@@ -1,5 +1,7 @@
 // Groups the request inventory of a `continuity.mjs bench` run (#477).
-//   node scripts/zones/transfer-groups.mjs <bench.json> [more.json]
+//   node scripts/zones/transfer-groups.mjs <bench.json> [more.json] [--budget docs/perf/budget.json]
+// With --budget, the last inventory must be at or under the
+// routes["beltline-eastside"].coldTransferBytes cap of the file, or the exit code is 1.
 import { readdirSync, readFileSync } from "node:fs";
 
 const key = path => path.split("/").pop().replace(/-[\w-]{8}(\.\w+)$/, "$1");
@@ -24,7 +26,11 @@ export function group(path) {
   return "Other";
 }
 if (import.meta.main) {
-  const runs = process.argv.slice(2).map(file => JSON.parse(readFileSync(file, "utf8")).files);
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--budget");
+  const budgetFile = at >= 0 ? args.splice(at, 2)[1] : null;
+  if (at >= 0 && !budgetFile) throw new Error("--budget needs a file");
+  const runs = args.map(file => JSON.parse(readFileSync(file, "utf8")).files);
   const groups = new Map();
   for (const [i, files] of runs.entries()) for (const f of files) {
     const g = group(f.path);
@@ -35,4 +41,11 @@ if (import.meta.main) {
   const rows = [...groups].sort((a, b) => b[1][0].bytes - a[1][0].bytes);
   for (const [g, cells] of rows) console.log("| " + g + " | " + cells.map(c => c.n + " | " + c.bytes.toLocaleString("en-US")).join(" | ") + " |");
   console.log("| **Total** | " + runs.map(files => files.length + " | " + files.reduce((n, f) => n + f.bytes, 0).toLocaleString("en-US")).join(" | ") + " |");
+  if (budgetFile) {
+    const cap = JSON.parse(readFileSync(budgetFile, "utf8")).routes?.["beltline-eastside"]?.coldTransferBytes;
+    if (!Number.isFinite(cap)) throw new Error("The budget file has no routes[\"beltline-eastside\"].coldTransferBytes");
+    const total = runs.at(-1).reduce((n, f) => n + f.bytes, 0);
+    console.log(`${total.toLocaleString("en-US")} bytes, cap ${cap.toLocaleString("en-US")}: ${total <= cap ? "in the budget" : "OVER the budget"}`);
+    if (total > cap) process.exit(1);
+  }
 }

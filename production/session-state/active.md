@@ -11,7 +11,7 @@
 
 Branch `claude/admiring-feynman-gkgk1v` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Report: `reports/eastside-transfer/README.md`.
 
-Result: 36,429,471 bytes to 33,058,157 bytes for the cold southbound ride (local server, Brotli quality 4). The budget of 25,000,000 bytes is not met. Issue #477 stays open.
+Result: 36,429,471 bytes to 33,058,157 bytes for the cold southbound ride (local server, Brotli quality 4). Owner decision 2026-12-20: a cap of 34,000,000 bytes (`docs/perf/budget.json`, `routes`) replaces the 25 MB target of #18. The run is in the budget. Issue #477 stays open for the public host measurement and the phone part.
 
 | Part | Where | Verified |
 |---|---|---|
@@ -19,7 +19,7 @@ Result: 36,429,471 bytes to 33,058,157 bytes for the cold southbound ride (local
 | The eight landmark GLBs share their maps as files | `scripts/assets/pack-landmark-maps.mjs`, `assets/landmark-ride/`, `src/render/landmark-models.js` | Vitest `landmark-models.test.js` (same meshes and map bytes as the exports); byte inventory; the screenshots |
 | A byte count on a machine with no GPU | `CONTINUITY_GPU=software` in `scripts/zones/continuity.mjs`, `scripts/zones/serve-dist.mjs` | The baseline is equal to the 2026-12-15 number (36.41 MB) |
 
-Next for the budget (see the decision entry): plant geometry as instances (8.0 MB of plant triangles in the packages), the maps of the NPC skaters, the 1024 px normal maps of zones 1 and 3. The public host measurement of the new build is open.
+Open: the public host measurement of the new build, and a cap for it. The look-changing decreases of the decision entry are not planned.
 
 NOT verified: see the report.
 

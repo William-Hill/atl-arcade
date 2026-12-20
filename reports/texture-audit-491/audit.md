@@ -263,21 +263,34 @@ One line for each different image, largest first. "Uses" is the number of packag
 
 ## Surfaces with more than one bake
 
-The same name and size, but other bytes. #620 shares only equal bytes.
+One material name, one role and one size, but other bytes. #620 shares only equal bytes.
 
-| Name | Size | Variants | Not shared | KB (all variants) | Packages |
-|---|---|---:|---:|---:|---:|
-| normal | 1024x1024 | 8 | 7 | 1745.7 | 5 |
-| normal | 512x512 | 22 | 10 | 534.0 | 32 |
-| normal.001 | 512x512 | 3 | 0 | 124.2 | 13 |
-| normal.002 | 512x512 | 2 | 0 | 84.0 | 11 |
-| rough | 512x512 | 19 | 7 | 54.4 | 22 |
-| Cotton Docks stone loading platform PBR | 512x512 | 2 | 2 | 38.8 | 2 |
-| Cotton Docks pale warehouse roof PBR | 512x512 | 2 | 2 | 33.1 | 2 |
-| Cotton Docks concrete platform cap PBR | 512x512 | 2 | 2 | 29.1 | 2 |
-| Montag concrete fence pads PBR | 512x512 | 2 | 2 | 26.0 | 2 |
-| Angier architectural cast concrete | 512x512 | 2 | 1 | 14.9 | 3 |
-| Cotton Docks warm red common brick PBR | 512x512 | 2 | 2 | 13.3 | 2 |
-| Trail_Angier brushed pale concrete | 512x512 | 2 | 0 | 13.2 | 4 |
-| Cotton Docks brick piers PBR | 512x512 | 2 | 2 | 13.2 | 2 |
-| 755 North warm brick | 512x512 | 2 | 2 | 5.2 | 2 |
+| Material | Role | Size | Variants | Not shared | KB (all variants) | Packages |
+|---|---|---|---:|---:|---:|---:|
+| Montag concrete fence pads PBR | normal | 512x512 | 2 | 1 | 59.3 | 2 |
+| Cotton Docks brick piers PBR | normal | 512x512 | 2 | 0 | 59.1 | 2 |
+| Cotton Docks warm red common brick PBR | normal | 512x512 | 2 | 0 | 59.1 | 2 |
+| Angier architectural cast concrete | normal | 512x512 | 2 | 0 | 57.2 | 3 |
+| Cotton Docks concrete platform cap PBR | normal | 512x512 | 2 | 0 | 57.2 | 2 |
+| Cotton Docks pale warehouse roof PBR | normal | 512x512 | 2 | 0 | 57.2 | 2 |
+| Cotton Docks stone loading platform PBR | normal | 512x512 | 2 | 0 | 57.2 | 2 |
+| Trail_Angier brushed pale concrete | normal | 512x512 | 2 | 0 | 57.2 | 4 |
+| 755 North warm brick | normal | 512x512 | 2 | 1 | 56.8 | 2 |
+| Park path concrete | normal | 512x512 | 2 | 1 | 53.9 | 3 |
+| Trail_Zone3 brushed concrete | normal | 512x512 | 2 | 1 | 53.9 | 2 |
+| Cotton Docks stone loading platform PBR | base | 512x512 | 2 | 2 | 38.8 | 2 |
+| Cotton Docks pale warehouse roof PBR | base | 512x512 | 2 | 2 | 33.1 | 2 |
+| Trail_Zone3 aggregate | normal | 512x512 | 2 | 1 | 30.4 | 3 |
+| Cotton Docks concrete platform cap PBR | base | 512x512 | 2 | 2 | 29.1 | 2 |
+| Montag concrete fence pads PBR | base | 512x512 | 2 | 2 | 26.0 | 2 |
+| Angier architectural cast concrete | base | 512x512 | 2 | 1 | 14.9 | 3 |
+| Cotton Docks warm red common brick PBR | base | 512x512 | 2 | 2 | 13.3 | 2 |
+| Trail_Angier brushed pale concrete | base | 512x512 | 2 | 0 | 13.2 | 4 |
+| Cotton Docks brick piers PBR | base | 512x512 | 2 | 2 | 13.2 | 2 |
+| 755 North warm brick | base | 512x512 | 2 | 2 | 5.2 | 2 |
+| Cotton Docks brick piers PBR | orm | 512x512 | 2 | 0 | 3.8 | 2 |
+| Cotton Docks warm red common brick PBR | orm | 512x512 | 2 | 0 | 3.8 | 2 |
+| Cotton Docks concrete platform cap PBR | orm | 512x512 | 2 | 0 | 2.4 | 2 |
+| Cotton Docks pale warehouse roof PBR | orm | 512x512 | 2 | 0 | 2.4 | 2 |
+| Cotton Docks stone loading platform PBR | orm | 512x512 | 2 | 0 | 2.4 | 2 |
+| Montag concrete fence pads PBR | orm | 512x512 | 2 | 1 | 2.3 | 2 |

@@ -1,4 +1,39 @@
 {
+  "responseClips": {
+    "date": "2026-12-20",
+    "issue": "#107",
+    "tool": "Node.js 22, Three.js 0.186.1, scripts/assets/response-clips.mjs (the two-bone solver of src/render/foot-ik.js). No animation tool, no AI generation, no motion capture.",
+    "prompt": "Key the contact response clips for both skaters: a hand to the wall in a wall slide (left and right), the hands up and a push back at a bonk, a quick step round a prop at a glance (left and right), a deep hard landing with a hand to the ground and a slow extension, and a look and a reach to the rail after a missed GRIND press (left and right).",
+    "credits": "Claude Code agent animation keys on the original Skate ATL players. No generation credits and no paid credits. No third-party motion.",
+    "reference": "The response list of issue #107 (comment of 2026-12-19) and docs/decisions.md, 2026-12-19. No video or motion reference. Real skaters did not review the clips (#116).",
+    "input_revision": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "method": "Start from the first key of the coast clip of each GLB. Move the hips, the spine and the head with turns about the world axes. Solve each skate and each wrist with two-bone IK, and keep the boot pitch of the coast clip. Sample 30 keys per second as float tracks: one hips translation track and 65 rotation tracks per clip. A track with no motion has two keys. Append the buffers; the meshes, the skin and the textures keep their bytes.",
+    "clips": [
+      "wall_slide_left",
+      "wall_slide_right",
+      "bonk",
+      "glance_left",
+      "glance_right",
+      "land_hard",
+      "rail_miss_left",
+      "rail_miss_right"
+    ],
+    "players": {
+      "skater.glb": {
+        "input_sha256": "a274b772534764cc2db2aca2d45f4299c21993889b7f190cb1af5bf8cb22a136",
+        "sha256": "8751881d539d8c5ec4b79dcdc3ab281bbb70de9681fb1728ac39b7e45f83eb3d",
+        "bytes": 2692976,
+        "clips": 41
+      },
+      "skater-1024.glb": {
+        "input_sha256": "d73b84ea6cad4af6dfc9dfbe37284600412cc7488830c822cb77f781a079d272",
+        "sha256": "5bf7ded440a088b2939aee18ff660a14abe925f121383de702349dd46164aacf",
+        "bytes": 2243024,
+        "clips": 41
+      }
+    },
+    "status": "Agent draft. Real skaters review the clips before release (#116)."
+  },
   "atlRydin": {
     "date": "2026-12-13",
     "tool": "Node.js, Three.js, scripts/assets/atl-rydin.mjs",
@@ -783,13 +818,13 @@
   "tripo_credits_after": 2715,
   "file": "assets/skaters/nia/skater.glb",
   "triangles": 17896,
-  "file_size_bytes": 2545588,
+  "file_size_bytes": 2692976,
   "five_views": "assets/skaters/nia/views/ (front, back, left, right, three-quarter), made by e2e/skater-model.spec.js",
   "concept_art_credits": "6 Autosprite credits (see docs/characters/concept/nia/provenance.json)",
-  "animations": 33,
+  "animations": 41,
   "phone_variant": {
     "file": "assets/skaters/nia/skater-1024.glb",
-    "file_size_bytes": 2095632,
+    "file_size_bytes": 2243024,
     "base_color": "1024x1024 WebP",
     "used_by": "the phone tier and phone screens (src/main.js, skaterModelUrl())"
   },

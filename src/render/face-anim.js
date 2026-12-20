@@ -103,7 +103,7 @@ export function stepFace(prev, clip, dt, pendingTrick = false, beat = 0) {
   if (dt <= 0) return prev;
   const entered = clip !== prev.clip;
   const prepare = (pendingTrick && !prev.pendingTrick) || (entered && clip === "jump");
-  const rough = clip === "land_stumble";
+  const rough = clip === "land_stumble" || clip === "land_hard" || clip === "bonk";
   const landed = entered && clip === "land";
   const trick = entered && (clip?.startsWith("dance_") || clip?.startsWith("air_") ||
     clip?.startsWith("grind_") || clip?.startsWith("manual"));

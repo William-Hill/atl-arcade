@@ -5744,3 +5744,88 @@ Two failures of the Metal run of 2026-12-20. The two fail the same way with Swif
 **#704, decision (owner, 2026-12-20).** Keep the game as reviewed. Swag Surf has its own hand limit of 0.22 m in a frame in this test. The other 13 dances keep 0.2 m. The leg limit (0.09 m) and the foot limit (0.18 m) do not change for a dance. The real skater review of the move set includes the Swag Surf entry.
 
 NOT verified: a hardware GPU (no Metal run and no T4 run after the change); the IK cost check of `e2e/skater-blend.spec.js` (less than 1 ms), which depends on the CPU: in the cloud container it fails for Nia (1.3 to 1.7 ms, also on `main` with no change), and for Marcus it failed one time (1.06 ms) and passed one time. This check comes after the corrected checks; a person who looks at the Swag Surf entry.
+
+## 2026-12-20 — The response clips of the skater: wall slide, bonk, glance, hard landing and missed GRIND press (#107)
+
+Scope: the clips that the entry of 2026-12-19 (#107) left open, for both skaters, and the clip choice for them. The review by real skaters (#116) stays open.
+
+**Tools.** Cascadeur is not in the cloud session of the agent, and no Cascadeur file is in the repository. Blender 5.2.2 is available there as the `bpy` package, but it was not used: `marcus/skater.glb` and `nia/hero/skater.glb` come from later builds (Blender 5.3 and Unreal Engine), and the `.blend` sources in git are those of the compact bodies only. The clips are keyed by a Node.js script on each GLB, the method of `scripts/assets/atl-rydin.mjs` (2026-12-13). No paid credit, no AI generation, no motion capture.
+
+**The clips** (`scripts/assets/response-clips.mjs`, 30 keys per second):
+
+| Clip | Length | Motion |
+|---|---|---|
+| `wall_slide_left`, `wall_slide_right` | 0.8 s, a loop | The wall is on that side. The hand of that side is on the wall at shoulder height, the elbow down. The head turns to the wall. The other arm is out and low. |
+| `bonk` | 0.6 s, one time | The hands come up to the wall and the knees bend. The arms push, and the body goes back. The palms stay at the wall. |
+| `glance_left`, `glance_right` | 0.5 s, one time | A turn to that side round a prop on the other side. The skate of the prop side comes up and steps in and ahead. The arm of the prop side comes in front of the chest. |
+| `land_hard` | 0.8 s, one time | The hips go down by 0.47 of the leg length. One hand goes to the ground beside the back skate (Nia: the right hand; Marcus: the left hand). The extension takes 0.56 s. |
+| `rail_miss_left`, `rail_miss_right` | 0.5 s, one time | The head and the chest turn to the rail on that side, and the hand of that side goes out and down to it. |
+
+That is 8 clips for 5 responses. The count of 6 in the issue did not have the two sides of each clip.
+
+**Method.** Each pose starts from the first key of the coast clip of that GLB. The hips, the spine and the head turn about the world axes. Each skate and each wrist is solved with the two-bone IK of the game (`src/render/foot-ik.js`), and each boot keeps the pitch of the coast clip. Thus each of the five bodies gets its own keys: `nia/skater.glb`, `nia/skater-1024.glb`, `nia/hero/skater.glb`, `marcus/skater.glb` and `marcus/skater-1024.glb`. The largest distance between a skate and its target is 0.0 mm in each clip. The script adds float buffers: one hips translation track and 65 rotation tracks for each clip, as the ATL Rydin clip of Nia. The meshes, the skin and the textures keep their bytes. `scripts/assets/pack-skater-transfer.mjs` packs the two desktop players again. Before the change, the pack script gave the same bytes as the files in `main`.
+
+The palms are at a fixed distance from the center of the skater (wrist 0.28 m), because the body stops 0.3 m from a wall (`SKATE.bodyRadius`). The first keys put the hand 0.45 m to the side, and it went into the wall in the lab.
+
+**Sizes.** Each GLB is under 10 MB.
+
+| File | Before | Now | Clips |
+|---|---:|---:|---:|
+| `nia/skater.glb` | 2,545,588 | 2,692,976 | 41 |
+| `nia/skater-1024.glb` (phone) | 2,095,632 | 2,243,024 | 41 |
+| `nia/hero/skater.glb` | 8,081,324 | 8,228,920 | 41 |
+| `nia/hero/skater-transfer.glb` (desktop) | 4,848,980 | 4,932,316 | 41 |
+| `marcus/skater.glb` | 9,823,472 | 9,973,956 | 45 |
+| `marcus/skater-1024.glb` (phone) | 2,464,888 | 2,614,660 | 45 |
+| `marcus/skater-transfer.glb` (desktop) | 5,304,796 | 5,393,124 | 45 |
+
+`marcus/skater.glb` is 26,044 bytes under 10,000,000 bytes. The browser does not download it: the game loads `skater-transfer.glb`. A next clip on that file needs a smaller track format or a clip file of its own. With Brotli quality 4, the files that the game loads grow by 10,715 bytes to 33,941 bytes (0.010 MiB to 0.032 MiB). The last recorded first-frame download of the phone Marcus was 4.22 MiB against the cap of 4.3 MiB (`docs/perf/561/README.md`), so the estimate is 4.25 MiB. `npm run perf:first-frame` did not run.
+
+**Clip choice** (`src/render/skater-response.js`, `src/render/skater-anim.js`):
+
+| State or event | Before (2026-12-19) | Now | A model with no response clip |
+|---|---|---|---|
+| Wall slide, on the ground, a wall of 1.2 m or more | The carve clip away from the wall | `wall_slide_left` or `wall_slide_right`, for the slide and 0.25 s after it | The carve clip, as before |
+| Wall slide at a lower wall (a ledge, a planter) | The carve clip | The carve clip. The hand of the clip is at shoulder height. | The carve clip |
+| Glance off a street prop | The carve clip of the side of the turn, 0.4 s | `glance_left` or `glance_right`, 0.4 s | The carve clip |
+| Bonk on the ground, 1.5 m/s or faster | `land` (to 3 m/s) or `land_stumble` | `bonk`. It holds 0.45 s. | `land` or `land_stumble` |
+| Hard landing | `land`, 1.4 times slower | `land_hard`. It holds 0.6 s. The stretch of Marcus (`rail-motion.js`) stays. | `land`, 1.4 times slower |
+| Missed GRIND press | The focus face, 0.24 s | The focus face, and `rail_miss_left` or `rail_miss_right` for 0.4 s | The face only |
+
+Decisions:
+
+- `stepAnim(prev, state, dt, clips)` has a fourth argument: the set of the clips that the model can play now. A response clip that is not in the set gives its fallback (`RESPONSE_CLIPS`). The NPC bodies (`skater-npc.glb`) do not get the clips: an NPC does not use `stepAnim()`, and the clips cost download bytes.
+- The wall height: the view (`skater-view.js`) takes the wall slide clip out of the set when the ground sampler gives less than 1.2 m, 0.55 m to the side of the skater (`wallIsTall()`). The sim state has no wall height. In the game on the greybox level, the north ledge (0.55 m) gives the lean and the north building gives the hand.
+- The speed loss of a slide tick is not a brake. On a long frame (the software renderer, a slow device) the slow-down time of one frame reached `ANIM.brakeHold`, and the brake clip played at a wall slide. A frame with a slide or a glance event sets the slow-down time to 0. The first game run of this task showed the fault.
+- The side of the missed rail comes from the sim: `grindMissed` is `{ id, side }`, with +1 for a rail on the left of the heading. This is the one edit in `src/sim/skate/`. It changes no movement and no score. With no side, the face alone responds.
+- The clip names for a missed press start with `rail_`, not `grind_`. The view and the face read a `grind_` clip as a grind.
+- Fades: `bonk` and `land_hard` are in the group `land` (in 0.05 s, out 0.25 s). The other 6 clips are in a new group `contact` (in 0.1 s, out 0.25 s), after the rules of the jump, the rails, the dances and the brake.
+- The face: `land_hard` and `bonk` get the rough face of `land_stumble` (`face-anim.js`).
+- `e2e/skater-anim.spec.js`: the clip sheet test has a limit of 180 s. With 41 and 46 screenshots, the default 30 s is too short on a software renderer (it stopped after about 23 clips).
+
+Still open (no response at this time): the wall slide and the bonk in the air, in the backward ride and in a manual. The clips of this task face forward, and the backward ride turns the model.
+
+Checks:
+
+- Vitest, full suite (after the merge of `main` at 14c03d5): 262 files, 3682 tests passed, 1 skipped. `src/render/skater-response.test.js` has each row of the table for both rigs, with the clip in each GLB, and the same row for a model with no response clip. `src/sim/skate/missed-grind-694.test.js` has the side of the rail.
+- Playwright (headless, software GPU), the specs that this task adds or touches: `e2e/skater-responses.spec.js` (2 passed: the lab sheet with each response clip at a weight over 0.9), `e2e/skater-response-game.spec.js` (new, 4 passed: the game page with real key presses), `e2e/skater-anim.spec.js`, the clip sheet tests (2 passed).
+- Pictures: `e2e/__screenshots__/anim-107-{nia,marcus}-responses.png` (lab), `anim-107-{nia,marcus}-game-{bonk,wall-slide}.png` (game), and one sheet for each new clip in `assets/skaters/{nia,marcus}/clips/`.
+
+Seen in the pictures: the palm is at the wall in the wall slide and in the bonk. The fingertips are at the ground in the hard landing. In the wall slide the shoulder is still near the wall or in it, as before this task. The game pictures are from behind and are small; the SKATE! banner covers Nia in her bonk picture.
+
+## 2026-12-20 — The `land_hard` clip holds as long as a hard `land` (#107, #749)
+
+**Problem.** The first version of the `land_hard` clip had a lock of 0.6 s (36 ticks). With the impact scale of Marcus (`rail-motion.js` `touchdown()`), the hold was 0.72 s. After the merge of `main` with #749, `e2e/rail-balance.spec.js:4` failed for Marcus with "Landing never released": the `hard` drop must go back to `coast` by tick 40, and a hard landing must stay shorter than a stumble from the same fall. PR 757 did not run that spec before.
+
+**Decision.**
+- The lock of `land_hard` is 0.42 s, the hold of a hard `land` (0.3 s × `hardStretch`). `hardClipHold(landLock, extra)` in `src/render/skater-response.js` (pure) gives the hold and the clip rate. It uses `landingHold()` of #749, so the impact scale of Marcus does not add to the hold. A hard landing has the same length with the clip and with the fallback.
+- The clip keys did not change. The view plays `RESPONSE.hardSpan` (0.6 s) of the clip in the hold, thus at 1.43 times the key rate. The GLB files did not change.
+- The limit of 40 ticks in the spec did not change.
+- One assertion of the spec changed (owner decision, 2026-12-20): for a hard clean landing the hips are now lower than for a stumble, because the hand goes to the ground in `land_hard`. Before, the spec required the stumble to be the lower one. The stumble stays the longer one, and the stumble must stay lower than a hop.
+- A bonk does not go through `touchdown()`. The clip `bonk` is in the group `land` for its fades and its lock, but it is not a touchdown: the sim keeps `landFall` after a landing, and a bonk from the jump clip could get the impact scale and the knee compression of that old fall.
+
+**Measured** (`e2e/rail-balance.spec.js`, headless, software GPU), recovery ticks for `hop` / `hard` / `stumble`, Marcus, the two model sizes: 16 / 26 / 32. Before the correction: `hard` did not release in 40 ticks. Lowest hips of Marcus (desktop body): hop 0.787 m, hard 0.517 m, stumble 0.648 m. The Nia variant has no drop rows; its `land` / `land_stumble` rows are 20 / 26 ticks, without change.
+
+Real skaters must review this tuning (AGENTS.md).
+
+NOT verified: a person did not look at the faster `land_hard` in the game; a hardware GPU; the full Playwright suite; `e2e/skater-blend.spec.js`.

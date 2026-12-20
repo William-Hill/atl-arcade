@@ -6,6 +6,23 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## The response clips of the skater (#107), 2026-12-20
+
+Branch `claude/admiring-shannon-gg4hvs` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Tool: Node.js and Three.js (`scripts/assets/response-clips.mjs`). Cascadeur is not in the agent session; Blender was not used.
+
+| Part | Where | Verified |
+|---|---|---|
+| 8 clips for each skater: `wall_slide_left/right`, `bonk`, `glance_left/right`, `land_hard`, `rail_miss_left/right` | `assets/skaters/{nia,marcus}/skater.glb`, `skater-1024.glb`, `nia/hero/skater.glb`, the two `skater-transfer.glb`; `provenance.json` of each folder | Vitest `skater-model.test.js` (hashes, clip names); one sheet per clip in `assets/skaters/*/clips/` |
+| The clip choice, the fallbacks, the fades, the wall height rule, no brake clip at a slide | `src/render/skater-response.js`, `skater-anim.js`, `skater-view.js`, `face-anim.js` | Vitest `skater-response.test.js`; Playwright `e2e/skater-responses.spec.js` (2 passed) |
+| The side of a missed rail | `src/sim/skate/trick-step.js` (`grindMissed.side`) | Vitest `missed-grind-694.test.js` |
+| The clips in the game page with real key presses | `e2e/skater-response-game.spec.js` (new) | Playwright: 4 passed (bonk and wall slide for both skaters; the lean at the low ledge) |
+
+Vitest, full suite: 3682 passed, 1 skipped.
+
+Open in #107: the review by real skaters (#116); the wall slide and the bonk in the air, in the backward ride and in a manual; a Cascadeur pass by the owner, if the owner wants one.
+
+NOT verified: a real GPU, a phone, and a person at the controls; the motion at full speed (the pictures are still frames); the glance, the hard landing and the missed GRIND press in the game page (the lab page shows them with the pure sim); a BeltLine level; the phone tier in the game; `npm run perf:first-frame` (estimate for the phone Marcus: 4.25 MiB against the cap of 4.3 MiB); `e2e/skater-blend.spec.js` and the full Playwright suite; the NPC skaters (they do not get the clips).
+
 
 ## The cold transfer of the Eastside ride (#477, transfer part), 2026-12-20
 

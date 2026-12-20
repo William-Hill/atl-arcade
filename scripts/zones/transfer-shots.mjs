@@ -56,6 +56,9 @@ for (const station of stations) {
   if (await busy()) {
     throw new Error(`Station ${station.m} m did not finish its load: zones ${await states()}, landmarks ${await page.evaluate(() => JSON.stringify(__atl.level.landmarks))}`);
   }
+  // A landmark model that failed is not in the picture.
+  const failed = await page.evaluate(() => __atl.level.landmarks?.failed ?? 0);
+  if (failed) throw new Error(`Station ${station.m} m: ${failed} landmark loads failed`);
   const file = String(Math.round(station.m)).padStart(4, "0") + ".png";
   await page.screenshot({ path: out + "/" + file });
   log.push({ ...station, file, zones: JSON.parse(await states()) });

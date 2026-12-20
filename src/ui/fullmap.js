@@ -64,8 +64,9 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   const bounds = level.bounds;
   const spots = streetLabelSpots(level.strips);
   // `card` is the id of the spot whose panel is open. `tab` is "map" or
-  // "guide". `pulses` counts the claim pulses that started.
-  const state = { open: false, view: null, draws: 0, selected: null, layer: iso ? "iso" : "plan", target: null, travel: Boolean(onTravel), tab: "map", card: null, iconPx: ICON_SIZE.fullmap, pulses: 0 };
+  // "guide". `pulses` counts the claim pulses that started, `pulsing` those
+  // that run now.
+  const state = { open: false, view: null, draws: 0, selected: null, layer: iso ? "iso" : "plan", target: null, travel: Boolean(onTravel), tab: "map", card: null, iconPx: ICON_SIZE.fullmap, pulses: 0, pulsing: 0 };
   const hasSpots = () => Boolean(source.view && source.view.spots.length);
   // The looks at the last sync. A spot that is claimed while the map is
   // closed pulses when the map opens the next time.
@@ -257,6 +258,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
         pulses.set(id, time);
         state.pulses += 1;
       }
+      state.pulsing = pulses.size;
     }
     looks = looksOf(icons);
     if (state.tab === "guide") guide.render(source.view);
@@ -621,6 +623,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     // A pulse of an icon that is off the screen ends by its time, so the map
     // does not draw every frame for it.
     for (const [id, t0] of pulses) if (time - t0 > 2000) pulses.delete(id);
+    state.pulsing = pulses.size;
 
     // The fast travel target, when it is a place and not an icon.
     if (state.target && !state.selected) {

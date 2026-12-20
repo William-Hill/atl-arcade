@@ -153,6 +153,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
     draws: 0,
     iconPx: 0, // the size of a spot icon, in CSS pixels
     pulses: 0, // the count of claim pulses that started
+    pulsing: 0, // the count of claim pulses that run now
     themes: 0, // the count of theme changes that drew a new base image
   };
   const frame = mapFrame(level.bounds);
@@ -298,6 +299,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
             pulses.set(id, time);
             state.pulses += 1;
           }
+          state.pulsing = pulses.size;
         }
         looks = looksOf(icons);
         label();
@@ -347,6 +349,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
       }
       // A pulse of an icon that is off the map ends by its time.
       for (const [id, t0] of pulses) if (time - t0 > 2000) pulses.delete(id);
+      state.pulsing = pulses.size;
 
       // The "N" mark on the edge, in heading up mode.
       if (state.mode === "heading") {

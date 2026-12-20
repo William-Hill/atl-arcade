@@ -56,9 +56,24 @@ async function setStates(page) {
   );
 }
 
+// Waits until no claim pulse runs on `map` ("minimap" or "fullmap"). A newly
+// claimed icon pulses for 0.7 s of real time (ICON_PULSE in
+// src/ui/landmark-icons.js): it swells and a ring grows from it, so the
+// pulse draws over the point where probe() reads the fill. A software
+// renderer needs more than 0.7 s for the frames between a claim and a
+// probe. A hardware GPU does not: there the probe read the pulse (#714).
+const pulseEnd = (page, map) => page.waitForFunction((m) => window.__atl[m].state.pulsing === 0, map, { timeout: 30000 });
+
+// Moves the skater and waits until the minimap shows the new place: the game
+// draws the minimap one time in each frame, and 2 frames after the move the
+// claim pulses have started. Then the pulses end.
 async function moveSkater(page, x, z) {
-  await page.evaluate(([x, z]) => window.__atl.resetSkater([x, window.__atl.level.sample(x, z)?.height ?? 0, z], 1.5), [x, z]);
-  await page.waitForTimeout(500);
+  const frames = await page.evaluate(([x, z]) => {
+    window.__atl.resetSkater([x, window.__atl.level.sample(x, z)?.height ?? 0, z], 1.5);
+    return window.__atl.frames;
+  }, [x, z]);
+  await page.waitForFunction((f) => window.__atl.frames >= f, frames + 2, { timeout: 60000 });
+  await pulseEnd(page, "minimap");
 }
 
 const FILL = { unknown: [0x6f, 0x74, 0x88], found: [255, 255, 255], claimed: [0xff, 0xd1, 0x66], edge: [255, 255, 255] };
@@ -155,11 +170,15 @@ for (const look of ["toon", "pbr"]) {
 
         // The plan layer, near the Carter library: one spot in each state.
         const vp = page.viewportSize();
-        await page.evaluate((zoom) => {
+        const draws = await page.evaluate((zoom) => {
           window.__atl.fullmap.setLayer("plan");
           window.__atl.fullmap.setView({ x: 350, z: -170, zoom });
+          return window.__atl.fullmap.state.draws;
         }, vp.width < 600 ? 0.75 : 1.1);
-        await page.waitForTimeout(300);
+        // The full map draws the new view, and the pulses of the 2 claims
+        // (they start when the map opens) end.
+        await page.waitForFunction((d) => window.__atl.fullmap.state.draws > d, draws, { timeout: 30000 });
+        await pulseEnd(page, "fullmap");
         for (const [lookName, id] of Object.entries(EAST)) {
           const icon = await expectIcon(page, "fullmap", id, lookName);
           expect(icon.size).toBe(24);
@@ -429,7 +448,8 @@ test("a newly claimed icon pulses once on the minimap and the full map", async (
   await moveSkater(page, -150, -925);
   const before = await page.evaluate(() => window.__atl.minimap.state.pulses);
   await page.evaluate((id) => window.__atl.landmarks.claim(id), FOUND);
-  await page.waitForFunction((n) => window.__atl.minimap.state.pulses === n + 1, before);
+  // The pulse starts and runs: the 2 values change in the same minimap update.
+  await page.waitForFunction((n) => window.__atl.minimap.state.pulses === n + 1 && window.__atl.minimap.state.pulsing >= 1, before);
   // The minimap draws while the pulse runs, with the skater at rest.
   const d0 = await page.evaluate(() => window.__atl.minimap.state.draws);
   await page.waitForFunction((n) => window.__atl.minimap.state.draws > n, d0, { timeout: 5000 });
@@ -437,7 +457,8 @@ test("a newly claimed icon pulses once on the minimap and the full map", async (
   await page.keyboard.press("KeyM");
   await page.waitForFunction(() => window.__atl.fullmap.state.pulses >= 1);
   // One pulse only: it ends, and no new one starts.
-  await page.waitForTimeout(1200);
+  await pulseEnd(page, "minimap");
+  await pulseEnd(page, "fullmap");
   expect(await page.evaluate(() => window.__atl.minimap.state.pulses)).toBe(before + 1);
 });
 

@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, devices } from "@playwright/test";
-import { axeScan, contrastReport, lowContrast } from "./a11y-helpers.js";
+import { axeScan, contrastReport, lowContrast, settle } from "./a11y-helpers.js";
 
 // The menu and HUD style pass (#302): pictures of each screen of src/ui/ on
 // the high tier, a phone in portrait and a phone in landscape, and the
@@ -84,7 +84,11 @@ for (const view of VIEWS) {
     test(`each screen (${MODE})`, async ({ page }) => {
       test.setTimeout(1200000);
       const errors = collectErrors(page);
-      const hold = (on) => page.evaluate((v) => (window.__atl.renderPaused = v), on);
+      // Before the render stops, the page shows its current state (settle, #714).
+      const hold = async (on) => {
+        if (on) await settle(page);
+        await page.evaluate((v) => (window.__atl.renderPaused = v), on);
+      };
       const press = (sel) => (view.touch ? page.locator(sel).tap() : page.locator(sel).click());
       // One screen: the picture, and after the pass the checks.
       async function screen(name, root = "body") {
@@ -103,6 +107,9 @@ for (const view of VIEWS) {
       await page.goto(`/?${QUERY}${view.query}&intro=title`);
       await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 3, null, { timeout: 300000 });
       await page.waitForFunction(() => window.__atl.skaterModel.loaded, null, { timeout: 180000 });
+      // The load screen fades for 0.35 s after the skater model is there, then
+      // it goes out of the page. Before that, its text is on the start screen (#714).
+      await expect(page.locator("#loader")).toHaveCount(0);
       if (!view.touch) expect(await page.evaluate(() => window.__atl.render.quality)).toBe("high");
 
       // The start screen with the skater select.

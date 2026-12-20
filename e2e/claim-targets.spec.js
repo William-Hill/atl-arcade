@@ -25,8 +25,13 @@ const BRIDGE = "ralph-mcgill-bridge";
 const SKATEPARK = "historic-fourth-ward-skatepark";
 const JPEG = 85;
 
+// The desktop runs on the low tier (#713). With no `quality=` a hardware GPU
+// gets the high tier, which adds a fade cone to each ring. The cone lights
+// the skater who stands in the pad outline, so the pixel check then counts
+// skin pixels as red and cone pixels as not gold. The high tier of the
+// rings has its own test in e2e/landmarks.spec.js.
 const SIZES = [
-  { name: "desktop", viewport: { width: 1280, height: 720 }, query: "", phone: false },
+  { name: "desktop", viewport: { width: 1280, height: 720 }, query: "quality=low", phone: false },
   { name: "phone", viewport: { width: 844, height: 390 }, query: "quality=phone&touch=1", phone: true },
 ];
 

@@ -1,4 +1,5 @@
 import { expect, test, devices } from "@playwright/test";
+import { HARDWARE_RENDERER, SOFTWARE_RENDERER, setRendererName } from "./renderer-name.js";
 
 // #94: the settings menu. O or the SETTINGS button opens it; a tier change
 // saves to localStorage and applies on a reload; a URL flag wins over the
@@ -20,12 +21,19 @@ async function ready(page, query = "") {
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 90000 });
 }
 
+// The auto tier comes from the renderer name (src/render/quality.js). Each
+// test gets the name of a software renderer, so the auto tier is `low` on
+// each computer (#713). One test below sets the name of a hardware GPU.
+test.beforeEach(async ({ page }) => {
+  await setRendererName(page, SOFTWARE_RENDERER);
+});
+
 test("the menu opens, shows the auto tier, and a tier change applies on a reload", async ({ page }) => {
   test.setTimeout(240000);
   const errors = collectErrors(page);
   // This test exercises the ink pass, so request the Toon look explicitly.
   await ready(page, "&look=toon");
-  // Headless Chromium renders with SwiftShader: the auto tier is low.
+  // The renderer name is a software renderer: the auto tier is low.
   expect(await page.evaluate(() => window.__atl.render.quality)).toBe("low");
 
   // The button clears the photo button, the minimap and the help text.
@@ -87,6 +95,29 @@ test("the menu opens, shows the auto tier, and a tier change applies on a reload
   expect(errors).toEqual([]);
 });
 
+// #713: with the name of a hardware GPU the auto tier is high. The choice
+// "High" is then the tier that runs, so the menu asks for no reload.
+test("a hardware GPU gets the auto tier high, and the menu shows it", async ({ browser }) => {
+  test.setTimeout(600000);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
+  const errors = collectErrors(page);
+  await setRendererName(page, HARDWARE_RENDERER);
+  // The governor is off: with a software renderer it steps the high tier down.
+  await ready(page, "&look=toon&governor=0");
+  expect(await page.evaluate(() => ({ gpu: window.__atl.gpu, quality: window.__atl.render.quality }))).toEqual({ gpu: HARDWARE_RENDERER, quality: "high" });
+  await page.locator("#settings-toggle").click();
+  const menu = page.getByRole("dialog", { name: "SETTINGS" });
+  await expect(menu.getByRole("radio", { name: /Auto: High/ })).toBeChecked();
+  // The high tier has the full post chain: the bloom toggle is live.
+  await expect(page.locator("#settings-bloom")).toBeEnabled();
+  await page.locator("#settings-quality-high").check();
+  await expect(page.locator("#settings-status")).toContainText("Applied");
+  await expect(page.locator("#settings-reload")).toBeHidden();
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
 test("the menu works when localStorage throws", async ({ page }) => {
   test.setTimeout(180000);
   const errors = collectErrors(page);
@@ -97,7 +128,11 @@ test("the menu works when localStorage throws", async ({ page }) => {
       },
     });
   });
+  // The auto tier is low (the renderer name of beforeEach), so the choice
+  // "High" needs a reload. When the auto tier is high, the reload button
+  // stays hidden and the click below waits until the test timeout (#713).
   await ready(page);
+  expect(await page.evaluate(() => window.__atl.render.quality)).toBe("low");
   await page.keyboard.press("KeyO");
   await page.locator("#settings-quality-high").check();
   await expect(page.locator("#settings-status")).toContainText("this page only");
@@ -119,7 +154,12 @@ test.describe("phone width", () => {
   test("the button and the menu fit a phone screen", async ({ page }) => {
     test.setTimeout(180000);
     const errors = collectErrors(page);
-    await ready(page);
+    // The toon look: with the default look (pbr lite) a software renderer
+    // draws about 1 frame in 1 s, and this test then goes over its 180 s
+    // limit on a computer with no GPU (also on `main` at `b3e5c1d`). The
+    // button and the menu are DOM and do not change with the look (as
+    // e2e/a11y.spec.js; docs/decisions.md, 2026-12-09, #519).
+    await ready(page, "&look=toon");
     const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     const toggle = await page.locator("#settings-toggle").boundingBox();
     for (const sel of ["#photo-toggle", "#attribution", "#minimap", ".touch-jump", ".touch-grind", ".touch-style1", ".touch-style2", ".touch-switch", ".touch-stick-base", '#skater-select button[data-skater="nia"]', '#skater-select button[data-skater="marcus"]', "#fullscreen-toggle"]) {

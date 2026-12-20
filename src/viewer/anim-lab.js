@@ -8,6 +8,7 @@ import { createSkaterView } from "../render/skater-view.js";
 import { toonSkater } from "../render/toon.js";
 import { BEAT } from "../sim/skate/constants.js";
 import { createResponseSheet } from "./anim-lab-responses.js";
+import { costStats } from "./cost-stats.js";
 
 // Test page for the clip blends, the carve lean, and the foot IK (#107):
 // anim-lab.html?skater=nia. The skater stands on the greybox level, with
@@ -335,16 +336,16 @@ function popCheck() {
   return { steady, change, changeAt, changes, pushPhases, idlePhases };
 }
 
-// The cost of the foot IK: the mean ms per frame over 300 frames on the
-// stairs.
+// The cost of the foot IK: the ms of each of 300 frames on the stairs, as
+// { count, mean, median, max } (cost-stats.js).
 function ikCost() {
   view.setFootIk(true);
-  let sum = 0;
+  const samples = [];
   for (let i = 0; i < 300; i += 1) {
     view.sync(stateAt(SPOTS.stairs), DT);
-    sum += view.footIk.ms;
+    samples.push(view.footIk.ms);
   }
-  return sum / 300;
+  return costStats(samples);
 }
 
 // The response sheet (#107): the wall slide, the glance, the bonk, the

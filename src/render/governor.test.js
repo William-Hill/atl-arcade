@@ -176,4 +176,29 @@ describe("the pbr lite ladder", () => {
     }
     expect(changes).toBe(0);
   });
+
+  // #747: e2e/phone-tier.spec.js used ?govbudget=1 on pbr lite. No pixel
+  // ratio rung can reach 1 ms, so the first step is the look rung (a reload
+  // of the page), on each renderer. At 60 FPS it comes 4.5 s after the start.
+  it("with a 1 ms budget the first step of pbr lite is the look rung, 4.5 s after the start at 60 FPS", () => {
+    const k = { ...LITE_GOVERNOR, budgetMs: 1 };
+    let g = createGovernor(ladder, k);
+    let frames = 0;
+    while (!g.changed && frames < 6000) {
+      g = governorStep(g, 1000 / 60);
+      frames += 1;
+    }
+    expect(currentRung(g)).toMatchObject({ look: "toon" });
+    expect(g.rung).toBe(ladder.length - 1);
+    expect(g.elapsed / 1000).toBeCloseTo(4.5, 1);
+  });
+
+  it("with a 1 ms budget the toon ladder goes down one pixel ratio rung, with no look rung", () => {
+    const toon = ladderFor(QUALITY.phone);
+    expect(toon.some((r) => r.look)).toBe(false);
+    let g = createGovernor(toon, { ...GOVERNOR, budgetMs: 1 });
+    while (!g.changed && g.elapsed < 60000) g = governorStep(g, 1000 / 60);
+    expect(g.rung).toBe(1);
+    expect(currentRung(g).pixelRatio).toBeLessThan(QUALITY.phone.pixelRatio);
+  });
 });

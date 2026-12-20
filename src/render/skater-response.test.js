@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { CLIPS, clipNamesFor, createAnimState, fadeFor, respawnAnim, stepAnim } from "./skater-anim.js";
-import { RESPONSE, contactEvents, createResponseState, isHardLanding, stepResponse } from "./skater-response.js";
+import { RESPONSE, contactEvents, createResponseState, isHardLanding, landingHold, stepResponse } from "./skater-response.js";
 import { ikWanted } from "./foot-ik.js";
 import { stepFace, createFaceState } from "./face-anim.js";
 import { GREYBOX } from "../level/greybox.js";
@@ -285,5 +285,33 @@ describe("missed GRIND press (#694)", () => {
     expect(changes).toEqual([]);
     const face = stepFace(stepFace(createFaceState(), "coast", DT, false), "coast", DT, anim.response.miss > 0);
     expect(face.intent).toBeGreaterThan(0);
+  });
+});
+
+// #749: Marcus already scales the hold of a landing with the impact (#606,
+// rail-motion.js touchdown). The hard stretch must not multiply that hold.
+describe("the hold of a landing (#749)", () => {
+  const land = CLIPS.land.lock;
+  const stumble = CLIPS.land_stumble.lock;
+  // The hold that rail-motion.js touchdown gives Marcus at the full impact.
+  const marcus = (lock) => lock + 0.18 - 0.06;
+
+  it("stretches a hard landing that has no impact scale (Nia)", () => {
+    expect(landingHold(land, land, RESPONSE.hardStretch)).toBeCloseTo(land * RESPONSE.hardStretch);
+  });
+  it("does not stretch a hold that the impact scale already made as long (Marcus)", () => {
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeCloseTo(Math.max(marcus(land), land * RESPONSE.hardStretch));
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeLessThan(marcus(land) * RESPONSE.hardStretch);
+  });
+  it("keeps a hard landing shorter than a stumble from the same fall", () => {
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeLessThan(marcus(stumble));
+  });
+  it("gives a hard landing after a long air and a slow fall the full stretch", () => {
+    expect(landingHold(land, land - 0.06, RESPONSE.hardStretch)).toBeCloseTo(land * RESPONSE.hardStretch);
+  });
+  it("does not change a landing that is not hard", () => {
+    expect(landingHold(land, land, 1)).toBe(land);
+    expect(landingHold(land, land - 0.06, 1)).toBe(land - 0.06);
+    expect(landingHold(stumble, marcus(stumble), 1)).toBe(marcus(stumble));
   });
 });

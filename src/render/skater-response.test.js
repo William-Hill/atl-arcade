@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { CLIPS, clipNamesFor, createAnimState, fadeFor, respawnAnim, stepAnim } from "./skater-anim.js";
-import { RESPONSE, contactEvents, createResponseState, isHardLanding, stepResponse } from "./skater-response.js";
+import { RESPONSE, RESPONSE_CLIPS, wallIsTall, wallSideOf, contactEvents, createResponseState, isHardLanding, stepResponse } from "./skater-response.js";
 import { ikWanted } from "./foot-ik.js";
 import { stepFace, createFaceState } from "./face-anim.js";
 import { GREYBOX } from "../level/greybox.js";
@@ -12,9 +12,11 @@ import { FEEL } from "./effects/feel.js";
 import { FX } from "./effects/fx.js";
 
 // The contact responses of the skater (#107): the audit table of
-// docs/decisions.md, 2026-12-19. Each row is one skater state or event, and
-// the clip that plays. Each row runs for both rigs: the clip must be a clip
-// of the table of that rig and an animation of its GLB files.
+// docs/decisions.md, 2026-12-19, with the response clips of 2026-12-20. Each
+// row is one skater state or event, and the clip that plays. Each row runs
+// for both rigs: the clip must be a clip of the table of that rig and an
+// animation of its GLB files. Each row also runs for a model with no
+// response clip (an NPC body, an old GLB): the fallback must play.
 
 const DT = 1 / 60;
 const SKATERS = ["nia", "marcus"];
@@ -39,13 +41,13 @@ const GLB = Object.fromEntries(
 
 // Runs the states from a steady coast. Returns the clip after each state,
 // the changes, and the last anim state.
-function play(states, dt = DT) {
+function play(states, dt = DT, model = null) {
   let anim = createAnimState();
-  for (const s of times(30, rolling())) anim = stepAnim(anim, s, dt).anim;
+  for (const s of times(30, rolling())) anim = stepAnim(anim, s, dt, model).anim;
   const clips = [];
   const changes = [];
   for (const s of states) {
-    const r = stepAnim(anim, s, dt);
+    const r = stepAnim(anim, s, dt, model);
     anim = r.anim;
     clips.push(anim.clip);
     if (r.change) changes.push(r.change);
@@ -57,31 +59,41 @@ function play(states, dt = DT) {
 const slide = (turn, extra = {}) => [rolling({ yaw: turn, wallSlide: true, ...extra }), ...times(20, rolling({ yaw: turn, wallSlide: true, ...extra }))];
 const landing = (extra = {}) => ({ result: "clean", airTime: 0.3, airFrom: "jump", ...extra });
 
-// The audit table. `clip` is the clip that plays after the states.
+// A model with no response clip: the clip set before 2026-12-20.
+const OLD_MODEL = new Set(Object.keys(CLIPS).filter((name) => !(name in RESPONSE_CLIPS)));
+
+// The audit table. `clip` is the clip that plays after the states, and
+// `old` the clip on a model with no response clip (the same when not given).
 const TABLE = [
-  { name: "wall slide, the wall on the right", states: slide(0.3), clip: "carve_left" },
-  { name: "wall slide, the wall on the left", states: slide(-0.3), clip: "carve_right" },
-  { name: "wall slide with the push held", states: slide(0.3, { pushing: true }), clip: "carve_left" },
+  { name: "wall slide, the wall on the right", states: slide(0.3), clip: "wall_slide_right", old: "carve_left" },
+  { name: "wall slide, the wall on the left", states: slide(-0.3), clip: "wall_slide_left", old: "carve_right" },
+  { name: "wall slide with the push held", states: slide(0.3, { pushing: true }), clip: "wall_slide_right", old: "carve_left" },
   { name: "wall slide with the brake held", states: slide(0.3, { braking: true }), clip: "brake" },
   { name: "wall slide in the backward ride", states: slide(0.3, { backward: true }), clip: "ride_back" },
   { name: "wall slide in a manual", states: slide(0.3, { manual: { dir: "n" } }), clip: "manual" },
   { name: "wall slide with no turn (a graze)", states: times(10, rolling({ wallSlide: true })), clip: "coast" },
   { name: "wall slide in the air", states: [air(), air({ yaw: 0.3, wallSlide: true })], clip: "jump" },
-  { name: "glance off a prop to the left", states: [rolling({ yaw: 0.9, wallSlide: true, glanced: true })], clip: "carve_left" },
-  { name: "glance off a prop to the right", states: [rolling({ yaw: -0.9, wallSlide: true, glanced: true })], clip: "carve_right" },
-  { name: "bonk at speed", states: [rolling({ speed: 0, bonked: true })], clip: "land_stumble" },
-  { name: "bonk at a low speed", states: [rolling({ speed: 2 }), rolling({ speed: 2 }), rolling({ speed: 0, bonked: true })], clip: "land" },
+  { name: "glance off a prop to the left", states: [rolling({ yaw: 0.9, wallSlide: true, glanced: true })], clip: "glance_left", old: "carve_left" },
+  { name: "glance off a prop to the right", states: [rolling({ yaw: -0.9, wallSlide: true, glanced: true })], clip: "glance_right", old: "carve_right" },
+  { name: "glance, then slide ticks at the prop", states: [rolling({ yaw: 0.9, wallSlide: true, glanced: true }), ...times(4, rolling({ yaw: 0.9, wallSlide: true }))], clip: "glance_left", old: "carve_left" },
+  { name: "bonk at speed", states: [rolling({ speed: 0, bonked: true })], clip: "bonk", old: "land_stumble" },
+  { name: "bonk at a low speed", states: [rolling({ speed: 2 }), rolling({ speed: 2 }), rolling({ speed: 0, bonked: true })], clip: "bonk", old: "land" },
   { name: "bonk at a walk", states: [rolling({ speed: 1 }), rolling({ speed: 1 }), rolling({ speed: 0, bonked: true })], clip: "idle" },
   { name: "bonk in the air", states: [air(), air({ speed: 0, bonked: true })], clip: "jump" },
   { name: "bonk in the backward ride", states: [rolling({ backward: true }), rolling({ speed: 0, backward: true, bonked: true })], clip: "idle" },
   { name: "clean landing", states: [air(), rolling({ landing: landing(), landFall: 3 })], clip: "land", stretch: 1 },
-  { name: "hard landing after a long air", states: [air(), rolling({ landing: landing({ airTime: 1.1 }), landFall: 3 })], clip: "land", stretch: RESPONSE.hardStretch },
-  { name: "hard landing after a fast fall", states: [air(), rolling({ landing: landing(), landFall: 8 })], clip: "land", stretch: RESPONSE.hardStretch },
+  { name: "hard landing after a long air", states: [air(), rolling({ landing: landing({ airTime: 1.1 }), landFall: 3 })], clip: "land_hard", stretch: 1, old: "land", oldStretch: RESPONSE.hardStretch },
+  { name: "hard landing after a fast fall", states: [air(), rolling({ landing: landing(), landFall: 8 })], clip: "land_hard", stretch: 1, old: "land", oldStretch: RESPONSE.hardStretch },
   { name: "stumble landing", states: [air(), rolling({ landing: landing({ result: "stumble" }), landFall: 3 })], clip: "land_stumble", stretch: 1 },
   { name: "hard stumble landing", states: [air(), rolling({ landing: landing({ result: "stumble", airTime: 1.1 }), landFall: 8 })], clip: "land_stumble", stretch: 1 },
   { name: "bail in the air", states: [air({ airFrom: "fall" })], clip: "bail" },
   { name: "bail, then the touchdown", states: [air({ airFrom: "fall" }), rolling({ speed: 2, landFall: 8 })], clip: "bail" },
-  { name: "missed GRIND press", states: [rolling({ grindMissed: { id: "rail-a" } })], clip: "coast", miss: true },
+  { name: "missed GRIND press, the rail on the left", states: [rolling({ grindMissed: { id: "rail-a", side: 1 } })], clip: "rail_miss_left", old: "coast", miss: true },
+  { name: "missed GRIND press, the rail on the right", states: [rolling({ grindMissed: { id: "rail-a", side: -1 } })], clip: "rail_miss_right", old: "coast", miss: true },
+  { name: "missed GRIND press with the push held", states: [rolling({ pushing: true, grindMissed: { id: "rail-a", side: 1 } })], clip: "rail_miss_left", old: "push", miss: true },
+  { name: "missed GRIND press with the brake held", states: [rolling({ braking: true, grindMissed: { id: "rail-a", side: 1 } })], clip: "brake", miss: true },
+  { name: "missed GRIND press, the side not known", states: [rolling({ grindMissed: { id: "rail-a" } })], clip: "coast", miss: true },
+  { name: "missed GRIND press at a wall slide", states: [...slide(0.3), rolling({ yaw: 0.3, wallSlide: true, grindMissed: { id: "rail-a", side: 1 } })], clip: "wall_slide_right", old: "carve_left", miss: true },
 ];
 
 describe("the response table (#107)", () => {
@@ -99,21 +111,86 @@ describe("the response table (#107)", () => {
             for (const { file, names } of GLB[skater]) expect(names.has(clip), `${clip} in ${skater}/${file}`).toBe(true);
           }
         });
+        const old = row.old ?? row.clip;
+        it(`${row.name}, a model with no response clip -> ${old}`, () => {
+          const { clips, changes, anim } = play(row.states, DT, OLD_MODEL);
+          expect(clips.at(-1)).toBe(old);
+          const stretch = row.oldStretch ?? row.stretch;
+          if (stretch) expect(changes.at(-1).stretch).toBe(stretch);
+          if (row.miss) expect(anim.response.miss).toBe(RESPONSE.missTime);
+          for (const clip of clips) expect(clip in RESPONSE_CLIPS, clip).toBe(false);
+        });
       }
     });
   }
 });
 
+describe("the response clips", () => {
+  it("each has a table entry, and a fallback that is not a response clip", () => {
+    for (const [clip, fallback] of Object.entries(RESPONSE_CLIPS)) {
+      expect(CLIPS[clip], clip).toBeDefined();
+      if (fallback !== null) {
+        expect(CLIPS[fallback], fallback).toBeDefined();
+        expect(fallback in RESPONSE_CLIPS).toBe(false);
+      }
+    }
+  });
+
+  it("the one-time clips hold for their lock, and the wall slide is a loop", () => {
+    expect(CLIPS.bonk).toMatchObject({ once: true });
+    expect(CLIPS.land_hard).toMatchObject({ once: true });
+    expect(CLIPS.land_hard.lock).toBeGreaterThan(CLIPS.land.lock * 1.4);
+    expect(CLIPS.wall_slide_left.once ?? false).toBe(false);
+    expect(CLIPS.wall_slide_right.once ?? false).toBe(false);
+  });
+
+  it("the clip of each GLB is as long as its hold", () => {
+    for (const skater of SKATERS) {
+      for (const file of ["skater.glb", "skater-1024.glb"]) {
+        const buf = readFileSync(new URL(`../../assets/skaters/${skater}/${file}`, import.meta.url));
+        const json = JSON.parse(buf.toString("utf8", 20, 20 + buf.readUInt32LE(12)));
+        const length = (name) => {
+          const clip = json.animations.find((a) => a.name === name);
+          const times = clip.samplers.map((sampler) => json.accessors[sampler.input]);
+          return Math.max(...times.map((t) => t.max[0])) - Math.min(...times.map((t) => t.min[0]));
+        };
+        expect(length("bonk"), `${skater}/${file}`).toBeGreaterThanOrEqual(CLIPS.bonk.lock);
+        expect(length("land_hard"), `${skater}/${file}`).toBeGreaterThanOrEqual(CLIPS.land_hard.lock);
+        for (const side of ["left", "right"]) {
+          expect(length(`glance_${side}`)).toBeGreaterThanOrEqual(RESPONSE.glanceHold);
+          expect(length(`rail_miss_${side}`)).toBeGreaterThanOrEqual(RESPONSE.missHold);
+        }
+      }
+    }
+  });
+
+  it("the impact clips fade in at once, and the contact clips in 0.1 s", () => {
+    expect(fadeFor("coast", "bonk")).toBe(0.05);
+    expect(fadeFor("jump", "land_hard")).toBe(0.05);
+    expect(fadeFor("air_mute", "land_hard")).toBe(0.05);
+    for (const clip of ["wall_slide_left", "wall_slide_right", "glance_left", "glance_right", "rail_miss_left", "rail_miss_right"]) {
+      expect(fadeFor("coast", clip), clip).toBe(0.1);
+      expect(fadeFor("push", clip), clip).toBe(0.1);
+      expect(fadeFor(clip, "coast"), clip).toBe(0.25);
+    }
+    expect(fadeFor("bonk", "idle")).toBe(0.25);
+    expect(fadeFor("land_hard", "coast")).toBe(0.25);
+    // A bail and a jump still read at once from a response clip.
+    expect(fadeFor("wall_slide_left", "bail")).toBe(0.05);
+    expect(fadeFor("wall_slide_left", "jump")).toBe(0.06);
+  });
+});
+
 describe("wall slide and glance", () => {
-  it("holds the lean for the slide, and for slideHold after the last slide tick", () => {
+  it("holds the clip for the slide, and for slideHold after the last slide tick", () => {
     const after = Math.round(RESPONSE.slideHold / DT);
     const { clips } = play([...slide(0.3), ...times(after + 3, rolling({ yaw: 0.3 }))]);
-    expect(clips.slice(0, 21 + after - 1).every((c) => c === "carve_left")).toBe(true);
+    expect(clips.slice(0, 21 + after - 1).every((c) => c === "wall_slide_right")).toBe(true);
     expect(clips.at(-1)).toBe("coast");
   });
 
   it("shows a graze of one tick for slideHold, and a glance for glanceHold", () => {
-    const count = (first) => play([first, ...times(60, rolling({ yaw: first.yaw }))]).clips.filter((c) => c === "carve_left").length;
+    const count = (first) => play([first, ...times(60, rolling({ yaw: first.yaw }))]).clips.filter((c) => c === "wall_slide_right" || c === "glance_left").length;
     const graze = count(rolling({ yaw: 0.2, wallSlide: true }));
     const glance = count(rolling({ yaw: 0.9, wallSlide: true, glanced: true }));
     expect(graze * DT).toBeCloseTo(RESPONSE.slideHold, 1);
@@ -123,11 +200,16 @@ describe("wall slide and glance", () => {
 
   it("changes the side when the wall turns the skater the other way", () => {
     const { clips } = play([...slide(0.3), ...times(5, rolling({ yaw: -0.2, wallSlide: true }))]);
-    expect(clips.at(-1)).toBe("carve_right");
+    expect(clips.at(-1)).toBe("wall_slide_left");
   });
 
-  it("uses the carve fades, so the lean has no pop", () => {
+  it("starts the clip one time for a slide, with the contact fade", () => {
     const { changes } = play(slide(0.3));
+    expect(changes).toEqual([{ from: "coast", to: "wall_slide_right", fade: 0.1, stretch: 1 }]);
+  });
+
+  it("uses the carve fades on a model with no response clip, so the lean has no pop", () => {
+    const { changes } = play(slide(0.3), DT, OLD_MODEL);
     expect(changes).toEqual([{ from: "coast", to: "carve_left", fade: fadeFor("coast", "carve_left"), stretch: 1 }]);
     expect(changes[0].fade).toBeGreaterThanOrEqual(0.3);
   });
@@ -160,7 +242,7 @@ describe("wall slide and glance", () => {
         }
       }
       expect(slides, `steer ${steer}`).toBeGreaterThanOrEqual(least);
-      expect([...seen], `steer ${steer}`).toEqual(["carve_right"]);
+      expect([...seen], `steer ${steer}`).toEqual(["wall_slide_left"]);
     }
   });
 
@@ -179,7 +261,58 @@ describe("wall slide and glance", () => {
       if (s.glanced) at = { turn: s.yaw - yaw, clip: anim.clip };
     }
     expect(at).not.toBeNull();
-    expect(at.clip).toBe(at.turn > 0 ? "carve_left" : "carve_right");
+    expect(at.clip).toBe(at.turn > 0 ? "glance_left" : "glance_right");
+  });
+});
+
+describe("the wall height for the hand of the wall slide clip", () => {
+  const env = createLevelEnv(GREYBOX);
+  const sample = (x, z, y) => env.sampleGround(x, z, y);
+
+  it("names the wall side of the two wall slide clips only", () => {
+    expect(wallSideOf("wall_slide_left")).toBe(1);
+    expect(wallSideOf("wall_slide_right")).toBe(-1);
+    for (const clip of Object.keys(CLIPS).filter((c) => !c.startsWith("wall_slide_"))) expect(wallSideOf(clip), clip).toBe(0);
+  });
+
+  it("is tall at the north building of the greybox level, on the side of the wall only", () => {
+    // The face is at z = -10, and the body stops 0.3 m from it. A heading
+    // to the east (yaw 0) has the wall on the left.
+    const east = { position: [0, 0.15, -9.7], yaw: 0 };
+    expect(wallIsTall(east, 1, sample)).toBe(true);
+    expect(wallIsTall(east, -1, sample)).toBe(false);
+    const west = { position: [0, 0.15, -9.7], yaw: Math.PI };
+    expect(wallIsTall(west, -1, sample)).toBe(true);
+    expect(wallIsTall(west, 1, sample)).toBe(false);
+  });
+
+  it("is not tall at the north ledge (0.55 m), and tall with no sampler", () => {
+    // The street face of ledge-north is at z = -6.7.
+    const atLedge = { position: [-12, 0.15, -6.4], yaw: 0 };
+    expect(wallIsTall(atLedge, 1, sample)).toBe(false);
+    expect(wallIsTall(atLedge, 1, null)).toBe(true);
+    expect(RESPONSE.wallProbe).toBeGreaterThan(0.3);
+  });
+
+  it("plays the lean at a low wall when the view takes the clip out of the set", () => {
+    const low = { has: (name) => !wallSideOf(name) };
+    expect(play(slide(0.3), DT, low).clips.at(-1)).toBe("carve_left");
+    // The other response clips still play.
+    expect(play([rolling({ speed: 0, bonked: true })], DT, low).clips.at(-1)).toBe("bonk");
+  });
+});
+
+describe("a slide is not a brake", () => {
+  // A slide tick takes speed. On a long frame (10 frames per second) the
+  // slow-down time of one frame is the brake time (ANIM.brakeHold).
+  it("plays the wall slide clip, not the brake clip, on a long frame", () => {
+    const { clips } = play([rolling({ speed: 4, yaw: 0.3, wallSlide: true }), rolling({ speed: 4, yaw: 0.3, wallSlide: true })], 0.1);
+    expect(clips).toEqual(["wall_slide_right", "wall_slide_right"]);
+  });
+
+  it("still plays the brake clip for a hard slow-down with no slide", () => {
+    const { clips } = play([rolling({ speed: 4 }), rolling({ speed: 2.5 })], 0.1);
+    expect(clips.at(-1)).toBe("brake");
   });
 });
 
@@ -190,8 +323,16 @@ describe("bonk", () => {
   });
 
   it("reads at once, holds for the lock of the clip, then stands", () => {
-    const frames = Math.round(CLIPS.land_stumble.lock / DT);
+    const frames = Math.round(CLIPS.bonk.lock / DT);
     const { clips, changes } = play([rolling({ speed: 0, bonked: true }), ...times(frames + 2, rolling({ speed: 0 }))]);
+    expect(changes[0]).toMatchObject({ from: "coast", to: "bonk", fade: 0.05 });
+    expect(clips.slice(0, frames).every((c) => c === "bonk")).toBe(true);
+    expect(clips.at(-1)).toBe("idle");
+  });
+
+  it("plays the stumble for its lock on a model with no bonk clip", () => {
+    const frames = Math.round(CLIPS.land_stumble.lock / DT);
+    const { clips, changes } = play([rolling({ speed: 0, bonked: true }), ...times(frames + 2, rolling({ speed: 0 }))], DT, OLD_MODEL);
     expect(changes[0]).toMatchObject({ from: "coast", to: "land_stumble", fade: 0.05 });
     expect(clips.slice(0, frames).every((c) => c === "land_stumble")).toBe(true);
     expect(clips.at(-1)).toBe("idle");
@@ -199,7 +340,8 @@ describe("bonk", () => {
 
   it("does not start again while the player pushes into the wall", () => {
     const { changes } = play([rolling({ speed: 0, bonked: true }), ...times(90, rolling({ speed: 0.2, bonked: true, pushing: true }))]);
-    expect(changes.filter((c) => c.to === "land_stumble" || c.to === "land")).toHaveLength(1);
+    expect(changes.filter((c) => c.to === "bonk")).toHaveLength(1);
+    expect(changes.filter((c) => c.to === "land_stumble" || c.to === "land")).toHaveLength(0);
   });
 
   it("does not replace a bail or a dance", () => {
@@ -209,7 +351,7 @@ describe("bonk", () => {
     expect(dance.clips.at(-1)).toBe("dance_bankhead");
   });
 
-  it("plays the stumble at the north wall of the greybox level in the pure sim", () => {
+  it("plays the bonk clip at the north wall of the greybox level in the pure sim", () => {
     const env = createLevelEnv(GREYBOX);
     let s = createSkateState({ position: [0, 0.15, -8], yaw: Math.PI / 2 - 0.2 });
     s.speed = 6;
@@ -220,7 +362,7 @@ describe("bonk", () => {
       anim = stepAnim(anim, { ...s, tick: i + 1 }, DT).anim;
       if (s.bonked) at = anim.clip;
     }
-    expect(at).toBe("land_stumble");
+    expect(at).toBe("bonk");
   });
 });
 
@@ -239,7 +381,7 @@ describe("events from the stats counters", () => {
 
   it("plays the bonk when only the counter shows it", () => {
     const { clips } = play([rolling({ stats: stats() }), rolling({ speed: 0, stats: stats({ bonks: 1 }) })]);
-    expect(clips.at(-1)).toBe("land_stumble");
+    expect(clips.at(-1)).toBe("bonk");
   });
 
   it("plays nothing on the first frame, on a new run, or after a respawn", () => {
@@ -280,10 +422,28 @@ describe("missed GRIND press (#694)", () => {
     expect(r.miss).toBe(0);
   });
 
-  it("shows the focus face of a trick input and changes no clip", () => {
+  it("shows the focus face of a trick input and changes no clip when the side is not known", () => {
     const { changes, anim } = play([rolling({ grindMissed: { id: "rail-a" } })]);
     expect(changes).toEqual([]);
     const face = stepFace(stepFace(createFaceState(), "coast", DT, false), "coast", DT, anim.response.miss > 0);
     expect(face.intent).toBeGreaterThan(0);
+  });
+
+  it("looks to the rail for missHold, one time for one miss", () => {
+    const miss = { id: "rail-a", side: -1 };
+    const { clips, changes } = play([rolling({ grindMissed: miss }), rolling({ grindMissed: miss }), ...times(60, rolling())]);
+    expect(changes.map((c) => c.to)).toEqual(["rail_miss_right", "coast"]);
+    expect(changes[0].fade).toBe(0.1);
+    expect(clips.filter((c) => c === "rail_miss_right").length * DT).toBeCloseTo(RESPONSE.missHold, 1);
+  });
+
+  it("stops the look at a jump, a bonk or a wall slide", () => {
+    const miss = rolling({ grindMissed: { id: "rail-a", side: 1 } });
+    expect(play([miss, air()]).clips.at(-1)).toBe("jump");
+    expect(play([miss, rolling({ speed: 0, bonked: true })]).clips.at(-1)).toBe("bonk");
+    expect(play([miss, ...slide(0.3)]).clips.at(-1)).toBe("wall_slide_right");
+    // After the air, the look does not come back.
+    const { clips } = play([miss, air(), air(), rolling({ landing: landing(), landFall: 3 }), ...times(30, rolling())]);
+    expect(clips.slice(2)).not.toContain("rail_miss_left");
   });
 });

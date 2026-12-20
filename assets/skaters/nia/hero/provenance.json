@@ -1,4 +1,33 @@
 {
+  "responseClips": {
+    "date": "2026-12-20",
+    "issue": "#107",
+    "tool": "Node.js 22, Three.js 0.186.1, scripts/assets/response-clips.mjs (the two-bone solver of src/render/foot-ik.js). No animation tool, no AI generation, no motion capture.",
+    "prompt": "Key the contact response clips for both skaters: a hand to the wall in a wall slide (left and right), the hands up and a push back at a bonk, a quick step round a prop at a glance (left and right), a deep hard landing with a hand to the ground and a slow extension, and a look and a reach to the rail after a missed GRIND press (left and right).",
+    "credits": "Claude Code agent animation keys on the original Skate ATL players. No generation credits and no paid credits. No third-party motion.",
+    "reference": "The response list of issue #107 (comment of 2026-12-19) and docs/decisions.md, 2026-12-19. No video or motion reference. Real skaters did not review the clips (#116).",
+    "input_revision": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",
+    "method": "Start from the first key of the coast clip of each GLB. Move the hips, the spine and the head with turns about the world axes. Solve each skate and each wrist with two-bone IK, and keep the boot pitch of the coast clip. Sample 30 keys per second as float tracks: one hips translation track and 65 rotation tracks per clip. A track with no motion has two keys. Append the buffers; the meshes, the skin and the textures keep their bytes. Pack the desktop player again with scripts/assets/pack-skater-transfer.mjs.",
+    "clips": [
+      "wall_slide_left",
+      "wall_slide_right",
+      "bonk",
+      "glance_left",
+      "glance_right",
+      "land_hard",
+      "rail_miss_left",
+      "rail_miss_right"
+    ],
+    "players": {
+      "skater.glb": {
+        "input_sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
+        "sha256": "e464f90e4185717788ede94784719835d457c6b80ed91d09db851133e29351e9",
+        "bytes": 8228920,
+        "clips": 41
+      }
+    },
+    "status": "Agent draft. Real skaters review the clips before release (#116)."
+  },
   "atlRydin": {
     "date": "2026-12-13",
     "tool": "Node.js, Three.js, scripts/assets/atl-rydin.mjs",
@@ -88,15 +117,16 @@
       "route": "image"
     }
   },
-  "candidate_sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
+  "candidate_sha256": "e464f90e4185717788ede94784719835d457c6b80ed91d09db851133e29351e9",
   "transfer_packaging": {
-    "date": "2026-12-14",
+    "date": "2026-12-20",
     "file": "skater-transfer.glb",
-    "input_sha256": "8ccaca6de26b84b3677ed122ffadbdbc3b3eb6f2223964a1c03b787f93565249",
-    "sha256": "899833bf6f520b6fcfe4fb2c8c9d4e389ec5d47b29e2a29c454b0f96f56b034d",
+    "input_sha256": "e464f90e4185717788ede94784719835d457c6b80ed91d09db851133e29351e9",
+    "sha256": "92d56c6d1dd48e19ec78ab38ddfdf405886d77238e1941adf2ce7a91a3cfefa7",
     "tool": "scripts/assets/pack-skater-transfer.mjs, glTF Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.5",
     "prompt": "Pack the desktop player for #561 with Meshopt, 14-bit positions and selected WebP maps.",
-    "credits": "Repack of the Skate ATL export above. No generation credits."
+    "credits": "Repack of the Skate ATL export above. No generation credits.",
+    "bytes": 4932316
   },
   "smooth_quad": {
     "input_sha256": "94b6c29749bed65c9967d2b853a851bd8f7da89fa9d9e685726fc417b279a8f3",

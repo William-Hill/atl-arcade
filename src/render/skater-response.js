@@ -2,15 +2,23 @@
 //
 // The sim reports a wall slide, a bonk, a glance (#692), a hard landing and
 // a missed GRIND press (#694) as flags. This module reads the flags and
-// gives the response for the clip choice (skater-anim.js stepAnim). Each
-// response uses a clip or a blend that the rigs already have. No response
-// changes the sim, the movement or the score.
+// gives the response for the clip choice (skater-anim.js stepAnim). No
+// response changes the sim, the movement or the score.
 //
-// - Wall slide and glance: the carve clip that leans away from the wall.
-// - Bonk on the ground: the landing clip (a slow hit) or its stumble
-//   variant (a fast hit).
-// - Hard landing: the land clip, played slower and held longer.
-// - Missed GRIND press: the focus face of a trick input.
+// Each response has a clip of its own (scripts/assets/response-clips.mjs)
+// and a fallback for a model that does not have the clip (RESPONSE_CLIPS):
+//
+// - Wall slide: `wall_slide_left` or `wall_slide_right`, a hand to the wall.
+//   Fallback: the carve clip that leans away from the wall.
+// - Glance: `glance_left` or `glance_right`, a quick step round the prop.
+//   Fallback: the carve clip of the side of the turn.
+// - Bonk on the ground: `bonk`, the hands up and a push back. Fallback: the
+//   landing clip (a slow hit) or its stumble variant (a fast hit).
+// - Hard landing: `land_hard`. Fallback: the land clip, played slower and
+//   held longer.
+// - Missed GRIND press: the focus face of a trick input, and
+//   `rail_miss_left` or `rail_miss_right`, a look and a reach to the rail.
+//   Fallback: the face only.
 //
 // Real skaters must review this tuning (AGENTS.md). The audit table and the
 // responses that still need a new clip are in docs/decisions.md.
@@ -27,12 +35,32 @@ export const RESPONSE = {
   hardFallSpeed: COSMETIC_HIT_STOP.hardFallSpeed, // m/s into the surface from which a landing is hard.
   hardStretch: 1.4, // A hard landing plays the land clip this much slower and holds it this much longer.
   missTime: 0.24, // s of the focus face after a missed GRIND press. The value of FACE.focusTime.
+  missHold: 0.4, // s that the look to the rail stays after a missed GRIND press.
+  wallMinRise: 1.2, // m from the wheels to the top of a wall. A lower wall (a ledge, a planter) gets no hand: the hand of the clip is at shoulder height.
+  wallProbe: 0.55, // m from the center of the skater to the side, where the wall height is read. The body stops at SKATE.bodyRadius (0.3 m).
+};
+
+// The response clips, each with the clip that plays when the model does not
+// have it. `null`: no clip of its own (the bonk falls back on the speed of
+// the hit, and a missed GRIND press on the face alone).
+export const RESPONSE_CLIPS = {
+  wall_slide_left: "carve_right", // The wall is on the left: the lean is to the right.
+  wall_slide_right: "carve_left",
+  glance_left: "carve_left", // A turn to the left round a prop on the right.
+  glance_right: "carve_right",
+  bonk: null,
+  land_hard: "land",
+  rail_miss_left: null,
+  rail_miss_right: null,
 };
 
 export function createResponseState() {
   return {
     side: 0, // +1: lean left (the wall is on the right). -1: lean right. 0: no lean.
     hold: 0, // s that the lean stays.
+    kind: null, // "slide" or "glance": the contact that started the lean.
+    missSide: 0, // +1: the missed rail is on the left. -1: on the right. 0: not known.
+    missHold: 0, // s that the look to the missed rail stays.
     miss: 0, // s that the focus face of a missed GRIND press stays.
     missRef: null, // the grindMissed value of the last frame.
     bonks: null, // the stats counters of the last frame.
@@ -45,6 +73,23 @@ export function createResponseState() {
 // frame can hold two sim ticks, and then the flag of the first tick is gone.
 // The counter still shows the event. A counter that went down is a new run.
 const rose = (now, before) => Number.isFinite(now) && Number.isFinite(before) && now > before;
+
+// The side of the wall of a wall slide clip: +1 for the left, -1 for the
+// right, 0 for each other clip.
+export const wallSideOf = (clip) => (clip === "wall_slide_left" ? 1 : clip === "wall_slide_right" ? -1 : 0);
+
+// True when the wall on the side `side` (+1: left) of the skater is tall
+// enough for the hand of the wall slide clip. `sample(x, z, y)` is the level
+// ground sampler: inside a wall it gives the top of the wall. With no
+// sampler the wall is taken as tall. The heading is [cos(yaw), -sin(yaw)]
+// in (x, z), so the left is [-sin(yaw), -cos(yaw)].
+export function wallIsTall(state, side, sample, k = RESPONSE) {
+  if (!sample) return true;
+  const [x, y, z] = state.position ?? [0, 0, 0];
+  const yaw = state.yaw ?? 0;
+  const g = sample(x - Math.sin(yaw) * side * k.wallProbe, z - Math.cos(yaw) * side * k.wallProbe, y);
+  return Boolean(g) && Number.isFinite(g.height) && g.height - y >= k.wallMinRise;
+}
 
 // The contact events of one frame: { bonk, slide, glance, missed }.
 export function contactEvents(prev, state) {
@@ -67,10 +112,18 @@ export function isHardLanding(state, k = RESPONSE) {
 }
 
 // One frame. `yawRate` is the yaw rate of this frame (rad/s) and `speed`
-// the speed of the frame before (m/s). Returns { response, lean, bonk }:
+// the speed of the frame before (m/s). Returns
+// { response, lean, contact, bonk, miss, slid }:
 // - response: the next response state;
-// - lean: null, "carve_left" or "carve_right" for a slide or a glance;
-// - bonk: null, "land" or "land_stumble" for a bonk on the ground.
+// - lean: null, "carve_left" or "carve_right" for a slide or a glance (the
+//   fallback of `contact`);
+// - contact: null, or the clip of the slide or the glance: "wall_slide_left",
+//   "wall_slide_right", "glance_left" or "glance_right";
+// - bonk: null, "land" or "land_stumble" for a bonk on the ground (the
+//   fallback of the `bonk` clip);
+// - miss: null, "rail_miss_left" or "rail_miss_right" for a missed GRIND
+//   press with a rail on a known side;
+// - slid: true on a frame with a slide or a glance event.
 export function stepResponse(prev, state, { yawRate = 0, speed = 0, dt = 0 } = {}, k = RESPONSE) {
   const ev = contactEvents(prev, state);
   const st = state.stats ?? {};
@@ -83,19 +136,36 @@ export function stepResponse(prev, state, { yawRate = 0, speed = 0, dt = 0 } = {
   if (!rolling || ev.bonk) {
     next.side = 0;
     next.hold = 0;
+    next.kind = null;
   } else if (ev.slide) {
     if (Math.abs(yawRate) > k.slideYaw) next.side = Math.sign(yawRate);
     next.hold = Math.max(ev.glance ? k.glanceHold : k.slideHold, prev.hold);
+    // A glance holds through the slide ticks that follow it.
+    next.kind = ev.glance || (prev.kind === "glance" && prev.hold > 0) ? "glance" : "slide";
   } else {
     next.hold = Math.max(0, prev.hold - dt);
-    if (next.hold === 0) next.side = 0;
+    if (next.hold === 0) {
+      next.side = 0;
+      next.kind = null;
+    }
   }
-  const lean = next.side > 0 ? "carve_left" : next.side < 0 ? "carve_right" : null;
+  const left = next.side > 0;
+  const lean = next.side === 0 ? null : left ? "carve_left" : "carve_right";
+  // The lean to the left is a turn to the left, away from a wall on the right.
+  let contact = null;
+  if (next.side !== 0) contact = next.kind === "glance" ? (left ? "glance_left" : "glance_right") : left ? "wall_slide_right" : "wall_slide_left";
 
   let bonk = null;
   const before = Math.abs(speed ?? 0);
   if (ev.bonk && rolling && before >= k.bonkMinSpeed) bonk = before >= k.bonkHardSpeed ? "land_stumble" : "land";
 
   next.miss = ev.missed ? k.missTime : Math.max(0, prev.miss - dt);
-  return { response: next, lean, bonk };
+  // The side of the missed rail comes from the sim (`grindMissed.side`).
+  if (ev.missed) {
+    next.missSide = Math.sign(state.grindMissed.side ?? 0);
+    next.missHold = next.missSide !== 0 ? k.missHold : 0;
+  } else next.missHold = rolling && !ev.bonk ? Math.max(0, (prev.missHold ?? 0) - dt) : 0;
+  if (next.missHold === 0) next.missSide = 0;
+  const miss = next.missHold > 0 && rolling ? (next.missSide > 0 ? "rail_miss_left" : "rail_miss_right") : null;
+  return { response: next, lean, contact, bonk, miss, slid: ev.slide && rolling };
 }

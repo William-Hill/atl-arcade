@@ -10,7 +10,7 @@
 //                  { judgeNow } for a one-button manual, judged at its start)
 //   s.grindPressed a GRIND press on this tick (the judged moment of a manual)
 //   s.grindMissed  a GRIND hold near a rail started no manual on this tick (#694):
-//                  { id } of the rail, for a cue
+//                  { id, side } of the rail, for a cue (side: +1 left, -1 right)
 //
 // One-button mode (R12.1, #328): the input layer runs stepOneButton()
 // (src/input/one-button.js) with the sim context and puts its intent on the
@@ -27,6 +27,7 @@
 import { GRIND, STYLE, TRICK, TRICK_RELAXED, COMBO, styleDuration } from "./constants.js";
 import { freshDir, dirHistory, resolvePending, resolvePress } from "./direction.js";
 import { findSnap } from "./grind.js";
+import { pointAtDistance } from "../../level/splines.js";
 import { manualOut, manualStep } from "./manual.js";
 import { MANUALS, ONE_BUTTON_AIR, ONE_BUTTON_STANCES, STANCES, danceFor, danceNamed, grabFor, grindName, stanceFor } from "./tricks.js";
 
@@ -342,7 +343,10 @@ export function stepTricks(prev, s, input, dt, stats, skaterEnv, T, kg = GRIND) 
     const near = nearRail(skaterEnv.grindables, s, kg);
     if (near) {
       s.grindNeedsRepress = true;
-      s.grindMissed = { id: near.grindable.id };
+      // `side`: +1 with the rail on the left of the heading, -1 on the right.
+      const at = pointAtDistance(near.grindable.points, near.s).point;
+      const across = -(at[0] - s.position[0]) * Math.sin(s.yaw) - (at[2] - s.position[2]) * Math.cos(s.yaw);
+      s.grindMissed = { id: near.grindable.id, side: across > 0 ? 1 : across < 0 ? -1 : 0 };
     } else startManual(s, { dir: gp.dir ?? "n", pressT: gp.at, side: -s.manualSide });
   }
 

@@ -3,6 +3,7 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
+import { wallIsTall, wallSideOf } from "./skater-response.js";
 import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
@@ -154,6 +155,10 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     const clip = actions.has(requested) ? requested : DANCE_CLIPS[0];
     return clip === style.clip ? state : { ...state, style: { ...style, clip } };
   }
+
+  // The clips that the model can play now (stepAnim): its own clips, less
+  // the wall slide clip at a wall that is too low for the hand.
+  const canPlay = (state) => (name) => actions.has(name) && (!wallSideOf(name) || wallIsTall(state, wallSideOf(name), ground));
 
   function enter(name, fade) {
     const next = actions.get(name);
@@ -371,7 +376,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     let rolling = 0;
     for (const clip in blend.weights) {
       const clipGroup = groupOf(clip);
-      if (clipGroup === "roll" || clipGroup === "land" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
+      if (clipGroup === "roll" || clipGroup === "land" || clipGroup === "contact" || (stride && clipGroup === "carve") || danceMotion.has(clip)) rolling += blend.weights[clip];
     }
     if (!rolling) return;
     // Keep support through a stop or the first frame of a jump out of the dip.
@@ -672,7 +677,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         // rig's twist back each frame, and the hips turn without a stop.
         restoreBones();
         if (rig) rig.restore();
-        const r = stepAnim(anim, state, dt);
+        const r = stepAnim(anim, state, dt, { has: canPlay(state) });
         anim = r.anim;
         if (r.change) {
           enter(r.change.to, r.change.fade);

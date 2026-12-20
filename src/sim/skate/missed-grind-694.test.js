@@ -47,6 +47,25 @@ describe("a GRIND hold 0.5 m to 1.2 m outside the snap range of a rail (#694)", 
     });
   }
 
+  // The side is for the look of the skater to the rail (#107,
+  // src/render/skater-response.js). The left of a roll along +x is -z.
+  for (const [name, z, yaw, side] of [
+    ["the ledge on the left", GRIND.snapRadius + 0.5, 0, 1],
+    ["the ledge on the right", -(GRIND.snapRadius + 0.5), 0, -1],
+    ["the ledge on the right of a roll along -x", GRIND.snapRadius + 0.5, Math.PI, -1],
+    ["the ledge on the left of a roll along -x", -(GRIND.snapRadius + 0.5), Math.PI, 1],
+  ]) {
+    it(`the miss has the side of the rail: ${name}`, () => {
+      const r = rolling(z, ledge(), yaw);
+      const missed = [];
+      for (let i = 0; i < 90; i += 1) {
+        r.step(HOLD);
+        if (r.s.grindMissed) missed.push(r.s.grindMissed);
+      }
+      expect(missed).toEqual([{ id: "ledge:dock", side }]);
+    });
+  }
+
   it("the hold still snaps when the skater steers into the snap range, and the grind has no manual before it", () => {
     const r = rolling(GRIND.snapRadius + 0.5);
     r.steps(30, HOLD);

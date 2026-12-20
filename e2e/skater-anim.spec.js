@@ -16,6 +16,9 @@ const SKATERS = ["nia", "marcus"];
 
 for (const name of SKATERS) {
 test(`every ${name} clip renders as a contact sheet`, async ({ page }) => {
+  // One screenshot per clip (41 for Nia, 46 for Marcus): a software
+  // renderer needs more than the default 30 s.
+  test.setTimeout(180000);
   const errors = collectErrors(page);
   await page.setViewportSize({ width: 1200, height: 360 });
   await page.goto(`/skater.html?skater=${name}`);

@@ -99,7 +99,10 @@ test.describe("phone", () => {
 
   test("the phone tier shows the cars on a street", async ({ page }) => {
     const errors = collectErrors(page);
-    await open(page, "view=fixed&skater=capsule&quality=phone");
+    // governor=0: with no GPU the governor steps pbr lite down to the toon
+    // look and loads the page again (#246). That reload came during the
+    // screenshot and the screenshot did not end (#519).
+    await open(page, "view=fixed&skater=capsule&quality=phone&governor=0");
     const shot = await aimAtParkedRow(page);
     console.log(`phone street view: ${JSON.stringify(shot)}`);
     expect(shot.lod0).toBeGreaterThanOrEqual(3);

@@ -214,7 +214,9 @@ export function chooseSwing(clearAt, range, current = 0, k = CAMERA) {
   return best;
 }
 
-// Pure: move the offset toward the target at no more than swingRate.
+// Pure: move the offset toward the target at no more than swingRate. An
+// infinite `dt` gives the target: the first frame after a camera cut (a
+// skater reset) has no movement to keep smooth (#746).
 export function stepSwing(offset, target, dt, k = CAMERA) {
   const max = k.swingRate * dt;
   return offset + Math.max(-max, Math.min(max, target - offset));
@@ -425,7 +427,12 @@ const RAY_DIR = [0, 0, 0];
 // then stops at `hold` (m, default `near`), or where it goes into the crown
 // when that is farther. This is also for a ray that starts in the crown.
 // With `near` 0 a ray that starts in a crown does not stop at that crown.
-export function canopyDistance(from, to, volumes, near = 0, hold = near) {
+// `clearance` (#748) is for the swing of the camera, not for the clip. With
+// it, a volume nearer than `near` stops the ray at the clearance of its
+// trunk, not only at the bark. The clip must not stop there (the camera
+// would be on the skater), but the camera must swing away, or the trunk
+// stays against her side on the screen.
+export function canopyDistance(from, to, volumes, near = 0, hold = near, clearance = false) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -447,7 +454,7 @@ export function canopyDistance(from, to, volumes, near = 0, hold = near) {
     const radius = inside ? trunk.bark : trunk.r;
     const crown = crownEntry(v.crown, from, u);
     let t = Math.min(crown, trunkEntry(trunk, from, u, radius));
-    if (t < near) t = trunkEntry(trunk, from, u, trunk.bark ?? radius);
+    if (t < near) t = trunkEntry(trunk, from, u, clearance ? radius : trunk.bark ?? radius);
     // The camera point is in the crown (#731): the ray stops where it goes
     // into the crown, or at `hold` when that is nearer.
     if (near > 0 && insideCrown(v.crown, to)) t = Math.min(t, Math.max(hold, insideCrown(v.crown, from) ? 0 : crown));
@@ -513,9 +520,9 @@ export function createCanopyIndex(volumes, cell = 16) {
       collect(minX, minZ, maxX, maxZ);
       return found.slice();
     },
-    distance(from, to, near = 0, hold = near) {
+    distance(from, to, near = 0, hold = near, clearance = false) {
       if (!collect(Math.min(from[0], to[0]), Math.min(from[2], to[2]), Math.max(from[0], to[0]), Math.max(from[2], to[2]))) return Infinity;
-      return canopyDistance(from, to, found, near, hold);
+      return canopyDistance(from, to, found, near, hold, clearance);
     },
     inside(q) {
       collect(q[0], q[2], q[0], q[2]);

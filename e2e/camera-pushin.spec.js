@@ -18,8 +18,10 @@ async function ride(page, { dx, yaw, frames, input }) {
       window.__atl.recorder.start(1);
       await window.__atl.runScript([{ frames, input }], { position: [x, y, z], yaw });
       const samples = window.__atl.recorder.stop();
-      // Skip the first frames: the camera starts at its goal, past the fence.
-      const d = samples.slice(5).map((s) => Math.hypot(s.camera[0] - s.skater[0], s.camera[1] - (s.skater[1] + 1), s.camera[2] - s.skater[2]));
+      // No frame is skipped (#746). The camera starts at its goal, past the
+      // fence, and swings to the clear side in the first frame. Before, the
+      // test skipped 5 drawn frames: 0.5 s with SwiftShader, 0.08 s at 60 FPS.
+      const d = samples.map((s) => Math.hypot(s.camera[0] - s.skater[0], s.camera[1] - (s.skater[1] + 1), s.camera[2] - s.skater[2]));
       return { n: d.length, min: Math.min(...d), fenceX: fence.maxX, maxCamX: Math.max(...samples.map((s) => s.camera[0])) };
     },
     { dx, yaw, frames, input, z: LANE_Z },

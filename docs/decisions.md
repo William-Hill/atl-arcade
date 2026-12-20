@@ -5597,3 +5597,7 @@ Decisions:
 - No game code changed.
 
 Seen during the work, not changed: the contact is short. With the calm traffic of #261, a moving car is a soft wall, so the skater glances off the van while it backs off (10 ticks in contact in the Node copy, smallest gap 0.36 m, longest pin 0.08 s). In the Node copy of the commit of #285 (`eec73cdd`), she stayed near the van for about 3 s. Five other start headings (direct lines to the van) also gave a glance.
+
+Tests: Vitest, 3594 passed and 1 skipped in 262 files. `e2e/traffic-pin.spec.js` in headless Chromium (SwiftShader software renderer, no real GPU): passed in 1.9 min with a 320 x 180 viewport from a local config that is not in git (`stopped car 20 (van) gap 4.55 m`; `push: 72 samples, nearest 0.39 m, touching 2, longest pin 0.00 s, moved 35.1 m`). At the 1280 x 720 viewport of `playwright.config.js`, SwiftShader in the cloud container is too slow: the run of the spec before the change reached the 15 min limit of the test in the push, after the same 4.55 m stand gap.
+
+NOT verified: the spec at 1280 x 720; a real GPU (the Metal renderer of the #519 run); the 3 screenshots in `reports/traffic-pin-285/` (they are from #285 and show the old ride; the 320 x 180 screenshots show only the HUD and are not in git); a contact longer than a glance, so the test gives no evidence that a car cannot hold a skater who stays against it for seconds; the full Playwright suite.

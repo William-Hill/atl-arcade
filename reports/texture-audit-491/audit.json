@@ -1,0 +1,5210 @@
+{
+ "source": "assets/eastside",
+ "decision": {
+  "pack": false,
+  "reasons": [
+   "no-device-result",
+   "no-repeated-texture-after-620",
+   "no-draw-saved-by-an-atlas"
+  ]
+ },
+ "packages": [
+  {
+   "file": "eastside-zone-1/north-approaches.glb",
+   "bytes": 319188,
+   "draws": 23,
+   "triangles": 35491,
+   "materials": 23,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 21,
+   "flatMergeSaves": 20,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 3,
+   "sharedTextures": 2,
+   "embeddedBytes": 7094,
+   "gpuBytes": 8388607
+  },
+  {
+   "file": "eastside-zone-1/ponce-approaches.glb",
+   "bytes": 200800,
+   "draws": 11,
+   "triangles": 29292,
+   "materials": 10,
+   "sameMaterialSaves": 1,
+   "letteringDraws": 1,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 9,
+   "flatDraws": 10,
+   "flatMergeSaves": 9,
+   "texturedMaterials": 1,
+   "texturedDraws": 1,
+   "tilingMaterials": 1,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 2,
+   "sharedTextures": 2,
+   "embeddedBytes": 0,
+   "gpuBytes": 6990506
+  },
+  {
+   "file": "eastside-zone-2/east.glb",
+   "bytes": 249564,
+   "draws": 10,
+   "triangles": 29280,
+   "materials": 10,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 7,
+   "flatDraws": 7,
+   "flatMergeSaves": 6,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 5,
+   "sharedTextures": 3,
+   "embeddedBytes": 12308,
+   "gpuBytes": 6990505
+  },
+  {
+   "file": "eastside-zone-2/gateway.glb",
+   "bytes": 214524,
+   "draws": 35,
+   "triangles": 22877,
+   "materials": 33,
+   "sameMaterialSaves": 2,
+   "letteringDraws": 3,
+   "letteringMaterials": 2,
+   "letteringWithMap": 0,
+   "duplicateImages": 2,
+   "flatMaterials": 28,
+   "flatDraws": 30,
+   "flatMergeSaves": 29,
+   "texturedMaterials": 5,
+   "texturedDraws": 5,
+   "tilingMaterials": 5,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 3,
+   "embeddedBytes": 40248,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "eastside-zone-2/legacy-angier.glb",
+   "bytes": 639796,
+   "draws": 28,
+   "triangles": 88210,
+   "materials": 28,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 20,
+   "flatDraws": 20,
+   "flatMergeSaves": 19,
+   "texturedMaterials": 8,
+   "texturedDraws": 8,
+   "tilingMaterials": 8,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 9,
+   "sharedTextures": 7,
+   "embeddedBytes": 9990,
+   "gpuBytes": 12582909
+  },
+  {
+   "file": "eastside-zone-2/legacy-common-ground.glb",
+   "bytes": 578448,
+   "draws": 31,
+   "triangles": 73810,
+   "materials": 29,
+   "sameMaterialSaves": 2,
+   "letteringDraws": 3,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 23,
+   "flatDraws": 25,
+   "flatMergeSaves": 24,
+   "texturedMaterials": 6,
+   "texturedDraws": 6,
+   "tilingMaterials": 6,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 7,
+   "sharedTextures": 6,
+   "embeddedBytes": 13438,
+   "gpuBytes": 9786707
+  },
+  {
+   "file": "eastside-zone-2/legacy-factory.glb",
+   "bytes": 628312,
+   "draws": 28,
+   "triangles": 83030,
+   "materials": 28,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 21,
+   "flatMergeSaves": 20,
+   "texturedMaterials": 7,
+   "texturedDraws": 7,
+   "tilingMaterials": 7,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 9,
+   "sharedTextures": 7,
+   "embeddedBytes": 16332,
+   "gpuBytes": 12582909
+  },
+  {
+   "file": "eastside-zone-2/legacy-junction.glb",
+   "bytes": 689664,
+   "draws": 26,
+   "triangles": 97856,
+   "materials": 26,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 19,
+   "flatDraws": 19,
+   "flatMergeSaves": 18,
+   "texturedMaterials": 7,
+   "texturedDraws": 7,
+   "tilingMaterials": 7,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 7,
+   "sharedTextures": 6,
+   "embeddedBytes": 12180,
+   "gpuBytes": 9786707
+  },
+  {
+   "file": "eastside-zone-2/park.glb",
+   "bytes": 423432,
+   "draws": 27,
+   "triangles": 45020,
+   "materials": 27,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 21,
+   "flatMergeSaves": 20,
+   "texturedMaterials": 6,
+   "texturedDraws": 6,
+   "tilingMaterials": 6,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 8,
+   "sharedTextures": 4,
+   "embeddedBytes": 45808,
+   "gpuBytes": 9835859
+  },
+  {
+   "file": "eastside-zone-2/west.glb",
+   "bytes": 268312,
+   "draws": 2,
+   "triangles": 7144,
+   "materials": 2,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 1,
+   "flatDraws": 1,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 1,
+   "texturedDraws": 1,
+   "tilingMaterials": 1,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 2,
+   "sharedTextures": 2,
+   "embeddedBytes": 0,
+   "gpuBytes": 2796202
+  },
+  {
+   "file": "eastside-zone-5/dobbs.glb",
+   "bytes": 768724,
+   "draws": 23,
+   "triangles": 45680,
+   "materials": 23,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 14,
+   "flatDraws": 14,
+   "flatMergeSaves": 13,
+   "texturedMaterials": 9,
+   "texturedDraws": 9,
+   "tilingMaterials": 9,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 17,
+   "sharedTextures": 12,
+   "embeddedBytes": 62250,
+   "gpuBytes": 23767717
+  },
+  {
+   "file": "eastside-zone-5/west-blocks.glb",
+   "bytes": 154176,
+   "draws": 3,
+   "triangles": 4909,
+   "materials": 3,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 1,
+   "flatDraws": 1,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 6,
+   "embeddedBytes": 0,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "eastside-zone-6/inman-village.glb",
+   "bytes": 1072136,
+   "draws": 40,
+   "triangles": 72061,
+   "materials": 40,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 25,
+   "flatDraws": 25,
+   "flatMergeSaves": 24,
+   "texturedMaterials": 15,
+   "texturedDraws": 15,
+   "tilingMaterials": 15,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 25,
+   "sharedTextures": 12,
+   "embeddedBytes": 73636,
+   "gpuBytes": 34952525
+  },
+  {
+   "file": "eastside-zone-6/ladybird-grove.glb",
+   "bytes": 243292,
+   "draws": 17,
+   "triangles": 9121,
+   "materials": 17,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 10,
+   "flatDraws": 10,
+   "flatMergeSaves": 9,
+   "texturedMaterials": 7,
+   "texturedDraws": 7,
+   "tilingMaterials": 7,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 13,
+   "sharedTextures": 6,
+   "embeddedBytes": 145820,
+   "gpuBytes": 18175313
+  },
+  {
+   "file": "eastside-zone-6/lake-avenue-east.glb",
+   "bytes": 136512,
+   "draws": 2,
+   "triangles": 4674,
+   "materials": 2,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 0,
+   "flatDraws": 0,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 6,
+   "embeddedBytes": 0,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "eastside-zone-6/lake-avenue-mid.glb",
+   "bytes": 128788,
+   "draws": 2,
+   "triangles": 4469,
+   "materials": 2,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 0,
+   "flatDraws": 0,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 6,
+   "embeddedBytes": 0,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "eastside-zone-6/mariposa.glb",
+   "bytes": 1535468,
+   "draws": 31,
+   "triangles": 112815,
+   "materials": 31,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 21,
+   "flatMergeSaves": 20,
+   "texturedMaterials": 10,
+   "texturedDraws": 10,
+   "tilingMaterials": 10,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 18,
+   "sharedTextures": 1,
+   "embeddedBytes": 219476,
+   "gpuBytes": 25165818
+  },
+  {
+   "file": "eastside-zone3/corridor.glb",
+   "bytes": 510260,
+   "draws": 15,
+   "triangles": 46595,
+   "materials": 15,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 12,
+   "flatDraws": 12,
+   "flatMergeSaves": 11,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 7,
+   "sharedTextures": 5,
+   "embeddedBytes": 42340,
+   "gpuBytes": 9786707
+  },
+  {
+   "file": "eastside-zone3/skatepark.glb",
+   "bytes": 205228,
+   "draws": 21,
+   "triangles": 34716,
+   "materials": 9,
+   "sameMaterialSaves": 12,
+   "letteringDraws": 12,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 6,
+   "flatDraws": 17,
+   "flatMergeSaves": 16,
+   "texturedMaterials": 3,
+   "texturedDraws": 4,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 7,
+   "sharedTextures": 6,
+   "embeddedBytes": 6810,
+   "gpuBytes": 9786707
+  },
+  {
+   "file": "eastside-zone3/south-join.glb",
+   "bytes": 85668,
+   "draws": 9,
+   "triangles": 9456,
+   "materials": 9,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 6,
+   "flatDraws": 6,
+   "flatMergeSaves": 5,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 7,
+   "sharedTextures": 7,
+   "embeddedBytes": 0,
+   "gpuBytes": 9786707
+  },
+  {
+   "file": "eastside-zone4/bernina-south.glb",
+   "bytes": 300752,
+   "draws": 13,
+   "triangles": 24237,
+   "materials": 13,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 10,
+   "flatDraws": 10,
+   "flatMergeSaves": 9,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 9,
+   "sharedTextures": 7,
+   "embeddedBytes": 72206,
+   "gpuBytes": 12582909
+  },
+  {
+   "file": "eastside-zone4/freedom-west.glb",
+   "bytes": 20776,
+   "draws": 1,
+   "triangles": 1162,
+   "materials": 1,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 0,
+   "flatDraws": 0,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 1,
+   "texturedDraws": 1,
+   "tilingMaterials": 1,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 3,
+   "sharedTextures": 2,
+   "embeddedBytes": 3126,
+   "gpuBytes": 4194303
+  },
+  {
+   "file": "eastside-zone4/highland-current.glb",
+   "bytes": 549840,
+   "draws": 27,
+   "triangles": 45262,
+   "materials": 27,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 19,
+   "flatDraws": 19,
+   "flatMergeSaves": 18,
+   "texturedMaterials": 8,
+   "texturedDraws": 8,
+   "tilingMaterials": 8,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 18,
+   "sharedTextures": 6,
+   "embeddedBytes": 216418,
+   "gpuBytes": 25165818
+  },
+  {
+   "file": "eastside-zone4/highland-landings.glb",
+   "bytes": 57140,
+   "draws": 6,
+   "triangles": 3009,
+   "materials": 6,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 4,
+   "flatDraws": 4,
+   "flatMergeSaves": 3,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 5,
+   "embeddedBytes": 2814,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "eastside-zone4/south-trail.glb",
+   "bytes": 50968,
+   "draws": 3,
+   "triangles": 1224,
+   "materials": 3,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 1,
+   "flatDraws": 1,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 2,
+   "texturedDraws": 2,
+   "tilingMaterials": 2,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 6,
+   "sharedTextures": 5,
+   "embeddedBytes": 28298,
+   "gpuBytes": 8388606
+  },
+  {
+   "file": "freedom-south/freedom-south-pbr.glb",
+   "bytes": 1330072,
+   "draws": 27,
+   "triangles": 158358,
+   "materials": 24,
+   "sameMaterialSaves": 3,
+   "letteringDraws": 4,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 24,
+   "flatMergeSaves": 23,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 9,
+   "sharedTextures": 7,
+   "embeddedBytes": 71394,
+   "gpuBytes": 12582909
+  },
+  {
+   "file": "freedom-spawn/freedom-spawn.glb",
+   "bytes": 1259140,
+   "draws": 37,
+   "triangles": 99392,
+   "materials": 27,
+   "sameMaterialSaves": 10,
+   "letteringDraws": 8,
+   "letteringMaterials": 2,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 24,
+   "flatDraws": 34,
+   "flatMergeSaves": 33,
+   "texturedMaterials": 3,
+   "texturedDraws": 3,
+   "tilingMaterials": 3,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 5,
+   "sharedTextures": 0,
+   "embeddedBytes": 611720,
+   "gpuBytes": 27962025
+  },
+  {
+   "file": "highland-steel/highland-steel-pbr.glb",
+   "bytes": 936760,
+   "draws": 29,
+   "triangles": 107612,
+   "materials": 28,
+   "sameMaterialSaves": 1,
+   "letteringDraws": 2,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 23,
+   "flatDraws": 24,
+   "flatMergeSaves": 23,
+   "texturedMaterials": 5,
+   "texturedDraws": 5,
+   "tilingMaterials": 5,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 13,
+   "sharedTextures": 9,
+   "embeddedBytes": 84546,
+   "gpuBytes": 18175313
+  },
+  {
+   "file": "mcgruder/mcgruder-pbr.glb",
+   "bytes": 1177184,
+   "draws": 65,
+   "triangles": 117743,
+   "materials": 63,
+   "sameMaterialSaves": 2,
+   "letteringDraws": 2,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 48,
+   "flatDraws": 50,
+   "flatMergeSaves": 49,
+   "texturedMaterials": 15,
+   "texturedDraws": 15,
+   "tilingMaterials": 15,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 23,
+   "sharedTextures": 8,
+   "embeddedBytes": 236688,
+   "gpuBytes": 32156323
+  },
+  {
+   "file": "painted-park/painted-park-pbr.glb",
+   "bytes": 1240192,
+   "draws": 42,
+   "triangles": 130688,
+   "materials": 31,
+   "sameMaterialSaves": 11,
+   "letteringDraws": 11,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 21,
+   "flatDraws": 32,
+   "flatMergeSaves": 31,
+   "texturedMaterials": 10,
+   "texturedDraws": 10,
+   "tilingMaterials": 10,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 22,
+   "sharedTextures": 11,
+   "embeddedBytes": 175050,
+   "gpuBytes": 30758222
+  },
+  {
+   "file": "ponce-trial/ponce-trail.glb",
+   "bytes": 3998628,
+   "draws": 148,
+   "triangles": 438509,
+   "materials": 147,
+   "sameMaterialSaves": 1,
+   "letteringDraws": 4,
+   "letteringMaterials": 4,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 122,
+   "flatDraws": 123,
+   "flatMergeSaves": 122,
+   "texturedMaterials": 25,
+   "texturedDraws": 25,
+   "tilingMaterials": 25,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 13,
+   "sharedTextures": 0,
+   "embeddedBytes": 1225200,
+   "gpuBytes": 51729745
+  },
+  {
+   "file": "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
+   "bytes": 1955680,
+   "draws": 41,
+   "triangles": 130902,
+   "materials": 41,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 34,
+   "flatDraws": 34,
+   "flatMergeSaves": 33,
+   "texturedMaterials": 7,
+   "texturedDraws": 7,
+   "tilingMaterials": 7,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 9,
+   "sharedTextures": 2,
+   "embeddedBytes": 921088,
+   "gpuBytes": 41943037
+  },
+  {
+   "file": "zone7/east-sidewalks.glb",
+   "bytes": 36452,
+   "draws": 1,
+   "triangles": 2556,
+   "materials": 1,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 0,
+   "flatDraws": 0,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 1,
+   "texturedDraws": 1,
+   "tilingMaterials": 1,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 3,
+   "sharedTextures": 3,
+   "embeddedBytes": 0,
+   "gpuBytes": 4194303
+  },
+  {
+   "file": "zone7/irwin-krog.glb",
+   "bytes": 1580356,
+   "draws": 38,
+   "triangles": 168299,
+   "materials": 35,
+   "sameMaterialSaves": 3,
+   "letteringDraws": 4,
+   "letteringMaterials": 1,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 26,
+   "flatDraws": 29,
+   "flatMergeSaves": 28,
+   "texturedMaterials": 9,
+   "texturedDraws": 9,
+   "tilingMaterials": 9,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 15,
+   "sharedTextures": 6,
+   "embeddedBytes": 130738,
+   "gpuBytes": 20971515
+  },
+  {
+   "file": "zone7/west-sidewalks.glb",
+   "bytes": 17372,
+   "draws": 1,
+   "triangles": 1082,
+   "materials": 1,
+   "sameMaterialSaves": 0,
+   "letteringDraws": 0,
+   "letteringMaterials": 0,
+   "letteringWithMap": 0,
+   "duplicateImages": 0,
+   "flatMaterials": 0,
+   "flatDraws": 0,
+   "flatMergeSaves": 0,
+   "texturedMaterials": 1,
+   "texturedDraws": 1,
+   "tilingMaterials": 1,
+   "packableMaterials": 0,
+   "packableDraws": 0,
+   "packableSaves": 0,
+   "textures": 3,
+   "sharedTextures": 3,
+   "embeddedBytes": 0,
+   "gpuBytes": 4194303
+  }
+ ],
+ "textures": [
+  {
+   "id": "9b72681659d4aa3638f83e6a",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 337648,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 39733,
+   "tiles": true
+  },
+  {
+   "id": "06b7c9c09eedb33d717d4820",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 337412,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 3218,
+   "tiles": true
+  },
+  {
+   "id": "25ec565749ae879d39961cc5",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 201180,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 11,
+   "draws": 11,
+   "triangles": 27854,
+   "tiles": true
+  },
+  {
+   "id": "d3dc59eaf911fa0a82948216",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 197142,
+   "gpuBytes": 5592405,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "eastside-zone-1/north-approaches.glb",
+    "eastside-zone-1/ponce-approaches.glb",
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 6,
+   "draws": 6,
+   "triangles": 9004,
+   "tiles": true
+  },
+  {
+   "id": "2ea28b3fc1aeae0edd872682",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 196366,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-spawn/freedom-spawn.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 18696,
+   "tiles": true
+  },
+  {
+   "id": "005989d85115427cb53a08c9",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 173612,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-spawn/freedom-spawn.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 6024,
+   "tiles": true
+  },
+  {
+   "id": "b3cb1f0ce355807b2e5f9639",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 173154,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5435,
+   "tiles": true
+  },
+  {
+   "id": "fe202f7ca40a979238e80200",
+   "names": [
+    "normal"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 171096,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1521,
+   "tiles": true
+  },
+  {
+   "id": "e97fa78f114570865d236a83",
+   "names": [
+    "Trail_Angier_Bank"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 142836,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 3218,
+   "tiles": true
+  },
+  {
+   "id": "adc9719d308ffc96012e8fb2",
+   "names": [
+    "Trail_Porch_Lawn"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 136634,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 34823,
+   "tiles": true
+  },
+  {
+   "id": "4e9555968a0196173c41d49a",
+   "names": [
+    "Trail_Angier_Porous_Shoulder"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 133328,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1521,
+   "tiles": true
+  },
+  {
+   "id": "88ec8d2ed1b41c02fbc9a0c9",
+   "names": [
+    "Trail_Gravel_Shoulder"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 120428,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5435,
+   "tiles": true
+  },
+  {
+   "id": "81ea29bf5c936ec3dd544119",
+   "names": [
+    "Trail_Freedom gravel apron"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 117172,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-spawn/freedom-spawn.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 6024,
+   "tiles": true
+  },
+  {
+   "id": "ab0df029a8c2f5f69295c30d",
+   "names": [
+    "Trail_Planting_Beds"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 116700,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4910,
+   "tiles": true
+  },
+  {
+   "id": "8a95429f6a79d2340908f34b",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 71834,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5296,
+   "tiles": true
+  },
+  {
+   "id": "1ad3c9975fe87e651637f957",
+   "names": [
+    "Trail_Angier_Concrete"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 71656,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 469,
+   "tiles": true
+  },
+  {
+   "id": "5cb91f4ce63eb15a27dff6b3",
+   "names": [
+    "normal",
+    "normal.001",
+    "normal.002"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 70154,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 8,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb",
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 9,
+   "draws": 9,
+   "triangles": 72122,
+   "tiles": true
+  },
+  {
+   "id": "18a61db359cdaa544cc7adb6",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 69294,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1953,
+   "tiles": true
+  },
+  {
+   "id": "03dbe030ae6d1d7a70114400",
+   "names": [
+    "Trail_Freedom scored concrete"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 62774,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-spawn/freedom-spawn.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1356,
+   "tiles": true
+  },
+  {
+   "id": "4963743b20b557e0f7918f96",
+   "names": [
+    "Freedom abutments and girders"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 61796,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-spawn/freedom-spawn.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 17340,
+   "tiles": true
+  },
+  {
+   "id": "44002e4933b0751b8db5bfdb",
+   "names": [
+    "Ralph McGill concrete"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 61064,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 3518,
+   "tiles": true
+  },
+  {
+   "id": "d96abf6cd1a885ffd2edb5ff",
+   "names": [
+    "Trail_Concrete"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 56702,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2578,
+   "tiles": true
+  },
+  {
+   "id": "146973a7b13f929b35aae550",
+   "names": [
+    "Trail_Highland planted bank PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 43196,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1953,
+   "tiles": true
+  },
+  {
+   "id": "029c842612ac1e058cfc19f2",
+   "names": [
+    "Trail_Painted planted verge PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 42938,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 6934,
+   "tiles": true
+  },
+  {
+   "id": "648a7a632f3d89a4178443c8",
+   "names": [
+    "Trail_South meadow ground PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 42924,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-south/freedom-south-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 9144,
+   "tiles": true
+  },
+  {
+   "id": "a9290bb01e678176d8ff15a4",
+   "names": [
+    "Trail_Montag planted bank PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 41122,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5296,
+   "tiles": true
+  },
+  {
+   "id": "23dca0337a6691382d11b7c2",
+   "names": [
+    "Trail_Bernina woodland floor PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 40798,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/bernina-south.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2747,
+   "tiles": true
+  },
+  {
+   "id": "89d0a30ae63984677198aa32",
+   "names": [
+    "Trail_Painted courtyard turf PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 40570,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 566,
+   "tiles": true
+  },
+  {
+   "id": "f3586f927001b844f4eb511f",
+   "names": [
+    "Trail_McGruder Bicycle Barn yard gravel PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 40086,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 201,
+   "tiles": true
+  },
+  {
+   "id": "f9b28977bb12feb6819bb417",
+   "names": [
+    "Light gray site concrete"
+   ],
+   "width": 1024,
+   "height": 1024,
+   "bytes": 39948,
+   "gpuBytes": 5592405,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 13,
+   "draws": 13,
+   "triangles": 20748,
+   "tiles": true
+  },
+  {
+   "id": "c804643772a778b02f927a20",
+   "names": [
+    "Trail_Angier_Bank"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 39760,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 46899,
+   "tiles": true
+  },
+  {
+   "id": "24f17ecb8ff33c0a80daf25f",
+   "names": [
+    "Trail_Highland meadow floor PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 37840,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "highland-steel/highland-steel-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5832,
+   "tiles": true
+  },
+  {
+   "id": "189983ef96400af64c4d47ec",
+   "names": [
+    "Trail_Z7 packed aggregate"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 37260,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 8596,
+   "tiles": true
+  },
+  {
+   "id": "931d48a9f935832a2b3beb59",
+   "names": [
+    "Trail_McGruder packed trail shoulders PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 37132,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 3540,
+   "tiles": true
+  },
+  {
+   "id": "49e1cdc6a42d23817758e178",
+   "names": [
+    "Trail_Zone5 aggregate shoulder",
+    "Trail_Zone6 aggregate shoulder"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 34946,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 4087,
+   "tiles": true
+  },
+  {
+   "id": "5075d254544f03b5672f1c5e",
+   "names": [
+    "Trail_Zone6 Ladybird patio gravel"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 34318,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 250,
+   "tiles": true
+  },
+  {
+   "id": "6f05674b44f9c62d3d5e9faf",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 31646,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 5,
+   "packages": [
+    "eastside-zone-2/east.glb",
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb",
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 12,
+   "draws": 12,
+   "triangles": 3432,
+   "tiles": true
+  },
+  {
+   "id": "3fa353a9aafcd1e660b178f1",
+   "names": [
+    "Ladybird stained timber fence PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 31630,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 972,
+   "tiles": true
+  },
+  {
+   "id": "3d7e1ffc1c10af10fa71697b",
+   "names": [
+    "Trail_Painted aggregate shoulder PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 31610,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2299,
+   "tiles": true
+  },
+  {
+   "id": "e96cb265cffe3667d8227b33",
+   "names": [
+    "Trail_Bernina granite aggregate PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 31408,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/bernina-south.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 649,
+   "tiles": true
+  },
+  {
+   "id": "31b94e80fdd7f22c0a10fec6",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 30470,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 12,
+   "packages": [
+    "eastside-zone-2/east.glb",
+    "eastside-zone-2/west.glb",
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb",
+    "eastside-zone4/highland-landings.glb",
+    "eastside-zone4/south-trail.glb",
+    "zone7/east-sidewalks.glb",
+    "zone7/west-sidewalks.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 21,
+   "draws": 21,
+   "triangles": 28514,
+   "tiles": true
+  },
+  {
+   "id": "a1123d90914d698e1e710761",
+   "names": [
+    "Trail_Highland fine aggregate PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 30312,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4205,
+   "tiles": true
+  },
+  {
+   "id": "8fd4cc103189acacbbc653f7",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 30242,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 5,
+   "draws": 5,
+   "triangles": 15688,
+   "tiles": true
+  },
+  {
+   "id": "5cf01fea09330f9ca7468c43",
+   "names": [
+    "Trail_Angier_Porous_Shoulder"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 29982,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 27057,
+   "tiles": true
+  },
+  {
+   "id": "4de086e41f191d6f60b10afe",
+   "names": [
+    "Trail_Highland gravel shoulder PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 29732,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "highland-steel/highland-steel-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1875,
+   "tiles": true
+  },
+  {
+   "id": "3e1578c4a30da6a9d2e07d4d",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 29266,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 11424,
+   "tiles": true
+  },
+  {
+   "id": "6b5ae60ccaf1c77bd344e069",
+   "names": [
+    "normal",
+    "normal.001"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 28890,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 6,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/park.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 9,
+   "draws": 9,
+   "triangles": 1910,
+   "tiles": true
+  },
+  {
+   "id": "4db119d86ed875ecfeb29d8f",
+   "names": [
+    "Trail_Zone6 Ladybird weathered deck"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 28828,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4,
+   "tiles": true
+  },
+  {
+   "id": "0dd78c423561d3c91fe5a2c1",
+   "names": [
+    "Trail_South aggregate shoulder PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 28470,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "freedom-south/freedom-south-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2007,
+   "tiles": true
+  },
+  {
+   "id": "217e3506b916de5c2ea3775b",
+   "names": [
+    "Trail_Zone4 aggregate"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 28298,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/south-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 344,
+   "tiles": true
+  },
+  {
+   "id": "6efd9821051acb1e6b586ed0",
+   "names": [
+    "normal",
+    "normal.001"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 28128,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 13,
+   "packages": [
+    "eastside-zone-2/gateway.glb",
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb",
+    "eastside-zone-2/park.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb",
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 40,
+   "draws": 41,
+   "triangles": 56796,
+   "tiles": true
+  },
+  {
+   "id": "49bf68c8e16ce690eca70f20",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 27990,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 1404,
+   "tiles": true
+  },
+  {
+   "id": "c0a1f6cfa992e4e5cce9cbc4",
+   "names": [
+    "Trail_Zone3 aggregate"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 27400,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "eastside-zone3/corridor.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 8745,
+   "tiles": true
+  },
+  {
+   "id": "fb343643d43701120a7bcc6e",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 27044,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone3/corridor.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 4508,
+   "tiles": true
+  },
+  {
+   "id": "a201e17112b03221f4a6ec3b",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 26906,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 10,
+   "draws": 10,
+   "triangles": 23601,
+   "tiles": true
+  },
+  {
+   "id": "e834c8e1d7548e3ee75cdf96",
+   "names": [
+    "Painted Park dark slate PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 25040,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4,
+   "tiles": true
+  },
+  {
+   "id": "78e5cf4b521acecbb11e6296",
+   "names": [
+    "Ladybird weathered picnic wood PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 24560,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 324,
+   "tiles": true
+  },
+  {
+   "id": "bb9fc47d463e9aab05a8ef33",
+   "names": [
+    "Cotton Docks stone loading platform PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 21332,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 60,
+   "tiles": true
+  },
+  {
+   "id": "d407fd319427349c46f39161",
+   "names": [
+    "Trail_Clear Creek wet slate gravel"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 19384,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 412,
+   "tiles": true
+  },
+  {
+   "id": "06e423e74402bd883173c9da",
+   "names": [
+    "Clear Creek muted granite coping"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 19044,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1844,
+   "tiles": true
+  },
+  {
+   "id": "dea968a74ec4024525d9c250",
+   "names": [
+    "Cotton Docks stone loading platform PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 18402,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-5/dobbs.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 96,
+   "tiles": true
+  },
+  {
+   "id": "8099f0ab4f8611cc525464bc",
+   "names": [
+    "Cotton Docks pale warehouse roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 18026,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2,
+   "tiles": true
+  },
+  {
+   "id": "32c78d6f8eeaf863bcb290d8",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 18016,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb",
+    "eastside-zone4/south-trail.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 7,
+   "draws": 7,
+   "triangles": 5981,
+   "tiles": true
+  },
+  {
+   "id": "e4c069b7c2d48eb214f5da52",
+   "names": [
+    "Highland dark concrete parapet PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 17856,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 804,
+   "tiles": true
+  },
+  {
+   "id": "d4c5c7423f3b284b28b3fdff",
+   "names": [
+    "Highland weathered cast concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 17086,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4420,
+   "tiles": true
+  },
+  {
+   "id": "46ccf09f1d65d909a4a622b5",
+   "names": [
+    "Bicycle Barn painted olive siding PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 16556,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 152,
+   "tiles": true
+  },
+  {
+   "id": "085d77c89a7043aaa541018b",
+   "names": [
+    "Cotton Docks concrete platform cap PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 16116,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "547f398fe3a85abad2c7500c",
+   "names": [
+    "130 Krog pale coated roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 15990,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 3,
+   "tiles": true
+  },
+  {
+   "id": "69b5017c1626cb359d20e542",
+   "names": [
+    "Cotton Docks pale warehouse roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 15900,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-5/dobbs.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 9,
+   "tiles": true
+  },
+  {
+   "id": "d7413519209633663b2faed6",
+   "names": [
+    "normal",
+    "normal.002",
+    "normal.003"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 15846,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 11,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb",
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 13,
+   "draws": 13,
+   "triangles": 44192,
+   "tiles": true
+  },
+  {
+   "id": "fc84406193bb290e16498e0c",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 15296,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone3/corridor.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2185,
+   "tiles": true
+  },
+  {
+   "id": "244af4429ff05725c05c98b4",
+   "names": [
+    "Trail_Z7 crossing table"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 15178,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 124,
+   "tiles": true
+  },
+  {
+   "id": "602929cec81363350dc205e3",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 14762,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 12801,
+   "tiles": true
+  },
+  {
+   "id": "6fd0ff930f78aafbab3dd4c8",
+   "names": [
+    "Bicycle Barn concrete footing PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 14554,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 24,
+   "tiles": true
+  },
+  {
+   "id": "77dbcaab4cbe9bbdfd5e225d",
+   "names": [
+    "Trail_Angier_Concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 14436,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb",
+    "eastside-zone-2/legacy-common-ground.glb",
+    "eastside-zone-2/legacy-factory.glb",
+    "eastside-zone-2/legacy-junction.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 4232,
+   "tiles": true
+  },
+  {
+   "id": "4406b6d85d784e010f79125e",
+   "names": [
+    "Trail_Z7 market and Stockyard hardscape"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 14296,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 278,
+   "tiles": true
+  },
+  {
+   "id": "5145b6eb2e9050ab2c0cb479",
+   "names": [
+    "Trail_Highland sidewalk concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 14276,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1433,
+   "tiles": true
+  },
+  {
+   "id": "aa97ac31f62403591251dab4",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13850,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb",
+    "eastside-zone4/south-trail.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 7,
+   "draws": 7,
+   "triangles": 5981,
+   "tiles": true
+  },
+  {
+   "id": "fe7455c92d7b306e539f234b",
+   "names": [
+    "Cotton Docks concrete platform cap PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13720,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-5/dobbs.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 132,
+   "tiles": true
+  },
+  {
+   "id": "d5e6b9b7033e897a49d61ff4",
+   "names": [
+    "Trail_Z7 McGruder concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13652,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2363,
+   "tiles": true
+  },
+  {
+   "id": "e6749baea6d4f95655a97c7e",
+   "names": [
+    "Common Ground concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13438,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-common-ground.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 656,
+   "tiles": true
+  },
+  {
+   "id": "f94090256888e252e8c05fd4",
+   "names": [
+    "Angier brewery street frontage",
+    "Angier office street frontage",
+    "Angier office street frontage.001"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13416,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 3,
+   "packages": [
+    "eastside-zone-2/gateway.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 60,
+   "tiles": true
+  },
+  {
+   "id": "eed7926497927ac026a1e476",
+   "names": [
+    "Montag concrete fence pads PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13336,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 420,
+   "tiles": false
+  },
+  {
+   "id": "afde5d2176315ae049345ca8",
+   "names": [
+    "Montag concrete fence pads PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13300,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 492,
+   "tiles": false
+  },
+  {
+   "id": "9e6b114570401c846cf3c305",
+   "names": [
+    "Zone7 cast stone"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13260,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 8788,
+   "tiles": true
+  },
+  {
+   "id": "4c3c5b96a7fca1b87493d298",
+   "names": [
+    "Trail_McGruder scored trail concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 13224,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 997,
+   "tiles": true
+  },
+  {
+   "id": "5d5f2f554528c6156473db2d",
+   "names": [
+    "Trail_Painted sidewalk and ramps PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12954,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1657,
+   "tiles": true
+  },
+  {
+   "id": "991fa44ad7849d0543eec109",
+   "names": [
+    "Trail_Zone6 warm courtyard walk"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12814,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 214,
+   "tiles": true
+  },
+  {
+   "id": "b8fc8d44b94295cc44b0da18",
+   "names": [
+    "Trail_McGruder sidewalk concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12568,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1292,
+   "tiles": true
+  },
+  {
+   "id": "59c967b1633ba7db1b1f966c",
+   "names": [
+    "Trail_Montag sidewalk PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12466,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 352,
+   "tiles": true
+  },
+  {
+   "id": "0006060c5706809b9bcb38a2",
+   "names": [
+    "Ladybird standing-seam roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12380,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 11,
+   "tiles": true
+  },
+  {
+   "id": "1d96367b35a159b61d897adc",
+   "names": [
+    "Zone7 pale rolled roofing"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12312,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 27,
+   "tiles": true
+  },
+  {
+   "id": "c32016e4b6f25a146b450351",
+   "names": [
+    "Junction concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 12180,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-junction.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 754,
+   "tiles": true
+  },
+  {
+   "id": "6f4b9e9cf6d6aea7d320bb6a",
+   "names": [
+    "Trail_Z7 east sidewalk",
+    "Trail_Z7 west sidewalk",
+    "Trail_Zone5 cast sidewalk",
+    "Trail_Zone5 cast sidewalk.001",
+    "Trail_Zone6 cast sidewalk",
+    "Trail_Zone6 cast sidewalk.001",
+    "Trail_Zone6 cast sidewalk.002"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 11994,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 7,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb",
+    "zone7/east-sidewalks.glb",
+    "zone7/west-sidewalks.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 7,
+   "draws": 7,
+   "triangles": 13900,
+   "tiles": true
+  },
+  {
+   "id": "0eb32340875633436fa8a21e",
+   "names": [
+    "Trail_Z7 cast sidewalk"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 11848,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4301,
+   "tiles": true
+  },
+  {
+   "id": "cff004dcf8b68b3e6d17d47f",
+   "names": [
+    "Factory and south warehouse concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 11684,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-factory.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 924,
+   "tiles": true
+  },
+  {
+   "id": "74b10fd87d35dca1a6a07ab4",
+   "names": [
+    "Highland Steel cast base PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 11670,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "highland-steel/highland-steel-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1056,
+   "tiles": true
+  },
+  {
+   "id": "2afb4fb0900d51e21cdb8a07",
+   "names": [
+    "Park path concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 11138,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "eastside-zone3/corridor.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 12939,
+   "tiles": true
+  },
+  {
+   "id": "33c11f857b9fb07d8bb072ff",
+   "names": [
+    "Trail_Bernina scored concrete PBR",
+    "Trail_Highland scored concrete PBR",
+    "Trail_Painted scored concrete PBR",
+    "Trail_South scored concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 10828,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 3649,
+   "tiles": true
+  },
+  {
+   "id": "641c21b97e5ecdd020958ab6",
+   "names": [
+    "Trail_Highland scored trail concrete PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 10802,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1063,
+   "tiles": true
+  },
+  {
+   "id": "3050e54b595931dd46722392",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 10448,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 12801,
+   "tiles": true
+  },
+  {
+   "id": "46e3a6e18bb2de042d237e11",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 10416,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 8,
+   "packages": [
+    "eastside-zone3/corridor.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb",
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 10,
+   "draws": 10,
+   "triangles": 19320,
+   "tiles": true
+  },
+  {
+   "id": "17ab31368a4976b0a2ea4d96",
+   "names": [
+    "Mariposa pool structure stucco PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 10342,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 60,
+   "tiles": true
+  },
+  {
+   "id": "e32b1bd7e518442157fa6c00",
+   "names": [
+    "Trail_Zone5 Dobbs weathered concrete",
+    "Trail_Zone6 Inman weathered concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 9576,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 3208,
+   "tiles": true
+  },
+  {
+   "id": "861d20e624212df0be7e0f9e",
+   "names": [
+    "Trail_Zone3 brushed concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 9368,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone3/corridor.glb",
+    "eastside-zone3/south-join.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 4333,
+   "tiles": true
+  },
+  {
+   "id": "332c01f836ab1ac6439129af",
+   "names": [
+    "Trail_Zone4 brushed concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 9340,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-landings.glb",
+    "eastside-zone4/south-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 2690,
+   "tiles": true
+  },
+  {
+   "id": "7e5004ca635b852cb590a104",
+   "names": [
+    "Inman Curve flat white roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 9182,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 18,
+   "tiles": true
+  },
+  {
+   "id": "7c5d610344a992e94ca3da22",
+   "names": [
+    "Angier architectural cast concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 8610,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-2/gateway.glb",
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 3540,
+   "tiles": true
+  },
+  {
+   "id": "d12d3dbb699de9e4ead80736",
+   "names": [
+    "Ladybird brick foundation PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 8032,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 156,
+   "tiles": true
+  },
+  {
+   "id": "1d5105049854a50d3c4f5291",
+   "names": [
+    "Mariposa sand stucco PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7828,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 492,
+   "tiles": true
+  },
+  {
+   "id": "59a5991a0291be6ab8ed66a3",
+   "names": [
+    "Mariposa upper trim PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7554,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 14292,
+   "tiles": true
+  },
+  {
+   "id": "70c348351817d9a67ba4b5d9",
+   "names": [
+    "Trail_Zone1 pale brushed concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7384,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-1/north-approaches.glb",
+    "eastside-zone-1/ponce-approaches.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 5689,
+   "tiles": true
+  },
+  {
+   "id": "5e0d314f051ae4dad3f5f97e",
+   "names": [
+    "Angier facade concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7358,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 4,
+   "draws": 4,
+   "triangles": 9034,
+   "tiles": true
+  },
+  {
+   "id": "e07e1c72a84d4108dd16280f",
+   "names": [
+    "Cotton Docks brick piers PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7352,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-5/dobbs.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 444,
+   "tiles": true
+  },
+  {
+   "id": "a322f774b826756f9f2cb85c",
+   "names": [
+    "725 Ponce street-facing cast-in-place concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7094,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-1/north-approaches.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "5a1a20410f852980d913a987",
+   "names": [
+    "Trail_Angier brushed pale concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 7080,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-2/gateway.glb",
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 7838,
+   "tiles": true
+  },
+  {
+   "id": "b2bc7f091397a2ae293c64d1",
+   "names": [
+    "Trail_Painted street asphalt PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6894,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 779,
+   "tiles": true
+  },
+  {
+   "id": "2be920c84fe691c64a1c7128",
+   "names": [
+    "Cotton Docks warm red common brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6876,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-5/dobbs.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 204,
+   "tiles": true
+  },
+  {
+   "id": "4783c1f77be9534a6ce31e38",
+   "names": [
+    "Inman village red brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6840,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 132,
+   "tiles": true
+  },
+  {
+   "id": "c0b3c7933b43f5bc7e99c9dd",
+   "names": [
+    "Park_Deck cast concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6810,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone3/skatepark.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 2,
+   "triangles": 6778,
+   "tiles": true
+  },
+  {
+   "id": "f4004e18cf27641f3c0a6dcf",
+   "names": [
+    "Zone7 Stockyard red brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6732,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 108,
+   "tiles": true
+  },
+  {
+   "id": "02f046ce03ceb1c670f03f57",
+   "names": [
+    "Cotton Docks warm red common brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6698,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "4c37825c99cab964cc07b5ce",
+   "names": [
+    "Trail_Clear Creek warm clay unit pavers"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6640,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1034,
+   "tiles": true
+  },
+  {
+   "id": "5d0f85a92e73f6a35e058fb6",
+   "names": [
+    "130 Krog warm brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6640,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 12,
+   "tiles": true
+  },
+  {
+   "id": "65c1d92eca7e9281ce507c1f",
+   "names": [
+    "Mariposa base brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6624,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 24,
+   "tiles": true
+  },
+  {
+   "id": "f7d796525a816039816225fc",
+   "names": [
+    "Angier architectural cast concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6620,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/east.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2640,
+   "tiles": true
+  },
+  {
+   "id": "5f0687f7855b81d2200fe643",
+   "names": [
+    "Inman Curve mottled pale brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6534,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 240,
+   "tiles": true
+  },
+  {
+   "id": "317ed38c8b980021fb4400da",
+   "names": [
+    "Trail_Angier brushed pale concrete"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6434,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone-2/east.glb",
+    "eastside-zone-2/west.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 5176,
+   "tiles": true
+  },
+  {
+   "id": "5f800ec0c78ae5656eea204a",
+   "names": [
+    "Inman village buff brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6376,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 12,
+   "tiles": true
+  },
+  {
+   "id": "f0f0060beee039998e1f8c66",
+   "names": [
+    "Trail_Painted unmarked service pavement PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6370,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 481,
+   "tiles": true
+  },
+  {
+   "id": "888f4520671cc4d860285d6f",
+   "names": [
+    "Trail_McGruder mottled parking asphalt PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6292,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 781,
+   "tiles": true
+  },
+  {
+   "id": "de264859b2128e8f780fa043",
+   "names": [
+    "Zone7 common red brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6200,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1236,
+   "tiles": true
+  },
+  {
+   "id": "5f0362d4aeb4cbdf0022ffaf",
+   "names": [
+    "Inman Curve warm red brick detail PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6172,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1704,
+   "tiles": true
+  },
+  {
+   "id": "b1763001967b9cd4f591bba5",
+   "names": [
+    "Inman village foundation masonry PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6136,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 288,
+   "tiles": true
+  },
+  {
+   "id": "9a69a0d70bf346b831596425",
+   "names": [
+    "Cotton Docks brick piers PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6122,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 108,
+   "tiles": true
+  },
+  {
+   "id": "bd27e31c3f1d3b8db9fb7448",
+   "names": [
+    "Ladybird painted industrial brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 6072,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 156,
+   "tiles": true
+  },
+  {
+   "id": "fb86ff946e6407eaedc26574",
+   "names": [
+    "Angier factory street frontage"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5688,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/east.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "5746662192cc5d5454c43b9a",
+   "names": [
+    "Ford Factory red brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5454,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 588,
+   "tiles": true
+  },
+  {
+   "id": "ab5409e2367d8bb3e1f9acb0",
+   "names": [
+    "130 Krog painted masonry PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5352,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "2063890e3a683e136e33f23f",
+   "names": [
+    "Highland Steel terracotta brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5304,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "highland-steel/highland-steel-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "b908db5a290037b29adbfee5",
+   "names": [
+    "Trail_Highland roadway asphalt PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5276,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1452,
+   "tiles": true
+  },
+  {
+   "id": "40334518d8eab934d10ca484",
+   "names": [
+    "Painted Park masonry PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 5178,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 12,
+   "tiles": true
+  },
+  {
+   "id": "9450fb3c8e685a68ad7db9b2",
+   "names": [
+    "Mariposa fired red brick PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4652,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 24,
+   "tiles": true
+  },
+  {
+   "id": "ff923e537f94e1c44ac1aa99",
+   "names": [
+    "Telephone Factory buff brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4648,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-factory.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 360,
+   "tiles": true
+  },
+  {
+   "id": "1709187388f830dedc29a799",
+   "names": [
+    "Trail_Zone5 neutral asphalt",
+    "Trail_Zone5 neutral asphalt.001",
+    "Trail_Zone6 neutral asphalt",
+    "Trail_Zone6 neutral asphalt.001",
+    "Trail_Zone6 neutral asphalt.002"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4644,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 5,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 5,
+   "draws": 5,
+   "triangles": 13049,
+   "tiles": true
+  },
+  {
+   "id": "547eb56a9245912228b45a1c",
+   "names": [
+    "Highland rusticated abutments PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4498,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 24,
+   "tiles": true
+  },
+  {
+   "id": "618173f011b94ea24a42efec",
+   "names": [
+    "Ponce rose brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4456,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 10536,
+   "tiles": true
+  },
+  {
+   "id": "1f29009dc6885205148576aa",
+   "names": [
+    "Trail_Montag unmarked asphalt PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 4384,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 324,
+   "tiles": true
+  },
+  {
+   "id": "7d724defbf84a624d2d17fbe",
+   "names": [
+    "Ralph McGill buff brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 3696,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "e14a34d74a7471755e9e18fe",
+   "names": [
+    "Trail_Zone4 Stone Mountain asphalt"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 3126,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/freedom-west.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1162,
+   "tiles": true
+  },
+  {
+   "id": "cf865c149085c79f13e254a4",
+   "names": [
+    "Trail_Zone4 Highland asphalt"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2814,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-landings.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 488,
+   "tiles": true
+  },
+  {
+   "id": "c005a9c19d3638521cc2d2e2",
+   "names": [
+    "755 North warm brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2658,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 288,
+   "tiles": true
+  },
+  {
+   "id": "7eebb0390f05d45697a2bbe0",
+   "names": [
+    "755 North warm brick"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2632,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/legacy-angier.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 240,
+   "tiles": true
+  },
+  {
+   "id": "700ffb28698603f743c20f8f",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2184,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 327,
+   "tiles": true
+  },
+  {
+   "id": "ee29e14298cd3e2c1e782181",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2160,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 7,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb",
+    "eastside-zone4/freedom-west.glb",
+    "eastside-zone4/highland-landings.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 8,
+   "draws": 8,
+   "triangles": 14701,
+   "tiles": true
+  },
+  {
+   "id": "17ba9ca4bf5c21ab13a0f5b8",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2120,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 48,
+   "tiles": true
+  },
+  {
+   "id": "1ce196006d44f89d799e1636",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 2094,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 9,
+   "draws": 9,
+   "triangles": 3336,
+   "tiles": true
+  },
+  {
+   "id": "f12c2e1a053e6d2ca4dc585e",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1964,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 2041,
+   "tiles": true
+  },
+  {
+   "id": "a17e52a376eeb06b3ea358ee",
+   "names": [
+    "Inman village flat roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1948,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 2,
+   "tiles": true
+  },
+  {
+   "id": "48ffe655ab3193709054b95f",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1840,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1452,
+   "tiles": true
+  },
+  {
+   "id": "04696100c62d00b50f70ae3f",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1834,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 3,
+   "packages": [
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 6,
+   "draws": 6,
+   "triangles": 276,
+   "tiles": true
+  },
+  {
+   "id": "52525b35e6f4f701275db1b9",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1824,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 1368,
+   "tiles": true
+  },
+  {
+   "id": "dd3c58dd2dc126003ff1af14",
+   "names": [
+    "Mariposa pool structure roof PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1796,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 3,
+   "tiles": true
+  },
+  {
+   "id": "7e6ade35d520d5b0c1e7fde5",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1472,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "6ae48cab946228951810f0a9",
+   "names": [
+    "normal"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1392,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 14784,
+   "tiles": true
+  },
+  {
+   "id": "b851c7cb5646e3c68f666e42",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1300,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1953,
+   "tiles": true
+  },
+  {
+   "id": "66942f383e8430d8b69f21b7",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1298,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 2,
+   "draws": 2,
+   "triangles": 14784,
+   "tiles": true
+  },
+  {
+   "id": "5b037f22ac5d8f54b6108c1f",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1282,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 8,
+   "packages": [
+    "eastside-zone3/corridor.glb",
+    "eastside-zone3/skatepark.glb",
+    "eastside-zone3/south-join.glb",
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 20,
+   "draws": 21,
+   "triangles": 32978,
+   "tiles": true
+  },
+  {
+   "id": "61b91b04514d5cb52b374bcc",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1280,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 5296,
+   "tiles": true
+  },
+  {
+   "id": "5297a1657bc88b8df25291df",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1266,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "eastside-zone4/highland-current.glb",
+    "zone7/irwin-krog.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 10,
+   "draws": 10,
+   "triangles": 23601,
+   "tiles": true
+  },
+  {
+   "id": "75f6576cd7bfe7e75c1768bf",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1232,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 4,
+   "packages": [
+    "eastside-zone4/bernina-south.glb",
+    "freedom-south/freedom-south-pbr.glb",
+    "highland-steel/highland-steel-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 5,
+   "draws": 5,
+   "triangles": 25223,
+   "tiles": true
+  },
+  {
+   "id": "64f7543cc7bab508a363a9ba",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1202,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "81009a31446a283334ebab50",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1184,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/mariposa.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 5,
+   "draws": 5,
+   "triangles": 15688,
+   "tiles": true
+  },
+  {
+   "id": "75efff277b69ff1ece427046",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 1174,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 10,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/ladybird-grove.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb",
+    "eastside-zone4/highland-landings.glb",
+    "eastside-zone4/south-trail.glb",
+    "zone7/east-sidewalks.glb",
+    "zone7/west-sidewalks.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 18,
+   "draws": 18,
+   "triangles": 20698,
+   "tiles": true
+  },
+  {
+   "id": "72554855b95fbf5f34f56ead",
+   "names": [
+    "Ford Factory south return"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 972,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "ponce-trial/ponce-trail.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 12,
+   "tiles": true
+  },
+  {
+   "id": "eb9951bc366ba6891468bc29",
+   "names": [
+    "Painted Park limestone PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 822,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "6d5c82509fc1ee55f4eaaf17",
+   "names": [
+    "Inman village light stone PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 808,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 4560,
+   "tiles": true
+  },
+  {
+   "id": "f41e1f605d2de3bcb8d0788d",
+   "names": [
+    "Inman Curve limestone surrounds PBR"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 800,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-6/inman-village.glb"
+   ],
+   "roles": [
+    "base"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 10224,
+   "tiles": true
+  },
+  {
+   "id": "9061f21bfa21ca5849a8a85a",
+   "names": [
+    "Clear Creek tileable ripple normal"
+   ],
+   "width": 96,
+   "height": 96,
+   "bytes": 740,
+   "gpuBytes": 49152,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone-2/park.glb"
+   ],
+   "roles": [
+    "normal"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 36,
+   "tiles": true
+  },
+  {
+   "id": "0bcb2ae687feda2dd54dde48",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 684,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 2,
+   "packages": [
+    "mcgruder/mcgruder-pbr.glb",
+    "painted-park/painted-park-pbr.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 3,
+   "draws": 3,
+   "triangles": 2041,
+   "tiles": true
+  },
+  {
+   "id": "a86d7e3b220c607314148aeb",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 682,
+   "gpuBytes": 1398101,
+   "shared": false,
+   "copies": 1,
+   "packages": [
+    "eastside-zone4/highland-current.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 1,
+   "draws": 1,
+   "triangles": 1452,
+   "tiles": true
+  },
+  {
+   "id": "422ba7a5ef1b0c1d47b79ccb",
+   "names": [
+    "rough"
+   ],
+   "width": 512,
+   "height": 512,
+   "bytes": 564,
+   "gpuBytes": 1398101,
+   "shared": true,
+   "copies": 8,
+   "packages": [
+    "eastside-zone-5/dobbs.glb",
+    "eastside-zone-5/west-blocks.glb",
+    "eastside-zone-6/inman-village.glb",
+    "eastside-zone-6/lake-avenue-east.glb",
+    "eastside-zone-6/lake-avenue-mid.glb",
+    "eastside-zone-6/mariposa.glb",
+    "eastside-zone4/freedom-west.glb",
+    "eastside-zone4/highland-landings.glb"
+   ],
+   "roles": [
+    "orm"
+   ],
+   "materials": 10,
+   "draws": 10,
+   "triangles": 15028,
+   "tiles": true
+  }
+ ],
+ "rebakes": [
+  {
+   "name": "normal",
+   "size": "1024x1024",
+   "variants": 8,
+   "notShared": 7,
+   "bytes": 1787610,
+   "packages": 5
+  },
+  {
+   "name": "normal",
+   "size": "512x512",
+   "variants": 22,
+   "notShared": 10,
+   "bytes": 546796,
+   "packages": 32
+  },
+  {
+   "name": "normal.001",
+   "size": "512x512",
+   "variants": 3,
+   "notShared": 0,
+   "bytes": 127172,
+   "packages": 13
+  },
+  {
+   "name": "normal.002",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 86000,
+   "packages": 11
+  },
+  {
+   "name": "rough",
+   "size": "512x512",
+   "variants": 19,
+   "notShared": 7,
+   "bytes": 55734,
+   "packages": 22
+  },
+  {
+   "name": "Cotton Docks stone loading platform PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 39734,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks pale warehouse roof PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 33926,
+   "packages": 2
+  },
+  {
+   "name": "Cotton Docks concrete platform cap PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 29836,
+   "packages": 2
+  },
+  {
+   "name": "Montag concrete fence pads PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 26636,
+   "packages": 2
+  },
+  {
+   "name": "Angier architectural cast concrete",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 1,
+   "bytes": 15230,
+   "packages": 3
+  },
+  {
+   "name": "Cotton Docks warm red common brick PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 13574,
+   "packages": 2
+  },
+  {
+   "name": "Trail_Angier brushed pale concrete",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 0,
+   "bytes": 13514,
+   "packages": 4
+  },
+  {
+   "name": "Cotton Docks brick piers PBR",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 13474,
+   "packages": 2
+  },
+  {
+   "name": "755 North warm brick",
+   "size": "512x512",
+   "variants": 2,
+   "notShared": 2,
+   "bytes": 5290,
+   "packages": 2
+  }
+ ],
+ "totals": {
+  "packages": 35,
+  "packageBytes": 23563604,
+  "draws": 863,
+  "triangles": 2286541,
+  "materials": 815,
+  "flatMaterials": 618,
+  "sameMaterialSaves": 48,
+  "letteringDraws": 54,
+  "letteringMaterials": 16,
+  "letteringWithMap": 0,
+  "duplicateImages": 2,
+  "flatDraws": 665,
+  "flatMergeSaves": 635,
+  "texturedMaterials": 197,
+  "texturedDraws": 198,
+  "tilingMaterials": 197,
+  "packableMaterials": 0,
+  "packableDraws": 0,
+  "packableSaves": 0,
+  "textureCopies": 327,
+  "textures": 182,
+  "textureBytes": 5243282,
+  "sharedTextures": 41,
+  "sharedBytes": 783662,
+  "sharedCopies": 184,
+  "restTextures": 141,
+  "restBytes": 4459620,
+  "restRepeated": 0,
+  "restTiling": 139,
+  "restPackable": 2,
+  "restPackableBytes": 26636,
+  "restUnused": 0,
+  "gpuBytes": 548104766,
+  "sharedGpuCopyBytes": 208317051
+ }
+}

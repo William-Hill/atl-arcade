@@ -5621,3 +5621,16 @@ Seen during the work, not changed: the contact is short. With the calm traffic o
 Tests: Vitest, 3594 passed and 1 skipped in 262 files. `e2e/traffic-pin.spec.js` in headless Chromium (SwiftShader software renderer, no real GPU): passed in 1.9 min with a 320 x 180 viewport from a local config that is not in git (`stopped car 20 (van) gap 4.55 m`; `push: 72 samples, nearest 0.39 m, touching 2, longest pin 0.00 s, moved 35.1 m`). At the 1280 x 720 viewport of `playwright.config.js`, SwiftShader in the cloud container is too slow: the run of the spec before the change reached the 15 min limit of the test in the push, after the same 4.55 m stand gap.
 
 NOT verified: the spec at 1280 x 720; a real GPU (the Metal renderer of the #519 run); the 3 screenshots in `reports/traffic-pin-285/` (they are from #285 and show the old ride; the 320 x 180 screenshots show only the HUD and are not in git); a contact longer than a glance, so the test gives no evidence that a car cannot hold a skater who stays against it for seconds; the full Playwright suite.
+## 2026-12-20 — A key tap between 2 input samples is 1 press in the next sample (#715)
+
+Cause: `createInput()` in `src/input/input.js` gave `mapKeyboard()` only the set of keys that are down at the sample. A key that went down and up between 2 samples was not in that set, so the press had no effect.
+
+- The input keeps a second set, `tapped`: the keys that went down after the last sample. The sample reads the keys that are held and the keys in `tapped` (`heldOrTapped()` in `src/input/mapping.js`, a pure function), then makes `tapped` empty.
+- A tap gives the button for exactly one sample. 2 taps of the same key between 2 samples give 1 press, not 2.
+- A hold does not change. The direction events use the same queue as before, so the direction times of the trick rules do not change.
+- A blur, `reset()` and `skip()` drop the taps that wait.
+- Not in this change: a held key that goes up and down again between 2 samples stays down, so that second press is lost. The gamepad and the touch input are not changed.
+
+Tests: Vitest 262 files, 3600 passed, 1 skipped. Playwright `e2e/teach.spec.js:108` and `:306` passed 1 time each with SwiftShader in a cloud container.
+
+NOT verified: a hardware GPU (the acceptance item "`teach.spec.js:306` passes 3 times in sequence with a hardware GPU"); the measurement of 18 presses of 0 ms from the issue; a low frame rate; a person at the keyboard; the full Playwright suite.

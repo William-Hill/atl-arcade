@@ -7,6 +7,14 @@ function any(codes, isDown) {
   return Boolean(codes && codes.some(isDown));
 }
 
+// The keys that one sample reads as down: the keys that are held, and the
+// keys that went down after the last sample (`tapped`). A key that went down
+// and up between 2 samples is thus down for one sample (#715).
+export function heldOrTapped(down, tapped) {
+  if (!tapped || tapped.size === 0) return down;
+  return new Set([...down, ...tapped]);
+}
+
 // `down` is a Set of KeyboardEvent.code values that are held.
 export function mapKeyboard(down, bindings) {
   const k = bindings.keyboard;

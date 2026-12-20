@@ -154,36 +154,62 @@ const fmtWeights = (w) =>
     .map(([k, v]) => `${k} ${v.toFixed(2)}`)
     .join(", ");
 
+// The number of frames of the fade from one roll clip to the other. The
+// fade times are different for each skater: Nia has 0.15 s and 0.25 s
+// (skater-anim.js FADES), and Marcus has 0.34 s each way (marcus-motion.js).
+const PUSHING = { pushing: true, speed: 4 };
+function fadeFrames(from, to) {
+  run(120, () => stateAt(SPOTS.flat, from === "push" ? PUSHING : {}));
+  for (let n = 1; n <= 120; n += 1) {
+    run(1, () => stateAt(SPOTS.flat, to === "push" ? PUSHING : {}));
+    const w = view.weights;
+    const left = from === "push" ? (w.push ?? 0) + (w.push_relaxed ?? 0) : w[from];
+    if (!(left > 0)) return n;
+  }
+  return 120;
+}
+
 // The blend sheet: a crossfade frame by frame, and a fade that a second
-// change cuts in the middle.
+// change cuts in the middle. The tile times are fractions of the fade of
+// this skater (#700), so each skater shows the start, the middle and the end.
 function blendRows() {
   const spot = SPOTS.flat;
   const side = [0, 0.2, 4.6];
   const front = [3.6, 0.4, -2.8];
-  const fade = (from, to, times, cam) =>
-    times.map((t) => ({
-      label: `${from} -> ${to} +${t.toFixed(2)} s`,
-      cam,
+  const inFrames = fadeFrames("coast", "push");
+  const outFrames = fadeFrames("push", "coast");
+  const fade = (from, to, total, parts, cam) =>
+    parts.map((part) => {
+      const frames = Math.round(part * total);
+      return {
+        label: `${from} -> ${to} +${(frames * DT).toFixed(2)} s`,
+        cam,
+        setup() {
+          run(120, () => stateAt(spot, from === "push" ? PUSHING : {}));
+          run(frames, () => stateAt(spot, to === "push" ? PUSHING : {}));
+          return { text: fmtWeights(view.weights), weights: view.weights };
+        },
+      };
+    });
+  // The push stops at 0.8 of the coast -> push fade: past the middle, and
+  // before the end.
+  const pushFrames = Math.round(0.8 * inFrames);
+  const cut = [0, 0.2, 0.4, 0.8, 1.4].map((part) => {
+    const frames = Math.round(part * outFrames);
+    return {
+      label: `push ${(pushFrames * DT).toFixed(2)} s, then coast +${(frames * DT).toFixed(2)} s`,
+      cam: front,
       setup() {
-        run(120, () => stateAt(spot, from === "push" ? { pushing: true, speed: 4 } : {}));
-        const frames = Math.round(t / DT);
-        run(frames, () => stateAt(spot, to === "push" ? { pushing: true, speed: 4 } : {}));
+        run(120, () => stateAt(spot));
+        run(pushFrames, () => stateAt(spot, PUSHING));
+        run(frames, () => stateAt(spot));
         return { text: fmtWeights(view.weights), weights: view.weights };
       },
-    }));
-  // The push lasts 7 frames: past the middle of the 0.15 s coast -> push
-  // fade (skater-anim.js FADES).
-  const cut = [0, 0.05, 0.1, 0.2, 0.35].map((t) => ({
-    label: `push 0.12 s, then coast +${t.toFixed(2)} s`,
-    cam: front,
-    setup() {
-      run(120, () => stateAt(spot));
-      run(7, () => stateAt(spot, { pushing: true, speed: 4 }));
-      run(Math.round(t / DT), () => stateAt(spot));
-      return { text: fmtWeights(view.weights), weights: view.weights };
-    },
-  }));
-  return [fade("coast", "push", [0, 0.04, 0.075, 0.11, 0.15], side), fade("push", "coast", [0, 0.06, 0.12, 0.19, 0.25], side), cut];
+    };
+  });
+  const row1 = fade("coast", "push", inFrames, [0, 0.25, 0.5, 0.75, 1], side);
+  const row2 = fade("push", "coast", outFrames, [0, 0.24, 0.48, 0.76, 1], side);
+  return [row1, row2, cut];
 }
 
 // The lean sheet: a carve at 6 m/s at five yaw rates, from behind and from
@@ -218,7 +244,11 @@ function contactRows() {
           view.setFootIk(ik);
           run(90, () => stateAt(SPOTS[spotName]));
           const gap = gapText();
-          return { text: `skate gap L ${gap.left.toFixed(3)} m, R ${gap.right.toFixed(3)} m`, gap, ms: view.footIk.ms, plan: ik ? view.footIk.plan : null, feet: rawFeet() };
+          // The real wheels, when the model has them (#700).
+          view.group.updateMatrixWorld(true);
+          const spread = view.model.controls?.wheelSpread?.((x, z) => sample(x, z));
+          const wheels = spread?.every(Boolean) ? { left: spread[0], right: spread[1] } : null;
+          return { text: `skate gap L ${gap.left.toFixed(3)} m, R ${gap.right.toFixed(3)} m`, gap, wheels, ms: view.footIk.ms, plan: ik ? view.footIk.plan : null, feet: rawFeet() };
         },
       })),
     );

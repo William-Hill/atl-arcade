@@ -219,6 +219,29 @@ for (const look of ["toon", "pbr"]) {
           { frames: 1, input: { style2: true } },
           { frames: 20, input: {} },
         ];
+        // TRICK in the air first (#712): since the trick rules play in the
+        // game (#402), that press starts a grab. The game does not refuse it.
+        const grab = await page.evaluate(
+          async ({ script, from }) => {
+            const atl = window.__atl;
+            const before = atl.skater.refused?.seq ?? 0;
+            const seen = { grabs: [], running: true };
+            const watch = () => {
+              const t = atl.skater.trick;
+              if (atl.skater.state === "air" && t?.kind === "grab" && !seen.grabs.includes(t.id)) seen.grabs.push(t.id);
+              if (seen.running) requestAnimationFrame(watch);
+            };
+            requestAnimationFrame(watch);
+            await atl.runScript(script, from);
+            seen.running = false;
+            return { grabs: seen.grabs, refusals: (atl.skater.refused?.seq ?? 0) - before, tag: document.getElementById("hud-tag").dataset.refused ?? null };
+          },
+          { script: air.map((step) => (step.input.style2 ? { ...step, input: { style1: true } } : step)), from: { position: [...pad.skater], yaw } },
+        );
+        expect(grab.grabs, "TRICK in the air starts a grab").toEqual(["mute"]);
+        expect(grab.refusals, "TRICK in the air is not refused").toBe(0);
+        expect(grab.tag).not.toBe("1");
+
         await start(page, { script: air, start: { position: [...pad.skater], yaw } }, ["refused"]);
         const said = await at(page, "refused", async () => {
           // The HUD updates on the next frame.

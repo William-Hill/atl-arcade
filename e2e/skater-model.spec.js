@@ -566,7 +566,11 @@ test("Marcus enters all 14 dances off either skate and carries a spin through ta
   for (const { name, frames, small, first, peak, gap, turn } of samples) {
     const entry = JSON.stringify({ name, frames, small });
     expect(first, entry).toBeGreaterThan(0);
-    expect(peak.Hand, entry).toBeLessThan(0.2);
+    // Swag Surf has its own hand limit (#704, owner decision 2026-12-20).
+    // The entry lifts the 2 hands approximately 1 m into the arm wave
+    // (decision 2026-12-15, #626), and the largest hand travel is 0.206 m in
+    // a frame. See docs/decisions.md. The other 13 dances keep 0.2 m.
+    expect(peak.Hand, entry).toBeLessThan(name === "Swag Surf" ? 0.22 : 0.2);
     expect(peak.Leg, entry).toBeLessThan(0.09);
     expect(peak.Foot, entry).toBeLessThan(0.18);
     expect(gap, entry).toBeLessThan(0.002);

@@ -56,6 +56,9 @@
 /* The results card waits while "ROUND OVER" and the medal play, then fades in. */
 #results .results-card { transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 body.callout-end #results .results-card { opacity: 0; transition: none; }
+/* Reduced motion: the card shows at once, with no fade (#751). */
+body.reduced-motion #results .results-card { transition: none; }
+@media (prefers-reduced-motion: reduce) { #results .results-card { transition: none; } }
 
 /* A phone in portrait: under the banner (it ends near 360 px on a 844 px
    screen) and over the touch controls (the top button is 162 px from the

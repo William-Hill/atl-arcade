@@ -22,6 +22,10 @@ const UNLIT_OK = [
   /<fact-card-/, // the fact cards (a UI panel in the world)
   /^skater-shadow</, // the shadow blob of a GLB skater (player and NPC skaters)
   /^skater-blob<Scene$/, // the shadow blob on a tier with no shadow map (phone, low)
+  // The wheel contact shadows of the player skater (#570, #598, #702): 8
+  // black patches on the ground below the wheels, on a tier with a shadow
+  // map. The full path is given, so no other mesh gets this exception.
+  /^Wheel contact<skater-model<skater-facing<skater<Scene$/,
   /^landmark-ring(s|-cones)</, // the challenge rings (#219): a shader ground decal with its own glow
   /^claim-target(-ink)?<claim-targets</, // the grind target line (#264): a gold line and its ink edge, a UI mark
   // The patterns below test the mesh name (the path up to the first "<"),
@@ -41,6 +45,10 @@ const OTHER_OK = [
   /^ShaderMaterial landmark-rim<Scene$/, // the golden-hour rim on a Found landmark building (src/render/landmark-rim.js, #221)
   /^LineBasicMaterial debug-colliders<Scene$/, // the collider lines (?debug, hidden by default)
   /^ShaderMaterial far-trees<[\w-]+<Scene$/, // the far tree impostors past the prop draw distance (#281, src/render/far-trees.js)
+  // Lines. Three.js has no lit line material, so a line stays a
+  // LineBasicMaterial in the pbr look (#702). Each one is named here.
+  /^LineBasicMaterial Nia root fibers<Nia close details<LOD</, // the fine hair at the hairline of Nia, only near the camera (#565, src/render/nia-detail.js)
+  /^LineBasicMaterial Line<trail-dogWalker-\d+<trail-models<Scene$/, // the lead between a dog walker and the dog (#572, src/render/trail-models.js)
 ];
 
 async function waitLoaded(page) {

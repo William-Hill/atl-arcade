@@ -6,6 +6,23 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+
+## The cold transfer of the Eastside ride (#477, transfer part), 2026-12-20
+
+Branch `claude/admiring-feynman-gkgk1v` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Report: `reports/eastside-transfer/README.md`.
+
+Result: 36,429,471 bytes to 33,058,157 bytes for the cold southbound ride (local server, Brotli quality 4). The budget of 25,000,000 bytes is not met. Issue #477 stays open.
+
+| Part | Where | Verified |
+|---|---|---|
+| The ride packages do not carry the meshes that the game hides; position grid of 5 mm or less | `scripts/assets/pack-eastside.mjs`, `assets/eastside/` | Byte inventory before and after; matched screenshots at 14 stations (software renderer) |
+| The eight landmark GLBs share their maps as files | `scripts/assets/pack-landmark-maps.mjs`, `assets/landmark-ride/`, `src/render/landmark-models.js` | Vitest `landmark-models.test.js` (same meshes and map bytes as the exports); byte inventory; the screenshots |
+| A byte count on a machine with no GPU | `CONTINUITY_GPU=software` in `scripts/zones/continuity.mjs`, `scripts/zones/serve-dist.mjs` | The baseline is equal to the 2026-12-15 number (36.41 MB) |
+
+Next for the budget (see the decision entry): plant geometry as instances (8.0 MB of plant triangles in the packages), the maps of the NPC skaters, the 1024 px normal maps of zones 1 and 3. The public host measurement of the new build is open.
+
+NOT verified: see the report.
+
 ## The camera in a tree on the side path `1-comparison` (#731), 2026-12-19
 
 Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Pictures: `reports/camera-crown-731/`.

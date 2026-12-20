@@ -5464,3 +5464,61 @@ The owner stopped the full Playwright run at test 183 of 485, because merges to 
 - A spec on the phone tier that does not test the governor sets `governor=0`. With no GPU the governor loads the page again in the toon look (#246), and the reload breaks a test in progress.
 - `facadeKitReady()` in `src/main.js` stops its timer when the kit loads in time. Before, a page that stayed open longer than `kitwait` printed the fallback warning after a good load.
 - 3 tests (`callouts:127`, `fact-cards:94`, `intro:114`) get no change. They need a frame rate that a machine with no GPU does not have. No run on a machine with a GPU confirms this cause yet.
+
+## 2026-12-20 — The cold transfer of the Eastside ride: 36.43 MB to 33.06 MB; the 25 MB budget stays open (#477)
+
+**Problem.** The full-neighborhood cold transfer has a budget of 25 MB (#18). The last local number was about 36.41 MB (2026-12-15).
+
+**Method.** The method of the 2026-12-14 entry: `node scripts/zones/continuity.mjs bench nia` with `CONTINUITY_LEG=south`, CDP `Network.loadingFinished` `encodedDataLength`, HTTP cache off, all requests from navigation to Krog, and one second of quiet after the ride. The server is `scripts/zones/serve-dist.mjs` (new): Node HTTP on loopback, HTTP/1.1, Brotli quality 4 for each file but the images, the audio and the fonts (138 responses with `br`, the others with no encoding). The browser is headless Chromium 158.0.8127.88 with the SwiftShader software renderer. This is not the public host. The public host gave 48,465,069 bytes on 2026-12-14, before the shared maps.
+
+**A ride with no GPU.** SwiftShader draws this scene at about 0.3 frames in a second, so one ride takes more than 2 hours. `CONTINUITY_GPU=software` (new) skips the WebGL draw calls and does not check the GPU name. The game asks for its files from the skater position, not from the pixels, so the requests are the same. The control: the baseline of this run is 36,429,471 bytes, and the 2026-12-15 entry gives 18.69 MB + 17.72 MB = 36.41 MB. The frame times of such a run are not evidence.
+
+**Baseline (`main` at 4184b78, 211 requests, 36,429,471 bytes).** The Eastside ride packages were 49% of the transfer. Their content, for all 35 packages: 14.58 MB of Draco geometry after this change (18.16 MB before) and 4.44 MB of maps. Three findings:
+
+1. The packages carried meshes that the game hides in each load, in all modes: the comparison trees of zone 4 (`Landscape_Tree_*` in Bernina, Highland Steel and Painted Park) and the pavement that the level ground replaces (Painted Park and Highland). 22 mesh nodes, 0.79 MB of Draco streams.
+2. The newer packages (zones 5 to 7, Mariposa, and parts of zones 1 to 4) had their positions on a grid of 20 bits (0.06 mm to 0.23 mm). The older studies (Ponce, Ralph McGill, McGruder, Freedom) have a grid of 14 bits (5 mm to 19 mm), and they are in the game since November.
+3. Three landmark GLBs embedded the same 203,220 bytes of brick, trim and window maps, and the four bridges embedded the same 19,626 bytes. The loader shared the GPU textures, but each file downloaded its own copy: 714,816 bytes of duplicates.
+
+**Decision.**
+
+- `scripts/assets/pack-eastside.mjs` removes the hidden meshes from the ride packages, with the materials and the maps that only those meshes use. The rules (`HIDDEN`) are the same expressions as in `src/render/eastside-zone4.js` and `src/render/eastside-zone-2.js`. The landmark exports in `assets/landmarks/` keep the meshes for art review.
+- Each mesh gets the smallest position grid with a step of 5 mm or less, from 12 to 16 bits (`STEP`, `targetBits()`). Leaves and grass get 14 bits at most, as in the Ponce study. Normals keep 10 bits, texture coordinates get 14 bits.
+- A mesh that is not finer than its target stays on its own grid. The script encodes it again with the slowest Draco setting on the same position and texture coordinate grids, so the positions do not move (measured: 0.000 mm on Ponce, McGruder, Angier and Freedom South). When the grid is not clear, the stream stays verbatim.
+- The encoder drops triangles that have no area on the grid (two corners on one point): 30,008 of 2,286,541. Before, such a mesh kept its 20-bit stream. A triangle with no area draws no pixel.
+- `scripts/assets/pack-landmark-maps.mjs` (new) makes `assets/landmark-ride/`: the eight landmark GLBs with each map that two or more files hold as one file in `shared/` (12 files). No image and no mesh is encoded again; a Vitest test compares the bytes. `sharedTextures()` in `src/render/landmark-models.js` gives each file the one texture of a shared map file.
+
+**Result (221 requests, 33,058,157 bytes; 3,371,314 bytes less, 9.3%).**
+
+| Group | Requests before | Bytes before | Requests after | Bytes after |
+| --- | ---: | ---: | ---: | ---: |
+| Eastside ride packages | 30 | 17,895,334 | 30 | 15,213,665 |
+| Skaters (player and NPC) | 5 | 4,991,712 | 5 | 4,991,712 |
+| People | 21 | 2,523,435 | 21 | 2,523,435 |
+| Vehicles | 8 | 2,001,558 | 8 | 2,001,558 |
+| Props, kit and facades | 19 | 1,889,550 | 19 | 1,889,550 |
+| Landmark GLBs and their maps | 17 | 1,693,503 | 29 | 1,007,612 |
+| Textures (ground, murals, other) | 5 | 1,301,016 | 5 | 1,301,016 |
+| WASM | 2 | 1,185,323 | 2 | 1,185,323 |
+| JS, CSS and HTML | 55 | 1,155,304 | 55 | 1,154,499 |
+| Trees | 7 | 1,000,643 | 7 | 1,000,643 |
+| Eastside shared maps | 41 | 789,874 | 39 | 786,925 |
+| Other | 1 | 2,219 | 1 | 2,219 |
+| **Total** | 211 | 36,429,471 | 221 | 33,058,157 |
+
+The budget is not met: the ride is 8,058,157 bytes over 25,000,000. The inventories and the list of the largest files are in `reports/eastside-transfer/`.
+
+**What the next decrease needs.** No encoding change that keeps the look gives 8 MB. The parts, in order of size:
+
+1. Plant geometry: 8.0 MB of the 14.6 MB of package geometry is leaves, grass blades, shrubs and branches (1.03 million of 2.16 million triangles). Each card is unique geometry with its own corners, so Draco needs about 8 bytes for a triangle. The decrease needs instances: one clump mesh and a list of positions for each package, drawn as an `InstancedMesh`. That is an art and render change, with a new look review.
+2. The NPC skater models: 2.61 MB for two files, 1.72 MB of it in maps. Maps of half the size give about 1.2 MB (estimate). The 2026-11-07 entry (#190) set 1024 px for them; this is an owner decision.
+3. The 1024 px normal maps of Ponce, Ralph McGill and Freedom: 8 maps, about 1.8 MB. The packages of zones 4 to 7 use 512 px. 512 px gives about 1.3 MB (estimate) and changes the close look of the ground.
+4. JPEG maps of the landmark textures and the skate trim sheet (0.81 MB) to WebP: about 0.3 MB.
+5. `ledge_planter.glb` (97,445 bytes) is in the count two times: two skatepark views ask for it one after the other, and the measurement has the HTTP cache off. A browser with its cache on reads the second copy from the cache.
+
+**Alternatives.** (1) 14 bits for each mesh: smaller (not measured for the final script), but a step of 15 mm on the 240 m pavement meshes of zone 7, where the crossing paint is 7 mm from the sidewalk (#611). Rejected. (2) Normals of 8 bits: about 0.5 MB in a first trial on all 35 packages, not compared on the picture. Not done. (3) Load the landmark GLBs later: the ride shows each of them, so the transfer is the same.
+
+**Changes.** `scripts/assets/pack-eastside.mjs`, `scripts/assets/pack-landmark-maps.mjs`, `assets/eastside/` (35 GLBs, 39 shared maps, 15 `provenance.json`), `assets/landmark-ride/` (8 GLBs, 12 maps, `provenance.json`), `src/render/landmark-models.js` and its test, `scripts/zones/continuity.mjs` (`CONTINUITY_GPU=software`), `scripts/zones/serve-dist.mjs`, `scripts/zones/transfer-groups.mjs`, `scripts/zones/transfer-shots.mjs`, `scripts/zones/transfer-compare.mjs`. No gameplay code and no collision code changed.
+
+**Verified.** See `reports/eastside-transfer/README.md`: the two inventories, and matched screenshots at 14 stations of the trail before and after.
+
+**Not verified.** See `reports/eastside-transfer/README.md`.

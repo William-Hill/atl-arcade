@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "east.glb": {
-      "sha256": "979334b975b31b490b959b7e81e7dad8f2f8e6487edbc8b12e431c8ba0c0ee99",
+      "sha256": "d164741395f02caf5a9b4af15b063d62d2ecca059a720f746f7f833913e9d8c0",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/east.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "gateway.glb": {
-      "sha256": "c261b6d7690856552cccbf2dc43a1d4dd530e954b4ab988b4ee0cc13e61ea90f",
+      "sha256": "cccf33007eed619d041677d7374afcf01ec8a70c0c5c5178fd6480bfa6d65513",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/gateway.glb",
@@ -25,7 +25,7 @@
       ]
     },
     "legacy-angier.glb": {
-      "sha256": "43555734d90a2a9539713b0924d9644dade63b0d71f0b46e91d697f857316485",
+      "sha256": "6d9cebbba134da895da5a161160462993ee24aab2d911b2c1c6627cab9f9c46d",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-angier.glb",
@@ -35,7 +35,7 @@
       ]
     },
     "legacy-common-ground.glb": {
-      "sha256": "dc021fcae641f04fb4cd0795d6e10da95afef614c0337c761d820ded82d58ffa",
+      "sha256": "95226c46ba702e3799db510dce4e28cee765a0eae5c4b97666ef6c1e401600bd",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
@@ -45,7 +45,7 @@
       ]
     },
     "legacy-factory.glb": {
-      "sha256": "da2ba6e9aec178c1e89134a31905085ffc0286c060f0a209cd6d4405a3a452cd",
+      "sha256": "aa14f1cacbd5fb3595de8745389eeab2c27d53ce90d35e90c9fb92ef0e6f6d14",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
@@ -55,7 +55,7 @@
       ]
     },
     "legacy-junction.glb": {
-      "sha256": "495d7f708834bd6573db1e5a969131257c7c4e03883b1cd5adebb7b4ee5486f9",
+      "sha256": "8f1090db8b9f30da2cdb3ddecedec8ec35f7f6c776e289b2f9a4d6a34f655efe",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
@@ -65,7 +65,7 @@
       ]
     },
     "park.glb": {
-      "sha256": "aa79e7ab158f2995c1acdcf7ebf4487fefdeaf2f49ef37bc110a39b3745059b7",
+      "sha256": "d0d7d22aeff99c4712f80041de8fd97fb61591e1e1d2a57d34f9b32c47999c60",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/park.glb",
@@ -75,7 +75,7 @@
       ]
     },
     "west.glb": {
-      "sha256": "0fcee7ddd5dfd18ccd1d71640f2b1eced62bd44ec246bb43b1bc3be1dfb7a646",
+      "sha256": "81ca96e50cbd809a8b16beeb4213967d909fd58255e6597f91aa358bfa2eca0b",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/west.glb",

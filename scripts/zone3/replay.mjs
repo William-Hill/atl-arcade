@@ -4,7 +4,7 @@ import { slicePolyline } from "../../src/level/geo/bridges.js";
 import { createLevelEnv } from "../../src/level/ground.js";
 import { withEastsideZone3, zone3Ways } from "../../src/level/geo/zone3/park.js";
 import { terrainOf } from "../../src/level/geo/terrain.js";
-import { parkEast, parkWest, skateBank, skateLedge } from "../../src/level/geo/zone3/placements.js";
+import { parkEast, parkWest, parkWestLine, skateBank, skateLedge } from "../../src/level/geo/zone3/placements.js";
 import { pointAt, projectOnLine } from "../../src/playtest/trail-script.js";
 import { yawFromHeading } from "../../src/sim/skate/controller.js";
 import { createSkater, createSkaterEnv, stepSkater } from "../../src/sim/skate/skater.js";
@@ -78,7 +78,7 @@ const fieldSide = slicePolyline(fieldWalk.points, 0, parkWestS);
 const parkEntryLine = join(
   slicePolyline(southLine, wlS - 14, wlS), willoughby.points, fieldSide,
   [[...fieldSide.at(-1)], ...parkWest.points.slice(1)],
-).concat([[232.8, 0.15], [243.5, -0.45], [257.5, -1.2], [269.5, -4.25], [276.2, -7.5]]);
+).concat(parkWestLine);
 const returnLine = join(
   [[274.2, -6.5], [279, -7.31], [286, -7.2], [292, -7.18], [296, -9.5], parkEast.points[0]],
   parkEast.points,

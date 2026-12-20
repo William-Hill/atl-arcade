@@ -101,7 +101,9 @@ function shotPath(testInfo, name) {
 
 const near = (s) => Math.hypot(s.skater[0] - TREE.x, s.skater[2] - TREE.z) < 14;
 
-test.describe.configure({ timeout: 240000 });
+// 900 s: the second test plays the ride 2 times, and with no GPU the 240 s
+// limit ended in the first ride (#519).
+test.describe.configure({ timeout: 900000 });
 
 test("before (#230): with the canopy test off, the camera goes through the street tree crown", async ({ page }, testInfo) => {
   const planned = plan(RIDE_FRAMES);

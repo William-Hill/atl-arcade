@@ -13,6 +13,11 @@ async function load(page, query) {
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 60000 });
 }
 
+// 300 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 300000 });
+
 test("is off in an automated browser", async ({ page }) => {
   await load(page, "");
   expect(await page.evaluate(() => window.__atl.buildIn)).toBeNull();

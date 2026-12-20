@@ -152,14 +152,17 @@ test("prefers-reduced-motion turns the effects off (at the load and live)", asyn
   await page.goto(`${BASE}&quality=high&look=pbr`);
   await ready(page);
   await nextFrames(page, 10);
-  const idle = await calls(page);
   const info = await show(page, "all");
   expect(info.reducedMotion).toBe(true);
   expect(info.enabled).toBe(false);
   expect(info.policy).toMatchObject({ lines: 0, impact: 0, spikes: 0, burst: null });
   expect(info.visible).toEqual({ screen: false, bursts: false });
   expect(info.lines + info.spikes + info.bursts).toBe(0);
-  expect(await calls(page)).toBe(idle);
+  // The effect meshes count their own draws (onAfterRender). The frame total
+  // is not used here: on the high tier it changed by 8 to 40 draw calls
+  // between two reads with no effect on (214 and 254, 262 and 254, #519).
+  await nextFrames(page, 1);
+  expect((await page.evaluate(() => window.__atl.effects.info)).draws).toBe(0);
   await page.screenshot({ path: "e2e/__screenshots__/fx-reduced-motion-pbr.png", timeout: 300000 });
   await off(page);
 

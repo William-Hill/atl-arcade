@@ -18,12 +18,26 @@ export const LANDMARK_MODEL_KEYS = [
   ...LANDMARK_GLB_BRIDGES,
 ];
 
+// The ride variants (scripts/assets/pack-landmark-maps.mjs, #477): the same
+// meshes and maps as assets/landmarks/<key>/<key>.glb, but a map that two or
+// more files use is one file in shared/, so it downloads one time.
 const URLS = Object.fromEntries(
   LANDMARK_MODEL_KEYS.map((k) => [
     k,
-    new URL(`../../assets/landmarks/${k}/${k}.glb`, import.meta.url).href,
+    new URL(`../../assets/landmark-ride/${k}.glb`, import.meta.url).href,
   ]),
 );
+const SHARED_MAPS = import.meta.glob("../../assets/landmark-ride/shared/*.webp", {
+  eager: true, import: "default", query: "?url&no-inline",
+});
+
+// Pure: the URL of a shared map from the `uri` of a GLB image ("shared/<name>"),
+// or null when `maps` (file path to URL) does not have it.
+export function sharedMapUrl(uri, maps = SHARED_MAPS) {
+  const name = String(uri).split("/").pop();
+  const hit = Object.keys(maps).find((path) => path.split("/").pop() === name);
+  return hit ? maps[hit] : null;
+}
 
 // FNV-1a over the bytes, with the length: the key of an embedded image.
 export function bytesKey(buffer) {
@@ -35,7 +49,8 @@ export function bytesKey(buffer) {
 }
 
 // A GLTFLoader plugin: textures whose embedded image bytes and sampler match
-// one already loaded (in any file) reuse that texture.
+// one already loaded (in any file) reuse that texture. A texture whose image
+// is a shared map file (`uri`) reuses the texture of that file and sampler.
 // Pure: the image index of a texture that the plugin below may share: its
 // source, or its WebP source (EXT_texture_webp, #190). A texture with any
 // other extension (KTX2, a transform) gets null and loads as usual.
@@ -47,18 +62,31 @@ export function sharedImageIndex(def) {
   return null;
 }
 
-export function sharedTextures(cache = new Map()) {
+export function sharedTextures(cache = new Map(), maps = SHARED_MAPS) {
   return (parser) => ({
     name: "ATL_shared_textures",
     loadTexture(index) {
       const def = parser.json.textures[index];
       const source = sharedImageIndex(def);
       const image = source === null ? null : parser.json.images?.[source];
-      if (!image || image.bufferView === undefined) return null;
+      if (!image) return null;
+      const sampler = JSON.stringify(parser.json.samplers?.[def.sampler] ?? {});
+      if (image.bufferView === undefined) {
+        // A shared map file: the first file that asks for it starts the one
+        // download, and each later file gets that texture.
+        const url = image.uri ? sharedMapUrl(image.uri, maps) : null;
+        if (!url) return null;
+        const key = `${url}|${sampler}`;
+        if (!cache.has(key)) {
+          image.uri = url;
+          cache.set(key, parser.loadTextureImage(index, source, parser.textureLoader));
+        }
+        return cache.get(key);
+      }
       return parser
         .getDependency("bufferView", image.bufferView)
         .then((buffer) => {
-          const key = `${bytesKey(buffer)}|${JSON.stringify(parser.json.samplers?.[def.sampler] ?? {})}`;
+          const key = `${bytesKey(buffer)}|${sampler}`;
           if (!cache.has(key))
             cache.set(
               key,

@@ -1,0 +1,1991 @@
+{
+  "meta": {
+    "origin": "http://127.0.0.1:4174",
+    "bundle": "/assets/main-B4FcxxzN.js",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "firstFrameMs": 10582.799999999814,
+    "player": "nia",
+    "render": {
+      "quality": "high",
+      "look": "pbr",
+      "lite": false,
+      "pixelRatio": 1,
+      "post": "full",
+      "rung": null,
+      "ladder": null,
+      "lastMedianMs": null,
+      "lookDown": null
+    },
+    "crowd": 40,
+    "peds": 90,
+    "cars": 68,
+    "parked": 450,
+    "skaters": 5,
+    "chrome": "158.0.8127.88",
+    "software": true,
+    "blobWorkerCountsByURL": [
+      1,
+      1,
+      1,
+      4
+    ]
+  },
+  "results": {
+    "south": {
+      "stats": {
+        "frames": 2902,
+        "meanMs": 85.6,
+        "p95Ms": 116.7,
+        "medianFps": 12
+      },
+      "ms": 249390.1,
+      "settleMs": 1004,
+      "responses": 221,
+      "bytes": 33058157,
+      "bodyBytes": 33020348,
+      "start": {
+        "position": [
+          -111.13157390293142,
+          12.638323192565629,
+          -893.9720909957432
+        ],
+        "yaw": -1.3617778315760427
+      },
+      "finish": [
+        -159.99681809661482,
+        34.18773196922104,
+        846.5844977794758
+      ],
+      "expected": [
+        -159.99681809661482,
+        34.18773196922104,
+        846.5844977794758
+      ],
+      "events": [
+        {
+          "tick": 1,
+          "type": "landmark-found",
+          "id": "ponce-city-market"
+        },
+        {
+          "tick": 1,
+          "type": "landmark-found",
+          "id": "ford-factory-lofts"
+        },
+        {
+          "tick": 1215,
+          "type": "landmark-found",
+          "id": "north-avenue-bridge"
+        },
+        {
+          "tick": 3301,
+          "type": "landmark-found",
+          "id": "new-realm-brewing"
+        },
+        {
+          "tick": 4357,
+          "type": "landmark-found",
+          "id": "telephone-factory-lofts"
+        },
+        {
+          "tick": 4625,
+          "type": "landmark-found",
+          "id": "ralph-mcgill-bridge"
+        },
+        {
+          "tick": 7409,
+          "type": "fact",
+          "id": "eastside-neighborhoods",
+          "count": 1
+        },
+        {
+          "tick": 8592,
+          "type": "fact",
+          "id": "freedom-park",
+          "count": 2
+        },
+        {
+          "tick": 12420,
+          "type": "fact",
+          "id": "marta-rail",
+          "count": 3
+        }
+      ],
+      "over50": 2907,
+      "over100": 309,
+      "worst": [
+        {
+          "dt": 349.8999999999978,
+          "ms": 483.2999999999993,
+          "position": [
+            -111.12068678771699,
+            12.637807718221364,
+            -893.9207097609474
+          ],
+          "station": 0.052521999542424466
+        },
+        {
+          "dt": 216.70000000001164,
+          "ms": 198225.4,
+          "position": [
+            28.35905528276996,
+            29.090986597897764,
+            481.9546112260958
+          ],
+          "station": 1624.3205260823017
+        },
+        {
+          "dt": 199.90000000002328,
+          "ms": 143060.9,
+          "position": [
+            312.0822635220126,
+            25.234183855281227,
+            154.79834302918323
+          ],
+          "station": 1184.2172043035362
+        },
+        {
+          "dt": 183.30000000001746,
+          "ms": 221807.8,
+          "position": [
+            -92.8031678844142,
+            31.788718672340217,
+            627.824797851578
+          ],
+          "station": 1815.181641494033
+        },
+        {
+          "dt": 183.29999999998836,
+          "ms": 65364.1,
+          "position": [
+            127.1602190138737,
+            19.55182538065538,
+            -418.5342935056203
+          ],
+          "station": 542.3462258398766
+        },
+        {
+          "dt": 183.29999999998836,
+          "ms": 212341.49999999997,
+          "position": [
+            -50.22538199227901,
+            30.804720696193534,
+            562.8243079653831
+          ],
+          "station": 1737.3467946378676
+        },
+        {
+          "dt": 183.20000000001164,
+          "ms": 126528.2,
+          "position": [
+            335.8248225611012,
+            24.837133652373232,
+            25.259259898462492
+          ],
+          "station": 1051.5472166298887
+        },
+        {
+          "dt": 183.19999999998254,
+          "ms": 216774.59999999998,
+          "position": [
+            -71.87374340084344,
+            31.26285678069966,
+            592.4838716981753
+          ],
+          "station": 1774.0745861578828
+        },
+        {
+          "dt": 166.70000000001164,
+          "ms": 110812.3,
+          "position": [
+            330.2556206669381,
+            23.213273922216697,
+            -100.4255163591476
+          ],
+          "station": 925.1143766942494
+        },
+        {
+          "dt": 166.70000000001164,
+          "ms": 204475.19999999998,
+          "position": [
+            -9.691277787495158,
+            29.818818050855786,
+            516.2699623425107
+          ],
+          "station": 1675.5669816575373
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "files": [
+    {
+      "path": "/assets/ponce-trail-CXMCFMtU.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 3020628,
+      "bodyBytes": 3020445
+    },
+    {
+      "path": "/assets/skater-transfer-B4sFHOdp.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2301210,
+      "bodyBytes": 2301027
+    },
+    {
+      "path": "/assets/ralph-mcgill-bridge-DCzJgbjN.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1646051,
+      "bodyBytes": 1645868
+    },
+    {
+      "path": "/assets/skater-npc-DHGYv-NK.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1540155,
+      "bodyBytes": 1539972
+    },
+    {
+      "path": "/assets/rapier_wasm3d_bg-C6GCbKVJ.wasm",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1125810,
+      "bodyBytes": 1125628
+    },
+    {
+      "path": "/assets/skater-npc-D7btRGAB.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1069418,
+      "bodyBytes": 1069235
+    },
+    {
+      "path": "/assets/freedom-south-pbr-YpUvP8jx.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1055432,
+      "bodyBytes": 1055249
+    },
+    {
+      "path": "/assets/freedom-spawn-BZO3bbfz.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1008251,
+      "bodyBytes": 1008068
+    },
+    {
+      "path": "/assets/mcgruder-pbr-B-20fP7M.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 911143,
+      "bodyBytes": 910961
+    },
+    {
+      "path": "/assets/irwin-krog-Cbx2CXnc.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 875485,
+      "bodyBytes": 875303
+    },
+    {
+      "path": "/assets/mariposa-Cn2g_4uP.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 750859,
+      "bodyBytes": 750677
+    },
+    {
+      "path": "/assets/vehicles_lod-BE1gXgF8.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 743626,
+      "bodyBytes": 743444
+    },
+    {
+      "path": "/assets/mural-atlas-CtIctWYb.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 660021,
+      "bodyBytes": 659868
+    },
+    {
+      "path": "/assets/painted-park-pbr-Cv-gWIec.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 616624,
+      "bodyBytes": 616442
+    },
+    {
+      "path": "/assets/legacy-junction-zjQfzki-.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 497200,
+      "bodyBytes": 497018
+    },
+    {
+      "path": "/assets/legacy-angier-DmbJUkmR.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 485451,
+      "bodyBytes": 485269
+    },
+    {
+      "path": "/assets/highland-steel-pbr-DtxTYhgW.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 476166,
+      "bodyBytes": 475984
+    },
+    {
+      "path": "/assets/inman-village-D4Mnekp0.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 463056,
+      "bodyBytes": 462874
+    },
+    {
+      "path": "/assets/legacy-factory-Do5MIW1g.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 454426,
+      "bodyBytes": 454244
+    },
+    {
+      "path": "/assets/legacy-common-ground-6OSKNt0E.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 432324,
+      "bodyBytes": 432142
+    },
+    {
+      "path": "/assets/main-B4FcxxzN.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 388835,
+      "bodyBytes": 388648
+    },
+    {
+      "path": "/assets/highland-current-CIDgEJY8.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 388137,
+      "bodyBytes": 387955
+    },
+    {
+      "path": "/assets/jogger-QRKfkcWI.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 370181,
+      "bodyBytes": 369999
+    },
+    {
+      "path": "/assets/dog_walker-C4YhlVhv.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 360315,
+      "bodyBytes": 360133
+    },
+    {
+      "path": "/assets/park-DSVZ4raP.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 327845,
+      "bodyBytes": 327663
+    },
+    {
+      "path": "/assets/elder_polo-W6L17oLX.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 322827,
+      "bodyBytes": 322645
+    },
+    {
+      "path": "/assets/dobbs-BHbNSfdX.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 316363,
+      "bodyBytes": 316181
+    },
+    {
+      "path": "/assets/stroller_dad-Dj76RCV6.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 292624,
+      "bodyBytes": 292442
+    },
+    {
+      "path": "/assets/walker_sundress-DcUPYaPS.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 287191,
+      "bodyBytes": 287009
+    },
+    {
+      "path": "/assets/corridor-D4xH-FeZ.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 281026,
+      "bodyBytes": 280844
+    },
+    {
+      "path": "/assets/normal-512-DVcdaJAb.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 273449,
+      "bodyBytes": 273296
+    },
+    {
+      "path": "/assets/city_bike-D-sClH5p.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 232277,
+      "bodyBytes": 232095
+    },
+    {
+      "path": "/assets/bernina-south-BbRpl3PT.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 226839,
+      "bodyBytes": 226657
+    },
+    {
+      "path": "/assets/box_truck-rlktim2L.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 217008,
+      "bodyBytes": 216826
+    },
+    {
+      "path": "/assets/skate_trim_normal-CuO8s4f4.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 214878,
+      "bodyBytes": 214725
+    },
+    {
+      "path": "/assets/d3dc59eaf911fa0a82948216-Dyv9xngc.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 197295,
+      "bodyBytes": 197142
+    },
+    {
+      "path": "/assets/taxi-BRpWIBj9.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 196430,
+      "bodyBytes": 196248
+    },
+    {
+      "path": "/assets/ponce-city-market-CKr9J79H.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 194670,
+      "bodyBytes": 194488
+    },
+    {
+      "path": "/assets/ladybird-grove-ChNXBrfh.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 191140,
+      "bodyBytes": 190958
+    },
+    {
+      "path": "/assets/magnolia-DLSxodB6.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 185248,
+      "bodyBytes": 185066
+    },
+    {
+      "path": "/assets/oak-BqKxyhcO.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 181313,
+      "bodyBytes": 181131
+    },
+    {
+      "path": "/assets/van-CvooQYwU.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 177695,
+      "bodyBytes": 177513
+    },
+    {
+      "path": "/assets/sedan-C_GEG-y2.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 176588,
+      "bodyBytes": 176406
+    },
+    {
+      "path": "/assets/bus-Rcc8zsrC.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 176101,
+      "bodyBytes": 175919
+    },
+    {
+      "path": "/assets/albedo-512-CVkYzdCy.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 175459,
+      "bodyBytes": 175306
+    },
+    {
+      "path": "/assets/facade-kit-BPFEyRLI.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 168365,
+      "bodyBytes": 168183
+    },
+    {
+      "path": "/assets/street-DbOGjA0p.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 164006,
+      "bodyBytes": 163824
+    },
+    {
+      "path": "/assets/skate_trim_color-DbAZlesM.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 162336,
+      "bodyBytes": 162183
+    },
+    {
+      "path": "/assets/dogwood-bAl_mhrW.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 159719,
+      "bodyBytes": 159537
+    },
+    {
+      "path": "/assets/hatchback-BR_S1dSF.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 158244,
+      "bodyBytes": 158062
+    },
+    {
+      "path": "/assets/myrtle-BeI4adI5.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 157008,
+      "bodyBytes": 156826
+    },
+    {
+      "path": "/assets/level-DS4ui9VW.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 156523,
+      "bodyBytes": 156336
+    },
+    {
+      "path": "/assets/pickup-u2_Y0CVX.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 155866,
+      "bodyBytes": 155684
+    },
+    {
+      "path": "/assets/north-approaches-BdIYRuQQ.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 151147,
+      "bodyBytes": 150965
+    },
+    {
+      "path": "/assets/orm-512-DdVlRKVR.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 145847,
+      "bodyBytes": 145694
+    },
+    {
+      "path": "/assets/skatepark-BK03QjDQ.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 144402,
+      "bodyBytes": 144220
+    },
+    {
+      "path": "/assets/drinking_fountain-fJffefrf.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 143612,
+      "bodyBytes": 143430
+    },
+    {
+      "path": "/assets/food_cart-ORA-njsd.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 136204,
+      "bodyBytes": 136022
+    },
+    {
+      "path": "/assets/e_scooter-DLKGHIs4.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 122869,
+      "bodyBytes": 122687
+    },
+    {
+      "path": "/assets/pine-DsyQCneN.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 122319,
+      "bodyBytes": 122137
+    },
+    {
+      "path": "/assets/sculpture_ribbon-CmaZmN7b.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 120913,
+      "bodyBytes": 120731
+    },
+    {
+      "path": "/assets/stroller-CyRb16SQ.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 118548,
+      "bodyBytes": 118366
+    },
+    {
+      "path": "/assets/gateway-DZcTmIqy.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 112636,
+      "bodyBytes": 112454
+    },
+    {
+      "path": "/assets/picnic_table-DB9GnjIv.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 107428,
+      "bodyBytes": 107246
+    },
+    {
+      "path": "/assets/three.core-CVy_Bt7O.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 99837,
+      "bodyBytes": 99651
+    },
+    {
+      "path": "/assets/bike_dock-7gVh7EsC.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 97718,
+      "bodyBytes": 97537
+    },
+    {
+      "path": "/assets/ledge_planter-Cz7vd93c.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 97445,
+      "bodyBytes": 97264
+    },
+    {
+      "path": "/assets/ledge_planter-Cz7vd93c.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 97445,
+      "bodyBytes": 97264
+    },
+    {
+      "path": "/assets/dog-CIEtSyfv.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 97257,
+      "bodyBytes": 97076
+    },
+    {
+      "path": "/assets/east-3Tyjb_rR.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 96036,
+      "bodyBytes": 95855
+    },
+    {
+      "path": "/assets/toon-B209iTYe.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 94060,
+      "bodyBytes": 93874
+    },
+    {
+      "path": "/assets/patio_umbrella-DxRH0H_H.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 92648,
+      "bodyBytes": 92467
+    },
+    {
+      "path": "/assets/normal-D4GkI7qp.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 86997,
+      "bodyBytes": 86845
+    },
+    {
+      "path": "/assets/krog-street-market-front-D5o4CyQn.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 83472,
+      "bodyBytes": 83286
+    },
+    {
+      "path": "/assets/telephone-factory-lofts-ChJ-UtlH.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 83178,
+      "bodyBytes": 82997
+    },
+    {
+      "path": "/assets/2b3568f6e0910ddb1e3592e3-CaU_0bCp.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 71772,
+      "bodyBytes": 71620
+    },
+    {
+      "path": "/assets/5cb91f4ce63eb15a27dff6b3-CLYkKySM.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 70306,
+      "bodyBytes": 70154
+    },
+    {
+      "path": "/assets/south-join-ByUTk99X.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 68322,
+      "bodyBytes": 68141
+    },
+    {
+      "path": "/assets/ponce-approaches-89D5oFWc.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 65117,
+      "bodyBytes": 64936
+    },
+    {
+      "path": "/assets/color-BtNklngQ.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 63231,
+      "bodyBytes": 63079
+    },
+    {
+      "path": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 59513,
+      "bodyBytes": 59333
+    },
+    {
+      "path": "/assets/elder_polo_v2-BtetTzos.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 56780,
+      "bodyBytes": 56628
+    },
+    {
+      "path": "/assets/de8cd28596b902a5c15e8aa6-BMUFLKMT.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 55274,
+      "bodyBytes": 55122
+    },
+    {
+      "path": "/assets/walker_sundress_v2-BFE8lGNV.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 54670,
+      "bodyBytes": 54518
+    },
+    {
+      "path": "/assets/jogger_v2-C9gzgaTT.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 54212,
+      "bodyBytes": 54060
+    },
+    {
+      "path": "/assets/color-BV2rtnvG.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 53698,
+      "bodyBytes": 53546
+    },
+    {
+      "path": "/assets/walker_sundress_v3-Cr_URpFD.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 52778,
+      "bodyBytes": 52626
+    },
+    {
+      "path": "/assets/elder_polo_v1-CSYkiwPP.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 51228,
+      "bodyBytes": 51076
+    },
+    {
+      "path": "/assets/dog_walker_v2-OqKOFc9M.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 50854,
+      "bodyBytes": 50702
+    },
+    {
+      "path": "/assets/walker_sundress_v1-DXI2Q-eX.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 50132,
+      "bodyBytes": 49980
+    },
+    {
+      "path": "/assets/jogger_v1-DiCCNpN-.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 48968,
+      "bodyBytes": 48816
+    },
+    {
+      "path": "/assets/elder_polo_v3-CcQ2LKVt.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 48950,
+      "bodyBytes": 48798
+    },
+    {
+      "path": "/assets/geo-mesh-worker-D_qk2jIn.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 46826,
+      "bodyBytes": 46640
+    },
+    {
+      "path": "/assets/street-kit-CEVzTpPi.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 46592,
+      "bodyBytes": 46411
+    },
+    {
+      "path": "/assets/dog_walker_v1-CyCHxIXa.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 46288,
+      "bodyBytes": 46136
+    },
+    {
+      "path": "/assets/lake-avenue-mid-C7LqWuR6.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 46280,
+      "bodyBytes": 46099
+    },
+    {
+      "path": "/assets/jogger_v3-C3WGfilQ.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 46240,
+      "bodyBytes": 46088
+    },
+    {
+      "path": "/assets/mural-roughness-DD_SFCYm.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 46240,
+      "bodyBytes": 46088
+    },
+    {
+      "path": "/assets/normal-CYUCL9bN.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 45783,
+      "bodyBytes": 45631
+    },
+    {
+      "path": "/assets/south-trail-BL07yesM.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 44655,
+      "bodyBytes": 44474
+    },
+    {
+      "path": "/assets/skater-model-Bg-Fg_vX.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 44008,
+      "bodyBytes": 43822
+    },
+    {
+      "path": "/assets/highland-landings-dFckoKkC.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 43316,
+      "bodyBytes": 43135
+    },
+    {
+      "path": "/assets/sites-DbZ0lCcz.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 42781,
+      "bodyBytes": 42595
+    },
+    {
+      "path": "/assets/bridge-freedom-parkway-mfYSG9Tk.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 40897,
+      "bodyBytes": 40716
+    },
+    {
+      "path": "/assets/skater-lod1-BXx4Fb1y.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 40530,
+      "bodyBytes": 40349
+    },
+    {
+      "path": "/assets/stroller_dad_v3-VUksnLWr.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 40522,
+      "bodyBytes": 40370
+    },
+    {
+      "path": "/assets/skater-lod1-BZ2AWxKg.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 40399,
+      "bodyBytes": 40218
+    },
+    {
+      "path": "/assets/c804643772a778b02f927a20-BgcN2yk_.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 39912,
+      "bodyBytes": 39760
+    },
+    {
+      "path": "/assets/ground-CJ2qmM36.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 38441,
+      "bodyBytes": 38255
+    },
+    {
+      "path": "/assets/stroller_dad_v2-Dt8HldOp.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 37696,
+      "bodyBytes": 37544
+    },
+    {
+      "path": "/assets/studioplex-emhepHzb.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 37468,
+      "bodyBytes": 37287
+    },
+    {
+      "path": "/assets/rough-DRyqwfIO.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 37261,
+      "bodyBytes": 37109
+    },
+    {
+      "path": "/assets/rough-BXNYb3II.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 36956,
+      "bodyBytes": 36804
+    },
+    {
+      "path": "/assets/dog_walker_v3-D2eLPEzF.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 35174,
+      "bodyBytes": 35022
+    },
+    {
+      "path": "/assets/49e1cdc6a42d23817758e178-erS97T8q.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 35098,
+      "bodyBytes": 34946
+    },
+    {
+      "path": "/assets/6f05674b44f9c62d3d5e9faf-CyC-qlEp.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 31798,
+      "bodyBytes": 31646
+    },
+    {
+      "path": "/assets/normal-Ixg8iKIY.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 31384,
+      "bodyBytes": 31232
+    },
+    {
+      "path": "/assets/impostors-lc3Vpa3f.png",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 31030,
+      "bodyBytes": 30879
+    },
+    {
+      "path": "/assets/31b94e80fdd7f22c0a10fec6-DQo0Ifgd.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 30622,
+      "bodyBytes": 30470
+    },
+    {
+      "path": "/assets/5cf01fea09330f9ca7468c43-Dewe_Qk9.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 30134,
+      "bodyBytes": 29982
+    },
+    {
+      "path": "/assets/6b5ae60ccaf1c77bd344e069-BIzS0qI2.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 29042,
+      "bodyBytes": 28890
+    },
+    {
+      "path": "/assets/6efd9821051acb1e6b586ed0-xLpM9vmj.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 28280,
+      "bodyBytes": 28128
+    },
+    {
+      "path": "/assets/49bf68c8e16ce690eca70f20-DnZmjLQK.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 28142,
+      "bodyBytes": 27990
+    },
+    {
+      "path": "/assets/canopy-1cYdyB7n.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 28140,
+      "bodyBytes": 27954
+    },
+    {
+      "path": "/assets/c0a1f6cfa992e4e5cce9cbc4-M5lpIage.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 27552,
+      "bodyBytes": 27400
+    },
+    {
+      "path": "/assets/color-BuU1_ljC.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 27378,
+      "bodyBytes": 27226
+    },
+    {
+      "path": "/assets/a201e17112b03221f4a6ec3b-BwTxWwlr.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 27058,
+      "bodyBytes": 26906
+    },
+    {
+      "path": "/assets/7727735236eb7b94ec93d537-Dw1uff0X.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 22732,
+      "bodyBytes": 22580
+    },
+    {
+      "path": "/assets/new-realm-brewing-BZbTHn7H.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 22055,
+      "bodyBytes": 21874
+    },
+    {
+      "path": "/assets/skate_trim_orm-BF0XH5X_.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 19220,
+      "bodyBytes": 19068
+    },
+    {
+      "path": "/assets/32c78d6f8eeaf863bcb290d8-BkuUze5G.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 18168,
+      "bodyBytes": 18016
+    },
+    {
+      "path": "/assets/freedom-west-CTHzyLtI.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 17308,
+      "bodyBytes": 17127
+    },
+    {
+      "path": "/assets/rough-E-6uzbhF.jpg",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 16681,
+      "bodyBytes": 16529
+    },
+    {
+      "path": "/assets/d7413519209633663b2faed6-DwWbcI1c.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 15998,
+      "bodyBytes": 15846
+    },
+    {
+      "path": "/assets/602929cec81363350dc205e3-DBJaY8wr.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 14914,
+      "bodyBytes": 14762
+    },
+    {
+      "path": "/assets/77dbcaab4cbe9bbdfd5e225d-GN_yg1cP.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 14588,
+      "bodyBytes": 14436
+    },
+    {
+      "path": "/assets/aa97ac31f62403591251dab4-CFXRh7D8.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 14002,
+      "bodyBytes": 13850
+    },
+    {
+      "path": "/assets/9c6389566c2441e6f1d63f37-DF9MurFy.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 12992,
+      "bodyBytes": 12840
+    },
+    {
+      "path": "/assets/b1779d7fcbc1eee52d51e82f-eQwePlgy.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 12168,
+      "bodyBytes": 12016
+    },
+    {
+      "path": "/assets/6f4b9e9cf6d6aea7d320bb6a-E8YbP4pU.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 12146,
+      "bodyBytes": 11994
+    },
+    {
+      "path": "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 11870,
+      "bodyBytes": 11684
+    },
+    {
+      "path": "/assets/bollard-CpV2BZKX.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 11651,
+      "bodyBytes": 11470
+    },
+    {
+      "path": "/assets/2afb4fb0900d51e21cdb8a07-Buy0o1X-.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 11290,
+      "bodyBytes": 11138
+    },
+    {
+      "path": "/assets/painted_wooden_bench-CHJUVtri.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 11107,
+      "bodyBytes": 10926
+    },
+    {
+      "path": "/assets/33c11f857b9fb07d8bb072ff-DlxbDsr2.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 10980,
+      "bodyBytes": 10828
+    },
+    {
+      "path": "/assets/3050e54b595931dd46722392-CWQXKkKx.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 10600,
+      "bodyBytes": 10448
+    },
+    {
+      "path": "/assets/46e3a6e18bb2de042d237e11-D9TDRUJG.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 10568,
+      "bodyBytes": 10416
+    },
+    {
+      "path": "/assets/main-DqUyID0L.css",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 10463,
+      "bodyBytes": 10291
+    },
+    {
+      "path": "/assets/bridge-north-ave-Bowv21uh.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 10126,
+      "bodyBytes": 9946
+    },
+    {
+      "path": "/assets/geo-ground-Db9l-n7g.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 9829,
+      "bodyBytes": 9644
+    },
+    {
+      "path": "/assets/e32b1bd7e518442157fa6c00-CKehZfG7.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 9727,
+      "bodyBytes": 9576
+    },
+    {
+      "path": "/assets/861d20e624212df0be7e0f9e-Y4y1SxXA.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 9519,
+      "bodyBytes": 9368
+    },
+    {
+      "path": "/assets/332c01f836ab1ac6439129af-CwHb8qfU.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 9491,
+      "bodyBytes": 9340
+    },
+    {
+      "path": "/assets/polygon-clipping.umd-1gY3_54w.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 9088,
+      "bodyBytes": 8903
+    },
+    {
+      "path": "/assets/7c5d610344a992e94ca3da22-Wdc6GMic.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 8761,
+      "bodyBytes": 8610
+    },
+    {
+      "path": "/assets/trees-BBWmbmGn.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 8283,
+      "bodyBytes": 8098
+    },
+    {
+      "path": "/assets/highland-bridge-route-CTIL_ALi.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 7926,
+      "bodyBytes": 7741
+    },
+    {
+      "path": "/assets/bd51bd65334867d0c281d0f7-BHYleLwN.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 7657,
+      "bodyBytes": 7506
+    },
+    {
+      "path": "/assets/70c348351817d9a67ba4b5d9-DcSsv4Jc.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 7535,
+      "bodyBytes": 7384
+    },
+    {
+      "path": "/assets/bridge-ralph-mcgill-ColMf-YY.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 7448,
+      "bodyBytes": 7268
+    },
+    {
+      "path": "/assets/meshopt_decoder.module-DXTYc6wn.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 7371,
+      "bodyBytes": 7186
+    },
+    {
+      "path": "/assets/5a1a20410f852980d913a987-CVEI6QOQ.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 7231,
+      "bodyBytes": 7080
+    },
+    {
+      "path": "/assets/bridge-ponce-DNdaoFY4.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 7186,
+      "bodyBytes": 7006
+    },
+    {
+      "path": "/assets/5275c89a34da5148a28655a3-C0tRSDZc.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 6993,
+      "bodyBytes": 6842
+    },
+    {
+      "path": "/assets/b3efaf92a0099a39df3b657d-CV-nYMW7.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 6843,
+      "bodyBytes": 6692
+    },
+    {
+      "path": "/assets/317ed38c8b980021fb4400da-i4q6a28u.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 6585,
+      "bodyBytes": 6434
+    },
+    {
+      "path": "/assets/f7c9a1f82b3e7008ef9ba047-B9gjQA5o.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 6493,
+      "bodyBytes": 6342
+    },
+    {
+      "path": "/assets/approach-art-D2dKltSn.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 5831,
+      "bodyBytes": 5646
+    },
+    {
+      "path": "/assets/landmarks-p2vBVw-H.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 5448,
+      "bodyBytes": 5263
+    },
+    {
+      "path": "/assets/renderer-8ZavPOyC.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 5307,
+      "bodyBytes": 5122
+    },
+    {
+      "path": "/assets/extrude-A8zeKvKL.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 5135,
+      "bodyBytes": 4950
+    },
+    {
+      "path": "/assets/trail-script-Dv4l_SFa.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 4901,
+      "bodyBytes": 4716
+    },
+    {
+      "path": "/assets/1709187388f830dedc29a799-8lwz-nsH.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 4795,
+      "bodyBytes": 4644
+    },
+    {
+      "path": "/assets/terrain-D1r89cXw.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 4474,
+      "bodyBytes": 4289
+    },
+    {
+      "path": "/assets/ramp_quarter-CCZyZ-gi.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 3567,
+      "bodyBytes": 3387
+    },
+    {
+      "path": "/assets/features-DlyzSIhB.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 3549,
+      "bodyBytes": 3364
+    },
+    {
+      "path": "/assets/bench_trail-aRtx1exp.glb",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 3275,
+      "bodyBytes": 3095
+    },
+    {
+      "path": "/assets/bridges-Dd5BEuZf.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2594,
+      "bodyBytes": 2409
+    },
+    {
+      "path": "/assets/historic-districts-BZe07URH.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2318,
+      "bodyBytes": 2133
+    },
+    {
+      "path": "/assets/ee29e14298cd3e2c1e782181-D8Dt3atn.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 2311,
+      "bodyBytes": 2160
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2267,
+      "bodyBytes": 2095
+    },
+    {
+      "path": "/assets/1ce196006d44f89d799e1636-CKTELxl9.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 2245,
+      "bodyBytes": 2094
+    },
+    {
+      "path": "/brand/loader-art.svg",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2219,
+      "bodyBytes": 2043
+    },
+    {
+      "path": "/assets/eastside-zone-2-C3nppIIm.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 2089,
+      "bodyBytes": 1904
+    },
+    {
+      "path": "/assets/04696100c62d00b50f70ae3f-Dxw2SdXn.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1985,
+      "bodyBytes": 1834
+    },
+    {
+      "path": "/assets/52525b35e6f4f701275db1b9-BGL5XXSQ.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1975,
+      "bodyBytes": 1824
+    },
+    {
+      "path": "/assets/constants-BUA85zB4.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1757,
+      "bodyBytes": 1572
+    },
+    {
+      "path": "/assets/skate-objects-CA3y23Bm.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1681,
+      "bodyBytes": 1496
+    },
+    {
+      "path": "/assets/park-24zGpLE0.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1635,
+      "bodyBytes": 1450
+    },
+    {
+      "path": "/assets/5b037f22ac5d8f54b6108c1f-oLJWwaEI.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1433,
+      "bodyBytes": 1282
+    },
+    {
+      "path": "/assets/5297a1657bc88b8df25291df-CcJUEfHo.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1417,
+      "bodyBytes": 1266
+    },
+    {
+      "path": "/assets/75f6576cd7bfe7e75c1768bf-BoPBbifd.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1383,
+      "bodyBytes": 1232
+    },
+    {
+      "path": "/assets/75efff277b69ff1ece427046-DQ0CfkyR.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1325,
+      "bodyBytes": 1174
+    },
+    {
+      "path": "/assets/streets-BNUJgEbB.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1309,
+      "bodyBytes": 1124
+    },
+    {
+      "path": "/assets/skatepark-_yo4IgP-.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1235,
+      "bodyBytes": 1050
+    },
+    {
+      "path": "/assets/zone7-DGmVqrFH.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1226,
+      "bodyBytes": 1041
+    },
+    {
+      "path": "/assets/54e4d027f1b310fee405ecf6-K1wKk_-n.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 1223,
+      "bodyBytes": 1072
+    },
+    {
+      "path": "/assets/placements-B1qgsQIu.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1049,
+      "bodyBytes": 865
+    },
+    {
+      "path": "/assets/RoomEnvironment-BC0Mq_S6.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1039,
+      "bodyBytes": 855
+    },
+    {
+      "path": "/assets/zone7-view-16sUEyFg.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 1024,
+      "bodyBytes": 840
+    },
+    {
+      "path": "/assets/eastside-zone-6-hKlx1P4U.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 984,
+      "bodyBytes": 800
+    },
+    {
+      "path": "/assets/inman-junction-EuiGj0K_.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 983,
+      "bodyBytes": 799
+    },
+    {
+      "path": "/assets/mcgruder-access-BfuiE33r.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 942,
+      "bodyBytes": 758
+    },
+    {
+      "path": "/assets/eastside-zone-1-TFEgoupk.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 915,
+      "bodyBytes": 731
+    },
+    {
+      "path": "/assets/inman-south-paving-CTcYIrVR.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 914,
+      "bodyBytes": 730
+    },
+    {
+      "path": "/assets/beltline-eastside-DARaoZtw.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 865,
+      "bodyBytes": 681
+    },
+    {
+      "path": "/assets/facts-bGIMEI3D.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 808,
+      "bodyBytes": 624
+    },
+    {
+      "path": "/assets/77fd88565c702899d108e989-5LloLSnm.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 738,
+      "bodyBytes": 588
+    },
+    {
+      "path": "/assets/422ba7a5ef1b0c1d47b79ccb-BleY6AVR.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 714,
+      "bodyBytes": 564
+    },
+    {
+      "path": "/assets/eastside-zone-5-DlRHI20r.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 621,
+      "bodyBytes": 437
+    },
+    {
+      "path": "/assets/rolldown-runtime-XKyaHtl9.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 600,
+      "bodyBytes": 416
+    },
+    {
+      "path": "/assets/dobbs-access-qcbY63ib.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 571,
+      "bodyBytes": 387
+    },
+    {
+      "path": "/assets/facade-rules-0tjBs7z4.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 489,
+      "bodyBytes": 305
+    },
+    {
+      "path": "/assets/zone7-VQur7LjY.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 371,
+      "bodyBytes": 187
+    },
+    {
+      "path": "/assets/eastside-zone-2-DNDn_pMF.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 339,
+      "bodyBytes": 155
+    },
+    {
+      "path": "/assets/b6ca56a04a9ae786ddfac4a6-DoCC08EO.webp",
+      "status": 200,
+      "encoding": "identity",
+      "protocol": "http/1.1",
+      "bytes": 330,
+      "bodyBytes": 180
+    },
+    {
+      "path": "/assets/eastside-zone-6-BOyD3uCl.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 320,
+      "bodyBytes": 136
+    },
+    {
+      "path": "/assets/eastside-zone-1-Dpy8x3x6.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 318,
+      "bodyBytes": 134
+    },
+    {
+      "path": "/assets/streets-BeCKjFvM.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 309,
+      "bodyBytes": 125
+    },
+    {
+      "path": "/assets/dobbs-access-sXptYfNi.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 292,
+      "bodyBytes": 108
+    },
+    {
+      "path": "/assets/RoomEnvironment-DHS0y444.js",
+      "status": 200,
+      "encoding": "br",
+      "protocol": "http/1.1",
+      "bytes": 237,
+      "bodyBytes": 54
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "date": "2026-12-20",
+  "tool": "node scripts/assets/pack-landmark-maps.mjs",
+  "prompt": "Move the maps that two or more landmark GLBs embed to one shared file each. Do not encode an image or a mesh again.",
+  "credits": "Original tools, references and licenses in the input provenance files below.",
+  "files": {
+    "shared/2b3568f6e0910ddb1e3592e3.webp": {
+      "sha256": "2b3568f6e0910ddb1e3592e35f13fc8f543f03f660d3a7cb16c44f9fa1c7e87b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/de8cd28596b902a5c15e8aa6.webp": {
+      "sha256": "de8cd28596b902a5c15e8aa6f2b4bfe37ef1aa49c2c3eeca90324719084128f6",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/54e4d027f1b310fee405ecf6.webp": {
+      "sha256": "54e4d027f1b310fee405ecf6348987195194b09b14cc97f576f7ce78bebf6567",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/b1779d7fcbc1eee52d51e82f.webp": {
+      "sha256": "b1779d7fcbc1eee52d51e82f8534f43308253c285ccfd8e2c6307651f605500b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
+          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "credits": "assets/landmarks/bridge-ponce/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+          "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
+          "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
+        }
+      ]
+    },
+    "shared/5275c89a34da5148a28655a3.webp": {
+      "sha256": "5275c89a34da5148a28655a34ead2108b009883bd4b585aee05dbf6ce7a09290",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
+          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "credits": "assets/landmarks/bridge-ponce/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+          "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
+          "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
+        }
+      ]
+    },
+    "shared/77fd88565c702899d108e989.webp": {
+      "sha256": "77fd88565c702899d108e9890c7258db4cd34668b25f81da75e7c3f289254505",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
+          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "credits": "assets/landmarks/bridge-ponce/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+          "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
+          "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
+        }
+      ]
+    },
+    "shared/f7c9a1f82b3e7008ef9ba047.webp": {
+      "sha256": "f7c9a1f82b3e7008ef9ba0475411fca360537120320386305a84a1b22c445654",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/bd51bd65334867d0c281d0f7.webp": {
+      "sha256": "bd51bd65334867d0c281d0f718365f5987916c3daa98cd204296bdd9fc763836",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/7727735236eb7b94ec93d537.webp": {
+      "sha256": "7727735236eb7b94ec93d537005238ea3d86958fc226ee9030189c4452cd1447",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/9c6389566c2441e6f1d63f37.webp": {
+      "sha256": "9c6389566c2441e6f1d63f370dcdb9057fa769211e2725c8da5c4713abfdc80d",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/b3efaf92a0099a39df3b657d.webp": {
+      "sha256": "b3efaf92a0099a39df3b657df8ebbc5169336052cac3e189cb90aa31aa56a2f1",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "shared/b6ca56a04a9ae786ddfac4a6.webp": {
+      "sha256": "b6ca56a04a9ae786ddfac4a6aa19ba6a40c92964ae8da2a00778805892393022",
+      "inputs": [
+        {
+          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
+          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "credits": "assets/landmarks/bridge-ponce/provenance.json"
+        },
+        {
+          "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+          "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
+          "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
+        }
+      ]
+    },
+    "ponce-city-market.glb": {
+      "sha256": "7e332913add484d17ea4a490026e659b1d5ef4a1d65400ca77642487b347bf90",
+      "inputs": [
+        {
+          "source": "assets/landmarks/ponce-city-market/ponce-city-market.glb",
+          "sha256": "a34a1c81e797392aed70029620bd5b81f24e9a2d160ea3ba50b536f490898399",
+          "credits": "assets/landmarks/ponce-city-market/provenance.json"
+        }
+      ]
+    },
+    "telephone-factory-lofts.glb": {
+      "sha256": "a4c0b40e996833ee36896d2c22c3e230646f3ea534b9d1cd974d62c0ed4edd64",
+      "inputs": [
+        {
+          "source": "assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb",
+          "sha256": "0ca2bdab697f9dd1fbfe554d74b7903b94fde7d9bec5e0a39b782a62fa9d51ad",
+          "credits": "assets/landmarks/telephone-factory-lofts/provenance.json"
+        }
+      ]
+    },
+    "studioplex.glb": {
+      "sha256": "64877cee7e9572882f738d639f2bf56c77e03473a1ffcec01302f6df17e4b87b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/studioplex/studioplex.glb",
+          "sha256": "bda51c1c74ebe2c1ec877e9da04fccc96a251e2a7f258a98a1811c26ae04e2c3",
+          "credits": "assets/landmarks/studioplex/provenance.json"
+        }
+      ]
+    },
+    "new-realm-brewing.glb": {
+      "sha256": "94b95ecd2465ea85e0ff82b541e1cca3497ee2bad19cdd0ba4fa47279517d7ad",
+      "inputs": [
+        {
+          "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
+          "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
+          "credits": "assets/landmarks/new-realm-brewing/provenance.json"
+        }
+      ]
+    },
+    "bridge-north-ave.glb": {
+      "sha256": "18b99323f8444f957ca6d8ec48e6cc938849a04977be2467002006c0cab3a32b",
+      "inputs": [
+        {
+          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
+          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
+        }
+      ]
+    },
+    "bridge-ralph-mcgill.glb": {
+      "sha256": "4df7ab50749369cdb7a7aa13f11e8f2836beb9178d4247a91ce15b9ada0c9052",
+      "inputs": [
+        {
+          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
+          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
+        }
+      ]
+    },
+    "bridge-ponce.glb": {
+      "sha256": "1b7de152323464c3fa245b145b55ead33c843edc54a39622004bae22bbbcf797",
+      "inputs": [
+        {
+          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
+          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "credits": "assets/landmarks/bridge-ponce/provenance.json"
+        }
+      ]
+    },
+    "bridge-freedom-parkway.glb": {
+      "sha256": "d7785c90fecd8282ec803a0a8a9ef2a83b0dc23ad52a459fbd8aef09a91fa736",
+      "inputs": [
+        {
+          "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
+          "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
+          "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
+        }
+      ]
+    }
+  }
+}

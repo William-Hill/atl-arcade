@@ -63,6 +63,11 @@ async function aimAtTraffic(page) {
 // The kit car bodies are one draw call. The lamp layer (#173: lamp quads and
 // headlight pools) adds at most 2, and the GLB cars of the pbr look add
 // their own.
+// 900 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 900000 });
+
 test("parked cars and calm traffic show on a street, the bodies in one draw call", async ({ page }) => {
   const errors = collectErrors(page);
   await open(page, "view=fixed&skater=capsule&quality=low");
@@ -94,7 +99,10 @@ test.describe("phone", () => {
 
   test("the phone tier shows the cars on a street", async ({ page }) => {
     const errors = collectErrors(page);
-    await open(page, "view=fixed&skater=capsule&quality=phone");
+    // governor=0: with no GPU the governor steps pbr lite down to the toon
+    // look and loads the page again (#246). That reload came during the
+    // screenshot and the screenshot did not end (#519).
+    await open(page, "view=fixed&skater=capsule&quality=phone&governor=0");
     const shot = await aimAtParkedRow(page);
     console.log(`phone street view: ${JSON.stringify(shot)}`);
     expect(shot.lod0).toBeGreaterThanOrEqual(3);

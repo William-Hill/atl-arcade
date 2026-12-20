@@ -17,7 +17,9 @@ async function ready(page, query = "") {
 // Ends the run now and waits for the results screen.
 async function endRun(page) {
   await page.evaluate(() => window.__atl.goals.setTimeLeft(0));
-  await page.waitForFunction(() => window.__atl.goals.shown, null, { timeout: 10000 });
+  // 120 s: the soft round end (#260) holds the results 1.5 s of sim time, and
+  // the Beltline draws about 1 frame a second with no GPU (#519).
+  await page.waitForFunction(() => window.__atl.goals.shown, null, { timeout: 120000 });
   await expect(page.locator("#results")).toBeVisible();
 }
 
@@ -146,7 +148,7 @@ test("?run=free has no timer and no results", async ({ page }) => {
 
 test("desktop: the results screen on the Beltline keeps clear of the minimap", async ({ page }) => {
   // The Beltline loads slowly in SwiftShader, and the soft round end (#260) holds the results 1.5 s of sim time.
-  test.setTimeout(90000);
+  test.setTimeout(300000);
   await ready(page, "&level=beltline-eastside");
   expect(await stoneMountainHop(page)).toEqual(["gap-stone-mountain"]);
   await page.evaluate(() => ["fact-1", "fact-2"].forEach((id) => window.__atl.goals.collectCard(id)));
@@ -179,7 +181,7 @@ for (const size of [
     test.use({ ...pixel, viewport: size.viewport });
 
     test("the results screen fits the screen, keeps clear of the minimap, and a tap replays", async ({ page }) => {
-      test.setTimeout(90000);
+      test.setTimeout(300000);
       await ready(page, "&level=beltline-eastside");
       expect(await stoneMountainHop(page)).toEqual(["gap-stone-mountain"]);
       await page.evaluate(() => ["fact-1", "fact-2", "fact-3"].forEach((id) => window.__atl.goals.collectCard(id)));

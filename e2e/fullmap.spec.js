@@ -11,6 +11,11 @@ async function ready(page) {
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5 && window.__atl.fullmap, null, { timeout: 60000 });
 }
 
+// 300 s for each test: with no GPU (SwiftShader) the level draws about 1 frame
+// a second, and the default 30 s limit ended tests that pass with more time
+// (#519, reports/playwright-519).
+test.describe.configure({ timeout: 300000 });
+
 test("M opens the map at the overview, the game stops, and M closes it", async ({ page }) => {
   await ready(page);
   await page.keyboard.press("KeyM");

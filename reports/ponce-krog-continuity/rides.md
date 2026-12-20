@@ -2,11 +2,11 @@
 
 # Rides and locations
 
-Commit `82403bc19a02a86d2af59c8650bc76967733cfa1`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
+Commit `1fefccc7eeff88b0a08e99df7c054f13e7a5695f`, run on 2026-12-19. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` (a software renderer: this cloud machine has no real GPU). Query: `?level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1`. Player: nia. Population: crowd 40, pedestrians 45, moving cars 68, parked cars 450, NPC skaters 5.
 
 The clock is stepped at 12 frames for each second of game time (5 sim ticks for each frame). The ride runs in a 320 x 180 viewport. Each picture is the game canvas (no HUD) at 640 x 360. Positions are local meters (x east, y up, z south). The heading is the yaw in degrees.
 
-Rides for each revision: `82403bc1` 83. The `run` field of each ride in `results.json` has its revision and its date.
+Rides for each revision: `82403bc1` 70, `1fefccc7` 13. The `run` field of each ride in `results.json` has its revision and its date.
 
 ## Rides
 
@@ -38,19 +38,19 @@ Rides for each revision: `82403bc1` 83. The `run` field of each ride in `results
 | `2-ralph-bridge-handoff` | side 2 | 24.3 | 137.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 62 | CLEAN | [start](shots/2-ralph-bridge-handoff-start.jpg) · [middle](shots/2-ralph-bridge-handoff-middle.jpg) · [end](shots/2-ralph-bridge-handoff-end.jpg) |
 | `2-ralph-bridge-northbound` | side 2 | 24.3 | 137.9 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 45 | CLEAN | [start](shots/2-ralph-bridge-northbound-start.jpg) · [middle](shots/2-ralph-bridge-northbound-middle.jpg) · [end](shots/2-ralph-bridge-northbound-end.jpg) |
 | `2-comparison-75m` | side 2 | 15.6 | 75.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 66 | CLEAN | [start](shots/2-comparison-75m-start.jpg) · [middle](shots/2-comparison-75m-middle.jpg) · [end](shots/2-comparison-75m-end.jpg) |
-| `3-comparison-75m` | side 3 | 10.1 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 63 | CLEAN | [start](shots/3-comparison-75m-start.jpg) · [middle](shots/3-comparison-75m-middle.jpg) · [end](shots/3-comparison-75m-end.jpg) |
-| `3-ralph-northbound` | side 3 | 15.2 | 122.1 | 0 | 0 | 0 | 0 | 0 | 0.06 | 0 | 49 | CLEAN | [start](shots/3-ralph-northbound-start.jpg) · [middle](shots/3-ralph-northbound-middle.jpg) · [end](shots/3-ralph-northbound-end.jpg) |
-| `3-corridor-to-spawn` | side 3 | 36.0 | 323.9 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 70 | CLEAN | [start](shots/3-corridor-to-spawn-start.jpg) · [middle](shots/3-corridor-to-spawn-middle.jpg) · [end](shots/3-corridor-to-spawn-end.jpg) |
-| `3-original-entry` | side 3 | 77.0 | 273.5 | 1398 | 0 | 0 | 0 | 0 | 18.44 | 0 | 82 | **BREAK** (stop, short) #726 | [start](shots/3-original-entry-start.jpg) · [middle](shots/3-original-entry-middle.jpg) · [end](shots/3-original-entry-end.jpg) |
-| `3-willoughby-to-skatepark` | side 3 | 45.3 | 291.9 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 81 | CLEAN | [start](shots/3-willoughby-to-skatepark-start.jpg) · [middle](shots/3-willoughby-to-skatepark-middle.jpg) · [end](shots/3-willoughby-to-skatepark-end.jpg) |
-| `3-park-pad` | side 3 | 3.2 | 21.4 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 67 | CLEAN | [start](shots/3-park-pad-start.jpg) · [middle](shots/3-park-pad-middle.jpg) · [end](shots/3-park-pad-end.jpg) |
-| `3-park-bank` | side 3 | 2.2 | 9.2 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 57 | CLEAN | [start](shots/3-park-bank-start.jpg) · [middle](shots/3-park-bank-middle.jpg) · [end](shots/3-park-bank-end.jpg) |
-| `3-park-return-to-trail` | side 3 | 13.5 | 84.6 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 75 | CLEAN | [start](shots/3-park-return-to-trail-start.jpg) · [middle](shots/3-park-return-to-trail-middle.jpg) · [end](shots/3-park-return-to-trail-end.jpg) |
-| `3-freedom-east-path` | side 3 | 18.6 | 111.7 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 82 | CLEAN | [start](shots/3-freedom-east-path-start.jpg) · [middle](shots/3-freedom-east-path-middle.jpg) · [end](shots/3-freedom-east-path-end.jpg) |
-| `3-freedom-east-return` | side 3 | 17.7 | 111.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 58 | CLEAN | [start](shots/3-freedom-east-return-start.jpg) · [middle](shots/3-freedom-east-return-middle.jpg) · [end](shots/3-freedom-east-return-end.jpg) |
-| `3-freedom-to-south-seam` | side 3 | 21.2 | 186.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 54 | CLEAN | [start](shots/3-freedom-to-south-seam-start.jpg) · [middle](shots/3-freedom-to-south-seam-middle.jpg) · [end](shots/3-freedom-to-south-seam-end.jpg) |
-| `3-east-avenue-curb-ramps` | side 3 | 5.0 | 23.0 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 61 | CLEAN | [start](shots/3-east-avenue-curb-ramps-start.jpg) · [middle](shots/3-east-avenue-curb-ramps-middle.jpg) · [end](shots/3-east-avenue-curb-ramps-end.jpg) |
-| `3-willoughby-street-to-field` | side 3 | 21.1 | 138.4 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 79 | CLEAN | [start](shots/3-willoughby-street-to-field-start.jpg) · [middle](shots/3-willoughby-street-to-field-middle.jpg) · [end](shots/3-willoughby-street-to-field-end.jpg) |
+| `3-comparison-75m` | side 3 | 10.1 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 76 | CLEAN | [start](shots/3-comparison-75m-start.jpg) · [middle](shots/3-comparison-75m-middle.jpg) · [end](shots/3-comparison-75m-end.jpg) |
+| `3-ralph-northbound` | side 3 | 15.2 | 122.1 | 0 | 0 | 0 | 0 | 0 | 0.06 | 0 | 60 | CLEAN | [start](shots/3-ralph-northbound-start.jpg) · [middle](shots/3-ralph-northbound-middle.jpg) · [end](shots/3-ralph-northbound-end.jpg) |
+| `3-corridor-to-spawn` | side 3 | 36.0 | 323.9 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 91 | CLEAN | [start](shots/3-corridor-to-spawn-start.jpg) · [middle](shots/3-corridor-to-spawn-middle.jpg) · [end](shots/3-corridor-to-spawn-end.jpg) |
+| `3-original-entry` | side 3 | 50.6 | 292.0 | 0 | 0 | 0 | 0 | 0 | 0.01 | 0 | 110 | CLEAN | [start](shots/3-original-entry-start.jpg) · [middle](shots/3-original-entry-middle.jpg) · [end](shots/3-original-entry-end.jpg) |
+| `3-willoughby-to-skatepark` | side 3 | 45.3 | 291.9 | 0 | 0 | 0 | 0 | 0 | 0.11 | 0 | 112 | CLEAN | [start](shots/3-willoughby-to-skatepark-start.jpg) · [middle](shots/3-willoughby-to-skatepark-middle.jpg) · [end](shots/3-willoughby-to-skatepark-end.jpg) |
+| `3-park-pad` | side 3 | 3.2 | 21.4 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 90 | CLEAN | [start](shots/3-park-pad-start.jpg) · [middle](shots/3-park-pad-middle.jpg) · [end](shots/3-park-pad-end.jpg) |
+| `3-park-bank` | side 3 | 2.2 | 9.2 | 0 | 0 | 0 | 0 | 0 | 0.07 | 0 | 84 | CLEAN | [start](shots/3-park-bank-start.jpg) · [middle](shots/3-park-bank-middle.jpg) · [end](shots/3-park-bank-end.jpg) |
+| `3-park-return-to-trail` | side 3 | 13.5 | 84.6 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 85 | CLEAN | [start](shots/3-park-return-to-trail-start.jpg) · [middle](shots/3-park-return-to-trail-middle.jpg) · [end](shots/3-park-return-to-trail-end.jpg) |
+| `3-freedom-east-path` | side 3 | 18.6 | 111.7 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 106 | CLEAN | [start](shots/3-freedom-east-path-start.jpg) · [middle](shots/3-freedom-east-path-middle.jpg) · [end](shots/3-freedom-east-path-end.jpg) |
+| `3-freedom-east-return` | side 3 | 17.7 | 111.6 | 0 | 0 | 0 | 0 | 0 | 0.09 | 0 | 74 | CLEAN | [start](shots/3-freedom-east-return-start.jpg) · [middle](shots/3-freedom-east-return-middle.jpg) · [end](shots/3-freedom-east-return-end.jpg) |
+| `3-freedom-to-south-seam` | side 3 | 21.2 | 186.0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 | 70 | CLEAN | [start](shots/3-freedom-to-south-seam-start.jpg) · [middle](shots/3-freedom-to-south-seam-middle.jpg) · [end](shots/3-freedom-to-south-seam-end.jpg) |
+| `3-east-avenue-curb-ramps` | side 3 | 5.0 | 23.0 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 81 | CLEAN | [start](shots/3-east-avenue-curb-ramps-start.jpg) · [middle](shots/3-east-avenue-curb-ramps-middle.jpg) · [end](shots/3-east-avenue-curb-ramps-end.jpg) |
+| `3-willoughby-street-to-field` | side 3 | 21.1 | 138.4 | 0 | 0 | 0 | 0 | 0 | 0.04 | 0 | 101 | CLEAN | [start](shots/3-willoughby-street-to-field-start.jpg) · [middle](shots/3-willoughby-street-to-field-middle.jpg) · [end](shots/3-willoughby-street-to-field-end.jpg) |
 | `4-comparison` | side 4 | 9.9 | 75.2 | 0 | 0 | 0 | 0 | 0 | 0.05 | 0 | 57 | CLEAN | [start](shots/4-comparison-start.jpg) · [middle](shots/4-comparison-middle.jpg) · [end](shots/4-comparison-end.jpg) |
 | `4-bridge-to-inman-village` | side 4 | 27.2 | 204.7 | 0 | 0 | 0 | 0 | 0 | 0.08 | 0 | 85 | CLEAN | [start](shots/4-bridge-to-inman-village-start.jpg) · [middle](shots/4-bridge-to-inman-village-middle.jpg) · [end](shots/4-bridge-to-inman-village-end.jpg) |
 | `4-bridge-to-inman-village-return` | side 4 | 28.2 | 204.0 | 0 | 0 | 0 | 0 | 0 | 0.03 | 0 | 63 | CLEAN | [start](shots/4-bridge-to-inman-village-return-start.jpg) · [middle](shots/4-bridge-to-inman-village-return-middle.jpg) · [end](shots/4-bridge-to-inman-village-return-end.jpg) |
@@ -107,8 +107,6 @@ Rides for each revision: `82403bc1` 83. The `run` field of each ride in `results
 | Ride | Kind | Game time (s) | Position | Heading (deg) | Detail | Issue |
 | --- | --- | ---: | --- | ---: | --- | --- |
 | `turn--275` | short | 20.7 | (278.9, 22.1, -229.9) | -134 | The ride ends 82.1 m from the planned end. | #725 |
-| `3-original-entry` | stop | 47.25 | (257.9, 24.3, -1.4) | 11 | No movement for 29.8 s with no brake input. | #726 |
-| `3-original-entry` | short | 77 | (258.7, 24.3, -1.6) | 13 | The ride ends 18.44 m from the planned end. | #726 |
 
 ## Contacts with no break
 
@@ -363,8 +361,8 @@ Packages that failed in a ride with the packages on: none.
 | `3-corridor-to-spawn` | middle | 18.2 | (313.3, 22.7, -162.4) | -69 | w83291377 | [3-corridor-to-spawn-middle.jpg](shots/3-corridor-to-spawn-middle.jpg) |
 | `3-corridor-to-spawn` | end | 36.2 | (336.9, 24.3, -0.1) | -96 | w83291377 | [3-corridor-to-spawn-end.jpg](shots/3-corridor-to-spawn-end.jpg) |
 | `3-original-entry` | start | 0.1 | (320.4, 22.8, -139.3) | -74 | w83291377 | [3-original-entry-start.jpg](shots/3-original-entry-start.jpg) |
-| `3-original-entry` | middle | 38.6 | (217.7, 20.7, -8.7) | -94 | w182470299 | [3-original-entry-middle.jpg](shots/3-original-entry-middle.jpg) |
-| `3-original-entry` | end | 77.1 | (258.7, 24.3, -1.6) | 13 | skatepark:h4w-skatepark | [3-original-entry-end.jpg](shots/3-original-entry-end.jpg) |
+| `3-original-entry` | middle | 25.4 | (223.1, 19.8, -85.5) | -94 | w182470299 | [3-original-entry-middle.jpg](shots/3-original-entry-middle.jpg) |
+| `3-original-entry` | end | 50.7 | (276.6, 24.2, -7.7) | 26 | ground | [3-original-entry-end.jpg](shots/3-original-entry-end.jpg) |
 | `3-willoughby-to-skatepark` | start | 0.1 | (320.4, 22.8, -139.3) | -74 | w83291377 | [3-willoughby-to-skatepark-start.jpg](shots/3-willoughby-to-skatepark-start.jpg) |
 | `3-willoughby-to-skatepark` | middle | 22.8 | (223.1, 19.8, -85.7) | -94 | w182470299 | [3-willoughby-to-skatepark-middle.jpg](shots/3-willoughby-to-skatepark-middle.jpg) |
 | `3-willoughby-to-skatepark` | end | 45.4 | (277.1, 24.2, -7.5) | 3 | ground | [3-willoughby-to-skatepark-end.jpg](shots/3-willoughby-to-skatepark-end.jpg) |

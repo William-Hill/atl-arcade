@@ -4,6 +4,8 @@ import { cameraRide, features } from "../../e2e/ponce-camera-rides.js";
 import { world } from "../../e2e/skate-objects-ride.js";
 import { createPhysicsWorld, initPhysics } from "../physics/world.js";
 import { createSkater, stepSkater } from "../sim/skate/skater.js";
+import { cameraPivot, canopyNear } from "../sim/camera.js";
+import { CAMERA } from "../sim/skate/constants.js";
 import { FEATURE_VIEW, createFollowCamera } from "./follow-camera.js";
 
 // #474: the follow camera on the scripted rides of the first Ponce block
@@ -155,5 +157,54 @@ test("Ponce carve: a low crown over the skater does not pull the camera on her",
   // Before: the skater was off the screen for 6 frames (desktop) and 7 frames (phone).
   for (const tier of ["desktop", "phone"]) {
     for (const lead of [false, true]) expect(replay(tier, "carve", { lead }).offScreen).toBe(0);
+  }
+}, 120000);
+
+// #731: the side path `1-comparison` of the continuity check (#477) goes west
+// from x -13.06, z -723.06 through the crown of the tree at x -43.25,
+// z -722.43, at head height. The camera was in the crown, 6 m to 8 m behind
+// the skater: 13 frames on the wide screen and 31 frames on the tall screen.
+// The leaves filled the view.
+test.each(["desktop", "phone"])("Ponce side path through a crown, %s: the camera does not stay in the leaves (#731)", (tier) => {
+  const { level, env, skaterEnv } = world();
+  const near = canopyNear(TIERS[tier]);
+  for (const stride of [1, 2, 3, 5, 7, 12]) {
+    let s = createSkater(level, { position: [-13.064, 13.327, -723.055], yaw: 3.0935328040603705 });
+    const camera = new THREE.PerspectiveCamera(60, TIERS[tier]);
+    const follow = createFollowCamera(camera, { RAPIER, world: physics.world, skater: s, props: env.props, fence: env.fence, features: all });
+    let deep = 0;
+    let offScreen = 0;
+    let through = 0;
+    let last = Infinity;
+    let steps = 0;
+    // The straight part of the ride, to 5 m past the crown.
+    for (let tick = 1; tick <= 345; tick += 1) {
+      // The push rhythm of the plan: 72 ticks of push, then 13 of rest.
+      s = stepSkater(s, { steer: 0, push: tick % 85 < 72 }, 1 / 60, env, skaterEnv);
+      if (tick % stride) continue;
+      follow.update(s, stride / 60, null, [], {});
+      const p = camera.position.toArray();
+      const pivot = cameraPivot(s);
+      const d = Math.hypot(p[0] - pivot[0], p[1] - pivot[1], p[2] - pivot[2]);
+      if (follow.canopy.inside(pivot)) through += 1;
+      // In a tree volume, and farther from the skater than the closest camera distance of the screen.
+      if (follow.canopy.inside(p) && d > near + 0.02) deep += 1;
+      // While the crown at the skater holds the camera, the camera does not go out and come back.
+      const held = follow.lastCanopyHit !== null && follow.lastCanopyHit <= near + CAMERA.clipMargin + 1e-6;
+      if (held && d > last + 0.05) steps += 1;
+      last = d;
+      // The skater (0.8 m over the feet) is in the frame.
+      camera.updateMatrixWorld();
+      const hip = new THREE.Vector3(s.position[0], s.position[1] + 0.8, s.position[2]).project(camera);
+      if (Math.abs(hip.x) > 1 || Math.abs(hip.y) > 1 || hip.z > 1) offScreen += 1;
+    }
+    // The ride goes through the crown.
+    expect(through, `frames with the skater in the crown, ${stride} ticks for each frame`).toBeGreaterThan(20 / stride);
+    expect(deep, `frames with the camera in the leaves, ${stride} ticks for each frame`).toBe(0);
+    // At 12 Hz and less on the tall screen, the swing after the crown puts
+    // the skater out of the narrow frame for 1 or 2 frames (measured: 4
+    // frames at 7 ticks for each frame). That is the swing, not the hold.
+    if (stride <= 3) expect(offScreen, `frames with the skater off the screen, ${stride} ticks for each frame`).toBe(0);
+    expect(steps, `frames with the held camera farther out, ${stride} ticks for each frame`).toBe(0);
   }
 }, 120000);

@@ -98,7 +98,9 @@ test("phone Nia pushes on the compact rig without the desktop clothing controls"
 });
 
 test("desktop Nia flexes her cuffs and joggers with planted wheels through Eastside turns", async ({ page }) => {
-  test.setTimeout(240000);
+  // The software renderer needs more than 2 minutes for the packages and
+  // about 1 s for each of the 500 frames.
+  test.setTimeout(1500000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   const download = page.waitForResponse((r) => r.url().endsWith("/nia/hero/skater-transfer.glb"), { timeout: 90000 });
@@ -113,7 +115,9 @@ test("desktop Nia flexes her cuffs and joggers with planted wheels through Easts
     [34, { steer: 0.68 }], [54, { steer: -0.8 }], [33, { steer: 0.8 }], [33, {}],
     [2, { style2: true }], [84, {}], [72, { push: true }], [2, { jump: true }], [6, {}], [32, { style1: true }], [50, {}],
   ];
-  await page.waitForFunction(() => __atl.level.zone3?.freedom === "ready", null, { timeout: 90000 });
+  // All the packages of the ride must be in the scene before the panel list
+  // below. She skates from the freedom package onto the corridor package.
+  await page.waitForFunction(() => ["freedom", "corridor", "skatepark"].every((name) => __atl.level.zone3?.[name] === "ready"), null, { timeout: 400000 });
   await page.evaluate(async (steps) => {
     // Compare to the actual streamed panels as well as the collision
     // surface. The concrete at Freedom sits about 30 mm above the latter.

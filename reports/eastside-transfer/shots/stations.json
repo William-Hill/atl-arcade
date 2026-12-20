@@ -1,0 +1,786 @@
+[
+  {
+    "m": 0,
+    "position": [
+      -111.13157390293142,
+      12.638323192565629,
+      -893.9720909957432
+    ],
+    "yaw": -1.3617778315760383,
+    "file": "0000.png",
+    "zones": [
+      {
+        "legacy-angier": "idle",
+        "legacy-junction": "idle",
+        "legacy-common-ground": "idle",
+        "legacy-factory": "idle",
+        "west": "idle",
+        "park": "idle",
+        "gateway": "idle",
+        "east": "idle"
+      },
+      {
+        "ralph-mcgill": "idle",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 150,
+    "position": [
+      -70.15486453036819,
+      14.169677286465031,
+      -750.0037694002909
+    ],
+    "yaw": -1.2167016178384582,
+    "file": "0150.png",
+    "zones": [
+      {
+        "legacy-angier": "idle",
+        "legacy-junction": "idle",
+        "legacy-common-ground": "idle",
+        "legacy-factory": "idle",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "idle"
+      },
+      {
+        "ralph-mcgill": "idle",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 300,
+    "position": [
+      -13.692264427262979,
+      16.09442707386161,
+      -615.1196785950353
+    ],
+    "yaw": -1.0551539016874398,
+    "file": "0300.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "idle",
+        "legacy-factory": "idle",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "idle"
+      },
+      {
+        "ralph-mcgill": "idle",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 450,
+    "position": [
+      68.31325737835074,
+      18.408979946351213,
+      -489.63324255017017
+    ],
+    "yaw": -0.9408795380836845,
+    "file": "0450.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "idle",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "idle"
+      },
+      {
+        "ralph-mcgill": "idle",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 600,
+    "position": [
+      164.17213335111649,
+      20.217500582328956,
+      -374.33020862325276
+    ],
+    "yaw": -0.8754384506637133,
+    "file": "0600.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 750,
+    "position": [
+      260.32209507103516,
+      22.362895868378075,
+      -259.2361062743116
+    ],
+    "yaw": -0.9022910203673875,
+    "file": "0750.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 900,
+    "position": [
+      324.5481353833085,
+      23.0032894417264,
+      -124.87175358799466
+    ],
+    "yaw": -1.334696764839764,
+    "file": "0900.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "idle",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1050,
+    "position": [
+      335.8102323854925,
+      29.56760563118323,
+      23.71208121900764
+    ],
+    "yaw": -1.567680465408176,
+    "file": "1050.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "idle",
+        "steel": "idle",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "idle",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1200,
+    "position": [
+      307.0566081792365,
+      25.35923985909268,
+      169.75840586885224
+    ],
+    "yaw": -1.8997747295373741,
+    "file": "1200.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "idle",
+        "highland": "idle",
+        "landings": "ready",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1350,
+    "position": [
+      231.30696094092076,
+      26.877745411867352,
+      298.3731261263004
+    ],
+    "yaw": -2.2147098309931046,
+    "file": "1350.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "ready",
+        "highland": "ready",
+        "landings": "ready",
+        "south-trail": "idle",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "idle",
+        "ladybird": "idle",
+        "mid": "idle",
+        "east": "idle",
+        "mariposa": "idle"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1500,
+    "position": [
+      125.45051110685317,
+      28.038763338840827,
+      404.3105326299597
+    ],
+    "yaw": -2.4704864358265493,
+    "file": "1500.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "ready",
+        "highland": "ready",
+        "landings": "ready",
+        "south-trail": "ready",
+        "freedom-west": "idle"
+      },
+      {
+        "dobbs": "idle",
+        "west": "idle"
+      },
+      {
+        "village": "ready",
+        "ladybird": "idle",
+        "mid": "ready",
+        "east": "idle",
+        "mariposa": "ready"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1650,
+    "position": [
+      9.11947679628828,
+      29.49552083027806,
+      498.95275707495426
+    ],
+    "yaw": -2.407054708260843,
+    "file": "1650.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "ready",
+        "highland": "ready",
+        "landings": "ready",
+        "south-trail": "ready",
+        "freedom-west": "ready"
+      },
+      {
+        "dobbs": "ready",
+        "west": "idle"
+      },
+      {
+        "village": "ready",
+        "ladybird": "ready",
+        "mid": "ready",
+        "east": "idle",
+        "mariposa": "ready"
+      },
+      {
+        "mcgruder": "idle",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1800,
+    "position": [
+      -85.37332453763202,
+      31.602441411428366,
+      614.5854714825433
+    ],
+    "yaw": -2.081547115897247,
+    "file": "1800.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "ready",
+        "highland": "ready",
+        "landings": "ready",
+        "south-trail": "ready",
+        "freedom-west": "ready"
+      },
+      {
+        "dobbs": "ready",
+        "west": "idle"
+      },
+      {
+        "village": "ready",
+        "ladybird": "ready",
+        "mid": "ready",
+        "east": "idle",
+        "mariposa": "ready"
+      },
+      {
+        "mcgruder": "ready",
+        "irwin-krog": "idle",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  },
+  {
+    "m": 1950,
+    "position": [
+      -141.85014281769895,
+      32.99730531462972,
+      752.9025959561375
+    ],
+    "yaw": -1.7899972818401395,
+    "file": "1950.png",
+    "zones": [
+      {
+        "legacy-angier": "ready",
+        "legacy-junction": "ready",
+        "legacy-common-ground": "ready",
+        "legacy-factory": "ready",
+        "west": "idle",
+        "park": "ready",
+        "gateway": "ready",
+        "east": "ready"
+      },
+      {
+        "ralph-mcgill": "ready",
+        "corridor": "ready",
+        "skatepark": "ready",
+        "freedom": "ready",
+        "arboretum": "ready",
+        "south-join": "ready"
+      },
+      {
+        "bernina": "ready",
+        "steel": "ready",
+        "painted-park": "ready",
+        "highland": "ready",
+        "landings": "ready",
+        "south-trail": "ready",
+        "freedom-west": "ready"
+      },
+      {
+        "dobbs": "ready",
+        "west": "idle"
+      },
+      {
+        "village": "ready",
+        "ladybird": "ready",
+        "mid": "ready",
+        "east": "idle",
+        "mariposa": "ready"
+      },
+      {
+        "mcgruder": "ready",
+        "irwin-krog": "ready",
+        "west": "idle",
+        "east": "idle"
+      }
+    ]
+  }
+]

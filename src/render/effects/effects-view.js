@@ -6,6 +6,7 @@ import {
   SEGMENT_STRIDE,
   accentEmissive,
   burstSpecs,
+  capScale,
   createFx,
   createSegmentBuffer,
   effectTriggers,
@@ -19,6 +20,7 @@ import {
 } from "./fx.js";
 import { BURST_SHAPES, createBurstPool, resetBurstPool, spawnBurst, stepBurstPool, writeBurstInstances } from "./burst-pool.js";
 import { dustSpecs, feelTriggers, sparkSpecs } from "./feel.js";
+import { SHAPE_NAMES, burstFill, createFill, quadExtentGlsl, screenFill } from "./fx-fill.js";
 import { createEffectClock, effectTimeMode, setEffectClockMode, stepEffectClock, stopEffectClock } from "./effect-clock.js";
 import { cosmeticHitStopFor } from "../../sim/skate/hit-stop.js";
 import { landingRead, landingSpecs } from "./landing-read.js";
@@ -56,6 +58,11 @@ import { SKATE_FX, SPARK_CENTER, ageSpark, createSkatePool, emitCarveSparks, emi
 // The older bursts live in a pool of typed arrays too (#492,
 // burst-pool.js): at most FX.burst.max live particles, and a rendered frame
 // makes no object for them.
+//
+// The quad trim (#495, fx-fill.js): the quad of a star, a ring, a petal, a
+// spark or a puff is only as large as the part of it that can have a
+// visible pixel. The picture does not change. `uTrim` 0 (?fxtrim=0) gives
+// the full quads, for a comparison.
 
 const SCREEN_MAX = 40;
 const SHAPES = { ...BURST_SHAPES, streak: 5, ribbon: 6 };
@@ -112,12 +119,20 @@ const burstVertex = /* glsl */ `
   attribute vec4 params;
   attribute vec2 orient;
   attribute vec3 axis;
+  uniform float uTrim;
   varying vec2 vUv;
   varying vec3 vColor;
   varying vec4 vParams;
   varying float vFade;
   void main() {
     vec2 corner = position.xy;
+    if (uTrim > 0.5) {
+      // The visible part of the quad of each billboard shape (fx-fill.js).
+      float shape = params.z;
+      vec2 ext = vec2(1.0);
+      ${quadExtentGlsl()}
+      corner *= ext;
+    }
     float c = cos(orient.x);
     float s = sin(orient.x);
     vec2 q = vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * params.x;
@@ -250,7 +265,10 @@ export function watchReducedMotion(win = globalThis.window, onChange = () => {})
 // anchors (styles.js districtAnchors()) for the accent color, `off` is
 // ?fx=0. `win` is the window for the reduced-motion query. `time` is the
 // effect time setting (#502): "smooth" or "stepped" (effect-clock.js).
-export function createEffects({ scene, camera, renderer, tier, anchors = [], off = false, time = null, win = globalThis.window } = {}) {
+// `only` (#495, ?fxonly=) is a list of policy rows: the other rows are off.
+// `trim` false (?fxtrim=0) draws the full quads. `cap` (?fxcap=) is a list
+// of the candidate caps of fx.js EFFECT_CAPS to apply; none by default.
+export function createEffects({ scene, camera, renderer, tier, anchors = [], off = false, time = null, only = null, trim = true, cap = null, win = globalThis.window } = {}) {
   // `device` is the media query; `override` is the player's choice in the
   // settings menu (#97), or null to follow the device.
   let device = false;
@@ -264,7 +282,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   device = watch.reduced;
   reduced = device;
 
-  let policy = effectsPolicy(tier, { reducedMotion: reduced, off });
+  let policy = effectsPolicy(tier, { reducedMotion: reduced, off, only });
   // The effect clock (#502). `timeChoice` is the setting; reduced motion
   // makes the time smooth and turns the cosmetic hit stop off.
   let timeChoice = time;
@@ -296,7 +314,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
   const bursts = instanced(FX.burst.max, { corners: [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], instance: { center: 3, color: 3, params: 4, orient: 2, axis: 3 } });
   const core = hexToLinear("#fff6e0");
   // The bursts test the depth: a building or the skater in front hides them.
-  const burstMat = overlayMaterial(burstVertex, burstFragment, { uCore: { value: new THREE.Vector3(...core) }, uSparkCenter: { value: new THREE.Vector3(...SPARK_CENTER) } }, true);
+  const burstMat = overlayMaterial(burstVertex, burstFragment, { uCore: { value: new THREE.Vector3(...core) }, uSparkCenter: { value: new THREE.Vector3(...SPARK_CENTER) }, uTrim: { value: trim ? 1 : 0 } }, true);
   const burstMesh = new THREE.Mesh(bursts.geo, burstMat);
   burstMesh.name = "fx-bursts";
   burstMesh.frustumCulled = false;
@@ -346,7 +364,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     if (reduced) clock = { ...clock, stopLeft: 0 };
   }
   function applyPolicy() {
-    policy = effectsPolicy(tier, { reducedMotion: reduced, off });
+    policy = effectsPolicy(tier, { reducedMotion: reduced, off, only });
     applyClock();
     resetSkatePool(skate);
     if (!policy.enabled) {
@@ -360,6 +378,14 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       bursts.geo.instanceCount = 0;
     }
   }
+
+  // The fill estimate (#495): made once.
+  const fillOut = createFill();
+  const fillCam = { view: null, projection: null, position: [0, 0, 0] };
+  // The target and the 2 materials of measureOverdraw(), made on the first
+  // call.
+  let counter = null;
+  const estimate = { fill: 0, screen: 0, bursts: 0, byShape: Object.fromEntries(SHAPE_NAMES.map((n) => [n, 0])) };
 
   const v = new THREE.Vector3();
   // Kept, so a frame makes no new vector (review of #236).
@@ -422,7 +448,11 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
 
   // Game feel (#105): the dust of a landing and the sparks of a wall slide.
   function spawnDust(position, strength, seed) {
-    for (const spec of dustSpecs(position, strength, policy.dust, seed)) spawnBurst(pool, spec, line);
+    const scale = capScale("dust", tier, cap);
+    for (const spec of dustSpecs(position, strength, policy.dust, seed)) {
+      spec.size *= scale;
+      spawnBurst(pool, spec, line);
+    }
   }
   // The travel direction [x, z] of a skater. With no horizontal velocity,
   // the yaw (controller.js heading()).
@@ -464,6 +494,46 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     }
   }
 
+  // A simulation tick: the skater before and after and the run's moves.
+  // `dt` is the tick (s), for the carve angle and the spark rates (#501).
+  function observeTick(prev, next, moves = [], dt = SKATE_FX.tick) {
+    // The cosmetic hit stop (#502) of a grind start or a hard landing.
+    // It has no render cost, so the low tier keeps it.
+    if (!reduced && !off) clock = stopEffectClock(clock, cosmeticHitStopFor(prev, next));
+    if (!policy.enabled) return;
+    if (skateOn() && prev && next) {
+      const was = skate.trailOn;
+      const t = observeSkate(skate, prev, next, policy, dt);
+      if (t.grind > 0 && policy.grindSparks) info.triggers.grindSparks += 1;
+      if (t.carve > 0 && policy.carveSparks) info.triggers.carveSparks += 1;
+      if (skate.trailOn && !was) info.triggers.trails += 1;
+    }
+    for (const t of effectTriggers(prev, next, moves)) {
+      info.triggers[t.reason] += 1;
+      if (t.kind === "impact") {
+        const before = fx.impact.seq;
+        fx = startImpact(fx, t.reason, policy);
+        if (fx.impact.seq !== before) info.impacts += 1;
+      } else spawn(t.reason, next.position);
+    }
+    const read = landingRead(prev, next);
+    if (read) {
+      if (read.phase === "fall" || read.kind !== "bail") info.landings[read.kind] += 1;
+      // A fall off a rail keeps its travel; a respawn has none to show.
+      if (!next.respawned) spawnLanding(read, read.phase === "fall" ? prev.position : next.position, read.phase === "fall" ? prev : next, next.tick ?? 0);
+    }
+    if (!policy.dust && !policy.sparks) return;
+    const feel = feelTriggers(prev, next);
+    if (feel.land && feel.land.strength > 0 && policy.dust) {
+      info.triggers.dust += 1;
+      spawnDust(next.position, feel.land.strength, next.tick ?? 0);
+    }
+    if (feel.slide && feel.slide.strength > 0 && policy.sparks) {
+      info.triggers.sparks += 1;
+      spawnSparks(next, feel.slide.strength, next.tick ?? 0);
+    }
+  }
+
   return {
     get policy() {
       return policy;
@@ -494,42 +564,40 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
     accentAt,
     // A simulation tick: the skater before and after and the run's moves.
     // `dt` is the tick (s), for the carve angle and the spark rates (#501).
-    observe(prev, next, moves = [], dt = SKATE_FX.tick) {
-      // The cosmetic hit stop (#502) of a grind start or a hard landing.
-      // It has no render cost, so the low tier keeps it.
-      if (!reduced && !off) clock = stopEffectClock(clock, cosmeticHitStopFor(prev, next));
+    // A held layer (hold(true)) does not take the ticks of the game: a tick
+    // of a skater at rest stops the trails, and the held picture must not
+    // change (#495). replayStep() gives a held layer its ticks.
+    observe(prev, next, moves, dt) {
+      if (!hold) observeTick(prev, next, moves, dt);
+    },
+    // The isolated toggles (#495): a list of policy rows, or null for all.
+    // The pools go empty, as with each policy change.
+    setOnly(list) {
+      only = Array.isArray(list) && list.length ? [...list] : null;
+      resetBurstPool(pool);
+      applyPolicy();
+    },
+    // The quad trim (#495) on or off.
+    setTrim(on) {
+      trim = Boolean(on);
+      burstMat.uniforms.uTrim.value = trim ? 1 : 0;
+    },
+    // The candidate caps to apply (#495): a list of names of fx.js
+    // EFFECT_CAPS, or null for none.
+    setCap(list) {
+      cap = Array.isArray(list) && list.length ? [...list] : null;
+    },
+    // One tick of a replay (#495, busy-sequence.js), for a held layer
+    // (hold(true)): a rendered frame of the impact goes by, the tick is
+    // observed, and the effects age by `dt` s at the speed of `next`. Call
+    // update(0, { skater: next }) after it, to write the frame.
+    replayStep(prev, next, moves = [], dt = SKATE_FX.tick) {
+      fx = impactFrameDone(fx);
+      observeTick(prev, next, moves, dt);
       if (!policy.enabled) return;
-      if (skateOn() && prev && next) {
-        const was = skate.trailOn;
-        const t = observeSkate(skate, prev, next, policy, dt);
-        if (t.grind > 0 && policy.grindSparks) info.triggers.grindSparks += 1;
-        if (t.carve > 0 && policy.carveSparks) info.triggers.carveSparks += 1;
-        if (skate.trailOn && !was) info.triggers.trails += 1;
-      }
-      for (const t of effectTriggers(prev, next, moves)) {
-        info.triggers[t.reason] += 1;
-        if (t.kind === "impact") {
-          const before = fx.impact.seq;
-          fx = startImpact(fx, t.reason, policy);
-          if (fx.impact.seq !== before) info.impacts += 1;
-        } else spawn(t.reason, next.position);
-      }
-      const read = landingRead(prev, next);
-      if (read) {
-        if (read.phase === "fall" || read.kind !== "bail") info.landings[read.kind] += 1;
-        // A fall off a rail keeps its travel; a respawn has none to show.
-        if (!next.respawned) spawnLanding(read, read.phase === "fall" ? prev.position : next.position, read.phase === "fall" ? prev : next, next.tick ?? 0);
-      }
-      if (!policy.dust && !policy.sparks) return;
-      const feel = feelTriggers(prev, next);
-      if (feel.land && feel.land.strength > 0 && policy.dust) {
-        info.triggers.dust += 1;
-        spawnDust(next.position, feel.land.strength, next.tick ?? 0);
-      }
-      if (feel.slide && feel.slide.strength > 0 && policy.sparks) {
-        info.triggers.sparks += 1;
-        spawnSparks(next, feel.slide.strength, next.tick ?? 0);
-      }
+      fx = stepFx(fx, dt, { speed: next?.speed ?? 0 });
+      stepBurstPool(pool, dt);
+      stepSkatePool(skate, dt);
     },
     // Add one particle (see burst-pool.js spawnBurst()). The caller gates
     // it with its own policy row.
@@ -678,7 +746,7 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       const skatePool = { sparks: skate.live, instances: skateInstanceCount(skate), spawned: { ...skate.spawned }, recycled: skate.recycled, clipped: skate.clipped, budget: skateBudget(policy), max: FX.burst.max };
       // `burstPool` (#492): the live burst particles, the cap, all spawns, the
       // spawns that took the slot of a live particle, and the most live.
-      return { ...info, pool: skatePool, burstPool: { live: pool.live, max: pool.max, spawned: pool.spawned, recycled: pool.recycled, peak: pool.peak }, clock: { mode: clock.mode, time: clock.time, shown: clock.shown, stopLeft: clock.stopLeft, stops: clock.stops }, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
+      return { ...info, pool: skatePool, burstPool: { live: pool.live, max: pool.max, spawned: pool.spawned, recycled: pool.recycled, peak: pool.peak }, clock: { mode: clock.mode, time: clock.time, shown: clock.shown, stopLeft: clock.stopLeft, stops: clock.stops }, triggers: { ...info.triggers }, landings: { ...info.landings }, draws: lastDraws, enabled: policy.enabled, only: only ? [...only] : null, trim, cap: cap ? [...cap] : null, reducedMotion: reduced, policy: { ...policy }, speed: fx.speed, impactFrames: fx.impact.frames, visible: { screen: screenMesh.visible, bursts: burstMesh.visible } };
     },
     // The fill of the effect meshes now (#495): each rasterized fragment of
     // each effect quad adds 1 to a pixel of an offscreen target, with no
@@ -692,10 +760,15 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
       renderer.getDrawingBufferSize(size);
       const w = Math.max(1, Math.floor(size.x));
       const h = Math.max(1, Math.floor(size.y));
-      const target = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false });
-      const count = (vertexShader, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader: "void main() { gl_FragColor = vec4(1.0 / 255.0); }", transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, fog: false, lights: false });
-      const mats = [count(screenVertex, screenMat.uniforms), count(burstVertex, burstMat.uniforms)];
-      const pixels = new Uint8Array(w * h * 4);
+      if (!counter) {
+        const count = (vertexShader, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader: "void main() { gl_FragColor = vec4(1.0 / 255.0); }", transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, fog: false, lights: false });
+        counter = { target: new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }), mats: [count(screenVertex, screenMat.uniforms), count(burstVertex, burstMat.uniforms)], pixels: new Uint8Array(w * h * 4) };
+      }
+      if (counter.target.width !== w || counter.target.height !== h) {
+        counter.target.setSize(w, h);
+        counter.pixels = new Uint8Array(w * h * 4);
+      }
+      const { target, mats, pixels } = counter;
       const prevTarget = renderer.getRenderTarget();
       const prevAuto = renderer.autoClear;
       const prevColor = renderer.getClearColor(new THREE.Color());
@@ -727,12 +800,33 @@ export function createEffects({ scene, camera, renderer, tier, anchors = [], off
         covered += 1;
         if (n > maxLayers) maxLayers = n;
       }
-      target.dispose();
-      for (const m of mats) m.dispose();
       return { width: w, height: h, fragments, covered, maxLayers, fill: fragments / (w * h), instances: { screen: screenMesh.visible ? screen.geo.instanceCount : 0, bursts: burstMesh.visible ? bursts.geo.instanceCount : 0 } };
+    },
+    // The fill of the effect quads now, with no GPU (#495, fx-fill.js): the
+    // same number as `fill` of measureOverdraw(), from the instance arrays
+    // and the camera matrices. Returns { fill, screen, bursts, byShape }:
+    // parts of the screen. The object and its `byShape` are the same on each
+    // call. A test and script hook: the frame loop does not call it.
+    estimateFill() {
+      if (renderer) renderer.getDrawingBufferSize(size);
+      fillCam.view = camera.matrixWorldInverse.elements;
+      fillCam.projection = camera.projectionMatrix.elements;
+      camera.getWorldPosition(v);
+      fillCam.position[0] = v.x;
+      fillCam.position[1] = v.y;
+      fillCam.position[2] = v.z;
+      const b = burstMesh.visible ? burstFill(skateArrays, bursts.geo.instanceCount, fillCam, { trim, out: fillOut }) : burstFill(skateArrays, 0, fillCam, { trim, out: fillOut });
+      const lines = screenMesh.visible ? screenFill({ seg: screen.arrays.seg.array, width: screen.arrays.width.array }, screen.geo.instanceCount, size.x, size.y) : 0;
+      estimate.fill = b.fill + lines;
+      estimate.screen = lines;
+      estimate.bursts = b.fill;
+      for (let i = 0; i < SHAPE_NAMES.length; i += 1) estimate.byShape[SHAPE_NAMES[i]] = b.byShape[i];
+      return estimate;
     },
     meshes: [screenMesh, burstMesh],
     dispose() {
+      counter?.target.dispose();
+      for (const m of counter?.mats ?? []) m.dispose();
       watch.stop();
       scene?.remove(screenMesh);
       scene?.remove(burstMesh);

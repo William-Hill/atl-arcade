@@ -63,8 +63,8 @@ function turnback(boundary, skater, northbound = false) {
 
 export const turns = skater => [
   ...[-670, -275, 195, 470, 760].map(z => turnback(z, skater)),
-  // Braking seven metres beyond the Ralph seam can reverse the heading
-  // mid-turn on the grade. Also turn north of the seam on the deck.
+  // Before #725, the brake seven metres beyond the Ralph seam could reverse
+  // the heading mid-turn on the grade. Also turn north of the seam on the deck.
   { ...turnback(-275, skater, true), name: "ralph-deck" },
 ];
 
@@ -76,8 +76,9 @@ export function sideRides() {
   for (const r of zone2()) rides.push({ ...r, name: "2-" + r.name, expected: r.end });
   for (const [zone, routes] of [[3, zone3()], [4, zone4()]]) {
     for (const r of routes) {
-      // The old West entrance runs straight into the planter on the
-      // integrated challenge pad. Keep that replay and ride around it too.
+      // The mapped west entry line had the planter of the challenge pad
+      // on it; the planter is now at the northwest corner of the pad
+      // (#726). Ride the mapped line, and the line north of it too.
       if (r.name === "willoughby-to-skatepark") {
         rides.push(plan("3-original-entry", r.line, r.start, r.end, 4.75, 2.35));
         r.line = r.line.toSpliced(-3, 2, [254, -2], [259, -4], [268, -7]);

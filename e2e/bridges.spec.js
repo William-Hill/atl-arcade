@@ -53,7 +53,7 @@ function collectErrors(page) {
 test("high tier: a picture of each bridge end", async ({ page }) => {
   // About 2 minutes on a quiet 14-CPU Mac with the toon look; the margin is
   // for a loaded machine.
-  test.setTimeout(360000);
+  test.setTimeout(900000); // 900 s: with no GPU the test took 6.0 min alone and went over 360 s in the full run (#519).
   mkdirSync(DIR, { recursive: true });
   const errors = collectErrors(page);
   await page.goto("/?level=beltline-eastside&mute=1&quality=high&look=toon&time=14&weather=clear&governor=0&view=fixed&minimap=0");

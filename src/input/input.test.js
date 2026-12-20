@@ -138,3 +138,60 @@ describe("latchPad (#330): a pad button that closes a dialog does not reach the 
     expect(input.sample(5 / 60).style2).toBe(true);
   });
 });
+
+describe("a key tap between 2 samples (#715)", () => {
+  it("gives exactly 1 press in the next sample", () => {
+    const t = fakeTarget();
+    const input = createInput({ target: t, getGamepads: () => [] });
+    expect(input.sample(1 / 60).jump).toBe(false);
+    t.fire("keydown", key("Space"));
+    t.fire("keyup", key("Space"));
+    expect(input.sample(2 / 60).jump).toBe(true);
+    expect(input.sample(3 / 60).jump).toBe(false);
+    expect(input.sample(4 / 60).jump).toBe(false);
+  });
+
+  it("gives 1 press for 2 taps of the same key between 2 samples", () => {
+    const t = fakeTarget();
+    const input = createInput({ target: t, getGamepads: () => [] });
+    for (let i = 0; i < 2; i++) {
+      t.fire("keydown", key("Space"));
+      t.fire("keyup", key("Space"));
+    }
+    expect(input.sample(1 / 60).jump).toBe(true);
+    expect(input.sample(2 / 60).jump).toBe(false);
+  });
+
+  it("does not change a hold: the key stays down with no gap and no second press", () => {
+    const t = fakeTarget();
+    const input = createInput({ target: t, getGamepads: () => [] });
+    t.fire("keydown", key("Space"));
+    const held = [1, 2, 3, 4].map((n) => input.sample(n / 60).jump);
+    expect(held).toEqual([true, true, true, true]);
+    t.fire("keyup", key("Space"));
+    expect(input.sample(5 / 60).jump).toBe(false);
+    expect(input.sample(6 / 60).jump).toBe(false);
+  });
+
+  it("does not change the direction times: a direction tap starts and ends at the sample time", () => {
+    const t = fakeTarget();
+    const input = createInput({ target: t, getGamepads: () => [] });
+    input.sample(1 / 60);
+    const code = input.bindings.keyboard.dirUp[0];
+    t.fire("keydown", key(code));
+    t.fire("keyup", key(code));
+    const f = input.sample(2 / 60);
+    expect(f).toMatchObject({ dir: "n", lastDir: "u", lastDirAt: 2 / 60, lastDirHeld: false });
+  });
+
+  it("drops a tap on blur, on reset and on skip", () => {
+    for (const drop of [(t) => t.fire("blur"), (t, input) => input.reset(), (t, input) => input.skip()]) {
+      const t = fakeTarget();
+      const input = createInput({ target: t, getGamepads: () => [] });
+      t.fire("keydown", key("Space"));
+      t.fire("keyup", key("Space"));
+      drop(t, input);
+      expect(input.sample().jump).toBe(false);
+    }
+  });
+});

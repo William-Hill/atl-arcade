@@ -13,7 +13,7 @@
 
 import { DIR_OF_ACTION, createBindings } from "./bindings.js";
 import { createKeyDirs, createPadDirs, dirFields, keyBalance, keyDirDown, keyDirUp, keyDirsClear, padDirUpdate, stickDir } from "./direction.js";
-import { EMPTY_INPUT, isActive, mapGamepad, mapKeyboard, mergeBalance, mergeInputs, padBalance, padDir, padDpadDir } from "./mapping.js";
+import { EMPTY_INPUT, heldOrTapped, isActive, mapGamepad, mapKeyboard, mergeBalance, mergeInputs, padBalance, padDir, padDpadDir } from "./mapping.js";
 import { EPS, TRICK_INPUT, trickKnobs } from "./trick-constants.js";
 
 const STEP = 1 / 60;
@@ -24,6 +24,10 @@ const NO_FLICK = Object.freeze({ style1: null, style2: null, grind: null });
 // merges with the keyboard and the gamepad.
 export function createInput({ target = window, bindings = createBindings(), getGamepads = () => (navigator.getGamepads ? navigator.getGamepads() : []), touch = null, knobs = TRICK_INPUT } = {}) {
   const down = new Set();
+  // The keys that went down after the last sample. A key that went down and
+  // up between 2 samples is not in `down`, but it is here, so the next sample
+  // reads it as down one time (#715).
+  const tapped = new Set();
   let current = bindings;
   let source = "keyboard";
   let padId = null;
@@ -72,7 +76,10 @@ export function createInput({ target = window, bindings = createBindings(), getG
   // the like), so play never triggers a browser action.
   let bound = new Set(Object.values(bindings.keyboard).flat());
   const onDown = (e) => {
-    if (!down.has(e.code)) queue.push({ down: true, code: e.code });
+    if (!down.has(e.code)) {
+      queue.push({ down: true, code: e.code });
+      tapped.add(e.code);
+    }
     down.add(e.code);
     if (bound.has(e.code)) e.preventDefault();
   };
@@ -82,6 +89,7 @@ export function createInput({ target = window, bindings = createBindings(), getG
   };
   const onBlur = () => {
     down.clear();
+    tapped.clear();
     clearQueue();
   };
   target.addEventListener("keydown", onDown);
@@ -110,7 +118,8 @@ export function createInput({ target = window, bindings = createBindings(), getG
       }
       clock = t;
       applyQueue(t);
-      const keyboard = mapKeyboard(down, current);
+      const keyboard = mapKeyboard(heldOrTapped(down, tapped), current);
+      tapped.clear();
       const pad = firstPad();
       padId = pad ? pad.id ?? "gamepad" : null;
       let out = keyboard;
@@ -208,6 +217,7 @@ export function createInput({ target = window, bindings = createBindings(), getG
     // so a key from one mode does not reach the other mode.
     reset() {
       down.clear();
+      tapped.clear();
       clearQueue();
     },
     // The pad buttons now down give no input until every button is up (a
@@ -221,6 +231,7 @@ export function createInput({ target = window, bindings = createBindings(), getG
     // that stays down gives no direction until it goes down again.
     skip() {
       queue.length = 0;
+      tapped.clear();
       dirCodes.clear();
       keyDirs = keyDirsClear(keyDirs, clock);
       if (touch && touch.skip) touch.skip();

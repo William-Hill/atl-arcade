@@ -5522,3 +5522,40 @@ The budget is not met: the ride is 8,058,157 bytes over 25,000,000. The inventor
 **Verified.** See `reports/eastside-transfer/README.md`: the two inventories, and matched screenshots at 14 stations of the trail before and after.
 
 **Not verified.** See `reports/eastside-transfer/README.md`.
+
+## 2026-12-20 — No atlas for the Eastside packages: the audit finds no texture family to pack (#491)
+
+**Question.** #491 asks for an atlas of one compatible material family of the Eastside pilot, if an audit shows repeated textures or material changes and #476 shows a cost.
+
+**Audit.** `node scripts/texture-audit.mjs` reads the 35 GLB files of `assets/eastside` (pure part: `src/perf/texture-audit.js`). Report and tables: `reports/texture-audit-491/`.
+
+- 863 draws, 815 materials, 182 different images (5,120.4 KB).
+- #620 shares 41 images (765.3 KB, 184 uses). 141 images stay (4,355.1 KB). None of them is in more than one package.
+- 139 of the 141 repeat on their meshes (UV outside 0..1). The other 2 have one draw each in two packages.
+- The signs of the packages are letter geometry with a flat color: 54 draws, 16 materials, no texture.
+- 618 materials are flat colors, on 665 of the 863 draws.
+- #476 is open and has no device trace.
+
+**Decision.** No atlas. No asset and no game code changes. An atlas cell cannot hold a texture that repeats, the signs have no texture, and an atlas of the 2 other images removes no draw. #491 stays open until #476 gives a device result (owner, 2026-12-20).
+
+**Recorded, with no new issue (owner, 2026-12-20).** No device measured these costs. #476 ranks them first.
+
+- Each loaded package makes its own GPU texture from a shared map: at most 198.7 MB of 522.7 MB if all 35 packages are loaded (a calculation, RGBA8 with mips).
+- A merge of the flat-color meshes of each package can remove at most 635 draws. A merge of the meshes that already have one material can remove 48.
+
+**Not verified.** A phone, a real GPU, a browser run, the sign legibility on a device, the real GPU memory of a ride. See the report.
+
+## 2026-12-19 — Autopilot run after the #692 fix: no head-on stop at a street prop; one bonk at a path ledge (#692, #564)
+
+Build: `main` at `c29548d3`. Player: Autopilot (agent and Jev), keyboard, the train 3 prompt without change. No person played. Report: `reports/autopilot/eastside-692-2026-12-19/README.md`.
+
+- Autopilot ($1.80, own keys): about 320 s of play in 4 episodes (9.6, 90.5, 120.2 and 100.2 s). The page loaded again 9.6 s into episode 1, so the gate log has 2 segments. The run is shorter than runs 1 and 2 (472.5 s and 426.3 s).
+- Head-on stops at a street prop: 0. Glance ticks: 13, all at street props (trees, a bin, a lamp, a painted bench, a bike dock, a city bike). The skater kept 0.48 to 0.67 of her speed, and the lowest speed after a glance was 2.62 m/s. 7 of the 13 glances were at props of the 2026-12-18 collider table, where runs 1 and 2 stopped.
+- Head-on stops at a solid object of any kind: 1. At 308.47 s the body of path ledge `skatepark:path-ledge:w431795702` at (-116.02, -875.77) stopped the skater from 7.5 m/s for 2.45 s (1 bonk tick). The end of the episode cut the stop short. A skate object is a hard wall by the 2026-12-18 decision, so this is the designed result.
+- With one calculation on the 1 s samples of all 3 gate logs (a stop of 2 s or more under 0.5 m/s on the ground): run 1 has 11 stops (longest 45 s), run 2 has 11 (longest 17 s), this run has 1 in play.
+- First grind 3.75 s; first 3-link combo 6.05 s (target 180 s); 3 banks of 3 links or more. GRIND presses 7, grinds 4, missed 3. Rail falls 0 in each minute.
+- Autopilot read its code index from the worktree of the commit under test (`--project`). The page script `page.mjs` is a copy of `ponce-gate-page.mjs` with a log of bonk and glance ticks and with 0.25 s samples.
+
+Verdict: none. This run is evidence for #692 only; the gate verdict of #564 stays pending.
+
+NOT verified: the curb of sidewalk `w741961718` past the south end with Autopilot (the nearest sample is 16.1 m from it; the tests of #692 cover it); the time a player stands at a path ledge after a head-on bonk; the cause of the page reload; 7 to 8 min of play; a person at the controls. No game code changed, and no test ran.

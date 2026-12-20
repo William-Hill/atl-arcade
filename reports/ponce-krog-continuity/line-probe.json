@@ -1,0 +1,40 @@
+{
+ "url": "http://localhost:5199/",
+ "from": 0,
+ "to": 2045,
+ "hits": [
+  {
+   "station": 1068,
+   "up": 0.4,
+   "object": "landmark-models/landmark-glb-bridge-freedom-parkway/bridge-freedom-parkway_lod0/bridge-freedom-parkway_lod0_1",
+   "point": [
+    335.87,
+    25.38,
+    42.33
+   ],
+   "distance": 0.62
+  },
+  {
+   "station": 1068,
+   "up": 1.2,
+   "object": "landmark-models/landmark-glb-bridge-freedom-parkway/bridge-freedom-parkway_lod0/bridge-freedom-parkway_lod0_1",
+   "point": [
+    335.87,
+    26.18,
+    42.33
+   ],
+   "distance": 0.62
+  },
+  {
+   "station": 1263,
+   "up": 1.2,
+   "object": "fact-cards/fact-card-freedom-park/Mesh",
+   "point": [
+    280.69,
+    27.25,
+    227.11
+   ],
+   "distance": 0.24
+  }
+ ]
+}

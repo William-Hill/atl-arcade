@@ -244,6 +244,9 @@ export function createTrickList({ root = document.body, skater = () => "nia", so
     }
   });
   dialog.addEventListener("keydown", (e) => {
+    // The focus stays in a closed dialog until the next rendered frame. A key
+    // in that time is for the game, the settings or the map.
+    if (!dialog.open) return;
     e.stopPropagation();
     if (e.code === TRICK_LIST_KEY_CODE && !e.repeat && !(e.ctrlKey || e.metaKey || e.altKey)) {
       e.preventDefault();

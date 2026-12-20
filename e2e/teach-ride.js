@@ -8,12 +8,15 @@
 import { BALANCE, at, park, startAt, uv } from "./skatepark-ride.js";
 import { createCombo } from "../src/sim/skate/combo.js";
 import { GRIND, TRICK } from "../src/sim/skate/constants.js";
-import { simTricks } from "../src/input/trick-constants.js";
 import { yawFromHeading } from "../src/sim/skate/controller.js";
 import { stepRun } from "../src/sim/skate/run.js";
 import { createSkater } from "../src/sim/skate/skater.js";
 import { createCardState } from "../src/sim/fact-cards.js";
 import { TEACH_SPOTS, teachTarget } from "../src/ui/teach-steps.js";
+
+// m before the feature where the player presses GRIND. A GRIND hold far from
+// a feature starts a manual (GDD R8).
+const GRIND_FROM = 2.5;
 
 const wrap = (y) => Math.atan2(Math.sin(y), Math.cos(y));
 
@@ -66,16 +69,17 @@ export function pinRide({ maxFrames = 60 * 40, approach = null } = {}) {
       const left = s.grind.direction > 0 ? g.total - s.grind.s : s.grind.s;
       input = { grind: true, steer: BALANCE, ...(left < 0.35 ? { jump: true } : {}) };
     } else if (phase === "after") {
-      // After the rail: roll, then spin (the short dance) once on the ground.
+      // After the rail: roll, then spin once on the ground. SPIN with the left
+      // direction is the Toe Spin, a short dance (GDD R7).
       if (s.state === "rolling") landed += 1;
-      input = { push: s.speed < 4, ...(landed > 2 && landed < 8 ? { style2: true } : {}) };
+      input = { push: s.speed < 4, ...(landed > 2 && landed < 8 ? { style2: true, flick: { style2: "l" } } : {}) };
     } else {
       const aim = phase === "lead" ? lead : [far[0], far[2]];
       const dx = aim[0] - s.position[0];
       const dz = aim[1] - s.position[2];
       if (phase === "lead" && Math.hypot(dx, dz) < 2) phase = "rail";
       const err = wrap(yawFromHeading(dx, dz) - s.yaw);
-      input = { steer: Math.max(-1, Math.min(1, err * 2)), push: s.speed < 7, ...(phase === "rail" ? { grind: true } : {}) };
+      input = { steer: Math.max(-1, Math.min(1, err * 2)), push: s.speed < 7, ...(phase === "rail" && Math.hypot(near[0] - s.position[0], near[2] - s.position[2]) < GRIND_FROM ? { grind: true } : {}) };
     }
     run = stepRun(run, input, 1 / 60, env, skaterEnv);
     inputs.push(input);
@@ -95,9 +99,7 @@ export function pinRide({ maxFrames = 60 * 40, approach = null } = {}) {
 // combo has 3 or more links (the combo tip).
 // Returns { script, start, links, stance, manualFrom, launch, ticks }.
 export function linkRide({ stance = "l", startU = -22, manualTicks = 24, maxFrames = 60 * 12 } = {}) {
-  const { level, env, skaterEnv: base } = park();
-  // The trick rules on, as in the game (src/main.js).
-  const skaterEnv = { ...base, tricks: simTricks({}) };
+  const { level, env, skaterEnv } = park();
   const start = startAt(startU, -3.5, 1, 0);
   let run = { skater: createSkater(level, start), combo: createCombo(), tick: 0, time: 0, moves: [], lastMove: null, moveSeq: 0, banked: 0, cards: createCardState() };
   const inputs = [];

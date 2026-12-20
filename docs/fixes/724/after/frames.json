@@ -1,0 +1,453 @@
+{
+ "url": "http://localhost:5199/",
+ "frames": [
+  {
+   "file": "south-1056.jpg",
+   "direction": "south",
+   "station": 1056,
+   "position": [
+    335.83,
+    24.88,
+    29.71
+   ],
+   "camera": [
+    335.81,
+    27.68,
+    24.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1058.jpg",
+   "direction": "south",
+   "station": 1058,
+   "position": [
+    335.84,
+    24.93,
+    31.71
+   ],
+   "camera": [
+    335.82,
+    27.73,
+    26.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1060.jpg",
+   "direction": "south",
+   "station": 1060,
+   "position": [
+    335.84,
+    24.98,
+    33.71
+   ],
+   "camera": [
+    335.82,
+    27.78,
+    28.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1062.jpg",
+   "direction": "south",
+   "station": 1062,
+   "position": [
+    335.85,
+    25,
+    35.71
+   ],
+   "camera": [
+    335.83,
+    27.8,
+    30.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1064.jpg",
+   "direction": "south",
+   "station": 1064,
+   "position": [
+    335.85,
+    24.98,
+    37.71
+   ],
+   "camera": [
+    335.84,
+    27.78,
+    32.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1066.jpg",
+   "direction": "south",
+   "station": 1066,
+   "position": [
+    335.86,
+    24.98,
+    39.71
+   ],
+   "camera": [
+    335.84,
+    27.78,
+    34.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1068.jpg",
+   "direction": "south",
+   "station": 1068,
+   "position": [
+    335.87,
+    24.98,
+    41.71
+   ],
+   "camera": [
+    335.85,
+    27.78,
+    36.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1070.jpg",
+   "direction": "south",
+   "station": 1070,
+   "position": [
+    335.87,
+    24.98,
+    43.71
+   ],
+   "camera": [
+    335.86,
+    27.78,
+    38.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1072.jpg",
+   "direction": "south",
+   "station": 1072,
+   "position": [
+    335.88,
+    24.96,
+    45.71
+   ],
+   "camera": [
+    335.86,
+    27.76,
+    40.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1074.jpg",
+   "direction": "south",
+   "station": 1074,
+   "position": [
+    335.89,
+    24.93,
+    47.71
+   ],
+   "camera": [
+    335.87,
+    27.73,
+    42.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1076.jpg",
+   "direction": "south",
+   "station": 1076,
+   "position": [
+    335.89,
+    24.89,
+    49.71
+   ],
+   "camera": [
+    335.87,
+    27.69,
+    44.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1078.jpg",
+   "direction": "south",
+   "station": 1078,
+   "position": [
+    335.9,
+    24.88,
+    51.71
+   ],
+   "camera": [
+    335.88,
+    27.68,
+    46.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1080.jpg",
+   "direction": "south",
+   "station": 1080,
+   "position": [
+    335.9,
+    24.89,
+    53.71
+   ],
+   "camera": [
+    335.89,
+    27.69,
+    48.11
+   ],
+   "between": null
+  },
+  {
+   "file": "south-1082.jpg",
+   "direction": "south",
+   "station": 1082,
+   "position": [
+    335.91,
+    24.83,
+    55.71
+   ],
+   "camera": [
+    335.89,
+    27.63,
+    50.11
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1082.jpg",
+   "direction": "north",
+   "station": 1082,
+   "position": [
+    335.91,
+    24.83,
+    55.71
+   ],
+   "camera": [
+    335.93,
+    27.63,
+    61.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1080.jpg",
+   "direction": "north",
+   "station": 1080,
+   "position": [
+    335.9,
+    24.89,
+    53.71
+   ],
+   "camera": [
+    335.92,
+    27.69,
+    59.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1078.jpg",
+   "direction": "north",
+   "station": 1078,
+   "position": [
+    335.9,
+    24.88,
+    51.71
+   ],
+   "camera": [
+    335.91,
+    27.68,
+    57.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1076.jpg",
+   "direction": "north",
+   "station": 1076,
+   "position": [
+    335.89,
+    24.89,
+    49.71
+   ],
+   "camera": [
+    335.91,
+    27.69,
+    55.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1074.jpg",
+   "direction": "north",
+   "station": 1074,
+   "position": [
+    335.89,
+    24.93,
+    47.71
+   ],
+   "camera": [
+    335.9,
+    27.73,
+    53.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1072.jpg",
+   "direction": "north",
+   "station": 1072,
+   "position": [
+    335.88,
+    24.96,
+    45.71
+   ],
+   "camera": [
+    335.9,
+    27.76,
+    51.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1070.jpg",
+   "direction": "north",
+   "station": 1070,
+   "position": [
+    335.87,
+    24.98,
+    43.71
+   ],
+   "camera": [
+    335.89,
+    27.78,
+    49.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1068.jpg",
+   "direction": "north",
+   "station": 1068,
+   "position": [
+    335.87,
+    24.98,
+    41.71
+   ],
+   "camera": [
+    335.88,
+    27.78,
+    47.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1066.jpg",
+   "direction": "north",
+   "station": 1066,
+   "position": [
+    335.86,
+    24.98,
+    39.71
+   ],
+   "camera": [
+    335.88,
+    27.78,
+    45.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1064.jpg",
+   "direction": "north",
+   "station": 1064,
+   "position": [
+    335.85,
+    24.98,
+    37.71
+   ],
+   "camera": [
+    335.87,
+    27.78,
+    43.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1062.jpg",
+   "direction": "north",
+   "station": 1062,
+   "position": [
+    335.85,
+    25,
+    35.71
+   ],
+   "camera": [
+    335.87,
+    27.8,
+    41.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1060.jpg",
+   "direction": "north",
+   "station": 1060,
+   "position": [
+    335.84,
+    24.98,
+    33.71
+   ],
+   "camera": [
+    335.86,
+    27.78,
+    39.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1058.jpg",
+   "direction": "north",
+   "station": 1058,
+   "position": [
+    335.84,
+    24.93,
+    31.71
+   ],
+   "camera": [
+    335.85,
+    27.73,
+    37.31
+   ],
+   "between": null
+  },
+  {
+   "file": "north-1056.jpg",
+   "direction": "north",
+   "station": 1056,
+   "position": [
+    335.83,
+    24.88,
+    29.71
+   ],
+   "camera": [
+    335.85,
+    27.68,
+    35.31
+   ],
+   "between": null
+  }
+ ]
+}

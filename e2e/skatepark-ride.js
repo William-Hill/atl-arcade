@@ -5,19 +5,17 @@
 // page replays tick for tick.
 
 import { readFileSync } from "node:fs";
-import { createLevelEnv } from "../src/level/ground.js";
-import { withCanopy } from "../src/level/levels.js";
-import { padPoint, withSkatepark } from "../src/level/skatepark.js";
-import { bodyFor, skateFor } from "../src/sim/skate/body.js";
+import { padPoint } from "../src/level/skatepark.js";
 import { createCombo } from "../src/sim/skate/combo.js";
 import { GRIND } from "../src/sim/skate/constants.js";
 import { yawFromHeading } from "../src/sim/skate/controller.js";
 import { stepRun } from "../src/sim/skate/run.js";
-import { createSkater, createSkaterEnv } from "../src/sim/skate/skater.js";
+import { createSkater } from "../src/sim/skate/skater.js";
 import { createCardState } from "../src/sim/fact-cards.js";
 import { createOneButton, oneButtonFrame, oneButtonNeedsRail } from "../src/input/one-button.js";
 import { simTricks } from "../src/input/trick-constants.js";
 import { oneButtonContext } from "../src/sim/skate/skater.js";
+import { world } from "./skate-objects-ride.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 
@@ -27,15 +25,13 @@ export const LANDMARKS = read("../levels/beltline-eastside/landmarks.json");
 export const BALANCE = GRIND.balanceDrift / GRIND.balanceCorrect;
 
 let made = null;
-// The level as the page loads it, its env, and Nia's skater env.
+// The level as the page loads it, its env, and Nia's skater env, with the
+// trick rules on as in the game (src/main.js). The level comes from world(),
+// so a zone that changes the ground changes the rides too (#711).
 export function park() {
   if (!made) {
-    const level = withSkatepark(withCanopy(read("../levels/beltline-eastside/level.json"), read("../levels/beltline-eastside/canopy.json")), PARK, read("../assets/skate-features/features.json"));
-    const env = createLevelEnv(level);
-    const skaterEnv = createSkaterEnv(level, env.grindables);
-    skaterEnv.skater = "nia";
-    skaterEnv.skate = skateFor(bodyFor("nia"));
-    made = { level, env, skaterEnv };
+    const w = world();
+    made = { ...w, skaterEnv: { ...w.skaterEnv, tricks: simTricks({}) } };
   }
   return made;
 }
@@ -242,7 +238,8 @@ export function rides262() {
   // of the planter (before #262 the body went 0.26 m into a cap). The
   // picture is 3 ticks after the bonk.
   const pa = (195 * Math.PI) / 180;
-  const planterStart = startAt(-2 - 4 * Math.cos(pa), -6.2 - 4 * Math.sin(pa), Math.cos(pa), Math.sin(pa));
+  const [pu, pv] = PARK.features.find((f) => f.id === "planter").at;
+  const planterStart = startAt(pu - 4 * Math.cos(pa), pv - 4 * Math.sin(pa), Math.cos(pa), Math.sin(pa));
   const planterScript = [{ frames: 30, input: { push: true } }, { frames: 1, input: { jump: true } }, { frames: 60, input: {} }];
   const ps = trace(planterScript, planterStart);
   // The back of the quarter pipe: from the grass east of the pad into its back.

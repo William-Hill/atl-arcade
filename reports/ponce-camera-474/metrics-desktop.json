@@ -7,28 +7,28 @@
       "object": "rack-rail:n10226559258",
       "start": {
         "position": [
-          -117.76792608874649,
-          12.65720184689186,
-          -894.21713153662
+          -107.57207391125351,
+          13.282679308056627,
+          -856.5128684633801
         ],
-        "yaw": -1.357799999999997
+        "yaw": 1.7837926535897963
       },
-      "ticks": 249,
-      "shot": 137
+      "ticks": 260,
+      "shot": 148
     },
     {
       "name": "carve",
       "object": "rack-rail:n10226559258",
       "start": {
         "position": [
-          -117.76792608874649,
-          12.65720184689186,
-          -894.21713153662
+          -107.57207391125351,
+          13.282679308056627,
+          -856.5128684633801
         ],
-        "yaw": -1.357799999999997
+        "yaw": 1.7837926535897963
       },
-      "ticks": 242,
-      "shot": 151
+      "ticks": 600,
+      "shot": 158
     },
     {
       "name": "ramp",
@@ -41,7 +41,7 @@
         ],
         "yaw": -1.3618036732051033
       },
-      "ticks": 266,
+      "ticks": 265,
       "shot": 139
     },
     {
@@ -49,11 +49,11 @@
       "object": "rack-rail:n10226559258",
       "start": {
         "position": [
-          -122.15261133714009,
-          13.76365125608641,
-          -886.1069813979037
+          -103.18738866285992,
+          13.826668460098645,
+          -864.6230186020963
         ],
-        "yaw": 0.21299632679489955
+        "yaw": 3.354588980384693
       },
       "ticks": 327,
       "shot": 164
@@ -63,36 +63,36 @@
       "object": "rack-rail:n10226559258",
       "start": {
         "position": [
-          -117.76792608874649,
-          12.65720184689186,
-          -894.21713153662
+          -107.57207391125351,
+          13.282679308056627,
+          -856.5128684633801
         ],
-        "yaw": -1.357799999999997
+        "yaw": 1.7837926535897963
       },
-      "ticks": 232,
-      "shot": 137
+      "ticks": 243,
+      "shot": 148
     },
     {
       "name": "turnBack",
       "object": "rack-rail:n10226559258",
       "start": {
         "position": [
-          -116.28819986927829,
-          13.564376852372222,
-          -887.3753181574479
+          -109.05180013072172,
+          14.02012535449074,
+          -863.3546818425522
         ],
-        "yaw": 1.783792653589796
+        "yaw": 4.92538530717959
       },
-      "ticks": 330,
-      "shot": 218
+      "ticks": 327,
+      "shot": 215
     }
   ],
   "result": {
     "base": {
       "approach": {
-        "frames": 55,
-        "windowFrames": 38,
-        "clear": 0.632,
+        "frames": 58,
+        "windowFrames": 16,
+        "clear": 0.375,
         "inFrame": 1,
         "maxLead": 0,
         "blockedFrames": 24,
@@ -100,15 +100,15 @@
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.2029,
-          14.0265,
-          -872.9963
+          -112.2277,
+          14.033,
+          -877.9161
         ],
         "stats": {
           "snaps": 1,
           "falls": 0,
           "exits": 1,
-          "grindTime": 0.5333333333333333,
+          "grindTime": 0.5166666666666666,
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
@@ -116,19 +116,6 @@
         },
         "combo": {
           "links": [
-            {
-              "move": "manual",
-              "name": "Manual",
-              "points": 43,
-              "base": 43,
-              "onBeat": false,
-              "tag": null,
-              "beat": null,
-              "repeat": 0,
-              "landing": "clean",
-              "dir": "n",
-              "scores": true
-            },
             {
               "move": "grind",
               "name": "Rail Grind",
@@ -141,9 +128,22 @@
               "landing": "clean",
               "dir": "n",
               "scores": true
+            },
+            {
+              "move": "air",
+              "name": "Hop",
+              "points": 50,
+              "base": 50,
+              "onBeat": false,
+              "tag": null,
+              "beat": null,
+              "repeat": 0,
+              "landing": "clean",
+              "dir": null,
+              "scores": true
             }
           ],
-          "pending": 248,
+          "pending": 255,
           "multiplier": 2,
           "score": 0,
           "style": 0,
@@ -155,27 +155,27 @@
           "best": 0
         },
         "events": [
-          "move@174",
-          "snap@174",
-          "move@206",
-          "exit@206",
-          "land@218"
+          "snap@185",
+          "move@216",
+          "exit@216",
+          "move@229",
+          "land@229"
         ]
       },
       "carve": {
-        "frames": 54,
-        "windowFrames": 34,
-        "clear": 0.971,
+        "frames": 124,
+        "windowFrames": 16,
+        "clear": 0.688,
         "inFrame": 1,
         "maxLead": 0,
-        "blockedFrames": 15,
+        "blockedFrames": 28,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -117.248,
-          13.961,
-          -876.3169
+          -123.254,
+          13.7196,
+          -886.3936
         ],
         "stats": {
           "snaps": 0,
@@ -185,7 +185,8 @@
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
-          "slides": 1
+          "slides": 3,
+          "glances": 2
         },
         "combo": {
           "links": [],
@@ -203,9 +204,9 @@
         "events": []
       },
       "ramp": {
-        "frames": 58,
-        "windowFrames": 37,
-        "clear": 0.486,
+        "frames": 59,
+        "windowFrames": 32,
+        "clear": 0.563,
         "inFrame": 1,
         "maxLead": 0,
         "blockedFrames": 0,
@@ -213,9 +214,9 @@
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -121.1042,
+          -121.1332,
           13.99,
-          -873.0545
+          -873.1914
         ],
         "stats": {
           "snaps": 0,
@@ -255,14 +256,13 @@
           "best": 0
         },
         "events": [
-          "move@222",
-          "land@222",
-          "bank@269"
+          "move@221",
+          "land@221"
         ]
       },
       "slowTurn": {
-        "frames": 70,
-        "windowFrames": 47,
+        "frames": 72,
+        "windowFrames": 40,
         "clear": 1,
         "inFrame": 1,
         "maxLead": 0,
@@ -271,9 +271,9 @@
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -114.7059,
-          13.9763,
-          -879.6677
+          -110.8287,
+          14.0496,
+          -871.2593
         ],
         "stats": {
           "snaps": 0,
@@ -301,19 +301,19 @@
         "events": []
       },
       "reverse": {
-        "frames": 51,
-        "windowFrames": 36,
-        "clear": 0.667,
+        "frames": 54,
+        "windowFrames": 16,
+        "clear": 0.375,
         "inFrame": 1,
         "maxLead": 0,
-        "blockedFrames": 25,
+        "blockedFrames": 22,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.7948,
-          14.0471,
-          -876.0868
+          -111.4951,
+          14.0845,
+          -874.8159
         ],
         "stats": {
           "snaps": 0,
@@ -341,19 +341,19 @@
         "events": []
       },
       "turnBack": {
-        "frames": 71,
-        "windowFrames": 33,
-        "clear": 0.909,
+        "frames": 70,
+        "windowFrames": 25,
+        "clear": 0.72,
         "inFrame": 1,
         "maxLead": 0,
-        "blockedFrames": 9,
+        "blockedFrames": 2,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -115.1152,
-          13.9883,
-          -877.6981
+          -112.019,
+          14.0402,
+          -872.6991
         ],
         "stats": {
           "snaps": 0,
@@ -383,25 +383,25 @@
     },
     "lead": {
       "approach": {
-        "frames": 58,
-        "windowFrames": 40,
+        "frames": 57,
+        "windowFrames": 17,
         "clear": 1,
         "inFrame": 1,
-        "maxLead": 0.398,
-        "blockedFrames": 15,
+        "maxLead": 0.404,
+        "blockedFrames": 22,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.2029,
-          14.0265,
-          -872.9963
+          -112.2277,
+          14.033,
+          -877.9161
         ],
         "stats": {
           "snaps": 1,
           "falls": 0,
           "exits": 1,
-          "grindTime": 0.5333333333333333,
+          "grindTime": 0.5166666666666666,
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
@@ -409,19 +409,6 @@
         },
         "combo": {
           "links": [
-            {
-              "move": "manual",
-              "name": "Manual",
-              "points": 43,
-              "base": 43,
-              "onBeat": false,
-              "tag": null,
-              "beat": null,
-              "repeat": 0,
-              "landing": "clean",
-              "dir": "n",
-              "scores": true
-            },
             {
               "move": "grind",
               "name": "Rail Grind",
@@ -434,9 +421,22 @@
               "landing": "clean",
               "dir": "n",
               "scores": true
+            },
+            {
+              "move": "air",
+              "name": "Hop",
+              "points": 50,
+              "base": 50,
+              "onBeat": false,
+              "tag": null,
+              "beat": null,
+              "repeat": 0,
+              "landing": "clean",
+              "dir": null,
+              "scores": true
             }
           ],
-          "pending": 248,
+          "pending": 255,
           "multiplier": 2,
           "score": 0,
           "style": 0,
@@ -448,27 +448,27 @@
           "best": 0
         },
         "events": [
-          "move@174",
-          "snap@174",
-          "move@206",
-          "exit@206",
-          "land@218"
+          "snap@185",
+          "move@216",
+          "exit@216",
+          "move@229",
+          "land@229"
         ]
       },
       "carve": {
-        "frames": 53,
-        "windowFrames": 33,
-        "clear": 0.97,
+        "frames": 124,
+        "windowFrames": 16,
+        "clear": 0.813,
         "inFrame": 1,
-        "maxLead": 0.137,
-        "blockedFrames": 15,
+        "maxLead": 0.236,
+        "blockedFrames": 27,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -117.248,
-          13.961,
-          -876.3169
+          -123.254,
+          13.7196,
+          -886.3936
         ],
         "stats": {
           "snaps": 0,
@@ -478,7 +478,8 @@
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
-          "slides": 1
+          "slides": 3,
+          "glances": 2
         },
         "combo": {
           "links": [],
@@ -496,8 +497,8 @@
         "events": []
       },
       "ramp": {
-        "frames": 60,
-        "windowFrames": 39,
+        "frames": 59,
+        "windowFrames": 32,
         "clear": 1,
         "inFrame": 1,
         "maxLead": 0.403,
@@ -506,9 +507,9 @@
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -121.1042,
+          -121.1332,
           13.99,
-          -873.0545
+          -873.1914
         ],
         "stats": {
           "snaps": 0,
@@ -548,25 +549,24 @@
           "best": 0
         },
         "events": [
-          "move@222",
-          "land@222",
-          "bank@269"
+          "move@221",
+          "land@221"
         ]
       },
       "slowTurn": {
         "frames": 70,
-        "windowFrames": 48,
+        "windowFrames": 40,
         "clear": 1,
         "inFrame": 1,
-        "maxLead": 0.407,
+        "maxLead": 0.408,
         "blockedFrames": 0,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -114.7059,
-          13.9763,
-          -879.6677
+          -110.8287,
+          14.0496,
+          -871.2593
         ],
         "stats": {
           "snaps": 0,
@@ -594,19 +594,19 @@
         "events": []
       },
       "reverse": {
-        "frames": 51,
-        "windowFrames": 36,
+        "frames": 53,
+        "windowFrames": 17,
         "clear": 1,
         "inFrame": 1,
-        "maxLead": 0.398,
-        "blockedFrames": 16,
+        "maxLead": 0.404,
+        "blockedFrames": 22,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.7948,
-          14.0471,
-          -876.0868
+          -111.4951,
+          14.0845,
+          -874.8159
         ],
         "stats": {
           "snaps": 0,
@@ -634,19 +634,19 @@
         "events": []
       },
       "turnBack": {
-        "frames": 70,
-        "windowFrames": 33,
+        "frames": 71,
+        "windowFrames": 25,
         "clear": 1,
         "inFrame": 1,
-        "maxLead": 0.403,
-        "blockedFrames": 0,
+        "maxLead": 0.409,
+        "blockedFrames": 2,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -115.1152,
-          13.9883,
-          -877.6981
+          -112.019,
+          14.0402,
+          -872.6991
         ],
         "stats": {
           "snaps": 0,
@@ -676,25 +676,25 @@
     },
     "reduced": {
       "approach": {
-        "frames": 55,
-        "windowFrames": 37,
-        "clear": 0.649,
+        "frames": 58,
+        "windowFrames": 16,
+        "clear": 0.938,
         "inFrame": 1,
-        "maxLead": 0,
-        "blockedFrames": 24,
+        "maxLead": 0.368,
+        "blockedFrames": 22,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.2029,
-          14.0265,
-          -872.9963
+          -112.2277,
+          14.033,
+          -877.9161
         ],
         "stats": {
           "snaps": 1,
           "falls": 0,
           "exits": 1,
-          "grindTime": 0.5333333333333333,
+          "grindTime": 0.5166666666666666,
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
@@ -702,19 +702,6 @@
         },
         "combo": {
           "links": [
-            {
-              "move": "manual",
-              "name": "Manual",
-              "points": 43,
-              "base": 43,
-              "onBeat": false,
-              "tag": null,
-              "beat": null,
-              "repeat": 0,
-              "landing": "clean",
-              "dir": "n",
-              "scores": true
-            },
             {
               "move": "grind",
               "name": "Rail Grind",
@@ -727,9 +714,22 @@
               "landing": "clean",
               "dir": "n",
               "scores": true
+            },
+            {
+              "move": "air",
+              "name": "Hop",
+              "points": 50,
+              "base": 50,
+              "onBeat": false,
+              "tag": null,
+              "beat": null,
+              "repeat": 0,
+              "landing": "clean",
+              "dir": null,
+              "scores": true
             }
           ],
-          "pending": 248,
+          "pending": 255,
           "multiplier": 2,
           "score": 0,
           "style": 0,
@@ -741,27 +741,27 @@
           "best": 0
         },
         "events": [
-          "move@174",
-          "snap@174",
-          "move@206",
-          "exit@206",
-          "land@218"
+          "snap@185",
+          "move@216",
+          "exit@216",
+          "move@229",
+          "land@229"
         ]
       },
       "carve": {
-        "frames": 53,
-        "windowFrames": 34,
-        "clear": 0.941,
+        "frames": 124,
+        "windowFrames": 16,
+        "clear": 0.688,
         "inFrame": 1,
-        "maxLead": 0,
-        "blockedFrames": 15,
+        "maxLead": 0.1,
+        "blockedFrames": 27,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -117.248,
-          13.961,
-          -876.3169
+          -123.254,
+          13.7196,
+          -886.3936
         ],
         "stats": {
           "snaps": 0,
@@ -771,7 +771,8 @@
           "styles": 0,
           "respawns": 0,
           "bonks": 0,
-          "slides": 1
+          "slides": 3,
+          "glances": 2
         },
         "combo": {
           "links": [],
@@ -789,19 +790,19 @@
         "events": []
       },
       "ramp": {
-        "frames": 58,
-        "windowFrames": 37,
-        "clear": 0.486,
+        "frames": 60,
+        "windowFrames": 32,
+        "clear": 1,
         "inFrame": 1,
-        "maxLead": 0,
+        "maxLead": 0.369,
         "blockedFrames": 0,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -121.1042,
+          -121.1332,
           13.99,
-          -873.0545
+          -873.1914
         ],
         "stats": {
           "snaps": 0,
@@ -841,25 +842,24 @@
           "best": 0
         },
         "events": [
-          "move@222",
-          "land@222",
-          "bank@269"
+          "move@221",
+          "land@221"
         ]
       },
       "slowTurn": {
         "frames": 70,
-        "windowFrames": 48,
+        "windowFrames": 39,
         "clear": 1,
         "inFrame": 1,
-        "maxLead": 0,
+        "maxLead": 0.402,
         "blockedFrames": 0,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -114.7059,
-          13.9763,
-          -879.6677
+          -110.8287,
+          14.0496,
+          -871.2593
         ],
         "stats": {
           "snaps": 0,
@@ -887,19 +887,19 @@
         "events": []
       },
       "reverse": {
-        "frames": 52,
-        "windowFrames": 37,
-        "clear": 0.649,
+        "frames": 53,
+        "windowFrames": 17,
+        "clear": 0.941,
         "inFrame": 1,
-        "maxLead": 0,
-        "blockedFrames": 25,
+        "maxLead": 0.369,
+        "blockedFrames": 22,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -113.7948,
-          14.0471,
-          -876.0868
+          -111.4951,
+          14.0845,
+          -874.8159
         ],
         "stats": {
           "snaps": 0,
@@ -928,18 +928,18 @@
       },
       "turnBack": {
         "frames": 71,
-        "windowFrames": 33,
-        "clear": 0.909,
+        "windowFrames": 25,
+        "clear": 1,
         "inFrame": 1,
-        "maxLead": 0,
-        "blockedFrames": 9,
+        "maxLead": 0.394,
+        "blockedFrames": 2,
         "cameraPastBlocker": 0,
         "cameraLow": 0,
         "skaterOffScreen": 0,
         "end": [
-          -115.1152,
-          13.9883,
-          -877.6981
+          -112.019,
+          14.0402,
+          -872.6991
         ],
         "stats": {
           "snaps": 0,

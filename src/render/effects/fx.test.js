@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   EFFECT_TIERS,
   FX,
+  SEGMENT_STRIDE,
   accentEmissive,
-  addBurst,
+  burstAlpha,
   burstEnvelope,
+  burstScale,
   burstSpecs,
   clearRadius,
   createFx,
+  createSegmentBuffer,
   edgeDistance,
   effectTriggers,
   effectsPolicy,
@@ -18,6 +21,9 @@ import {
   speedTarget,
   startImpact,
   stepFx,
+  EFFECT_CAPS,
+  capScale,
+  parseList,
 } from "./fx.js";
 import { DISTRICT_LOOKS, hexToLinear } from "../pbr-palette.js";
 import { createSkateState, stepSkate } from "../../sim/skate/controller.js";
@@ -168,39 +174,21 @@ describe("timers", () => {
     expect(startImpact(fx, "bonk", effectsPolicy("low"))).toBe(fx);
   });
 
-  it("a burst lives for its life and is removed after", () => {
-    let fx = addBurst(createFx(), { position: [1, 2, 3], color: [1, 1, 1] });
-    fx = stepFx(fx, FX.burst.life * 0.9);
-    expect(fx.bursts).toHaveLength(1);
-    fx = stepFx(fx, FX.burst.life * 0.2);
-    expect(fx.bursts).toHaveLength(0);
-  });
-
-  it("a burst with a velocity and gravity moves (petals, #221)", () => {
-    let fx = addBurst(createFx(), { position: [0, 3, 0], velocity: [1, 0, 0], gravity: 2, life: 2, shape: "petal" });
-    fx = stepFx(fx, 0.5);
-    const [b] = fx.bursts;
-    expect(b.position[0]).toBeCloseTo(0.5, 5);
-    expect(b.position[1]).toBeLessThan(3);
-  });
-
-  it("a flat particle keeps its flag (a ground decal); the default faces the camera", () => {
-    expect(addBurst(createFx(), { position: [0, 0, 0], shape: "ring", flat: true }).bursts[0].flat).toBe(true);
-    expect(addBurst(createFx(), { position: [0, 0, 0] }).bursts[0].flat).toBe(false);
-  });
-
-  it("the pool keeps the newest bursts", () => {
-    let fx = createFx();
-    for (let i = 0; i < FX.burst.max + 5; i += 1) fx = addBurst(fx, { position: [i, 0, 0] });
-    expect(fx.bursts).toHaveLength(FX.burst.max);
-    expect(fx.bursts[0].position[0]).toBe(5);
-  });
-
   it("the burst envelope grows, holds, and fades to 0", () => {
     expect(burstEnvelope(0).alpha).toBe(1);
     expect(burstEnvelope(0).scale).toBeCloseTo(0.35, 5);
     expect(burstEnvelope(1)).toEqual({ scale: 1, alpha: 0 });
     expect(burstEnvelope(0.5).scale).toBeGreaterThan(burstEnvelope(0.2).scale);
+  });
+
+  it("burstScale and burstAlpha are the parts of the envelope (#492)", () => {
+    for (const u of [-1, 0, 0.2, 0.4, 0.7, 1, 2]) expect({ scale: burstScale(u), alpha: burstAlpha(u) }).toEqual(burstEnvelope(u));
+  });
+
+  it("the effect state holds no particle list (#492)", () => {
+    const fx = stepFx(createFx(), 0.1, { speed: 20 });
+    expect(fx.bursts).toBeUndefined();
+    expect(Object.keys(fx).sort()).toEqual(["cooldown", "impact", "speed", "time"]);
   });
 
   it("pulse goes 0 to 1 to 0", () => {
@@ -320,6 +308,105 @@ describe("impact spikes layout", () => {
   });
 });
 
+// prettier-ignore
+const SPEED_LINES_BEFORE = [{"ax":0.8451857916363157,"ay":0.16125424854679424,"bx":1.0034420434900202,"by":0.22533674802498735,"alpha":0.6323063546000397},{"ax":0.8762977347434139,"ay":0.7646348243625175,"bx":0.9896239905027127,"by":0.9095204600970194,"alpha":0.07741871125322308},{"ax":0.6172003654476345,"ay":0.7691236042435139,"bx":0.7227490378187297,"by":0.989005584586118,"alpha":0.7602613093270221},{"ax":0.34070530051043074,"ay":0.7491873366985328,"bx":0.36305419733627065,"by":0.884067828796827,"alpha":0.7984092480630247},{"ax":0.20615146254452596,"ay":0.6759355789789786,"bx":0.2073151216618505,"by":0.8227176660679881,"alpha":0.09021819696395969},{"ax":0.05317239670924496,"ay":0.8073701912519845,"bx":0.032059685260500424,"by":0.9378432398868489,"alpha":0.4017111185399211},{"ax":-0.11143573031482858,"ay":0.7266991770867115,"bx":-0.15747007098439328,"by":0.8488963042782104,"alpha":0.7053964231329957},{"ax":-0.47903332952548944,"ay":0.7495382700912977,"bx":-0.5961232576289681,"by":0.896029422500054,"alpha":0.7987283498101417},{"ax":-0.6525516135484838,"ay":0.11393231721098801,"bx":-0.8574651160077118,"by":0.16535163272487405,"alpha":0.17385519934251},{"ax":-0.6677612836572271,"ay":-0.3679020547531494,"bx":-0.8444090717720727,"by":-0.4224381423786715,"alpha":0.37263103846304285},{"ax":-0.33156491997387644,"ay":-0.8023281336708638,"bx":-0.42448763977152587,"by":-0.9251019246394458,"alpha":0.7949557819580001},{"ax":-0.1333955140536167,"ay":-0.8154636035619949,"bx":-0.21206148676893194,"by":-0.9842800331302631,"alpha":0.7311117033409547},{"ax":0.019452124445681614,"ay":-0.7841975895355167,"bx":-0.02161605185552727,"by":-0.9398280401605266,"alpha":0.7619738829964153},{"ax":0.22486657643758248,"ay":-0.809106817702315,"bx":0.22930966558703614,"by":-0.9358080069651448,"alpha":0.7709947529511252},{"ax":0.3761747093345082,"ay":-0.7704310151101269,"bx":0.4187818930592768,"by":-0.9325722074724354,"alpha":0.6464578803930136},{"ax":0.5591448150961524,"ay":-0.7829653416741817,"bx":0.6169474914338489,"by":-0.8928854155142784,"alpha":0.7546729479949746},{"ax":0.7683228340004212,"ay":-0.6315689104198876,"bx":0.8802687915874846,"by":-0.7362752272180301,"alpha":0.17293699954680264},{"ax":0.807325408440513,"ay":-0.42065897253508977,"bx":0.9032916562473601,"by":-0.4713277540352887,"alpha":0.7563608068640831}];
+// prettier-ignore
+const IMPACT_SPIKES_BEFORE = [{"ax":0.41914441873167846,"ay":-0.08212344209630151,"bx":0.5933581208399614,"by":-0.06791207704588874,"alpha":1},{"ax":0.3918489749910387,"ay":0.08914220019592156,"bx":0.5879638601170051,"by":0.28249012329860335,"alpha":1},{"ax":0.34409500803280363,"ay":0.19407055794310993,"bx":0.4504128544817116,"by":0.4110451003049296,"alpha":1},{"ax":0.2690109442943907,"ay":0.270200101535104,"bx":0.3256954378572516,"by":0.5742765851565966,"alpha":1},{"ax":0.18473632372782856,"ay":0.2890548402707268,"bx":0.1705735063706453,"by":0.6500499600852354,"alpha":1},{"ax":0.11119012566514878,"ay":0.2566126368297623,"bx":0.02820796986424586,"by":0.5898242938849432,"alpha":1},{"ax":0.026088484663769812,"ay":0.13771870806690267,"bx":-0.13300279848305932,"by":0.35517972104958573,"alpha":1},{"ax":-0.006766066248645574,"ay":0.030314682055795267,"bx":-0.1957528747211807,"by":0.1494239551858547,"alpha":1},{"ax":-0.018818014044477735,"ay":-0.12777360919509467,"bx":-0.13354997019082746,"by":-0.1423360323397895,"alpha":1},{"ax":0.015831723537395093,"ay":-0.3119021367957546,"bx":-0.10809501953008399,"by":-0.45449098090360185,"alpha":1},{"ax":0.05161285260649727,"ay":-0.38724534935979404,"bx":-0.05600972049415148,"by":-0.5955793200056198,"alpha":1},{"ax":0.14863128408798562,"ay":-0.4791573061366514,"bx":0.09427389686763833,"by":-0.8803742752817442,"alpha":1},{"ax":0.2028704583315392,"ay":-0.4899666126901523,"bx":0.2051178012981644,"by":-0.7952797797960977,"alpha":1},{"ax":0.30621058737050116,"ay":-0.4412439779125087,"bx":0.3842497641095801,"by":-0.691976035448017,"alpha":1},{"ax":0.36780297923269134,"ay":-0.3512117055423706,"bx":0.5464327155961249,"by":-0.6186317533724858,"alpha":1},{"ax":0.4108832616623263,"ay":-0.2074584035151874,"bx":0.625464441577809,"by":-0.31680113103352936,"alpha":1}];
+
+describe("segment buffers: a frame makes no object", () => {
+  const aspect = 16 / 9;
+  const anchors = [{ x: 0, y: 0, r: 0.2 }, { x: 0.5, y: -0.3, r: 0.35 }, { x: -2, y: 2 }, null];
+  const flat = (list) => list.flatMap((s) => [s.ax, s.ay, s.bx, s.by, s.alpha]);
+  const used = (buffer) => Array.from(buffer.data.subarray(0, buffer.count * SEGMENT_STRIDE));
+
+  // Values recorded from the function before the buffer change (18
+  // streaks, time 1.234 s, anchor { x: 0.2, y: -0.1, r: 0.2 }, 16:9,
+  // strength 0.8).
+  it("the speed lines have the values of the first version", () => {
+    const list = speedLineSegments(18, 1.234, { x: 0.2, y: -0.1, r: 0.2 }, aspect, 0.8);
+    expect(list.length).toBe(SPEED_LINES_BEFORE.length);
+    list.forEach((s, i) => expect(s).toEqual(SPEED_LINES_BEFORE[i]));
+  });
+
+  // Values recorded from the function before the buffer change (16 spikes,
+  // impact 4, frame 1, anchor { x: 0.2, y: -0.1, r: 0.25 }, 16:9).
+  it("the impact spikes have the values of the first version", () => {
+    const list = impactSpikes(16, 4, 1, { x: 0.2, y: -0.1, r: 0.25 }, aspect);
+    expect(list.length).toBe(IMPACT_SPIKES_BEFORE.length);
+    list.forEach((s, i) => expect(s).toEqual(IMPACT_SPIKES_BEFORE[i]));
+  });
+
+  it("the buffer of the speed lines holds the same numbers as the returned objects", () => {
+    const out = createSegmentBuffer(40);
+    for (const anchor of anchors) {
+      for (const count of [10, 18]) {
+        for (let t = 0; t < 3; t += 0.07) {
+          for (const strength of [0.3, 1]) {
+            const list = speedLineSegments(count, t, anchor, aspect, strength);
+            expect(speedLineSegments(count, t, anchor, aspect, strength, FX, out)).toBe(out);
+            expect(out.count).toBe(list.length);
+            expect(used(out)).toEqual(flat(list));
+          }
+        }
+      }
+    }
+  });
+
+  it("the buffer of the impact spikes holds the same numbers as the returned objects", () => {
+    const out = createSegmentBuffer(40);
+    for (const anchor of anchors) {
+      for (const count of [10, 16]) {
+        for (let seq = 1; seq < 6; seq += 1) {
+          for (let frame = 0; frame < 3; frame += 1) {
+            const list = impactSpikes(count, seq, frame, anchor, aspect);
+            expect(impactSpikes(count, seq, frame, anchor, aspect, FX, out)).toBe(out);
+            expect(out.count).toBe(list.length);
+            expect(used(out)).toEqual(flat(list));
+          }
+        }
+      }
+    }
+  });
+
+  it("a second call makes no new buffer", () => {
+    const anchor = { x: 0, y: 0, r: 0.2 };
+    for (const call of [(out, t) => speedLineSegments(18, t, anchor, aspect, 1, FX, out), (out, t) => impactSpikes(16, 3, t, anchor, aspect, FX, out)]) {
+      const out = createSegmentBuffer(40);
+      const data = out.data;
+      const first = call(out, 1);
+      const second = call(out, 2);
+      expect(first).toBe(out);
+      expect(second).toBe(out);
+      expect(out.data).toBe(data);
+      expect(out.data.length).toBe(40 * SEGMENT_STRIDE);
+    }
+  });
+
+  it("a call with no segment sets the count to 0 and keeps the buffer", () => {
+    const out = createSegmentBuffer(40);
+    const data = out.data;
+    speedLineSegments(18, 1, { x: 0, y: 0 }, aspect, 1, FX, out);
+    expect(out.count).toBeGreaterThan(0);
+    speedLineSegments(18, 1, { x: 0, y: 0 }, aspect, 0, FX, out);
+    expect(out.count).toBe(0);
+    impactSpikes(16, 1, 0, { x: 0, y: 0 }, aspect, FX, out);
+    expect(out.count).toBeGreaterThan(0);
+    impactSpikes(0, 1, 0, { x: 0, y: 0 }, aspect, FX, out);
+    expect(out.count).toBe(0);
+    expect(out.data).toBe(data);
+  });
+
+  it("a small buffer takes no more segments than its size", () => {
+    const out = createSegmentBuffer(4);
+    speedLineSegments(18, 1, { x: 0, y: 0 }, aspect, 1, FX, out);
+    expect(out.count).toBe(4);
+    expect(used(out)).toEqual(flat(speedLineSegments(18, 1, { x: 0, y: 0 }, aspect, 1).slice(0, 4)));
+    impactSpikes(16, 1, 0, { x: 0, y: 0 }, aspect, FX, out);
+    expect(out.count).toBe(4);
+    expect(out.data.length).toBe(4 * SEGMENT_STRIDE);
+  });
+});
+
 describe("accent color", () => {
   it("picks the brightest accent of a district and scales it to the body emissive", () => {
     for (const d of Object.values(DISTRICT_LOOKS)) {
@@ -336,5 +423,48 @@ describe("accent color", () => {
     expect(FX.emissive.body).toBeLessThan(0.92);
     expect(FX.emissive.line).toBeLessThan(0.92);
     expect(FX.emissive.core).toBeGreaterThan(2.4);
+  });
+});
+
+describe("the isolated toggles and the candidate caps (#495)", () => {
+  it("`only` keeps the rows of the list and turns the others off", () => {
+    const p = effectsPolicy("phone", { only: ["dust", "trails"] });
+    expect(p.dust).toBe(EFFECT_TIERS.dust.phone);
+    expect(p.trails).toBe(EFFECT_TIERS.trails.phone);
+    expect(p.enabled).toBe(true);
+    for (const key of ["lines", "impact", "spikes", "sparks", "petals", "grindSparks", "carveSparks", "landRing", "skid"]) expect(p[key], key).toBe(key in { lines: 1, impact: 1, spikes: 1 } ? 0 : null);
+    expect(p.burst).toBe(null);
+    expect(p.claim).toBe(null);
+  });
+
+  it("\"impact\" keeps its spikes, and an empty list keeps every row", () => {
+    const p = effectsPolicy("high", { only: ["impact"] });
+    expect(p.impact).toBe(3);
+    expect(p.spikes).toBe(16);
+    expect(p.lines).toBe(0);
+    expect(effectsPolicy("high", { only: [] })).toEqual(effectsPolicy("high"));
+    expect(effectsPolicy("high", { only: null })).toEqual(effectsPolicy("high"));
+  });
+
+  it("`only` does not turn an effect on: the low tier, reduced motion and ?fx=0 stay off", () => {
+    expect(effectsPolicy("low", { only: ["dust"] }).enabled).toBe(false);
+    expect(effectsPolicy("high", { only: ["dust"], reducedMotion: true }).enabled).toBe(false);
+    expect(effectsPolicy("high", { only: ["dust"], off: true }).enabled).toBe(false);
+  });
+
+  it("parseList keeps the names of the table", () => {
+    expect(parseList("dust, sparks,nope", EFFECT_TIERS)).toEqual(["dust", "sparks"]);
+    expect(parseList("nope", EFFECT_TIERS)).toBe(null);
+    expect(parseList("", EFFECT_TIERS)).toBe(null);
+    expect(parseList(null, EFFECT_TIERS)).toBe(null);
+    expect(parseList("toString", EFFECT_CAPS)).toBe(null);
+    expect(parseList("dust", EFFECT_CAPS)).toEqual(["dust"]);
+  });
+
+  it("a cap changes a size only when it is on, and only on its tier", () => {
+    expect(capScale("dust", "phone", null)).toBe(1);
+    expect(capScale("dust", "phone", ["dust"])).toBe(0.8);
+    expect(capScale("dust", "high", ["dust"])).toBe(1);
+    expect(capScale("sparks", "phone", ["dust"])).toBe(1);
   });
 });

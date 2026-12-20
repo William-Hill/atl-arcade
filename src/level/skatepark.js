@@ -25,6 +25,7 @@ export const SKATEPARK = {
   full: 12, // m from the pad where the terrain is still the pad height (over a terrain cell diagonal)
   blend: 20, // m from the pad where the terrain is the level's own again
   propMargin: 1, // m around the pad with no street prop or tree
+  entryClear: 1.6, // m from the center line of an entry to a feature: half of the 2.8 m entry path plus 0.2 m (#726)
 };
 
 // The pad yaw: toWorld() of skate-features.js turns +x onto (cos, -sin).
@@ -119,6 +120,25 @@ function box(points) {
     b.maxZ = Math.max(b.maxZ, z);
   }
   return b;
+}
+
+// The distance from each placed feature to a line of [x, z] points (an
+// entry line), in m: [{ id, distance }], the nearest feature first. The
+// distance is from the footprint of the feature; 0 when the line goes
+// through it.
+export function lineClearance(skatepark, line) {
+  const out = [];
+  for (const p of skatepark?.placements ?? []) {
+    const ring = featureFootprint(p.feature, p);
+    let d = Infinity;
+    for (let i = 0; i < line.length - 1; i += 1) {
+      const [a, b] = [line[i], line[i + 1]];
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1));
+      for (let k = 0; k <= n; k += 1) d = Math.min(d, distanceToRing(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, ring));
+    }
+    out.push({ id: p.id, distance: d });
+  }
+  return out.sort((a, b) => a.distance - b.distance);
 }
 
 // The grind edges of the placed features, as grindables for the grind

@@ -19,7 +19,7 @@ import { createManualBar, barLabels } from "./ui/manual-bar.js";
 import { createFlickCard } from "./ui/flick-card.js";
 import { createTrickList } from "./ui/trick-list.js";
 import { hitStopFor, startHitStop, stepHitStop } from "./sim/skate/hit-stop.js";
-import { COMBO } from "./sim/skate/constants.js";
+import { COMBO, SKATE } from "./sim/skate/constants.js";
 import { createMinimap } from "./ui/minimap.js";
 import { createFullMap } from "./ui/fullmap.js";
 import { travelMode } from "./ui/travel-rule.js";
@@ -99,8 +99,10 @@ import { createRemapScreen } from "./ui/remap-screen.js";
 import { wantsTouch } from "./input/touch-map.js";
 import { createLookInput } from "./input/look.js";
 import { mapLook } from "./sim/camera.js";
-import { createScriptPlayer } from "./input/scripted.js";
+import { createScriptPlayer, startFault } from "./input/scripted.js";
 import { createCrowd, minGap, stepCrowd } from "./sim/npc/crowd.js";
+import { replayEvents, replayRecord, replaySnapshot } from "./sim/replay.js";
+import { worldSeeds } from "./sim/seed.js";
 import { createNpcView, NPC_DRAW_DISTANCE } from "./render/npc-view.js";
 import { createTrailModels } from "./render/trail-models.js";
 import { PED_RADIUS, createPedSpawner, pedActivities, pedCount, pedMinGap, stepPeds } from "./sim/peds.js";
@@ -132,6 +134,8 @@ import { createShadowPass } from "./render/shadow-pass.js";
 import { createViewCull } from "./render/view-cull.js";
 import { groundCull } from "./render/ground-cull.js";
 import { createEffects } from "./render/effects/effects-view.js";
+import { EFFECT_CAPS, EFFECT_TIERS, parseList } from "./render/effects/fx.js";
+import { busySequence, replaySequence } from "./render/effects/busy-sequence.js";
 import { createLateLoads, lateLoadPlan, propTimeoutFor } from "./render/late-load.js";
 import { medalScore } from "./sim/landmarks.js";
 import { landmarkStepArgs, withClaimMedal, withGapGoal } from "./landmarks/play.js";
@@ -525,7 +529,7 @@ const defer = {
     return texture;
   }),
 };
-const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR) }) : createLevelView(level);
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -675,7 +679,10 @@ if (geo && params.get("props") !== "0") {
 
 // NPCs on the trail and the park paths (M1-09). ?npcs=0 leaves them out,
 // and ?npcseed=<n> picks another seeded crowd.
-const npcSeed = Number(params.get("npcseed") ?? 1) || 1;
+// The seeds of the world (src/sim/seed.js, #485): ?seed=<n> sets the crowd,
+// the walkers and the traffic together. ?npcseed and ?carseed set one apart.
+const seeds = worldSeeds(params.get("seed"), { crowd: params.get("npcseed"), peds: params.get("npcseed"), traffic: params.get("carseed") });
+const npcSeed = seeds.crowd;
 const npcsOn = geo && params.get("npcs") !== "0";
 // stepCrowd is pure. Reuse the seeded start and its ground profiles on
 // reset, before parked and moving cars are added to the ground sampler.
@@ -693,7 +700,7 @@ if (npcView) {
 // controller bonks or slides on it as on a wall. A moving car is a soft
 // wall (#261): she glances off it, with no bonk and no bail.
 const carsOn = geo && params.get("cars") !== "0";
-const carSeed = Number(params.get("carseed") ?? 1) || 1;
+const carSeed = seeds.traffic;
 const levelSample = env.sampleGround;
 const levelTerrain = geo ? terrainOf(level) : null;
 // The car heights come from the streets alone (streetsOnly).
@@ -1036,7 +1043,10 @@ const pbrLook = geo && look === "pbr" && params.get("pbrgrade") !== "0" ? create
 // Comic effects (#113, src/render/effects/): speed lines, impact frames and
 // bursts from the controller flags. Emissive overlays: no material or grade
 // change. Off on the low tier, with prefers-reduced-motion, and with ?fx=0.
-const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", time: params.get("fxtime") || savedSettings.fxTime });
+// The switches of #495, for a comparison on a phone: ?fxonly=dust,sparks
+// draws only those effect rows, ?fxtrim=0 draws the full quads, and
+// ?fxcap=dust applies a candidate cap (fx.js EFFECT_CAPS).
+const effects = createEffects({ scene, camera, renderer, tier: quality, anchors: geo ? districtAnchors(level) : [], off: params.get("fx") === "0", only: parseList(params.get("fxonly"), EFFECT_TIERS), trim: params.get("fxtrim") !== "0", cap: parseList(params.get("fxcap"), EFFECT_CAPS), time: params.get("fxtime") || savedSettings.fxTime });
 // The reduced-motion choice of the settings menu (#97) wins over the media query.
 const motionChoice = (s) => (typeof s.reduceMotion === "boolean" ? s.reduceMotion : null);
 effects.setReducedMotion(motionChoice(savedSettings));
@@ -1331,6 +1341,13 @@ window.addEventListener("keydown", startBeat, { once: false });
 window.addEventListener("pointerdown", startBeat);
 let script = null;
 let scriptResolve = null;
+// The seeded replay (#485), or null: { location, start, trace, initial,
+// events }. It is set by runScript(script, { seed }) while the script plays.
+// The camera and the beat clock then do not reach the simulation, so the
+// same seed and script give the same record (src/sim/replay.js).
+let seeded = null;
+let lastReplay = null;
+const worldSnapshot = () => replaySnapshot({ skater, crowd, traffic, parked, peds, props: env.props });
 
 // `t` is the sim time of the step that reads the input (src/input/input.js).
 function sampleInput(t) {
@@ -1344,6 +1361,7 @@ function sampleInput(t) {
     const done = scriptResolve;
     script = null;
     scriptResolve = null;
+    endSeededReplay();
     if (done) done({ ...skater, combo: run.combo });
   }
   const frame = input.sample(t);
@@ -1367,7 +1385,8 @@ function simulate(dt) {
   const comboBefore = run.combo;
   perf.begin("skater");
   const applied = attract || (goals && goals.ended) ? {} : sampled;
-  run = stepRun(run, applied, dt, env, skaterEnv, beat.running ? beat : null);
+  run = stepRun(run, applied, dt, env, skaterEnv, beat.running && !seeded ? beat : null);
+  if (seeded) seeded.events.push(...replayEvents(run));
   perf.end("skater");
   // A PERFECT link starts the hit stop (#338). The HUD does not stop.
   const end = run.skater.manualEnd;
@@ -1389,18 +1408,21 @@ function simulate(dt) {
     for (const id of goals.justCleared) events.push({ tick: run.tick, type: "gap", id });
     if (goals.ended) events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
   }
+  // The viewer of the far-step and of the walker pool: the camera, or the
+  // skater in a seeded replay (the camera moves with the render frames).
+  const focus = seeded ? [skater.position[0], skater.position[2]] : [camera.position.x, camera.position.z];
   perf.begin("crowd");
-  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus: [camera.position.x, camera.position.z] });
+  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus });
   perf.end("crowd");
   perf.begin("traffic");
-  if (traffic) traffic = stepTraffic(traffic, dt, skater.position, { focus: [camera.position.x, camera.position.z] });
+  if (traffic) traffic = stepTraffic(traffic, dt, skater.position, { focus });
   perf.end("traffic");
   perf.begin("walkers");
-  if (peds) stepPeds(peds, dt, { focus: [camera.position.x, camera.position.z], nia: skater.position, others: [...(crowd ? crowd.npcs : []), ...(npcSkaters ? skaterObstacles(npcSkaters) : [])], banked: run.banked + pedCheer });
+  if (peds) stepPeds(peds, dt, { focus, nia: skater.position, others: [...(crowd ? crowd.npcs : []), ...(npcSkaters ? skaterObstacles(npcSkaters) : [])], banked: run.banked + pedCheer });
   pedCheer = 0;
   perf.end("walkers");
   perf.begin("npcSkaters");
-  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus: [camera.position.x, camera.position.z], beat: beatTime() });
+  if (npcSkaters) npcSkaters = stepNpcSkaters(npcSkaters, dt, env, skaterEnv, { player: skater.position, crowd: crowd ? crowd.npcs : [], focus, beat: seeded ? null : beatTime() });
   perf.end("npcSkaters");
   for (const m of run.moves) events.push({ tick: run.tick, type: "move", ...m });
   if (run.banked) {
@@ -1515,16 +1537,54 @@ function resetSkater(position = spawn.position, yaw = spawn.yaw) {
   if (follow) follow.reset(skater);
 }
 
+// Closes the seeded replay and keeps its record for __atl.replay.
+function endSeededReplay() {
+  if (!seeded) return;
+  lastReplay = replayRecord({ build: typeof __GAME_VERSION__ === "string" ? __GAME_VERSION__ : null, location: seeded.location, seeds: { ...seeds }, dt: stepper.dt, start: seeded.start, initial: seeded.initial, trace: seeded.trace, events: seeded.events, final: worldSnapshot() });
+  seeded = null;
+}
+
 // Plays a scripted input list from a reset skater and resolves with the end
 // state. Used by Playwright. Deterministic: one script tick per fixed step.
-function runScript(entries, { position, yaw } = {}) {
+// `seed` (#485) makes a seeded replay: the world starts again from the page
+// seed, the camera and the beat clock do not reach the simulation, and
+// __atl.replay gives the record at the end. `seed` must be the world seed of
+// the page (?seed=<n>): the views are made for that crowd. `location` is a
+// name for the record, such as a case of src/playtest/replay-cases.js.
+function runScript(entries, { position, yaw, seed, location = null } = {}) {
+  if (seed !== undefined && worldSeeds(seed).seed !== seeds.seed) {
+    return Promise.reject(new Error(`runScript: seed ${seed} is not the page seed ${seeds.seed}. Load the page with ?seed=${seed}.`));
+  }
+  // The NPC skaters have no seed and are not in the record, and the crowd
+  // and the walkers look ahead at them (review of #707).
+  if (seed !== undefined && npcSkaters) {
+    return Promise.reject(new Error("runScript: a seeded replay does not run with ?skaters=1. Load the page with no NPC skaters."));
+  }
+  // A throw, not a rejected promise: most callers do not read the rejection,
+  // and then the test ends only at its timeout (#711).
+  const fault = position ? startFault(position, env.sampleGround(position[0], position[2], position[1]), SKATE.maxStep) : null;
+  if (fault) throw new Error(fault);
+  // A script that still plays ends here: its promise resolves with the
+  // state now, and a seeded replay keeps its record (review of #707).
+  if (script) {
+    const earlier = scriptResolve;
+    script = null;
+    scriptResolve = null;
+    endSeededReplay();
+    if (earlier) earlier({ ...skater, combo: run.combo });
+  }
+  seeded = null;
   resetSkater(position, yaw);
+  if (seed !== undefined) {
+    seeded = { location: { level: resolveLevelName(params.get("level")), case: location, name: null }, start: { position: [...skater.position], yaw: skater.yaw }, trace: entries, initial: worldSnapshot(), events: [] };
+  }
   script = createScriptPlayer(entries);
   return new Promise((resolve) => {
     scriptResolve = resolve;
     if (script.done) {
       script = null;
       scriptResolve = null;
+      endSeededReplay();
       resolve({ ...skater, combo: run.combo });
     }
   });
@@ -2999,6 +3059,12 @@ window.__atl = {
   resetSkater,
   fastTravel: (x, z) => fastTravel(x, z),
   runScript,
+  // The seeds of the world, and the record of the last seeded replay or
+  // null (#485, src/sim/replay.js).
+  seeds: { ...seeds },
+  get replay() {
+    return lastReplay;
+  },
   view,
   projectSkater,
   get cameraState() {
@@ -3109,6 +3175,43 @@ window.__atl = {
     overdraw: () => effects.measureOverdraw(),
     hold: (on) => effects.hold(on),
     clear: () => effects.clear(),
+    // #495: only(["dust"] | null) draws only those effect rows; trim(on)
+    // sets the quad trim; cap(["dust"] | null) sets the candidate caps;
+    // fill() is the fill estimate of the effect quads now (no GPU).
+    only: (list) => effects.setOnly(list),
+    trim: (on) => effects.setTrim(on),
+    cap: (list) => effects.setCap(list),
+    fill: () => {
+      const e = effects.estimateFill();
+      return { ...e, byShape: { ...e.byShape } };
+    },
+    // #495: play the busy sequence (busy-sequence.js) to tick `to`, one
+    // frame for each tick, and hold the effects there. The skater of the
+    // sequence is at the real skater on tick `to`, and the camera moves with
+    // her during the replay, so the picture after it shows the effects of
+    // that tick around the real skater. `measure`: "gpu" counts the
+    // fragments of each frame (measureOverdraw()); the fill estimate is
+    // always in the rows. Returns one row for each tick.
+    replay({ to = 240, measure = null } = {}) {
+      effects.clear();
+      effects.hold(true);
+      const seq = busySequence({ ticks: to, anchor: { tick: to, position: [...skater.position], yaw: skater.yaw } });
+      const rows = [];
+      replaySequence(effects, seq, {
+        camera,
+        cameraTick: to,
+        each: (t) => {
+          const e = effects.estimateFill();
+          const row = { tick: t, fill: e.fill, screen: e.screen, byShape: { ...e.byShape } };
+          if (measure === "gpu") {
+            const o = effects.measureOverdraw();
+            row.gpu = { fill: o.fill, fragments: o.fragments, covered: o.covered, maxLayers: o.maxLayers, instances: o.instances.screen + o.instances.bursts };
+          }
+          rows.push(row);
+        },
+      });
+      return rows;
+    },
   },
   // Game feel (#105): the camera and sound state, and the screenshot hooks.
   // trigger("shake" | "dust" | "sparks", { strength, hold }); holdFov(deg | null).

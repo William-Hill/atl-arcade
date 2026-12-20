@@ -31,6 +31,8 @@ opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d
 OUT = opt("--out", "assets/landmarks")
 ONLY = opt("--only")
 SITES = json.load(open(opt("--sites", "assets/landmarks/sites.json")))
+# The ground paths under each bridge group (scripts/assets/bridge-clearance.mjs, #724).
+CLEARANCE = json.load(open(opt("--clearance", "assets/landmarks/bridge-clearance.json")))
 TEXDIR = "assets/landmarks/textures"
 TODAY = datetime.date.today().isoformat()
 
@@ -1273,8 +1275,54 @@ def new_realm(site, lod):
 
 
 # ---------- bridges -------------------------------------------------------------
+def clear_columns(paths, margin, at, normal, lim, cols, col_r):
+    """The offsets of the columns of one bent along its cap line (#724).
+
+    The usual offsets are `cols` points from -lim to +lim. No column is nearer
+    than `margin` to the edge of a ground path under the deck (`paths`, from
+    assets/landmarks/bridge-clearance.json). A column on a path moves to the
+    nearest clear point of the cap line, and the columns of one clear part are
+    then put at equal distances. An empty list: the cap line has no clear part.
+    """
+    usual = [float(c) for c in np.linspace(-lim, lim, cols)]
+
+    def blocked(c):
+        x, z = at[0] + normal[0] * c, at[1] + normal[1] * c
+        return any(dist_ring(p["points"], x, z, closed=False) < p["halfWidth"] + col_r + margin for p in paths)
+
+    if not any(blocked(c) for c in usual):
+        return usual
+    # Clear parts of the cap line, on a 0.1 m grid.
+    grid = [round(-lim + 0.1 * k, 2) for k in range(int(round(2 * lim / 0.1)) + 1)]
+    runs = []
+    for c in grid:
+        if blocked(c):
+            continue
+        if runs and c - runs[-1][-1] < 0.15:
+            runs[-1].append(c)
+        else:
+            runs.append([c])
+    # Each column goes to the nearest clear point. The columns of one clear
+    # part are then put at equal distances, 4.5 m or more between centers.
+    near = {}
+    for c in usual:
+        if not runs:
+            break
+        k = min(range(len(runs)), key=lambda k: min(abs(c - q) for q in runs[k]))
+        near.setdefault(k, []).append(min(runs[k], key=lambda q: abs(c - q)))
+    out = []
+    for k in sorted(near):
+        lo, hi, m = min(near[k]), max(near[k]), len(near[k])
+        if m > 1 and hi - lo < 4.5 * (m - 1):
+            lo, hi = runs[k][0], runs[k][-1]
+            m = min(m, int((hi - lo) / 4.5) + 1)
+        out.extend([round((lo + hi) / 2, 2)] if m == 1 else [round(float(c), 2) for c in np.linspace(lo, hi, m)])
+    return out
+
+
 def bridges(site, lod):
     mb = MB()
+    mb.supports = []
     terr = Terrain(site["terrain"])
     road = site["style"] == "road"
 
@@ -1369,20 +1417,50 @@ def bridges(site, lod):
                 mb.box((pts[i][0], g - 1.0, pts[i][2]), (w + 1.6, top_y - g + 1.0, 1.4), math.atan2(tx, tz) + math.pi / 2, "concrete", skip=("-y",))
         step = 16.0 if road else 14.0
         acc = 0.0
+        col_r = 0.5 if road else 0.4 * math.sqrt(2)
+        cols = 3 if road and w > 8 else 2
+        lim = w / 2 - 1.0
+
+        def bent(i):
+            # The bent at structure point i: (ground, cap top, column offsets), or
+            # None where there is no clearance for a bent.
+            g = pts[i][3]
+            cap_top = pts[i][1] - (2.0 if road else 1.7)
+            if cap_top - g < 3.0 or s[-1] - s[i] < step * 0.6:
+                return None
+            (nx, nz) = frames[i][1]
+            return g, cap_top, clear_columns(site.get("clear", []), site.get("margin", 0.0), (pts[i][0], pts[i][2]), (nx, nz), lim, cols, col_r)
+
         for i in range(1, n - 1):
             if s[i] - acc < step or s[-1] - s[i] < step * 0.6:
                 continue
-            g = pts[i][3]
-            cap_top = pts[i][1] - (2.0 if road else 1.7)
-            if cap_top - g < 3.0:
+            b = bent(i)
+            if b is None:
                 continue
             acc = s[i]
+            if not b[2]:
+                # A path under the deck takes the full width of this bent (#724):
+                # the bent moves along the deck to the nearest clear point, not
+                # more than half a bay. The bay count does not change.
+                at = None
+                for j in sorted(range(1, n - 1), key=lambda j: abs(s[j] - s[i])):
+                    if abs(s[j] - s[i]) > step / 2:
+                        break
+                    bj = bent(j)
+                    if bj and len(bj[2]) == cols:
+                        at = j
+                        b = bj
+                        break
+                if at is None:
+                    continue
+                i = at
+            g, cap_top, offs = b
             (tx, tz), (nx, nz) = frames[i]
             yaw = math.atan2(tx, tz) + math.pi / 2
             mb.box((pts[i][0], cap_top - 1.0, pts[i][2]), (w + 1.2, 1.0, 1.3), yaw, "concrete", skip=())
-            cols = 3 if road and w > 8 else 2
-            for c in np.linspace(-w / 2 + 1.0, w / 2 - 1.0, cols):
+            for c in offs:
                 cx, cz = pts[i][0] + nx * c, pts[i][2] + nz * c
+                mb.supports.append({"deck": dk["osm"], "x": round(cx + site["origin"][0], 2), "z": round(cz + site["origin"][2], 2), "radius": round(col_r, 2)})
                 if road:
                     mb.ring_band((cx, 0, cz), 0.5, 0.5, g - 0.5, cap_top - 1.0, 12 if lod == 0 else 6, "concrete")
                 else:
@@ -1508,10 +1586,18 @@ def main():
     for key in keys:
         fn, group, nlod = BUILDERS[key]
         site = SITES[group][key]
+        supports = {}
+        if key in CLEARANCE["bridges"]:
+            # Level meters to the local meters of the site.
+            ox, _, oz = site["origin"]
+            site["margin"] = CLEARANCE["margin"]
+            site["clear"] = [{"id": p["id"], "halfWidth": p["halfWidth"], "points": [(x - ox, z - oz) for x, z in p["points"]]} for p in CLEARANCE["bridges"][key]["paths"]]
         objs, tris = [], []
         dists = LOD_DIST.get(key) or [0, 120 if group == "bridges" else 140]
         for lod in range(nlod):
             mb = fn(site, lod)
+            if getattr(mb, "supports", None):
+                supports[f"lod{lod}"] = mb.supports
             if key in SECTIONS:
                 parts = [(f"{key}_s{k}_lod{lod}", c, sm) for k, (c, sm) in split_sections(mb, site, SECTIONS[key]).items()]
             else:
@@ -1544,6 +1630,9 @@ def main():
         summary[key] = {"file": path, "bytes": os.path.getsize(path), "triangles": {f"lod{i}": t for i, t in enumerate(tris)},
                         "lodDistance": dists, "sections": SECTIONS.get(key, 1) ** 2, "textures": {k: f"{v[0]}x{v[1]}" for k, v in sorted(imgs.items())},
                         "gpuTextureBytes": int(gpu), "origin": site["origin"]}
+        if "clear" in site:
+            # The columns of the bents, in level meters, for the clearance test.
+            summary[key]["supports"] = supports
         print("LANDMARK", key, json.dumps(summary[key]))
         json.dump(provenance(key, group, site, summary[key]), open(os.path.join(d, "provenance.json"), "w"), indent=2)
         for o in objs:

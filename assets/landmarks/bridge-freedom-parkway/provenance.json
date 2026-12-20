@@ -1,6 +1,6 @@
 {
   "asset": "bridge-freedom-parkway.glb: procedural facsimile of John Lewis Freedom Parkway and Stone Mountain Trail over the Eastside Trail for the beltline-eastside level, one node per LOD (lod0, lod1), shared materials and tiling textures.",
-  "date": "2026-11-05",
+  "date": "2026-12-19",
   "tool": "Blender 5.2.3 LTS, headless (blender -b -P), glTF 2.0 exporter with Draco",
   "command": "blender -b -P scripts/blender/landmarks.py -- --only bridge-freedom-parkway",
   "source": "scripts/blender/landmarks.py: footprint walls with bays of recessed windows, piers, belts, cornice, parapet, roof, and props, all from code. No photo pixels, scans of the real building, mesh extraction, or logos.",
@@ -45,10 +45,10 @@
     120
   ],
   "triangles": {
-    "lod0": 7706,
-    "lod1": 3406
+    "lod0": 7658,
+    "lod1": 3370
   },
-  "bytes": 151876,
+  "bytes": 1061560,
   "textureImages": {
     "lm_concrete_color": "512x512",
     "lm_fence_color": "128x128",
@@ -65,6 +65,20 @@
       "change": "textures JPEG/PNG to WebP (EXT_texture_webp), quality 82, normal maps 88; meshes Draco again (position 14, normal 10, texcoord 12); same meshes, nodes, materials and clip names",
       "bytes_before": 151876,
       "bytes_after": 70960
-    }
+    },
+    "note": "This entry is for the file of 2026-11-05. The entry rebuild_2026_12_19 is for the current file."
+  },
+  "rebuild_2026_12_19": {
+    "date": "2026-12-19",
+    "issue": "#724",
+    "change": "No column of a bent stands on a ground path under the decks (assets/landmarks/bridge-clearance.json, scripts/assets/bridge-clearance.mjs). Three bents of LOD0 changed: the columns of 2 road bents moved off the Eastside Trail along their cap, and the bent of the Stone Mountain Trail deck moved along the deck. The textures, the materials, the nodes and all other meshes are the same.",
+    "tool": "The Blender 5.2.3 LTS Python module (pip package bpy 5.2.3 in Python 3.13), not the Blender program: the cloud machine has no Blender. The module has no Draco encoder, so the exporter wrote the file with no Draco (1,061,560 bytes, the `bytes` value above). The compression step then applied Draco and WebP.",
+    "command": "python -c \"import bpy, runpy, sys; sys.argv = ['landmarks.py', '--', '--only', 'bridge-freedom-parkway']; runpy.run_path('scripts/blender/landmarks.py', run_name='__main__')\" ; node scripts/assets/compress-glb.mjs assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb <out.glb>",
+    "compress": "scripts/assets/compress-glb.mjs (gltf-transform 4.5.1, sharp 0.35.5, draco3dgltf 1.5.9): textures to WebP (quality 82, normal maps 88), meshes Draco (position 14, normal 10, texcoord 12)",
+    "check": "The old script in the same module gives the triangle counts of the old file (lod0 7,706, lod1 3,406).",
+    "bytes_before": 1061560,
+    "bytes_after": 72764,
+    "prompt": "None. The script, sites.json and bridge-clearance.json are the full recipe.",
+    "credits": "No paid generation credits."
   }
 }

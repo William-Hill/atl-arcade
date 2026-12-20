@@ -6,6 +6,111 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+## The camera in a tree on the side path `1-comparison` (#731), 2026-12-19
+
+Branch `claude/confident-maxwell-e6ulxa` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Pictures: `reports/camera-crown-731/`.
+
+| Part | Where | Verified |
+|---|---|---|
+| A crown at the skater holds the camera at `canopyNear()` when the camera point is in the crown | `canopyDistance(..., near, hold)` in `src/sim/camera.js` | Vitest `camera.test.js` |
+| The follow camera asks for the hold, also for a camera that the clip pulled in | `src/render/follow-camera.js` | Vitest `follow-camera-ponce.test.js` (replay of the ride, 2 screens, 6 frame rates) |
+| The line of #731 is removed from `KNOWN_VIEWS` | `e2e/ponce-krog-continuity.spec.js` | Playwright, zone 1 side rides (`CONTINUITY_ONLY='^1-'`): 6 of 6 clean, no hidden picture |
+| The results of #474 stay | `e2e/ponce-camera.spec.js` | Playwright: 2 passed in 27.2 min (desktop tier and phone tier); `reports/ponce-camera-474/` has no change |
+
+NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
+## Planter off the west entry line of the skatepark pad (#726), 2026-12-19
+
+Branch `claude/optimistic-babbage-efq7pn` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/skatepark-entry-726/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The planter at pad [-13, -5.6] | `levels/beltline-eastside/skatepark.json` | Before and after pictures (software renderer) |
+| The entry line as data, the 1.6 m rule, `lineClearance()` | `src/level/geo/zone3/placements.js`, `src/level/skatepark.js` | Vitest `skatepark.test.js` |
+| `3-original-entry` out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest; Playwright, the 12 side rides of zone 3, each CLEAN |
+| 20 s of wall time for a package that loads at the end of a ride | `e2e/ponce-krog-continuity.spec.js` | The same Playwright run |
+
+NOT verified: see the report.
+
+## A held BRAKE holds a stopped skater on a grade (#725), 2026-12-19
+
+Branch `claude/focused-feynman-ett8yi` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| With BRAKE held and the speed at 0, the slope adds no speed; a speed below 0 becomes 0 | `src/sim/skate/controller.js` (`stepRolling`) | Vitest `src/sim/skate/brake-hold-725.test.js` (4 of 6 fail without the change) |
+| `turn--275` has no break; its line is out of `KNOWN_BREAKS` | `e2e/ponce-krog-continuity.spec.js`, `src/playtest/ponce-krog-routes.test.js` | Vitest (full suite); Playwright `CONTINUITY_ONLY=turn` (software renderer, no real GPU), pictures in `reports/brake-hold-725/` |
+
+NOT verified: the feel has no playtest; a phone, a real GPU, touch input, quality `high`, Marcus, the full Playwright suite, a deployed revision.
+
+## Effect fill on the phone tier (#495), 2026-12-19
+
+Branch `claude/awesome-mendel-2ray7j` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `reports/fx/495/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The fill of the effect quads with no GPU; the quad extents; the budget | `src/render/effects/fx-fill.js` | Vitest `fx-fill.test.js`, `scripts/fx-fill.test.js` |
+| The busy sequence and its replay | `src/render/effects/busy-sequence.js`, `scripts/fx-fill.mjs` (`npm run perf:fx-fill`) | Vitest `busy-sequence.test.js`; a run in Node |
+| The quad trim in the burst shader; `only`, `trim`, `cap`, `replayStep`, `estimateFill` of the layer | `src/render/effects/effects-view.js`, `fx.js` | Vitest `effects-view.test.js`, `fx.test.js` |
+| `?fxonly=`, `?fxtrim=0`, `?fxcap=dust`; `__atl.effects.replay` | `src/main.js` | Playwright `e2e/fx-fill-495.spec.js` (2 passed; software renderer, no real GPU) |
+
+Result: the trim removes 33.6 % of the effect fragments of the sequence on the phone tier with no change of the picture. The dust cap is a switch, not a default. The outline has no change.
+
+NOT verified: a physical phone (#476, #469), a real GPU, a ride of the game, the NPC outlines, the pbr look and the high tier in the browser, real skaters, the full Playwright suite. #495 stays open.
+
+## Freedom Parkway pier off the Eastside trail (#724), 2026-12-19
+
+Branch `claude/vibrant-turing-h4znrb` from `main` (label `playable-now`). Cause and design: `docs/decisions.md`, 2026-12-19. Pictures: `docs/fixes/724/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| The ground paths under the decks | `src/level/geo/bridge-clearance.js`, `scripts/assets/bridge-clearance.mjs`, `assets/landmarks/bridge-clearance.json` | Vitest `bridge-clearance.test.js` |
+| Bents keep the paths clear; the model built again | `scripts/blender/landmarks.py`, `assets/landmarks/bridge-freedom-parkway/` | Vitest (the `supports` of `landmarks-build.json`); Playwright `e2e/freedom-pier-724.spec.js` (ray sweep, software renderer) |
+| Before and after pictures | `scripts/zones/freedom-pier-shots.mjs`, `docs/fixes/724/` | 28 pictures of each state |
+
+NOT verified: the Blender program (the build ran in the `bpy` module), a real GPU, a phone, quality `high`, the full Playwright suite. Found, not changed: `sites.json` is not what `landmark-sites.mjs` writes now; the three trail bridge models have columns in the street under them.
+
+## Ponce to Krog continuity, desktop part (#477), 2026-12-19
+
+Branch `claude/amazing-wright-9bvkha` from `main` (label `playable-now`). No game code changed. Report: `reports/ponce-krog-continuity/README.md`. Design: `docs/decisions.md`, 2026-12-19.
+
+| Part | Where | Verified |
+|---|---|---|
+| Break rule: stop, fall through the ground, short ride, failed package | `src/playtest/continuity-check.js` | Vitest `continuity-check.test.js` |
+| Ride plans: 2 main legs, 11 turn-backs, 68 side paths | `scripts/zones/ponce-krog-plans.mjs` | Vitest `ponce-krog-routes.test.js` (pure controller) |
+| The rides in the game, the pictures, the fallback rides | `e2e/ponce-krog-continuity.spec.js` | Playwright, this spec only (software renderer, no real GPU) |
+| Ray sweep of the trail line | `scripts/zones/ponce-krog-line-probe.mjs` | 1 run; 1 world object on the line |
+
+New issues: #724 (Freedom Parkway pier on the trail line), #725 (BRAKE and steer turn on the grade south of Ralph McGill), #726 (planter on the mapped west entry of the skatepark pad), #731 (camera in a tree on the side path `1-comparison`, on the merged `main`).
+
+NOT verified: the phone part (#469), the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite. #477 stays open.
+
+## One batch for the far ground tiles (#494), 2026-12-19
+
+Branch `claude/adoring-brown-hom6qx` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Report: `docs/perf/494/README.md`.
+
+| Part | Where | Verified |
+|---|---|---|
+| Draw calls and triangles of each family on the trail ride | `scripts/draw-families.mjs`, `src/perf/draw-families.js` | Vitest `draw-families.test.js`; rides on the desktop tier and the low tier (software GPU) |
+| The far ground tiles as one `BatchedMesh`, one instance for each tile; `?farbatch=0` | `src/render/tile-batch.js`, `src/render/geo-view.js`, `src/render/ground-cull.js`, `src/main.js` (1 option) | Vitest `tile-batch.test.js`; Playwright `e2e/far-batch-494.spec.js` (matched screenshots, 2 passed) |
+
+NOT verified: see the entry in `docs/decisions.md`. No phone and no GPU gave the numbers.
+
+
+## Distant NPC decisions: measured, no time-slice (#496), 2026-12-19
+
+Branch `claude/adoring-ritchie-ftm4nz` from `main` (label `playable-now`). Result and numbers: `docs/decisions.md`, 2026-12-19. The step logic of the crowd and the walkers has no change.
+
+| Part | Where | Verified |
+|---|---|---|
+| The phase probe (decide, proximity, move, other) | `src/sim/phase-cost.js`, optional `probe` in `src/sim/npc/crowd.js` and `src/sim/peds.js` | Vitest `src/sim/phase-cost.test.js` |
+| `probes`, `far` and `afterStep` of the replay | `src/sim/replay.js` | Vitest `src/sim/phase-cost.test.js` (same digest with a probe) |
+| The bench | `scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) | A run in Node on the cloud machine |
+| The far-step of #189 near the player, and no jump | `src/sim/far-step-replay.test.js` | Vitest (5 tests) |
+
+NOT verified: see the entry in `docs/decisions.md`.
+
+
 ## Path ledge `w310394974` out of the first Ponce block (#695), 2026-12-19
 
 Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-19. Rules: `docs/skate-object-placement.md`.
@@ -14,6 +119,17 @@ Branch `claude/clever-volta-i1g8mp` from `main` (label `playable-now`). Design: 
 |---|---|---|
 | `without` list of a block; the ledge is in `skipped` | `src/level/skate-placement.js`, `scripts/place-skate-objects.mjs`, `levels/beltline-eastside/skate-objects.json` | Vitest `skate-placement.test.js`, `place-skate-objects.test.js`; `node scripts/place-skate-objects.mjs --check` |
 | The measured 75.9 degrees, no grind target, a ride through the old position | `src/playtest/path-ledge-695.test.js` | Vitest (fails with the level data of `main`) |
+
+## Replays by seed (#485), 2026-12-19
+
+Branch `claude/clever-thompson-wozjsq` from `main`. Design: `docs/decisions.md`, 2026-12-19. No change to `src/sim/skate/grind.js` or the chase camera.
+
+| Part | Where | Verified |
+|---|---|---|
+| The one generator, the world seed, the prop seed | `src/sim/seed.js`, `src/level/geo/props.js`, `src/level/ground.js` | Vitest `src/sim/replay.test.js` |
+| The pure replay and its record | `src/sim/replay.js` | Vitest `src/sim/replay.test.js` (same seed two times, another seed, a changed crowd seed) |
+| The Ponce and Ralph McGill cases | `src/playtest/replay-cases.js` | Vitest `src/sim/replay.test.js` |
+| `?seed=<n>`, `__atl.runScript(script, { seed })`, `__atl.replay` | `src/main.js` | Playwright `e2e/replay-seed.spec.js` |
 
 NOT verified: see the entry in `docs/decisions.md`.
 
@@ -144,6 +260,7 @@ Branch `feat/76-teach-moves` from `epic/city-look`; draft PR, base `epic/city-lo
 #76 tests, cloud container: `npm test` 1860 of 1861 pass (the known 5 s timeout in `facade-kit.test.js`). `npm run build` passes. `npm run perf:check -- --no-build --tiers phone,high`: budget PASS; phone 97 draw calls in toon and 113 in pbr lite; the high tier rides stopped at the 240 s wall limit. The low tier did not run.
 
 #76 NOT verified: no person played the prompts; no real phone, GPU, or gamepad; touch in landscape has no test; the browser grind ride starts 25 m before the rail (the full ride from the spawn runs in the pure simulation only); real skaters did not review the prompt words.
+
 ## #262 skatepark: ledge catch, quarter pipe lip, grind score, clipping, 2026-11-21
 
 Branch `fix/262-skatepark` from `epic/city-look`; draft PR with base `epic/city-look` (base changes to `main` after PR #304 merges). Details: `docs/decisions.md`, 2026-11-21.
@@ -414,3 +531,17 @@ Branch `claude/nice-dijkstra-2vz9vl-302`, stacked on the branch of #259 (merge #
 | Before and after pictures, axe, contrast 4.5:1, HUD overlap | `e2e/style-pass.spec.js`, `e2e/__screenshots__/style-*.jpg` | Playwright (3 views, `?look=toon`) |
 
 NOT verified: no person compared the pictures; no physical phone; the PBR look; the canvas colors do not use the tokens; the full Playwright suite did not run.
+
+## #107 Skater responses, 2026-12-19
+
+PR #717 is merged into `main`. It is the code part of the remaining scope of #107. Issue #107 stays open. Design and audit table: `docs/decisions.md`, 2026-12-19. Open items: the comment of 2026-12-19 on #107.
+
+| Part | Where | Verified |
+|---|---|---|
+| Responses from the sim flags (pure): wall slide, glance, bonk, hard landing, missed GRIND press | `src/render/skater-response.js`, called from `stepAnim()` in `src/render/skater-anim.js` | Vitest `skater-response.test.js`, 65 tests, each row of the audit table for both rigs |
+| Stretch of a hard landing, focus face of a missed GRIND press | `src/render/skater-view.js` (two edits) | Playwright `e2e/skater-responses.spec.js` 2 of 2 |
+| Response sheet of the animation lab | `src/viewer/anim-lab-responses.js`, `anim-lab.html?skater=<name>` | Same spec; contact sheets `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png` |
+
+Not done: new clips for the wall slide, the bonk, the glance and the hard landing, and a body response for the missed GRIND press (a later task, with a human review); a wall slide or a bonk in the air, in the backward ride or in a manual has no response; real skaters did not review the responses (#116).
+
+NOT verified: the motion at full speed; the game page with a real key press; a BeltLine level and a moving car as the wall; a real phone; `e2e/skater-blend.spec.js` did not run again; the full Playwright suite did not run.

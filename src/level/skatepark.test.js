@@ -5,7 +5,8 @@ import { loadLevel } from "./levels.js";
 import { distanceToSegment, pointInRings } from "./geo/geo-ground.js";
 import { createProjection } from "./geo/projection.js";
 import { decodeHeights, encodeHeights, terrainOf } from "./geo/terrain.js";
-import { SKATEPARK, distanceToRing, gradeTerrain, offPad, padOutline, padPoint, padYaw, skateparkGrindables, withSkatepark, withSkateparkGround } from "./skatepark.js";
+import { parkWest, parkWestLine } from "./geo/zone3/placements.js";
+import { SKATEPARK, distanceToRing, gradeTerrain, lineClearance, offPad, padOutline, padPoint, padYaw, skateparkGrindables, withSkatepark, withSkateparkGround } from "./skatepark.js";
 import { findSnap } from "../sim/skate/grind.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -152,6 +153,20 @@ describe("the BeltLine skatepark (#222)", () => {
       return { id: p.id, corners };
     });
     for (const a of boxes) for (const b of boxes) if (a !== b) for (const [x, z] of a.corners) expect(pointInRings(x, z, [b.corners]), `${a.id} is on ${b.id}`).toBe(false);
+  });
+
+  // #726: the planter was at pad [-2, -6.2], on the west entry line.
+  it("keeps every feature clear of the west entry line", () => {
+    const line = [parkWest.points.at(-1), ...parkWestLine];
+    const nearest = lineClearance(sp, line);
+    expect(nearest.length).toBe(PARK.features.length);
+    for (const { id, distance } of nearest) expect(distance, id).toBeGreaterThanOrEqual(SKATEPARK.entryClear);
+    // The check finds a feature on the line: the planter at its old position.
+    const old = { ...PARK, features: PARK.features.map((f) => (f.id === "planter" ? { ...f, at: [-2, -6.2] } : f)) };
+    const before = lineClearance(withSkatepark(RAW, old, MANIFEST).skatepark, line)[0];
+    expect(before.id).toBe("h4w-skatepark:planter");
+    expect(before.distance).toBe(0);
+    expect(lineClearance(null, line)).toEqual([]);
   });
 
   it("has the ramps and the ledge tops in the ground", () => {

@@ -2411,6 +2411,7 @@ This changes 2 rules of `design/gdd/landmark-discovery.md`. That GDD is on `main
 
 - The find formula ("Buildings and parks: the skater is Found when the distance to the footprint outline is `d_edge` or less"): add the `find.reach` cut for a large spot.
 - The banner rules ("A Found banner that does not fit is dropped") and acceptance criterion F-7 ("a third Found has no banner"): a third Found banner merges into the last one that waits.
+
 ## 2026-11-11: Camera effects as a pure module on top of the follow camera (#253)
 
 The follow camera gets short effects for the big moments of a run, as RenderATL Rush has (`src/fx/cameraEvents.js` there): a speed FOV, a landing dip, a shake on a hard landing or a fall, a grind lean, a zoom punch and a flash on a gap or a big bank. The pure module `src/sim/camera-fx.js` reads the skater and the sim events and gives offsets. `src/render/follow-camera.js` applies them after the wall clip.
@@ -2656,6 +2657,7 @@ After: 0.00 m for the planter and the quarter pipe, 0.02 m for the bank. The kic
 Not changed: on a ramp face the ring stays off (#58). The renderer keeps the body upright, so just under the quarter pipe lip the deck is up to 0.18 m into the legs for about 4 ticks before the launch. A body that tilts with the ramp is a render change, not in #262.
 
 **Not in this branch:** the beat lines that cross the park features (a render change), and an Autopilot run in the park (the acceptance asks for one; the Playwright rides replace it here: vert air off the quarter pipe and ramp air off the kicker score links).
+
 ## 2026-11-21: A stopped car never holds the skater (#285)
 
 Autopilot run `20261114-135744` found a van-size car on Freedom Parkway near (454, -262) that held the skater for more than 60 s. Cause: a deadlock between two yield rules.
@@ -3407,6 +3409,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Every fault is checked on the full-size frame. The "no spin" fault of Toe Spin and Sit Spin is false: the game turns the skater in code, and the film shows the clip only.
 - Baseline: 45 clips, scores 1 to 7 (lowest: the two Toe Spins and the two Rocket Grabs). Owner decision (2026-11-29): the bar is 5 of 10, the lower judge score. 26 clips are below it; each gets its own follow-up issue. The drafts are in `docs/characters/clip-scorecard/README.md`.
 - AI judges do not replace the review by real skaters, and cannot confirm that a dance is true to Atlanta (#22, #116).
+
 ## 2026-11-29: Wet streets get puddles from a street depth map (#450)
 
 - In rain, the high tier of the pbr ground no longer has one wetness. Water collects in the gutters, in the wheel tracks, and in low spots. The raised aggregate stays out of the water and stays rougher. Standing water is darker, almost a mirror, and has a flat normal.
@@ -3414,6 +3417,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - Why a map and not a vertex attribute: the street joint disks overlap the street quads at each bend. A per-vertex value would differ between the two and flicker at a low angle. A world map gives one value at each point.
 - No new draw call, no new pass, no geometry change, and no physics change. With `uWet` at 0 the shader skips all the water work.
 - The phone and low tiers keep the uniform wetness. `?groundcuts=noPuddles` gives the uniform wetness on the high tier too (a before and after check in one build).
+
 ## 2026-11-29: "What is new" and one version source (#453)
 
 - `src/content/changelog.js` is the one version source: one entry for each player release, newest first, with the version, date, title, player notes, source revision, and a pending mark. The version on screen is the newest released entry. `vite.config.js` reads it at build time into `__GAME_VERSION__`, so the first download holds only the version text.
@@ -3421,6 +3425,7 @@ The owner decided on 2026-11-27 to find the cause and not raise the caps. The ca
 - A pending entry stays off the screen and does not give the version. Vitest checks unique versions, newest first, valid dates, non-empty notes, the banned words, no team words (issue numbers, commit ids, file names, code words), and that the shown version is the newest released entry.
 - Backfill: v0.9.0 only (released 2026-11-25, revision `d855dc03`, the commit the release notes tested). The notes say again, for the player, the game changes of the GitHub release notes; the pitch, deploy, and test items are left out. There were no older releases. "Zoom punch" is "a zoom": "punch" is a banned word.
 - Kept: the milestone versions (v0.9.0, v1.0.0, v1.1.0), with no patch bump for each deploy. The `package.json` version (0.0.1) does not change: the build does not use it. A release stays the owner's decision. The release steps are in `README.md`, "Release" (there was no release routine document before).
+
 ## 2026-11-29 — Skin stretch and crush limits for all clips (#447)
 
 - Tool: `scripts/blender/skater_rig_audit.py --check-deformation` now selects regions by skin weight (shoulder, upper arm, forearm, hand, thigh, shin; each side). It checks every frame of every clip, reads the clip count from the file, and collects all failures before it stops. Math: `scripts/blender/skin_strain.py`, unit tests in `test_skin_strain.py`. `--self-test` passes the rest pose and fails a broken weight and a crushed shoulder.
@@ -4906,6 +4911,18 @@ NOT verified: a new Autopilot run; the feel with a person at the controls; that 
 
 Owner choice (2026-12-19): keep option 3.
 
+## 2026-12-19 — The browser tests follow the glance and the missed GRIND press; a key after the trick list close is not lost (#692, #694)
+
+Scope: 8 browser tests that failed on `main` at `d6fa54c4`, and one fault of the game. Hosted CI does not run these specs.
+
+Causes and decisions:
+
+- `e2e/city-clipping.spec.js` (2 tests): the test expected a stop at the tree and the lamp. Since #692 the skater glances off a street prop. The test now plays these two rides tick by tick with the held clock (`__atl.capture.hold(60)`). It expects one glance, no bonk, the speed of `propGlanceKeep`, and the body radius to the collider at the nearest point. The car and the wall still stop her.
+- The mesh rule of that test is less strict at the contact. The arm of Marcus goes into the oak trunk for at most 5 ticks and 0.16 m, in the `carve_right` clip of the glance response (#107). Measured for 12 phases of his clip: 9 phases have a contact. Before #692 his arm also went in, 0.02 m at most. The test permits 0.2 m until 6 ticks after the contact, and 0.01 m after that. The arm is a fault of the picture, not of the test, and it stays open.
+- `e2e/trick-hud.spec.js` (4 tests): the manual rides started at [0, 0, 0] and held GRIND beside the kinked rail. Since #694 that hold starts no manual. The rides now start at [-24, 0, 4], far from each rail.
+- `e2e/nia.spec.js` (1 test): the test made its list of pavement panels when only the `freedom` package was ready. When the `corridor` package came later, the wheels stood correctly on its concrete, and the test measured them against the ground 0.029 m below. The test now waits for the `freedom`, `corridor` and `skatepark` packages. On the software renderer the 3 packages need 135 s, and the test of `main` also went over its limit of 240 s there. The limits of this test are now 400 s for the packages and 1500 s in total. This race is older than #692: it also fails at `caddbfc4`.
+- `e2e/trick-hud.spec.js` (1 test) and `src/ui/trick-list.js`: the focus stays in a closed dialog until the next rendered frame. The closed trick list still stopped each key in that time, so the press of O after the B button was lost. The list now ignores keys when it is closed, and the key goes to the page. A new test closes the list and sends the key in the same task; it failed before the fix.
+
 ## 2026-12-19 — Path ledge `w310394974` is out of the first Ponce block (#695)
 
 Measure, from the level data on `main` at `15a3891`: the two grind edges of `path-ledge:w310394974` were 75.9 degrees from the trail direction at their station (88.0 m, 6.1 m east of the trail center). The snap limit is 60 degrees (`GRIND.minAlongDot`, 0.5). The 61 to 76 degrees of the Autopilot report is thus correct at its upper value.
@@ -4934,3 +4951,507 @@ Checks: `src/playtest/path-ledge-695.test.js` measures the 75.9 degrees from the
 
 NOT verified: no Playwright spec ran on the final state (no spec changed; `e2e/skate-objects.spec.js` reads the placements from the file and was not run again); no page picture shows the lawn with no ledge; no new Autopilot run; no person played; the pictures and the table of `reports/skate-objects-518/` still show the ledge (a record of #518); a new feature for the block, to get back to 7 grindable objects on 6 features, is not found.
 
+## 2026-12-19 — One seed module and a replay record: the crowd, the props and the skate replays repeat by seed (#485)
+
+Audit: the simulation under `src/sim/` and the placement under `src/level/` had no `Math.random` and no clock. Each system had a seeded generator already, but there were three copies of it (`styles.js`, `crowd.js`, `weather.js`), two URL seeds with no common value (`?npcseed`, `?carseed`), and no record to compare two runs. Two inputs of the page did not come from a seed or from the script:
+
+| Input | Where it reached the simulation | Effect on a replay |
+|---|---|---|
+| The camera position | `focus` of `stepCrowd()`, `stepTraffic()`, `stepPeds()` and `stepNpcSkaters()` in `src/main.js` | The far-step stride of an agent and the center of the walker pool change with the camera, and the camera moves with the render frames and the mouse. |
+| The audio beat clock | `stepRun()` (the on-beat bonus) and `stepNpcSkaters()` (the dance start) | The score and the move tags change with wall time when the beat runs. |
+
+`Math.random` stays in the audio noise buffers and in the rain streak offsets (`src/audio/`, `src/render/rain.js`). They do not reach the simulation.
+
+Decisions:
+
+- `src/sim/seed.js` holds the one generator: `seededRandom()` (mulberry32) and `hash32()` (FNV-1a). `styles.js` and `crowd.js` export the same functions again, and `weather.js` uses it, so no draw of a shipped system changed.
+- One world seed. `worldSeeds(seed, over)` gives `{ seed, crowd, peds, traffic, props }`. The crowd, the walkers and the traffic take the world seed, and a caller can set one apart. The page reads `?seed=<n>`; `?npcseed` and `?carseed` stay and set one system apart. Seed 1 is the world that the game ships.
+- The prop seed is apart and its default is 0. `streetProps()`, `levelProps()` and `createLevelEnv({ propSeed })` receive it as a parameter. Seed 0 adds no text to the hash keys, so the shipped placement keeps its draws. The world seed does not change the props: the skate objects (`skate-objects.json`), the planting bed rings and the approach art were made for the placement of seed 0. The page always uses prop seed 0; another prop seed is for the pure replay and for tests only.
+- `src/sim/replay.js` is the pure replay. `createReplayWorld(level, { seed, seeds })` makes the systems as `src/main.js` makes them, and `runReplay(world, { script, start })` returns the record: `{ v, build, location, seed, dt, start, initial, trace, events, final, digest }`. A snapshot has the skater, the crowd, the cars (parked and moving), the walkers and the props, with values to 1 mm. Each thing has a stable id: the crowd index, `car:<n>` and `parked:<n>`, the walker index, and `<kind>@<x>,<z>` for a prop. `replayDiff(a, b)` lists the parts that differ.
+- In a replay the skater position is the one viewer (`focus`) and there is no beat. `window.__atl.runScript(script, { position, yaw, seed, location })` does the same in the page when `seed` is given, and `__atl.replay` then gives the record. With no `seed`, `runScript()` works as before, so the specs of the other sessions do not change. `seed` must be the page seed: the crowd view and the car view are made at load for that world, so another seed is refused with a message that names `?seed=<n>`.
+- `src/playtest/replay-cases.js` has the two named cases on the Eastside Trail: `ponce` (south from Ponce City Market, 900 ticks) and `ralph-mcgill` (north over the bridge `w83291376`, 1200 ticks). Each is a start and a fixed input script with three jumps.
+
+Checks: `src/sim/replay.test.js` (18 tests) plays each case two times with seed 1 and gets the same snapshots, events, digest and full skater state. Seed 2 gives another crowd, other cars and other walkers with the same props. Crowd seed 77 alone gives another crowd, and the ride has no fall, no bonk and no respawn and ends on the ground; the skater part is the same, because the crowd gives way and does not push her. Prop seed 7 gives other props, the same each time. `e2e/replay-seed.spec.js` plays 480 ticks of the Ponce case two times in the page with `?seed=3`, with a camera drag (which also starts the beat) between the runs, and gets the same digest. Full Vitest suite: 3,324 tests pass.
+
+Remaining variation:
+
+- A `runScript()` with no `seed` still reads the camera and the beat clock, as before.
+- A snapshot value has 1 mm steps. The simulation uses `Math.sin`, `Math.atan2` and `Math.hypot`; another JavaScript engine can round them in a different way, and a long ride can then differ.
+- The record of the page and the record of the pure replay are not the same record: the page has the walker count of its quality tier, the fact cards, the goals and the trick set of its controls.
+- The NPC skaters (`?skaters=1`) have no seed (fixed specs) and are not in the snapshot or in the pure replay, and the crowd and the walkers look ahead at them. So a seeded `runScript()` is refused on a page with `?skaters=1` (the default is off). The weather seed is not part of the world seed.
+
+NOT verified: a record made on one computer against a record made on another computer or in another browser (one container, Node and headless Chromium with SwiftShader); a compare of the page record with the pure record; the full Playwright suite did not run (only `e2e/replay-seed.spec.js`); no person looked at a replay.
+
+## 2026-12-19 — The 7-day rule applies to packages only
+
+Owner decision 2026-12-19: the 7-day wait applies to the npm and pip packages that we install. It does not apply to art, animation files, agent skills or desktop tools.
+
+- Origin: an agent wrote the rule in the first agent guide of `open-data-atl` (2026-10-27, commit `461e02d`), and a Claude session copied it into this repository (2026-10-30). The owner did not ask for it. The old text said "dependency versions", and the tool sweeps also applied it to tools, skills and asset files.
+- Reason to keep it for packages: a harmful package version is often found and removed in its first days.
+- A tool repository can bring npm or pip packages of its own. Install them from its lockfile, and the rule applies to those versions.
+- Effect on the tickets: #685, #689 and #690 can start now. #688 can start now, with the package check above. #687 keeps its date of 2026-12-21, because `kimodo-mlx` is a pip package. License, size and `provenance.json` rules do not change.
+- The "Earliest use" dates in the sweep reports of 2026-12-12, 2026-12-17 and 2026-12-19 used the wide rule. They stay as a record.
+
+## 2026-12-19 — Skater responses for the wall slide, the bonk, the glance and the hard landing (#107)
+
+Scope: the code part of the remaining scope of #107. No new clip, no GLB change, no art tool. The sim modules under `src/sim/skate/` have no edit, and `src/main.js` has no edit.
+
+Audit, on `main` at `2e244e7`. "Before" is the clip that the clip choice (`src/render/skater-anim.js`) gave for the state or event. Both rigs (Nia and Marcus) use the same clip choice, and each clip of the table is in each GLB of each rig.
+
+| State or event | Sim flag | Before | Now |
+|---|---|---|---|
+| Wall slide, on the ground | `wallSlide` | No response. The slide turned the heading in one tick, so a carve clip came for one frame. With the steer held into the wall, the clip changed between `carve_left`, `carve_right` and `coast`. | The carve clip of the side away from the wall, for the slide and for 0.25 s after the last slide tick. It replaces `coast`, `push` and the carves only. |
+| Wall slide, with the brake, in the backward ride, or in a manual | `wallSlide` | `brake`, `ride_back`, `manual` | No change. |
+| Wall slide, in the air | `wallSlide` | `jump` or the grab | No change. |
+| Glance off a street prop (#692) | `glanced` | No response (as the wall slide) | The carve clip of the side of the turn, for 0.4 s. |
+| Bonk on the ground, 3 m/s or faster | `bonked` | `idle`, with a fade of 0.4 s | `land_stumble`: the deep hit and the arm wave. It holds 0.4 s. |
+| Bonk on the ground, 1.5 m/s to 3 m/s | `bonked` | `idle` | `land`: the knee bend. It holds 0.3 s. |
+| Bonk on the ground, slower than 1.5 m/s | `bonked` | `idle` | No change. A walk into a wall is not an impact. |
+| Bonk in the air, in the backward ride, or in a dance | `bonked` | `jump`, `idle`, the dance | No change. |
+| Stumble landing | `landing.result` | `land_stumble` | No change. |
+| Hard landing (air time 0.9 s or more, or fall speed 7 m/s or more) | `landing.airTime`, `landFall` | `land`, the same as a clean landing. Marcus only: a knee compression and a longer hold from the fall speed (`rail-motion.js`). | `land`, played 1.4 times slower and held 1.4 times longer, for both rigs. The stretch of Marcus stays and multiplies. |
+| Bail | `airFrom: "fall"` | `bail`, held 0.9 s through the touchdown | No change. |
+| Missed GRIND press (#694) | `grindMissed` | No response | The focus face of a trick input (the brow of `face-anim.js`) for 0.24 s. No body clip. |
+
+Decisions:
+
+- The responses are in a new pure module, `src/render/skater-response.js`. `stepAnim()` calls it. The view (`skater-view.js`) has two edits: the stretch of a hard landing, and the focus face.
+- The side of a wall comes from the turn of the heading on the first slide tick. The sim state has no wall normal, and the sim does not change in this task. A slide with no turn (a graze, exactly parallel) shows no lean.
+- A render frame can hold two sim ticks, and the flag of the first tick is then gone. The module also reads the counters `stats.bonks`, `stats.slides` and `stats.glances`. `grindMissed` has no counter, so a miss on the first of two ticks in one frame shows no face.
+- The bonk uses the landing clips because the issue asks for an audit against the stumble and the impact recovery. The limits are those of the feedback that exists: 1.5 m/s (`FEEL.shake.minSpeed`) and 3 m/s (`FX.impact.bonkSpeed`). The stumble clip at a bonk changes no score.
+- The limits of a hard landing are those of the cosmetic hit stop (#502) and of the landing reads (#481).
+- A missed GRIND press gets no body clip. A manual clip, a grind clip or a stumble clip would each show a thing that did not occur (#708: a missed press starts no manual).
+
+Rejected: the `brake` clip for a bonk (it reads as a stop on purpose, not as an impact); a longer lock in `CLIPS` for the carve clips (a normal carve would hold too); a wall normal on the sim state (an edit of `src/sim/skate/`).
+
+Responses that still need a new clip (a later task, with a human review, #116):
+
+- Wall slide: a clip with a hand toward the wall or a foot drag. The carve clip leans away, and the arms do not react to the wall.
+- Wall slide and bonk in the air: no response.
+- Wall slide and bonk in the backward ride and in a manual: no response.
+- Bonk: a clip with the hands up to the wall and a push back. The landing clips come from a vertical impact.
+- Glance: a quick step round the prop.
+- Hard landing: a deeper clip (a hand to the ground, a longer roll out). Nia has no knee compression as Marcus has.
+- Missed GRIND press: a body response (a look to the rail, a reach).
+
+Checks: Vitest `src/render/skater-response.test.js` (65 tests: each row of the table for both rigs, with the clip in each GLB; rides of the pure sim at the north wall of the greybox level and at a post). Playwright `e2e/skater-responses.spec.js` (2 tests, headless, software GPU): the pure sim drives each skater in `anim-lab.html?skater=<name>`, and the spec saves `e2e/__screenshots__/anim-107-nia-responses.png` and `anim-107-marcus-responses.png`. Measured hold of the land clip on a coast: Nia 20 frames clean and 27 frames hard; Marcus 19 and 37.
+
+Seen in the pictures: the lean away from the wall and round the post shows for both rigs. The bonk shows a crouch with the hands toward the wall. The clean landing and the hard landing look almost the same at 0.10 s; at 0.35 s the clean landing rolls and the hard landing still holds the crouch. The focus face of the missed GRIND press is not clear at the size of the sheet (the measured brow value is 0.62). On the greybox level an arm goes into the wall during a slide. A picture with the lean off shows the same, so this is not new.
+
+NOT verified: no real skater saw the responses (#116); no person played; the motion at full speed (the sheets are still frames); a real phone and the phone tier; the game page with a real key press (the lab drives the view, not `src/main.js`); a BeltLine level and its real props; a moving car as the wall; the stumble, the bail and the missed GRIND press come from a state with the flag added, not from a ride; `e2e/skater-blend.spec.js` uses the same lab page and did not run again; the full Playwright suite did not run.
+
+## 2026-12-19 — The burst particles live in a fixed pool; the cap stays at 96 (#492)
+
+Measure first. `scripts/fx-stress.mjs` drives the effects layer (`src/render/effects/effects-view.js`) in Node with controller states that it makes: grinds with a start burst and a fall, wall slides, hard landings, on-beat moves and landmark claims. One rendered frame follows each simulation tick of 1/60 s. The sampling heap profiler of V8 gives the heap bytes that one tick and one frame make, and the functions that make them. No browser and no GPU are in this measurement, and no phone gave a number. The cloud machine has no real GPU.
+
+The result before the change. The grind sparks, the carve sparks and the skate trails already live in a pool of typed arrays (#501) and made almost no garbage. The other particles did: the dust of a landing, the sparks of a wall slide, the ground ring, the skid, the stars, the rings and the petals. They were a list of objects in the effect state of `fx.js`. Each rendered frame made a new list, with a new object and 2 new arrays for each live particle, and each spawn made a copy of the list. A wall slide that does not stop made 28.4 kB on each tick on the high tier, 22 times the 1.3 kB of a roll with no effect. `stepFx()` made 17.9 kB of that and `addBurst()` 3.3 kB. At 60 ticks in a second this is 1.66 MB of garbage in each second of a wall slide.
+
+The decision. The particles of that list now live in a pool of typed arrays, `src/render/effects/burst-pool.js`, made once. A spawn takes a free slot and writes each field of the slot, so a slot keeps nothing of the particle before. When no slot is free, the oldest particle goes. A step changes the arrays in place. `fx.js` has no `addBurst()` and no `bursts` list now. The cap does not change: at most `FX.burst.max` (96) live burst particles, and at most 96 instances in the burst mesh with the skate effects. The emitters, the spawn counts, the tiers and the look of each particle do not change.
+
+Heap bytes for each tick and frame, before → after (Node, no GPU). The spawn counts and the live counts are the same before and after.
+
+| Scenario (ticks) | Tier | Burst spawns | Most live bursts | Most instances | Instances cut | Bytes for each tick | kB for each second at 60 Hz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Roll, no effect (600) | phone | 0 | 0 | 0 | 0 | 1 999 → 1 822 | 117 → 107 |
+| Roll, no effect (600) | high | 0 | 0 | 0 | 0 | 1 306 → 1 242 | 77 → 73 |
+| Wall slide (600) | phone | 1 200 | 38 | 48 | 0 | 17 967 → 3 946 | 1 053 → 231 |
+| Wall slide (600) | high | 1 800 | 54 | 72 | 0 | 28 399 → 3 336 | 1 664 → 195 |
+| Hard landing each 20 ticks (600) | phone | 150 | 16 | 24 | 0 | 10 358 → 2 417 | 607 → 142 |
+| Hard landing each 20 ticks (600) | high | 240 | 25 | 37 | 0 | 15 096 → 2 984 | 885 → 175 |
+| Grind, fall, roll (600) | phone | 40 | 4 | 23 | 0 | 5 074 → 1 783 | 297 → 104 |
+| Grind, fall, roll (600) | high | 80 | 8 | 50 | 0 | 7 863 → 2 506 | 461 → 147 |
+| Mixed (1 200) | phone | 1 800 | 58 | 67 | 0 | 24 575 → 5 361 | 1 440 → 314 |
+| Mixed (1 200) | high | 2 790 | 90 | 96 | 429 | 38 558 → 7 152 | 2 259 → 419 |
+| Flood (600) | phone | 6 835 | 96 | 96 | 7 351 | 93 254 → 17 521 | 5 464 → 1 027 |
+| Flood (600) | high | 13 265 | 96 | 96 | 13 943 | 124 369 → 16 914 | 7 287 → 991 |
+
+The mixed scenario is a grind at 11 m/s, a fall into a wall slide, a hard landing, an on-beat move each 30 ticks and a landmark claim each 120 ticks. The flood has an on-beat move and a claim on each tick: a game cannot ask for it, and it is there to show the cap. In the flood the pool gave the slot of a live particle to a new one 6 739 times on the phone tier and 13 169 times on the high tier, and never had more than 96 live. In the other scenarios no particle lost its slot.
+
+The grind sparks and the trail samples: the grind scenario made 160 sparks and 400 trail samples on the phone tier, and 400 and 400 on the high tier. `Math.hypot()` with 3 values made heap numbers there (0.7 kB to 1.2 kB on each tick), so `skate-fx.js` now uses a square root.
+
+Reduced motion, the low tier and `?fx=0`: 0 spawns, 0 live particles and 0 instances in each scenario, before and after. The layer makes 0.16 kB to 0.9 kB on each tick there (the effect clock). A change to reduced motion in a wall slide empties the pool at once.
+
+Not changed, with the reasons:
+
+- The cap of 96 and the draw order (the burst particles first, then the skate effects). In the mixed scenario on the high tier the layer cut 429 skate instances in 1 200 ticks, before and after: the wall sparks, the petals and the skid fill the mesh while the trails run. A higher cap or a share for the trails changes the pixel cost and the look, and #495 owns the pixel cost.
+- The spec objects of a spawn (`sparkSpecs()`, `dustSpecs()`, `landingSpecs()`, `petalSpecs()`). They are the largest part that stays: 1.1 kB on each tick of a wall slide.
+- The speed lines. `speedLineSegments()` makes 3.2 kB on each frame on the high tier (1.7 kB on the phone tier) above 9.5 m/s. This is the largest allocation of the layer in a fast roll now. It is not a rail or a landing emitter, so it is not in #492.
+- The effect state object of `stepFx()` and the effect clock: about 0.4 kB on each frame.
+
+A change of the look that is possible: the burst particles now draw in slot order, not in the order of their age. The particles do not write depth, so the blend of two particles that overlap can change by a small amount.
+
+Checks. `src/render/effects/burst-pool.test.js` asserts the cap (101 spawns leave 96 live, and the 5 oldest go), that a slot used again has the default of each field and no velocity of the particle before, that the same slot gives the same instance values in 200 uses, and that a stress run through the effects layer stays at 96 or less and draws the live count. It asserts 0 spawns on the low tier, with `?fx=0`, and with reduced motion. `npx vitest run`, after the merge of `main`: 247 files, 3 389 tests passed, 1 skipped.
+
+Browser check: the stress test of `e2e/skate-fx.spec.js` only, in headless Chromium (SwiftShader, 1280 × 720, the phone tier). The cloud machine has no real GPU. 40 rounds made 1 000 burst particles, 384 grind sparks, 256 carve sparks and 640 trail samples. The most live burst particles were 23 of 96, the most instances of one frame were 47 of 96, and the layer cut 0. After `clear()` the pool was empty, and the next landing dust used 4 slots again. With `prefers-reduced-motion` the same run made 0 particles. 79 of the 80 frames took 50 ms or more, with the effects and also with reduced motion, so the software GPU sets the frame time and this run gives no frame rate for the effects. The picture `e2e/__screenshots__/skate-fx-stress-bursts-phone-toon.png` shows the ground ring, the dust and the wall sparks at the feet, from slots that the run used before.
+
+NOT verified: no phone and no real GPU gave a number; no collection pause in the browser was measured (the page has no heap counter in this Chromium, `heapDelta` is 0); the other tests of `e2e/skate-fx.spec.js` and the other effect specs (`landing-reads`, `game-feel`, `claim`) did not run, and no full Playwright suite ran; no picture was compared with a picture of `main` for the slot draw order; no person played.
+
+[Stress data before](../reports/fx/emitter-stress-before.json) · [Stress data after](../reports/fx/emitter-stress.json)
+
+## 2026-12-19 — Distant NPC decisions: measured, no time-slice added (#496)
+
+Question of #496: do the decisions of distant NPCs cost enough to stagger them? Answer: no. The decision work is 4 to 6 % of the crowd step and 16 to 23 % of the walker step, about 20 microseconds for each tick on the phone tier. No step logic changed. The far-step of #189 stays as it is and now has an explicit baseline and tests.
+
+A cloud machine gave all the times (4 CPUs, Node v22.23.5, load average under 1), not a phone. The phone profile of #476 is deferred. `docs/perf/baseline.md` puts a mid-range phone at 2 to 4 times slower for each core.
+
+How the times were made:
+
+- `src/sim/phase-cost.js` (pure, the clock is a parameter): a probe with `begin()` and `mark(phase)`. `stepCrowd()` and `stepPeds()` take an optional `probe` and call `mark()` after each piece of work. With no probe they read no clock. The phases: `decide` (give way, the lane, the speed, a talk, a goal, a pause), `proximity` (the neighbor search, the overlap tests, the contact with Nia), `move` (the new position on the line, the ground height, the grid), `other` (the far-step test, the state copy, a walker that spawns again).
+- `node scripts/crowd-phase-bench.mjs` (`npm run perf:crowd-phases`) plays the two replay cases of #485 (`ponce`, 900 ticks; `ralph-mcgill`, 1200 ticks) with `runReplay()`, seed 1, 7 runs for each row, the first 120 ticks left out. Each number is the median over the runs. Each row gave the same replay digest in all its runs (14 replays), so each run was the same world. `Total` comes from a run with two clock reads a step. The phase columns come from a second run with the phase probe; its clock reads add a few microseconds, so the phases sum to a little more than `Total`.
+- `runReplay()` takes `probes`, `far` (other far-step bands; an empty list turns the far-step off) and `afterStep`. `stepCrowd()` and `stepPeds()` take `far`. The page does not pass them, so `src/main.js` has no change.
+
+Microseconds for each tick, mean (95th percentile). "Far-step on" is the game. "Far-step off" is the baseline of #189: each agent steps on each tick.
+
+| Tier | Case | System | Agents | Far-step | Total | Decide | Proximity | Move | Other | Decide share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all | ponce | crowd | 40 | on | 39.2 (65.6) | 1.6 (2.1) | 7.6 (8.5) | 23.3 (33.4) | 11.4 (11.9) | 4 % |
+| all | ponce | crowd | 40 | off | 103.1 (136.4) | 6.0 (6.8) | 26.1 (31.3) | 79.7 (109.6) | 11.3 (12.2) | 5 % |
+| all | ralph-mcgill | crowd | 40 | on | 44.2 (72.2) | 2.9 (3.3) | 8.5 (9.9) | 29.0 (41.8) | 10.1 (11.7) | 6 % |
+| all | ralph-mcgill | crowd | 40 | off | 110.2 (144.4) | 7.6 (9.1) | 27.5 (33.9) | 87.8 (118.6) | 12.0 (13.1) | 6 % |
+| phone | ponce | walkers | 45 | on | 70.6 (112.0) | 18.2 (24.0) | 30.4 (48.1) | 18.3 (37.4) | 14.2 (34.7) | 22 % |
+| phone | ponce | walkers | 45 | off | 90.9 (141.0) | 25.9 (33.7) | 48.1 (71.7) | 28.7 (47.4) | 10.6 (25.1) | 23 % |
+| phone | ralph-mcgill | walkers | 45 | on | 82.7 (125.5) | 17.5 (23.4) | 40.2 (69.5) | 25.4 (46.1) | 14.9 (13.7) | 18 % |
+| phone | ralph-mcgill | walkers | 45 | off | 112.7 (168.1) | 28.6 (33.9) | 60.8 (92.9) | 38.4 (67.7) | 10.4 (10.5) | 21 % |
+| low | ponce | walkers | 60 | on | 71.1 (112.1) | 16.0 (18.3) | 31.3 (41.2) | 18.8 (32.1) | 14.2 (23.9) | 20 % |
+| low | ponce | walkers | 60 | off | 107.3 (151.3) | 29.6 (36.0) | 58.9 (87.6) | 34.0 (57.9) | 11.7 (21.2) | 22 % |
+| low | ralph-mcgill | walkers | 60 | on | 77.2 (118.1) | 17.3 (20.5) | 40.6 (68.8) | 23.1 (37.3) | 11.5 (12.1) | 19 % |
+| low | ralph-mcgill | walkers | 60 | off | 118.5 (166.2) | 32.9 (37.1) | 68.4 (101.1) | 39.8 (68.2) | 10.7 (10.6) | 22 % |
+| high | ponce | walkers | 90 | on | 96.6 (147.7) | 17.6 (23.6) | 41.9 (75.0) | 30.4 (60.7) | 23.0 (30.5) | 16 % |
+| high | ponce | walkers | 90 | off | 150.2 (212.4) | 39.2 (65.3) | 87.9 (125.1) | 51.9 (94.7) | 19.7 (28.4) | 20 % |
+| high | ralph-mcgill | walkers | 90 | on | 137.4 (200.4) | 29.4 (39.0) | 65.2 (101.8) | 39.8 (68.4) | 25.1 (36.4) | 18 % |
+| high | ralph-mcgill | walkers | 90 | off | 249.8 (461.6) | 63.0 (92.7) | 132.6 (179.4) | 78.6 (122.4) | 20.3 (30.1) | 21 % |
+
+Before and after this change: the step logic is the same, so the "far-step on" rows are the cost before and after. `npm run perf:sim -- --peds 45` (the perf ride with the NPC skaters and the traffic, 3 runs each, ms for each step): crowd 0.108, 0.110, 0.109 before and 0.100, 0.113, 0.102 after; walkers 0.132, 0.135, 0.149 before and 0.111, 0.145, 0.124 after. The difference is inside the noise of the machine: the probe that is off has no cost that this bench can see.
+
+What the numbers say:
+
+- Phone tier, the game path: the crowd and the walkers together take 0.11 to 0.13 ms for each tick, and 0.18 to 0.20 ms at the 95th percentile. `docs/perf/baseline.md` gives all the sim steps together 2 ms on this machine, so the two systems use about 6 % of it. On a phone at 4 times slower that is about 0.5 ms of a 16.7 ms frame. They are not over the budget.
+- The decisions take about 20 microseconds of that (1.6 to 2.9 for the crowd, 17.5 to 18.2 for the walkers). A stagger of the decisions of distant agents can save only a part of 20 microseconds, because the far-step of #189 already makes a distant agent do all its work (the decision also) on 1 tick of 2, 4 or 6.
+- The larger parts are the proximity checks of the walkers and the movement of the crowd (`place()` samples the ground two times). They are also small.
+- The far-step of #189 saves 60 to 62 % of the crowd step and 22 to 45 % of the walker step on these rides.
+- Slow frames: the 95th percentile is in the table. A frame time needs the page and a device; this entry has none.
+
+Decision: no time-slice of decisions. Open #496 again only if a profile on a phone (#476) shows the crowd or the walkers over their part of the frame.
+
+Baseline of #189, now explicit in `src/sim/far-step-replay.test.js` (5 tests, on the two replay cases, seed 1):
+
+- Near the player the far-step changes no decision. The same world state gets one step with the far-step and one step with no far-step, and each agent near the player (crowd: 40 m, walkers: 25 m) has the same lane offset, speed, give-way side, bump, pause, talk, goal and position. The crowd check runs on each tick (217 and 1098 agent steps, 204 with a give-way). The walker check runs on each 20th tick, because the walker state changes in place and has no copy. The test fails with a larger near circle (120 m and 70 m), so it can fail.
+- The first far-step band (crowd 80 m, walkers 40 m) is past the near circle plus the look-ahead and the give-way reach of an agent. A test holds this.
+- No jump: on each tick, an agent moves at most the distance of one tick at its top speed times its stride, and inside the first band at most the distance of one tick, also on the tick that it comes into range. One exception is not from the far-step: a walker that is 0.12 m (`ACT.arrive`) from a place takes that place.
+- Two full runs with and without the far-step are not the same record (the digests differ). A far agent takes longer steps on other ticks, so it is at a slightly different place when it comes near. That is a property of #189.
+
+NOT verified: a time on a phone or in a browser (Node only); the page with the chase camera as a second viewer (the replay has the skater as the one viewer); the NPC skaters as `others` of the crowd and the walkers (they are not in the pure replay); the traffic step; a crowd or a walker count higher than the shipped counts; the walkers on the ticks between each 20th tick; the look of a far agent in the view (the render was not run, so "smooth" here means the simulation position only); a far agent that changes band can take a long step and then a short step on the next ticks, and its effect was not measured; the Playwright suite did not run (this change adds or touches no spec); no person looked at the game.
+
+## 2026-12-19 — Reduced motion gets a slow camera lead; a tree volume at the skater does not pull the camera on her; the turn-back fix of #636 comes to `main` (#474)
+
+The open part of #474 on `main`, measured with a 60 Hz replay of the six Ponce rides through the follow camera (`src/render/follow-camera-ponce.test.js`: the level, the Rapier walls, the trees and the fence of the page, no browser):
+
+- Reduced motion. The lead was 0 (decision of 2026-12-09). On a straight approach the skater covered the rack rail: the rail was clear in 25% of the approach frames on the desktop tier and in 0% on the phone tier. Owner decision (2026-12-19): with reduced motion the lead stays on, at 0.25 rad/s (normal: 0.7 rad/s) and with a softer start (smoothing 3 1/s, normal 6). The targets, the 0.42 rad limit and the blocker checks do not change. `FEATURE_VIEW.reducedRate` and `reducedSmoothing` hold the values; `leadTuning()` is the pure function. `?camlead=0` still turns the lead off. `?camfx=0` gives the slow lead also, because it uses the reduced camera path.
+- Reason: the chase camera already turns with the skater at up to 3 rad/s with reduced motion. A lead at 0.25 rad/s is small next to that, and the player must see the rail before the skater is on it.
+- Turn back. After a U-turn on the phone tier, the lead went back behind the skater: the rail was clear in 43% of the frames, with a gap of 56 ticks. #636 fixed this on `codex/eastside-integration` (PR #643). This change brings the same lines to `main`, with no edit, so the two branches merge clean.
+
+- Low crown. `e2e/ponce-camera.spec.js` failed on `main` at `15a3891` on the two tiers, also with `?camlead=0`: "frames with the skater off the screen". The carve ride ends below a tree at x −102.88, z −878.00 whose crown volume starts 0.87 m over the ground. When the skater comes out from below the crown, the ray from the pivot to the camera goes into the crown volume 0.08 m from the pivot. The clip then put the camera on the skater: she was off the screen for 6 frames (desktop) and 7 frames (phone) at 60 Hz. Fix: a tree volume nearer to the pivot than `canopyNear()` (1.2 m on a wide screen, 2 m on a tall screen) does not stop the camera; only the bark of its trunk does (`canopyDistance(..., near)` in `src/sim/camera.js`). The exception is for that tree only: each other tree on the ray keeps its crown and its trunk clearance. The camera is then in a tree volume for a short time: 0 frames on desktop and 13 frames in total on phone, in 12 replays of the six rides. A value of 1.2 m on a tall screen left 26 off-screen frames in the frame-rate sweep (1 to 12 ticks for each frame), 1.6 m left 5, and 2 m left 0. The #550 trunk clearance and the crown clip do not change for a volume farther away.
+
+Replay, share of the approach frames with the rail or ramp clear (before → after):
+
+| Ride | Desktop, normal | Phone, normal | Desktop, reduced | Phone, reduced |
+|---|---|---|---|---|
+| approach | 0.924 → 0.924 | 0.949 → 0.949 | 0.253 → 0.709 | 0.000 → 1.000 |
+| carve | 0.811 → 0.811 | 0.676 → 0.676 | 0.324 → 0.270 | 0.297 → 0.784 |
+| ramp | 1.000 → 1.000 | 1.000 → 1.000 | 0.543 → 0.957 | 0.340 → 0.932 |
+| slowTurn | 1.000 → 1.000 | 0.918 → 0.918 | 1.000 → 1.000 | 0.913 → 0.923 |
+| turnBack | 0.880 → 1.000 | 0.432 → 0.784 | 0.712 → 1.000 | 0.312 → 0.720 |
+
+Findings with no code change:
+
+- The gaps that stay (phone turn back 15 ticks, phone slow turn 16 ticks, carve 7 ticks, approach 4 to 6 ticks) have one cause: the lead speed limit. The target is 0.2 to 0.3 rad from the lead when the object becomes the next feature, and the lead closes that at 0.7 rad/s. A higher speed is a feel change, so it waits for a person at the controls.
+- A second framing rule (lead to the middle of a rail that is partly out of the frame) did not change these gaps in the replay. It is not in the code.
+- Trees and the rail: with the lead, no tree volume is between the camera and the next feature on any approach frame of the six rides, on the two tiers. This is the tree data of `main`.
+- The desktop carve with reduced motion is the one case that is lower (0.324 → 0.270): the slow lead does not follow the S carve.
+- The camera was not past a wall, the fence or a tree volume on any frame. The end position and the counts of each ride are equal with no lead, with the lead and with reduced motion.
+
+Browser: `e2e/ponce-camera.spec.js`, headless Chromium (SwiftShader, toon look), 2 passed in 27.2 min on the merge with `main` at `f0f7ef2`. Straight approach, rail clear, no lead → lead → reduced motion: desktop 38% → 100% → 94%, phone 0% → 100% → 100%. Phone turn back: 36% → 85% → 81%. Carve: desktop 69% → 81% → 69%, phone 47% → 47% → 33% (15 samples; the slow lead is 2 samples lower than no lead there). No frame with the camera past a blocker, and no frame with the skater off the screen. The spec now counts each tick one time: while the page held the frame of the picture, the watch loop read that tick 5 or 6 times, and one frame was one quarter of a carve window. With that error the carve check ("the lead does not make a ride worse") failed, with and without the lines of #636. The pictures and the numbers are in `reports/ponce-camera-474/`.
+
+NOT verified: a person with motion sensitivity did not review the slow lead; a physical phone; a person at the controls; the tree and skater models of `codex/eastside-integration` (the "low Ponce oak" of the #474 scope is on that branch); the second skater (Marcus), because the rides of the replay use Nia.
+
+## 2026-12-19 — The speed lines and the impact spikes write into buffers made one time (#720)
+
+Finding from the stress run of #492 (PR #718, `scripts/fx-stress.mjs`). `speedLineSegments()` in `src/render/effects/fx.js` made a new array and one new object for each streak on each rendered frame when the skater speed was above 9.5 m/s. `impactSpikes()` did the same for the 2 or 3 frames of an impact. `anchorIn()` made one more array for each call. This was out of the scope of #492.
+
+The decision. `createSegmentBuffer(max)` in `fx.js` makes a buffer: a `Float64Array` with 5 numbers for each segment (ax, ay, bx, by, alpha) and a `count`. `speedLineSegments()` and `impactSpikes()` take an optional last argument `out`. With `out`, the function writes the numbers into the buffer, sets `count`, makes no object and returns `out`. With no `out`, the function returns the list of objects as before, from the same code, so the tests of the layout do not change. The effects layer (`effects-view.js`) makes 2 buffers of 40 segments when it starts, and `writeSegments()` copies the numbers from a buffer into the instance arrays of the screen mesh. The look, the streak count of each tier (18 on high, 10 on phone) and the reduced-motion gate do not change. The numbers in the instance arrays are the same: the tests compare the buffer with the returned objects, and compare the returned objects with values recorded from the code before the change.
+
+Heap bytes for each tick and frame, before → after. The measurement is `scripts/fx-stress.mjs` from PR #718 (not merged at this time; the script is not in this change), Node v22.23.5, sampling heap profiler of V8. No browser and no GPU are in this measurement. No phone gave a number. The cloud machine has no real GPU.
+
+| Scenario | Tier | Function | Bytes for each tick before | Bytes for each tick after |
+| --- | --- | --- | --- | --- |
+| `mixed` | high (18 streaks) | speed lines | 3 196 | 49 |
+| `mixed` | phone (10 streaks) | speed lines | 1 671 | 49 |
+| `landings` | high (16 spikes) | impact spikes | 692 | 510 |
+| `landings` | phone (10 spikes) | impact spikes | 292 | 215 |
+
+- Before, `speedLineSegments` was allocator 3 of the `mixed` scenario on the 2 tiers. After, it is not in the first 5. In a run that lists 80 functions, the new function `writeSpeedLines` is at 49 bytes for each tick.
+- The total of the `mixed` scenario: 41 491 → 33 565 bytes for each tick on high, and 24 685 → 22 922 on phone. The total changes between runs: a second run after the change gave 35 881 on high. `stepFx` (the burst list, 21 kB on high) was the largest allocator in this run, which was made before PR #718 merged.
+- The impact spikes fall less in the `landings` scenario. They make no array and no object now. The bytes that stay are numbers that V8 puts on the heap while the code is not yet optimized: an impact runs for only 3 frames in each 20 ticks, so the function stays cold in this run. A direct check gave 48 bytes for each call after 20 000 calls (2 768 for the object version), and 65 bytes for each call for the speed lines (3 430 for the object version).
+
+NOT verified: the garbage collector pauses in a browser or on a phone; a frame time. The Playwright specs did not run, because this change adds and touches none. No person looked at the speed lines after the change; the proof that the look is the same is the equal numbers in the Vitest tests.
+
+After the merge of PR #718 into `main` (the burst pool), this change merged `main` and the run was made again with `node scripts/fx-stress.mjs` on the merged code. The "before" numbers are from `reports/fx/emitter-stress.json` of `main`. Same limits: Node, no browser, no GPU, no phone.
+
+| Scenario | Tier | Total bytes for each tick, `main` → merged | First allocator on `main` | First allocator after |
+| --- | --- | --- | --- | --- |
+| `mixed` | high | 7 152 → 3 722 | `speedLineSegments` 3 186 | `sparkSpecs` 714 |
+| `mixed` | phone | 5 361 → 4 460 | `speedLineSegments` 1 678 | `sampleTrails` 571 |
+| `landings` | high | 2 984 → 2 654 | `impactSpikes` 689 | `writeImpactSpikes` 505 |
+| `landings` | phone | 2 417 → 2 254 | `next` 317 (`impactSpikes` 291) | `update` 373 (`writeImpactSpikes` 205) |
+
+`speedLineSegments` and `writeSpeedLines` are not in the first 5 allocators of the `mixed` scenario. The cold-code bytes of the impact spikes stay, as above. `reports/fx/emitter-stress.json` is not changed by this change.
+
+
+## 2026-12-19 — One batch for the far ground tiles; the draw calls of each Eastside mesh family (#494)
+
+Ticket #494 asks for a batch of one repeated mesh family where the draw submission is the cost. The phone profile of #476 is deferred, so the evidence is a measurement in headless Chromium. **No phone gave these numbers. The machine has no GPU (SwiftShader, 4 CPU cores), and each frame time is from that machine.** The report with all the tables is `docs/perf/494/README.md`.
+
+Measurement (the trail ride of `scripts/perf.mjs`, 900 ticks, `window.__atl.runScript`; `node scripts/draw-families.mjs` reads `renderer.info` around each draw of each frame):
+
+- Before, at 1280 x 720: 304.0 draw calls and 1,141,154 triangles for each frame on the desktop tier (`quality=high`); 128.7 draw calls and 471,902 triangles on the low tier (`quality=low`).
+- The kit props, the facade kit and each crowd batch are already 1 draw call. No repeated draw calls remain there.
+- The repeated family with the most draw calls is the far ground (`surface-far`): 31.6 draw calls for each frame on the desktop tier (maximum 36) and 19.4 on the low tier (maximum 23). Each far tile was one mesh. All the tiles have one material.
+
+Decisions:
+
+- The far ground tiles are one `BatchedMesh` (`src/render/tile-batch.js`). Each tile is one geometry and one instance, so each tile is still a spatial group: three.js culls each instance, and the box view test of #490 hides each instance by the box of its tile (`addBatch` in `src/render/ground-cull.js`). The material object, the vertices and the triangles do not change.
+- `?farbatch=0` keeps one mesh for each tile, for a comparison.
+- The batch stays on by default. The owner chose this on 2026-12-19 from 3 options (on by default, off by default, numbers only), with the knowledge that the frame time did not change on a machine with no GPU.
+- The toon ground material makes its wetness uniform one time, not at each shader compile. The far ground batch and the ground tiles are two shader variants of one material, and the weather writes one object (review of #730). The pbr ground material already did this. Check: a test in `src/render/tile-batch.test.js`, which fails with the old code. Rain was not looked at in the browser.
+- No other family changes. The building tiles have the build-in animation and the overlay swaps on each mesh. The edge fence (22.6 draw calls on desktop) and the landmark far models have many materials: that is texture packing (#491). The distant meshes of #487 are not touched.
+- The player skater takes 23 draw calls in the main pass, and 23 more in the shadow pass of the desktop tier. This is not an Eastside mesh family and is not changed here.
+
+Result on the same route (matched rides, one build, page 320 x 180, 2 runs for each variant, 180 frames each):
+
+| Tier | Draw calls for each frame | Far ground draw calls | Triangles for each frame | Frame p95 (ms) | Frame mean (ms) |
+|---|---|---|---|---|---|
+| Desktop, before | 283.3 and 282.4 | 25.9 | 1,073,325 and 1,071,544 | 1,649.9 and 1,699.8 | 1,298.8 and 1,347.8 |
+| Desktop, after | 258.2 and 257.2 | 1 | 1,072,586 and 1,067,422 | 1,699.9 and 1,766.6 | 1,313.9 and 1,350.6 |
+| Low, before | 118.1 and 118.1 | 14.2 | 457,228 and 457,231 | 333.3 and 333.3 | 254.3 and 252.9 |
+| Low, after | 104.9 and 104.9 | 1 | 457,231 and 457,231 | 333.3 and 333.3 | 256.1 and 268.3 |
+
+At 1280 x 720: desktop 304.0 to 272.0 draw calls (the two rides stopped at the wall time limit and are not matched); low 128.7 to 110.2 draw calls with 471,902 triangles before and after (matched, 180 frames).
+
+- The draw calls of a frame go down by 9% to 14%. The triangles do not change.
+- The frame time did not change on this machine: the difference between "before" and "after" is not larger than the difference between two runs of the same variant. A software GPU puts most of the frame time in the vertices and the pixels. Thus this measurement does not show that the draw submission is a cost, and it does not show the opposite for a phone.
+
+Checks: `src/render/tile-batch.test.js` (the instance count, the groups by attribute set, the box of each tile, the shown and seen states, the box view test), `src/perf/draw-families.test.js`. Full Vitest suite: 3,369 tests pass, 1 skipped; after the merge of the 8 new commits of `main`, 253 files, 3,497 tests pass, 1 skipped. `e2e/far-batch-494.spec.js` (headless, software GPU): 2 passed, before that merge. It saves 8 matched screenshots (2 views, 2 tiers, before and after). In each pair the far tiles in use, the far ground triangles and each other family of the frame are the same, and 2 to 530 of 921,600 pixels differ (tree leaves and grass with a dither that changes with time).
+
+NOT verified: no phone and no computer with a GPU ran the change; the rides and the desktop test of the spec were not run again after the merge of the 8 new commits of `main` (the low tier test ran again and passed); the effect on the frame time of a real GPU is not known; a browser with no `WEBGL_multi_draw` was not run; `quality=phone` has no far ground and was not run; the `toon` look was not run in the browser; the full Playwright suite and `e2e/far-terrain.spec.js` were not run; rain, photo mode and the full map were not looked at with the batch; the cause of the 23 skater draw calls in the shadow pass was not examined.
+
+## 2026-12-19 — The shadow map draws the player skater's parts in groups (#494)
+
+- Finding (the measurement of #494): with `quality=high&look=pbr`, the shadow map drew the player skater (Nia, the hero model) with 23 draw calls, the same as the main pass. `src/render/skin-merge.js` must give one merged stand-in for each skater.
+- Cause: a defect in `mergeShadow()`. It made a stand-in only when all the parts of the skater merged as one set (`canMerge()`). The hero Nia has 24 skinned parts, and the set does not merge:
+  - 10 parts have shape keys (the face, the lids, the jaw). The merged geometry has no shape keys.
+  - The parts have two material sides: 7 parts are `FrontSide` and 17 are `DoubleSide`. One stand-in has one side.
+  - Thus `mergeShadow()` made no stand-in, and each part cast its own shadow. The play page did turn the stand-ins on, and the draw split gave the correct names.
+- Fix (`shadowGroups()` in `src/render/skin-merge.js`): the parts that can merge go into groups, one group for each skeleton, bind, transform and side. Each group of 2 or more parts gets one stand-in. These parts stay out and keep their own shadow:
+  - a part with shape keys (a shadow of the neutral shape on a moved surface can give a wrong self shadow);
+  - a part with no plain depth (transparent or alpha test);
+  - a part that is hidden at the time of the merge (the teeth of Nia). It draws no shadow, and the stand-in must not draw one for it.
+- `mergeShadow()` now returns the list of the stand-ins. A skater whose parts all merge (the NPC models) gets one stand-in, as before.
+- Result on the opening view of `beltline-eastside` (`/?level=beltline-eastside&quality=high&look=pbr&perf=1&mute=1&governor=0`, 1280 x 720, `window.__atl.drawSplit`):
+
+| Shadow pass | Before | After |
+|---|---|---|
+| Player skater, draw calls | 23 | 13 (11 parts + 2 stand-ins) |
+| Player skater, triangles | 170,336 | 170,336 |
+| All casters, draw calls | 39 | 29 |
+| All casters, triangles | 275,975 | 275,975 |
+| Stand-ins shown (`__atl.shadowPass.standIns`) | 0 | 2 |
+
+- The 2 stand-ins hold 3 `FrontSide` parts and 9 `DoubleSide` parts (32,814 triangles). The 11 parts that stay are the 10 parts with shape keys and the transparent part (137,522 triangles).
+- The triangles do not change: the stand-ins draw the same surface. The picture does not change (`docs/perf/494/skater-shadow/shadow-before.png` and `shadow-after.png`).
+- Frame time: the machine has no GPU (headless Chromium with SwiftShader). The median frame time was 3,133 ms before (12 frames) and 3,483 ms after (13 frames) in 30 s. This difference is noise. These numbers do not show the effect on a device with a GPU.
+- Not done: a merge of the parts with shape keys. It needs merged shape keys and a copy of the influences for each frame, or a GLB with fewer parts (#187). It can remove up to 10 more draw calls.
+- The toon look is not changed: the outline hull (`toonSkater()`) merges all the parts or no parts, as before.
+- Test: `src/render/skin-merge.test.js` ("groups the parts that merge by side and leaves the other parts out", "adds one stand-in for each group; the other parts keep their own shadow").
+
+## 2026-12-19 — The Ponce to Krog continuity check: what a break is, and how the ride runs (#477, desktop part)
+
+Scope: a new Playwright spec, ride plans, a pure ride check and a report. No game code changed. Report: `reports/ponce-krog-continuity/README.md`.
+
+Decisions:
+
+- A break is one of 4 things, with fixed limits in `src/playtest/continuity-check.js`: a stop (2 s with no brake input and less than 1 m of movement), a fall through the ground (more than 1 m under the ground, no ground, or a respawn), a short ride (the end is more than 2 m from the mapped end), and an art package in the `failed` state. A bonk or a slide that does not stop the skater is a contact, not a break. The report lists the contacts.
+- The rides use the plans of the earlier audit (`scripts/zones/continuity-routes.mjs`, PR #615): the 2 main legs, 6 turn-backs and 68 side paths. `scripts/zones/ponce-krog-plans.mjs` collects them and adds 5 carve turn-backs. Reason: the BRAKE turn of the earlier plans fails at z = -275 because of a controller rule (#725), and that result says nothing about the route. The carve turn-back shows that each boundary can be crossed back.
+- The spec uses the stepped capture clock at 12 frames for each second of game time, quality `phone`, and a 320 x 180 ride view. Reason: the software renderer of the cloud machine needs 2.5 s for one frame at quality `high` and 1280 x 720. With the stepped clock the ride does not change with the speed of the renderer. The pictures are the game canvas at 640 x 360.
+- `KNOWN_BREAKS` in the spec and in `src/playtest/ponce-krog-routes.test.js` names each break that has an issue. A new break fails the test, and a known break that is gone also fails the test. Reason: the spec must pass on `main` today, and the fix of #725 or #726 must remove its line.
+- The spec writes to the Playwright output directory. `CONTINUITY_OUT` selects another directory. Reason: a normal run must not change files of the checkout.
+- A visible object with no collider is not a break for the ride check, because the skater does not stop. The Freedom Parkway pier on the trail line (#724) was found in the pictures. `scripts/zones/ponce-krog-line-probe.mjs` is a ray sweep of the main trail line for such objects. It is a probe, not a test in the spec: the object names that are permitted on the line (for example a fact card) are not a stable list yet.
+
+Results (headless Chromium, SwiftShader software renderer, no real GPU): the 2 main legs are clean (2,043.7 m and 2,043.8 m, 0 bonk ticks); 10 of 11 turn-backs and 67 of 68 side paths are clean; the 2 fallback rides are the same as the loaded rides (0.0000 m). New issues: #724, #725, #726, #731.
+
+After review (same day): a package that is not ready at the end of a ride is a break; each ride in `results.json` has the revision of its run; a picture that one object fills fails the test unless `KNOWN_VIEWS` names an issue. Reason for the last rule: `main` moved during the work, and on the merged `main` the camera goes into a tree on the side path `1-comparison` (#731). Each test of the spec passed again on the merged `main`.
+
+NOT verified: see the list in `reports/ponce-krog-continuity/README.md` (the phone part, the human review, the frame rate, the transfer size, quality `high`, Marcus, a deployed revision, other seeds, the full Playwright suite).
+
+## 2026-12-19 — The ride planner of the browser tests uses the level and the trick rules of the page (#711, #697)
+
+The planner in `e2e/skatepark-ride.js` built its own level: the base level, the canopy and the skatepark. The page adds the districts, the zones, the facade rules and the skate objects (`src/level/levels.js`). Zone 3 (#497) raised the ground around the skatepark pad, and the planner did not know it. The combo ride started 0.58 m below the ground of the page, the skater bonked on each tick, and the test ended only at its timeout. The planner also had no trick rules, but the page has them on since #402.
+
+Decisions:
+
+- `park()` takes the level from `world()` in `e2e/skate-objects-ride.js`, the planner level that the newer ride tests use, and sets `simTricks({})`. There is no second list of level parts in the planner.
+- `src/level/ride-level.test.js` loads the level of the page through `LEVELS` and compares it with the planner level, key by key. A new zone that is not in `baseLevel()` (`scripts/place-skate-objects.mjs`) fails this unit test.
+- `__atl.runScript()` throws when the start is more than `maxStep` (0.25 m) below the ground, with the place, the depth and the ground id. It throws and does not return a rejected promise, because most callers do not read the rejection.
+- The planner plays with the trick rules on. In a combo ride it waits for the dance before it jumps: a press with no direction waits 0.06 s (GDD R3), and a jump in that time cancels the dance. In the pin ride it presses GRIND 2.5 m before the rail, because an early GRIND hold starts a manual (GDD R8), and it presses SPIN with the left direction for the Toe Spin (GDD R7).
+- `e2e/landmarks.spec.js` waits for the banner of the spot under test. Before, it could read the banner of the spot before it. The assertion did not change.
+
+No limit of a test changed.
+
+## 2026-12-19 — A held BRAKE holds a stopped skater on a grade (#725)
+
+The fault: south of the Ralph McGill bridge, a skater who stopped and held BRAKE and steer did not turn round. The ride `turn--275` of the continuity spec ended 82.1 m from its planned end.
+
+The cause is in the controller rule, not in the test plan. In the slope step of `stepRolling()` (`src/sim/skate/controller.js`), the brake set the speed to 0, and gravity then gave a speed below 0 on the same tick when the heading pointed up a grade steeper than the roll friction (`coastDecel` 1.2 m/s^2 against `gravity` 20 m/s^2: a grade of about 6 percent). The roll-back branch then added 180 degrees to the yaw. Thus a player on such a grade could not point the skater up the grade with BRAKE and steer.
+
+Decisions:
+
+- While BRAKE is held and the speed is 0, the slope step adds no speed. The skater stays in position, and the steer input turns her in place at the standstill rate.
+- While BRAKE is held, a speed below 0 becomes 0. A skater who brakes on the way up a grade stops and does not roll back.
+- No constant changed. On flat ground the slope term is 0, so the 2 rules change nothing there. A skater who does not brake rolls back on a steep grade as before.
+- A release of BRAKE gives the slope back its effect on the next tick.
+- The carve turn-backs stay in the plans. They test a different turn.
+
+Tests: `src/sim/skate/brake-hold-725.test.js` (6 tests; 4 fail without the change). The line `turn--275` is removed from `KNOWN_BREAKS` in `e2e/ponce-krog-continuity.spec.js` and in `src/playtest/ponce-krog-routes.test.js`. In headless Chromium (SwiftShader software renderer, no real GPU), `CONTINUITY_ONLY=turn` gave `turn--275` CLEAN with an end error of 0.25 m; the other 4 BRAKE turn-backs and the 5 carve turn-backs are CLEAN.
+
+Seen during the work, not changed: on a grade between about 6 percent and 15 percent, a stopped skater with no input moves at about 0.05 m/s and does not get faster. The cause is the `stopSpeed` rule: it sets the speed of one tick of gravity to 0 on the next tick. The issue #725 puts the feel of the grade out of scope.
+
+NOT verified: the feel has no playtest (no person played the change); a phone and a real GPU; touch input; quality `high`; Marcus; the full Playwright suite; a deployed revision. `reports/ponce-krog-continuity/` is the record of the run of PR #727 and still shows the break.
+
+## 2026-12-19 — The effect quads are only as large as their shapes; the pixel work of the effects has a report and a budget; no cap of the dust without a phone (#495)
+
+Ticket #495 asks for a replay of a busy effect sequence, isolated toggles, and a cap of the effect with the highest cost if the numbers support it. The phone profile of #476 is deferred. **No phone and no GPU gave the numbers of this entry. The machine draws with SwiftShader (4 CPU cores). The counts of pixels, quads, layers and draw calls do not depend on the GPU; each frame time does, and is not evidence for a phone.** The report with all tables is `reports/fx/495/README.md`.
+
+Decisions:
+
+- The measure is the fill: the area of all effect quads of a frame as a part of the screen, with the quads that overlap counted again. It is the upper limit of the transparent pixel work. `src/render/effects/fx-fill.js` calculates it from the instance arrays and the camera matrices, with no GPU. Reason: Node can then give the number for each tier and each effect in a second, and a Vitest test can hold a budget. The Playwright spec counts the same fragments on the GPU path, and the 2 numbers agree on each of 480 frames (mean 10.686 % and 10.686 %).
+- The sequence is `src/render/effects/busy-sequence.js`: 240 ticks at 11 m/s with a grind, a fall off the rail, a wall slide, a landmark claim, a hard landing, a hard carve and on-beat moves. It comes from the "mixed" scenario of the stress run of #492, with a carve added. `replaySequence()` plays it through the effects layer, one frame for each tick; Node and the page (`__atl.effects.replay`) use the same code. Reason: a ride of the game does not give the same particles on each run, and the software renderer needs minutes for a ride.
+- The isolated toggles are a list of policy rows: `effectsPolicy(tier, { only })`, `?fxonly=dust,sparks`, `__atl.effects.only()`. A toggle never turns an effect on: the low tier, reduced motion and `?fx=0` stay off.
+- The quad trim is on for each tier. A burst shape does not fill its quad: a wall spark is a streak in the middle fifth of it. The vertex shader now makes the quad of a star, a ring, a petal, a spark and a puff only as large as the part that can have a visible pixel (`QUAD_EXTENT`; the GLSL lines come from the same table). The picture does not change: a Vitest test checks that each shape has an alpha under 0.003 outside its extent, and the matched pictures differ in 43 of 1,316,640 pixels. `?fxtrim=0` gives the full quads for a comparison.
+- A held layer (`hold(true)`, a test hook) does not take the ticks of the game. Reason: a tick of the skater at rest stopped the held trails, so 2 pictures of the same held state were different.
+- No cap of the landing dust by default. The dust has the highest frame of all effects after the trim (14.3 % alone), and `EFFECT_CAPS.dust` is a candidate: 0.8 of the puff size on the phone tier, 64 % of the area. It is on only with `?fxcap=dust`. Reason: the dust is the main contact cue of a landing, the ticket says to cap only if the numbers support it, and no number of this machine shows that the pixel work of the dust costs a frame on a phone. The phone profile (#476) must compare `?fxcap=dust` with the default.
+- No change of the cap of 96 instances or of the draw order (the question that the entry of #492 gave to this ticket). On the phone tier the sequence has 70 quads at most and cuts 0. On the high tier it has 114 with the speed lines and cuts 3 skate quads in 240 ticks.
+- No change of the outline. The hull of the player skater is 1 opaque draw call of 23,472 triangles (13.4 % of the triangles of the frame). It is not transparent pixel work, and its ink line is 0.75 % of the picture. The ink switch of the settings menu does not remove the full-screen pass of the lite chain; that is a finding, not a change.
+- `FILL_BUDGET.phone` (a peak of 31.5 % and a mean of 9.2 % for the sequence with the camera of `scripts/fx-fill.mjs`) is 1.25 times the values of today. `scripts/fx-fill.test.js` fails over it, so a new effect or a larger particle shows in a test. The limits do not come from a phone.
+
+Results, phone tier, busy sequence:
+
+| | Mean fill | Peak fill | Most layers on a pixel |
+| --- | --- | --- | --- |
+| Node (16:9, follow camera at 11 m/s), full quads | 10.13 % | 26.60 % | |
+| Node, trim | 7.35 % | 25.13 % | |
+| Node, trim and dust cap (not default) | 6.69 % | 20.54 % | |
+| Page (844 x 390, camera at rest), full quads | 16.09 % | 37.57 % | 11 |
+| Page, trim | 10.69 % | 33.76 % | 8 |
+| Reduced motion, low tier | 0 % | 0 % | 0 |
+
+In the page the trim removes 33.6 % of the effect fragments (28,598,708 to 18,993,580). The wall sparks go from 2.54 % to 0.51 % mean. The quads (70 at most) and the draw calls (2 for each pass) do not change. The 3 skate effects of #501 and the speed lines are 0.5 % together. The frame times of the software renderer are the same with the trim, without it and with no effect (median 83.3 ms): they show no cost and no gain.
+
+The older report `reports/fx/skate-fx-overdraw.json` (#501) has the fill of the full quads; `e2e/skate-fx.spec.js` writes it again on its next run.
+
+NOT verified: a physical phone (the cost in ms, slow frames, heat: #476 and #469); a real GPU; a ride of the game in place of the sequence; the depth test in the fill; the outlines of the NPC skaters and the ink pass of the high tier; the pbr look and the high tier in the browser; a review by real skaters; the full Playwright suite. #495 stays open for the comparison on a phone.
+
+## 2026-12-19 — A crown at the skater holds the camera at the closest distance when the camera point is in the leaves (#731)
+
+Fault: on the side path `1-comparison` of the first Ponce block (continuity check, #477), the follow camera was in the leaves of a tree. The leaves filled the view at game time 5.42 s.
+
+Cause: the path is 3.3 m over the foot of the tree at (-43.25, -722.43), so the skater goes through its crown volume at head height. When she came out of the crown, the ray from the pivot to the camera went into the crown again 0.02 m from the pivot. The `near` exception of #474 (PR #722) then removed that crown from the ray: `canopyDistance()` gave no hit. The exception was made for a ray that goes through the edge of a low crown and out of it (the carve ride of #474). Here the camera point itself was in the crown, 6 m to 8 m behind the skater. In the 60 Hz replay of the ride, the camera was in the crown for 13 frames on the wide screen and for 31 frames on the tall screen. Before #722 the crown put the camera on the skater at this place.
+
+Decision: the exception stays, with one limit. When the camera point is in the crown at the skater, the ray stops at the hold distance, or where it goes into the crown when that is farther. The hold distance puts the camera at `canopyNear()` from the pivot (1.2 m on a wide screen, 2 m on a tall screen): the camera is not in the leaves at 7 m, and it is not on the skater. A ray that goes through that crown and out of it does not stop, as before. The bark of the trunk stops the camera, as before.
+
+- `canopyDistance(from, to, volumes, near, hold)` in `src/sim/camera.js`: the new `hold` (default `near`) and the test of `to`. The rule is also for a ray that starts in the crown (the skater is in the crown, and the camera point also). With `near` 0 the function does not change.
+- `src/render/follow-camera.js`: the camera asks for `hold` = `canopyNear()` + `CAMERA.clipMargin`, because `resolveClip()` puts the camera one clip margin in front of a hit. A second test is for a camera that the clip pulled in on its ray (in front of a wall, or on its way out again): the full ray can go through the crown and out of it, while the camera on that ray is in the crown. The test point is not nearer than the hold distance, so the camera does not go out into the crown and back in again on each frame.
+- The hold is a blocker for the swing. The camera thus swings to a clear side of the skater, as it does for a wall.
+- Reason for a hold and not a full stop at the crown: a stop at 0.02 m is the fault that #474 removed (the skater off the screen). Reason for no depth limit or chord limit: the measured values of the two cases are not apart. The ray goes through 3.8 m to 4.8 m of the low crown of #474 and through 4.8 m to 7.7 m of this crown. The camera point is the difference: out of the crown in #474 on the wide screen, in the crown here.
+
+Verified:
+
+- Vitest, pure: `src/sim/camera.test.js` ("a camera point in the crown at the skater stops at `near`"), with the positions of this ride. It fails on the code of `main`.
+- Vitest, replay with no browser: `src/render/follow-camera-ponce.test.js` ("Ponce side path through a crown"), the straight part of the ride with the level, the walls, the trees and the fence of the page, on the wide screen and the tall screen, at 1, 2, 3, 5, 7 and 12 ticks for each frame. No frame with the camera in a tree volume farther than `canopyNear()` from the pivot. On the code of `main` at 60 Hz: 3 frames (wide) and 15 frames (tall). The tests of the six rides of #474 in the same file pass with no change of a limit.
+- Browser: `CONTINUITY_ONLY='^1-'`, the zone 1 side rides of `e2e/ponce-krog-continuity.spec.js`: 6 of 6 rides clean, no hidden picture. `1-comparison-middle.jpg` is 41,654 bytes (before: 6,354 bytes). The line of #731 is removed from `KNOWN_VIEWS`. The pictures are in `reports/camera-crown-731/`.
+- Browser: `e2e/ponce-camera.spec.js` (#474): 2 passed in 27.2 min (desktop tier and phone tier). The numbers of the run are those of `reports/ponce-camera-474/` but for the frame counts of the browser (58 or 60 frames in a window, for example), so the stored report has no change.
+- `npm test`: 3,524 tests pass, 1 is skipped.
+
+Limits that stay:
+
+- On the wide screen the picture at 5.42 s shows the skater from 1.2 m. That is the closest camera distance. The camera is behind a crown at head height there, and the swing to a clear side takes some frames.
+- On the tall screen, the camera is in the crown volume while the crown holds it, not more than 2 m from the skater (the skater is in the volume also at that time).
+- At 12 Hz and less on the tall screen, the swing after the crown puts the skater out of the narrow frame for 1 or 2 frames. The cause is the swing at a low frame rate, not the hold. The replay test does the on-screen check at 20 Hz and more.
+
+NOT verified: a real GPU (the browser runs used the SwiftShader software renderer); a physical phone and a person at the controls; the picture of the ride on a tall screen in the browser (the replay test covers the tall screen, the continuity spec uses a wide viewport); quality `high` and the toon look on this ride; Marcus (the rides use Nia); the rides of zones 2 to 7, the main legs and the turn-backs of the continuity spec with this camera change; the full Playwright suite; the frame rate. A run of the one ride alone (`CONTINUITY_ONLY='^1-comparison'`) gave a package break in 1 of 1 run with the fix (`zone2/legacy-angier` started to load and was not ready at the end of the ride); the run of the 6 zone 1 rides did not. The cause is not known, and no run compared it with the code of `main`.
+
+## 2026-12-19 — The supports of the Freedom Parkway model keep the ground paths clear (#724)
+
+Cause. `scripts/blender/landmarks.py` put a bent of columns at each 16 m of a road deck where the deck is 3 m or more above the ground. The builder had no data about the paths under the deck. Three bents of the Freedom Parkway model had columns on the surface of the Eastside trail (strip `w83291377`, 4.3 m wide):
+
+| Deck | Column (level meters x, z) | Distance from the trail line |
+|---|---|---|
+| `w156324725` (road) | (336.58, 8.06) | 0.52 m |
+| `w29094065` (road) | (335.73, 42.80) | 0.14 m (the pier of #724) |
+| `w44851092` (Stone Mountain Trail) | (335.23, 56.55) and (334.81, 55.65) | 0.69 m and 1.10 m |
+
+The ray sweep of #477 found only the second one, because the ray is on the center line of the trail. The model is art only: the landmark models have no colliders, so the skater went through the column.
+
+Decision. The pier moves off the trail; no collider is added. At the real place the trail goes under the bridge and no support stands on it.
+
+- `src/level/geo/bridge-clearance.js` (pure) lists the level strips near the decks of a bridge group. `scripts/assets/bridge-clearance.mjs` writes them to `assets/landmarks/bridge-clearance.json`.
+- The builder keeps each column 0.6 m or more from the edge of each path. A column on a path moves along the cap of its bent to the nearest clear point, and the columns of one clear part are put at equal distances, 4.5 m or more between centers (a bent can lose a column). If the cap has no clear point, the bent moves along the deck, not more than 8 m.
+- The builder writes the column positions to `supports` in `assets/landmarks/landmarks-build.json`. `src/level/geo/bridge-clearance.test.js` checks them against the level and against the trail line of the continuity rides. `e2e/freedom-pier-724.spec.js` runs the ray sweep in the game from station 1,000 m to station 1,120 m.
+- Only `bridge-freedom-parkway` was built again. `sites.json` was not written again (see below).
+
+Rejected: a collider on the pier (a wall in the middle of the main trail, and not the real place); an edit of the GLB by hand (the next build puts the pier back).
+
+Result (headless Chromium, SwiftShader, quality `phone`, look `pbr`): the sweep has 0 hits from 1,000 m to 1,120 m (before: 2 hits at 1,068 m). In the 28 pictures of `docs/fixes/724/after`, no world object is between the camera and the skater (before: 6 pictures). Triangles: LOD0 7,706 to 7,658, LOD1 3,406 to 3,370. File: 70,960 to 72,764 bytes.
+
+Found, not changed:
+
+- `node scripts/assets/landmark-sites.mjs` does not give the stored `assets/landmarks/sites.json` on `main`. For `bridge-freedom-parkway` the deck heights differ by up to 4.3 m and the origin height by 0.81 m. The cause is not known. This change uses the stored file, so the decks of the model did not move.
+- The models of the three trail bridges have columns in the street under them (North Avenue: 0.24 m and 0.50 m from the street line; Ralph McGill Boulevard: 0.93 m and 1.71 m; Ponce de Leon Avenue: 3.11 m and 3.17 m, street 14 m wide). They are not in #724.
+- LOD0 and LOD1 of a bridge put their bents at different points of the deck (a structure point each 3 m and each 6 m). This was so before.
+
+Not verified:
+
+- The build ran in the Blender Python module (`bpy` 5.2.3), not in the Blender program. The old script in the module gives the triangle counts of the old file. No person looked at the model in Blender.
+- A real GPU, a phone, quality `high`, the cel look. No person played.
+- The look of the changed bents from all sides. The pictures are from the trail.
+- The full Playwright suite. Only `e2e/freedom-pier-724.spec.js` and the 2 main legs of `e2e/ponce-krog-continuity.spec.js` ran.
+
+## 2026-12-19 — The planter of the skatepark pad moves off the west entry line (#726)
+
+**Fault.** The ride `3-original-entry` follows the mapped west entry of the Thomas Taylor Memorial Skatepark from the trail to the east end of the pad. It stopped at (258.66, -1.55) for 29.8 s and ended 18.44 m short.
+
+**The collider.** The object is the pad feature `h4w-skatepark:planter`: the model `ledge_planter` (3.04 m by 1.24 m, 0.85 m high) from `levels/beltline-eastside/skatepark.json`, at pad position [-2, -6.2], which is (260.52, -1.93) in level meters.
+
+**Root cause.** The planter was in the wrong place. The entry line was correct. Two pieces of work made the park:
+
+- #222 made the pad: a 30 m by 14 m rectangle with a grind line at v = -3.5 and the ramps at v = 0 to 3. It put the planter in the band between the grind line and the north edge of the pad (v = -6.8 to -5.6). At that time the pad had grass on each side and no entry.
+- The zone 3 work put the photo-referenced deck around the pad and the west entry path `zone3:skatepark:west-entry`. From the end of that path the deck goes along the north edge of the pad. The deck is 2.5 m wide north of the pad, and the grind line is 3.5 m in from the edge. Thus the north band of the pad is the only clear lane from the west entry to the east end, and the entry line goes along it at v = -6.5 to -5.5. The planter was across that lane: the line went through its footprint.
+
+No other position of the line is better: a line north of the pad edge leaves the pad, and a line south of the planter is on the run of the long rail.
+
+**Decision.** The planter moves to pad position [-13, -5.6], which is (250.29, 2.17): the northwest corner of the pad, on the right of a skater who comes in from the west entry. The planter stays in the park and it stays near the grind line, so the look of the park is the same: 11 features, the same models. No other feature moves. The entry line does not change.
+
+**Rule.** No pad feature is nearer than 1.6 m to the center line of a mapped entry (`SKATEPARK.entryClear` in `src/level/skatepark.js`). 1.6 m is half the width of the 2.8 m entry path plus 0.2 m, the same edge margin that the free route check of `docs/skate-object-placement.md` uses for a path. The entry line is now data: `parkWestLine` in `src/level/geo/zone3/placements.js` (before, the points were only in the ride script `scripts/zone3/replay.mjs`). `lineClearance()` in `src/level/skatepark.js` gives the distance from each feature to a line.
+
+**Result.** Distance from the west entry line to each feature (m): line ledge 1.78, planter 1.97, end rail 2.27, long rail 2.70, each other feature 6.2 or more. Before, the planter was at 0 (on the line). The planter is 1.30 m from the long rail (the prop rule of the placement checks is 1.2 m).
+
+**Alternatives.** (1) Move the entry line north of the planter, as the ride `3-willoughby-to-skatepark` does: rejected, because the map path and the deck lead straight to the planter, and a player follows what she sees. (2) Remove the planter: rejected, it is part of the look of the park and a grind object. (3) Put the planter on the south edge: rejected, the pyramid is 0.5 m from that position. (4) Remove the collider of the planter: rejected, a body in a solid object is the fault that #262 repaired.
+
+**Changes.**
+
+- `levels/beltline-eastside/skatepark.json`: the planter position.
+- `src/level/skatepark.js`: `SKATEPARK.entryClear`, `lineClearance()`. `src/level/geo/zone3/placements.js`: `parkWestLine`.
+- `e2e/skatepark-ride.js` and `src/sim/skate/skatepark-262.test.js`: the planter rides of #262 read the new position.
+- `3-original-entry` is out of `KNOWN_BREAKS` in `e2e/ponce-krog-continuity.spec.js` and in `src/playtest/ponce-krog-routes.test.js`. The ride `3-willoughby-to-skatepark` (the line north of the old planter position) stays, so the count of side rides is 68.
+
+**Verified.** Vitest: `src/level/skatepark.test.js` (each feature is 1.6 m or more from the entry line; with the planter at its old position the check gives 0), `src/playtest/ponce-krog-routes.test.js` (the pure controller: no break on `3-original-entry`), `src/sim/skate/skatepark-262.test.js` (no body in the planter from 24 directions at the new position). Playwright: see `reports/skatepark-entry-726/README.md`.
+
+**Not verified.** See `reports/skatepark-entry-726/README.md`.

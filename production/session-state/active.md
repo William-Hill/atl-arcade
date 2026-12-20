@@ -17,7 +17,7 @@ Branch `claude/admiring-shannon-gg4hvs` from `main` (label `playable-now`). Desi
 | The side of a missed rail | `src/sim/skate/trick-step.js` (`grindMissed.side`) | Vitest `missed-grind-694.test.js` |
 | The clips in the game page with real key presses | `e2e/skater-response-game.spec.js` (new) | Playwright: 4 passed (bonk and wall slide for both skaters; the lean at the low ledge) |
 
-Vitest, full suite: 3609 passed, 1 skipped.
+Vitest, full suite: 3682 passed, 1 skipped.
 
 Open in #107: the review by real skaters (#116); the wall slide and the bonk in the air, in the backward ride and in a manual; a Cascadeur pass by the owner, if the owner wants one.
 

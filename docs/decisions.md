@@ -5646,7 +5646,7 @@ Still open (no response at this time): the wall slide and the bonk in the air, i
 
 Checks:
 
-- Vitest, full suite: 256 files, 3609 tests passed, 1 skipped. `src/render/skater-response.test.js` has each row of the table for both rigs, with the clip in each GLB, and the same row for a model with no response clip. `src/sim/skate/missed-grind-694.test.js` has the side of the rail.
+- Vitest, full suite (after the merge of `main` at 14c03d5): 262 files, 3682 tests passed, 1 skipped. `src/render/skater-response.test.js` has each row of the table for both rigs, with the clip in each GLB, and the same row for a model with no response clip. `src/sim/skate/missed-grind-694.test.js` has the side of the rail.
 - Playwright (headless, software GPU), the specs that this task adds or touches: `e2e/skater-responses.spec.js` (2 passed: the lab sheet with each response clip at a weight over 0.9), `e2e/skater-response-game.spec.js` (new, 4 passed: the game page with real key presses), `e2e/skater-anim.spec.js`, the clip sheet tests (2 passed).
 - Pictures: `e2e/__screenshots__/anim-107-{nia,marcus}-responses.png` (lab), `anim-107-{nia,marcus}-game-{bonk,wall-slide}.png` (game), and one sheet for each new clip in `assets/skaters/{nia,marcus}/clips/`.
 

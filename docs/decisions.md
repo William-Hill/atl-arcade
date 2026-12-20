@@ -5652,3 +5652,27 @@ Two failures of the Metal run of 2026-12-20. Report, numbers and pictures: `repo
 **Verified.** Vitest: 3,600 pass, 1 skipped. New tests: `src/render/follow-camera-blockers.test.js` (the two places with the level, the walls, the trees and the fence of the page, no browser; the fence ride at 30, 60 and 120 Hz) and 2 tests in `src/sim/camera.test.js`. The Ponce replays of #474 and #731 pass with no change of a limit. Browser, headless Chromium with SwiftShader (a cloud container, no GPU): `e2e/camera-pushin.spec.js` passes; in `e2e/nia.spec.js:7` the grove assertion passes, and the full test passes in 5.7 min with a local limit of 1,500 s. Its 180 s limit is too short for SwiftShader in this container, on `main` also; the limit has no change here.
 
 NOT verified: a hardware GPU (no Metal run and no T4 run after the change); a person at the two places; `e2e/ponce-camera.spec.js`, `e2e/ponce-krog-continuity.spec.js` and the other specs that use the follow camera; the other 3 tests of `e2e/nia.spec.js`; a tall screen at the two places.
+
+## 2026-12-20 — The Marcus blend test reads the two push takes, the fade of each skater and the real wheels. Swag Surf has its own hand limit in the dance entry test (#700, #704)
+
+Two failures of the Metal run of 2026-12-20. The two fail the same way with SwiftShader on `main` at `b3e5c1d`. In the two cases the game is correct and the test was out of date. No game motion, no clip and no GLB changes.
+
+**#700, cause.** `e2e/skater-blend.spec.js` "marcus: blend, lean, and foot contact sheets" has 3 checks that are out of date. The first hides the others. The issue names PR #551 from the exit code only; the error text is different at each commit.
+
+1. Push weight 0.007, limit more than 0.1. First bad commit: `04f687fa` (PR #603). Marcus has 2 takes of the push, `push` and `push_relaxed`. They share the blend weight of the push, and the speed sets the part of each take. At 4 m/s the relaxed take has 0.93 of it. The test read only `push`. The sum at that tile is 0.151.
+2. Push weight after a push of 7 frames: 0.272, limit more than 0.3. Marcus has a fade of 0.34 s between the push and the glide (`begin()` in `src/render/marcus-motion.js`), so that the trailing skate completes the drive. The lab used the times of the 0.15 s fade of Nia, so 7 frames were not "past the middle" of the fade of Marcus.
+3. Skate gap on the ramp 0.053 m, limit less than 0.05 m. First bad commit: `47d83c7a` (PR #551, the reviewed Marcus model). The lab measured the gap from the ankle bone and the toe bone. The ankle of the reviewed model is 0.325 m above the ground (Nia: 0.172 m). On the 27 degree slope his toe bone is up the slope from the ankle, so the lab read a ground that is too high. The real wheels are correct: with foot IK on, the 8 wheels are from -0.001 m to 0.005 m from the ramp. With foot IK off, the lowest wheels are at -0.125 m and 0.055 m.
+
+**#700, decision.** Correct the test and the lab. No limit changes.
+
+- The test adds the 2 takes (`pushOf()`). The limits stay 0.1 and 0.3.
+- The lab (`src/viewer/anim-lab.js`) measures the 2 fades of the skater in frames and puts the tiles at fractions of them. Nia keeps her tiles (9 and 15 frames, push of 7 frames). Marcus gets 21 and 21 frames and a push of 17 frames.
+- On the ramp, the test reads the real wheels when the model has them: the lowest and the highest wheel of each skate must be less than 0.05 m from the ramp, and foot IK must decrease the gap. This is a harder check than before, because the lowest wheel alone cannot show a skate that does not tilt. `wheelSpread` in `src/render/player-controls.js` gives the values (`spreadOf()`, pure, with Vitest tests). The ankle value stays for the stairs and for the "IK is better than no IK" check.
+
+**#704, cause.** `e2e/skater-model.spec.js` "Marcus enters all 14 dances" gives a hand travel of 0.206 m in one frame at 30 Hz for Swag Surf from a settled coast; the limit is 0.2 m. First bad commit: `349ce488` in PR #632 ("Lift both hands and sweep through a center dip", 0.236 m; the last commit of the PR lowered it to 0.206 m). The commit before it passes. The limit is from PR #601, before Swag Surf had the arm wave. The owner asked for the arm wave (decision 2026-12-15, #626). The entry lifts the 2 hands approximately 0.96 m in 8 frames. The travel in each frame is a smooth curve (0.07, 0.145, 0.206, 0.202, 0.145 m), not a jump in one frame. The loop has a peak of 0.128 m.
+
+- A longer entry does not help without a change of the look: 0.5 beats gives 0.206 m again. 0.6 beats gives 0.195 m, but then the first step of Swag Surf lifts only 0.037 m (`e2e/swag-surf.spec.js` needs more than 0.06 m).
+
+**#704, decision (owner, 2026-12-20).** Keep the game as reviewed. Swag Surf has its own hand limit of 0.22 m in a frame in this test. The other 13 dances keep 0.2 m. The leg limit (0.09 m) and the foot limit (0.18 m) do not change for a dance. The real skater review of the move set includes the Swag Surf entry.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change); the IK cost check of `e2e/skater-blend.spec.js` (less than 1 ms), which depends on the CPU: in the cloud container it fails for Nia (1.3 to 1.7 ms, also on `main` with no change), and for Marcus it failed one time (1.06 ms) and passed one time. This check comes after the corrected checks; a person who looks at the Swag Surf entry.

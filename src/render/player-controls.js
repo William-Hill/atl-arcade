@@ -142,7 +142,17 @@ export function playerControls(face, setWeight, wheels, gaze = null, motion = nu
   }
 
   reset();
-  return { face, gaze, reset, advanceJacket, wheelGaps: wheels ? wheelProbe(wheels) : null, rollWheels: motion?.advance };
+  // wheelSpread: the lowest and the highest wheel of each skate, for the
+  // animation lab (#700).
+  return {
+    face,
+    gaze,
+    reset,
+    advanceJacket,
+    wheelGaps: wheels ? wheelProbe(wheels) : null,
+    wheelSpread: wheels ? wheelSpreadProbe(wheels) : null,
+    rollWheels: motion?.advance,
+  };
 }
 
 // The wheels are rigidly bound to the feet.
@@ -236,6 +246,35 @@ export function wheelTravel(wheels, angles) {
     }
   }
   return { advance, reset };
+}
+
+// The lowest point of each of the 8 wheels over the ground under it, then
+// the lowest and the highest of these values for each skate (left first).
+// A skate that is flat on a slope has the two values near 0. wheelProbe
+// gives only the lowest wheel, which cannot show a skate that does not tilt.
+export function spreadOf(wheelIds, heights) {
+  const low = new Array(8).fill(Infinity);
+  for (let i = 0; i < wheelIds.length; i++) {
+    if (Number.isFinite(heights[i]) && heights[i] < low[wheelIds[i]]) low[wheelIds[i]] = heights[i];
+  }
+  return [0, 1].map((side) => {
+    const skate = low.slice(4 * side, 4 * side + 4).filter(Number.isFinite);
+    return skate.length ? { low: Math.min(...skate), high: Math.max(...skate) } : null;
+  });
+}
+
+function wheelSpreadProbe(wheels) {
+  const wheelIds = wheelQuadrants(wheels);
+  const point = wheels.position.clone();
+  const heights = new Float64Array(wheelIds.length);
+  return (ground) => {
+    for (let i = 0; i < wheelIds.length; i++) {
+      wheels.getVertexPosition(i, point).applyMatrix4(wheels.matrixWorld);
+      const hit = ground(point.x, point.z, point.y + 0.3);
+      heights[i] = hit ? point.y - hit.height : NaN;
+    }
+    return spreadOf(wheelIds, heights);
+  };
 }
 
 function wheelProbe(wheels) {

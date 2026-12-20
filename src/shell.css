@@ -310,12 +310,15 @@ body.touch #shell-info { display: none; }
    (SPIN, TRICK, SWITCH) ends 162 px above the pad bottom, under the
    landscape minimap (184 px). SWITCH ends 190 px from the pad right edge, so
    on a 360 px screen it stays clear of the stick base (#65 re-run). Each
-   label has 4 px or more of space to the inner edge of its circle. */
+   label has 4 px or more of space to the inner edge of its circle. SWITCH
+   is 60 px: its label is 11 px, the smallest size of the type scale, and
+   does not fit a 56 px circle with that space (#699). The circles do not
+   touch (src/input/touch-layout.test.js). */
 .touch-jump { right: 0; bottom: 0; width: 88px; height: 88px; font-size: var(--ui-text-base); }
 .touch-grind { right: 100px; bottom: 4px; width: 76px; height: 76px; }
 .touch-style1 { right: 66px; bottom: 98px; width: 64px; height: 64px; font-size: var(--ui-text-2xs); letter-spacing: 0.02em; }
 .touch-style2 { right: 0; bottom: 100px; width: 62px; height: 62px; font-size: var(--ui-text-xs); }
-.touch-switch { right: 134px; bottom: 90px; width: 56px; height: 56px; font-size: var(--ui-text-2xs); letter-spacing: 0; }
+.touch-switch { right: 130px; bottom: 88px; width: 60px; height: 60px; font-size: var(--ui-text-2xs); letter-spacing: 0; }
 
 
 /* The minimap (#86, src/ui/minimap.js). A desktop shows it in the bottom

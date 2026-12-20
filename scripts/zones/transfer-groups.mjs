@@ -4,17 +4,20 @@ import { readdirSync, readFileSync } from "node:fs";
 
 const key = path => path.split("/").pop().replace(/-[\w-]{8}(\.\w+)$/, "$1");
 const names = folder => new Set(readdirSync("assets/" + folder, { recursive: true }).map(file => file.split("/").pop()));
-const sets = Object.fromEntries(["eastside", "skaters", "landmarks", "people", "vehicles", "props", "trees", "kit", "facades", "skate-features", "murals", "textures", "ground"].map(f => [f, names(f)]));
+const sets = Object.fromEntries(["eastside", "landmark-ride", "skaters", "landmarks", "people", "vehicles", "props", "trees", "kit", "facades", "skate-features", "murals", "textures", "ground"].map(f => [f, names(f)]));
 export function group(path) {
   const name = key(path);
   if (path.endsWith(".wasm")) return "WASM";
   if (/\.(js|css|html)$/.test(path) || path === "/") return "JS, CSS and HTML";
   if (/\.(ogg|m4a|mp3)$/.test(path)) return "Audio";
   if (/^skater-/.test(name) || sets.skaters.has(name)) return "Skaters (player and NPC)";
+  if (sets["landmark-ride"].has(name)) return "Landmark GLBs and their maps";
   if (sets.eastside.has(name)) return name.endsWith(".webp") ? "Eastside shared maps" : "Eastside ride packages";
+  // A shared map of an older build of the packages.
+  if (/^[0-9a-f]{24}\.webp$/.test(name)) return "Eastside shared maps";
   if (sets.people.has(name)) return "People";
   if (sets.vehicles.has(name)) return "Vehicles";
-  if (sets.landmarks.has(name)) return "Landmark GLBs";
+  if (sets.landmarks.has(name)) return "Landmark GLBs and their maps";
   if (sets.trees.has(name)) return "Trees";
   if (sets.props.has(name) || sets.kit.has(name) || sets.facades.has(name) || sets["skate-features"].has(name)) return "Props, kit and facades";
   if (/\.(webp|jpe?g|png)$/.test(path)) return "Textures (ground, murals, other)";

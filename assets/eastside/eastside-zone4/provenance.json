@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "bernina-south.glb": {
@@ -25,7 +25,7 @@
       ]
     },
     "highland-current.glb": {
-      "sha256": "da2e54c704bc4c232ced28e1b95672a0c7e136d00630600b00a2197ce84e237d",
+      "sha256": "8c665a0a59263ccb549d05629c0fd0361607e151e8bd921733923613d8bfbc98",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/highland-current.glb",

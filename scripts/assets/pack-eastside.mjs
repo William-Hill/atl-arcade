@@ -1,4 +1,7 @@
 // Regenerate the ride variants from the original landmark exports (#477).
+// A ride variant has the same maps and the same visible meshes as its export.
+// It does not have the meshes that the game hides, and its geometry is on a
+// coarser grid (see STEP). docs/decisions.md, 2026-12-20, has the numbers.
 // Run from the repo root with sharp 0.35.5, like pack-skater-transfer.mjs.
 //   npm i --no-save sharp@0.35.5
 //   node scripts/assets/pack-eastside.mjs
@@ -48,8 +51,7 @@ function save(file, bytes, inputs) {
 // The position grid of a ride package (#477). A mesh gets the smallest
 // number of bits with a step of 5 mm or less, from 12 to 16 bits. Leaves and
 // grass get 14 bits at most, as the Ponce and McGruder studies have. A stream
-// that is not finer than its target by one bit or more stays verbatim, so no
-// mesh gets a second rounding on the same grid.
+// that is not finer than its target by one bit or more keeps its own grid.
 const STEP = 0.005;
 const PLANTS = /tree|leaf|foliage|grass|blade|seed|shrub|hedge|meadow|bloom|blossom|flower|perennial|sumac|ivy|vine/i;
 function targetBits(name, extent) {
@@ -57,13 +59,13 @@ function targetBits(name, extent) {
   return PLANTS.test(name) ? Math.min(14, bits) : bits;
 }
 
-// The bits of the grid that a decoded position array is on: the extent over
+// The bits of the grid that a decoded attribute array is on: the extent over
 // the smallest step between two values on one axis.
-function gridBits(array, extent) {
+function gridBits(array, size, extent) {
   let step = Infinity;
-  for (let axis = 0; axis < 3; axis++) {
-    const values = new Float32Array(array.length / 3);
-    for (let i = 0; i < values.length; i++) values[i] = array[i * 3 + axis];
+  for (let axis = 0; axis < size; axis++) {
+    const values = new Float32Array(array.length / size);
+    for (let i = 0; i < values.length; i++) values[i] = array[i * size + axis];
     values.sort();
     for (let i = 1; i < values.length; i++) {
       const d = values[i] - values[i - 1];
@@ -72,6 +74,12 @@ function gridBits(array, extent) {
   }
   return Math.log2(extent / step);
 }
+const extentOf = accessor => {
+  const min = accessor.getMin([]);
+  return Math.max(...accessor.getMax([]).map((v, axis) => v - min[axis]));
+};
+// A whole number of bits from 10 to 16, or null.
+const wholeBits = bits => Math.abs(bits - Math.round(bits)) < 0.02 && bits > 9.9 && bits < 16.1 ? Math.round(bits) : null;
 
 async function geometry(bytes, stats) {
   const { json, bin } = parseGlb(bytes);
@@ -91,20 +99,31 @@ async function geometry(bytes, stats) {
     assert.equal(mesh.name, meshes[i].getName());
     for (const [j, prim] of meshes[i].listPrimitives().entries()) {
       const position = prim.getAttribute("POSITION");
-      const min = position.getMin([]);
-      const extent = Math.max(...position.getMax([]).map((v, axis) => v - min[axis]));
+      const extent = extentOf(position);
       if (!(extent > 0)) continue;
-      const bits = targetBits(mesh.name, extent);
-      if (gridBits(position.getArray(), extent) < bits + 1) continue;
-      if (!wanted.has(bits)) wanted.set(bits, []);
-      wanted.get(bits).push([i, j]);
+      const now = gridBits(position.getArray(), 3, extent);
+      let bits = targetBits(mesh.name, extent);
+      let uvBits = 14;
+      if (now < bits + 1) {
+        // Not finer than the target. Encode again on the grid that the
+        // stream has (the positions do not move) with the slowest, smallest
+        // Draco setting. Without a clear grid, the stream stays verbatim.
+        const uv = prim.getAttribute("TEXCOORD_0");
+        bits = wholeBits(now);
+        uvBits = uv && extentOf(uv) > 0 ? wholeBits(gridBits(uv.getArray(), 2, extentOf(uv))) : 12;
+        if (bits == null || uvBits == null || uvBits < 12) continue;
+      }
+      const key = bits + "," + uvBits;
+      if (!wanted.has(key)) wanted.set(key, []);
+      wanted.get(key).push([i, j]);
     }
   }
-  for (const [bits, list] of wanted) {
+  for (const [key, list] of wanted) {
+    const [bits, uvBits] = key.split(",").map(Number);
     const doc = await io.readBinary(bytes);
     await doc.transform(draco({
       method: "edgebreaker", encodeSpeed: 0, decodeSpeed: 5,
-      quantizePosition: bits, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8,
+      quantizePosition: bits, quantizeNormal: 10, quantizeTexcoord: uvBits, quantizeColor: 8,
     }));
     const packed = parseGlb(await io.writeBinary(doc));
     // Edgebreaker drops the triangles with no area on the grid (two corners
@@ -278,9 +297,9 @@ for (const { file, json, views, images, input } of packages) {
 
 for (const [folder, files] of provenance) {
   const record = {
-    date: "2026-12-15",
+    date: "2026-12-20",
     tool: "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-    prompt: "Compress the existing Eastside ride exports and share matching maps across location packages.",
+    prompt: "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
     credits: "Original artists, references and licenses in the input provenance files below.",
     files,
   };

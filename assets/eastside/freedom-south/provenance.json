@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "freedom-south-pbr.glb": {
-      "sha256": "d18d5089559c49a8893988ececfe9cc9a38792b050144cc7a21704e965d9d85c",
+      "sha256": "470e93cb214fea1afdc32df1af2b016f1d949ea97df0e6823add3cd57ecc7abd",
       "inputs": [
         {
           "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",

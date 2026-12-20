@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "ralph-mcgill-bridge.glb": {
-      "sha256": "5e483f7215e239a490e4e9679690f20a3dec1ef1f179e8424c59ddc72cb3dba0",
+      "sha256": "40cb3c4ef693fafa465bcaf5f4194d8e9ba6bd82f62bd5f08b7675f3fd05f639",
       "inputs": [
         {
           "source": "assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",

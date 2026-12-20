@@ -6,14 +6,20 @@ import { TRAFFIC, carBodyDistance } from "../src/sim/traffic/traffic.js";
 // the north end of the trail, by Freedom Parkway near (454, -262).
 //
 // Here the skater stands at that spot (brake held) until a van stops for
-// her, 4.5 m up the slope. At rest on the slope she faces downhill, so she
-// turns while she pushes (1 s), and then pushes into the van, as the
+// her, 4.5 m up the slope. She starts with her back to the east (YAW), so
+// she turns while she pushes (1 s), and then pushes into the van, as the
 // scripted steering of the Autopilot run did. In a Node run of the same
 // sim before the fix, this script held her for 4.8 s (the rest of the
 // run). The car must back off or drive on: she is never held for more
 // than 2 s.
+//
+// #750: before #725, gravity rolled the stopped skater 0.72 m down the
+// grade during the stand and turned her 180 degrees, and the ride used
+// that turn. Since #725 the brake holds her pose on a grade, so the ride
+// sets the same heading at the start.
 
 const SPOT = [454, -262];
+const YAW = Math.PI; // The heading at the start of the stand and of the push (#750).
 const WAIT = 60 * 31; // fixed ticks that she stands: the van stops for her at 28.6 s.
 const TURN = 60; // fixed ticks that she turns (steer right) while she pushes.
 const PUSH = 60 * 6; // fixed ticks from the turn start to the end.
@@ -55,13 +61,13 @@ test("a stopped car never pins the skater at (454, -262) for more than 2 s (#285
 
   // Run 1, the stand. Find the car that stops for her.
   const first = await page.evaluate(
-    async ({ spot, frames }) => {
+    async ({ spot, frames, yaw }) => {
       const g = window.__atl.cars.sample(spot[0], spot[1]);
       const position = [spot[0], g.height, spot[1]];
-      await window.__atl.runScript(frames, { position, yaw: 0 });
+      await window.__atl.runScript(frames, { position, yaw });
       return { position, skater: [...window.__atl.skater.position], cars: window.__atl.cars.list };
     },
-    { spot: SPOT, frames: script(false) },
+    { spot: SPOT, frames: script(false), yaw: YAW },
   );
   const gapTo = (c, p) => carBodyDistance(c, p[0], p[2]);
   const stopped = first.cars.filter((c) => c.speed === 0 && Math.abs(c.y - first.skater[1]) < TRAFFIC.skaterHeight).sort((a, b) => gapTo(a, first.skater) - gapTo(b, first.skater))[0];
@@ -75,7 +81,7 @@ test("a stopped car never pins the skater at (454, -262) for more than 2 s (#285
   // push. The page records her position and the car pose on each tick it
   // sees (a frame can step up to 5 fixed ticks).
   await page.evaluate(
-    ({ position, frames, id }) => {
+    ({ position, frames, id, yaw }) => {
       const rec = (window.__pin = { samples: [], done: false });
       let last = -1;
       const t0 = window.__atl.ticks;
@@ -89,11 +95,11 @@ test("a stopped car never pins the skater at (454, -262) for more than 2 s (#285
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-      window.__atl.runScript(frames, { position, yaw: 0 }).then(() => {
+      window.__atl.runScript(frames, { position, yaw }).then(() => {
         rec.done = true;
       });
     },
-    { position: first.position, frames: script(true), id: stopped.id },
+    { position: first.position, frames: script(true), id: stopped.id, yaw: YAW },
   );
 
   // Screenshots: the contact (inside 1 m), 1.5 s later, and the end.
@@ -134,6 +140,8 @@ test("a stopped car never pins the skater at (454, -262) for more than 2 s (#285
   console.log(`push: ${push.length} samples, nearest ${nearest.toFixed(2)} m, touching ${touched}, longest pin ${longest.toFixed(2)} s, moved ${moved.toFixed(1)} m`);
   // She comes inside the 2 m circle of the car, so the car must react.
   expect(nearest, "she reaches the car").toBeLessThan(TRAFFIC.safeRadius);
+  // She touches the car, so the pin check tests a contact (#750).
+  expect(touched, "she touches the car").toBeGreaterThan(0);
   expect(longest).toBeLessThanOrEqual(2);
   expect(errors).toEqual([]);
 });

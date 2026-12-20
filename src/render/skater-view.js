@@ -4,6 +4,7 @@ import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
 import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { landingHold } from "./skater-response.js";
 import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
@@ -677,11 +678,12 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         if (r.change) {
           enter(r.change.to, r.change.fade);
           if (groupOf(anim.clip) === "land" && actions.has(anim.clip)) {
-            current.timeScale = 1;
+            const lock = anim.lock;
             railMotion?.touchdown(current, anim, r.change.from, state.landFall);
             // A hard landing (#107): the same clip, slower and held longer.
-            anim.lock *= r.change.stretch;
-            current.timeScale /= r.change.stretch;
+            // The stretch does not multiply the impact scale of Marcus (#749).
+            anim.lock = landingHold(lock, anim.lock, r.change.stretch);
+            current.timeScale = lock / anim.lock;
           }
         }
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.

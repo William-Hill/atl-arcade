@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS, createBindings, rebind } from "./bindings.js";
-import { EMPTY_INPUT, isActive, mapGamepad, mapKeyboard, mergeInputs } from "./mapping.js";
+import { EMPTY_INPUT, heldOrTapped, isActive, mapGamepad, mapKeyboard, mergeInputs } from "./mapping.js";
 
 const bindings = createBindings();
 const keys = (...codes) => new Set(codes);
@@ -92,5 +92,14 @@ describe("merge", () => {
     const a = { ...EMPTY_INPUT, steer: 0.3, push: true };
     const b = { ...EMPTY_INPUT, steer: -0.8, jump: true };
     expect(mergeInputs(a, b)).toMatchObject({ steer: -0.8, push: true, jump: true, grind: false });
+  });
+});
+
+describe("heldOrTapped (#715)", () => {
+  it("gives the held keys and the keys that went down after the last sample", () => {
+    const down = new Set(["KeyW"]);
+    expect(heldOrTapped(down, new Set())).toBe(down);
+    expect([...heldOrTapped(down, new Set(["Space", "KeyW"]))].sort()).toEqual(["KeyW", "Space"]);
+    expect([...down]).toEqual(["KeyW"]);
   });
 });

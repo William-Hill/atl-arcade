@@ -1,0 +1,100 @@
+[
+  {
+    "station": 0,
+    "file": "0000.jpg",
+    "meanDifference": 0.089,
+    "psnr": 54.43,
+    "pixelsOver24": 0.002
+  },
+  {
+    "station": 150,
+    "file": "0150.jpg",
+    "meanDifference": 0.171,
+    "psnr": 46.45,
+    "pixelsOver24": 0.123
+  },
+  {
+    "station": 300,
+    "file": "0300.jpg",
+    "meanDifference": 0.178,
+    "psnr": 46.92,
+    "pixelsOver24": 0.075
+  },
+  {
+    "station": 450,
+    "file": "0450.jpg",
+    "meanDifference": 0.265,
+    "psnr": 46.5,
+    "pixelsOver24": 0.05
+  },
+  {
+    "station": 600,
+    "file": "0600.jpg",
+    "meanDifference": 0.33,
+    "psnr": 39.61,
+    "pixelsOver24": 0.308
+  },
+  {
+    "station": 750,
+    "file": "0750.jpg",
+    "meanDifference": 0.581,
+    "psnr": 37.66,
+    "pixelsOver24": 0.558
+  },
+  {
+    "station": 900,
+    "file": "0900.jpg",
+    "meanDifference": 0.538,
+    "psnr": 37.73,
+    "pixelsOver24": 0.574
+  },
+  {
+    "station": 1050,
+    "file": "1050.jpg",
+    "meanDifference": 0.234,
+    "psnr": 42.18,
+    "pixelsOver24": 0.29
+  },
+  {
+    "station": 1200,
+    "file": "1200.jpg",
+    "meanDifference": 0.344,
+    "psnr": 39.15,
+    "pixelsOver24": 0.308
+  },
+  {
+    "station": 1350,
+    "file": "1350.jpg",
+    "meanDifference": 0.254,
+    "psnr": 43.84,
+    "pixelsOver24": 0.187
+  },
+  {
+    "station": 1500,
+    "file": "1500.jpg",
+    "meanDifference": 0.783,
+    "psnr": 38.72,
+    "pixelsOver24": 0.485
+  },
+  {
+    "station": 1650,
+    "file": "1650.jpg",
+    "meanDifference": 0.371,
+    "psnr": 40.91,
+    "pixelsOver24": 0.411
+  },
+  {
+    "station": 1800,
+    "file": "1800.jpg",
+    "meanDifference": 0.368,
+    "psnr": 38.78,
+    "pixelsOver24": 0.262
+  },
+  {
+    "station": 1950,
+    "file": "1950.jpg",
+    "meanDifference": 0.517,
+    "psnr": 39.35,
+    "pixelsOver24": 0.363
+  }
+]

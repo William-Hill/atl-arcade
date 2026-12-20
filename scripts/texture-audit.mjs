@@ -137,9 +137,9 @@ for (const x of audit.textures) {
 }
 
 md.push("", "## Surfaces with more than one bake", "");
-md.push("The same name and size, but other bytes. #620 shares only equal bytes.", "");
-md.push("| Name | Size | Variants | Not shared | KB (all variants) | Packages |", "|---|---|---:|---:|---:|---:|");
-for (const r of audit.rebakes) md.push(`| ${r.name} | ${r.size} | ${r.variants} | ${r.notShared} | ${kb(r.bytes)} | ${r.packages} |`);
+md.push("One material name, one role and one size, but other bytes. #620 shares only equal bytes.", "");
+md.push("| Material | Role | Size | Variants | Not shared | KB (all variants) | Packages |", "|---|---|---|---:|---:|---:|---:|");
+for (const r of audit.rebakes) md.push(`| ${r.name} | ${r.role} | ${r.size} | ${r.variants} | ${r.notShared} | ${kb(r.bytes)} | ${r.packages} |`);
 md.push("");
 
 const json = `${JSON.stringify({ source: SOURCE, decision, ...audit }, null, 1)}\n`;

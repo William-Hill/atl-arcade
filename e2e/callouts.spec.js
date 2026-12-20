@@ -10,7 +10,9 @@ const JPEG = 80;
 
 const LAYOUTS = [
   { name: "high", query: "quality=high", context: { viewport: { width: 1280, height: 720 } } },
-  { name: "phone-portrait", query: "quality=phone", context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
+  // governor=0: with no GPU the governor steps pbr lite down to the toon
+  // look with a page reload (#246), and the test loses the page (#519).
+  { name: "phone-portrait", query: "quality=phone&governor=0", context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
 ];
 
 // Each callout: how to start it, and the cards to photograph.

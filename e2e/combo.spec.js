@@ -66,8 +66,10 @@ test("the two style moves animate the capsule differently", async ({ page }) => 
   await ready(page, "&skater=capsule");
   const samples = await page.evaluate(async () => {
     const out = {};
-    for (const [key, name] of [["style1", "shuffle"], ["style2", "spin"]]) {
-      const done = window.__atl.runScript([{ frames: 60, input: { push: true } }, { frames: 1, input: { [key]: true } }, { frames: 60, input: {} }]);
+    // With the trick input (#327) a SPIN press with no direction is the
+    // Cross Step, which keeps the yaw. SPIN with left is the Toe Spin (#519).
+    for (const [key, name, flick] of [["style1", "shuffle", null], ["style2", "spin", { style2: "l" }]]) {
+      const done = window.__atl.runScript([{ frames: 60, input: { push: true } }, { frames: 1, input: { [key]: true, ...(flick ? { flick } : {}) } }, { frames: 60, input: {} }]);
       const list = [];
       const until = performance.now() + 2500;
       while (performance.now() < until) {

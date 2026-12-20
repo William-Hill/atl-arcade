@@ -115,6 +115,6 @@ test("a ride back into ring 1 shows that the ring line restarted", async ({ page
   // The line ran before the restart, then the message shows, then it goes.
   const first = goals.findIndex((g) => restarted.test(g ?? ""));
   expect(goals.slice(0, first).some((g) => /^Ring 2 of \d: \d+ s left$/.test(g ?? ""))).toBe(true);
-  await page.waitForFunction(() => /^Ring \d of \d: \d+ s left$/.test(window.__atl.landmarkFx.goalLine ?? "") || /^Claim it/.test(window.__atl.landmarkFx.goalLine ?? ""), null, { timeout: 10000 });
+  await page.waitForFunction(() => /^Ring \d of \d: \d+ s left$/.test(window.__atl.landmarkFx.goalLine ?? "") || /^Claim it/.test(window.__atl.landmarkFx.goalLine ?? ""), null, { timeout: 120000 }); // 120 s: about 1 frame a second with no GPU (#519).
   expect(errors, errors.join(" | ")).toEqual([]);
 });

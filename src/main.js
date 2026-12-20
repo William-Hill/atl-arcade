@@ -479,7 +479,11 @@ if (params.get("dev") === "1" || params.get("debug") === "1") document.body.clas
 // ?lod0=<m> and ?propdist=<m> tune the prop distances (for perf checks).
 // The level does not wait on a slow facade GLB: past ?kitwait=<ms> (3 s) after
 // the meshes are built, the full procedural kit goes in instead.
-const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && Promise.race([nodes, new Promise((done) => setTimeout(() => { console.warn(`facade kit GLB not loaded in ${ms} ms; the procedural kit stays`); done(null); }, ms))]);
+const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new Promise((done) => {
+  // A load in time stops the timer, so the warning shows only for a real fallback (#519).
+  const timer = setTimeout(() => { console.warn(`facade kit GLB not loaded in ${ms} ms; the procedural kit stays`); done(null); }, ms);
+  nodes.then((kit) => { clearTimeout(timer); done(kit); });
+});
 // The skate env: the ground sampler, the props, the grindables.
 const env = createLevelEnv(level, { props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
 const skaterEnv = createSkaterEnv(level, env.grindables);

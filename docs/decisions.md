@@ -5455,3 +5455,12 @@ No other position of the line is better: a line north of the pad edge leaves the
 **Verified.** Vitest: `src/level/skatepark.test.js` (each feature is 1.6 m or more from the entry line; with the planter at its old position the check gives 0), `src/playtest/ponce-krog-routes.test.js` (the pure controller: no break on `3-original-entry`), `src/sim/skate/skatepark-262.test.js` (no body in the planter from 24 directions at the new position). Playwright: see `reports/skatepark-entry-726/README.md`.
 
 **Not verified.** See `reports/skatepark-entry-726/README.md`.
+
+## 2026-12-20 — Browser specs get limits for a machine with no GPU; the facade kit timer stops after a load (#519)
+
+The owner stopped the full Playwright run at test 183 of 485, because merges to `main` were in progress. The 35 failures of that part are sorted in `reports/playwright-519/README.md`. The full run stays open on #519.
+
+- A spec that failed only on a time limit gets a longer limit (300 s or 900 s for each test). A machine with no GPU (SwiftShader) draws the Beltline level at 0.33 to 8.6 frames in 1 s. The assertions do not change.
+- A spec on the phone tier that does not test the governor sets `governor=0`. With no GPU the governor loads the page again in the toon look (#246), and the reload breaks a test in progress.
+- `facadeKitReady()` in `src/main.js` stops its timer when the kit loads in time. Before, a page that stayed open longer than `kitwait` printed the fallback warning after a good load.
+- 3 tests (`callouts:127`, `fact-cards:94`, `intro:114`) get no change. They need a frame rate that a machine with no GPU does not have. No run on a machine with a GPU confirms this cause yet.

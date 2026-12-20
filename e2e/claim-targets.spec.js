@@ -213,7 +213,10 @@ for (const look of ["toon", "pbr"]) {
           { frames: 40, input: { push: true } },
           { frames: 1, input: { push: true, jump: true } },
           { frames: 6, input: {} },
-          { frames: 1, input: { style1: true } },
+          // SPIN, not TRICK: with the trick input (#327) a TRICK press in
+          // the air is a grab, and only SPIN is refused there. The press is
+          // early in the air, before the SPIN buffer of the landing (#482).
+          { frames: 1, input: { style2: true } },
           { frames: 20, input: {} },
         ];
         await start(page, { script: air, start: { position: [...pad.skater], yaw } }, ["refused"]);

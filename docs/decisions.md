@@ -5604,6 +5604,55 @@ The drop that failed: `hard` (`drop(9, "clean")`), for the two model sizes. Meas
 Real skaters must review this tuning (AGENTS.md).
 
 NOT verified: a person did not look at the landings in the game; a hardware GPU (the tests ran with SwiftShader); the full Playwright suite.
+## 2026-12-20 — The ride of the traffic pin test sets its heading at the start (#750)
+
+The fault: `e2e/traffic-pin.spec.js:42` failed on `main`. The skater did not go to the stopped van (smallest gap 4.55 m, the limit is 2 m), so the pin check tested no contact.
+
+The cause is the test, not the game. A `git bisect` with a Node copy of the ride (the skater and the traffic only) gave the first bad commit: `8b2eaf08`, "Hold a stopped skater on a grade while BRAKE is held (#725) (#733)". The ride of #285 stands for 31 s with BRAKE held at (454, -262), on a grade. Before #725, gravity rolled the stopped skater 0.72 m down the grade and turned her 180 degrees during the stand, and the ride used that turn: steer right for 1 s then pointed her at the van. Since #725 she holds her position and her heading (yaw 0), so the same steer points her away from the van, and she moves 57.4 m down the street. The rule of #725 is correct and stays.
+
+Decisions:
+
+- The ride starts with a yaw of pi (`YAW` in the spec). This is the heading that the roll-back gave before #725. The stand, the turn and the push have no other change.
+- The test has one more assertion: at least one sample is in contact with the van (body gap below 0.5 m). Without a contact, the pin check proves nothing, and the test must fail.
+- No game code changed.
+
+Seen during the work, not changed: the contact is short. With the calm traffic of #261, a moving car is a soft wall, so the skater glances off the van while it backs off (10 ticks in contact in the Node copy, smallest gap 0.36 m, longest pin 0.08 s). In the Node copy of the commit of #285 (`eec73cdd`), she stayed near the van for about 3 s. Five other start headings (direct lines to the van) also gave a glance.
+
+Tests: Vitest, 3594 passed and 1 skipped in 262 files. `e2e/traffic-pin.spec.js` in headless Chromium (SwiftShader software renderer, no real GPU): passed in 1.9 min with a 320 x 180 viewport from a local config that is not in git (`stopped car 20 (van) gap 4.55 m`; `push: 72 samples, nearest 0.39 m, touching 2, longest pin 0.00 s, moved 35.1 m`). At the 1280 x 720 viewport of `playwright.config.js`, SwiftShader in the cloud container is too slow: the run of the spec before the change reached the 15 min limit of the test in the push, after the same 4.55 m stand gap.
+
+NOT verified: the spec at 1280 x 720; a real GPU (the Metal renderer of the #519 run); the 3 screenshots in `reports/traffic-pin-285/` (they are from #285 and show the old ride; the 320 x 180 screenshots show only the HUD and are not in git); a contact longer than a glance, so the test gives no evidence that a car cannot hold a skater who stays against it for seconds; the full Playwright suite.
+## 2026-12-20 — A key tap between 2 input samples is 1 press in the next sample (#715)
+
+Cause: `createInput()` in `src/input/input.js` gave `mapKeyboard()` only the set of keys that are down at the sample. A key that went down and up between 2 samples was not in that set, so the press had no effect.
+
+- The input keeps a second set, `tapped`: the keys that went down after the last sample. The sample reads the keys that are held and the keys in `tapped` (`heldOrTapped()` in `src/input/mapping.js`, a pure function), then makes `tapped` empty.
+- A tap gives the button for exactly one sample. 2 taps of the same key between 2 samples give 1 press, not 2.
+- A hold does not change. The direction events use the same queue as before, so the direction times of the trick rules do not change.
+- A blur, `reset()` and `skip()` drop the taps that wait.
+- Not in this change: a held key that goes up and down again between 2 samples stays down, so that second press is lost. The gamepad and the touch input are not changed.
+
+Tests: Vitest 262 files, 3600 passed, 1 skipped. Playwright `e2e/teach.spec.js:108` and `:306` passed 1 time each with SwiftShader in a cloud container.
+
+NOT verified: a hardware GPU (the acceptance item "`teach.spec.js:306` passes 3 times in sequence with a hardware GPU"); the measurement of 18 presses of 0 ms from the issue; a low frame rate; a person at the keyboard; the full Playwright suite.
+## 2026-12-20 — A skater reset is a camera cut: the swing has no rate limit in that frame. The swing keeps the trunk clearance of a tree at the skater (#746, #748)
+
+Two failures of the Metal run of 2026-12-20. Report, numbers and pictures: `reports/camera-746-748/`.
+
+**#746, cause.** A defect in the camera code, and a test that hid it on a slow renderer. `e2e/camera-pushin.spec.js` starts a ride 0.4 m from the east fence. A skater reset puts the camera at its goal, which is outside the fence there. The clip put the camera at her back in the first frame (0.80 m at 60 FPS), and the swing went to the clear side at `CAMERA.swingRate`: the camera was nearer than 3 m for about 0.22 s at each frame rate (2 frames at 15 FPS, 13 at 60 FPS, 27 at 120 FPS). The test skipped the first 5 drawn frames: 0.5 s with SwiftShader in real time, 0.08 s at 60 FPS. The least distance after 5 frames at a held 60 FPS with SwiftShader is 1.13 m, the value of the Metal run. The renderer is not a cause.
+
+**#746, decision.** The first camera frame after a start or a reset is a cut. In that frame the swing goes to its target at once (`stepSwing()` with an infinite `dt`; `cut` in `src/render/follow-camera.js`). `swingRate` does not change for each other frame. The test skips no frame now; its 3 m limit does not change. After: 5.88 m in the first frame and 3.48 m as the least value of the ride, at 30, 60 and 120 FPS.
+
+- Reason for a correction in the game and not only in the test: each respawn and each run restart is a reset. Next to a wall or the fence, the player saw her back fill the screen for 0.2 s, which is the fault of the 2026-11-09 playtest for a short time.
+- Reason for no time-based skip in the test: a skip hides the first frames, and the first frames were the fault.
+
+**#748, cause.** A defect in the camera code. The first bad commit is `ec6ce0e` (PR #722, #474): sightline to the trunk axis 1.2043 m at `e9ff6fd`, 0.9557 m at `ec6ce0e`, `755abca` and `main`. The `near` exception of #722 lets a tree volume nearer than `canopyNear()` stop the camera ray only at its bark, so the clip does not put the camera on the skater. The swing probes used the same ray. At the grove pine (the skater 1.37 m from the trunk) the swing then ended at the first offset with the bark off the ray, and the trunk clearance of #550 was lost: the trunk was against her arm on the screen (`grove-before.jpg`). The test is not out of date. The 2026-12-19 entry says that the #550 trunk clearance does not change for a volume farther away; it did not measure a tree this near.
+
+**#748, decision.** The clip and the swing ask two different questions. The clip keeps the `near` exception with no change. The swing probes and the swing start keep the trunk clearance of a near tree (`canopyDistance(..., clearance = true)`, `swingRoom()` in `src/render/follow-camera.js`). A low crown at the pivot is still not a stop for the swing, and a pivot in the clearance still tests only the bark, so the camera can swing away. After: 1.2043 m, the value before #722 (`grove-after.jpg`). The limit of the test does not change.
+
+**Verified.** Vitest: 3,600 pass, 1 skipped. New tests: `src/render/follow-camera-blockers.test.js` (the two places with the level, the walls, the trees and the fence of the page, no browser; the fence ride at 30, 60 and 120 Hz) and 2 tests in `src/sim/camera.test.js`. The Ponce replays of #474 and #731 pass with no change of a limit. Browser, headless Chromium with SwiftShader (a cloud container, no GPU): `e2e/camera-pushin.spec.js` passes; in `e2e/nia.spec.js:7` the grove assertion passes, and the full test passes in 5.7 min with a local limit of 1,500 s. Its 180 s limit is too short for SwiftShader in this container, on `main` also; the limit has no change here.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change); a person at the two places; `e2e/ponce-camera.spec.js`, `e2e/ponce-krog-continuity.spec.js` and the other specs that use the follow camera; the other 3 tests of `e2e/nia.spec.js`; a tall screen at the two places.
+
 
 ## 2026-12-20 — The response clips of the skater: wall slide, bonk, glance, hard landing and missed GRIND press (#107)
 

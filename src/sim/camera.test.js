@@ -617,6 +617,58 @@ it("canopyDistance with `near`: a camera point in the crown at the skater stops 
   expect(canopyDistance([-0.7, 1.2, 0], [1.5, 2.4, 0], [low], 1.2)).toBeLessThan(0.7);
 });
 
+// #748: the grove pine of e2e/nia.spec.js. The skater stops 1.37 m from the
+// trunk, which is on the line to the camera behind her, so the camera swings.
+// With the `near` exception of #474 the swing probes stopped only at the
+// bark: the swing ended with the trunk against her side (0.956 m from the
+// sightline). With `clearance` the probes stop at the trunk clearance also.
+it("canopyDistance with `near` and `clearance`: the swing keeps the trunk clearance of a tree at the skater (#748)", () => {
+  const pine = { kind: "tree_tall", species: "pine", x: 349.54, z: -67.75, scale: 1.3 };
+  const need = treeTrunkRadius(pine) + SKATE.bodyRadius;
+  const v = canopyVolumes([pine]);
+  const s = skaterAt([348.25, 0, -67.28], -2.96213, 0);
+  const pivot = cameraPivot(s);
+  const goalAt = (offset) => cameraGoal(s, s.yaw, CAMERA, { yaw: offset, pitch: 0 }).position;
+  const range = Math.hypot(...goalAt(0).map((c, i) => c - pivot[i]));
+  // The distance from the trunk axis to the sightline of a swing offset.
+  const sightline = (offset) => {
+    const g = goalAt(offset);
+    const dx = g[0] - s.position[0];
+    const dz = g[2] - s.position[2];
+    return Math.abs(dx * (pine.z - s.position[2]) - dz * (pine.x - s.position[0])) / Math.hypot(dx, dz);
+  };
+  const swingTo = (clearance) => chooseSwing((offset) => canopyDistance(pivot, goalAt(offset), v, 1.2, 1.5, clearance), range);
+  // Behind her, the bark is on the ray: the two rays stop.
+  expect(canopyDistance(pivot, goalAt(0), v, 1.2, 1.5)).toBeLessThan(1.2);
+  expect(canopyDistance(pivot, goalAt(0), v, 1.2, 1.5, true)).toBeLessThan(1.2);
+  // The clip ray (no `clearance`) is clear when the bark is off the ray: too near for her width.
+  const before = swingTo(false);
+  expect(before).not.toBe(0);
+  expect(sightline(before)).toBeLessThan(need);
+  // The swing ray stops at the clearance, as a ray with no `near` does.
+  expect(canopyDistance(pivot, goalAt(before), v, 1.2, 1.5)).toBe(Infinity);
+  expect(canopyDistance(pivot, goalAt(before), v, 1.2, 1.5, true)).toBeCloseTo(canopyDistance(pivot, goalAt(before), v), 9);
+  expect(createCanopyIndex(v).distance(pivot, goalAt(before), 1.2, 1.5, true)).toBeCloseTo(canopyDistance(pivot, goalAt(before), v), 9);
+  const after = swingTo(true);
+  expect(Math.abs(after)).toBeGreaterThan(Math.abs(before));
+  expect(sightline(after)).toBeGreaterThan(need);
+  // From inside the clearance, only the bark stops the ray: the camera can swing away.
+  const inside = [pine.x + treeTrunkRadius(pine) + SKATE.bodyRadius / 2, 1, pine.z];
+  expect(canopyDistance(inside, [pine.x + 4, 1, pine.z], v, 1.2, 1.5, true)).toBe(Infinity);
+  expect(canopyDistance(inside, [pine.x - 4, 1, pine.z], v, 1.2, 1.5, true)).toBeCloseTo(SKATE.bodyRadius / 2, 9);
+  // A low crown at the pivot is not a stop for the swing ray (#474).
+  const low = [{ crown: { center: [0, 3, 0], radii: [3, 2, 3] }, trunk: { x: 0, z: 0, r: 0.5, bark: 0.15, y0: 0, y1: 3 } }];
+  expect(canopyDistance([0.9, 0.95, 0.6], [-5, 2.8, 0.6], low, 1.2, 1.5, true)).toBe(Infinity);
+});
+
+// #746: the first frame after a camera cut has no rate limit.
+it("stepSwing: an infinite dt gives the target", () => {
+  expect(stepSwing(0, 0.9, Infinity)).toBe(0.9);
+  expect(stepSwing(0.3, -1.2, Infinity)).toBe(-1.2);
+  expect(stepSwing(0.6, 0.6, Infinity)).toBe(0.6);
+  expect(stepSwing(0, 0.9, 1 / 60)).toBeCloseTo(CAMERA.swingRate / 60, 9);
+});
+
 it("canopyNear: the closest camera distance on a wide screen, 2 m on a tall screen", () => {
   expect(canopyNear(16 / 9)).toBe(1.2);
   expect(canopyNear(393 / 852)).toBe(2);

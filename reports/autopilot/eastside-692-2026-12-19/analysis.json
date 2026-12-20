@@ -1,0 +1,661 @@
+{
+ "segments": [
+  {
+   "load": 0,
+   "metrics": {
+    "playSeconds": 13.5,
+    "firstGrind": 7.97,
+    "firstThreeLink": 10.23,
+    "grinds": 1,
+    "grindPresses": 1,
+    "missedGrindPresses": 0,
+    "railFalls": 0,
+    "railFallsPerMinute": 0,
+    "respawns": 0,
+    "resets": 2,
+    "banks": 2,
+    "bestLinks": 4,
+    "threeLinkBanks": 1,
+    "slowSpans": []
+   },
+   "stats": {
+    "snaps": 1,
+    "falls": 0,
+    "exits": 1,
+    "grindTime": 0.4333333333333333,
+    "styles": 1,
+    "respawns": 0,
+    "bonks": 0,
+    "slides": 1
+   },
+   "bonkTicks": 0,
+   "bonkGroups": 0,
+   "glanceTicks": 0,
+   "glanceGroups": 0,
+   "stops": 0,
+   "headOnStops": 0,
+   "longestStop": null,
+   "longestHeadOnStop": null,
+   "fallsByMinute": [
+    0
+   ],
+   "stopList": [],
+   "contactGroups": []
+  },
+  {
+   "load": 1,
+   "metrics": {
+    "playSeconds": 319.1,
+    "firstGrind": 3.75,
+    "firstThreeLink": 6.05,
+    "grinds": 4,
+    "grindPresses": 7,
+    "missedGrindPresses": 3,
+    "railFalls": 0,
+    "railFallsPerMinute": 0,
+    "respawns": 0,
+    "resets": 1,
+    "banks": 5,
+    "bestLinks": 4,
+    "threeLinkBanks": 3,
+    "slowSpans": [
+     {
+      "from": 312,
+      "position": [
+       -113.97,
+       14.01,
+       -876.22
+      ],
+      "to": 319,
+      "open": true
+     }
+    ]
+   },
+   "stats": {
+    "snaps": 4,
+    "falls": 0,
+    "exits": 4,
+    "grindTime": 1.6166666666666658,
+    "styles": 1,
+    "respawns": 0,
+    "bonks": 1,
+    "slides": 26,
+    "glances": 13
+   },
+   "bonkTicks": 1,
+   "bonkGroups": 1,
+   "glanceTicks": 13,
+   "glanceGroups": 13,
+   "stops": 2,
+   "headOnStops": 1,
+   "longestStop": {
+    "from": 312.32,
+    "position": [
+     -113.84,
+     -876.24
+    ],
+    "to": 319.07,
+    "seconds": 6.75,
+    "bonkTicks": 0,
+    "glanceTicks": 0,
+    "headOn": false,
+    "afterReset": false,
+    "props": [],
+    "walls": [
+     "skatepark:path-ledge:w431795702:body"
+    ]
+   },
+   "longestHeadOnStop": {
+    "from": 308.55,
+    "position": [
+     -116.02,
+     -875.77
+    ],
+    "to": 311,
+    "seconds": 2.45,
+    "bonkTicks": 1,
+    "glanceTicks": 0,
+    "headOn": true,
+    "afterReset": false,
+    "props": [],
+    "walls": [
+     "skatepark:path-ledge:w431795702:body"
+    ]
+   },
+   "fallsByMinute": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "stopList": [
+    {
+     "from": 308.55,
+     "position": [
+      -116.02,
+      -875.77
+     ],
+     "to": 311,
+     "seconds": 2.45,
+     "bonkTicks": 1,
+     "glanceTicks": 0,
+     "headOn": true,
+     "afterReset": false,
+     "props": [],
+     "walls": [
+      "skatepark:path-ledge:w431795702:body"
+     ]
+    },
+    {
+     "from": 312.32,
+     "position": [
+      -113.84,
+      -876.24
+     ],
+     "to": 319.07,
+     "seconds": 6.75,
+     "bonkTicks": 0,
+     "glanceTicks": 0,
+     "headOn": false,
+     "afterReset": false,
+     "props": [],
+     "walls": [
+      "skatepark:path-ledge:w431795702:body"
+     ]
+    }
+   ],
+   "contactGroups": [
+    {
+     "t": 12.22,
+     "to": 12.22,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 8.76,
+     "speedAfter": 4.35,
+     "position": [
+      -99.62,
+      13.27,
+      -824.62
+     ],
+     "end": [
+      -99.62,
+      13.27,
+      -824.62
+     ],
+     "yaw": -3.106,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "bike_dock",
+       "center": [
+        -99.47,
+        -823.49
+       ],
+       "distance": 1.14
+      },
+      {
+       "kind": "e_scooter",
+       "center": [
+        -100.04,
+        -826.03
+       ],
+       "distance": 1.47
+      }
+     ],
+     "walls": [
+      "prop:bike_dock",
+      "prop:e_scooter"
+     ]
+    },
+    {
+     "t": 13.97,
+     "to": 13.97,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 3.89,
+     "speedAfter": 2.62,
+     "position": [
+      -100.12,
+      13.33,
+      -820.85
+     ],
+     "end": [
+      -100.12,
+      13.33,
+      -820.85
+     ],
+     "yaw": -1.543,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "city_bike",
+       "center": [
+        -98.91,
+        -820.95
+       ],
+       "distance": 1.21
+      },
+      {
+       "kind": "bike_dock",
+       "center": [
+        -99.47,
+        -823.49
+       ],
+       "distance": 2.72
+      }
+     ],
+     "walls": [
+      "prop:city_bike"
+     ]
+    },
+    {
+     "t": 16.72,
+     "to": 16.72,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 8.58,
+     "speedAfter": 4.16,
+     "position": [
+      -92.93,
+      13.6,
+      -804.58
+     ],
+     "end": [
+      -92.93,
+      13.6,
+      -804.58
+     ],
+     "yaw": 2.08,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "bench_painted",
+       "center": [
+        -93.64,
+        -803.87
+       ],
+       "distance": 1
+      }
+     ],
+     "walls": [
+      "prop:bench_painted"
+     ]
+    },
+    {
+     "t": 34.3,
+     "to": 34.3,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 8.3,
+     "speedAfter": 4.05,
+     "position": [
+      -73.47,
+      14.16,
+      -737.55
+     ],
+     "end": [
+      -73.47,
+      14.16,
+      -737.55
+     ],
+     "yaw": 2.914,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_tall",
+       "center": [
+        -72.88,
+        -738.53
+       ],
+       "distance": 1.14
+      }
+     ],
+     "walls": [
+      "prop:tree_tall"
+     ]
+    },
+    {
+     "t": 52.02,
+     "to": 52.02,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 7.45,
+     "speedAfter": 3.63,
+     "position": [
+      -108.22,
+      12.94,
+      -851.9
+     ],
+     "end": [
+      -108.22,
+      12.94,
+      -851.9
+     ],
+     "yaw": 2.229,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -107.25,
+        -852.49
+       ],
+       "distance": 1.14
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 109,
+     "to": 109,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 7.83,
+     "speedAfter": 4.11,
+     "position": [
+      -100.52,
+      13.32,
+      -862.36
+     ],
+     "end": [
+      -100.52,
+      13.32,
+      -862.36
+     ],
+     "yaw": 2.64,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "bin",
+       "center": [
+        -100.69,
+        -861.64
+       ],
+       "distance": 0.74
+      },
+      {
+       "kind": "bench",
+       "center": [
+        -101.23,
+        -864.08
+       ],
+       "distance": 1.86
+      }
+     ],
+     "walls": [
+      "prop:bin",
+      "prop:bench"
+     ]
+    },
+    {
+     "t": 145.5,
+     "to": 145.5,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 9.07,
+     "speedAfter": 4.82,
+     "position": [
+      -105.53,
+      13.04,
+      -839.88
+     ],
+     "end": [
+      -105.53,
+      13.04,
+      -839.88
+     ],
+     "yaw": 2.701,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -104.87,
+        -840.73
+       ],
+       "distance": 1.08
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 147.35,
+     "to": 147.35,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 7.16,
+     "speedAfter": 3.5,
+     "position": [
+      -107.95,
+      12.95,
+      -851.62
+     ],
+     "end": [
+      -107.95,
+      12.95,
+      -851.62
+     ],
+     "yaw": 2.652,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -107.25,
+        -852.49
+       ],
+       "distance": 1.12
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 182.63,
+     "to": 182.63,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 9.29,
+     "speedAfter": 4.58,
+     "position": [
+      -76.49,
+      13.7,
+      -776.51
+     ],
+     "end": [
+      -76.49,
+      13.7,
+      -776.51
+     ],
+     "yaw": 0.856,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "lamp",
+       "center": [
+        -77.08,
+        -776.94
+       ],
+       "distance": 0.73
+      },
+      {
+       "kind": "tree_round",
+       "center": [
+        -74.07,
+        -774.86
+       ],
+       "distance": 2.93
+      }
+     ],
+     "walls": [
+      "prop:lamp"
+     ]
+    },
+    {
+     "t": 198.42,
+     "to": 198.42,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 5.7,
+     "speedAfter": 3.15,
+     "position": [
+      -111.14,
+      14.02,
+      -863
+     ],
+     "end": [
+      -111.14,
+      14.02,
+      -863
+     ],
+     "yaw": -0.538,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -110.84,
+        -863.99
+       ],
+       "distance": 1.03
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 208.2,
+     "to": 208.2,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 8.99,
+     "speedAfter": 4.7,
+     "position": [
+      -100.01,
+      12.99,
+      -861.32
+     ],
+     "end": [
+      -100.01,
+      12.99,
+      -861.32
+     ],
+     "yaw": -1.751,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "bin",
+       "center": [
+        -100.69,
+        -861.64
+       ],
+       "distance": 0.75
+      }
+     ],
+     "walls": [
+      "prop:bin",
+      "w187954728"
+     ]
+    },
+    {
+     "t": 251.53,
+     "to": 251.53,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 8.37,
+     "speedAfter": 4.09,
+     "position": [
+      -110.42,
+      14.02,
+      -863.06
+     ],
+     "end": [
+      -110.42,
+      14.02,
+      -863.06
+     ],
+     "yaw": -2.523,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -110.84,
+        -863.99
+       ],
+       "distance": 1.02
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 303.07,
+     "to": 303.07,
+     "kind": "glances",
+     "ticks": 1,
+     "speedBefore": 7.42,
+     "speedAfter": 4.3,
+     "position": [
+      -106.69,
+      12.93,
+      -851.57
+     ],
+     "end": [
+      -106.69,
+      12.93,
+      -851.57
+     ],
+     "yaw": 0.546,
+     "groundId": "w187954728",
+     "props": [
+      {
+       "kind": "tree_round",
+       "center": [
+        -107.25,
+        -852.49
+       ],
+       "distance": 1.08
+      }
+     ],
+     "walls": [
+      "prop:tree_round"
+     ]
+    },
+    {
+     "t": 308.47,
+     "to": 308.47,
+     "kind": "bonks",
+     "ticks": 1,
+     "speedBefore": 7.5,
+     "speedAfter": 0,
+     "position": [
+      -116.02,
+      13.98,
+      -875.77
+     ],
+     "end": [
+      -116.02,
+      13.98,
+      -875.77
+     ],
+     "yaw": 2.195,
+     "groundId": "w187954728",
+     "props": [],
+     "walls": [
+      "skatepark:path-ledge:w431795702:body"
+     ]
+    }
+   ]
+  }
+ ]
+}

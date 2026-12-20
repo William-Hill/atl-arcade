@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { bytesKey, LANDMARK_MODEL_KEYS, lodGroups, mergedPositions, sharedImageIndex, windowLightPatch } from "./landmark-models.js";
+import { existsSync, readFileSync } from "node:fs";
+import { parseGlb } from "../../scripts/assets/glb-anim-dedup.js";
+import { bytesKey, LANDMARK_MODEL_KEYS, lodGroups, mergedPositions, sharedImageIndex, sharedMapUrl, windowLightPatch } from "./landmark-models.js";
 
 describe("landmark models", () => {
   it("keys equal image bytes alike and different bytes apart", () => {
@@ -65,5 +67,43 @@ describe("landmark models", () => {
     m.onBeforeCompile(shader);
     expect(shader.fragmentShader).toContain("floor(vEmissiveMapUv)");
     expect(m.customProgramCacheKey()).toBe("landmark-window-light-cell");
+  });
+
+  it("finds the URL of a shared map from the uri of a GLB image", () => {
+    const maps = { "../../assets/landmark-ride/shared/abc.webp": "/assets/abc-1234.webp" };
+    expect(sharedMapUrl("shared/abc.webp", maps)).toBe("/assets/abc-1234.webp");
+    expect(sharedMapUrl("shared/other.webp", maps)).toBe(null);
+  });
+
+  // The ride variants of scripts/assets/pack-landmark-maps.mjs (#477).
+  it("has a ride variant of each landmark with the same meshes and maps as its export", () => {
+    const root = new URL("../../assets/", import.meta.url);
+    const read = (path) => parseGlb(readFileSync(new URL(path, root)));
+    const bytesOf = ({ json, bin }, view) => {
+      const { byteOffset = 0, byteLength } = json.bufferViews[view];
+      return bytesKey(bin.slice(byteOffset, byteOffset + byteLength));
+    };
+    const shared = new Map();
+    for (const key of LANDMARK_MODEL_KEYS) {
+      const source = read(`landmarks/${key}/${key}.glb`);
+      const ride = read(`landmark-ride/${key}.glb`);
+      expect(ride.json.meshes.map((m) => m.name)).toEqual(source.json.meshes.map((m) => m.name));
+      expect(ride.json.materials).toEqual(source.json.materials);
+      const streams = (glb) => glb.json.meshes.flatMap((m) => m.primitives.map((p) => bytesOf(glb, p.extensions.KHR_draco_mesh_compression.bufferView)));
+      expect(streams(ride)).toEqual(streams(source));
+      for (const [i, image] of ride.json.images.entries()) {
+        const want = bytesOf(source, source.json.images[i].bufferView);
+        if (image.uri) {
+          expect(existsSync(new URL(`landmark-ride/${image.uri}`, root))).toBe(true);
+          expect(bytesKey(readFileSync(new URL(`landmark-ride/${image.uri}`, root)))).toBe(want);
+          shared.set(image.uri, (shared.get(image.uri) ?? 0) + 1);
+        } else {
+          expect(bytesOf(ride, image.bufferView)).toBe(want);
+        }
+      }
+    }
+    // A shared map is in two files or more.
+    expect(shared.size).toBeGreaterThan(0);
+    for (const count of shared.values()) expect(count).toBeGreaterThan(1);
   });
 });

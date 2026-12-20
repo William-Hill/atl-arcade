@@ -6,29 +6,29 @@
 
 | Item | Value |
 |---|---:|
-| Packages | 35 (22.47 MB of GLB) |
-| Draws (one for each primitive) | 863 |
-| Triangles | 2,286,541 |
-| Materials in use | 815 |
+| Packages | 35 (19.01 MB of GLB) |
+| Draws (one for each primitive) | 841 |
+| Triangles | 2,155,530 |
+| Materials in use | 793 |
 | Draws of sign letters (meshes named in capital letters) | 54, on 16 materials, 0 with a map |
-| Flat materials (a color, no map) | 618, on 665 draws |
-| Materials with a map | 197, on 198 draws |
-| Materials with a map that repeats (UV outside 0..1) | 197 |
+| Flat materials (a color, no map) | 601, on 648 draws |
+| Materials with a map | 192, on 193 draws |
+| Materials with a map that repeats (UV outside 0..1) | 192 |
 | Materials with a map that does not repeat | 0, on 0 draws |
-| Texture uses in the packages | 327 |
-| Different images | 182 (5120.4 KB of WebP) |
-| Shared maps of #620 | 41 (765.3 KB), 184 uses |
-| Images after the shared maps are subtracted | 141 (4355.1 KB) |
+| Texture uses in the packages | 318 |
+| Different images | 175 (5073.2 KB of WebP) |
+| Shared maps of #620 | 39 (762.7 KB), 180 uses |
+| Images after the shared maps are subtracted | 136 (4310.5 KB) |
 | ... in more than one package | 0 |
 | ... more than one time in one package | 2 extra copies |
-| ... that repeat on the mesh | 139 |
+| ... that repeat on the mesh | 134 |
 | ... that do not repeat (an atlas can hold them) | 2 (26.0 KB) |
 | ... with no draw | 0 |
-| GPU memory if all packages are loaded (RGBA8 with mips) | 522.71 MB |
-| ... of which second and later GPU copies of shared maps | 198.67 MB |
+| GPU memory if all packages are loaded (RGBA8 with mips) | 510.71 MB |
+| ... of which second and later GPU copies of shared maps | 196.00 MB |
 | Draws that a merge of meshes with one material can remove | 48 |
 | Most draws that an atlas of the maps that do not repeat can remove | 0 |
-| Most draws that a merge of the flat materials can remove | 635 |
+| Most draws that a merge of the flat materials can remove | 618 |
 
 Verdict of the script: do not pack (no-device-result, no-repeated-texture-after-620, no-draw-saved-by-an-atlas).
 
@@ -36,41 +36,41 @@ Verdict of the script: do not pack (no-device-result, no-repeated-texture-after-
 
 | Package | KB | Draws | Flat materials / draws | Map materials / draws | Maps that repeat | Textures (shared) | Embedded KB | GPU MB | Atlas saves at most | Flat merge saves at most |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `eastside-zone-1/north-approaches.glb` | 311.7 | 23 | 21 / 21 | 2 / 2 | 2 | 3 (2) | 6.9 | 8.00 | 0 | 20 |
-| `eastside-zone-1/ponce-approaches.glb` | 196.1 | 11 | 9 / 10 | 1 / 1 | 1 | 2 (2) | 0.0 | 6.67 | 0 | 9 |
-| `eastside-zone-2/east.glb` | 243.7 | 10 | 7 / 7 | 3 / 3 | 3 | 5 (3) | 12.0 | 6.67 | 0 | 6 |
-| `eastside-zone-2/gateway.glb` | 209.5 | 35 | 28 / 30 | 5 / 5 | 5 | 6 (3) | 39.3 | 8.00 | 0 | 29 |
-| `eastside-zone-2/legacy-angier.glb` | 624.8 | 28 | 20 / 20 | 8 / 8 | 8 | 9 (7) | 9.8 | 12.00 | 0 | 19 |
-| `eastside-zone-2/legacy-common-ground.glb` | 564.9 | 31 | 23 / 25 | 6 / 6 | 6 | 7 (6) | 13.1 | 9.33 | 0 | 24 |
-| `eastside-zone-2/legacy-factory.glb` | 613.6 | 28 | 21 / 21 | 7 / 7 | 7 | 9 (7) | 15.9 | 12.00 | 0 | 20 |
-| `eastside-zone-2/legacy-junction.glb` | 673.5 | 26 | 19 / 19 | 7 / 7 | 7 | 7 (6) | 11.9 | 9.33 | 0 | 18 |
-| `eastside-zone-2/park.glb` | 413.5 | 27 | 21 / 21 | 6 / 6 | 6 | 8 (4) | 44.7 | 9.38 | 0 | 20 |
-| `eastside-zone-2/west.glb` | 262.0 | 2 | 1 / 1 | 1 / 1 | 1 | 2 (2) | 0.0 | 2.67 | 0 | 0 |
-| `eastside-zone-5/dobbs.glb` | 750.7 | 23 | 14 / 14 | 9 / 9 | 9 | 17 (12) | 60.8 | 22.67 | 0 | 13 |
-| `eastside-zone-5/west-blocks.glb` | 150.6 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
-| `eastside-zone-6/inman-village.glb` | 1047.0 | 40 | 25 / 25 | 15 / 15 | 15 | 25 (12) | 71.9 | 33.33 | 0 | 24 |
-| `eastside-zone-6/ladybird-grove.glb` | 237.6 | 17 | 10 / 10 | 7 / 7 | 7 | 13 (6) | 142.4 | 17.33 | 0 | 9 |
-| `eastside-zone-6/lake-avenue-east.glb` | 133.3 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
-| `eastside-zone-6/lake-avenue-mid.glb` | 125.8 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
-| `eastside-zone-6/mariposa.glb` | 1499.5 | 31 | 21 / 21 | 10 / 10 | 10 | 18 (1) | 214.3 | 24.00 | 0 | 20 |
-| `eastside-zone3/corridor.glb` | 498.3 | 15 | 12 / 12 | 3 / 3 | 3 | 7 (5) | 41.3 | 9.33 | 0 | 11 |
-| `eastside-zone3/skatepark.glb` | 200.4 | 21 | 6 / 17 | 3 / 4 | 3 | 7 (6) | 6.7 | 9.33 | 0 | 16 |
-| `eastside-zone3/south-join.glb` | 83.7 | 9 | 6 / 6 | 3 / 3 | 3 | 7 (7) | 0.0 | 9.33 | 0 | 5 |
-| `eastside-zone4/bernina-south.glb` | 293.7 | 13 | 10 / 10 | 3 / 3 | 3 | 9 (7) | 70.5 | 12.00 | 0 | 9 |
-| `eastside-zone4/freedom-west.glb` | 20.3 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (2) | 3.1 | 4.00 | 0 | 0 |
-| `eastside-zone4/highland-current.glb` | 537.0 | 27 | 19 / 19 | 8 / 8 | 8 | 18 (6) | 211.3 | 24.00 | 0 | 18 |
-| `eastside-zone4/highland-landings.glb` | 55.8 | 6 | 4 / 4 | 2 / 2 | 2 | 6 (5) | 2.7 | 8.00 | 0 | 3 |
-| `eastside-zone4/south-trail.glb` | 49.8 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (5) | 27.6 | 8.00 | 0 | 0 |
-| `freedom-south/freedom-south-pbr.glb` | 1298.9 | 27 | 21 / 24 | 3 / 3 | 3 | 9 (7) | 69.7 | 12.00 | 0 | 23 |
-| `freedom-spawn/freedom-spawn.glb` | 1229.6 | 37 | 24 / 34 | 3 / 3 | 3 | 5 (0) | 597.4 | 26.67 | 0 | 33 |
-| `highland-steel/highland-steel-pbr.glb` | 914.8 | 29 | 23 / 24 | 5 / 5 | 5 | 13 (9) | 82.6 | 17.33 | 0 | 23 |
-| `mcgruder/mcgruder-pbr.glb` | 1149.6 | 65 | 48 / 50 | 15 / 15 | 15 | 23 (8) | 231.1 | 30.67 | 0 | 49 |
-| `painted-park/painted-park-pbr.glb` | 1211.1 | 42 | 21 / 32 | 10 / 10 | 10 | 22 (11) | 170.9 | 29.33 | 0 | 31 |
-| `ponce-trial/ponce-trail.glb` | 3904.9 | 148 | 122 / 123 | 25 / 25 | 25 | 13 (0) | 1196.5 | 49.33 | 0 | 122 |
-| `ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb` | 1909.8 | 41 | 34 / 34 | 7 / 7 | 7 | 9 (2) | 899.5 | 40.00 | 0 | 33 |
-| `zone7/east-sidewalks.glb` | 35.6 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
-| `zone7/irwin-krog.glb` | 1543.3 | 38 | 26 / 29 | 9 / 9 | 9 | 15 (6) | 127.7 | 20.00 | 0 | 28 |
-| `zone7/west-sidewalks.glb` | 17.0 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
+| `eastside-zone-1/north-approaches.glb` | 253.4 | 23 | 21 / 21 | 2 / 2 | 2 | 3 (2) | 6.9 | 8.00 | 0 | 20 |
+| `eastside-zone-1/ponce-approaches.glb` | 139.5 | 11 | 9 / 10 | 1 / 1 | 1 | 2 (2) | 0.0 | 6.67 | 0 | 9 |
+| `eastside-zone-2/east.glb` | 180.4 | 10 | 7 / 7 | 3 / 3 | 3 | 5 (3) | 12.0 | 6.67 | 0 | 6 |
+| `eastside-zone-2/gateway.glb` | 204.9 | 35 | 28 / 30 | 5 / 5 | 5 | 6 (3) | 39.3 | 8.00 | 0 | 29 |
+| `eastside-zone-2/legacy-angier.glb` | 606.6 | 28 | 20 / 20 | 8 / 8 | 8 | 9 (7) | 9.8 | 12.00 | 0 | 19 |
+| `eastside-zone-2/legacy-common-ground.glb` | 552.9 | 31 | 23 / 25 | 6 / 6 | 6 | 7 (6) | 13.1 | 9.33 | 0 | 24 |
+| `eastside-zone-2/legacy-factory.glb` | 600.3 | 28 | 21 / 21 | 7 / 7 | 7 | 9 (7) | 15.9 | 12.00 | 0 | 20 |
+| `eastside-zone-2/legacy-junction.glb` | 669.5 | 26 | 19 / 19 | 7 / 7 | 7 | 7 (6) | 11.9 | 9.33 | 0 | 18 |
+| `eastside-zone-2/park.glb` | 401.5 | 27 | 21 / 21 | 6 / 6 | 6 | 8 (4) | 44.7 | 9.38 | 0 | 20 |
+| `eastside-zone-2/west.glb` | 89.7 | 2 | 1 / 1 | 1 / 1 | 1 | 2 (2) | 0.0 | 2.67 | 0 | 0 |
+| `eastside-zone-5/dobbs.glb` | 428.2 | 23 | 14 / 14 | 9 / 9 | 9 | 17 (12) | 60.8 | 22.67 | 0 | 13 |
+| `eastside-zone-5/west-blocks.glb` | 54.5 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
+| `eastside-zone-6/inman-village.glb` | 617.5 | 40 | 25 / 25 | 15 / 15 | 15 | 25 (12) | 71.9 | 33.33 | 0 | 24 |
+| `eastside-zone-6/ladybird-grove.glb` | 217.8 | 17 | 10 / 10 | 7 / 7 | 7 | 13 (6) | 142.4 | 17.33 | 0 | 9 |
+| `eastside-zone-6/lake-avenue-east.glb` | 51.8 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
+| `eastside-zone-6/lake-avenue-mid.glb` | 48.7 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
+| `eastside-zone-6/mariposa.glb` | 991.7 | 31 | 21 / 21 | 10 / 10 | 10 | 18 (1) | 214.3 | 24.00 | 0 | 20 |
+| `eastside-zone3/corridor.glb` | 372.7 | 15 | 12 / 12 | 3 / 3 | 3 | 7 (5) | 41.3 | 9.33 | 0 | 11 |
+| `eastside-zone3/skatepark.glb` | 196.5 | 21 | 6 / 17 | 3 / 4 | 3 | 7 (6) | 6.7 | 9.33 | 0 | 16 |
+| `eastside-zone3/south-join.glb` | 82.6 | 9 | 6 / 6 | 3 / 3 | 3 | 7 (7) | 0.0 | 9.33 | 0 | 5 |
+| `eastside-zone4/bernina-south.glb` | 269.3 | 12 | 9 / 9 | 3 / 3 | 3 | 9 (7) | 70.5 | 12.00 | 0 | 8 |
+| `eastside-zone4/freedom-west.glb` | 18.1 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (2) | 3.1 | 4.00 | 0 | 0 |
+| `eastside-zone4/highland-current.glb` | 468.6 | 25 | 19 / 19 | 6 / 6 | 6 | 14 (6) | 189.8 | 18.67 | 0 | 18 |
+| `eastside-zone4/highland-landings.glb` | 49.0 | 6 | 4 / 4 | 2 / 2 | 2 | 6 (5) | 2.7 | 8.00 | 0 | 3 |
+| `eastside-zone4/south-trail.glb` | 47.0 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (5) | 27.6 | 8.00 | 0 | 0 |
+| `freedom-south/freedom-south-pbr.glb` | 1294.4 | 27 | 21 / 24 | 3 / 3 | 3 | 9 (7) | 69.7 | 12.00 | 0 | 23 |
+| `freedom-spawn/freedom-spawn.glb` | 1187.5 | 37 | 24 / 34 | 3 / 3 | 3 | 5 (0) | 597.4 | 26.67 | 0 | 33 |
+| `highland-steel/highland-steel-pbr.glb` | 592.1 | 21 | 15 / 16 | 5 / 5 | 5 | 13 (9) | 82.6 | 17.33 | 0 | 15 |
+| `mcgruder/mcgruder-pbr.glb` | 1141.3 | 65 | 48 / 50 | 15 / 15 | 15 | 23 (6) | 233.7 | 30.67 | 0 | 49 |
+| `painted-park/painted-park-pbr.glb` | 741.7 | 31 | 13 / 24 | 7 / 7 | 7 | 17 (9) | 145.3 | 22.67 | 0 | 23 |
+| `ponce-trial/ponce-trail.glb` | 3836.7 | 148 | 122 / 123 | 25 / 25 | 25 | 13 (0) | 1196.5 | 49.33 | 0 | 122 |
+| `ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb` | 1867.5 | 41 | 34 / 34 | 7 / 7 | 7 | 9 (2) | 899.5 | 40.00 | 0 | 33 |
+| `zone7/east-sidewalks.glb` | 30.9 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
+| `zone7/irwin-krog.glb` | 1142.4 | 38 | 26 / 29 | 9 / 9 | 9 | 15 (6) | 127.7 | 20.00 | 0 | 28 |
+| `zone7/west-sidewalks.glb` | 14.9 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
 
 ## Textures
 
@@ -128,11 +128,11 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `4db119d86e` | Trail_Zone6 Ladybird weathered deck | 512x512 | 28.2 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/ladybird-grove` |
 | `0dd78c4235` | Trail_South aggregate shoulder PBR | 512x512 | 27.8 | base | no | 1 | 1 | 1 | yes | `freedom-south/freedom-south-pbr` |
 | `217e3506b9` | Trail_Zone4 aggregate | 512x512 | 27.6 | base | no | 1 | 1 | 1 | yes | `eastside-zone4/south-trail` |
-| `6efd982105` | normal, normal.001 | 512x512 | 27.5 | normal | yes | 13 | 40 | 41 | yes | `eastside-zone-2/gateway`, `eastside-zone-2/legacy-angier`, `eastside-zone-2/legacy-common-ground`, `eastside-zone-2/legacy-factory`, `eastside-zone-2/legacy-junction`, `eastside-zone-2/park`, `eastside-zone3/skatepark`, `eastside-zone3/south-join`, `eastside-zone4/bernina-south`, `freedom-south/freedom-south-pbr`, `highland-steel/highland-steel-pbr`, `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
+| `6efd982105` | normal, normal.001 | 512x512 | 27.5 | normal | yes | 13 | 39 | 40 | yes | `eastside-zone-2/gateway`, `eastside-zone-2/legacy-angier`, `eastside-zone-2/legacy-common-ground`, `eastside-zone-2/legacy-factory`, `eastside-zone-2/legacy-junction`, `eastside-zone-2/park`, `eastside-zone3/skatepark`, `eastside-zone3/south-join`, `eastside-zone4/bernina-south`, `freedom-south/freedom-south-pbr`, `highland-steel/highland-steel-pbr`, `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
 | `49bf68c8e1` | normal | 512x512 | 27.3 | normal | yes | 3 | 4 | 4 | yes | `eastside-zone4/highland-current`, `ponce-trial/ralph-mcgill/ralph-mcgill-bridge`, `zone7/irwin-krog` |
 | `c0a1f6cfa9` | Trail_Zone3 aggregate | 512x512 | 26.8 | base | yes | 3 | 3 | 3 | yes | `eastside-zone3/corridor`, `eastside-zone3/skatepark`, `eastside-zone3/south-join` |
 | `fb343643d4` | normal | 512x512 | 26.4 | normal | no | 1 | 2 | 2 | yes | `eastside-zone3/corridor` |
-| `a201e17112` | normal | 512x512 | 26.3 | normal | yes | 2 | 10 | 10 | yes | `eastside-zone4/highland-current`, `zone7/irwin-krog` |
+| `a201e17112` | normal | 512x512 | 26.3 | normal | yes | 2 | 9 | 9 | yes | `eastside-zone4/highland-current`, `zone7/irwin-krog` |
 | `e834c8e1d7` | Painted Park dark slate PBR | 512x512 | 24.5 | base | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `78e5cf4b52` | Ladybird weathered picnic wood PBR | 512x512 | 24.0 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/ladybird-grove` |
 | `bb9fc47d46` | Cotton Docks stone loading platform PBR | 512x512 | 20.8 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
@@ -154,7 +154,6 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `6fd0ff930f` | Bicycle Barn concrete footing PBR | 512x512 | 14.2 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `77dbcaab4c` | Trail_Angier_Concrete | 512x512 | 14.1 | base | yes | 4 | 4 | 4 | yes | `eastside-zone-2/legacy-angier`, `eastside-zone-2/legacy-common-ground`, `eastside-zone-2/legacy-factory`, `eastside-zone-2/legacy-junction` |
 | `4406b6d85d` | Trail_Z7 market and Stockyard hardscape | 512x512 | 14.0 | base | no | 1 | 1 | 1 | yes | `zone7/irwin-krog` |
-| `5145b6eb2e` | Trail_Highland sidewalk concrete PBR | 512x512 | 13.9 | base | no | 1 | 1 | 1 | yes | `eastside-zone4/highland-current` |
 | `aa97ac31f6` | rough | 512x512 | 13.5 | orm | yes | 4 | 7 | 7 | yes | `eastside-zone-5/dobbs`, `eastside-zone-6/inman-village`, `eastside-zone-6/ladybird-grove`, `eastside-zone4/south-trail` |
 | `fe7455c92d` | Cotton Docks concrete platform cap PBR | 512x512 | 13.4 | base | no | 1 | 1 | 1 | yes | `eastside-zone-5/dobbs` |
 | `d5e6b9b703` | Trail_Z7 McGruder concrete | 512x512 | 13.3 | base | no | 1 | 1 | 1 | yes | `zone7/irwin-krog` |
@@ -164,7 +163,6 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `afde5d2176` | Montag concrete fence pads PBR | 512x512 | 13.0 | base | no | 1 | 1 | 1 | no | `eastside-zone-6/mariposa` |
 | `9e6b114570` | Zone7 cast stone | 512x512 | 12.9 | base | no | 1 | 1 | 1 | yes | `zone7/irwin-krog` |
 | `4c3c5b96a7` | Trail_McGruder scored trail concrete PBR | 512x512 | 12.9 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
-| `5d5f2f5545` | Trail_Painted sidewalk and ramps PBR | 512x512 | 12.7 | base | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `991fa44ad7` | Trail_Zone6 warm courtyard walk | 512x512 | 12.5 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
 | `b8fc8d44b9` | Trail_McGruder sidewalk concrete PBR | 512x512 | 12.3 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `59c967b163` | Trail_Montag sidewalk PBR | 512x512 | 12.2 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/mariposa` |
@@ -194,7 +192,6 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `e07e1c72a8` | Cotton Docks brick piers PBR | 512x512 | 7.2 | base | no | 1 | 1 | 1 | yes | `eastside-zone-5/dobbs` |
 | `a322f774b8` | 725 Ponce street-facing cast-in-place concrete | 512x512 | 6.9 | base | no | 1 | 1 | 1 | yes | `eastside-zone-1/north-approaches` |
 | `5a1a20410f` | Trail_Angier brushed pale concrete | 512x512 | 6.9 | base | yes | 2 | 2 | 2 | yes | `eastside-zone-2/gateway`, `eastside-zone-2/park` |
-| `b2bc7f0913` | Trail_Painted street asphalt PBR | 512x512 | 6.7 | base | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `2be920c84f` | Cotton Docks warm red common brick PBR | 512x512 | 6.7 | base | no | 1 | 1 | 1 | yes | `eastside-zone-5/dobbs` |
 | `4783c1f77b` | Inman village red brick PBR | 512x512 | 6.7 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
 | `c0b3c7933b` | Park_Deck cast concrete | 512x512 | 6.7 | base | no | 1 | 1 | 2 | yes | `eastside-zone3/skatepark` |
@@ -207,7 +204,6 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `5f0687f785` | Inman Curve mottled pale brick PBR | 512x512 | 6.4 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
 | `317ed38c8b` | Trail_Angier brushed pale concrete | 512x512 | 6.3 | base | yes | 2 | 2 | 2 | yes | `eastside-zone-2/east`, `eastside-zone-2/west` |
 | `5f800ec0c7` | Inman village buff brick PBR | 512x512 | 6.2 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
-| `f0f0060bee` | Trail_Painted unmarked service pavement PBR | 512x512 | 6.2 | base | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `888f452067` | Trail_McGruder mottled parking asphalt PBR | 512x512 | 6.1 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `de264859b2` | Zone7 common red brick | 512x512 | 6.1 | base | no | 1 | 1 | 1 | yes | `zone7/irwin-krog` |
 | `5f0362d4ae` | Inman Curve warm red brick detail PBR | 512x512 | 6.0 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
@@ -218,7 +214,6 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `5746662192` | Ford Factory red brick | 512x512 | 5.3 | base | no | 1 | 1 | 1 | yes | `ponce-trial/ponce-trail` |
 | `ab5409e236` | 130 Krog painted masonry PBR | 512x512 | 5.2 | base | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `2063890e3a` | Highland Steel terracotta brick PBR | 512x512 | 5.2 | base | no | 1 | 1 | 1 | yes | `highland-steel/highland-steel-pbr` |
-| `b908db5a29` | Trail_Highland roadway asphalt PBR | 512x512 | 5.2 | base | no | 1 | 1 | 1 | yes | `eastside-zone4/highland-current` |
 | `40334518d8` | Painted Park masonry PBR | 512x512 | 5.1 | base | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `9450fb3c8e` | Mariposa fired red brick PBR | 512x512 | 4.5 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/mariposa` |
 | `ff923e537f` | Telephone Factory buff brick | 512x512 | 4.5 | base | no | 1 | 1 | 1 | yes | `eastside-zone-2/legacy-factory` |
@@ -235,9 +230,8 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `ee29e14298` | normal | 512x512 | 2.1 | normal | yes | 7 | 8 | 8 | yes | `eastside-zone-5/dobbs`, `eastside-zone-5/west-blocks`, `eastside-zone-6/inman-village`, `eastside-zone-6/lake-avenue-east`, `eastside-zone-6/lake-avenue-mid`, `eastside-zone4/freedom-west`, `eastside-zone4/highland-landings` |
 | `17ba9ca4bf` | rough | 512x512 | 2.1 | orm | no | 1 | 2 | 2 | yes | `eastside-zone-6/mariposa` |
 | `1ce196006d` | rough | 512x512 | 2.0 | orm | yes | 3 | 9 | 9 | yes | `eastside-zone-5/dobbs`, `eastside-zone-6/inman-village`, `eastside-zone-6/ladybird-grove` |
-| `f12c2e1a05` | normal | 512x512 | 1.9 | normal | yes | 2 | 3 | 3 | yes | `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
+| `f12c2e1a05` | normal | 512x512 | 1.9 | normal | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `a17e52a376` | Inman village flat roof PBR | 512x512 | 1.9 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
-| `48ffe655ab` | normal | 512x512 | 1.8 | normal | no | 1 | 1 | 1 | yes | `eastside-zone4/highland-current` |
 | `04696100c6` | rough | 512x512 | 1.8 | orm | yes | 3 | 6 | 6 | yes | `highland-steel/highland-steel-pbr`, `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
 | `52525b35e6` | rough | 512x512 | 1.8 | orm | yes | 2 | 3 | 3 | yes | `eastside-zone4/highland-current`, `zone7/irwin-krog` |
 | `dd3c58dd2d` | Mariposa pool structure roof PBR | 512x512 | 1.8 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/mariposa` |
@@ -245,9 +239,9 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `6ae48cab94` | normal | 512x512 | 1.4 | normal | no | 1 | 2 | 2 | yes | `eastside-zone-6/inman-village` |
 | `b851c7cb56` | rough | 512x512 | 1.3 | orm | no | 1 | 1 | 1 | yes | `eastside-zone4/highland-current` |
 | `66942f383e` | rough | 512x512 | 1.3 | orm | no | 1 | 2 | 2 | yes | `eastside-zone-6/inman-village` |
-| `5b037f22ac` | rough | 512x512 | 1.3 | orm | yes | 8 | 20 | 21 | yes | `eastside-zone3/corridor`, `eastside-zone3/skatepark`, `eastside-zone3/south-join`, `eastside-zone4/bernina-south`, `freedom-south/freedom-south-pbr`, `highland-steel/highland-steel-pbr`, `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
+| `5b037f22ac` | rough | 512x512 | 1.3 | orm | yes | 8 | 19 | 20 | yes | `eastside-zone3/corridor`, `eastside-zone3/skatepark`, `eastside-zone3/south-join`, `eastside-zone4/bernina-south`, `freedom-south/freedom-south-pbr`, `highland-steel/highland-steel-pbr`, `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
 | `61b91b0451` | rough | 512x512 | 1.3 | orm | no | 1 | 1 | 1 | yes | `eastside-zone-6/mariposa` |
-| `5297a1657b` | rough | 512x512 | 1.2 | orm | yes | 2 | 10 | 10 | yes | `eastside-zone4/highland-current`, `zone7/irwin-krog` |
+| `5297a1657b` | rough | 512x512 | 1.2 | orm | yes | 2 | 9 | 9 | yes | `eastside-zone4/highland-current`, `zone7/irwin-krog` |
 | `75f6576cd7` | rough | 512x512 | 1.2 | orm | yes | 4 | 5 | 5 | yes | `eastside-zone4/bernina-south`, `freedom-south/freedom-south-pbr`, `highland-steel/highland-steel-pbr`, `painted-park/painted-park-pbr` |
 | `64f7543cc7` | rough | 512x512 | 1.2 | orm | no | 1 | 1 | 1 | yes | `painted-park/painted-park-pbr` |
 | `81009a3144` | rough | 512x512 | 1.2 | orm | no | 1 | 5 | 5 | yes | `eastside-zone-6/mariposa` |
@@ -257,8 +251,7 @@ One line for each different image, largest first. "Uses" is the number of packag
 | `6d5c82509f` | Inman village light stone PBR | 512x512 | 0.8 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
 | `f41e1f605d` | Inman Curve limestone surrounds PBR | 512x512 | 0.8 | base | no | 1 | 1 | 1 | yes | `eastside-zone-6/inman-village` |
 | `9061f21bfa` | Clear Creek tileable ripple normal | 96x96 | 0.7 | normal | no | 1 | 1 | 1 | yes | `eastside-zone-2/park` |
-| `0bcb2ae687` | rough | 512x512 | 0.7 | orm | yes | 2 | 3 | 3 | yes | `mcgruder/mcgruder-pbr`, `painted-park/painted-park-pbr` |
-| `a86d7e3b22` | rough | 512x512 | 0.7 | orm | no | 1 | 1 | 1 | yes | `eastside-zone4/highland-current` |
+| `0bcb2ae687` | rough | 512x512 | 0.7 | orm | no | 1 | 1 | 1 | yes | `mcgruder/mcgruder-pbr` |
 | `422ba7a5ef` | rough | 512x512 | 0.6 | orm | yes | 8 | 10 | 10 | yes | `eastside-zone-5/dobbs`, `eastside-zone-5/west-blocks`, `eastside-zone-6/inman-village`, `eastside-zone-6/lake-avenue-east`, `eastside-zone-6/lake-avenue-mid`, `eastside-zone-6/mariposa`, `eastside-zone4/freedom-west`, `eastside-zone4/highland-landings` |
 
 ## Surfaces with more than one bake

@@ -12,6 +12,7 @@ import { level } from "./eastside-zone-6/geometry.mjs";
 const out = process.env.CONTINUITY_OUT || "reports/capture/continuity";
 mkdirSync(out, { recursive: true });
 const save = (name, data) => writeFileSync(`${out}/${name}.json`, JSON.stringify(data, null, 2) + "\n");
+const software = process.env.CONTINUITY_GPU === "software";
 const env = createLevelEnv(level);
 const distance = baseline.markers.at(-1).distance;
 const station = ([x, , z]) => projectOnLine(baseline.trail, x, z);
@@ -93,6 +94,21 @@ async function open(browser, skater, fallback = false) {
     performance.setResourceTimingBufferSize(2000);
     document.addEventListener("webglcontextlost", () => { window.lostContext = true; }, true);
   });
+  // A software renderer draws this scene at about 0.3 frames in a second, so
+  // a ride takes hours. The byte count does not need the pixels: the game
+  // asks for its files from the skater position. Skip the WebGL draw calls.
+  if (software) await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    for (const name of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "drawRangeElements"]) gl[name] = () => {};
+    const getExtension = gl.getExtension;
+    gl.getExtension = function (name) {
+      const extension = getExtension.call(this, name);
+      if (extension && /multi_draw/i.test(name)) {
+        for (const key of ["multiDrawElementsWEBGL", "multiDrawArraysWEBGL", "multiDrawElementsInstancedWEBGL", "multiDrawArraysInstancedWEBGL"]) extension[key] = () => {};
+      }
+      return extension;
+    };
+  });
   const workers = new Map();
   page.on("worker", worker => workers.set(worker.url(), (workers.get(worker.url()) ?? 0) + 1));
   const blocked = new Set();
@@ -131,7 +147,10 @@ async function open(browser, skater, fallback = false) {
   meta.chrome = browser.version();
   if (process.env.EXPECT_BUNDLE) assert.equal(meta.bundle, "/assets/" + process.env.EXPECT_BUNDLE);
   console.log(meta);
-  assert.match(meta.renderer, /Tesla T4.*D3D11/i);
+  // CONTINUITY_GPU=software: a byte count on a machine with no GPU (#477).
+  // The frame times of such a run are not evidence.
+  meta.software = software;
+  if (!software) assert.match(meta.renderer, /Tesla T4.*D3D11/i);
   assert.equal(meta.player, skater);
   assert.equal(meta.render.look, "pbr");
   assert.equal(meta.render.quality, "high");
@@ -338,7 +357,8 @@ async function evidence(browser, mode, skater) {
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"],
+  args: software ? ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"]
+    : ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"],
 });
 try {
   const [mode, skater = "nia"] = process.argv.slice(2);

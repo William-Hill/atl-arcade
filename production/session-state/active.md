@@ -6,6 +6,23 @@
 - Riskiest assumption: a kinematic skate controller with rail snapping and a follow camera feels good in the browser, built by agents without a scene editor.
 - Phase: M1. M0 is done; the M0-10 verdict is PROCEED (`prototypes/greybox-skate/REPORT.md`).
 
+
+## The cold transfer of the Eastside ride (#477, transfer part), 2026-12-20
+
+Branch `claude/admiring-feynman-gkgk1v` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Report: `reports/eastside-transfer/README.md`.
+
+Result: 36,429,471 bytes to 33,058,157 bytes for the cold southbound ride (local server, Brotli quality 4). Owner decision 2026-12-20: a cap of 34,000,000 bytes (`docs/perf/budget.json`, `routes`) replaces the 25 MB target of #18. The run is in the budget. Issue #477 stays open for the public host measurement and the phone part.
+
+| Part | Where | Verified |
+|---|---|---|
+| The ride packages do not carry the meshes that the game hides; position grid of 5 mm or less | `scripts/assets/pack-eastside.mjs`, `assets/eastside/` | Byte inventory before and after; matched screenshots at 14 stations (software renderer) |
+| The eight landmark GLBs share their maps as files | `scripts/assets/pack-landmark-maps.mjs`, `assets/landmark-ride/`, `src/render/landmark-models.js` | Vitest `landmark-models.test.js` (same meshes and map bytes as the exports); byte inventory; the screenshots |
+| A byte count on a machine with no GPU | `CONTINUITY_GPU=software` in `scripts/zones/continuity.mjs`, `scripts/zones/serve-dist.mjs` | The baseline is equal to the 2026-12-15 number (36.41 MB) |
+
+Open: the public host measurement of the new build, and a cap for it. The look-changing decreases of the decision entry are not planned.
+
+NOT verified: see the report.
+
 ## Texture audit of the Eastside packages (#491), 2026-12-20
 
 Branch `claude/texture-audit-491` from `main` (label `playable-now`). Design: `docs/decisions.md`, 2026-12-20. Report: `reports/texture-audit-491/README.md`.

@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "east-sidewalks.glb": {
-      "sha256": "5b006e1b7eb4f122fd25b4a4abdf7d679f74866660fc30f6948d67a73fa62e36",
+      "sha256": "ffcf3d68b1d9f5a1eee753f2652b82db7392d60c79899b4a7762aa52fa411acb",
       "inputs": [
         {
           "source": "assets/landmarks/zone7/east-sidewalks.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "irwin-krog.glb": {
-      "sha256": "2d173869802420a46fd6796212ab602e7a55a4f7e05689b2a291c5f2bf5617e5",
+      "sha256": "8825d86948973c6bcec13df06970821ea968b8096a845ec5682299c3ff83ad16",
       "inputs": [
         {
           "source": "assets/landmarks/zone7/irwin-krog.glb",
@@ -25,7 +25,7 @@
       ]
     },
     "west-sidewalks.glb": {
-      "sha256": "842c52bb1de9f99e7f71bc8922b13924e04fe41be2a28d3ca01aec05bcfd128e",
+      "sha256": "15b936e482b31e8d36038d1355ab2aebb6e65d104874463c2d564662b160703d",
       "inputs": [
         {
           "source": "assets/landmarks/zone7/west-sidewalks.glb",

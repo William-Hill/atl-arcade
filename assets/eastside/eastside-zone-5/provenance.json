@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "dobbs.glb": {
-      "sha256": "f5b7a10c499367c717a79c6e34672e31e331aa8d84ecac6501fdd05aa5d1a132",
+      "sha256": "ac740dc48fb43f47f8976e7f1070d7b383d6716f2d7ed5f8f8315522dd420a32",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-5/dobbs.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "west-blocks.glb": {
-      "sha256": "1babaf9bff18c1bd62e1f99bbed4ec26b8199578dd7f4f3dd633f5868fdb467b",
+      "sha256": "37cbaebfc184d947daea1d106e39a114eadba3a8c3ea0ba4445dfeefdd9ec517",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-5/west-blocks.glb",

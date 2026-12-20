@@ -11,7 +11,7 @@
  "packages": [
   {
    "file": "eastside-zone-1/north-approaches.glb",
-   "bytes": 319188,
+   "bytes": 259528,
    "draws": 23,
    "triangles": 35491,
    "materials": 23,
@@ -36,7 +36,7 @@
   },
   {
    "file": "eastside-zone-1/ponce-approaches.glb",
-   "bytes": 200800,
+   "bytes": 142872,
    "draws": 11,
    "triangles": 29292,
    "materials": 10,
@@ -61,9 +61,9 @@
   },
   {
    "file": "eastside-zone-2/east.glb",
-   "bytes": 249564,
+   "bytes": 184780,
    "draws": 10,
-   "triangles": 29280,
+   "triangles": 29277,
    "materials": 10,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -86,9 +86,9 @@
   },
   {
    "file": "eastside-zone-2/gateway.glb",
-   "bytes": 214524,
+   "bytes": 209784,
    "draws": 35,
-   "triangles": 22877,
+   "triangles": 22493,
    "materials": 33,
    "sameMaterialSaves": 2,
    "letteringDraws": 3,
@@ -111,9 +111,9 @@
   },
   {
    "file": "eastside-zone-2/legacy-angier.glb",
-   "bytes": 639796,
+   "bytes": 621120,
    "draws": 28,
-   "triangles": 88210,
+   "triangles": 82488,
    "materials": 28,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -136,9 +136,9 @@
   },
   {
    "file": "eastside-zone-2/legacy-common-ground.glb",
-   "bytes": 578448,
+   "bytes": 566152,
    "draws": 31,
-   "triangles": 73810,
+   "triangles": 70967,
    "materials": 29,
    "sameMaterialSaves": 2,
    "letteringDraws": 3,
@@ -161,9 +161,9 @@
   },
   {
    "file": "eastside-zone-2/legacy-factory.glb",
-   "bytes": 628312,
+   "bytes": 614680,
    "draws": 28,
-   "triangles": 83030,
+   "triangles": 79976,
    "materials": 28,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -186,9 +186,9 @@
   },
   {
    "file": "eastside-zone-2/legacy-junction.glb",
-   "bytes": 689664,
+   "bytes": 685556,
    "draws": 26,
-   "triangles": 97856,
+   "triangles": 97122,
    "materials": 26,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -211,9 +211,9 @@
   },
   {
    "file": "eastside-zone-2/park.glb",
-   "bytes": 423432,
+   "bytes": 411100,
    "draws": 27,
-   "triangles": 45020,
+   "triangles": 44452,
    "materials": 27,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -236,9 +236,9 @@
   },
   {
    "file": "eastside-zone-2/west.glb",
-   "bytes": 268312,
+   "bytes": 91856,
    "draws": 2,
-   "triangles": 7144,
+   "triangles": 7131,
    "materials": 2,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -261,9 +261,9 @@
   },
   {
    "file": "eastside-zone-5/dobbs.glb",
-   "bytes": 768724,
+   "bytes": 438508,
    "draws": 23,
-   "triangles": 45680,
+   "triangles": 45394,
    "materials": 23,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -286,9 +286,9 @@
   },
   {
    "file": "eastside-zone-5/west-blocks.glb",
-   "bytes": 154176,
+   "bytes": 55800,
    "draws": 3,
-   "triangles": 4909,
+   "triangles": 4893,
    "materials": 3,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -311,9 +311,9 @@
   },
   {
    "file": "eastside-zone-6/inman-village.glb",
-   "bytes": 1072136,
+   "bytes": 632364,
    "draws": 40,
-   "triangles": 72061,
+   "triangles": 71930,
    "materials": 40,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -336,7 +336,7 @@
   },
   {
    "file": "eastside-zone-6/ladybird-grove.glb",
-   "bytes": 243292,
+   "bytes": 223008,
    "draws": 17,
    "triangles": 9121,
    "materials": 17,
@@ -361,9 +361,9 @@
   },
   {
    "file": "eastside-zone-6/lake-avenue-east.glb",
-   "bytes": 136512,
+   "bytes": 53044,
    "draws": 2,
-   "triangles": 4674,
+   "triangles": 4673,
    "materials": 2,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -386,9 +386,9 @@
   },
   {
    "file": "eastside-zone-6/lake-avenue-mid.glb",
-   "bytes": 128788,
+   "bytes": 49844,
    "draws": 2,
-   "triangles": 4469,
+   "triangles": 4448,
    "materials": 2,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -411,9 +411,9 @@
   },
   {
    "file": "eastside-zone-6/mariposa.glb",
-   "bytes": 1535468,
+   "bytes": 1015516,
    "draws": 31,
-   "triangles": 112815,
+   "triangles": 112811,
    "materials": 31,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -436,7 +436,7 @@
   },
   {
    "file": "eastside-zone3/corridor.glb",
-   "bytes": 510260,
+   "bytes": 381692,
    "draws": 15,
    "triangles": 46595,
    "materials": 15,
@@ -461,9 +461,9 @@
   },
   {
    "file": "eastside-zone3/skatepark.glb",
-   "bytes": 205228,
+   "bytes": 201188,
    "draws": 21,
-   "triangles": 34716,
+   "triangles": 34708,
    "materials": 9,
    "sameMaterialSaves": 12,
    "letteringDraws": 12,
@@ -486,9 +486,9 @@
   },
   {
    "file": "eastside-zone3/south-join.glb",
-   "bytes": 85668,
+   "bytes": 84532,
    "draws": 9,
-   "triangles": 9456,
+   "triangles": 8853,
    "materials": 9,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -511,18 +511,18 @@
   },
   {
    "file": "eastside-zone4/bernina-south.glb",
-   "bytes": 300752,
-   "draws": 13,
-   "triangles": 24237,
-   "materials": 13,
+   "bytes": 275756,
+   "draws": 12,
+   "triangles": 22100,
+   "materials": 12,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
    "letteringMaterials": 0,
    "letteringWithMap": 0,
    "duplicateImages": 0,
-   "flatMaterials": 10,
-   "flatDraws": 10,
-   "flatMergeSaves": 9,
+   "flatMaterials": 9,
+   "flatDraws": 9,
+   "flatMergeSaves": 8,
    "texturedMaterials": 3,
    "texturedDraws": 3,
    "tilingMaterials": 3,
@@ -536,7 +536,7 @@
   },
   {
    "file": "eastside-zone4/freedom-west.glb",
-   "bytes": 20776,
+   "bytes": 18564,
    "draws": 1,
    "triangles": 1162,
    "materials": 1,
@@ -561,10 +561,10 @@
   },
   {
    "file": "eastside-zone4/highland-current.glb",
-   "bytes": 549840,
-   "draws": 27,
-   "triangles": 45262,
-   "materials": 27,
+   "bytes": 479812,
+   "draws": 25,
+   "triangles": 39502,
+   "materials": 25,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
    "letteringMaterials": 0,
@@ -573,20 +573,20 @@
    "flatMaterials": 19,
    "flatDraws": 19,
    "flatMergeSaves": 18,
-   "texturedMaterials": 8,
-   "texturedDraws": 8,
-   "tilingMaterials": 8,
+   "texturedMaterials": 6,
+   "texturedDraws": 6,
+   "tilingMaterials": 6,
    "packableMaterials": 0,
    "packableDraws": 0,
    "packableSaves": 0,
-   "textures": 18,
+   "textures": 14,
    "sharedTextures": 6,
-   "embeddedBytes": 216418,
-   "gpuBytes": 25165818
+   "embeddedBytes": 194344,
+   "gpuBytes": 19573414
   },
   {
    "file": "eastside-zone4/highland-landings.glb",
-   "bytes": 57140,
+   "bytes": 50128,
    "draws": 6,
    "triangles": 3009,
    "materials": 6,
@@ -611,7 +611,7 @@
   },
   {
    "file": "eastside-zone4/south-trail.glb",
-   "bytes": 50968,
+   "bytes": 48144,
    "draws": 3,
    "triangles": 1224,
    "materials": 3,
@@ -636,9 +636,9 @@
   },
   {
    "file": "freedom-south/freedom-south-pbr.glb",
-   "bytes": 1330072,
+   "bytes": 1325456,
    "draws": 27,
-   "triangles": 158358,
+   "triangles": 157344,
    "materials": 24,
    "sameMaterialSaves": 3,
    "letteringDraws": 4,
@@ -661,9 +661,9 @@
   },
   {
    "file": "freedom-spawn/freedom-spawn.glb",
-   "bytes": 1259140,
+   "bytes": 1215992,
    "draws": 37,
-   "triangles": 99392,
+   "triangles": 98311,
    "materials": 27,
    "sameMaterialSaves": 10,
    "letteringDraws": 8,
@@ -686,18 +686,18 @@
   },
   {
    "file": "highland-steel/highland-steel-pbr.glb",
-   "bytes": 936760,
-   "draws": 29,
-   "triangles": 107612,
-   "materials": 28,
+   "bytes": 606268,
+   "draws": 21,
+   "triangles": 66948,
+   "materials": 20,
    "sameMaterialSaves": 1,
    "letteringDraws": 2,
    "letteringMaterials": 1,
    "letteringWithMap": 0,
    "duplicateImages": 0,
-   "flatMaterials": 23,
-   "flatDraws": 24,
-   "flatMergeSaves": 23,
+   "flatMaterials": 15,
+   "flatDraws": 16,
+   "flatMergeSaves": 15,
    "texturedMaterials": 5,
    "texturedDraws": 5,
    "tilingMaterials": 5,
@@ -711,9 +711,9 @@
   },
   {
    "file": "mcgruder/mcgruder-pbr.glb",
-   "bytes": 1177184,
+   "bytes": 1168668,
    "draws": 65,
-   "triangles": 117743,
+   "triangles": 116192,
    "materials": 63,
    "sameMaterialSaves": 2,
    "letteringDraws": 2,
@@ -730,40 +730,40 @@
    "packableDraws": 0,
    "packableSaves": 0,
    "textures": 23,
-   "sharedTextures": 8,
-   "embeddedBytes": 236688,
+   "sharedTextures": 6,
+   "embeddedBytes": 239336,
    "gpuBytes": 32156323
   },
   {
    "file": "painted-park/painted-park-pbr.glb",
-   "bytes": 1240192,
-   "draws": 42,
-   "triangles": 130688,
-   "materials": 31,
+   "bytes": 759484,
+   "draws": 31,
+   "triangles": 73639,
+   "materials": 20,
    "sameMaterialSaves": 11,
    "letteringDraws": 11,
    "letteringMaterials": 1,
    "letteringWithMap": 0,
    "duplicateImages": 0,
-   "flatMaterials": 21,
-   "flatDraws": 32,
-   "flatMergeSaves": 31,
-   "texturedMaterials": 10,
-   "texturedDraws": 10,
-   "tilingMaterials": 10,
+   "flatMaterials": 13,
+   "flatDraws": 24,
+   "flatMergeSaves": 23,
+   "texturedMaterials": 7,
+   "texturedDraws": 7,
+   "tilingMaterials": 7,
    "packableMaterials": 0,
    "packableDraws": 0,
    "packableSaves": 0,
-   "textures": 22,
-   "sharedTextures": 11,
-   "embeddedBytes": 175050,
-   "gpuBytes": 30758222
+   "textures": 17,
+   "sharedTextures": 9,
+   "embeddedBytes": 148832,
+   "gpuBytes": 23767717
   },
   {
    "file": "ponce-trial/ponce-trail.glb",
-   "bytes": 3998628,
+   "bytes": 3928748,
    "draws": 148,
-   "triangles": 438509,
+   "triangles": 431512,
    "materials": 147,
    "sameMaterialSaves": 1,
    "letteringDraws": 4,
@@ -786,9 +786,9 @@
   },
   {
    "file": "ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",
-   "bytes": 1955680,
+   "bytes": 1912272,
    "draws": 41,
-   "triangles": 130902,
+   "triangles": 130535,
    "materials": 41,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -811,7 +811,7 @@
   },
   {
    "file": "zone7/east-sidewalks.glb",
-   "bytes": 36452,
+   "bytes": 31660,
    "draws": 1,
    "triangles": 2556,
    "materials": 1,
@@ -836,7 +836,7 @@
   },
   {
    "file": "zone7/irwin-krog.glb",
-   "bytes": 1580356,
+   "bytes": 1169768,
    "draws": 38,
    "triangles": 168299,
    "materials": 35,
@@ -861,7 +861,7 @@
   },
   {
    "file": "zone7/west-sidewalks.glb",
-   "bytes": 17372,
+   "bytes": 15276,
    "draws": 1,
    "triangles": 1082,
    "materials": 1,
@@ -905,7 +905,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 39733,
+   "triangles": 35269,
    "tiles": true
   },
   {
@@ -927,7 +927,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 3218,
+   "triangles": 2998,
    "tiles": true
   },
   {
@@ -995,7 +995,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 18696,
+   "triangles": 18682,
    "tiles": true
   },
   {
@@ -1017,7 +1017,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 6024,
+   "triangles": 4975,
    "tiles": true
   },
   {
@@ -1039,7 +1039,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5435,
+   "triangles": 2904,
    "tiles": true
   },
   {
@@ -1061,7 +1061,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1521,
+   "triangles": 1374,
    "tiles": true
   },
   {
@@ -1083,7 +1083,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 3218,
+   "triangles": 2998,
    "tiles": true
   },
   {
@@ -1105,7 +1105,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 34823,
+   "triangles": 31368,
    "tiles": true
   },
   {
@@ -1127,7 +1127,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1521,
+   "triangles": 1374,
    "tiles": true
   },
   {
@@ -1149,7 +1149,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5435,
+   "triangles": 2904,
    "tiles": true
   },
   {
@@ -1171,7 +1171,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 6024,
+   "triangles": 4975,
    "tiles": true
   },
   {
@@ -1193,7 +1193,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 4910,
+   "triangles": 3901,
    "tiles": true
   },
   {
@@ -1215,7 +1215,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5296,
+   "triangles": 5292,
    "tiles": true
   },
   {
@@ -1268,7 +1268,7 @@
    ],
    "materials": 9,
    "draws": 9,
-   "triangles": 72122,
+   "triangles": 66717,
    "tiles": true
   },
   {
@@ -1312,7 +1312,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1356,
+   "triangles": 1342,
    "tiles": true
   },
   {
@@ -1466,7 +1466,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5296,
+   "triangles": 5292,
    "tiles": true
   },
   {
@@ -1488,7 +1488,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 2747,
+   "triangles": 2663,
    "tiles": true
   },
   {
@@ -1579,7 +1579,7 @@
    ],
    "materials": 4,
    "draws": 4,
-   "triangles": 46899,
+   "triangles": 41870,
    "tiles": true
   },
   {
@@ -1601,7 +1601,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5832,
+   "triangles": 5540,
    "tiles": true
   },
   {
@@ -1645,7 +1645,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 3540,
+   "triangles": 2953,
    "tiles": true
   },
   {
@@ -1669,7 +1669,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 4087,
+   "triangles": 4015,
    "tiles": true
   },
   {
@@ -1761,7 +1761,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 2299,
+   "triangles": 2047,
    "tiles": true
   },
   {
@@ -1816,7 +1816,7 @@
    ],
    "materials": 21,
    "draws": 21,
-   "triangles": 28514,
+   "triangles": 28492,
    "tiles": true
   },
   {
@@ -1838,7 +1838,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 4205,
+   "triangles": 3636,
    "tiles": true
   },
   {
@@ -1885,7 +1885,7 @@
    ],
    "materials": 4,
    "draws": 4,
-   "triangles": 27057,
+   "triangles": 19758,
    "tiles": true
   },
   {
@@ -1907,7 +1907,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1875,
+   "triangles": 1701,
    "tiles": true
   },
   {
@@ -2001,7 +2001,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 2007,
+   "triangles": 1550,
    "tiles": true
   },
   {
@@ -2056,9 +2056,9 @@
    "roles": [
     "normal"
    ],
-   "materials": 40,
-   "draws": 41,
-   "triangles": 56796,
+   "materials": 39,
+   "draws": 40,
+   "triangles": 54469,
    "tiles": true
   },
   {
@@ -2149,9 +2149,9 @@
    "roles": [
     "normal"
    ],
-   "materials": 10,
-   "draws": 10,
-   "triangles": 23601,
+   "materials": 9,
+   "draws": 9,
+   "triangles": 22168,
    "tiles": true
   },
   {
@@ -2330,7 +2330,7 @@
    ],
    "materials": 7,
    "draws": 7,
-   "triangles": 5981,
+   "triangles": 5909,
    "tiles": true
   },
   {
@@ -2496,7 +2496,7 @@
    ],
    "materials": 13,
    "draws": 13,
-   "triangles": 44192,
+   "triangles": 35423,
    "tiles": true
   },
   {
@@ -2563,7 +2563,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 12801,
+   "triangles": 12232,
    "tiles": true
   },
   {
@@ -2610,7 +2610,7 @@
    ],
    "materials": 4,
    "draws": 4,
-   "triangles": 4232,
+   "triangles": 4207,
    "tiles": true
   },
   {
@@ -2636,28 +2636,6 @@
    "tiles": true
   },
   {
-   "id": "5145b6eb2e9050ab2c0cb479",
-   "names": [
-    "Trail_Highland sidewalk concrete PBR"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 14276,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "eastside-zone4/highland-current.glb"
-   ],
-   "roles": [
-    "base"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 1433,
-   "tiles": true
-  },
-  {
    "id": "aa97ac31f62403591251dab4",
    "names": [
     "rough"
@@ -2679,7 +2657,7 @@
    ],
    "materials": 7,
    "draws": 7,
-   "triangles": 5981,
+   "triangles": 5909,
    "tiles": true
   },
   {
@@ -2861,28 +2839,6 @@
    "tiles": true
   },
   {
-   "id": "5d5f2f554528c6156473db2d",
-   "names": [
-    "Trail_Painted sidewalk and ramps PBR"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 12954,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "painted-park/painted-park-pbr.glb"
-   ],
-   "roles": [
-    "base"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 1657,
-   "tiles": true
-  },
-  {
    "id": "991fa44ad7849d0543eec109",
    "names": [
     "Trail_Zone6 warm courtyard walk"
@@ -2923,7 +2879,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1292,
+   "triangles": 1258,
    "tiles": true
   },
   {
@@ -3045,7 +3001,7 @@
    ],
    "materials": 7,
    "draws": 7,
-   "triangles": 13900,
+   "triangles": 13884,
    "tiles": true
   },
   {
@@ -3135,7 +3091,7 @@
    ],
    "materials": 3,
    "draws": 3,
-   "triangles": 12939,
+   "triangles": 12336,
    "tiles": true
   },
   {
@@ -3208,7 +3164,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 12801,
+   "triangles": 12232,
    "tiles": true
   },
   {
@@ -3237,7 +3193,7 @@
    ],
    "materials": 10,
    "draws": 10,
-   "triangles": 19320,
+   "triangles": 17850,
    "tiles": true
   },
   {
@@ -3283,7 +3239,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 3208,
+   "triangles": 3206,
    "tiles": true
   },
   {
@@ -3556,28 +3512,6 @@
    "tiles": true
   },
   {
-   "id": "b2bc7f091397a2ae293c64d1",
-   "names": [
-    "Trail_Painted street asphalt PBR"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 6894,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "painted-park/painted-park-pbr.glb"
-   ],
-   "roles": [
-    "base"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 779,
-   "tiles": true
-  },
-  {
    "id": "2be920c84fe691c64a1c7128",
    "names": [
     "Cotton Docks warm red common brick PBR"
@@ -3640,7 +3574,7 @@
    ],
    "materials": 1,
    "draws": 2,
-   "triangles": 6778,
+   "triangles": 6770,
    "tiles": true
   },
   {
@@ -3817,7 +3751,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 5176,
+   "triangles": 5172,
    "tiles": true
   },
   {
@@ -3843,28 +3777,6 @@
    "tiles": true
   },
   {
-   "id": "f0f0060beee039998e1f8c66",
-   "names": [
-    "Trail_Painted unmarked service pavement PBR"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 6370,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "painted-park/painted-park-pbr.glb"
-   ],
-   "roles": [
-    "base"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 481,
-   "tiles": true
-  },
-  {
    "id": "888f4520671cc4d860285d6f",
    "names": [
     "Trail_McGruder mottled parking asphalt PBR"
@@ -3883,7 +3795,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 781,
+   "triangles": 778,
    "tiles": true
   },
   {
@@ -4085,28 +3997,6 @@
    "tiles": true
   },
   {
-   "id": "b908db5a290037b29adbfee5",
-   "names": [
-    "Trail_Highland roadway asphalt PBR"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 5276,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "eastside-zone4/highland-current.glb"
-   ],
-   "roles": [
-    "base"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 1452,
-   "tiles": true
-  },
-  {
    "id": "40334518d8eab934d10ca484",
    "names": [
     "Painted Park masonry PBR"
@@ -4199,7 +4089,7 @@
    ],
    "materials": 5,
    "draws": 5,
-   "triangles": 13049,
+   "triangles": 13026,
    "tiles": true
   },
   {
@@ -4425,7 +4315,7 @@
    ],
    "materials": 8,
    "draws": 8,
-   "triangles": 14701,
+   "triangles": 14678,
    "tiles": true
   },
   {
@@ -4483,18 +4373,17 @@
    "height": 512,
    "bytes": 1964,
    "gpuBytes": 1398101,
-   "shared": true,
-   "copies": 2,
+   "shared": false,
+   "copies": 1,
    "packages": [
-    "mcgruder/mcgruder-pbr.glb",
-    "painted-park/painted-park-pbr.glb"
+    "mcgruder/mcgruder-pbr.glb"
    ],
    "roles": [
     "normal"
    ],
-   "materials": 3,
-   "draws": 3,
-   "triangles": 2041,
+   "materials": 1,
+   "draws": 1,
+   "triangles": 778,
    "tiles": true
   },
   {
@@ -4517,28 +4406,6 @@
    "materials": 1,
    "draws": 1,
    "triangles": 2,
-   "tiles": true
-  },
-  {
-   "id": "48ffe655ab3193709054b95f",
-   "names": [
-    "normal"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 1840,
-   "gpuBytes": 1398101,
-   "shared": false,
-   "copies": 1,
-   "packages": [
-    "eastside-zone4/highland-current.glb"
-   ],
-   "roles": [
-    "normal"
-   ],
-   "materials": 1,
-   "draws": 1,
-   "triangles": 1452,
    "tiles": true
   },
   {
@@ -4722,9 +4589,9 @@
    "roles": [
     "orm"
    ],
-   "materials": 20,
-   "draws": 21,
-   "triangles": 32978,
+   "materials": 19,
+   "draws": 20,
+   "triangles": 30676,
    "tiles": true
   },
   {
@@ -4746,7 +4613,7 @@
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 5296,
+   "triangles": 5292,
    "tiles": true
   },
   {
@@ -4767,9 +4634,9 @@
    "roles": [
     "orm"
    ],
-   "materials": 10,
-   "draws": 10,
-   "triangles": 23601,
+   "materials": 9,
+   "draws": 9,
+   "triangles": 22168,
    "tiles": true
   },
   {
@@ -4794,7 +4661,7 @@
    ],
    "materials": 5,
    "draws": 5,
-   "triangles": 25223,
+   "triangles": 24847,
    "tiles": true
   },
   {
@@ -4869,7 +4736,7 @@
    ],
    "materials": 18,
    "draws": 18,
-   "triangles": 20698,
+   "triangles": 20680,
    "tiles": true
   },
   {
@@ -4991,40 +4858,17 @@
    "height": 512,
    "bytes": 684,
    "gpuBytes": 1398101,
-   "shared": true,
-   "copies": 2,
-   "packages": [
-    "mcgruder/mcgruder-pbr.glb",
-    "painted-park/painted-park-pbr.glb"
-   ],
-   "roles": [
-    "orm"
-   ],
-   "materials": 3,
-   "draws": 3,
-   "triangles": 2041,
-   "tiles": true
-  },
-  {
-   "id": "a86d7e3b220c607314148aeb",
-   "names": [
-    "rough"
-   ],
-   "width": 512,
-   "height": 512,
-   "bytes": 682,
-   "gpuBytes": 1398101,
    "shared": false,
    "copies": 1,
    "packages": [
-    "eastside-zone4/highland-current.glb"
+    "mcgruder/mcgruder-pbr.glb"
    ],
    "roles": [
     "orm"
    ],
    "materials": 1,
    "draws": 1,
-   "triangles": 1452,
+   "triangles": 778,
    "tiles": true
   },
   {
@@ -5053,7 +4897,7 @@
    ],
    "materials": 10,
    "draws": 10,
-   "triangles": 15028,
+   "triangles": 15005,
    "tiles": true
   }
  ],
@@ -5304,38 +5148,38 @@
  ],
  "totals": {
   "packages": 35,
-  "packageBytes": 23563604,
-  "draws": 863,
-  "triangles": 2286541,
-  "materials": 815,
-  "flatMaterials": 618,
+  "packageBytes": 19928920,
+  "draws": 841,
+  "triangles": 2155530,
+  "materials": 793,
+  "flatMaterials": 601,
   "sameMaterialSaves": 48,
   "letteringDraws": 54,
   "letteringMaterials": 16,
   "letteringWithMap": 0,
   "duplicateImages": 2,
-  "flatDraws": 665,
-  "flatMergeSaves": 635,
-  "texturedMaterials": 197,
-  "texturedDraws": 198,
-  "tilingMaterials": 197,
+  "flatDraws": 648,
+  "flatMergeSaves": 618,
+  "texturedMaterials": 192,
+  "texturedDraws": 193,
+  "tilingMaterials": 192,
   "packableMaterials": 0,
   "packableDraws": 0,
   "packableSaves": 0,
-  "textureCopies": 327,
-  "textures": 182,
-  "textureBytes": 5243282,
-  "sharedTextures": 41,
-  "sharedBytes": 783662,
-  "sharedCopies": 184,
-  "restTextures": 141,
-  "restBytes": 4459620,
+  "textureCopies": 318,
+  "textures": 175,
+  "textureBytes": 5194990,
+  "sharedTextures": 39,
+  "sharedBytes": 781014,
+  "sharedCopies": 180,
+  "restTextures": 136,
+  "restBytes": 4413976,
   "restRepeated": 0,
-  "restTiling": 139,
+  "restTiling": 134,
   "restPackable": 2,
   "restPackableBytes": 26636,
   "restUnused": 0,
-  "gpuBytes": 548104766,
-  "sharedGpuCopyBytes": 208317051
+  "gpuBytes": 535521857,
+  "sharedGpuCopyBytes": 205520849
  }
 }

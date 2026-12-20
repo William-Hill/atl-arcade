@@ -5501,3 +5501,15 @@ Build: `main` at `c29548d3`. Player: Autopilot (agent and Jev), keyboard, the tr
 Verdict: none. This run is evidence for #692 only; the gate verdict of #564 stays pending.
 
 NOT verified: the curb of sidewalk `w741961718` past the south end with Autopilot (the nearest sample is 16.1 m from it; the tests of #692 cover it); the time a player stands at a path ledge after a head-on bonk; the cause of the page reload; 7 to 8 min of play; a person at the controls. No game code changed, and no test ran.
+
+## 2026-12-20 — The full Playwright run for #519 is on the Mac with the Metal renderer (#519, #564)
+
+The owner asked for the full run on the local Mac, because a Claude cloud container has no GPU. The decision of 2026-12-13 names the cloud T4; this run uses a hardware GPU that is not the T4. Report: `reports/playwright-519/2026-12-20-full-run.md`.
+
+- `playwright.metal.config.js` is the config for a full run on a Mac. It imports `playwright.config.js` and adds `--use-angle=metal --enable-gpu`, a JSON reporter and traces for failures. It changes no test and no assertion. `playwright.config.js` keeps SwiftShader.
+- Run on `main` `b6bd6c2c`, renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)`, 1 worker, 78.7 min: 506 tests, 455 passed, 36 failed, 15 skipped by the specs, 0 flaky.
+- Each failure ran again alone one time. 3 pass alone. 33 stay: 26 with an open issue (#699, #700, #702, #703, #704, #712, #713, #714, #715) and 7 with a new issue (#746 to #751).
+- This work changed no test and no game code. A spec that writes evidence files changes the checkout during a run; restore those files after a run.
+- No gate verdict for #564 comes from this run.
+
+NOT verified: the T4; a second run; the causes in #746, #748, #749, #750 and #751; `main` after `b6bd6c2c`.

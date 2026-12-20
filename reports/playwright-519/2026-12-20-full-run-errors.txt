@@ -1,0 +1,287 @@
+### a11y.spec.js:178 | WCAG 2.1 AA on a desktop › the start screen, the settings menu, the map, the cards and the results screen | 12.4s
+Error: desktop-results: texts measured in #results
+
+expect(received).toBeGreaterThan(expected)
+
+Expected: > 0
+Received:   0
+at a11y.spec.js:55
+### a11y.spec.js:429 | WCAG 2.1 AA on a phone in portrait › the start screen, the settings menu, the map, the cards and the results screen | 2.3s
+Error: phone-start: texts measured in #front
+
+expect(received).toBeGreaterThan(expected)
+
+Expected: > 0
+Received:   0
+at a11y.spec.js:55
+### camera-pushin.spec.js:29 | the follow camera does not push into the skater at the edge fence | 6.3s
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 3
+Received:   1.128255089000396
+at camera-pushin.spec.js:45
+### cars.spec.js:100 | phone › the phone tier shows the cars on a street | 3.1s
+Error: expect(received).toBeLessThan(expected)
+
+Expected: < 15000
+Received:   41630
+at cars.spec.js:110
+### claim-targets.spec.js:139 | #264 and #365 in the toon look on the desktop: the Ralph McGill curb and the skatepark pad show as claim targets | 12.5s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 2
+at claim-targets.spec.js:208
+### claim-targets.spec.js:139 | #264 and #365 in the pbr look on the desktop: the Ralph McGill curb and the skatepark pad show as claim targets | 13.2s
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 0.3
+Received:   0.18559908361970218
+at claim-targets.spec.js:207
+### effect-clock.spec.js:219 | Autopilot bridge ride: the same falls, movement and event ticks with smooth time, stepped time and no effects | 16.7s
+Error: expect(received).toEqual(expected) // deep equality
+
+- Expected  - 327
++ Received  + 327
+
+@@ -2,664 +2,664 @@
+    "banks": Array [],
+    "falls": Array [
+      184,
+    ],
+    "timing": Array [
+-     "55:snap:ledge:curb:w1386510618:1",
++     "56:snap:ledge:curb:w1386510618:1",
+      "104:move:Ledge Grind",
+at effect-clock.spec.js:293
+### intro.spec.js:114 | intro and title screen › the intro waits for the skater model, so the capsule does not show | 2.7s
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 0
+Received:   0
+at intro.spec.js:133
+### landmark-map.spec.js:105 | toon look, desktop › the 4 icon states show on the minimap and the full map | 4.3s
+Error: ford-factory-lofts (claimed) fill 72,61,39 on the minimap
+
+expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 40
+Received:    183
+at landmark-map.spec.js:92
+### landmark-map.spec.js:105 | toon look, phone › the 4 icon states show on the minimap and the full map | 3.1s
+Error: ford-factory-lofts (claimed) fill 11,11,18 on the minimap
+
+expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 40
+Received:    244
+at landmark-map.spec.js:92
+### landmark-map.spec.js:105 | pbr look, desktop › the 4 icon states show on the minimap and the full map | 5.3s
+Error: ford-factory-lofts (claimed) fill 194,160,81 on the minimap
+
+expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 40
+Received:    61
+at landmark-map.spec.js:92
+### landmark-map.spec.js:105 | pbr look, phone › the 4 icon states show on the minimap and the full map | 4.0s
+Error: ford-factory-lofts (claimed) fill 11,11,18 on the minimap
+
+expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 40
+Received:    244
+at landmark-map.spec.js:92
+### landmarks.spec.js:163 | AC-2, AC-3, AC-5, AC-7 in the toon look: a ride finds the Freedom Parkway bridge, shows the hint and 1 ring, claims it with a hop, and the claim survi | 3.3s
+Error: expect(received).toMatchObject(expected)
+
+- Expected  - 2
++ Received  + 2
+
+  Object {
+-   "rings": 0,
+-   "visible": false,
++   "rings": 1,
++   "visible": true,
+  }
+at landmarks.spec.js:173
+### landmarks.spec.js:324 | S-4 in the toon look: a ring of each type reads by shape, in the landmark gold, with no red | 12.3s
+Error: ponce-de-leon-bridge
+
+expect(received).toBeGreaterThan(expected)
+
+Expected: > 0.3
+Received:   0.09260699771399543
+at landmarks.spec.js:348
+### landmarks.spec.js:163 | AC-2, AC-3, AC-5, AC-7 in the pbr look: a ride finds the Freedom Parkway bridge, shows the hint and 1 ring, claims it with a hop, and the claim surviv | 5.8s
+Error: expect(received).toMatchObject(expected)
+
+- Expected  - 1
++ Received  + 1
+
+@@ -1,11 +1,11 @@
+  Object {
+    "color": "#ffd166",
+    "ids": Array [
+      "freedom-parkway-bridge",
+    ],
+-   "meshes": 1,
++   "meshes": 2,
+    "rings": 1,
+at landmarks.spec.js:185
+### landmarks.spec.js:324 | S-4 in the pbr look: a ring of each type reads by shape, in the landmark gold, with no red | 12.8s
+Error: ponce-de-leon-bridge
+
+expect(received).toBeGreaterThan(expected)
+
+Expected: > 0.3
+Received:   0.13017163358976017
+at landmarks.spec.js:348
+### landmarks.spec.js:358 | a phone, 390 x 844, the toon look on the phone tier: the banners keep clear of the HUD and the map, and 5 rings add 1 draw call (P-1) | 1.8s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+at landmarks.spec.js:378
+### landmarks.spec.js:358 | a phone, 360 x 640, the pbr look on the phone tier: the banners keep clear of the HUD and the map, and 5 rings add 1 draw call (P-1) | 2.0s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+at landmarks.spec.js:378
+### nia.spec.js:7 | Eastside follow camera clears the grove pine and keeps its heading after a slow Mute | 5.9s
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 1.054
+Received:   0.9556924367528554
+at nia.spec.js:28
+### pbr-materials.spec.js:97 | pbr look, high tier: no toon material on the level, the skaters, the people, the traffic or the landmarks | 7.4s
+Error: unlit materials not on the list at the spawn
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "Wheel contact<skater-model<skater-facing<skater<Scene",
++ ]
+at pbr-materials.spec.js:83
+### phone-tier.spec.js:53 | phone tier › the governor steps down when the frames are over the budget | 7.5s
+Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'render')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:20)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+at eval at evaluate (:311:30), <anonymous>:1
+### rail-balance.spec.js:4 | marcus balances in each grind and recovers from clean and stumble landings | 1.1s
+Error: page.evaluate: Error: Landing never released
+    at drop (eval at evaluate (:311:30), <anonymous>:300:17)
+    at eval (eval at evaluate (:311:30), <anonymous>:305:17)
+    at async <anonymous>:337:30
+at eval at evaluate (:311:30), <anonymous>:300
+### settings.spec.js:23 | the menu opens, shows the auto tier, and a tier change applies on a reload | 3.4s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: "low"
+Received: "high"
+at settings.spec.js:29
+### settings.spec.js:90 | the menu works when localStorage throws | 182.7s
+Test timeout of 180000ms exceeded.
+### skater-blend.spec.js:20 | marcus: blend, lean, and foot contact sheets | 2.6s
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 0.1
+Received:   0.007
+at skater-blend.spec.js:38
+### skater-model.spec.js:492 | Marcus enters all 14 dances off either skate and carries a spin through takeoff | 2.4s
+Error: {"name":"Swag Surf","frames":0,"small":false}
+
+expect(received).toBeLessThan(expected)
+
+Expected: < 0.2
+Received:   0.20619598136605824
+at skater-model.spec.js:569
+### story-cards.spec.js:299 | on a phone › Reset progress works by touch | 3.6s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: "unknown"
+Received: "claimed"
+at story-cards.spec.js:310
+### style-pass.spec.js:84 | style pass, high › each screen (after) | 13.1s
+Error: results: axe violations
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "color-contrast (serious): .teach-icon.teach-icon-key:nth-child(2)",
++ ]
+at style-pass.spec.js:95
+### style-pass.spec.js:84 | style pass, phone-portrait › each screen (after) | 12.0s
+Error: start: text under 4.5:1
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "#loader div \"Lacing up the skates…\" 1.01:1",
++ ]
+at style-pass.spec.js:98
+### style-pass.spec.js:84 | style pass, phone-landscape › each screen (after) | 12.0s
+Error: start: text under 4.5:1
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 3
+
+- Array []
++ Array [
++   "#loader div \"Lacing up the skates…\" 1:1",
++ ]
+at style-pass.spec.js:98
+### teach.spec.js:108 | teach prompts (#76) › a new player on the keyboard follows the prompts, high tier 1280 x 720 | 69.8s
+TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.
+at teach.spec.js:22
+### teach.spec.js:306 | teach prompts (#76) › one-button mode: the trick steps (#331) show TRICK only; a plain TRICK grab counts | 68.8s
+TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.
+at teach.spec.js:67
+### touch.spec.js:89 | touch on iPhone 15 › every button label fits inside its circle with 4 px to spare | 1.4s
+Error: SWITCH spare px
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 4
+Received:    2.099163194565758
+at touch.spec.js:106
+### touch.spec.js:89 | touch on Pixel 7 › every button label fits inside its circle with 4 px to spare | 1.4s
+Error: SWITCH spare px
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 4
+Received:    2.099163194565758
+at touch.spec.js:106
+### traffic-pin.spec.js:42 | a stopped car never pins the skater at (454, -262) for more than 2 s (#285) | 74.9s
+Error: she reaches the car
+
+expect(received).toBeLessThan(expected)
+
+Expected: < 2
+Received:   4.546940883319499
+at traffic-pin.spec.js:136
+### zone3-geometry.spec.js:492 | the art meshes: flipped normals, duplicate and coplanar faces | 0.1s
+Error: art ralph-mcgill
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: "ready"
+Received: "idle"
+at zone3-geometry.spec.js:500

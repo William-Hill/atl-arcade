@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "ralph-mcgill-bridge.glb": {
-      "sha256": "422643e096890c1d16ed343c0af4d97ff9896a5216fb6909de3b54f2498cbe95",
+      "sha256": "5e483f7215e239a490e4e9679690f20a3dec1ef1f179e8424c59ddc72cb3dba0",
       "inputs": [
         {
           "source": "assets/landmarks/ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb",

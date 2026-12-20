@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "freedom-south-pbr.glb": {
-      "sha256": "4d70bff7dbdbe393575676b7f04e2c3d72d4cda4ac5f53b2573527d83fe9ba7d",
+      "sha256": "d18d5089559c49a8893988ececfe9cc9a38792b050144cc7a21704e965d9d85c",
       "inputs": [
         {
           "source": "assets/landmarks/freedom-south/freedom-south-pbr.glb",

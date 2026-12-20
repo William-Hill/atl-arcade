@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "mcgruder-pbr.glb": {
-      "sha256": "7a76fef543b405df99df039f21ea5bc43d0791d598f6bb19e50cd57ea5c02095",
+      "sha256": "a1ddf08d81f88f70dde292d76a3728ee6e594db686002367f82cc793377bc1d3",
       "inputs": [
         {
           "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",

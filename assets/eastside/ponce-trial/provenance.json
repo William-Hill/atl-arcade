@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "ponce-trail.glb": {
-      "sha256": "ac60a1a6197e89fd7e3407f5a77d20be48c34e3dfa732435bee31f280b85c00a",
+      "sha256": "8ddaad28000bd988132181c4a13e437fb6a30cc8e2cfe4dd1b4932c460ff0181",
       "inputs": [
         {
           "source": "assets/landmarks/ponce-trial/ponce-trail.glb",

@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "bernina-south.glb": {
-      "sha256": "bb733ea17b8b45fcf10a13385190b08b1046aed70a2a8d27add30d513df5b01b",
+      "sha256": "cb0159cfdbe6041c8a6a50004be49eb749c6c79eb8bf901ccff28cf7698fc9a1",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/bernina-south.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "freedom-west.glb": {
-      "sha256": "da52f5f1229561d0f9515b850542d27a93533985c28971a4206384891d72b28b",
+      "sha256": "3547c9ca34952578528f0bdd835709bcdfa241491491d7c01cf00fdc3d3f9085",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/freedom-west.glb",
@@ -25,7 +25,7 @@
       ]
     },
     "highland-current.glb": {
-      "sha256": "7e9f48a85c5d563e5126ef058a078508e9b9f2cf6b8513185a3144ff659e0720",
+      "sha256": "da2e54c704bc4c232ced28e1b95672a0c7e136d00630600b00a2197ce84e237d",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/highland-current.glb",
@@ -35,7 +35,7 @@
       ]
     },
     "highland-landings.glb": {
-      "sha256": "065383abad10556b08cf267ab3e03ee54617d823afdfc460a9ccdd34980758b4",
+      "sha256": "35e86de3861b5db4cdbd382405ebf9286338c6945d8ea5ac47e274780c4ec7a0",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/highland-landings.glb",
@@ -45,7 +45,7 @@
       ]
     },
     "south-trail.glb": {
-      "sha256": "0d77df5692f5d3e65eee236055fc6d5cf7d2acaa482229c8e1cb93f1ca8d5d06",
+      "sha256": "2cfa9287294f2d1befb1347f8ea26d2c8ee126bc7111afa5f85e084d02619456",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone4/south-trail.glb",

@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "freedom-spawn.glb": {
-      "sha256": "2769a58db3a5e18536da1fd2b9b920afb513a10fcd5faf791146075973ee69f2",
+      "sha256": "0c4dc0ee4dad728a1656e29cfbd778327a86a7395f37a1fb8ed8f075bcbd15a5",
       "inputs": [
         {
           "source": "assets/landmarks/freedom-spawn/freedom-spawn.glb",

@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "painted-park-pbr.glb": {
-      "sha256": "e5eaf5be9232b4373789d80d1fd2bc8b83816c1b1e2d810bf9aef2fb89184fad",
+      "sha256": "d6516bb52ef6a6fd4f58f018752cbe9fa0729bf46eca87735e0a095ecef26e9d",
       "inputs": [
         {
           "source": "assets/landmarks/painted-park/painted-park-pbr.glb",

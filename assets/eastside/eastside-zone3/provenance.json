@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "corridor.glb": {
-      "sha256": "c3dd3152965f4c8fe11fc88327070990f34002cd3dcabd85f312a982fdb47835",
+      "sha256": "7004f105e1e7c6092a2ca2e7d06973eecf3ce95964565da48f4aecfed6a0f943",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/corridor.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "skatepark.glb": {
-      "sha256": "1ebfc4dd6a8271d2f869e267bd847c0be70941635727d15b9c77e1a35dc0af15",
+      "sha256": "83a5253380342bb9984fd4c8d13f8a2a2692ef916b1662606ff26a32ce2896d0",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/skatepark.glb",

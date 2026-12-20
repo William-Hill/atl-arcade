@@ -4,7 +4,7 @@
 //   node scripts/assets/pack-eastside.mjs
 import assert from "node:assert/strict";
 import { hash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { posix as path } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -45,9 +45,35 @@ function save(file, bytes, inputs) {
   files[name] = { sha256, inputs };
 }
 
-// Try a tighter Draco encoding on the JPEG exports. The WebP studies
-// already use a smaller encoding. Keep those geometry streams verbatim.
-async function geometry(bytes) {
+// The position grid of a ride package (#477). A mesh gets the smallest
+// number of bits with a step of 5 mm or less, from 12 to 16 bits. Leaves and
+// grass get 14 bits at most, as the Ponce and McGruder studies have. A stream
+// that is not finer than its target by one bit or more stays verbatim, so no
+// mesh gets a second rounding on the same grid.
+const STEP = 0.005;
+const PLANTS = /tree|leaf|foliage|grass|blade|seed|shrub|hedge|meadow|bloom|blossom|flower|perennial|sumac|ivy|vine/i;
+function targetBits(name, extent) {
+  const bits = Math.min(16, Math.max(12, Math.ceil(Math.log2(extent / STEP))));
+  return PLANTS.test(name) ? Math.min(14, bits) : bits;
+}
+
+// The bits of the grid that a decoded position array is on: the extent over
+// the smallest step between two values on one axis.
+function gridBits(array, extent) {
+  let step = Infinity;
+  for (let axis = 0; axis < 3; axis++) {
+    const values = new Float32Array(array.length / 3);
+    for (let i = 0; i < values.length; i++) values[i] = array[i * 3 + axis];
+    values.sort();
+    for (let i = 1; i < values.length; i++) {
+      const d = values[i] - values[i - 1];
+      if (d > extent * 2 ** -22 && d < step) step = d;
+    }
+  }
+  return Math.log2(extent / step);
+}
+
+async function geometry(bytes, stats) {
   const { json, bin } = parseGlb(bytes);
   // Only embedded images and Draco primitives can reference the rebuilt views.
   assert.ok(json.accessors.every(a => a.bufferView == null && !a.sparse));
@@ -57,24 +83,47 @@ async function geometry(bytes) {
     const start = view.byteOffset ?? 0;
     return bin.subarray(start, start + view.byteLength);
   });
-  if (json.extensionsUsed.includes("EXT_texture_webp")) return { json, views };
-  const doc = await io.readBinary(bytes);
-  await doc.transform(draco({
-    method: "edgebreaker", encodeSpeed: 5, decodeSpeed: 5,
-    quantizePosition: 20, quantizeNormal: 12, quantizeTexcoord: 16,
-  }));
-  const packed = parseGlb(await io.writeBinary(doc));
-  // Edgebreaker drops degenerate triangles on some pavement meshes.
-  // Retain those streams verbatim, along with any that would grow.
+  // The bits that each primitive needs, and the primitives that are finer.
+  const source = await io.readBinary(bytes);
+  const meshes = source.getRoot().listMeshes();
+  const wanted = new Map();
   for (const [i, mesh] of json.meshes.entries()) {
-    assert.equal(mesh.name, packed.json.meshes[i].name);
-    for (const [j, prim] of mesh.primitives.entries()) {
+    assert.equal(mesh.name, meshes[i].getName());
+    for (const [j, prim] of meshes[i].listPrimitives().entries()) {
+      const position = prim.getAttribute("POSITION");
+      const min = position.getMin([]);
+      const extent = Math.max(...position.getMax([]).map((v, axis) => v - min[axis]));
+      if (!(extent > 0)) continue;
+      const bits = targetBits(mesh.name, extent);
+      if (gridBits(position.getArray(), extent) < bits + 1) continue;
+      if (!wanted.has(bits)) wanted.set(bits, []);
+      wanted.get(bits).push([i, j]);
+    }
+  }
+  for (const [bits, list] of wanted) {
+    const doc = await io.readBinary(bytes);
+    await doc.transform(draco({
+      method: "edgebreaker", encodeSpeed: 0, decodeSpeed: 5,
+      quantizePosition: bits, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8,
+    }));
+    const packed = parseGlb(await io.writeBinary(doc));
+    // Edgebreaker drops the triangles with no area on the grid (two corners
+    // on one point). They draw no pixel. Retain a stream that would grow.
+    for (const [i, j] of list) {
+      const prim = json.meshes[i].primitives[j];
+      assert.equal(json.meshes[i].name, packed.json.meshes[i].name);
       const next = packed.json.meshes[i].primitives[j];
-      if (json.accessors[prim.indices].count !== packed.json.accessors[next.indices].count) continue;
+      const dropped = (json.accessors[prim.indices].count - packed.json.accessors[next.indices].count) / 3;
+      assert.ok(dropped >= 0);
       const stream = prim.extensions.KHR_draco_mesh_compression;
       const encoded = next.extensions.KHR_draco_mesh_compression;
       const view = packed.json.bufferViews[encoded.bufferView];
       if (view.byteLength >= views[stream.bufferView].length) continue;
+      stats.requantized += 1;
+      stats.triangles += json.accessors[prim.indices].count / 3;
+      stats.dropped += dropped;
+      json.accessors[prim.indices].count -= dropped * 3;
+      stats.saved += views[stream.bufferView].length - view.byteLength;
       const start = view.byteOffset ?? 0;
       views[stream.bufferView] = packed.bin.subarray(start, start + view.byteLength);
       assert.deepEqual(Object.keys(encoded.attributes).sort(), Object.keys(prim.attributes).sort());
@@ -89,12 +138,72 @@ async function geometry(bytes) {
   return { json, views };
 }
 
+// The meshes that the game hides in each load, in all modes: the zone 4
+// comparison trees and the pavement that the level ground replaces
+// (src/render/eastside-zone4.js), and the furniture of the old zone 2 studies
+// (src/render/eastside-zone-2.js). The ride packages do not carry them. The
+// landmark exports keep them for art review.
+const HIDDEN = [
+  [/\/eastside-zone-2\/legacy-/, /^Landscape_(Tree|Lamp|Furniture)_/],
+  [/\/(eastside-zone4|highland-steel|painted-park)\//, /^Landscape_Tree_/],
+  [/\/painted-park-pbr\.glb$/, /sidewalk and ramps|street asphalt|unmarked service pavement/],
+  [/\/highland-current\.glb$/, /roadway asphalt|sidewalk concrete/],
+];
+
+// Removes the hidden mesh nodes, then each mesh, material, texture and image
+// that no remaining part uses. Returns the removed node names.
+function strip(file, json) {
+  const rules = HIDDEN.filter(([path]) => path.test(file)).map(([, name]) => name);
+  const removed = [];
+  if (!rules.length) return removed;
+  assert.ok(!json.animations && !json.skins && !json.cameras);
+  assert.ok(json.nodes.every(node => !node.children));
+  assert.equal(json.scenes.length, 1);
+  assert.deepEqual(json.scenes[0].nodes, json.nodes.map((_, i) => i));
+  json.nodes = json.nodes.filter(node => {
+    const hidden = node.mesh != null && rules.some(rule => rule.test(node.name));
+    if (hidden) removed.push(node.name);
+    return !hidden;
+  });
+  json.scenes[0].nodes = json.nodes.map((_, i) => i);
+  // Keep the parts in use, in their order, and renumber the references.
+  function compact(key, used) {
+    const index = new Map();
+    json[key] = json[key].filter((_, i) => used.has(i) && index.set(i, index.size));
+    return index;
+  }
+  const meshIndex = compact("meshes", new Set(json.nodes.map(node => node.mesh)));
+  for (const node of json.nodes) if (node.mesh != null) node.mesh = meshIndex.get(node.mesh);
+  const prims = json.meshes.flatMap(mesh => mesh.primitives);
+  const materialIndex = compact("materials", new Set(prims.map(prim => prim.material)));
+  for (const prim of prims) if (prim.material != null) prim.material = materialIndex.get(prim.material);
+  // A texture reference is an object with an index, at any depth of a material.
+  const refs = [];
+  (function walk(value) {
+    if (!value || typeof value !== "object") return;
+    if (Number.isInteger(value.index) && !Array.isArray(value)) refs.push(value);
+    for (const child of Object.values(value)) walk(child);
+  })(json.materials);
+  const textureIndex = compact("textures", new Set(refs.map(ref => ref.index)));
+  for (const ref of refs) ref.index = textureIndex.get(ref.index);
+  const sourceOf = texture => texture.extensions?.EXT_texture_webp ?? texture;
+  const imageIndex = compact("images", new Set(json.textures.map(texture => sourceOf(texture).source)));
+  for (const texture of json.textures) sourceOf(texture).source = imageIndex.get(sourceOf(texture).source);
+  return removed;
+}
+
 const textures = new Map();
 const packages = [];
+const report = {};
+// The shared maps change with the packages. Remove the maps of the last run.
+for (const name of readdirSync(output + "/shared")) if (name.endsWith(".webp")) rmSync(output + "/shared/" + name);
 for (const file of paths) {
   const source = file.replace(output, "assets/landmarks");
   const bytes = readFileSync(source);
-  const { json, views } = await geometry(bytes);
+  const stats = { requantized: 0, saved: 0, triangles: 0, dropped: 0 };
+  const { json, views } = await geometry(bytes, stats);
+  stats.removed = strip(file, json);
+  report[file] = stats;
   const input = { source, sha256: hash("sha256", bytes), credits: path.dirname(source) + "/provenance.json" };
   const images = json.images.map(image => {
     const data = views[image.bufferView];
@@ -164,7 +273,7 @@ for (const { file, json, views, images, input } of packages) {
   const packed = writeGlb({ json, bin: Buffer.concat(parts) });
   assert.ok(packed.length < 10_000_000);
   save(file, packed, [input]);
-  console.log(file, packed.length);
+  console.log(file, packed.length, JSON.stringify(report[file]));
 }
 
 for (const [folder, files] of provenance) {

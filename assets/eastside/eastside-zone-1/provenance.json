@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "north-approaches.glb": {
-      "sha256": "dcca8351f4908b906d084ea1ae2daf0250f05ff193371bf433a231edf666259a",
+      "sha256": "141068f9156087cd49978ca4cde19d22fd873b90f0031010fe7a15e5bb11c1e4",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-1/north-approaches.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "ponce-approaches.glb": {
-      "sha256": "c0a98a6ef13387dfe68ac742aee78ae1865dba73b488fe66222436071cefd283",
+      "sha256": "6b3619e7e64be3f255041e1a9cc07a05abd71190091cb2e1c06fa0bf82b811eb",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-1/ponce-approaches.glb",

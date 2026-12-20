@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "highland-steel-pbr.glb": {
-      "sha256": "74613c141d0320299cac9dd2e7ed6865f7bd8e7adad318ab79dd357fbcffb2dc",
+      "sha256": "2a7b7adf6d6b184e20c8e716d44ddfcea46807c5a2d106920d4db14ca6293719",
       "inputs": [
         {
           "source": "assets/landmarks/highland-steel/highland-steel-pbr.glb",

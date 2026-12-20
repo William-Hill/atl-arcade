@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "inman-village.glb": {
-      "sha256": "ba6946d1c33587788db8cd180b39d4e91a4f3bce96d627a21bc9bbe1694fce7d",
+      "sha256": "1368076dea14c02b1c91d4f618ab0d6383bd5ade91497c1cb9e363f23a340ce7",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/inman-village.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "ladybird-grove.glb": {
-      "sha256": "0aae787de3a4a397bbd2d2d47177a02dcf841f02972e19694bebc1276b403eeb",
+      "sha256": "645c0ee7b0caffba84d6daa1e04300b83f340fa67cc195b6f39b9b0f83cdf63e",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/ladybird-grove.glb",
@@ -25,7 +25,7 @@
       ]
     },
     "lake-avenue-east.glb": {
-      "sha256": "f2e54ef30d15ae83395ef1f86545f788a8901262c973ca78266b1211468deea5",
+      "sha256": "41d3c036bbcb097a88ddc65747f45509f5440d7ae37c3038b66243fed4d6609f",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/lake-avenue-east.glb",
@@ -35,7 +35,7 @@
       ]
     },
     "lake-avenue-mid.glb": {
-      "sha256": "418c19baa0da5bcb032741269e277af6bef58a885c0b2c9832239f854b645667",
+      "sha256": "4dc6a823a5a6b3328675dddc4f1d9aca67bde070c53ee7d4f21c9f6e30e50357",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/lake-avenue-mid.glb",
@@ -45,7 +45,7 @@
       ]
     },
     "mariposa.glb": {
-      "sha256": "ecc5c1b5ed3e88e8fa3a9e092adc7267f9bd6a3118fa2f7072b2f129473f160f",
+      "sha256": "cc2bb51d39567ed702d08578369f0839623fb23b1a5e2c21ceba02b8591ea7b9",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/mariposa.glb",

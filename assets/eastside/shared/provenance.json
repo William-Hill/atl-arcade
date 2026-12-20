@@ -1093,36 +1093,6 @@
           "credits": "assets/landmarks/painted-park/provenance.json"
         }
       ]
-    },
-    "f12c2e1a053e6d2ca4dc585e.webp": {
-      "sha256": "f12c2e1a053e6d2ca4dc585e09094a0476670644f6d9962a9fb4c93a76dd1e59",
-      "inputs": [
-        {
-          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
-          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
-          "credits": "assets/landmarks/mcgruder/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
-          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
-          "credits": "assets/landmarks/painted-park/provenance.json"
-        }
-      ]
-    },
-    "0bcb2ae687feda2dd54dde48.webp": {
-      "sha256": "0bcb2ae687feda2dd54dde48cd315b1843601aa1576557024468e1349d7d5ccf",
-      "inputs": [
-        {
-          "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",
-          "sha256": "748e5454c23daf4d273596582b010051e1aebca499bf8ead373f9e6ce18f653a",
-          "credits": "assets/landmarks/mcgruder/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/painted-park/painted-park-pbr.glb",
-          "sha256": "b4afb824e69e96b53655f8bb1b183279f090b2d9096338370cd6b4983f5c5a42",
-          "credits": "assets/landmarks/painted-park/provenance.json"
-        }
-      ]
     }
   }
 }

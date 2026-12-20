@@ -5,7 +5,7 @@
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "east.glb": {
-      "sha256": "979334b975b31b490b959b7e81e7dad8f2f8e6487edbc8b12e431c8ba0c0ee99",
+      "sha256": "d164741395f02caf5a9b4af15b063d62d2ecca059a720f746f7f833913e9d8c0",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/east.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "gateway.glb": {
-      "sha256": "c261b6d7690856552cccbf2dc43a1d4dd530e954b4ab988b4ee0cc13e61ea90f",
+      "sha256": "dc72dc0da9b4c2315d4c450d9708d24c49119e642819bb870cd9eef0766dadd7",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/gateway.glb",
@@ -35,7 +35,7 @@
       ]
     },
     "legacy-common-ground.glb": {
-      "sha256": "dc021fcae641f04fb4cd0795d6e10da95afef614c0337c761d820ded82d58ffa",
+      "sha256": "8bfd26301a721df6c41277aa4e34bd087fa442d5405ff3918b0d4a9a4d55b971",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-common-ground.glb",
@@ -45,7 +45,7 @@
       ]
     },
     "legacy-factory.glb": {
-      "sha256": "da2ba6e9aec178c1e89134a31905085ffc0286c060f0a209cd6d4405a3a452cd",
+      "sha256": "fce6ed4b5cd0dc2a30de4aa8a7c884a7cd13a3dd912651c6fe7bf3666610b260",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-factory.glb",
@@ -55,7 +55,7 @@
       ]
     },
     "legacy-junction.glb": {
-      "sha256": "495d7f708834bd6573db1e5a969131257c7c4e03883b1cd5adebb7b4ee5486f9",
+      "sha256": "aef2f344322771f42fccb2ac9a442a79070a27989a7c25da41ab1d91a7f43745",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/legacy-junction.glb",
@@ -65,7 +65,7 @@
       ]
     },
     "park.glb": {
-      "sha256": "aa79e7ab158f2995c1acdcf7ebf4487fefdeaf2f49ef37bc110a39b3745059b7",
+      "sha256": "134af3205d4b1adb5d9733ba8c3517124ef991241cc1b8f01a1064843448344e",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/park.glb",
@@ -75,7 +75,7 @@
       ]
     },
     "west.glb": {
-      "sha256": "0fcee7ddd5dfd18ccd1d71640f2b1eced62bd44ec246bb43b1bc3be1dfb7a646",
+      "sha256": "81ca96e50cbd809a8b16beeb4213967d909fd58255e6597f91aa358bfa2eca0b",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-2/west.glb",

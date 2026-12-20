@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "mcgruder-pbr.glb": {
-      "sha256": "7a76fef543b405df99df039f21ea5bc43d0791d598f6bb19e50cd57ea5c02095",
+      "sha256": "b187f45ca194ac9761cd18df5d198fb7d452ae4336d07adea88d76a53f3cea08",
       "inputs": [
         {
           "source": "assets/landmarks/mcgruder/mcgruder-pbr.glb",

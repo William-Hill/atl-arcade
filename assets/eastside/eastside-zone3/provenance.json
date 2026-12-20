@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-20",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "corridor.glb": {
-      "sha256": "c3dd3152965f4c8fe11fc88327070990f34002cd3dcabd85f312a982fdb47835",
+      "sha256": "7004f105e1e7c6092a2ca2e7d06973eecf3ce95964565da48f4aecfed6a0f943",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/corridor.glb",
@@ -15,7 +15,7 @@
       ]
     },
     "skatepark.glb": {
-      "sha256": "1ebfc4dd6a8271d2f869e267bd847c0be70941635727d15b9c77e1a35dc0af15",
+      "sha256": "96591029bc95166b5c3b272b269716cbec7481745bc704020bf8fe74f32419fb",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/skatepark.glb",
@@ -25,7 +25,7 @@
       ]
     },
     "south-join.glb": {
-      "sha256": "28a569b313c1e79655af161ae05c5f0f7a7d8808f383206087941e4310c59ce3",
+      "sha256": "24558ca07d4e0a0ad0bc197bc6e3e81b80932c35471cf5d3f93387716f2b2e43",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/south-join.glb",

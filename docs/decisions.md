@@ -5652,3 +5652,38 @@ Two failures of the Metal run of 2026-12-20. Report, numbers and pictures: `repo
 **Verified.** Vitest: 3,600 pass, 1 skipped. New tests: `src/render/follow-camera-blockers.test.js` (the two places with the level, the walls, the trees and the fence of the page, no browser; the fence ride at 30, 60 and 120 Hz) and 2 tests in `src/sim/camera.test.js`. The Ponce replays of #474 and #731 pass with no change of a limit. Browser, headless Chromium with SwiftShader (a cloud container, no GPU): `e2e/camera-pushin.spec.js` passes; in `e2e/nia.spec.js:7` the grove assertion passes, and the full test passes in 5.7 min with a local limit of 1,500 s. Its 180 s limit is too short for SwiftShader in this container, on `main` also; the limit has no change here.
 
 NOT verified: a hardware GPU (no Metal run and no T4 run after the change); a person at the two places; `e2e/ponce-camera.spec.js`, `e2e/ponce-krog-continuity.spec.js` and the other specs that use the follow camera; the other 3 tests of `e2e/nia.spec.js`; a tall screen at the two places.
+
+## 2026-12-20 — SWITCH is a 60 px circle; the contrast check waits for the settled screen; the results card has no fade with reduced motion; the claim target test checks TRICK and SPIN in the air (#699, #751, #712)
+
+Three failures of the full Playwright runs for #519. Each has a cause that a test proves.
+
+**#699, cause.** A defect in the game. First bad commit: `6cf59f21` (PR #545, the style tokens). The type scale of that pull request has no 10 px size, so the SWITCH label went from 10 px to 11 px (`--ui-text-2xs`). The circle stayed 56 px. The label then had 2.10 px of space to the inner edge of the circle on the Mac and 2.25 px in the cloud container. The rule of 2026-11-10 is 4 px or more.
+
+**#699, decision.** The circle of SWITCH is 60 px (`src/shell.css`: `right: 130px; bottom: 88px`). The label stays 11 px and the 4 px limit of `e2e/touch.spec.js` does not change. After: 4.25 px in the cloud container.
+
+- The left edge stays 190 px from the pad right edge, so SWITCH stays clear of the stick base on a 360 px screen. The top edge is 148 px above the pad bottom (the limit is 162 px).
+- The space between the SWITCH circle and the TRICK circle goes from 5.1 px to 1.2 px. The space to the GRIND circle goes from 13.7 px to 11.1 px. The up arrow of GRIND (finger down) stays 1.2 px clear of SWITCH.
+- Not chosen: a 10 px size in the type scale. The decision of 2026-12-09 made 11 px the smallest text. Not chosen: a tighter letter spacing, which makes a small label harder to read.
+- `src/input/touch-layout.test.js` (new, Vitest) reads the 5 circles from the sheet: no 2 circles touch, each is in the pad, the top row limit, the stick base limit and the GRIND arrow.
+
+**#751, cause.** A defect in the test, from its first commit (`b98d765e`, PR #544). `checkScreen()` in `e2e/a11y.spec.js` did not wait for the settled screen. Two layers of the game hide a screen for a short time, and `contrastReport()` then measures 0 texts:
+
+- The start screen (`#front`): the load screen (`#loader`, z-index 50) stays over it for 0.4 s while it fades (`src/ui/loader.js`, #74). Each text is then behind a layer.
+- The results screen (`#results`): the card has an opacity of 0 while the round end callout plays (`body.callout-end` in `src/ui/callouts.css`, #305). The callout clock is real time, and the hold before the results is game time. On a fast computer the callout is longer than the hold, so the card shows only after some seconds. On a slow software renderer the callout ends first. That is why the failed screen changed with the renderer.
+- The text is on the screen for a player after the fade and after the callout. This is the design of #74 and #305, so the game does not change for this cause.
+
+**#751, decision.** `settled()` in `e2e/a11y-helpers.js` waits until `#loader` is gone, `body.callout-end` is off and no opacity transition runs in the root of the check. `checkScreen()` calls it first. No limit changes. A new test in `e2e/a11y.spec.js` holds the two layers for a known time on any computer: it shows 0 measured texts under each layer, then the check must pass. Without the wait that test fails with the error text of the issue (`texts measured in #front`: 0).
+
+**#751, a second finding: a defect in the game.** With reduced motion, the results card still faded in for 0.25 s after the round end callout (`#results .results-card { transition: opacity 0.25s }`, from `529c7e4c`, #305). The reduced motion test of `e2e/a11y.spec.js` fails when it reads the motion list during that fade. It failed 1 time in the cloud container. Decision: with reduced motion the card shows at once (`transition: none` for `body.reduced-motion` and for `prefers-reduced-motion: reduce`). The test now reads the transition time of the card: `0.25s` before, `0s` after.
+
+**#712, cause.** The test was out of date. PR #402 (`b29cef70`, 2026-11-26) turned on the trick rules in the game. With them, TRICK in the air starts a grab, so the game does not refuse that press. PR #741 (`4184b782`, 2026-12-19) changed the press of the test to SPIN before this work started, and the timeout was gone on `main` at `b3e5c1d`.
+
+**#712, decision.** The test now checks the two rules for a press in the air:
+
+- TRICK starts the Mute Grab (`skater.trick` is `{ kind: "grab", id: "mute" }`) and the count of refusals does not change.
+- SPIN with no direction, before the landing buffer of #482, is refused with `REFUSED_TEXT.air` ("Dance on the ground, not in the air").
+- `REFUSED_TEXT.air` stays. The game uses it for a SPIN press in the air and for a SPIN press whose landing buffer ends with no dance (`src/sim/skate/trick-step.js`; Vitest `src/sim/skate/skater.test.js` and `src/sim/skate/style-landing-482.test.js`).
+
+**Verified.** Renderer: headless Chromium with SwiftShader, in a cloud container with no GPU. The numbers are in the pull request.
+
+NOT verified: a hardware GPU (no Metal run and no T4 run after the change; the acceptance item of #751 for 3 runs with a hardware GPU is open); a physical phone and a thumb on the 60 px SWITCH next to TRICK; real skaters did not review the SWITCH place; the other specs that show the touch buttons (`callouts`, `hud-goals`, `minimap`, `photo-mode`, `settings`, `style-pass`, `ui-tokens`); `e2e/style-pass.spec.js` and `e2e/ui-tokens.spec.js` also call `contrastReport()` and do not call `settled()`; the two desktop failures of `e2e/claim-targets.spec.js` at lines 207 and 208 with Metal (#713).

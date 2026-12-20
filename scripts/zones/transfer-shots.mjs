@@ -36,6 +36,9 @@ const url = process.env.EASTSIDE_URL || "http://127.0.0.1:4173/";
 await page.goto(url + "?level=beltline&run=free&quality=high&look=pbr&governor=0&mute=1&time=14&weather=clear&npcs=0&peds=0&cars=0&skaters=0&wind=0&hud=0&skater=nia", { timeout: 300000 });
 await page.waitForFunction(() => window.__atl?.level.props?.loaded && __atl.skaterModel.loaded && __atl.frames > 5, null, { timeout: 900000 });
 const states = () => page.evaluate(() => JSON.stringify([2, 3, 4, 5, 6, 7].map(n => __atl.level["zone" + n])));
+// A package in a download or a decode, or the landmark models not all in.
+const busy = async () => /loading|fetch|decod|prepar|queued|pending/i.test(await states())
+  || !(await page.evaluate(() => __atl.level.landmarks == null || __atl.level.landmarks.loaded));
 const log = [];
 for (const station of stations) {
   await page.evaluate(({ position, yaw }) => {
@@ -43,12 +46,16 @@ for (const station of stations) {
     __atl.resetSkater(position, yaw);
     return __atl.capture.step(3);
   }, station);
-  // Step until no package is in a download or a decode, then settle.
+  // Step until no package and no landmark model is in a load, then settle.
   for (let i = 0; i < 80; i++) {
     await page.evaluate(() => __atl.capture.step(2));
-    if (!/loading|fetch|decod|prepar|queued|pending/i.test(await states())) break;
+    if (!(await busy())) break;
   }
   await page.evaluate(() => __atl.capture.step(12));
+  // A picture of a station that is not complete is not a matched picture.
+  if (await busy()) {
+    throw new Error(`Station ${station.m} m did not finish its load: zones ${await states()}, landmarks ${await page.evaluate(() => JSON.stringify(__atl.level.landmarks))}`);
+  }
   const file = String(Math.round(station.m)).padStart(4, "0") + ".png";
   await page.screenshot({ path: out + "/" + file });
   log.push({ ...station, file, zones: JSON.parse(await states()) });

@@ -18,7 +18,13 @@ const types = {
 };
 const cache = new Map();
 createServer((req, res) => {
-  const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  let path;
+  try {
+    path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   const file = resolve(root, "." + (path.endsWith("/") ? path + "index.html" : path));
   try {
     if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw new Error("no file");

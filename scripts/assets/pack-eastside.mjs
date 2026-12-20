@@ -118,6 +118,25 @@ async function geometry(bytes, stats) {
       wanted.get(key).push([i, j]);
     }
   }
+  // Two primitives can use one accessor (same type and count, no data of its
+  // own). A new count for one primitive must not change the other, so that
+  // primitive gets its own copy of the accessor first.
+  const users = new Map();
+  for (const mesh of json.meshes) {
+    for (const prim of mesh.primitives) {
+      for (const index of [prim.indices, ...Object.values(prim.attributes)]) users.set(index, (users.get(index) ?? 0) + 1);
+    }
+  }
+  const setCount = (owner, name, count) => {
+    const index = owner[name];
+    if (json.accessors[index].count === count) return;
+    if (users.get(index) > 1) {
+      users.set(index, users.get(index) - 1);
+      owner[name] = json.accessors.push({ ...json.accessors[index] }) - 1;
+      users.set(owner[name], 1);
+    }
+    json.accessors[owner[name]].count = count;
+  };
   for (const [key, list] of wanted) {
     const [bits, uvBits] = key.split(",").map(Number);
     const doc = await io.readBinary(bytes);
@@ -141,7 +160,7 @@ async function geometry(bytes, stats) {
       stats.requantized += 1;
       stats.triangles += json.accessors[prim.indices].count / 3;
       stats.dropped += dropped;
-      json.accessors[prim.indices].count -= dropped * 3;
+      setCount(prim, "indices", packed.json.accessors[next.indices].count);
       stats.saved += views[stream.bufferView].length - view.byteLength;
       const start = view.byteOffset ?? 0;
       views[stream.bufferView] = packed.bin.subarray(start, start + view.byteLength);
@@ -150,7 +169,7 @@ async function geometry(bytes, stats) {
       for (const [name, index] of Object.entries(prim.attributes)) {
         const accessor = packed.json.accessors[next.attributes[name]];
         assert.equal(accessor.componentType, json.accessors[index].componentType);
-        json.accessors[index].count = accessor.count;
+        setCount(prim.attributes, name, accessor.count);
       }
     }
   }

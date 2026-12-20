@@ -103,7 +103,7 @@ The caps stop the game from getting worse. The targets say where it must go. The
 |---|---|---|---|---|---|---|
 | phone (toon) | a mid-range phone (Pixel 6a, Galaxy A54 class) | 60 FPS: mean 16.7 ms, p95 20 ms | 150 | 300,000 | 10 MB | 4 s on Fast 4G (`npm run loadcheck`) |
 | low (toon) | the headless playtest | median 55 FPS on the Mac (the playtest gate) | 150 | 300,000 | 15 MB | 4 s |
-| high (pbr) | a laptop with an integrated GPU (Apple M1, Intel Iris Xe) | 60 FPS: mean 16.7 ms, p95 22 ms | 500 | 1,200,000 | 34 MB for the full Eastside route (cap, 2026-12-20; before: 25 MB) | 6 s |
+| high (pbr) | a laptop with an integrated GPU (Apple M1, Intel Iris Xe) | 60 FPS: mean 16.7 ms, p95 22 ms | 500 | 1,200,000 | 34 MB for the full Eastside route, on the local measurement only (cap, `docs/decisions.md` 2026-12-20; check: `node scripts/zones/transfer-groups.mjs <bench.json> --budget docs/perf/budget.json`; no cap for the public host yet; before: 25 MB) | 6 s |
 
 CPU on the main thread at 60 FPS, as `?perf=1` measures it on this machine: all the sim steps together 2 ms, all the views 2.5 ms, so a phone at 2 to 4 times slower keeps under 10 ms of its 16.7 ms frame for the CPU side.
 

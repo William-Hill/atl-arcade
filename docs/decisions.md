@@ -5604,3 +5604,20 @@ The drop that failed: `hard` (`drop(9, "clean")`), for the two model sizes. Meas
 Real skaters must review this tuning (AGENTS.md).
 
 NOT verified: a person did not look at the landings in the game; a hardware GPU (the tests ran with SwiftShader); the full Playwright suite.
+## 2026-12-20 — The ride of the traffic pin test sets its heading at the start (#750)
+
+The fault: `e2e/traffic-pin.spec.js:42` failed on `main`. The skater did not go to the stopped van (smallest gap 4.55 m, the limit is 2 m), so the pin check tested no contact.
+
+The cause is the test, not the game. A `git bisect` with a Node copy of the ride (the skater and the traffic only) gave the first bad commit: `8b2eaf08`, "Hold a stopped skater on a grade while BRAKE is held (#725) (#733)". The ride of #285 stands for 31 s with BRAKE held at (454, -262), on a grade. Before #725, gravity rolled the stopped skater 0.72 m down the grade and turned her 180 degrees during the stand, and the ride used that turn: steer right for 1 s then pointed her at the van. Since #725 she holds her position and her heading (yaw 0), so the same steer points her away from the van, and she moves 57.4 m down the street. The rule of #725 is correct and stays.
+
+Decisions:
+
+- The ride starts with a yaw of pi (`YAW` in the spec). This is the heading that the roll-back gave before #725. The stand, the turn and the push have no other change.
+- The test has one more assertion: at least one sample is in contact with the van (body gap below 0.5 m). Without a contact, the pin check proves nothing, and the test must fail.
+- No game code changed.
+
+Seen during the work, not changed: the contact is short. With the calm traffic of #261, a moving car is a soft wall, so the skater glances off the van while it backs off (10 ticks in contact in the Node copy, smallest gap 0.36 m, longest pin 0.08 s). In the Node copy of the commit of #285 (`eec73cdd`), she stayed near the van for about 3 s. Five other start headings (direct lines to the van) also gave a glance.
+
+Tests: Vitest, 3594 passed and 1 skipped in 262 files. `e2e/traffic-pin.spec.js` in headless Chromium (SwiftShader software renderer, no real GPU): passed in 1.9 min with a 320 x 180 viewport from a local config that is not in git (`stopped car 20 (van) gap 4.55 m`; `push: 72 samples, nearest 0.39 m, touching 2, longest pin 0.00 s, moved 35.1 m`). At the 1280 x 720 viewport of `playwright.config.js`, SwiftShader in the cloud container is too slow: the run of the spec before the change reached the 15 min limit of the test in the push, after the same 4.55 m stand gap.
+
+NOT verified: the spec at 1280 x 720; a real GPU (the Metal renderer of the #519 run); the 3 screenshots in `reports/traffic-pin-285/` (they are from #285 and show the old ride; the 320 x 180 screenshots show only the HUD and are not in git); a contact longer than a glance, so the test gives no evidence that a car cannot hold a skater who stays against it for seconds; the full Playwright suite.

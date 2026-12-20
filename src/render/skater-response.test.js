@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { CLIPS, clipNamesFor, createAnimState, fadeFor, respawnAnim, stepAnim } from "./skater-anim.js";
-import { RESPONSE, RESPONSE_CLIPS, wallIsTall, wallSideOf, contactEvents, createResponseState, isHardLanding, stepResponse } from "./skater-response.js";
+import { RESPONSE, RESPONSE_CLIPS, wallIsTall, wallSideOf, contactEvents, createResponseState, isHardLanding, landingHold, hardClipHold, stepResponse } from "./skater-response.js";
 import { ikWanted } from "./foot-ik.js";
 import { stepFace, createFaceState } from "./face-anim.js";
 import { GREYBOX } from "../level/greybox.js";
@@ -139,7 +139,7 @@ describe("the response clips", () => {
   it("the one-time clips hold for their lock, and the wall slide is a loop", () => {
     expect(CLIPS.bonk).toMatchObject({ once: true });
     expect(CLIPS.land_hard).toMatchObject({ once: true });
-    expect(CLIPS.land_hard.lock).toBeGreaterThan(CLIPS.land.lock * 1.4);
+    expect(CLIPS.land_hard.lock).toBeCloseTo(CLIPS.land.lock * RESPONSE.hardStretch);
     expect(CLIPS.wall_slide_left.once ?? false).toBe(false);
     expect(CLIPS.wall_slide_right.once ?? false).toBe(false);
   });
@@ -155,7 +155,7 @@ describe("the response clips", () => {
           return Math.max(...times.map((t) => t.max[0])) - Math.min(...times.map((t) => t.min[0]));
         };
         expect(length("bonk"), `${skater}/${file}`).toBeGreaterThanOrEqual(CLIPS.bonk.lock);
-        expect(length("land_hard"), `${skater}/${file}`).toBeGreaterThanOrEqual(CLIPS.land_hard.lock);
+        expect(length("land_hard"), `${skater}/${file}`).toBeGreaterThanOrEqual(RESPONSE.hardSpan);
         for (const side of ["left", "right"]) {
           expect(length(`glance_${side}`)).toBeGreaterThanOrEqual(RESPONSE.glanceHold);
           expect(length(`rail_miss_${side}`)).toBeGreaterThanOrEqual(RESPONSE.missHold);
@@ -445,5 +445,66 @@ describe("missed GRIND press (#694)", () => {
     // After the air, the look does not come back.
     const { clips } = play([miss, air(), air(), rolling({ landing: landing(), landFall: 3 }), ...times(30, rolling())]);
     expect(clips.slice(2)).not.toContain("rail_miss_left");
+  });
+});
+
+// #749: Marcus already scales the hold of a landing with the impact (#606,
+// rail-motion.js touchdown). The hard stretch must not multiply that hold.
+describe("the hold of a landing (#749)", () => {
+  const land = CLIPS.land.lock;
+  const stumble = CLIPS.land_stumble.lock;
+  // The hold that rail-motion.js touchdown gives Marcus at the full impact.
+  const marcus = (lock) => lock + 0.18 - 0.06;
+
+  it("stretches a hard landing that has no impact scale (Nia)", () => {
+    expect(landingHold(land, land, RESPONSE.hardStretch)).toBeCloseTo(land * RESPONSE.hardStretch);
+  });
+  it("does not stretch a hold that the impact scale already made as long (Marcus)", () => {
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeCloseTo(Math.max(marcus(land), land * RESPONSE.hardStretch));
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeLessThan(marcus(land) * RESPONSE.hardStretch);
+  });
+  it("keeps a hard landing shorter than a stumble from the same fall", () => {
+    expect(landingHold(land, marcus(land), RESPONSE.hardStretch)).toBeLessThan(marcus(stumble));
+  });
+  it("gives a hard landing after a long air and a slow fall the full stretch", () => {
+    expect(landingHold(land, land - 0.06, RESPONSE.hardStretch)).toBeCloseTo(land * RESPONSE.hardStretch);
+  });
+  it("does not change a landing that is not hard", () => {
+    expect(landingHold(land, land, 1)).toBe(land);
+    expect(landingHold(land, land - 0.06, 1)).toBe(land - 0.06);
+    expect(landingHold(stumble, marcus(stumble), 1)).toBe(marcus(stumble));
+  });
+});
+
+// #107 with #749: the land_hard clip holds as long as a hard `land`. The
+// test e2e/rail-balance.spec.js gives a hard landing 40 ticks with 5 ticks
+// of hit stop, thus 35 ticks of hold at most.
+describe("the hold of the land_hard clip (#107, #749)", () => {
+  const land = CLIPS.land.lock;
+  const stumble = CLIPS.land_stumble.lock;
+  // The time that rail-motion.js touchdown adds for Marcus at the full impact.
+  const extra = 0.18 - 0.06;
+
+  it("holds for the lock of the clip table with no impact scale (Nia)", () => {
+    expect(hardClipHold(land).hold).toBeCloseTo(CLIPS.land_hard.lock);
+    expect(hardClipHold(land).hold).toBeCloseTo(land * RESPONSE.hardStretch);
+  });
+  it("does not add the impact scale of Marcus to the stretch", () => {
+    expect(hardClipHold(land, extra).hold).toBeCloseTo(Math.max(land + extra, land * RESPONSE.hardStretch));
+    expect(hardClipHold(land, extra).hold).toBeLessThan(CLIPS.land_hard.lock + extra);
+  });
+  it("stays shorter than a stumble from the same fall (Marcus) and goes back to coast in 35 ticks", () => {
+    expect(hardClipHold(land, extra).hold).toBeLessThan(stumble + extra);
+    for (const add of [0, -0.06, extra]) {
+      expect(hardClipHold(land, add).hold).toBeCloseTo(landingHold(land, land + add, RESPONSE.hardStretch));
+      expect(Math.ceil(hardClipHold(land, add).hold * 60)).toBeLessThanOrEqual(35);
+    }
+  });
+  it("plays hardSpan seconds of the clip in the hold", () => {
+    for (const add of [0, extra]) {
+      const { hold, rate } = hardClipHold(land, add);
+      expect(hold * rate).toBeCloseTo(RESPONSE.hardSpan);
+      expect(rate).toBeGreaterThan(1);
+    }
   });
 });

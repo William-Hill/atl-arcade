@@ -43,6 +43,11 @@ export function isLettering(mesh) {
   return /^[A-Z0-9][A-Z0-9 &'.-]*$/.test(name) && /[A-Z]/.test(name);
 }
 
+// The name of a material without the number that Blender adds to a copy.
+function surfaceName(name) {
+  return String(name || "(no name)").replace(/\.\d{3}$/, "");
+}
+
 function mapIds(pkg, material) {
   return ROLES.map((role) => material.maps?.[role]).filter((i) => i != null).map((i) => pkg.textures[i].id);
 }
@@ -80,12 +85,21 @@ export function auditTextures(packages) {
         row.tiles ||= uses[mi].tiles;
       }
       textures.set(t.id, row);
-      // The same name and size with other bytes: a second bake of one
-      // surface, which #620 cannot share because the bytes differ.
-      const key = `${t.name || "(no name)"}|${t.width}x${t.height}`;
-      const same = names.get(key) ?? new Set();
-      same.add(t.id);
-      names.set(key, same);
+    }
+    // One surface (the name of a material), one role and one size with other
+    // bytes: a second bake, which #620 cannot share because the bytes
+    // differ. The name of an image is not used: Blender names many images
+    // by their role ("normal", "rough").
+    for (const m of pkg.materials) {
+      for (const role of ROLES) {
+        const t = pkg.textures[m.maps?.[role]];
+        if (!t) continue;
+        const key = `${surfaceName(m.name)}|${role}|${t.width}x${t.height}`;
+        const same = names.get(key) ?? { ids: new Set(), packages: new Set() };
+        same.ids.add(t.id);
+        same.packages.add(pkg.file);
+        names.set(key, same);
+      }
     }
 
     perPackage.push({ pkg, uses });
@@ -145,16 +159,18 @@ export function auditTextures(packages) {
   const isShared = (t) => t.shared;
   const rest = (t) => !t.shared;
   const rebakes = [...names.entries()]
-    .filter(([, ids]) => ids.size > 1)
-    .map(([key, ids]) => {
+    .filter(([, { ids }]) => ids.size > 1)
+    .map(([key, { ids, packages: files }]) => {
       const group = [...ids].map((id) => list.find((t) => t.id === id));
       return {
-        name: key.slice(0, key.lastIndexOf("|")),
-        size: key.slice(key.lastIndexOf("|") + 1),
+        name: key.split("|")[0],
+        role: key.split("|")[1],
+        size: key.split("|")[2],
         variants: group.length,
         notShared: group.filter(rest).length,
         bytes: group.reduce((n, t) => n + t.bytes, 0),
-        packages: new Set(group.flatMap((t) => t.packages)).size,
+        // The packages in which this material has this map.
+        packages: files.size,
       };
     })
     .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name));

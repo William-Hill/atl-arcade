@@ -90,7 +90,17 @@ describe("texture audit (#491)", () => {
   });
 
   it("lists a surface with more than one bake", () => {
-    expect(audit.rebakes).toEqual([{ name: "deck", size: "512x512", variants: 2, notShared: 2, bytes: 2000, packages: 2 }]);
+    expect(audit.rebakes).toEqual([{ name: "deck", role: "base", size: "512x512", variants: 2, notShared: 2, bytes: 2000, packages: 2 }]);
+  });
+
+  it("does not take two images with one role name for two bakes of one surface", () => {
+    const pkg = {
+      file: "c.glb", bytes: 1,
+      textures: [tex("n1", { name: "normal" }), tex("n2", { name: "normal" })],
+      materials: [mat("brick", { normal: 0 }), mat("stone", { normal: 1 })],
+      draws: [draw("Brick", 0), draw("Stone", 1)],
+    };
+    expect(auditTextures([pkg]).rebakes).toEqual([]);
   });
 
   it("packs only with a device result, a repeated texture and a saved draw", () => {

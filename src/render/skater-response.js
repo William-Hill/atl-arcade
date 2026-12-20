@@ -34,6 +34,7 @@ export const RESPONSE = {
   hardAirTime: COSMETIC_HIT_STOP.hardAirTime, // s in the air from which a landing is hard.
   hardFallSpeed: COSMETIC_HIT_STOP.hardFallSpeed, // m/s into the surface from which a landing is hard.
   hardStretch: 1.4, // A hard landing plays the land clip this much slower and holds it this much longer.
+  hardSpan: 0.6, // s of the land_hard clip that play during its hold: the drop, the hand at the ground, and the start of the extension.
   missTime: 0.24, // s of the focus face after a missed GRIND press. The value of FACE.focusTime.
   missHold: 0.4, // s that the look to the rail stays after a missed GRIND press.
   wallMinRise: 1.2, // m from the wheels to the top of a wall. A lower wall (a ledge, a planter) gets no hand: the hand of the clip is at shoulder height.
@@ -109,6 +110,28 @@ export function isHardLanding(state, k = RESPONSE) {
   const l = state.landing;
   const airTime = l && typeof l === "object" ? (l.airTime ?? 0) : 0;
   return airTime >= k.hardAirTime || (state.landFall ?? 0) >= k.hardFallSpeed;
+}
+
+// The hold of a landing clip in seconds (#749). `base` is the lock of the
+// clip, `scaled` is that lock after the impact scale of the rig (Marcus,
+// rail-motion.js touchdown; a rig with no impact scale gives `base`), and
+// `stretch` is the stretch of the clip choice (1, or `hardStretch` for a
+// hard landing). The two rules make the same landing longer, so they do not
+// multiply: a hard landing holds for the longer of the two. The renderer
+// plays the clip at the rate `base / hold`.
+export function landingHold(base, scaled, stretch = 1) {
+  return stretch > 1 ? Math.max(scaled, base * stretch) : scaled;
+}
+
+// The hold and the clip rate of the land_hard clip (#107, #749). The hold is
+// that of a hard landing with the land clip: `landingHold` with the lock of
+// `land`, so a hard landing has the same length with the two clips and stays
+// shorter than a stumble. `extra` is the time that the impact scale of the
+// rig adds to a lock (Marcus; 0 for a rig with no impact scale). The clip
+// plays `hardSpan` seconds in the hold, thus faster than its keys.
+export function hardClipHold(landLock, extra = 0, k = RESPONSE) {
+  const hold = landingHold(landLock, landLock + extra, k.hardStretch);
+  return { hold, rate: k.hardSpan / hold };
 }
 
 // One frame. `yawRate` is the yaw rate of this frame (rad/s) and `speed`

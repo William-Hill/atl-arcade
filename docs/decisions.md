@@ -5584,6 +5584,27 @@ The owner asked for the full run on the local Mac, because a Claude cloud contai
 
 NOT verified: the T4; a second run; the causes in #746, #748, #749, #750 and #751; `main` after `b6bd6c2c`.
 
+## 2026-12-20 — A hard landing of Marcus holds one time, not two (#749)
+
+**Problem.** `e2e/rail-balance.spec.js:4` failed for Marcus on `main` with "Landing never released". The Nia variant passed. First bad commit: `a05ea60` (#717). The test passes on its parent.
+
+**Cause.** Two rules made the same landing longer, and the view multiplied them.
+- #606 (`src/render/rail-motion.js` `touchdown()`, Marcus only): the lock of a landing clip becomes `lock + 0.18 * impact - 0.06`, and the clip plays slower by the same ratio. At the full impact (a fall of 9 m/s), `land` holds for 0.42 s.
+- #717 (`RESPONSE.hardStretch`, both rigs): a hard landing (a fall of 7 m/s or more, or 0.9 s of air) multiplies the lock of `land` by 1.4. For Nia this gives 0.3 × 1.4 = 0.42 s.
+- For Marcus the view applied the two: 0.42 × 1.4 = 0.588 s, 36 ticks. With the 5 ticks of hit stop, the clip went back to `coast` after tick 40, the limit of the test. The hard landing (36 ticks) was also longer than the stumble (32 ticks), and the test and the comment in `stepAnim` say that the stumble is the longer one.
+
+The drop that failed: `hard` (`drop(9, "clean")`), for the two model sizes. Measured recovery ticks for `hop` / `hard` / `stumble`: 16 / 26 / 32 before #717, 16 / 36 / 32 after it.
+
+**Decision.** The two rules do not multiply. `landingHold(base, scaled, stretch)` in `src/render/skater-response.js` (pure) gives the hold: for a hard landing, the longer of the impact-scaled lock and `base * stretch`; for all other landings, the impact-scaled lock without change. The view plays the clip at the rate `base / hold`. The limit of 40 ticks in the test did not change.
+
+- Nia: no change (0.42 s for a hard landing).
+- Marcus, hard landing from a fast fall: 0.42 s again, as before #717.
+- Marcus, hard landing after a long air with a slow fall: 0.42 s (before this correction, 0.24 s × 1.4 = 0.336 s).
+
+Real skaters must review this tuning (AGENTS.md).
+
+NOT verified: a person did not look at the landings in the game; a hardware GPU (the tests ran with SwiftShader); the full Playwright suite.
+
 ## 2026-12-20 — The response clips of the skater: wall slide, bonk, glance, hard landing and missed GRIND press (#107)
 
 Scope: the clips that the entry of 2026-12-19 (#107) left open, for both skaters, and the clip choice for them. The review by real skaters (#116) stays open.
@@ -5651,3 +5672,20 @@ Checks:
 - Pictures: `e2e/__screenshots__/anim-107-{nia,marcus}-responses.png` (lab), `anim-107-{nia,marcus}-game-{bonk,wall-slide}.png` (game), and one sheet for each new clip in `assets/skaters/{nia,marcus}/clips/`.
 
 Seen in the pictures: the palm is at the wall in the wall slide and in the bonk. The fingertips are at the ground in the hard landing. In the wall slide the shoulder is still near the wall or in it, as before this task. The game pictures are from behind and are small; the SKATE! banner covers Nia in her bonk picture.
+
+## 2026-12-20 — The `land_hard` clip holds as long as a hard `land` (#107, #749)
+
+**Problem.** The first version of the `land_hard` clip had a lock of 0.6 s (36 ticks). With the impact scale of Marcus (`rail-motion.js` `touchdown()`), the hold was 0.72 s. After the merge of `main` with #749, `e2e/rail-balance.spec.js:4` failed for Marcus with "Landing never released": the `hard` drop must go back to `coast` by tick 40, and a hard landing must stay shorter than a stumble from the same fall. PR 757 did not run that spec before.
+
+**Decision.**
+- The lock of `land_hard` is 0.42 s, the hold of a hard `land` (0.3 s × `hardStretch`). `hardClipHold(landLock, extra)` in `src/render/skater-response.js` (pure) gives the hold and the clip rate. It uses `landingHold()` of #749, so the impact scale of Marcus does not add to the hold. A hard landing has the same length with the clip and with the fallback.
+- The clip keys did not change. The view plays `RESPONSE.hardSpan` (0.6 s) of the clip in the hold, thus at 1.43 times the key rate. The GLB files did not change.
+- The limit of 40 ticks in the spec did not change.
+- One assertion of the spec changed (owner decision, 2026-12-20): for a hard clean landing the hips are now lower than for a stumble, because the hand goes to the ground in `land_hard`. Before, the spec required the stumble to be the lower one. The stumble stays the longer one, and the stumble must stay lower than a hop.
+- A bonk does not go through `touchdown()`. The clip `bonk` is in the group `land` for its fades and its lock, but it is not a touchdown: the sim keeps `landFall` after a landing, and a bonk from the jump clip could get the impact scale and the knee compression of that old fall.
+
+**Measured** (`e2e/rail-balance.spec.js`, headless, software GPU), recovery ticks for `hop` / `hard` / `stumble`, Marcus, the two model sizes: 16 / 26 / 32. Before the correction: `hard` did not release in 40 ticks. Lowest hips of Marcus (desktop body): hop 0.787 m, hard 0.517 m, stumble 0.648 m. The Nia variant has no drop rows; its `land` / `land_stumble` rows are 20 / 26 ticks, without change.
+
+Real skaters must review this tuning (AGENTS.md).
+
+NOT verified: a person did not look at the faster `land_hard` in the game; a hardware GPU; the full Playwright suite; `e2e/skater-blend.spec.js`.

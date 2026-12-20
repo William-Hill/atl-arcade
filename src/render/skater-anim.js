@@ -34,7 +34,7 @@ export const CLIPS = {
   land_stumble: { once: true, lock: 0.4 },
   // The contact responses (#107, skater-response.js). A model with no such
   // clip plays the fallback of RESPONSE_CLIPS.
-  land_hard: { once: true, lock: 0.6 }, // A deep landing with a hand to the ground and a slow extension.
+  land_hard: { once: true, lock: 0.42 }, // A deep landing with a hand to the ground. The hold is that of a hard `land` (0.3 s x hardStretch, #749); the view plays the clip faster to show RESPONSE.hardSpan in it.
   bonk: { once: true, lock: 0.45 }, // The hands up to the wall and a push back.
   wall_slide_left: {}, // The wall is on the left: a hand to the wall.
   wall_slide_right: {},

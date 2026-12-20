@@ -3,8 +3,8 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { wallIsTall, wallSideOf } from "./skater-response.js";
 import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { hardClipHold, landingHold, wallIsTall, wallSideOf } from "./skater-response.js";
 import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
 import { distance, ikWanted, legBoneNames, planFeet, solveTwoBone, stepIkWeight } from "./foot-ik.js";
@@ -681,12 +681,23 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         anim = r.anim;
         if (r.change) {
           enter(r.change.to, r.change.fade);
-          if (groupOf(anim.clip) === "land" && actions.has(anim.clip)) {
-            current.timeScale = 1;
+          // A bonk is not a touchdown: no impact scale and no knee
+          // compression from the fall speed of an earlier landing.
+          if (groupOf(anim.clip) === "land" && anim.clip !== "bonk" && actions.has(anim.clip)) {
+            const lock = anim.lock;
             railMotion?.touchdown(current, anim, r.change.from, state.landFall);
-            // A hard landing (#107): the same clip, slower and held longer.
-            anim.lock *= r.change.stretch;
-            current.timeScale /= r.change.stretch;
+            if (anim.clip === "land_hard") {
+              // The hard clip (#107) holds as long as a hard `land`, so it
+              // stays shorter than a stumble (#749).
+              const hard = hardClipHold(CLIPS.land.lock, anim.lock - lock);
+              anim.lock = hard.hold;
+              current.timeScale = hard.rate;
+            } else {
+              // With no hard clip: the land clip, slower and held longer.
+              // The stretch does not multiply the impact scale of Marcus (#749).
+              anim.lock = landingHold(lock, anim.lock, r.change.stretch);
+              current.timeScale = lock / anim.lock;
+            }
           }
         }
       } else anim = stepAnim(anim, state, dt).anim; // The capsule leans too.

@@ -5583,3 +5583,17 @@ The owner asked for the full run on the local Mac, because a Claude cloud contai
 - No gate verdict for #564 comes from this run.
 
 NOT verified: the T4; a second run; the causes in #746, #748, #749, #750 and #751; `main` after `b6bd6c2c`.
+
+## 2026-12-20 — The ride of the traffic pin test sets its heading at the start (#750)
+
+The fault: `e2e/traffic-pin.spec.js:42` failed on `main`. The skater did not go to the stopped van (smallest gap 4.55 m, the limit is 2 m), so the pin check tested no contact.
+
+The cause is the test, not the game. A `git bisect` with a Node copy of the ride (the skater and the traffic only) gave the first bad commit: `8b2eaf08`, "Hold a stopped skater on a grade while BRAKE is held (#725) (#733)". The ride of #285 stands for 31 s with BRAKE held at (454, -262), on a grade. Before #725, gravity rolled the stopped skater 0.72 m down the grade and turned her 180 degrees during the stand, and the ride used that turn: steer right for 1 s then pointed her at the van. Since #725 she holds her position and her heading (yaw 0), so the same steer points her away from the van, and she moves 57.4 m down the street. The rule of #725 is correct and stays.
+
+Decisions:
+
+- The ride starts with a yaw of pi (`YAW` in the spec). This is the heading that the roll-back gave before #725. The stand, the turn and the push have no other change.
+- The test has one more assertion: at least one sample is in contact with the van (body gap below 0.5 m). Without a contact, the pin check proves nothing, and the test must fail.
+- No game code changed.
+
+Seen during the work, not changed: the contact is short. With the calm traffic of #261, a moving car is a soft wall, so the skater glances off the van while it backs off (10 ticks in contact in the Node copy, smallest gap 0.36 m, longest pin 0.08 s). In the Node copy of the commit of #285 (`eec73cdd`), she stayed near the van for about 3 s. Five other start headings (direct lines to the van) also gave a glance.

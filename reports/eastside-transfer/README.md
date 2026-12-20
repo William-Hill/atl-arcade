@@ -84,7 +84,7 @@ The differences are on the edges of plants, on the edges of the skater, and on s
 ## Asset groups that changed
 
 - `assets/eastside/` (35 ride packages, 39 shared maps): 20,780,126 bytes on disk, from 24.0 MB. The stations from 600 m to 1,950 m show the packages with a new position grid (zones 3 to 7).
-- `assets/landmark-ride/` (8 landmark GLBs, 12 shared maps): 831,951 bytes on disk. The image bytes and the Draco streams are equal to those of `assets/landmarks/` (Vitest `landmark-models.test.js`). The station at 0 m shows Ponce City Market, and the stations at 300 m to 600 m show the Telephone Factory Lofts side.
+- `assets/landmark-ride/` (8 landmark GLBs, 12 shared maps): 831,951 bytes on disk. The image bytes and the Draco streams are equal to those of `assets/landmarks/` (Vitest `landmark-models.test.js`). The station at 0 m shows the brick of Ponce City Market with its maps (PSNR 54.43 dB). No station aims at the three other buildings or at a bridge.
 
 ## NOT verified
 
@@ -94,6 +94,8 @@ The differences are on the edges of plants, on the edges of the skater, and on s
 - The five side packages (`west` of zones 2, 5 and 7, `east` of zones 6 and 7): the pack script built them again, but the main ride does not load them and no station shows them.
 - The look of each package from near, and from the side paths. The stations are on the trail center only, 150 m apart, with one camera direction.
 - The noise between two screenshot runs of one build.
+- A picture that aims at Telephone Factory Lofts, Studioplex, New Realm Brewing or a bridge model. The bench ride loaded each of their files and shared maps with HTTP 200 and no console error.
 - The phone tier, the Low tier and the toon look.
+- `reports/texture-audit-491/audit.md` and `audit.json` (#491) were made again from the new packages (841 draws, from 863). Its `README.md` has the numbers of the first audit; its result (no atlas) does not change: an atlas can remove 0 draws.
 - Playwright: this change adds no spec and touches no spec, so no spec ran. `e2e/approach-load.spec.js` reads a zone 3 package and did not run.
 - The physical phone (#469) and the five-person cold start (#266).

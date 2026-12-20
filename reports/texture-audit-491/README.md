@@ -1,5 +1,7 @@
 # Texture audit of the Eastside pilot packages (#491)
 
+> 2026-12-20, #477: `audit.md` and `audit.json` were made again after `scripts/assets/pack-eastside.mjs` removed the hidden meshes of zone 4 from the ride packages (841 draws, from 863). The numbers in this text are those of the first audit. The result does not change.
+
 Date: 2026-12-19. Source: the 35 GLB files in `assets/eastside` that the zone views load (the output of `scripts/assets/pack-eastside.mjs`, #620), which include the Ralph McGill bridge package and the three zone 3 packages.
 
 ## Result

@@ -1,6 +1,6 @@
 # Playwright suite on main, partial run (#519)
 
-Status: partial. The owner stopped the full run at test 183 of 485, because merges to `main` were in progress. This report sorts the 35 failures of that part. The full run stays open on #519.
+Status: partial. The full run is in `2026-12-20-full-run.md`. The owner stopped the full run at test 183 of 485, because merges to `main` were in progress. This report sorts the 35 failures of that part. The full run stays open on #519.
 
 ## Run
 

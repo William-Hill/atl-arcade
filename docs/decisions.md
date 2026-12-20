@@ -5583,3 +5583,17 @@ The owner asked for the full run on the local Mac, because a Claude cloud contai
 - No gate verdict for #564 comes from this run.
 
 NOT verified: the T4; a second run; the causes in #746, #748, #749, #750 and #751; `main` after `b6bd6c2c`.
+
+## 2026-12-20 — A key tap between 2 input samples is 1 press in the next sample (#715)
+
+Cause: `createInput()` in `src/input/input.js` gave `mapKeyboard()` only the set of keys that are down at the sample. A key that went down and up between 2 samples was not in that set, so the press had no effect.
+
+- The input keeps a second set, `tapped`: the keys that went down after the last sample. The sample reads the keys that are held and the keys in `tapped` (`heldOrTapped()` in `src/input/mapping.js`, a pure function), then makes `tapped` empty.
+- A tap gives the button for exactly one sample. 2 taps of the same key between 2 samples give 1 press, not 2.
+- A hold does not change. The direction events use the same queue as before, so the direction times of the trick rules do not change.
+- A blur, `reset()` and `skip()` drop the taps that wait.
+- Not in this change: a held key that goes up and down again between 2 samples stays down, so that second press is lost. The gamepad and the touch input are not changed.
+
+Tests: Vitest 262 files, 3600 passed, 1 skipped. Playwright `e2e/teach.spec.js:108` and `:306` passed 1 time each with SwiftShader in a cloud container.
+
+NOT verified: a hardware GPU (the acceptance item "`teach.spec.js:306` passes 3 times in sequence with a hardware GPU"); the measurement of 18 presses of 0 ms from the issue; a low frame rate; a person at the keyboard; the full Playwright suite.

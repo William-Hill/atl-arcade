@@ -2853,9 +2853,10 @@ window.__atl = {
         },
         // Draws 1 frame now, with the rings hidden or shown, and gives its
         // draw calls. 2 calls in one task draw the same scene twice.
-        drawRings(hidden) {
+        // `cones: false` leaves out the fade cones of the high tier (#713).
+        drawRings(hidden, { cones = true } = {}) {
           if (!landmarkRings) return null;
-          landmarkRings.setHidden(hidden);
+          landmarkRings.setHidden(hidden, { cones });
           draw();
           landmarkRings.setHidden(false);
           return renderer.info.render.calls;

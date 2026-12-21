@@ -307,6 +307,10 @@ test.describe("on a phone", () => {
     await page.screenshot({ path: `${SHOTS}/story-reset-confirm-phone.jpg`, type: "jpeg", quality: JPEG });
     await page.locator("#settings-reset-yes").tap();
     await expect(page.locator("#settings-reset-dialog")).toBeHidden();
+    // The `close` event of the dialog does the reset, one task after the
+    // dialog closes (src/ui/settings-menu.js). The status text comes with
+    // the reset. A read at once after the tap can come before the event (#714).
+    await expect(page.locator("#settings-status")).toHaveText("Progress reset.");
     expect(await page.evaluate((id) => window.__atl.landmarks.states()[id], HARD)).toBe("unknown");
   });
 });

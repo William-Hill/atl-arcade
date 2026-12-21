@@ -327,11 +327,13 @@ export function createLandmarkRings({ capacity, look = "toon", tier = "low", gro
     reset() {
       fades.clear();
     },
-    // For the draw call check: hides or shows every ring.
-    setHidden(on) {
+    // For the draw call check: hides or shows every ring. `cones: false`
+    // hides the fade cones of the high tier only, so a test can measure the
+    // ring band alone (#713).
+    setHidden(on, { cones: showCones = true } = {}) {
       hidden = Boolean(on);
       mesh.visible = !hidden && mesh.count > 0;
-      if (cones) cones.visible = !hidden && cones.count > 0;
+      if (cones) cones.visible = !hidden && showCones && cones.count > 0;
     },
     // `spots` is landmarkView().spots. `dt` is 0 while the game is paused
     // (photo mode, the full map, the settings menu): then nothing moves.

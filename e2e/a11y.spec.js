@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect as baseExpect, test, devices } from "@playwright/test";
 import { fixtureFacts } from "../src/facts/client.js";
 import { FACTS_LINK_TEXT, FACTS_PAGE } from "../src/ui/front-screen-text.js";
-import { axeScan, blocking, contrastReport, focusRing, lowContrast, runningMotion, settled } from "./a11y-helpers.js";
+import { axeScan, blocking, contrastReport, focusRing, lowContrast, runningMotion, settle, settled } from "./a11y-helpers.js";
 
 // The WCAG 2.1 AA check (#259): axe-core on the start screen, the settings
 // menu, the map and its Guide tab, the results screen, the fact cards and
@@ -42,7 +42,11 @@ async function open(page, extra = "") {
 }
 
 // The software renderer is slow: stop the render for the checks and the picture.
-const hold = (page, on) => page.evaluate((v) => (window.__atl.renderPaused = v), on);
+// Before the render stops, the page shows its current state (settle, #714).
+const hold = async (page, on) => {
+  if (on) await settle(page);
+  await page.evaluate((v) => (window.__atl.renderPaused = v), on);
+};
 
 // One screen: no serious or critical axe violation, and each text in `root`
 // has a contrast of 4.5:1 or more over any scene. Saves a picture.
@@ -50,6 +54,10 @@ const hold = (page, on) => page.evaluate((v) => (window.__atl.renderPaused = v),
 // gone, the round end callout is done and no text of `root` fades.
 // `shot: false` saves no picture.
 async function checkScreen(page, name, root, { shot = true } = {}) {
+  // The scan of axe-core reads the full page, not only `root`: each view shows
+  // the current state, and the entry animation of a card (teach-in, 0.25 s)
+  // is done (#714).
+  await settle(page);
   await settled(page, root);
   const scan = await axeScan(page);
   expect(blocking(scan), `${name}: axe violations`).toEqual([]);

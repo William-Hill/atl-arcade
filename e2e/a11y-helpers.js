@@ -15,6 +15,32 @@ export async function axeScan(page, { include = null } = {}) {
   return { violations: brief(result.violations), incomplete: brief(result.incomplete), passes: result.passes.length };
 }
 
+// Waits until the page shows its current state, before a test stops the
+// render (window.__atl.renderPaused) and measures a screen (#714):
+// 1. The game draws 2 more frames. Each view (the teach card, the banner,
+//    the results screen, the load screen) reads the game state one time in
+//    each drawn frame. A hold in the task that first sees a new state keeps
+//    the view of the frame before: for example the teach card stays under
+//    the results screen, and axe-core reports its contrast.
+// 2. No CSS transition and no CSS animation with an end is in progress (the
+//    fade of the load screen, the entry of the teach card). An animation
+//    with no end (the title pulse, the foil) does not count.
+// 3. A load screen that started to go away is out of the page (it goes out
+//    0.4 s after its fade starts, src/ui/loader.js).
+// With a software renderer a frame is slow, so each read of a test came
+// after these steps. With a hardware GPU it did not. When the render is
+// stopped already, or the page has no game, step 1 is not applicable.
+export async function settle(page, { frames = 2, timeout = 60000 } = {}) {
+  // A page with no game (the text page) has no frames.
+  const from = await page.evaluate(() => (!window.__atl || window.__atl.renderPaused ? null : window.__atl.frames));
+  if (from !== null) await page.waitForFunction((f) => window.__atl.frames >= f, from + frames, { timeout });
+  await page.waitForFunction(
+    () => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity) && document.querySelector("#loader")?.dataset.hidden !== "1",
+    null,
+    { timeout },
+  );
+}
+
 // The violations that the ticket does not allow: serious and critical.
 export const blocking = (scan) => scan.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 

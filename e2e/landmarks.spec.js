@@ -29,9 +29,27 @@ function collectErrors(page) {
 
 // No cars: a car is a wall for the skater, and the rides are planned with
 // the level alone. No walkers: they do not change the skater.
+//
+// The tier (#713): a test that gives no `quality=` gets the low tier. The
+// values of these tests are those of the low tier: 1 ring mesh, and a ring
+// that is its band only. Without the flag a hardware GPU gets the high tier,
+// which adds a fade cone to each ring (1 more mesh, and pixels that are not
+// the gold of the band). The high tier has its own test below.
 async function open(page, query = "", { mute = true } = {}) {
-  await page.goto(`/?level=beltline-eastside${mute ? "&mute=1" : ""}&governor=0&weather=clear&time=14&cars=0&npcs=0&peds=0&${query}`);
+  const tier = /(^|&)quality=/.test(query) ? "" : "quality=low&";
+  await page.goto(`/?level=beltline-eastside${mute ? "&mute=1" : ""}&governor=0&weather=clear&time=14&cars=0&npcs=0&peds=0&${tier}${query}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 240000 });
+}
+
+// Waits until the game draws `n` more frames. The ring view, the banner and
+// the HUD read the landmark state one time in each drawn frame, so they show
+// a change of the state (a reset, a find) only after the next frame. With a
+// software renderer the page is always in a frame, and a read from the test
+// comes after it. With a hardware GPU the page is idle between 2 frames, and
+// a read at once sees the old view (#713).
+async function drawn(page, n = 1) {
+  const from = await page.evaluate(() => window.__atl.frames);
+  await page.waitForFunction((f) => window.__atl.frames >= f, from + n, { timeout: 120000 });
 }
 
 const fx = (page) => page.evaluate(() => ({ banner: window.__atl.landmarkFx.banner, goal: window.__atl.landmarkFx.goalLine, rings: window.__atl.landmarkFx.rings, chimes: window.__atl.landmarkFx.chimes }));
@@ -114,12 +132,13 @@ async function redPixels(page, png) {
 
 // S-4: the ring pixels of the frame. The page draws the same frame with no
 // ring and with the rings, in one task; the pixels that differ are the rings.
-async function ringPixels(page) {
-  return page.evaluate((test) => {
+// `cones: false` leaves out the fade cones of the high tier.
+async function ringPixels(page, { cones = true } = {}) {
+  return page.evaluate(({ test, cones }) => {
     const red = new Function(`return ${test}`)();
     const gl = document.getElementById("stage");
     const grab = (hidden) => {
-      window.__atl.landmarkFx.drawRings(hidden);
+      window.__atl.landmarkFx.drawRings(hidden, { cones });
       const c = document.createElement("canvas");
       c.width = gl.width;
       c.height = gl.height;
@@ -140,7 +159,7 @@ async function ringPixels(page) {
       if (b[i] > 150 && b[i + 1] > 110 && b[i] >= b[i + 1] && b[i + 1] > b[i + 2] + 30) gold += 1;
     }
     return { ring, red: reds, gold };
-  }, isRed.toString());
+  }, { test: isRed.toString(), cones });
 }
 
 // The words on the screen, in the DOM that shows.
@@ -167,6 +186,9 @@ for (const look of LOOKS) {
     await open(page, `look=${look}`);
     expect(await page.evaluate(() => window.__atl.look)).toBe(look);
     await ride(page, GAP);
+    // The spawn is in the find zone of this bridge, so the page showed 1 ring
+    // before the reset of the ride. The ring view follows in the next frame.
+    await drawn(page);
     // Before the ride reaches the zone: Unknown, no banner, no ring, no line.
     const before = await fx(page);
     expect((await states(page))["freedom-parkway-bridge"]).toBe("unknown");
@@ -340,7 +362,8 @@ for (const look of LOOKS) {
       const cz = group.reduce((a, r) => a + r.z, 0) / group.length;
       const span = Math.max(...group.map((r) => Math.hypot(r.x - cx, r.z - cz) + r.r)) * 1.25;
       await page.evaluate(([x, y, z, d]) => window.__atl.setFixedCamera(x - d * 0.9, y + d * 0.9, z + d * 0.9, x, y, z), [cx, group[0].y, cz, span]);
-      await page.waitForTimeout(800);
+      // The picture needs a frame from the new camera.
+      await drawn(page, 2);
       await page.screenshot({ path: shot(`${look}-ring-${spot(id).challenge.type}`), type: "jpeg", quality: JPEG });
       const px = await ringPixels(page);
       // The ring shows, most of it is gold (the rest is its ink line), and no pixel of it is red.
@@ -352,6 +375,50 @@ for (const look of LOOKS) {
     expect(errors).toEqual([]);
   });
 }
+
+// #713: the high tier adds a fade cone over each ring (src/render/landmark-rings.js).
+// The cone is a faint additive light, so most of its pixels are not the gold
+// of the band: with the cone, the gold share of the low tier does not apply.
+// This test measures the band alone, then the band with the cone. The toon
+// look only: the pbr look on the high tier is too slow with a software renderer.
+test("S-4 on the high tier: each ring has a fade cone, the band alone is the landmark gold, and no pixel is red", async ({ page }) => {
+  test.setTimeout(900000);
+  const errors = collectErrors(page);
+  await open(page, "look=toon&view=fixed&quality=high");
+  expect(await page.evaluate(() => window.__atl.quality)).toBe("high");
+  const id = "ponce-de-leon-bridge";
+  await page.evaluate((id) => {
+    window.__atl.landmarks.reset();
+    window.__atl.landmarks.find(id);
+  }, id);
+  await page.waitForFunction((id) => window.__atl.landmarkFx.rings.ids.includes(id), id, { timeout: 120000 });
+  const rings = (await fx(page)).rings;
+  // 2 meshes: the rings and their cones. Each ring has 1 cone.
+  expect(rings).toMatchObject({ tier: "high", meshes: 2, visible: true, color: "#ffd166" });
+  expect(rings.cones).toBe(rings.rings);
+  const ring = rings.list.find((r) => r.id === id);
+  const span = ring.r * 1.25;
+  await page.evaluate(([x, y, z, d]) => window.__atl.setFixedCamera(x - d * 0.9, y + d * 0.9, z + d * 0.9, x, y, z), [ring.x, ring.y, ring.z, span]);
+  await drawn(page, 2);
+  await page.screenshot({ path: shot("toon-high-ring-gap"), type: "jpeg", quality: JPEG });
+  // The band alone: the same limits as on the low tier.
+  const band = await ringPixels(page, { cones: false });
+  expect(band.ring).toBeGreaterThan(150);
+  expect(band.gold / band.ring).toBeGreaterThan(0.3);
+  expect(band.red).toBe(0);
+  // With the cone: more pixels change, and none of them is red.
+  const all = await ringPixels(page);
+  expect(all.ring).toBeGreaterThan(band.ring * 2);
+  expect(all.red).toBe(0);
+  // The cone is 1 more draw call.
+  const calls = await page.evaluate(() => {
+    const fx = window.__atl.landmarkFx;
+    return { none: fx.drawRings(true), band: fx.drawRings(false, { cones: false }), all: fx.drawRings(false) };
+  });
+  expect(calls.band - calls.none).toBe(1);
+  expect(calls.all - calls.band).toBe(1);
+  expect(errors).toEqual([]);
+});
 
 for (const look of LOOKS) {
   for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
@@ -372,8 +439,12 @@ for (const look of LOOKS) {
         const s = window.__atl.level.sample(150, 600);
         window.__atl.landmarks.reset();
         window.__atl.resetSkater([150, s ? s.height : 0, 600], 0);
-        return { states: Object.values(window.__atl.landmarks.states()).filter((x) => x !== "unknown").length, cost: window.__atl.landmarkFx.ringCost() };
+        return { states: Object.values(window.__atl.landmarks.states()).filter((x) => x !== "unknown").length };
       });
+      // The spawn is in a find zone, so the ring view has 1 ring from the
+      // frame before the reset. It reads the reset in the next frame.
+      await drawn(page);
+      far.cost = await page.evaluate(() => window.__atl.landmarkFx.ringCost());
       expect(far.states).toBe(0);
       expect(far.cost.rings).toBe(0);
       expect(far.cost.with - far.cost.without).toBe(0);

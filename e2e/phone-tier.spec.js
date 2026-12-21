@@ -53,10 +53,20 @@ test.describe("phone tier", () => {
   test("the governor steps down when the frames are over the budget", async ({ page }) => {
     const errors = collectErrors(page);
     // A 1 ms budget: every frame is over it, so the governor must step down.
-    await ready(page, "quality=phone&govbudget=1");
+    // The toon look (#747): its ladder has the pixel ratio rungs only. The
+    // default look on the phone tier is pbr lite, and with a 1 ms budget
+    // its first step is the toon look, which is a reload of the page
+    // (#246, src/render/governor.js nextRung). `window.__atl` is not
+    // defined during the reload, so a poll then fails. At 60 FPS the reload
+    // comes 4.5 s after the page start, during the poll.
+    // e2e/pbr-lite.spec.js tests the step to the toon look.
+    await ready(page, "quality=phone&look=toon&govbudget=1");
+    expect(await page.evaluate(() => window.__atl.render)).toMatchObject({ look: "toon", lite: false });
     await expect.poll(() => page.evaluate(() => window.__atl.render.rung), { timeout: 30000 }).toBeGreaterThanOrEqual(1);
     const r = await page.evaluate(() => window.__atl.render);
     expect(r.pixelRatio).toBeLessThan(1.5);
+    // The page did not load again.
+    expect(new URL(page.url()).searchParams.has("lookdown")).toBe(false);
     expect(errors, `console errors: ${errors.join(" | ")}`).toEqual([]);
   });
 

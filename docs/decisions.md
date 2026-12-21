@@ -5857,3 +5857,12 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 **The IK cost (#714).** `__lab.ikCost()` gave the mean of 300 frames. The mean follows each stop of the page by the scheduler (1.07 ms in 1 of 3 Metal runs, at a load average near 18). Decision: the lab gives `{ count, mean, median, max }` (`src/viewer/cost-stats.js`, pure), and the test compares the median with the same 1 ms limit. The limit does not change. The cost is CPU time, so a slow CPU can be over the limit with no load: see the report.
 
 **`a11y.spec.js:217`.** No change. It passed in the Metal run of 2026-12-20, and the keyboard path of the test reaches `#settings-version` on the high tier with SwiftShader. The cause of the 2 failures of 2026-12-18 and 2026-12-19 was not found.
+
+## 2026-12-21 — The second full Playwright run with a hardware GPU: 485 pass, 13 fail (#519)
+
+Report: `reports/playwright-519/2026-12-21-full-run.md`. Commit `bc27a0d7`, Apple M4 Max, Metal renderer, 1 worker, 75.0 min. This entry gives no gate verdict for #564.
+
+- 513 tests: 485 passed, 13 failed, 15 skipped. The first run (`b6bd6c2c`) had 455, 36 and 15 of 506. 33 of the 36 old failures pass.
+- #747 is confirmed. #713 and #714 are not confirmed in full: `a11y.spec.js:279` failed one time, `landmarks.spec.js:182` fails at a later line (#764), and the median IK cost of Nia is 1.0 ms with a limit of less than 1 ms.
+- 3 geometry tests fail since #745, the PR that put the Eastside packages on a 5 mm position grid. They pass on its parent (#762).
+- Decision: this work only measures. No test, no limit and no game code changed. The new causes are in the issues #762 to #769.

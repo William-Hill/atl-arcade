@@ -1,0 +1,115 @@
+### a11y.spec.js:279 | WCAG 2.1 AA on a desktop › keyboard only: each menu works and each focus stop shows a ring | 5.6s
+Error: settings: Tab did not reach #settings-version
+
+### cars.spec.js:100 | phone › the phone tier shows the cars on a street | 2.8s
+Error: expect(received).toBeLessThan(expected)
+
+Expected: < 15000
+Received:   41630
+
+### eastside-continuity.spec.js:16 | Eastside north joint and Krog paint stay within the documented fault envelopes | 5.1s
+Error: expect(received).toBeLessThan(expected)
+
+Expected: < 7.3
+Received:   8.746599455086823
+
+### landmarks.spec.js:182 | AC-2, AC-3, AC-5, AC-7 in the toon look: a ride finds the Freedom Parkway bridge, shows the hint and 1 ring, claims it with a hop, and the claim survives a reload | 8.7s
+Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 1
+Received:    0
+
+### landmarks.spec.js:384 | S-4 on the high tier: each ring has a fade cone, the band alone is the landmark gold, and no pixel is red | 3.6s
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 1
+Received: -2
+
+### phone-polish.spec.js:97 | phone polish on iPhone 15 › MOB-9: the fullscreen button works, and the turn hint shows in portrait only | 16.0s
+Error: expect(locator).toBeVisible() failed
+
+Locator:  locator('#turn-hint')
+Expected: visible
+Received: hidden
+Timeout:  5000ms
+
+Call log:
+  - Expect "toBeVisible" locator('#turn-hint') with timeout 5000ms
+  - waiting for locator('#turn-hint')
+    14 × locator resolved to <div hidden="" role="status" id="turn-hint">…</div>
+       - unexpected value "hidden"
+
+### phone-polish.spec.js:97 | phone polish on Pixel 7 › MOB-9: the fullscreen button works, and the turn hint shows in portrait only | 15.9s
+Error: expect(locator).toBeVisible() failed
+
+Locator:  locator('#turn-hint')
+Expected: visible
+Received: hidden
+Timeout:  5000ms
+
+Call log:
+  - Expect "toBeVisible" locator('#turn-hint') with timeout 5000ms
+  - waiting for locator('#turn-hint')
+    14 × locator resolved to <div hidden="" role="status" id="turn-hint">…</div>
+       - unexpected value "hidden"
+
+### shell.spec.js:36 | the skater select menu loads the other skater on the BeltLine | 7.3s
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator:  locator('#skater-select').locator('button')
+Expected: 2
+Received: 0
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveCount" locator('#skater-select').locator('button') with timeout 5000ms
+  - waiting for locator('#skater-select').locator('button')
+    7 × locator resolved to 0 elements
+      - unexpected value "0"
+
+### skater-blend.spec.js:23 | nia: blend, lean, and foot contact sheets | 4.4s
+Error: {"count":300,"mean":0.9693333337704341,"median":1,"max":1.199999988079071}
+
+expect(received).toBeLessThan(expected)
+
+Expected: < 1
+Received:   1
+
+### skater-response-game.spec.js:64 | nia: a push along the ledge and the wall plays the lean, then the wall slide clip, in the game | 4.6s
+Error: expect(received).toContain(expected) // indexOf
+
+Expected value: "carve_right"
+Received array: ["idle", "push"]
+
+### skater-response-game.spec.js:64 | marcus: a push along the ledge and the wall plays the lean, then the wall slide clip, in the game | 4.8s
+Error: expect(received).toContain(expected) // indexOf
+
+Expected value: "carve_right"
+Received array: ["idle", "push"]
+
+### zone-seams.spec.js:691 | #484: the loaded approach joints, Highland cuts and Irwin tactile plates keep their depth | 5.1s
+Error: Trail_Zone1_recessed_control_joints
+
+expect(received).toBeGreaterThan(expected)
+
+Expected: > 0
+Received:   -0.006528002619683448
+
+### zone3-geometry.spec.js:492 | the art meshes: flipped normals, duplicate and coplanar faces | 3.7s
+Error: art faults that are not in KNOWN
+
+expect(received).toEqual(expected) // deep equality
+
+- Expected  - 1
++ Received  + 8
+
+- Array []
++ Array [
++   Object {
++     "area": 0,
++     "check": "flipped normals",
++     "id": "corridor/Trail_Zone3_aggregate",
++     "value": 1,
++   },
++ ]
+

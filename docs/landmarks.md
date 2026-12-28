@@ -8,7 +8,7 @@ November level. The live level has since changed (see #740).
 - Generator: `scripts/blender/landmarks.py` (Blender 5.2.3, headless).
 - Site data: `scripts/assets/landmark-sites.mjs` writes `assets/landmarks/sites.json`
   using the archived level and placement code at `7291ad4c`. A default
-  rebuild needs that Git history. `npm run build` calls the read-only
+  rebuild needs that Git history and runs independently of the live game. `npm run build` calls the read-only
   `node scripts/assets/landmark-sites.mjs --check` even in shallow clones.
 - Output: `assets/landmarks/<key>/<key>.glb` (Draco, one node per LOD) and
   `provenance.json`; `assets/landmarks/landmarks-build.json` has the stats.
@@ -18,7 +18,8 @@ November level. The live level has since changed (see #740).
   AFTER in the real game renderer, identical cameras).
 
 Run `node scripts/assets/landmark-sites.mjs --current > /tmp/live-sites.json`
-to inspect the current projection. Compare it with the stored sites before
+to inspect the projection after the game loader applies the Eastside zones,
+including the North Avenue roadbed. Compare it with the stored sites before
 changing the model inputs. For example, the live projection places the Ponce
 City Market origin at 15.15 m while its GLB uses 3.98 m. The check pins both
 the authored bytes and the known live projection. If either changes, review

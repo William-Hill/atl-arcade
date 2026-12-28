@@ -113,7 +113,7 @@ import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, st
 import { createGeoGroundSampler } from "./level/geo/geo-ground.js";
 import { parkedCars } from "./sim/traffic/parking.js";
 import { createCarView } from "./render/car-view.js";
-import { createCarModelView, loadCarModels } from "./render/car-models.js";
+import { carModelOptions, createCarModelView, loadCarModels } from "./render/car-models.js";
 import { bodyFor, skateFor } from "./sim/skate/body.js";
 import { createNpcSkaters, skaterObstacles, stepNpcSkaters } from "./sim/npc/skaters.js";
 import { NPC_DRAW, createNpcSkatersView } from "./render/npc-skaters-view.js";
@@ -756,10 +756,11 @@ if (carView) {
   // (src/render/car-models.js). ?carglb=0 keeps the kit cars.
   if (look === "pbr" && params.get("carglb") !== "0") {
     const cars = [...parked, ...(traffic ? traffic.cars : [])];
+    const options = carModelOptions(quality);
     firstFrame
-      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))]))
+      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))], options))
       .then((models) => {
-        const view = createCarModelView(models, cars);
+        const view = createCarModelView(models, cars, options);
         scene.add(view.group);
         carView.setModels(view);
       })

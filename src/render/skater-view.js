@@ -74,6 +74,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   const actions = new Map();
   let anim = createAnimState();
   let current = null;
+  let jamStepDrawTime = 0;
   let faceState = createFaceState();
   let heldFace = null;
   // The procedural layers (#291): the bone rig, the layer state, and the body
@@ -160,7 +161,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   // the wall slide clip at a wall that is too low for the hand.
   const canPlay = (state) => (name) => actions.has(name) && (!wallSideOf(name) || wallIsTall(state, wallSideOf(name), ground));
 
-  function enter(name, fade) {
+  function enter(name, fade, style) {
     const next = actions.get(name);
     if (!next) return;
     if (timing && fade > 0) {
@@ -172,7 +173,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         fade = railEntry || railTiming(model.name, name).approach;
       }
     }
-    if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm));
+    if (marcus) fade = marcus.begin(blend, name, fade, beatLength(bpm), next.getClip().easeRightPush);
     if (!marcus && blend && fade > 0) {
       if (name === ATL_RYDIN.clip) fade = 0.8 * beatLength(bpm);
       if (name === "dance_swagsurf") fade = 0.45 * beatLength(bpm);
@@ -198,6 +199,14 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           next.time = offset;
         }
       }
+    }
+    // Held Jam Step restarts its score clock on a whole simulation tick.
+    // Stretch only the generated trial to that interval.
+    const clip = next.getClip();
+    if (clip.userData?.jamStepTrial && style?.duration > 0) {
+      jamStepDrawTime = 0;
+      const ticks = Math.ceil((style.duration - 1e-6) / FIXED_DT);
+      next.timeScale = clip.duration / (ticks * FIXED_DT);
     }
     if (!next.isScheduled()) next.play();
     blend = blend ? startBlend(blend, name, fade) : createBlend(name);
@@ -256,7 +265,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       let w = blend.weights[name] ?? 0;
       if (stride && (name === "push" || name === "push_relaxed")) {
         w = push * (name === "push" ? stride.power : 1 - stride.power);
-        a.time = stride.time;
+        a.time = push ? marcus.pushSample(stride, dt, push) : stride.time;
         a.paused = true;
       }
       if (w > 0) {
@@ -638,11 +647,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       ikWeight = 0;
       blend = null;
       current = null;
-      enter(anim.clip, 0);
+      enter(anim.clip, 0, state.style);
       // A model swap can land partway through a dance. Resume on its
       // scoring beat.
       if (state.style?.time > 0 && CLIPS[anim.clip]?.tempo) {
-        current.time = beatPhase(state.style.time, current.getClip().duration, bpm);
+        current.time = current.getClip().userData?.jamStepTrial
+          ? state.style.time * current.timeScale
+          : beatPhase(state.style.time, current.getClip().duration, bpm);
       }
       applyWeights(state.speed);
       applyLean();
@@ -684,7 +695,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         const r = stepAnim(anim, poseState, dt, { has: canPlay(state) });
         anim = r.anim;
         if (r.change) {
-          enter(r.change.to, r.change.fade);
+          enter(r.change.to, r.change.fade, state.style);
           // A bonk is not a touchdown: no impact scale and no knee
           // compression from the fall speed of an earlier landing.
           if (groupOf(anim.clip) === "land" && anim.clip !== "bonk" && actions.has(anim.clip)) {
@@ -729,6 +740,16 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
+        // Track the portion drawn within a simulation tick independently of
+        // the mixer's wrapped time. Extra draws at the seam must stay at zero.
+        if (state.tick !== previousTick) jamStepDrawTime = 0;
+        if (!frozen && dt > 0 && state.style?.clip === anim.clip && current?.getClip().userData?.jamStepTrial) {
+          jamStepDrawTime = Math.min(FIXED_DT, jamStepDrawTime + dt * timeScale);
+          const sample = (state.style.time + jamStepDrawTime) * current.timeScale;
+          const phase = sample >= current.getClip().duration - 1e-9 ? 0 : sample;
+          // The mixer advances the action once more before sampling its tracks.
+          current.time = phase - dt * timeScale * current.timeScale;
+        }
         mixer.update(dt);
         if (rig) {
           // Frozen (for the tests): the layers hold their last values.
@@ -752,6 +773,9 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         marcus?.transfer(dt * timeScale);
         // The offline stride eval can add a pose before the normal contact solve.
         if (stride && strideLayer) strideLayer({ state, stride, blend, lean, legs, saveBone, moveAnkle });
+        if (model.clearCross && legs && !frozen && state.state === "rolling" && blend.weights.dance_crisscross) {
+          model.clearCross(legs, blend.weights.dance_crisscross, state.yaw + spin + facing, saveBone);
+        }
         const ikReady = ikOn && legs && ground;
         let wheelClearance;
         ikWeight = ikReady && state.state !== "grind" ? stepIkWeight(ikWeight, ikWanted(state, anim.clip), dt) : 0;

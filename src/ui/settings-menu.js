@@ -31,7 +31,7 @@ export const PROGRESS_TEXT = {
   legend: "Progress",
   reset: "Reset progress",
   confirmTitle: "Reset progress?",
-  confirm: "Every landmark spot goes back to not found, and the claims clear. Unlocked outfits stay.",
+  confirm: "Clear all finds, claims and this run’s claim points. Keep unlocked mural prints.",
   yes: "Reset",
   no: "Cancel",
   done: "Progress reset.",

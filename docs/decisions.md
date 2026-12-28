@@ -5918,3 +5918,18 @@ A reset can leave every package idle until the next frame. Check for the specifi
 After the package readiness fix, the original Zone 3 corridor still had one flipped aggregate face. A 5 mm position grid can also move a joint across the paving or collapse a sawcut. Drawing paint higher cannot restore dropped triangles. Keep the source depth of the affected meshes and their supports in seven ride packages. Fourteen streams stay verbatim. For Inman paving, re-encode with no further position or UV quantization and 16-bit normals. The original streams cost 34,015,671 bytes on the #477 cold route. Repacking this one surface saves 37,381 Brotli bytes while preserving all 1,705 oriented triangles, vertex colors, positions and UVs. Use the existing compression policy elsewhere. Ground, collision geometry, test tolerances and the 34 MB cap stay unchanged.
 
 The regression compares packed and authored triangle counts, pavement coverage, decal side and above/below counts. It preserves the six original Krog crossing samples under the sidewalk. The independent browser checks still measure maximum burial depth, the ordering of the joints and plates, and the mesh normals.
+
+## 2026-12-28 · Separate trail cost from the Glen Iris building (#775)
+
+Keep OpenCities in its separate trial build. Compare that build off/on/on/off
+on the standard phone route, then verify the adapted tile at street level on
+desktop and emulated phone. Reject comparisons with different streaming,
+visible items or finishes. Keep the budget checks independent.
+
+All 50,644 extra triangles in the historical pair came from four pedestrian
+batches. Current main and all four study endpoints used 142 calls and 415,919
+triangles, above both limits. The nearby phone views added 52 triangles with
+equal calls. Keep existing limits and defaults. The host was busy and the
+physical phone comparison remains open. See [the method and results](perf/775.md).
+
+For #775, record package status in held views as well as timed rides. Reject missing or failed packages even when both sides match. A toon run must finish without browser errors and produce measured frames before it can serve as the control for a relative budget. These checks leave the game and budgets unchanged.

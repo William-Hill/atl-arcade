@@ -26,6 +26,7 @@ import { cpus, loadavg } from "node:os";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, resolve, sep } from "node:path";
+import { frameTail, installStudyProbe, order, studyReport } from "./glen-iris-study.mjs";
 import { preview } from "vite";
 import { chromium } from "@playwright/test";
 import { chainStrips, followLineScript } from "../src/playtest/trail-script.js";
@@ -51,8 +52,13 @@ const budgetPath = arg("budget", null);
 const gpu = args.includes("--gpu");
 const maxWall = Number(arg("max-wall", "150"));
 // Extra URL parameters for every run, for example "&peds=0".
-const extra = arg("extra", "");
 const populated = args.includes("--populated");
+const study = args.includes("--glen-iris-abba");
+if (study && (!args.includes("--dist") || repeat !== 4 || tiers.join() !== "phone" ||
+  !["pbr", "pbr,toon"].includes(looks.join()) || seconds !== 15 || populated || args.includes("--append") || args.includes("--extra"))) {
+  throw Error("Use --glen-iris-abba --dist <study-build> --repeat 4 --tiers phone --looks pbr,toon with the default ride and no extra flags");
+}
+const extra = study ? "&seed=123&facts=offline&time=12&weather=clear&date=06-21" : arg("extra", "");
 
 if (!args.includes("--no-build") && !args.includes("--dist")) {
   console.log("building dist/ ...");
@@ -112,6 +118,9 @@ async function oneRun(quality, look, n) {
   // frame does not step the tier down during the ride.
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
+  const inspect = study && look === "pbr";
+  const building = inspect ? order[n - 1] : null;
+  if (inspect) await page.addInitScript(installStudyProbe);
   // The default resource timing buffer keeps 250 entries; the high pbr run
   // asks for about 310 files, so the late ones had no start time (#190).
   await page.addInitScript(() => performance.setResourceTimingBufferSize(2000));
@@ -129,7 +138,7 @@ async function oneRun(quality, look, n) {
   page.on("console", (m) => m.type() === "error" && runErrors.push(m.text()));
 
   const load = loadavg()[0];
-  await page.goto(`${base}/?level=${LEVEL}&quality=${quality}&look=${look}&perf=1&mute=1&npcseed=1&governor=0&run=free${populated ? "&skaters=1" : ""}${extra}`);
+  await page.goto(`${base}/?level=${LEVEL}&quality=${quality}&look=${look}&perf=1&mute=1&npcseed=1&governor=0&run=free${populated ? "&skaters=1" : ""}${extra}${building ? "&opencities=" + building : ""}`);
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 0, null, { timeout: 240000, polling: 100 });
   const firstFrameMs = await page.evaluate(() => performance.getEntriesByName("atl:first-frame")[0]?.startTime ?? null);
   // Wait for the late loads (props, skater, NPC skaters, people, cars), then
@@ -158,23 +167,31 @@ async function oneRun(quality, look, n) {
   }
   await page.waitForTimeout(2000);
 
+  if (inspect) {
+    const active = await page.evaluate(() => window.__atl.level.roofStudy);
+    if (active !== building) throw Error("Expected an OpenCities study build with level.roofStudy = " + building);
+    await page.waitForFunction(() => window.glenIrisProbe.ready(), null, { timeout: 90000 });
+  }
+
   // The ride. runScript plays one script tick per fixed step, so a slow frame
   // makes the ride longer in wall time, not shorter in distance.
   // A software GPU can take seconds per frame on the high tier; past
   // --max-wall seconds the ride stops and the row has finished: false.
   const timeoutMs = maxWall * 1000;
   const data = await page.evaluate(
-    async ({ script, start, timeoutMs }) => {
+    async ({ script, start, timeoutMs, inspect }) => {
       const a = window.__atl;
+      const startPackages = inspect ? window.glenIrisProbe.packages() : null;
       a.perf.reset();
       a.fps.start();
       const t0 = performance.now();
       const done = a.runScript(script, start);
       const end = await Promise.race([done, new Promise((r) => setTimeout(() => r(null), timeoutMs))]);
       const wallMs = performance.now() - t0;
-      return { finished: Boolean(end), wallMs, frameMs: a.fps.stop(), perf: a.perf.report(), info: a.rendererInfo, textureMemory: a.textureMemory ?? null, drawSplit: a.drawSplit, render: a.render };
+      return { finished: Boolean(end), wallMs, frameMs: a.fps.stop(), perf: a.perf.report(), info: a.rendererInfo, textureMemory: a.textureMemory ?? null, drawSplit: a.drawSplit, render: a.render,
+        study: inspect ? { startPackages, ...window.glenIrisProbe.snapshot(end) } : null };
     },
-    { script: ride, start: { position: levelJson.spawn.position, yaw: levelJson.spawn.yaw }, timeoutMs },
+    { script: ride, start: { position: levelJson.spawn.position, yaw: levelJson.spawn.yaw }, timeoutMs, inspect },
   );
   const heap = await cdp.send("Runtime.getHeapUsage");
   // When each file was asked for (ms from the navigation), to split the
@@ -196,6 +213,7 @@ async function oneRun(quality, look, n) {
     quality,
     look,
     run: n + passOffset,
+    ...(inspect ? { study: { ...data.study, tail: frameTail(data.frameMs), transferBytes: total } } : {}),
     load: round(load),
     finished: data.finished,
     ...(population ? { population } : {}),
@@ -236,6 +254,8 @@ async function oneRun(quality, look, n) {
 
 const passOffset = Math.max(0, ...runs.map((r) => r.run ?? 0));
 
+let studyAbort = null;
+
 // Writes the JSON after each run, so a stopped run keeps the rows so far.
 function save() {
   const result = {
@@ -247,6 +267,7 @@ function save() {
     rideSeconds: seconds,
     maxWallSeconds: maxWall,
     extra,
+    ...(studyAbort && { studyAbort }),
     runs,
   };
   if (out) {
@@ -257,10 +278,17 @@ function save() {
 }
 
 try {
-  for (let n = 1; n <= repeat; n += 1) {
+  rides: for (let n = 1; n <= repeat; n += 1) {
     for (const quality of tiers) {
       for (const look of looks) {
-        const row = await oneRun(quality, look, n);
+        let row;
+        try {
+          row = await oneRun(quality, look, n);
+        } catch (error) {
+          if (!study) throw error;
+          studyAbort = `${quality}/${look} run ${n}: ${error?.message ?? error}`;
+          break rides;
+        }
         runs.push(row);
         save();
         const s = row.systems;
@@ -278,7 +306,14 @@ try {
 
 const result = save();
 console.log(`wrote ${out}`);
-if (md) {
+const { mismatch, measured } = study ? studyReport(runs, studyAbort) : { measured: runs };
+if (mismatch) {
+  console.error("Unmatched Glen Iris study: " + mismatch);
+  process.exitCode = 1;
+} else if (study) {
+  console.log("Matched Glen Iris off/on/on/off rides. See study.tiles, study.tail and drawSplit for each PBR row.");
+}
+if (md && !mismatch) {
   const mdPath = resolve(ROOT, md);
   const doc = existsSync(mdPath) ? readFileSync(mdPath, "utf8") : "";
   writeFileSync(mdPath, spliceMarkdown(doc, renderMarkdown(result)));
@@ -297,9 +332,11 @@ if (budgetPath) {
   // load of 50 (docs/decisions.md, 2026-11-06, the gates of epic/city-look).
   const busy = runs.filter((r) => r.load > cpus().length);
   if (busy.length) console.warn(`the load average was over the CPU count (${cpus().length}) in ${busy.length} run(s), up to ${Math.max(...busy.map((r) => r.load))}; the geometry counts can be too high. Run perf:check again on a quiet machine before you raise a cap.`);
-  for (const t of toonRatios(runs, budget)) console.log(`${t.run} ${t.metric} ${t.value} is ${t.ratio}x toon (${t.toon}), cap ${t.cap}x`);
-  const over = checkBudget(runs, budget);
+  // Keep absolute overages visible on completed rides even if the study
+  // cannot establish a comparison. Never divide by a failed control.
+  for (const t of toonRatios(measured, budget)) console.log(`${t.run} ${t.metric} ${t.value} is ${t.ratio}x toon (${t.toon}), cap ${t.cap}x`);
+  const over = checkBudget(measured, budget);
   for (const o of over) console.error(`OVER BUDGET ${o}`);
   if (over.length) process.exit(1);
-  console.log("budget: PASS");
+  if (!mismatch) console.log("budget: PASS");
 }

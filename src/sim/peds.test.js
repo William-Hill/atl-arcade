@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PEDS, PED_COUNT, createPeds, hubDensity, moverGrid, pedCount, pedHubs, pedMinGap, pedRoutes, stepPeds } from "./peds.js";
+import { PEDS, PED_COUNT, createPeds, entranceRoom, hubDensity, moverGrid, pedCount, pedHubs, pedMinGap, pedRoutes, stepPeds } from "./peds.js";
+import { gridOf } from "./grid.js";
 import { farStride } from "./far-step.js";
 import { createGeoGroundSampler } from "../level/geo/geo-ground.js";
 import { pathOffsetPoint } from "./npc/path.js";
@@ -211,6 +212,20 @@ describe("stepPeds", () => {
     expect(roles.has("jog")).toBe(true);
     expect(roles.has("member")).toBe(true);
     expect(closest).toBeGreaterThanOrEqual(PEDS.niaRadius + PEDS.radius);
+  });
+
+  it("allows for catch-up speed after leaving a group at a side path", () => {
+    const state = {
+      built: { entrances: gridOf([{ x: 0, z: 0, points: [[0, 0], [0, 10]] }], PEDS.near) },
+      player: { x: -5, z: 0, vx: 7, vz: 0 },
+    };
+    const p = { x: 1.3, z: 1, fx: -1, fz: 0, cruise: 1, speed: 1.4 };
+    expect(entranceRoom(state, p, true)).toBeCloseTo(0.4);
+    expect(entranceRoom(state, { ...p, speed: 1 }, true)).toBe(Infinity);
+    expect(entranceRoom(state, { ...p, x: 0.91 }, true)).toBeCloseTo(0.01);
+    expect(entranceRoom(state, { ...p, x: 0.8 }, true)).toBe(Infinity);
+    state.player.vx = -7;
+    expect(entranceRoom(state, p, true)).toBe(Infinity);
   });
 
   it("waits at the trail edge on a bench trip, then crosses after the skater passes", () => {

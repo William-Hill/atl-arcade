@@ -6,12 +6,21 @@ import baseline from "../../reports/eastside-baseline/replay.json" with { type: 
 import { createLevelEnv } from "../../src/level/ground.js";
 import { followLineScript, projectOnLine } from "../../src/playtest/trail-script.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
+import { checkColdRide } from "./route-proof.mjs";
 import { frameStats } from "../perf-lib.mjs";
 import { level } from "./eastside-zone-6/geometry.mjs";
 
 const out = process.env.CONTINUITY_OUT || "reports/capture/continuity";
 mkdirSync(out, { recursive: true });
 const save = (name, data) => writeFileSync(`${out}/${name}.json`, JSON.stringify(data, null, 2) + "\n");
+const proof = process.argv[2] === "proof";
+// Alternate hardware backends are opt-in for rendered proof only. Keep
+// the existing benchmark renderer and software transfer paths unchanged.
+const hardware = proof && process.env.CONTINUITY_GPU === "vulkan"
+  ? { args: ["--use-angle=vulkan", "--enable-features=Vulkan"], renderer: /Vulkan.*NVIDIA Tesla T4/i }
+  : proof && process.env.CONTINUITY_GPU === "metal"
+    ? { args: ["--use-angle=metal"], renderer: /ANGLE Metal Renderer: Apple/i }
+    : { args: ["--use-angle=d3d11"], renderer: /Tesla T4.*D3D11/i };
 const software = process.env.CONTINUITY_GPU === "software";
 const env = createLevelEnv(level);
 const distance = baseline.markers.at(-1).distance;
@@ -116,7 +125,8 @@ async function open(browser, skater, fallback = false) {
     const names = packageNames();
     await page.route(/\.glb(\?|$)/, route => {
       const path = new URL(route.request().url()).pathname;
-      const key = path.split("/").pop().replace(/(-[\w-]{8})?\.glb$/, "");
+      const base = path.split("/").pop().replace(/\.glb$/, "");
+      const key = names.has(base) ? base : base.replace(/-[\w-]{8}$/, "");
       if (!names.has(key)) return route.continue();
       blocked.add(path);
       return route.abort("failed");
@@ -150,7 +160,7 @@ async function open(browser, skater, fallback = false) {
   // CONTINUITY_GPU=software: a byte count on a machine with no GPU (#477).
   // The frame times of such a run are not evidence.
   meta.software = software;
-  if (!software) assert.match(meta.renderer, /Tesla T4.*D3D11/i);
+  if (!software) assert.match(meta.renderer, hardware.renderer);
   assert.equal(meta.player, skater);
   assert.equal(meta.render.look, "pbr");
   assert.equal(meta.render.quality, "high");
@@ -186,13 +196,13 @@ async function benchmark(browser, skater) {
   const results = {};
   for (const { name, script, start, expected } of rides) {
     console.log("Starting", name);
-    const { positions, times, finish, events } = await page.evaluate(async ({ script, start }) => {
+    const { positions, times, finish, counters, events } = await page.evaluate(async ({ script, start }) => {
       __atl.recorder.start(1);
       __atl.fps.start();
       const finish = await __atl.runScript(script, start);
       const times = __atl.fps.stop();
       const positions = __atl.recorder.stop().map(s => s.skater);
-      return { positions, times, finish: finish.position, events: __atl.events };
+      return { positions, times, finish: finish.position, counters: finish.stats, events: __atl.events };
     }, { script, start });
     assert.equal(positions.length, times.length);
     let ms = 0;
@@ -212,12 +222,14 @@ async function benchmark(browser, skater) {
     const bytes = files.reduce((n, f) => n + f.bytes, 0);
     const bodyBytes = files.reduce((n, f) => n + f.bodyBytes, 0);
     const stats = frameStats(times);
-    results[name] = { stats, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
+    const { landmarks, ponce } = await page.evaluate(() => ({ landmarks: __atl.level.landmarks, ponce: __atl.level.zone1 }));
+    results[name] = { stats, counters, landmarks, ponce, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
       over50: times.filter(t => t > 50).length, over100: times.filter(t => t > 100).length,
       worst: frames.toSorted((a, b) => b.dt - a.dt).slice(0, 10) };
     console.log(name, stats, { bytes, bodyBytes, settleMs }, finish, expected, errors);
     save(skater + "-" + name + "-frames", frames);
     save(skater + "-bench", { meta, results, errors, files });
+    checkColdRide(files, counters, landmarks, ponce);
     assert.ok(Math.hypot(...finish.map((v, i) => v - expected[i])) < 0.5);
   }
   await page.close();
@@ -358,15 +370,29 @@ async function evidence(browser, mode, skater) {
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
   args: software ? ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"]
-    : ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"],
+    : ["--enable-gpu", "--ignore-gpu-blocklist", ...hardware.args],
 });
 try {
   const [mode, skater = "nia"] = process.argv.slice(2);
-  assert.ok(["bench", "loaded", "fallback", "sides", "sides-fallback"].includes(mode));
+  assert.ok(["proof", "bench", "loaded", "fallback", "sides", "sides-fallback"].includes(mode));
   assert.ok(["nia", "marcus"].includes(skater));
   if (mode.startsWith("sides")) assert.equal(skater, "nia", "Side plans use Nia's controller");
   if (mode === "bench") await benchmark(browser, skater);
-  else await evidence(browser, mode, skater);
+  else if (proof) {
+    const { runProof, runBranches } = await import("./route-proof.mjs");
+    const name = process.env.CONTINUITY_LEG;
+    assert.ok(["north", "south", "branches"].includes(name) && !software && process.env.EXPECT_BUNDLE,
+      "proof requires a leg, a hardware renderer and EXPECT_BUNDLE");
+    const fallback = process.argv[4] === "fallback";
+    assert.ok(fallback || !process.argv[4]);
+    const folder = out + "/" + skater + "-" + name + (fallback ? "-fallback" : "");
+    if (name === "branches") {
+      assert.ok(!fallback && process.env.CONTINUITY_PLANS, "Supply #477 plans for the selected skater");
+      await runBranches({ browser, open, skater, folder, plansFile: process.env.CONTINUITY_PLANS });
+    } else {
+      await runProof({ browser, open, skater, ride: mainRide(name, skater), distance, inventory, folder, fallback });
+    }
+  } else await evidence(browser, mode, skater);
 } finally {
   await browser.close();
 }

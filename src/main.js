@@ -2430,6 +2430,9 @@ window.__atl = {
       groundCullOn = Boolean(on);
       if (!groundCullOn) groundCull.reset();
     },
+    get zone1() {
+      return eastsideZone1?.status ?? null;
+    },
     get zone2() {
       return zone2Art?.status ?? null;
     },

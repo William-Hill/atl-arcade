@@ -65,7 +65,8 @@ function pair(name, line, props = {}) {
 const highway = way("w44062166").points;
 const eastLine = [[136, 377.61], ...sub(highway, highway[0], [289.95, 326.48]), [292.41, 332.32], [292.82, 333.94], [299.9, 362]];
 const westWalk = way("w1510444346").points;
-const westLine = [[148, 369.53], ...westWalk, [47.1, 371.32], [45.45, 368.6], [45.3, 362], [45.5, 349]];
+// Leave room for the mapped street sign at (115, 369.75) in both directions.
+const westLine = [[148, 369.53], [118, 369.17], [114, 369.12], ...westWalk, [47.1, 371.32], [45.45, 368.6], [45.3, 362], [45.5, 349]];
 const alaskaPath = [[54.56, 385.5], ...mappedCrossing("w638316221").slice().reverse()];
 const northRight = way("w1043074286").points;
 const berninaTrail = way("w1431135523").points;

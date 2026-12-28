@@ -31,7 +31,8 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 const KNOWN_BREAKS = {
 };
 
-const QUERY = "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1";
+const SKATER = process.env.CONTINUITY_SKATER ?? "nia";
+const QUERY = `level=beltline&run=free&quality=phone&look=pbr&skater=${SKATER}&mute=1&governor=0&npcseed=1&skaters=1`;
 const RIDE_VIEW = { width: 320, height: 180 };
 const SHOT_VIEW = { width: 640, height: 360 };
 const CLOCK_FPS = 12;
@@ -50,7 +51,7 @@ function loadPlans() {
   if (data) return data;
   const file = `${mkdtempSync(`${tmpdir()}/ponce-krog-`)}/plans.json`;
   // The planner rides each path in the pure controller (about 20 s).
-  execFileSync(process.execPath, ["scripts/zones/ponce-krog-plans.mjs", file], { stdio: "inherit" });
+  execFileSync(process.execPath, ["scripts/zones/ponce-krog-plans.mjs", file, SKATER], { stdio: "inherit" });
   data = JSON.parse(readFileSync(file, "utf8"));
   return data;
 }
@@ -93,7 +94,7 @@ async function openGame(page, { fallback = false } = {}) {
     const a = window.__atl;
     const packages = () => {
       const out = {};
-      for (const n of [2, 3, 4, 5, 6, 7]) for (const [id, state] of Object.entries(a.level[`zone${n}`] ?? {})) out[`zone${n}/${id}`] = state;
+      for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const [id, state] of Object.entries(a.level[`zone${n}`] ?? {})) out[`zone${n}/${id}`] = state;
       return out;
     };
     const tool = {
@@ -271,6 +272,7 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
   samples.push(endSample(samples[samples.length - 1], { tick: plan.ticks, position: finish, ...terminal }));
   const target = plan.target ?? plan.expected;
   const { breaks, summary } = rideBreaks(samples, { script: plan.script, expected: target });
+  if (summary.falls) breaks.push({ kind: "fall", detail: `The rider fell ${summary.falls} time(s).` });
   const packages = packageBreaks(log);
   for (const name of packages.failed) breaks.push({ kind: "package", tick: null, seconds: null, position: null, yaw: null, detail: `The package ${name} failed to load.` });
   // A package that started to load and is not ready at the end is also a break.
@@ -354,6 +356,7 @@ test.describe("Ponce City Market to Krog Street continuity (#477)", () => {
       expect(result.meters).toBeGreaterThan(data.trailMeters - 10);
       expect(result.shots.length).toBe(Math.ceil(data.trailMeters / 75) + 1);
       // Each package that started to load on the way is in the scene at the end.
+      expect(result.packages.ready).toEqual(expect.arrayContaining(["zone1/legacy", "zone1/north", "zone1/ponce"]));
       expect(result.packages.failed).toEqual([]);
       expect(result.packages.loadingAtEnd).toEqual([]);
     });

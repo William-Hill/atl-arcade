@@ -5861,3 +5861,8 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 ## 2026-12-27 · Deterministic ledge approach (#766)
 
 **#766.** On Metal the original keyboard release could land at 0.358 rad and miss the ledge. At a held 60 Hz, releasing on the first step above 0.35 reached 0.370 and still missed. Releasing above 0.4 reached 0.421 and hit the ledge with Nia at x −9.52, z −6.33. Use the game's 60 Hz capture clock with real W/A keys, step to each heading and contact, and check that the lean starts before the end of the ledge. Preserve the subsequent hand slide, no-brake and wrong-side assertions. Gameplay and clip selection are unchanged.
+
+## 2026-12-27 · Landmark banner timing and draw calls (#764, #768)
+
+- **#764.** The recorder uses the same requestAnimationFrame timestamp as the game. A frame may arrive before a fixed simulation step is due. While the banner is up, a stall longer than one step still fails. Keep the banner duration, movement and mean cadence checks.
+- **#768.** In the synchronous drawRings test hook, measure renderer calls between each ring or cone mesh's before/after render callbacks and restore the hooks and visibility in finally. The high tier must yield 0 / 1 / 2 calls with neither, the band alone and both. The phone must yield 0 before a find and 1 for all five found spots. Late scenery and shadow passes outside those meshes cannot affect the result.

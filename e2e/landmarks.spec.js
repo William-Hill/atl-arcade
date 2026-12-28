@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { planRide, replay, rideIntoGap, startAt } from "./landmark-rides.js";
 import { isRed } from "../src/render/landmark-rings-math.js";
+import { FIXED_DT } from "../src/sim/fixed-step.js";
 import { FREE_RUN_HINT } from "../src/landmarks/play.js";
 
 // Landmark discovery in the game (#219): the Found and Claimed banners, the
@@ -74,11 +75,11 @@ async function record(page) {
   await page.evaluate(() => {
     window.__rec = [];
     const rec = window.__rec;
-    const tick = () => {
+    const tick = (t) => {
       if (window.__rec !== rec) return;
       const a = window.__atl;
       const b = a.landmarkFx.banner;
-      rec.push({ t: performance.now(), tick: a.ticks, z: a.skater.position[2], visible: b.visible, type: b.type, id: b.id, opacity: b.opacity, transform: b.transform, time: a.landmarks.banner().current?.time ?? null, goal: a.landmarkFx.goalLine, rings: a.landmarkFx.rings?.rings ?? 0, pulse: a.landmarkFx.rings?.pulse ?? 1, fading: a.landmarkFx.rings?.fading ?? 0, fade: a.landmarkFx.rings?.fade ?? null });
+      rec.push({ t, tick: a.ticks, z: a.skater.position[2], visible: b.visible, type: b.type, id: b.id, opacity: b.opacity, transform: b.transform, time: a.landmarks.banner().current?.time ?? null, goal: a.landmarkFx.goalLine, rings: a.landmarkFx.rings?.rings ?? 0, pulse: a.landmarkFx.rings?.pulse ?? 1, fading: a.landmarkFx.rings?.fading ?? 0, fade: a.landmarkFx.rings?.fade ?? null });
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -178,6 +179,24 @@ test.describe("the rides are valid in the pure simulation", () => {
   });
 });
 
+// A display frame can arrive before the fixed-step loop owes a tick.
+// Accumulate consecutive repeats so a longer pause still fails (#764).
+function longestStallMs(frames) {
+  let advanced = frames[0];
+  let longest = 0;
+  for (const frame of frames.slice(1)) {
+    if (frame.tick > advanced.tick) advanced = frame;
+    else longest = Math.max(longest, frame.t - advanced.t);
+  }
+  return longest;
+}
+
+test("the Found banner pause check accepts early frames and detects a stalled clock", () => {
+  const trace = [{ t: 0, tick: 1 }, { t: 8, tick: 1 }, { t: 16.7, tick: 2 }, { t: 25, tick: 2 }];
+  expect(longestStallMs(trace)).toBeLessThanOrEqual(FIXED_DT * 1000);
+  expect(longestStallMs([...trace, { t: 34, tick: 2 }])).toBeGreaterThan(FIXED_DT * 1000);
+});
+
 for (const look of LOOKS) {
   test(`AC-2, AC-3, AC-5, AC-7 in the ${look} look: a ride finds the Freedom Parkway bridge, shows the hint and 1 ring, claims it with a hop, and the claim survives a reload`, async ({ page }) => {
     test.setTimeout(420000);
@@ -256,11 +275,11 @@ for (const look of LOOKS) {
     const ticksShown = rec[lastFound + 1].tick - rec[first - 1].tick;
     expect(ticksShown).toBeGreaterThanOrEqual(180 - 1);
     expect(ticksShown).toBeLessThanOrEqual(180 + 10);
-    // No pause: every frame of the banner time has new ticks, as the frames before it.
+    expect(longestStallMs(shown), "time without simulation progress (ms)").toBeLessThanOrEqual(FIXED_DT * 1000);
     const steps = (list) => list.slice(1).map((f, i) => f.tick - list[i].tick);
     const during = steps(rec.slice(first, lastFound + 1));
     const prior = steps(rec.slice(0, first));
-    expect(Math.min(...during)).toBeGreaterThanOrEqual(1);
+    expect(Math.min(...during)).toBeGreaterThanOrEqual(0);
     const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
     expect(Math.abs(mean(during) - mean(prior))).toBeLessThan(1);
     expect(shown[shown.length - 1].z).toBeLessThan(shown[0].z - 5);
@@ -415,8 +434,7 @@ test("S-4 on the high tier: each ring has a fade cone, the band alone is the lan
     const fx = window.__atl.landmarkFx;
     return { none: fx.drawRings(true), band: fx.drawRings(false, { cones: false }), all: fx.drawRings(false) };
   });
-  expect(calls.band - calls.none).toBe(1);
-  expect(calls.all - calls.band).toBe(1);
+  expect(calls).toEqual({ none: 0, band: 1, all: 2 });
   expect(errors).toEqual([]);
 });
 
@@ -447,7 +465,7 @@ for (const look of LOOKS) {
       far.cost = await page.evaluate(() => window.__atl.landmarkFx.ringCost());
       expect(far.states).toBe(0);
       expect(far.cost.rings).toBe(0);
-      expect(far.cost.with - far.cost.without).toBe(0);
+      expect(far.cost).toMatchObject({ without: 0, with: 0 });
 
       // A Found banner by the Freedom Parkway bridge.
       const start = startAt(336, 30, Math.PI / 2);
@@ -488,7 +506,7 @@ for (const look of LOOKS) {
       await page.waitForFunction(() => window.__atl.landmarkFx.rings.rings === 7, null, { timeout: 60000 });
       const five = await page.evaluate(() => ({ found: Object.values(window.__atl.landmarks.states()).filter((x) => x === "found").length, cost: window.__atl.landmarkFx.ringCost(), rings: window.__atl.landmarkFx.rings }));
       expect(five.found).toBe(5);
-      expect(five.cost.with - five.cost.without).toBe(1);
+      expect(five.cost).toMatchObject({ without: 0, with: 1 });
       expect(five.rings).toMatchObject({ visible: true, meshes: 1, tier: "phone" });
       // The ring by the skater, on the phone.
       await page.evaluate(() => window.__atl.landmarks.banner());

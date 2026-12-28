@@ -154,11 +154,17 @@ export function createResidency() {
       const source = texture.image;
       let file = blobs.get(image);
       if (!file && image?.bufferView !== undefined) {
-        if (!embedded.has(image))
-          embedded.set(
-            image,
-            new Blob([await parser.getDependency("bufferView", image.bufferView)], { type: image.mimeType }),
-          );
+        if (!embedded.has(image)) {
+          try {
+            const data = await parser.getDependency("bufferView", image.bufferView);
+            embedded.set(image, new Blob([data], { type: image.mimeType }));
+          } catch {
+            // Keep this binding intact and finish registering the other owners.
+            stats.errors++;
+            retained.add(source);
+            continue;
+          }
+        }
         file = embedded.get(image);
       }
       if (!file || source.width !== source.height || source.width < PREVIEW) {
@@ -252,7 +258,7 @@ export function createResidency() {
       r.size = size;
     } catch {
       stats.errors++;
-      r.failed = true;
+      // Keep the current bitmap. Retry only on the next movement or ownership change.
     } finally {
       pending--;
       r.busy = false;
@@ -284,7 +290,7 @@ export function createResidency() {
           r.distance = Infinity;
           for (const box of r.owners.values()) r.distance = Math.min(r.distance, box.distanceToPoint(camera));
         }
-        queue = planSizes([...entries]).filter((r) => !r.failed && !r.busy && r.target !== r.size);
+        queue = planSizes([...entries]).filter((r) => !r.busy && r.target !== r.size);
         queue.sort((a, b) => Number(a.target > a.size) - Number(b.target > b.size));
       }
       if (!queue.length) return;

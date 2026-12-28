@@ -29,7 +29,8 @@ export function renderPrints(root, { at, unlocked }) {
   const title = document.createElement("h3");
   title.textContent = "Mural prints";
   const hint = document.createElement("span");
-  hint.textContent = unlocked === at.length ? "Set complete" : `Next at ${at[unlocked]} claims`;
+  const status = unlocked === at.length ? "Set complete" : `Next at ${at[unlocked]} claims`;
+  hint.textContent = status;
   title.append(hint);
   root.append(title);
   for (const cell of PRINTS.slice(0, unlocked)) {
@@ -43,6 +44,7 @@ export function renderPrints(root, { at, unlocked }) {
     button.addEventListener("click", async () => {
       try {
         await downloadPrint(cell);
+        hint.textContent = status;
       } catch {
         hint.textContent = "Download failed. Try again.";
       }

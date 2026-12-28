@@ -45,10 +45,28 @@ for (const phone of [false, true]) {
       await expect(prints).toHaveCount(3);
       await expect(page.locator(".guide-prints")).toContainText("Set complete");
       await page.screenshot({path:info.outputPath("prints.jpg"), quality:92});
+      // Fail only the two export decodes, including when the atlas is cached.
+      await page.evaluate(() => {
+        const decode = HTMLImageElement.prototype.decode;
+        window.exportFailures = 0;
+        HTMLImageElement.prototype.decode = function () {
+          if (this.src.includes("mural-atlas.webp") && window.exportFailures < 2) {
+            window.exportFailures++;
+            return Promise.reject(new Error("Test decode failure"));
+          }
+          return decode.call(this);
+        };
+      });
+      for (const n of [1, 2]) {
+        await activate(prints.first());
+        await expect.poll(() => page.evaluate(() => window.exportFailures)).toBe(n);
+        await expect(page.locator(".guide-prints")).toContainText("Download failed. Try again.");
+      }
       for (const [i, name] of ["skate-atl", "rink", "shine"].entries()) {
         const pending = page.waitForEvent("download");
         await activate(prints.nth(i));
         const download = await pending;
+        await expect(page.locator(".guide-prints")).toContainText("Set complete");
         expect(download.suggestedFilename()).toBe(name + "-mural.jpg");
         const bytes = await readFile(await download.path());
         expect(bytes.subarray(0,3).toString("hex")).toBe("ffd8ff");

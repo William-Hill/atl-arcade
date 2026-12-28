@@ -650,13 +650,21 @@ export function withLevelProgress(save, state) {
 // Writes the progress of `state`. Returns false when the storage is missing
 // or throws.
 export function writeLandmarkSave(storage, state, k = LANDMARKS) {
+  return persistLevel(storage, state, k).saved;
+}
+
+// A different tab may have unlocked another print since this level loaded.
+// Only rewards are permanent. Reset still deliberately clears the spots.
+function persistLevel(storage, state, k) {
   const read = readLandmarkSave(storage, k);
-  if (!read.ok) return false;
+  if (!read.ok) return { state, saved: false };
+  const earned = Math.min(levelProgress(read.save, state.level).outfits, k.unlockFractions.length);
+  if (earned > state.outfits) state = { ...state, outfits: earned };
   try {
     storage.setItem(k.saveKey, JSON.stringify(withLevelProgress(read.save, state)));
-    return true;
+    return { state, saved: true };
   } catch {
-    return false;
+    return { state, saved: false };
   }
 }
 
@@ -686,10 +694,11 @@ export function createLandmarkTracker({ data, level = {}, storage = null, k = LA
   let state = createLandmarks(spots, { level: data.level, progress: levelProgress(read.save, data.level) }, k);
   // Try one write at the start: some browsers read and then refuse to write.
   // A value from another version stays until the first change.
-  let saved = read.ok && (read.foreign || writeLandmarkSave(storage, state, k));
+  let saved = read.ok;
   const persist = () => {
-    saved = writeLandmarkSave(storage, state, k);
+    ({ state, saved } = persistLevel(storage, state, k));
   };
+  if (read.ok && !read.foreign) persist();
   const changed = () => state.events.found.length > 0 || state.events.claimed.length > 0;
   return {
     get state() {
@@ -716,7 +725,8 @@ export function createLandmarkTracker({ data, level = {}, storage = null, k = LA
     // "Reset progress", after the confirm dialog.
     reset() {
       state = resetLandmarks(state);
-      saved = resetLandmarkSave(storage, k) && writeLandmarkSave(storage, state, k);
+      saved = resetLandmarkSave(storage, k);
+      if (saved) persist();
     },
   };
 }

@@ -1709,6 +1709,12 @@ function placeTricksToggle() {
 }
 window.addEventListener("resize", () => requestAnimationFrame(placeTricksToggle));
 firstFrame.then(() => requestAnimationFrame(placeTricksToggle));
+// The first lesson resizes the action row without resizing the viewport.
+// When it ends, restore the gap beside SETTINGS using the normal width.
+if (touch && teach.enabled && landmarkBanner) {
+  const lessonLayout = new MutationObserver(() => requestAnimationFrame(placeTricksToggle));
+  lessonLayout.observe(document.getElementById("teach"), { attributeFilter: ["data-step", "hidden"] });
+}
 let touchButtonsBox = null;
 window.addEventListener("resize", () => (touchButtonsBox = null));
 function touchButtonsRect() {

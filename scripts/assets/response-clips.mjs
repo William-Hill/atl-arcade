@@ -18,7 +18,7 @@
 //   glance_left, glance_right          a quick step round a prop, with a turn to that side
 //   land_hard                          a deep landing with a hand to the ground and a slow extension
 //   rail_miss_left, rail_miss_right    a look and a reach to the rail on that side
-import { realpathSync } from "node:fs";
+import { previewDirectory } from "./preview-directory.js";
 import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import { solveTwoBone } from "../../src/render/foot-ik.js";
 import { accessorBytes, readGlb, writeGlb } from "../skater-clips-splice.mjs";
@@ -26,9 +26,7 @@ import { dedupAnimationAccessors } from "./glb-anim-dedup.js";
 
 // The skin repair is opt-in and works only in an isolated staging tree.
 const repair = process.argv.includes("--skin-preview");
-if (repair && realpathSync(".").startsWith(realpathSync(new URL("../../", import.meta.url)))) {
-  throw new Error("Build skin previews in a scratch directory outside the project");
-}
+if (repair) previewDirectory(".");
 
 const FPS = 30;
 const X = new Vector3(1, 0, 0); // left

@@ -2,14 +2,13 @@
 // and all default settings remain untouched. Decode what the browser receives.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { previewDirectory } from "../assets/preview-directory.js";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { readGlb } from "../skater-clips-splice.mjs";
 import { decodeTransfer } from "./decode-skin-transfer.mjs";
 
-const stage = realpathSync(process.argv[2]);
-assert(!stage.startsWith(realpathSync(new URL("../../", import.meta.url))), "Use a scratch directory");
+const stage = previewDirectory(process.argv[2]);
 const source = new URL("../assets/pack-skater-transfer.mjs", import.meta.url);
 execFileSync(process.execPath, [fileURLToPath(source), "--skin-preview"], { cwd: stage, stdio: "inherit" });
 for (const player of ["nia/hero", "marcus"]) {

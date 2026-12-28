@@ -3,7 +3,8 @@
 //   npm i --no-save sharp@0.35.5
 //   node scripts/assets/pack-skater-transfer.mjs
 import { createHash } from "node:crypto";
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { previewDirectory } from "./preview-directory.js";
+import { readFileSync, writeFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
@@ -23,9 +24,7 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const root = "assets/skaters";
 // The skin repair is opt-in and works only in an isolated staging tree.
 const repair = process.argv.includes("--skin-preview");
-if (repair && realpathSync(".").startsWith(realpathSync(new URL("../../", import.meta.url)))) {
-  throw new Error("Build skin previews in a scratch directory outside the project");
-}
+if (repair) previewDirectory(".");
 
 
 function write(input, bytes) {

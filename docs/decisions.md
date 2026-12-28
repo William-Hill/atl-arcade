@@ -5902,3 +5902,9 @@ An isolated run with revision 7291ad4c reproduced assets/landmarks/sites.json by
 Rebuild the authored recipe using the archived revision. Use the read-only --check to detect drift in either the stored recipe or the live projection, and --current to emit the live candidate separately. Revisit the known projection difference with a coordinated model and terrain review. The default rebuild requires local Git history. The check works in a shallow checkout. The prebuild step runs the check before Vite.
 
 Follow the same loadLevel path as the game for the live projection. Reading raw level.json missed 445 North Avenue terrain samples and 289 around Freedom Parkway, with differences up to 4.09 m and 1.79 m respectively. The historical generator runs without loading any live modules or installed packages.
+
+## 2026-12-27 · Separate held poses from continuous movement in the clip scorecard (#510)
+
+The grind controller snaps to the rail before the visible approach ends. Wait at least 0.35 seconds on the rail before pausing for a held pose. Refilm all six affected grinds for a new panel. Verify the requested player file on both cameras, then replay the approach, hold and recovery independently. The [review procedure](characters/clip-scorecard/review-510.md) preserves the original scores and requires fresh judgments for changed exports. No gameplay code or player assets change.
+
+Load a fresh skeleton before binding each dance mixer. Reusing the previous pose changed 71 of 128 measurement rows on 6f9ed649. The same inputs now give identical results in forward and reverse case order. Awards and returns to Coast stayed the same.

@@ -1,0 +1,115 @@
+{
+  "base": "14eead21f0db9bac5cf390956e04eb12192c9648",
+  "historicalControl": "4082430663b029c8421a90458936c0e06ebfea0d",
+  "poses": {
+    "nia": {
+      "sha256": "92d56c6d1dd48e19ec78ab38ddfdf405886d77238e1941adf2ce7a91a3cfefa7",
+      "clips": [
+        "grind_frontside",
+        "grind_makio",
+        "grind_royale",
+        "grind_soul",
+        "air_rocket",
+        "air_liukang",
+        "air_mute",
+        "air_japan",
+        "air_tuckknee",
+        "manual",
+        "manual_toe",
+        "dance_spin",
+        "dance_crisscross",
+        "dance_sitspin",
+        "dance_swagsurf"
+      ],
+      "ticks": {
+        "grind": 162,
+        "air": 47,
+        "ground": 60
+      }
+    },
+    "marcus": {
+      "sha256": "2773b44775939251001d4852f2784d5a9ae6baaa4ab819b9165ce3380d36ecb5",
+      "clips": [
+        "grind_frontside",
+        "grind_unity",
+        "air_rocket",
+        "air_liukang",
+        "air_japan",
+        "air_mute",
+        "air_tuckknee",
+        "dance_spin",
+        "dance_sitspin",
+        "dance_jamgroove",
+        "dance_jamstep"
+      ],
+      "ticks": {
+        "grind": 162,
+        "air": 46,
+        "ground": 60
+      }
+    },
+    "anchor": {
+      "sha256": "16b6edd5f520a59306931f6b9d8eea1f21488be6077b44ae475877b1fbd8e53f",
+      "clips": [
+        "air_mute"
+      ],
+      "ticks": {
+        "air": 47
+      }
+    }
+  },
+  "gameplay": {
+    "nia": {
+      "sources": {
+        "assets/skaters/nia/hero/skater-transfer.glb": "92d56c6d1dd48e19ec78ab38ddfdf405886d77238e1941adf2ce7a91a3cfefa7",
+        "assets/skaters/nia/skater-1024.glb": "5bf7ded440a088b2939aee18ff660a14abe925f121383de702349dd46164aacf",
+        "assets/skaters/nia/hero/skater.glb": "e464f90e4185717788ede94784719835d457c6b80ed91d09db851133e29351e9"
+      },
+      "traceSha256": "3da97e193ac3e2b7ff38b6eb9945940e2661f5fa777d52410c3727418693d4fc",
+      "ticks": 2138
+    },
+    "marcus": {
+      "sources": {
+        "assets/skaters/marcus/skater-transfer.glb": "2773b44775939251001d4852f2784d5a9ae6baaa4ab819b9165ce3380d36ecb5",
+        "assets/skaters/marcus/skater-1024.glb": "293d9a08aaa34f04962db6d89966f16ae178241f2df971818b6386f49303c50b",
+        "assets/skaters/marcus/skater.glb": "85ebb3b85602867a6970ddf739b7eef2cbe4b902edba01ae0b8883598f0f89f4"
+      },
+      "traceSha256": "8bdcaa904adec0f1599165f9109860181257103964913f3a58bb549990363b9b",
+      "ticks": 2138
+    }
+  },
+  "dances": {
+    "nia-dance_crisscross": {
+      "cases": 16,
+      "pointsPerCycle": 150
+    },
+    "nia-dance_sitspin": {
+      "cases": 16,
+      "pointsPerCycle": 160
+    },
+    "nia-dance_spin": {
+      "cases": 16,
+      "pointsPerCycle": 160
+    },
+    "nia-dance_swagsurf": {
+      "cases": 16,
+      "pointsPerCycle": 150
+    },
+    "marcus-dance_jamgroove": {
+      "cases": 16,
+      "pointsPerCycle": 150
+    },
+    "marcus-dance_jamstep": {
+      "cases": 16,
+      "pointsPerCycle": 150
+    },
+    "marcus-dance_sitspin": {
+      "cases": 16,
+      "pointsPerCycle": 160
+    },
+    "marcus-dance_spin": {
+      "cases": 16,
+      "pointsPerCycle": 160
+    }
+  }
+}

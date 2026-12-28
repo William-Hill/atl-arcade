@@ -6103,3 +6103,9 @@ Use `krogpaint=1` to split the affected Irwin–Krog crossing strip at the cast 
 ## 2026-12-28 · Test pedestrian yielding on Lake Avenue (#477, #615)
 
 Seed 3 put both skaters through the same walker's animated mesh on the Lake Avenue bend. The citywide sidewalk limit left only 0.5 m on either side of the line. In development, use `?dev=1&zone6=lake-yield` to let walkers on that route leave conversation or group formation and step aside for a moving rider. They use the mapped walk width or a walkable shoulder and check street props before moving. Ordinary play keeps the existing behavior. The crossing and Lake checks use the same combined circle radius of 0.65 m. Inspect animated meshes separately because limbs can extend beyond the circles.
+
+## 2026-12-28 · Steer clear of the Highland bridge parapet on the Alaska check (#477, #615)
+
+The straight approach to (118, 369.17) put the body ring against the north parapet of sidewalk w638316217. Guide the two scripted rides nearer the deck center until the parapet ends, then pass north of the sign at (115, 369.64). Keep measuring progress, deviation and finish on the original route. Keep the original steering as a replay control. Nia's outbound and return slide counts went from 15 and 1 to zero. Marcus's went from 42 and 5 to zero.
+
+Leave Auburn and Euclid unchanged. Both sidewalk lines extend to z 972.96, through the south fence at z 969.96. The recorded targets are 3.47 m and 3.23 m from their respective sidewalk centerlines. Finishing on those 2 m walks would require different endpoints.

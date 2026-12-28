@@ -35,7 +35,7 @@ function plan(name, line, start, expected, cruise, lookAhead, speed = 0) {
     k, meters, startSpeed: speed, cruise, lookAhead, gain: 3.3, finishPushStrokes: true,
     frames: Math.ceil((meters / cruise + 15) * 60),
   });
-  return { name, start, speed, expected: state.position, target: expected, script, line };
+  return { name, start, speed, expected: state.position, target: expected, script, line, cruise, lookAhead };
 }
 
 // Cross a package line, brake, turn in place and push back across it.

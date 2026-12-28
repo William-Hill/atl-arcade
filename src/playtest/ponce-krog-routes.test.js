@@ -8,7 +8,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { bodyFor, skateFor } from "../sim/skate/body.js";
 import { createSkateState, stepSkate } from "../sim/skate/controller.js";
 import { rideBreaks } from "./continuity-check.js";
-import { BOUNDARIES, planEnv, plans, SKATER, TRAIL_METERS } from "../../scripts/zones/ponce-krog-plans.mjs";
+import { BOUNDARIES, planEnv, planSide, plans, SKATER, TRAIL_METERS } from "../../scripts/zones/ponce-krog-plans.mjs";
+import { sideRides } from "../../scripts/zones/continuity-routes.mjs";
 
 // The breaks that have an issue. The same list is in the browser spec.
 const KNOWN_BREAKS = {
@@ -22,14 +23,16 @@ function replay(plan, env, k) {
   s.speed = plan.speed;
   let tick = 0;
   let bonks = 0;
+  let slides = 0;
   let respawns = 0;
   const samples = [];
-  const sample = () => samples.push({ tick, position: [...s.position], yaw: s.yaw, ground: env.sampleGround(s.position[0], s.position[2], s.position[1])?.height ?? null, bonks, respawns });
+  const sample = () => samples.push({ tick, position: [...s.position], yaw: s.yaw, ground: env.sampleGround(s.position[0], s.position[2], s.position[1])?.height ?? null, bonks, slides, respawns });
   sample();
   for (const { frames, input } of plan.script) {
     for (let i = 0; i < frames; i += 1) {
       s = stepSkate(s, input, 1 / 60, env, k);
       tick += 1;
+      if (s.wallSlide) slides += 1;
       if (s.bonked) bonks += 1;
       // Each tick is counted, so a respawn between 2 samples is not lost.
       if (s.respawned) respawns += 1;
@@ -91,3 +94,22 @@ describe("the Ponce City Market to Krog Street ride plans", () => {
     expect(found).toEqual(KNOWN_BREAKS);
   });
 });
+
+it("clears the Alaska parapet both ways for both riders on the original #477 route", () => {
+  const env = planEnv();
+  const rides = sideRides().filter((r) => r.name.startsWith("4-bridge-to-alaska"));
+  expect(rides.map((r) => r.name)).toEqual(["4-bridge-to-alaska", "4-bridge-to-alaska-return"]);
+  for (const rider of ["nia", "marcus"]) {
+    const k = skateFor(bodyFor(rider));
+    for (const r of rides) {
+      const label = rider + " " + r.name;
+      const control = planSide(r, env, rider, { guide: false });
+      const guided = planSide(r, env, rider);
+      expect(replay(control, env, k).summary.slides, label).toBeGreaterThan(0);
+      expect({ ...guided, script: control.script }, label).toEqual(control);
+      const { summary, breaks } = replay(guided, env, k);
+      expect(breaks, label).toEqual([]);
+      expect(summary, label).toMatchObject({ slides: 0, bonks: 0, falls: 0, respawns: 0 });
+    }
+  }
+}, 240000);

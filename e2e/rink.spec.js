@@ -59,6 +59,7 @@ for (const phone of [false, true]) {
       expect(await page.evaluate(() => window.__atl.goals.results)).toMatchObject({ completed: 3, total: 3, medal: "bronze" });
       await expect(page.locator("#results")).toContainText("Rink finale");
       await expect(page.locator("#results-rink")).toHaveCount(0);
+      await expect(page.locator("#results .results-card")).toHaveCSS("opacity", "1", { timeout: 20000 });
       const copy = page.getByRole("button", { name: "Copy run link" });
       if (phone) await copy.tap();
       else await copy.press("Enter");
@@ -84,6 +85,7 @@ test("an opt-in Eastside finish leads to the rink", async ({ page }) => {
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 5, null, { timeout: 180000 });
   await page.evaluate(() => window.__atl.goals.setTimeLeft(0));
   await expect(page.locator("#results-rink")).toBeVisible({ timeout: 90000 });
+  await expect(page.locator("#results .results-card")).toHaveCSS("opacity", "1", { timeout: 20000 });
   for (const id of ["#results-replay", "#results-tour", ".results-copy", ".results-top"]) {
     await expect(page.locator(id)).toBeEnabled();
   }
@@ -103,6 +105,7 @@ test("blocked device storage keeps rink scores for the session", async ({ page }
   await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 5, null, { timeout: 90000 });
   for (const count of [1, 2]) {
     await page.evaluate(() => window.__atl.goals.setTimeLeft(0));
+    await expect(page.locator("#results .results-card")).toHaveCSS("opacity", "1", { timeout: 20000 });
     await expect(page.locator("#results-board [role=status]")).toContainText("This session", { timeout: 20000 });
     await expect(page.locator("#results-board li")).toHaveCount(count);
     await page.locator("#results-replay").click();

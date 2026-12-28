@@ -42,9 +42,11 @@ Every dataset that the game uses is listed here, with its license and the attrib
 | Asset | Source | License |
 |---|---|---|
 | Street kit (`assets/kit/street-kit.glb`) | Built from Blender primitives by `scripts/blender/street_kit.py`. See `assets/kit/provenance.json`. | Original work for this project |
-| Mural designs | Drawn in code from a fixed seed (`src/render/murals.js`) | Original work for this project |
-| Landmark scan textures (`assets/landmarks/textures/`) | Poly Haven `red_brick` (Rob Tuytel), `beige_wall_001` and `corrugated_iron` (Dimitrios Savva, Rico Cilliers, Jenelle van Heerden), resized and tinted by `scripts/landmark-textures.py`. See `assets/landmarks/textures/provenance.json`. | CC0 1.0 |
-| Ground scan textures (`assets/ground/`) | Poly Haven `asphalt_track`, `brushed_concrete_03`, `concrete_floor_03`, and `leafy_grass`, with the AO map multiplied in, by `scripts/ground-textures.py`. See `assets/ground/provenance.json`. | CC0 1.0 |
+| Facade kit and trim sheet | `scripts/blender/facade_kit.py` builds the modules and paints the atlas. See `assets/facades/provenance.json`. | Original work for this project |
+| Mural designs | `src/render/murals.js` draws the canvas version. `scripts/assets/mural-atlas.mjs` paints the 16 PBR designs and the roughness and coverage map. See `assets/murals/provenance.json` for the WebP and 1024 px JPEG variants. | Original work for this project |
+| Landmark and facade scans | Poly Haven `red_brick` (Rob Tuytel), `beige_wall_001` (Dimitrios Savva and Rico Cilliers) and `corrugated_iron` (Dimitrios Savva and Jenelle van Heerden). `scripts/landmark-textures.py` prepares the maps. See `assets/landmarks/textures/provenance.json`. | CC0 1.0 |
+| Toon ground colors | Poly Haven `asphalt_track` (Dimitrios Savva), `brushed_concrete_03` (Amal Kumar), `concrete_floor_03` (Matterfield and Rob Tuytel) and `leafy_grass` (Charlotte Baglioni). See `scripts/ground-textures.py` and `assets/ground/provenance.json`. | CC0 1.0 |
+| PBR ground maps | Poly Haven `asphalt_floor` (eye-candy.xyz), `brushed_concrete_03` (Amal Kumar), `granular_concrete` (Michael Jenkins and Dario Barresi), `leafy_grass` (Charlotte Baglioni) and `herringbone_brick` (Rob Tuytel). See `scripts/ground-textures-pbr.py` and `assets/ground/pbr/provenance.json`. | CC0 1.0 |
 
 ## Reference photos (not in the game)
 

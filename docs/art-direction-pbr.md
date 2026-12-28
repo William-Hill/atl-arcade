@@ -464,13 +464,23 @@ still in `docs/style-frames/today/` (cameras in `scripts/art/shots-today.json`).
 Note: the "street" camera there (-80, 640) is in the Inman Park district
 (within 380 m of Krog Street Market), not Old Fourth Ward.
 
-The style frames (#114) in `docs/style-frames/<subject>/` show one clear
-direction per option (A today, B hot noon, C golden hour, D overcast, E wet
-or neon night), made from in-game captures and scripted ImageMagick
-paintovers (`scripts/art/paintover.sh`), no image model. Rebuild:
-`node scripts/art/pbr-frames.mjs` then
-`node scripts/art/style-frames.mjs --raw <frames dir>`. The owner picks the
-frames to keep; the picks replace the option lists.
+### Approved references
+
+William Hill selected these four frames on December 28, 2026. Each one
+guides a different part of the picture. Use the skater reference to check
+skin and clothing even when the surrounding scene has stronger color.
+
+| Subject | Approved frame | What to preserve | Source |
+|---|---|---|---|
+| BeltLine street | [C · Golden hour](style-frames/beltline-street/c-golden.jpg) | Warm sunlight on the trail, olive grass and violet shade under the trees. | [Provenance](style-frames/beltline-street/c-golden.provenance.json) |
+| Skater close-up | [D · Soft overcast](style-frames/skater-close-up/d-overcast.jpg) | Soft light on Nia’s face and true clothing colors. | [Provenance](style-frames/skater-close-up/d-overcast.provenance.json) |
+| Mural wall | [E · Old Fourth Ward at noon](style-frames/mural-wall/e-hot-o4w.jpg) | Keep the vivid mural readable between the trees against a deep blue sky. | [Provenance](style-frames/mural-wall/e-hot-o4w.provenance.json) |
+| Night scene | [E · Warm lamps](style-frames/night/e-lamp-pools.jpg) | Warm pools of light on the pavement with brighter signs against a dark sky. | [Provenance](style-frames/night/e-lamp-pools.provenance.json) |
+
+The [original contact sheet](style-frames/contact-sheet.jpg) combines
+in-game captures with scripted ImageMagick paintovers. To reproduce the
+references, run `node scripts/art/pbr-frames.mjs` followed by
+`node scripts/art/style-frames.mjs --raw <frames dir>`.
 
 ## Follow-ups that use this doc
 

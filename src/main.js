@@ -113,7 +113,7 @@ import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, st
 import { createGeoGroundSampler } from "./level/geo/geo-ground.js";
 import { parkedCars } from "./sim/traffic/parking.js";
 import { createCarView } from "./render/car-view.js";
-import { createCarModelView, loadCarModels } from "./render/car-models.js";
+import { carModelOptions, createCarModelView, loadCarModels } from "./render/car-models.js";
 import { bodyFor, skateFor } from "./sim/skate/body.js";
 import { createNpcSkaters, skaterObstacles, stepNpcSkaters } from "./sim/npc/skaters.js";
 import { NPC_DRAW, createNpcSkatersView } from "./render/npc-skaters-view.js";
@@ -756,10 +756,11 @@ if (carView) {
   // (src/render/car-models.js). ?carglb=0 keeps the kit cars.
   if (look === "pbr" && params.get("carglb") !== "0") {
     const cars = [...parked, ...(traffic ? traffic.cars : [])];
+    const options = carModelOptions(quality);
     firstFrame
-      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))]))
+      .then(() => loadCarModels([...new Set(cars.map((c) => c.kind))], options))
       .then((models) => {
-        const view = createCarModelView(models, cars);
+        const view = createCarModelView(models, cars, options);
         scene.add(view.group);
         carView.setModels(view);
       })
@@ -2806,7 +2807,7 @@ window.__atl = {
   beat,
   // What #219 draws and plays, read only: the rings, the banner, the HUD
   // goal line and the chimes. ringCost() draws 1 frame with no ring and 1
-  // with the rings and gives the draw calls of both (GDD P-1).
+  // with the rings and counts only the ring meshes in each (GDD P-1).
   landmarkFx: landmarkTracker
     ? {
         get rings() {
@@ -2851,15 +2852,32 @@ window.__atl = {
         get saved() {
           return landmarkTracker.saved;
         },
-        // Draws 1 frame now, with the rings hidden or shown, and gives its
-        // draw calls. 2 calls in one task draw the same scene twice.
-        // `cones: false` leaves out the fade cones of the high tier (#713).
+        // Count actual calls during each band or cone mesh render (#768).
+        // Full-frame totals include changing scenery and shadow passes.
         drawRings(hidden, { cones = true } = {}) {
           if (!landmarkRings) return null;
-          landmarkRings.setHidden(hidden, { cones });
-          draw();
-          landmarkRings.setHidden(false);
-          return renderer.info.render.calls;
+          const meshes = [...landmarkRings.group.children];
+          const hooks = meshes.map(({ onBeforeRender, onAfterRender }) => ({ onBeforeRender, onAfterRender }));
+          let calls = 0;
+          meshes.forEach((mesh, i) => {
+            let before;
+            mesh.onBeforeRender = (...args) => {
+              hooks[i].onBeforeRender.apply(mesh, args);
+              before = renderer.info.render.calls;
+            };
+            mesh.onAfterRender = (...args) => {
+              calls += renderer.info.render.calls - before;
+              hooks[i].onAfterRender.apply(mesh, args);
+            };
+          });
+          try {
+            landmarkRings.setHidden(hidden, { cones });
+            draw();
+            return calls;
+          } finally {
+            meshes.forEach((mesh, i) => Object.assign(mesh, hooks[i]));
+            landmarkRings.setHidden(false);
+          }
         },
         // Draws 1 frame now with the grind target (#264) hidden or shown.
         drawTarget(hidden) {

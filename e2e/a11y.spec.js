@@ -368,7 +368,12 @@ test.describe("WCAG 2.1 AA on a desktop", () => {
     expect((await round("controls", "#controls-menu")).length).toBeGreaterThan(3);
     await key("Escape");
     await expect(page.locator("#controls-menu")).toBeHidden();
-    if (!(await page.locator("#settings-menu").isVisible())) await key("KeyO");
+    // Chromium can still deliver keys to a hidden Controls button until
+    // focus leaves the closed dialog. It would swallow O (#713).
+    await page.waitForFunction(() => !document.activeElement?.closest("#controls-menu"));
+    await key("KeyO");
+    await expect(page.locator("#settings-menu")).toBeVisible();
+    await expect(page.locator("#settings-menu :focus")).toHaveCount(1);
     await tabTo("#settings-version", "settings");
     await key("Enter");
     await expect(page.locator("#whats-new")).toBeVisible();

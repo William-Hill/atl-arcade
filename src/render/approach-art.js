@@ -1,3 +1,4 @@
+import { residency } from "./phone-streaming.js";
 import { budgetPlugin } from "./stream-budget.js";
 // Three.js loading and clean-up of repeated package arrivals (#475). The
 // states, the timeout and the retry are in approach-loader.js (pure).
@@ -15,8 +16,8 @@ const shared = import.meta.glob("../../assets/eastside/shared/*.webp", {
 const downloaded = new Map();
 
 // FileLoader joins concurrent requests. Remember successful compressed
-// bytes across packages too. Each GLTF still owns its GPU textures, so
-// disposing a late copy cannot dispose a map used by the active scene.
+// bytes across packages too. By default each GLTF owns its GPU textures.
+// With residency on, the manager protects shared maps during a late retry.
 async function sharedMap(image, info) {
   const name = image.uri.split("/").pop();
   const url = shared["../../assets/eastside/shared/" + name];
@@ -42,6 +43,7 @@ export async function loadApproachArt(href, info) {
   activationTrace.start(id, "fetch");
   const data = await files.loadAsync(attemptUrl(href, info), info.alive);
   const urls = [];
+  const sources = residency ? new Map() : null;
   const loader = new GLTFLoader().setDRACOLoader(getDracoLoader());
   loader.register(({ json }) => ({
     name: "ATL_shared_maps",
@@ -55,13 +57,15 @@ export async function loadApproachArt(href, info) {
       // decode here so a slow map cannot consume the package's turn early.
       await budgetPlugin().beforeRoot();
       for (const [index, image] of images.entries()) {
+        sources?.set(image, blobs[index]);
         image.uri = URL.createObjectURL(blobs[index]);
         urls.push(image.uri);
       }
     },
   }));
   try {
-    const { scene } = await activationTrace.block(id, "decode", () => loader.parseAsync(data, LoaderUtils.extractUrlBase(href)));
+    const { scene, parser } = await activationTrace.block(id, "decode", () => loader.parseAsync(data, LoaderUtils.extractUrlBase(href)));
+    if (residency) await residency.register(scene, parser, sources);
     activationTrace.end(id, "decode");
     // The prewarm step and the attach write to the same trace record.
     scene.userData.activationId = id;
@@ -84,12 +88,13 @@ export function tracedAttach(attach) {
 // Frees the geometry, the materials and the textures of an art that is not
 // in the scene (a second copy of a package).
 export function disposeArt(root) {
+  const sharedTextures = residency?.release(root);
   root.traverse((object) => {
     if (!object.isMesh) return;
     object.geometry?.dispose();
     for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
       if (!material) continue;
-      for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+      for (const value of Object.values(material)) if (value?.isTexture && !sharedTextures?.has(value)) value.dispose();
       material.dispose();
     }
   });

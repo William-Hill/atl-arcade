@@ -6019,3 +6019,17 @@ The Freedom Parkway banner covered the lesson and phone controls. Turning the ph
 The regression in `e2e/first-push.spec.js` checks the projected skater and HUD at opening, rotation, return and banner dismissal at six starting sizes. A touch drag checks that the steering hint clears the buttons at 360 px. On the 390 px title path it also checks the gap between TRICKS and SETTINGS when the jump lesson begins.
 
 At 734 × 343 a full upward drag from rest obscured 21 px of the lesson. Move the resting stick 32 px lower during push and steer on short landscape screens. Keep the existing touch zone and place the pointer-transparent prompt over the stick when a player starts a drag higher up. Test the moving knob as well as the idle base.
+
+## 2026-12-27 · Combine visible Eastside ground draws on phone (#785)
+
+On the Eastside phone PBR follow view, `drawpack=1` alone enables batching and triangle trimming. The separate `residency=1` flag controls texture streaming. The budget benchmark uses both, while the crowd test also checks drawing with streaming off. Leave it off by default and skip far terrain, isometric views and incompatible tiles. Combine the static surface attributes once. Rebuild a single draw index from the existing visibility, layer and frustum decisions. Ground culling and the level retain their original tile handles. The batch uses the same material, shadow reception and depth settings. Neither collision nor streamed pavement reads its draw index. Preserve the renderer’s opaque tile order by projected sphere depth and object ID. Insertion order changed one pixel at Trail and one at Krog where surfaces shared a depth.
+
+Use `node scripts/residency-check.mjs --views --drawpack` and `--peak --drawpack` against the production preview. Both sides enable residency. Five matched phone views saved 15 to 23 calls each without changing their triangle counts. Both 11-stop runs peaked at 370.9 MiB and finished at 361.5 MiB. Dense stops such as Ford Factory still exceeded 125 draws. Removing the flag restores separate tile draws.
+
+## 2026-12-27 · Skip invisible ground and crowd triangles on phone (#786)
+
+Keep this inside the opt-in Eastside phone PBR `drawpack=1` experiment. Add `trianglepack=0` to isolate the ground batching from #785. Reject a terrain triangle only when all three vertices lie outside the same frustum plane with a 5 cm margin. Leave asset detail, distance rules, streamed materials, overlays and simulation intact.
+
+For posed pedestrian batches on the single-sample path without shadows, retain a triangle if any visible walker using that pose could cover a sample. Keep ambiguous edges and triangles at the eye plane. Restore original indices when a pose stops contributing or the pass is disabled. The CPU cost of coverage testing is a tradeoff for the geometry savings.
+
+Run the focused `e2e/phone-crowd.spec.js` and the production `scripts/residency-check.mjs` views and peak checks with `--triangles`. All ten held frames in the local Metal test had identical RGBA samples. Five phone frames saved 69,908 to 122,872 triangles each. The desktop control retained its counts. This sample does not establish fidelity on every device or route.

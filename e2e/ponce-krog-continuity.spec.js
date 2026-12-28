@@ -31,7 +31,8 @@ import { projectOnLine } from "../src/playtest/trail-script.js";
 const KNOWN_BREAKS = {
 };
 
-const QUERY = "level=beltline&run=free&quality=phone&look=pbr&skater=nia&mute=1&governor=0&npcseed=1&skaters=1";
+const SKATER = process.env.CONTINUITY_SKATER ?? "nia";
+const QUERY = `level=beltline&run=free&quality=phone&look=pbr&skater=${SKATER}&mute=1&governor=0&npcseed=1&skaters=1`;
 const RIDE_VIEW = { width: 320, height: 180 };
 const SHOT_VIEW = { width: 640, height: 360 };
 const CLOCK_FPS = 12;
@@ -50,7 +51,7 @@ function loadPlans() {
   if (data) return data;
   const file = `${mkdtempSync(`${tmpdir()}/ponce-krog-`)}/plans.json`;
   // The planner rides each path in the pure controller (about 20 s).
-  execFileSync(process.execPath, ["scripts/zones/ponce-krog-plans.mjs", file], { stdio: "inherit" });
+  execFileSync(process.execPath, ["scripts/zones/ponce-krog-plans.mjs", file, SKATER], { stdio: "inherit" });
   data = JSON.parse(readFileSync(file, "utf8"));
   return data;
 }

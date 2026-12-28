@@ -308,6 +308,13 @@ export function pedRoutes(level, { fronts } = {}) {
   for (const e of edgeWalks(level, ground)) routes.push(routeOf("edge", e.points, 0, new Set(), surf.ground ?? 0));
   for (const r of routes) if (r.kind !== "trail") r.open = new Uint8Array(Math.ceil(r.path.length / OPEN_CHUNK) + 1);
   built.walkable = walkable;
+  // Only inspect nearby endpoints when a rider might turn off the trail.
+  const entrances = [];
+  for (const { kind, points } of strips) {
+    if (kind !== "path" || points.length < 2) continue;
+    for (const [x, z] of [points[0], points.at(-1)]) entrances.push({ x, z, points });
+  }
+  built.entrances = gridOf(entrances, PEDS.near);
 
   const hubs = pedHubs(level, fronts ?? frontEdges(level));
   Object.assign(built, { routes, hubs });
@@ -913,8 +920,12 @@ function stepMember(state, p, lead, dt) {
   }
   p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * 2 * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
   const step = PEDS.asideSpeed * 1.5 * dt;
-  const offset = clamp(p.offset + clamp(target - p.offset, -step, step), -room, room);
-  const s = clamp(p.s + p.dir * p.speed * dt, 0.5, route.path.length - 0.5);
+  // At a narrowing, step into single file before entering the new span.
+  // Clamping the position directly to the new room teleports the member.
+  const next = clamp(p.s + p.dir * p.speed * dt, 0.5, route.path.length - 0.5);
+  const ahead = Math.min(room, roomAt(route, next));
+  const offset = p.offset + clamp(clamp(target, -ahead, ahead) - p.offset, -step, step);
+  const s = Math.abs(offset) > ahead ? p.s : next;
   const [nx, nz] = pathOffsetPoint(route.path, s, offset);
   state.probe?.mark("move");
   const held = !routeOpen(state.built, route, s + p.dir * PEDS.radius) || overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]) || hitsProp(state, nx, nz, p.x, p.z);
@@ -958,6 +969,27 @@ function crossingRider(p, player, speed) {
   return t > 0 && gap < PEDS.radius + PEDS.niaRadius + PEDS.margin;
 }
 
+// A rider can turn onto a branch before giveWay sees the new heading.
+// Avoid starting a cheer in the opening. A walker approaching the opening
+// waits outside while a moving rider is in range. Let anyone inside finish.
+function atEntrance(state, p, crossing) {
+  const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
+  return gridNear(state.built.entrances, p.x, p.z, PEDS.near, ({ x, z, points }) => {
+    if (Math.hypot(p.x - x, p.z - z) > PEDS.near) return false;
+    const d = projectOnLine(points, p.x, p.z).d;
+    if (!crossing) return d < clearance;
+    const braking = p.cruise ** 2 / (4 * PEDS.accel);
+    if (d < clearance || d > clearance + braking + PEDS.margin) return false;
+    const rider = state.player;
+    const dx = x - rider.x, dz = z - rider.z;
+    const speed2 = rider.vx ** 2 + rider.vz ** 2;
+    const arrival = (dx * rider.vx + dz * rider.vz) / speed2;
+    if (arrival <= 0 || arrival * p.cruise > d + clearance) return false;
+    if (Math.hypot(dx - arrival * rider.vx, dz - arrival * rider.vz) > PEDS.trailClear) return false;
+    return projectOnLine(points, p.x + p.fx * PEDS.radius, p.z + p.fz * PEDS.radius).d < d;
+  });
+}
+
 // Steps the pool by dt. `focus` is the pool center [x, z] (the camera),
 // `nia` the skater position [x, y, z] or null, `others` the crowd and the
 // NPC skaters ({ x, z, radius }). `banked`: the points of a combo that
@@ -991,7 +1023,11 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
   if (banked > 0 && nia) {
     for (const id of cheerIds(state.peds, nia, banked)) {
       const p = state.peds[id];
-      p.cheer = lerp(rand(), ACT.cheer.time);
+      // Keep the seeded sequence and any current cheer when skipping a
+      // new stop in the path of a moving skater.
+      const duration = lerp(rand(), ACT.cheer.time);
+      if (playerSpeed > 1 && state.routes[p.route].kind === "trail" && atEntrance(state, p, false)) continue;
+      p.cheer = duration;
       state.cheers += 1;
     }
   }
@@ -1135,6 +1171,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         continue;
       }
     }
+    if (trailNear && playerSpeed > 1 && !yielding && atEntrance(state, p, true)) want = 0;
     if (yielding) want = Math.min(want, yielding.want);
     target = yielding?.target ?? target;
     // A blocked jogger can stop mid-pass. Keep even the passing lane

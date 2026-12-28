@@ -8,7 +8,7 @@
 // imported (it starts a browser).
 //
 // Run as a program, it writes the plans as JSON:
-//   node scripts/zones/ponce-krog-plans.mjs <file>
+//   node scripts/zones/ponce-krog-plans.mjs <file> [nia|marcus]
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import baseline from "../../reports/eastside-baseline/replay.json" with { type: "json" };
@@ -41,12 +41,12 @@ export function planEnv({ cars = true } = {}) {
   return env;
 }
 
-function mainRide(name, env) {
+function mainRide(name, env, skater) {
   const { position: [x, , z], yaw } = baseline.rides[name].start;
   const start = { position: [x, env.sampleGround(x, z).height, z], yaw };
   const line = name === "south" ? TRAIL : TRAIL.toReversed();
   const { script, state } = followLineScript(line, start, env, {
-    meters: TRAIL_METERS - 0.1, frames: 18000, finishPushStrokes: true, k: skateFor(bodyFor(SKATER)),
+    meters: TRAIL_METERS - 0.1, frames: 18000, finishPushStrokes: true, k: skateFor(bodyFor(skater)),
   });
   return { name, start, script, line, expected: state.position };
 }
@@ -91,12 +91,34 @@ function carveTurn(boundary, env, k) {
 const ticksOf = (script) => script.reduce((sum, e) => sum + e.frames, 0);
 const round = (v) => Math.round(v * 1000) / 1000;
 
+// Use the same line, spawn, initial speed and endpoint for the second
+// rider. Never substitute the simulated finish for the target: that
+// would make a replay that gets stuck look like a success.
+function replanSide(r, env, skater) {
+  const at = ([x, , z]) => projectOnLine(r.line, x, z).s;
+  const meters = Math.abs(at(r.expected) - at(r.start.position));
+  // Give Marcus time to line up the underpass and the east approach.
+  // Use the shorter sightline between the signs along the Alaska walk.
+  const early = ["1-approach", "1-return", "6-trailToEast"].includes(r.name);
+  const signs = r.name.startsWith("4-bridge-to-alaska");
+  const cruise = early || signs ? 4.5 : Math.max(3, meters * 60 / ticksOf(r.script) - 0.3);
+  const lookAhead = early ? 3.6 : signs ? 1.7 : cruise * 0.45;
+  const { script } = followLineScript(r.line, r.start, env, {
+    k: skateFor(bodyFor(skater)), meters, cruise, startSpeed: r.speed ?? 0,
+    lookAhead, gain: 3.3, finishPushStrokes: true,
+    frames: Math.ceil((meters / cruise + 15) * 60),
+  });
+  return { ...r, script };
+}
+
 // The plans: { name, group, zone, start, speed, script, ticks, expected, target, line, boundary }.
 //   group: "main", "turn" or "side". zone: 1 to 7 for a side path.
 //   expected: the end of the script in the pure controller.
 //   target: the mapped end of the path, when the plan has one.
-export function plans() {
+export function plans(skater = SKATER) {
+  if (!["nia", "marcus"].includes(skater)) throw Error("Unknown skater: " + skater);
   const env = planEnv({ cars: false });
+  const parked = planEnv();
   const tidy = (group, r) => ({
     name: r.name,
     group,
@@ -111,10 +133,10 @@ export function plans() {
     boundary: r.boundary ?? null,
   });
   return [
-    ...["south", "north"].map((name) => tidy("main", mainRide(name, env))),
-    ...turns(SKATER).map((r) => tidy("turn", r)),
-    ...BOUNDARIES.map((z) => tidy("turn", carveTurn(z, planEnv(), skateFor(bodyFor(SKATER))))),
-    ...sideRides().map((r) => tidy("side", r)),
+    ...["south", "north"].map((name) => tidy("main", mainRide(name, env, skater))),
+    ...turns(skater).map((r) => tidy("turn", r)),
+    ...BOUNDARIES.map((z) => tidy("turn", carveTurn(z, parked, skateFor(bodyFor(skater))))),
+    ...sideRides().map((r) => tidy("side", skater === SKATER ? r : replanSide(r, parked, skater))),
   ];
 }
 
@@ -123,6 +145,7 @@ export const stationOf = ([x, , z]) => projectOnLine(TRAIL, x, z);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2];
-  if (!file) throw new Error("usage: node scripts/zones/ponce-krog-plans.mjs <file>");
-  writeFileSync(file, JSON.stringify({ skater: SKATER, trail: TRAIL, trailMeters: TRAIL_METERS, markers: MARKERS, boundaries: BOUNDARIES, plans: plans() }));
+  if (!file) throw new Error("usage: node scripts/zones/ponce-krog-plans.mjs <file> [nia|marcus]");
+  const skater = process.argv[3] ?? SKATER;
+  writeFileSync(file, JSON.stringify({ skater, trail: TRAIL, trailMeters: TRAIL_METERS, markers: MARKERS, boundaries: BOUNDARIES, plans: plans(skater) }));
 }

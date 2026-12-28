@@ -5880,3 +5880,9 @@ In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hid
 ## 2026-12-27 · Wait for startup before counting skater choices (#769)
 
 Wait for the game ready signal before counting skater buttons in the shell. Keep the two-button count, selection state, model and URL checks.
+
+## 2026-12-27 · Crossing clearance and repeatable Eastside rides (#477, #647)
+
+Walkers wait before entering a branch when a moving skater could turn into it. They skip new cheers in the opening and move into single file before a narrowing. Keep the same pool sizes, seeded draws, collision geometry and streets. The two waypoints beside the Alaska walk sign change only the scripted route.
+
+Use the prescribed 7 m/s line for the pedestrian regressions and the actual controller for both skaters' route checks. Marcus uses his own steering inputs on the same side paths with the same expected finishes as Nia. Cold deployed rides, visibility and device performance still need separate measurements.

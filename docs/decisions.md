@@ -5872,6 +5872,19 @@ Use the resolved quality tier for the loader and renderer. On phone, keep the an
 
 In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hidden button still received O at 8188 ms and lost focus at 8196 ms. The dialog stops key propagation, so Settings stayed closed. Wait for focus to leave Controls and check the reopened modal owns focus before testing every Tab stop. This is a test change. Rapid keys during native focus transfer can still be swallowed.
 
+## 2026-12-27 · Landmark banner timing and draw calls (#764, #768)
+
+- **#764.** The recorder uses the same requestAnimationFrame timestamp as the game. A frame may arrive before a fixed simulation step is due. While the banner is up, a stall longer than one step still fails. Keep the banner duration, movement and mean cadence checks.
+- **#768.** In the synchronous drawRings test hook, measure renderer calls between each ring or cone mesh's before/after render callbacks and restore the hooks and visibility in finally. The high tier must yield 0 / 1 / 2 calls with neither, the band alone and both. The phone must yield 0 before a find and 1 for all five found spots. Late scenery and shadow passes outside those meshes cannot affect the result.
+
+## 2026-12-27 · Wait for startup before counting skater choices (#769)
+
+Wait for the game ready signal before counting skater buttons in the shell. Keep the two-button count, selection state, model and URL checks.
+
+## 2026-12-27 · Wait for the landscape resize before restoring the portrait hint (#767)
+
+Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
+
 ## 2026-12-27 · Reuse rigid skate transforms per contact probe (#714)
 
 All three Nia runs on a534993e missed the strict 1 ms median on the loaded host. Her 1,408 wheel vertices inherit 28 relative position morph slots. Every delta on the wheels is zero, while the body still uses those channels. Check the mesh once and compute each rigid bone transform once per probe. Retain the original operation order, the live pose and world matrices, every rim sample, and the existing Three.js vertex path for blended weights or actual position morphs.

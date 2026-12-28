@@ -60,7 +60,7 @@ export const REACH_PROPS = new Set(["prop:tree_round", "prop:tree_tall", "prop:l
 // has their tops and ramp faces in its ground and their edges in its
 // grindables. A rail at a mapped bicycle parking node is the rack: the rack
 // prop of that node is not in the props.
-export function createLevelEnv(level, { props = true, placed: made = null, reach = true, propSeed = 0 } = {}) {
+export function createLevelEnv(level, { props = true, placed: made = null, reach = true, propSeed = 0, surfaceIndex = null } = {}) {
   const geo = typeof level.format === "string" && level.format.startsWith("geo-level/");
   if (!geo) return { sampleGround: createGroundSampler(level), bounds: level.bounds, spawn: level.spawn, props: [], grindables: [], fence: null };
   const placed = offSkateObjects(offPad(props ? (made ?? levelProps(level, { seed: propSeed })) : [], level.skatepark), level.skateObjects);
@@ -72,7 +72,7 @@ export function createLevelEnv(level, { props = true, placed: made = null, reach
   const pad = reach ? BODY_REACH_PAD : 0;
   const obstacles = propObstacles(placed.filter((p) => !p.roof)).map((o) => (pad && REACH_PROPS.has(o.id) ? { ...o, r: o.r + pad } : o));
   const skin = reach ? wallSkin(level, pad + Math.max(KIT.pier.out, KIT.sill.out)) : [];
-  const ground = withSkateparkGround(withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles: [...obstacles, ...skin] }), level.skatepark), level.skateObjects);
+  const ground = withSkateparkGround(withSkateparkGround(createGeoGroundSampler(level, GEO_CELL, { obstacles: [...obstacles, ...skin], surfaceIndex }), level.skatepark), level.skateObjects);
   const fence = edgeFence(level.bounds);
   const sampleGround = withEdgeFence(ground, fence);
   // The skate features (#136): the OSM benches and the curbs are ledges.

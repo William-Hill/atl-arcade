@@ -1,3 +1,4 @@
+import { phoneModels } from "./tools/vite/phone-models.js";
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { rapierWasmFile } from "./tools/vite/rapier-wasm-file.js";
@@ -8,7 +9,7 @@ export default defineConfig({
   // Rapier loads its WASM as a file (#74). The dev server must not prebundle
   // Rapier, so that the .wasm URL stays next to rapier.mjs.
   // The text page (#259): facts.html gets its facts from the level files.
-  plugins: [rapierWasmFile(), textPage({ root: import.meta.dirname })],
+  plugins: [phoneModels(), rapierWasmFile(), textPage({ root: import.meta.dirname })],
   // The version on screen (#453): the newest released entry of
   // src/content/changelog.js, the one version source. Only this text goes in
   // the first download; the list loads when "What is new" opens.

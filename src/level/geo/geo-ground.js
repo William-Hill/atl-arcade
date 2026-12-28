@@ -73,10 +73,10 @@ export function surfaceTop(level, kind) {
 
 // Lists the shapes that the sampler tests. Each shape is
 // { id, top, kind, rings } or { id, top, kind, a, b, r }.
-export function geoShapes(level) {
+export function geoShapes(level, { skipSurfaces = false } = {}) {
   const shapes = [];
   const terrain = terrainOf(level);
-  for (const { id, mesh } of level.skateSurfaces ?? []) {
+  for (const { id, mesh } of skipSurfaces ? [] : level.skateSurfaces ?? []) {
     const { positions, indices } = mesh;
     const vertex = (index) => Array.from(positions.subarray(index * 3, index * 3 + 3));
     for (let i = 0; i < indices.length; i += 3) {
@@ -202,19 +202,95 @@ function groundTriangle(a, b, c) {
   return { a, ux, uy, uz, vx, vy, vz, inv: 1 / ny, normal: normal.map((n) => n / length) };
 }
 
-function triangleSurface({ a, ux, uy, uz, vx, vy, vz, inv, normal }, x, z) {
-  const dx = x - a[0];
-  const dz = z - a[2];
+function planeHeight(x, z, ax, ay, az, ux, uy, uz, vx, vy, vz, inv) {
+  const dx = x - ax;
+  const dz = z - az;
   const u = (dz * vx - dx * vz) * inv;
   const v = (dx * uz - dz * ux) * inv;
   if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) return null;
-  return { height: a[1] + u * uy + v * vy, normal };
+  return ay + u * uy + v * vy;
+}
+
+function triangleSurface({ a, ux, uy, uz, vx, vy, vz, inv, normal }, x, z) {
+  const height = planeHeight(x, z, a[0], a[1], a[2], ux, uy, uz, vx, vy, vz, inv);
+  return height === null ? null : { height, normal };
+}
+
+// The phone samplers use different obstacles and street shapes, but
+// identical skate surfaces. Keep one immutable grid of plane coefficients.
+// Float64 preserves the arithmetic of groundTriangle and triangleSurface.
+export function createSurfaceIndex(level, cell = GEO_CELL) {
+  const cells = new Map(),
+    ids = [];
+  const surfaces = level.skateSurfaces ?? [];
+  const capacity = surfaces.reduce((n, s) => n + s.mesh.indices.length / 3, 0);
+  const stride = 13;
+  const planes = new Float64Array(capacity * stride);
+  for (const {
+    id,
+    mesh: { indices, positions },
+  } of surfaces) {
+    const vertex = (i) => positions.subarray(3 * i, 3 * i + 3);
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = vertex(indices[i]),
+        b = vertex(indices[i + 1]),
+        c = vertex(indices[i + 2]);
+      // groundTriangle uses Array.map, so convert before subtracting.
+      const t = groundTriangle(Array.from(a), Array.from(b), Array.from(c));
+      if (!t) continue;
+      const offset = ids.length * stride;
+      ids.push(id);
+      planes.set([...a, t.ux, t.uy, t.uz, t.vx, t.vy, t.vz, t.inv, ...t.normal], offset);
+      const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell),
+        x1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
+      const z0 = Math.floor(Math.min(a[2], b[2], c[2]) / cell),
+        z1 = Math.floor(Math.max(a[2], b[2], c[2]) / cell);
+      for (let ix = x0; ix <= x1; ix++)
+        for (let iz = z0; iz <= z1; iz++) {
+          const key = cellKey(ix, iz);
+          if (!cells.has(key)) cells.set(key, []);
+          cells.get(key).push(offset);
+        }
+    }
+  }
+  function sample(key, x, z, best) {
+    const offsets = cells.get(key);
+    if (!offsets) return best;
+    const p = planes;
+    let winning = -1,
+      height = best.height;
+    for (const i of offsets) {
+      const h = planeHeight(
+        x,
+        z,
+        p[i],
+        p[i + 1],
+        p[i + 2],
+        p[i + 3],
+        p[i + 4],
+        p[i + 5],
+        p[i + 6],
+        p[i + 7],
+        p[i + 8],
+        p[i + 9],
+      );
+      if (h !== null && h > height) {
+        winning = i;
+        height = h;
+      }
+    }
+    if (winning < 0) return best;
+    const j = winning + 10;
+    return { height, id: ids[winning / stride], normal: [p[j], p[j + 1], p[j + 2]] };
+  }
+  return { sample, keys: () => cells.keys(), count: ids.length, cell, surfaces };
 }
 
 // `obstacles` are solid circles { id, c: [x, z], r, top, glance }, for example the
 // street props (src/level/geo/props.js).
-export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] } = {}) {
-  const shapes = [...geoShapes(level), ...obstacles];
+export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [], surfaceIndex = null } = {}) {
+  const shared = surfaceIndex?.surfaces === level.skateSurfaces && surfaceIndex?.cell === cell ? surfaceIndex : null;
+  const shapes = [...geoShapes(level, { skipSurfaces: Boolean(shared) }), ...obstacles];
   const grid = new Map();
   // Each grid entry keeps its shape box: a point outside the box skips the
   // shape test (the ring test, the deck height) at once (#189).
@@ -241,7 +317,10 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] 
     const t = flat ? 0 : terrain.height(x, z);
     const n = flat ? UP : limitGrade(terrain.normal(x, z));
     let best = { height: groundTop + t, normal: n, id: "ground" };
-    const list = grid.get(cellKey(Math.floor(x / cell), Math.floor(z / cell)));
+    const key = cellKey(Math.floor(x / cell), Math.floor(z / cell));
+    // Preserve the original precedence for overlaps and equal heights.
+    if (shared) best = shared.sample(key, x, z, best);
+    const list = grid.get(key);
     let ramp = null;
     if (list) {
       for (const e of list) {
@@ -278,6 +357,7 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [] 
     return best;
   }
   sampleGround.cellCount = grid.size;
-  sampleGround.shapeCount = shapes.length;
+  if (shared) for (const key of shared.keys()) if (!grid.has(key)) sampleGround.cellCount++;
+  sampleGround.shapeCount = shapes.length + (shared?.count ?? 0);
   return sampleGround;
 }

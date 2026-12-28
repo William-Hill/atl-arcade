@@ -10,6 +10,7 @@
 // triangles above the pavement shows as dark marks on it: an art fault.
 import { readdirSync, statSync } from "node:fs";
 import { posix } from "node:path";
+import { pathToFileURL } from "node:url";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
@@ -80,7 +81,7 @@ export async function packageGaps(file) {
   return report;
 }
 
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const report = [];
   for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path)).sort()) {
     report.push(...await packageGaps(file));

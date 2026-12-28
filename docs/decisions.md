@@ -6133,3 +6133,7 @@ This gives 205 of 251 flat roofs and 433 of 791 pitched roofs, including 389 of 
 On Eastside with PBR landmark GLBs, `?mcgillfeet=1` lowers only the downhill bottom corners of the two short columns before attachment and shadow assembly. Their flat bases left gaps of up to 3.42 and 11.33 cm on the sloping bank. Sample the existing terrain and allow 0.1 mm for Float32 rounding. Require both seam copies of all four corners in both LODs and the measured drops within 1 mm. Skip the adjustment if those checks fail. Keep the experiment off by default.
 
 The packed models, caps, uphill corners, terrain and collision rules stay as authored. In a scoped Chromium software render, the perimeter met the near bank at every triangle crossing and endpoint in both LODs. The minimum path clearance across all four columns stayed at 0.874 m. Draw and triangle counts were unchanged. The existing uphill cap intersection and deck selection near the bank remain separate concerns. These checks do not establish hardware performance or rider interaction.
+
+## 2026-12-28 · Eastside aerial storyboard (#437)
+
+Keep the [30-second pitch study](../reports/eastside-storyboard/README.md) outside the shipped game. The recording follows the baked level through Ponce, Telephone Factory and Krog. It uses local camera animation with no paid generation or soundtrack. The source frames and provenance document the earlier game bundle used for the study. Any paid generative treatment requires a separate estimate and owner approval.

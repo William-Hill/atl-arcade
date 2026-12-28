@@ -42,6 +42,22 @@ describe("Eastside phone draw packing", () => {
     expect(batch.material).toBe(a.material);
     expect(Array.from(a.geometry.index.array)).toEqual([0, 1, 2, 3, 4, 5]);
   });
+  it("keeps the opaque tile order as the camera turns, breaking depth ties by object ID", () => {
+    const { indices, camera, a, b } = setup();
+    a.frustumCulled = b.frustumCulled = false;
+    a.geometry.translate(0, 0, -8);
+    b.geometry.translate(0, 0, -2);
+    expect(indices()).toEqual([6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5]);
+    camera.rotation.y = Math.PI;
+    camera.updateMatrixWorld();
+    expect(indices()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    camera.rotation.y = 0;
+    camera.updateMatrixWorld();
+    expect(indices()[0]).toBe(6);
+    b.geometry.translate(0, 0, -6);
+    b.geometry.computeBoundingSphere();
+    expect(indices()[0]).toBe(0);
+  });
   it("respects live tile visibility and restores triangles after a 180 degree turn", () => {
     const { indices, a, b, batch, camera } = setup();
     a.layers.disable(0);

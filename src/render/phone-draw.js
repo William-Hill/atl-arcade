@@ -80,7 +80,7 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   }
   let offset = 0;
   const tiles = sources.map((object) => {
-    const tile = { object, base: offset, blocks: triangles ? blocksFor(object.geometry) : null };
+    const tile = { object, z: 0, base: offset, blocks: triangles ? blocksFor(object.geometry) : null };
     offset += object.geometry.attributes.position.count;
     return tile;
   });
@@ -100,14 +100,27 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   const info = { tiles: tiles.length, triangles: 0, trimming: triangles };
   const walkers = triangles ? createCrowdCoverage(band) : null;
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+  const center = new THREE.Vector4(), visible = [];
+  const opaqueOrder = (a, b) => a.z - b.z || a.object.id - b.object.id;
   function update(camera, target, crowd, trim = triangles) {
     if (walkers) info.crowd = walkers(trim ? crowd : null, camera, target);
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const planes = frustum.planes;
-    let count = 0;
-    for (const { object, base, blocks } of tiles) {
+    // Match WebGLRenderer's opaque sort for these same-material tiles.
+    // Changing the order can change which color wins on coplanar seams.
+    visible.length = 0;
+    for (const tile of tiles) {
+      const { object } = tile;
       if (!object.visible || !object.layers.test(camera.layers)) continue;
       if (object.frustumCulled && !frustum.intersectsObject(object)) continue;
+      if (object.geometry.boundingSphere === null) object.geometry.computeBoundingSphere();
+      tile.z = center.copy(object.geometry.boundingSphere.center)
+        .applyMatrix4(object.matrixWorld).applyMatrix4(vp).z;
+      visible.push(tile);
+    }
+    visible.sort(opaqueOrder);
+    let count = 0;
+    for (const { object, base, blocks } of visible) {
       const src = object.geometry.index.array;
       if (!trim || !blocks) {
         for (let i = 0; i < src.length; i++) output[count++] = base + src[i];

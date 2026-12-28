@@ -1,0 +1,67 @@
+.results-totals {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.results-totals .results-stats { flex: 1; }
+.results-top {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-surface-2);
+  color: var(--ui-mint);
+  font: var(--ui-weight-bold) var(--ui-text-md)/1 var(--ui-font);
+  cursor: pointer;
+}
+.results-board {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+  font-size: var(--ui-text-md);
+}
+.results-board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.results-board-head h3 {
+  margin: 0;
+  text-transform: uppercase;
+  font-size: var(--ui-text-base);
+  letter-spacing: .06em;
+}
+.results-board-head span { color: var(--ui-mint); }
+.results-board ol {
+  display: grid;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.results-board ol:has(li:nth-child(6)) {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.results-board li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.results-board li span:first-child { min-width: 2em; color: var(--ui-text-muted); }
+.results-board strong { margin-left: auto; overflow-wrap: anywhere; min-width: 0; }
+.results-board li[aria-current] { color: var(--ui-gold); }
+@media (max-width: 360px) {
+  .results-totals { gap: 8px; }
+  .results-totals .results-stats { column-gap: 4px; }
+  .results-board ol:has(li:nth-child(6)) { display: flex; flex-direction: column; }
+}
+
+/* Touch HUD controls sit above the modal and can intercept taps on scores. */
+body.touch.results-open :is(#turn-hint, #tricks-toggle, #settings-toggle, #photo-toggle, #fullscreen-toggle) {
+  visibility: hidden;
+}

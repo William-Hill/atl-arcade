@@ -1288,7 +1288,7 @@ const storyParts = {
   artOf: (id) => (params.get("cardart") === "0" ? null : cardArtUrl(id, import.meta.env.BASE_URL)),
 };
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
-const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
+const results = goalDef ? createResults(document.body, { storage: settingsStorage, title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
 // results screen for ROUND_END.hold s while the skater rolls on.
 let roundEndedFor = 0;
@@ -2007,7 +2007,7 @@ function frame(now) {
   }
   if (results && phase === "results" && !results.shown) {
     const end = runResults();
-    results.show(end, landmarkTracker ? resultsCards(landmarkTracker.view(), storyParts) : []);
+    results.show(end, landmarkTracker ? resultsCards(landmarkTracker.view(), storyParts) : [], skaterEnv.skater);
     if (!roundEndCalled) callouts?.end(end);
     roundEndCalled = true;
   }

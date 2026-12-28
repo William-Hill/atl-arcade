@@ -5985,3 +5985,7 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-27 — Made on the Eastside in Tour (#771, #772, #773)
+
+Enable only with `?level=beltline&run=tour&mission=made-eastside` and the full map available. Reuse the three prepared landmark find zones, existing art and card sources. The gold destination points to a reachable approach, especially at Telephone Factory where the find point is on the trail. A visit stamps once per itinerary regardless of lifetime status or answer. Treat claims and their rewards independently. Keep questions in the paused map, give an active skate challenge priority, and store mission progress separately in the browser. No changes to world geometry or collision. Verify both viewports with `e2e/made-eastside.spec.js`.

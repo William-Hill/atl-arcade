@@ -145,7 +145,7 @@ function button(className, parent) {
 // `source` gives the icons (landmark-icons.js createIconSource()); with none
 // the map shows the parks only. `reducedMotion()` is true when a newly
 // claimed icon must not pulse.
-export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMAP.viewMeters, onExpand = null, source = createIconSource({ level }), reducedMotion = () => false } = {}) {
+export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMAP.viewMeters, mission = null, onExpand = null, source = createIconSource({ level }), reducedMotion = () => false } = {}) {
   const prefs = readPrefs();
   const state = {
     mode: mode ?? (prefs.mode === "heading" ? "heading" : "north"),
@@ -181,6 +181,7 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
 
   let last = null;
   let lastView = null;
+  let destination = null;
   let size = 0;
   let dpr = 1;
 
@@ -305,6 +306,10 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
         label();
         last = null;
       }
+      if (mission && destination !== mission.target) {
+        destination = mission.target;
+        last = null;
+      }
       if (!needsRedraw(last, now, { pxPerMeter: px / viewMeters }) && pulses.size === 0) return;
       last = now;
       state.draws += 1;
@@ -365,6 +370,19 @@ export function createMinimap(parent, level, { mode, hidden, viewMeters = MINIMA
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("N", nx, ny + 0.5 * s);
+      }
+      // Keep the next mission approach visible on the rim even across town.
+      if (destination) {
+        const [tx, ty] = projectToView(frame, view, ...destination);
+        const dx = tx - px / 2, dy = ty - px / 2;
+        const scale = Math.min(1, (px / 2 - 12 * s) / Math.max(1, Math.hypot(dx, dy)));
+        ctx.beginPath();
+        ctx.arc(px / 2 + dx * scale, px / 2 + dy * scale, 7 * s, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.gold;
+        ctx.fill();
+        ctx.lineWidth = 2.5 * s;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.stroke();
       }
       drawArrow(ctx, px / 2, px / 2, view.arrow, s);
     },

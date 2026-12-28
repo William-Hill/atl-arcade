@@ -62,7 +62,7 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     return spin;
   }
 
-  function begin(blend, to, fade, beat) {
+  function begin(blend, to, fade, beat, easeRightPush = false) {
     if (!blend) {
       entry = null;
       lastSpin = 0;
@@ -90,6 +90,7 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     root.worldToLocal(anchor.copy(useLeft ? a : b));
     const duration = beat * (entryBeats[to] ?? 0.8);
     entry = { support: useLeft ? left : right, duration, elapsed: 0 };
+    entry.easePush = easeRightPush && from === "push" && useLeft;
     // The three authored moves also pass through a Control Rig pose.
     if (pose) {
       entry.position = new Vector3().fromArray(pose.position);
@@ -128,5 +129,21 @@ export function createMarcusMotion(root, legs, saveBone, moveAnkle) {
     moveAnkle(entry.support, a.toArray());
   }
 
-  return { begin, transfer, turn };
+  // Ease the trailing right leg out of Push without retiming the dance
+  // or the shared stride clock. The delay vanishes with the Push weight.
+  function pushSample(stride, dt, weight) {
+    if (!entry?.easePush) return stride.time;
+    const elapsed = entry.elapsed + dt;
+    // A quick return to Push can raise its weight before the transfer ends.
+    const remaining = 1 - MathUtils.smoothstep(elapsed, 0, entry.duration);
+    // Carry the outgoing Push through the first two 60 Hz samples.
+    // Recover the original delay by 107 ms at less than the stride's
+    // half-speed rate, so the sampled clip keeps moving forward.
+    const carry = -0.75 * elapsed * elapsed;
+    const catchUp = 0.45 * elapsed - 0.016;
+    const delay = Math.min(0.3 * elapsed, Math.max(carry, catchUp)) * Math.min(weight, remaining);
+    return MathUtils.euclideanModulo(stride.time - delay, stride.duration);
+  }
+
+  return { begin, transfer, turn, pushSample };
 }

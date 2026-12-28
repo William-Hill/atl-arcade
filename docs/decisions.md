@@ -6137,3 +6137,30 @@ The packed models, caps, uphill corners, terrain and collision rules stay as aut
 ## 2026-12-28 · Eastside aerial storyboard (#437)
 
 Keep the [30-second pitch study](../reports/eastside-storyboard/README.md) outside the shipped game. The recording follows the baked level through Ponce, Telephone Factory and Krog. It uses local camera animation with no paid generation or soundtrack. The source frames and provenance document the earlier game bundle used for the study. Any paid generative treatment requires a separate estimate and owner approval.
+
+## 2026-12-28 · Compact Jam Groove entry (#621, #805)
+
+Ease the outgoing Push sample only when the optional compact Jam Groove starts on left support. Keep the stride clock running. Bound the delay by both the remaining transfer and the Push weight so a quick return to Push cannot prolong it.
+
+After 32 Push ticks, compact right-leg p99 stretch at 90, 115 and 130 BPM fell from 2.0605, 2.0049 and 1.9802 to 1.9387, 1.8996 and 1.8826. The hip and wrist turns kept their ticks. The first adjustment raised peak wrist acceleration at 90 BPM from 70.18 to 76.35 m/s². Carrying Push through the first two samples brought it to 70.08 m/s² with the same right-leg strain readings. Keep the trial optional. The 58-tick Push still exceeds the right-shoulder strain comparison at all three tempos. Stock desktop shoulder coverage and Atlanta skater review remain open.
+
+## 2026-12-28 · Cross Step clearance in the optional trial (#627, #805)
+
+Keep Nia's existing lead order. During the blend, swing the legs from
+the hips so the knees keep their bend. Give the compact left skate more
+room through the cross. Limit the desktop Push toe dip before grounding
+because the wheels miss the toe stop. Reduce the desktop arm opening
+to avoid the entry strain regression. These changes run only in the
+Cross Step trial, including the combined preview.
+
+At 60 Hz over Coast and two Push entries at 90, 115 and 130 BPM,
+opposing skate triangles intersected on 0 of 1,599 ticks per size
+(previous trial 4 desktop and 126 compact). Keep the trial opt-in.
+The desktop shoulder coverage gaps, Marcus thigh strain and independent
+skater review remain open.
+
+## 2026-12-28 · Match the optional Marcus Jam Step to its award interval (#623, #805)
+
+The controller restarts a held two-beat dance on the first simulation tick that reaches its duration. At 115 and 130 BPM that takes 63 and 56 ticks. The generated Jam Step was looping every 62.609 and 55.385 ticks. Over 23 repeats its right skate clearance at the desktop award fell from 106 to 32 mm and from 105 to 0.5 mm respectively.
+
+Mark only the generated Jam Step clip. Play one loop over the controller's whole-tick interval and use the same rate when resuming the pose. Keep the source tracks, entry and exit blends, stock playback and 150-point award. In the 60 Hz flat replay, clearance at the first and last held boundaries stayed within the same millimetre on both rigs at 90, 115 and 130 BPM. This fixes the repeat clock only. Keep the trial opt-in pending shoulder coverage, compact compression and independent skater and clip reviews.

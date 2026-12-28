@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createSkaterView, grindLean } from "./skater-view.js";
+import { createMarcusMotion } from "./marcus-motion.js";
 import { CLIPS } from "./skater-anim.js";
 import { playerControls } from "./player-controls.js";
 
@@ -75,6 +76,36 @@ function fakeModel() {
   const animations = Object.keys(CLIPS).map((name) => new THREE.AnimationClip(name, 1, []));
   return { root, animations, skinnedMesh, face };
 }
+
+it.each([90, 115, 130])("keeps only the Jam Step trial aligned through 24 awards at %i BPM", (bpm) => {
+  const dt = 1 / 60;
+  const duration = 120 / bpm;
+  const ticks = Math.ceil(duration / dt);
+  for (const trial of [false, true]) {
+    const model = fakeModel();
+    const clip = model.animations.find(c => c.name === "dance_jamstep");
+    // A linear position track exposes mixer time even when the clip wraps.
+    clip.duration = 1.6;
+    if (trial) clip.userData.jamStepTrial = true;
+    clip.tracks.push(new THREE.NumberKeyframeTrack(".position[z]", [0, 1.6], [0, 1.6]));
+    const view = createSkaterView({ fxScale: 0 });
+    view.attachModel(model);
+    const roll = { ...spawn(0), speed: 6 };
+    view.respawn(roll);
+    const style = { clip: clip.name, duration, time: 0 };
+    const rate = trial ? clip.duration / (ticks * dt) : 0.8 * bpm / 60;
+    for (let i = 0; i < 24 * ticks; i++) {
+      style.time = (i % ticks) * dt;
+      view.sync({ ...roll, style, tick: i + 1 }, dt, { time: i * dt, bpm });
+      if (i % ticks === 0 && i > 0) {
+        const expected = trial ? clip.duration / ticks : ((i + 1) * dt * rate) % clip.duration;
+        expect(model.root.position.z).toBeCloseTo(expected, 6);
+      }
+    }
+    view.respawn({ ...roll, style: { ...style, time: 17 * dt } });
+    expect(model.root.position.z).toBeCloseTo(17 * dt * rate, 6);
+  }
+});
 
 it.each([
   ["Left", 100, 0.30],
@@ -379,4 +410,55 @@ it("keeps a fully weighted preview grab on its authored arm pose during a chest 
   }
   expect(armAngle(false)).toBeGreaterThan(0.001);
   expect(armAngle(true)).toBeCloseTo(0, 6);
+});
+
+it.each([90, 115, 130])("eases only the compact Groove trial's trailing Push at %i BPM", bpm => {
+  function sample(side, trial) {
+    const model = fakeModel();
+    model.name = "marcus";
+    model.root.getObjectByName("Hips").userData.danceEntries = {};
+    model.root.getObjectByName(side + "Foot").position.y -= 0.05;
+    const clip = "dance_jamgroove";
+    model.animations.find(c => c.name === clip).easeRightPush = trial;
+    // Read the outgoing sample time from a linear track on the root.
+    model.animations.find(c => c.name === "push").tracks.push(
+      new THREE.NumberKeyframeTrack(".position[z]", [0, 1], [0, 1]));
+    const view = createSkaterView({ fxScale: 0 });
+    view.attachModel(model);
+    const roll = { ...spawn(0), speed: 10 };
+    view.respawn({ ...roll, pushing: true });
+    const style = { clip, time: 0, duration: 120 / bpm };
+    const dt = 0.4 * 60 / bpm;
+    view.sync({ ...roll, style, tick: 1 }, dt, { time: 0, bpm });
+    expect(view.weights.push).toBeCloseTo(0.5, 5);
+    return model.root.position.z / view.weights.push / dt;
+  }
+  expect(sample("Left", false)).toBeCloseTo(0.5);
+  expect(sample("Right", true)).toBeCloseTo(0.5);
+  expect(sample("Left", true)).toBeCloseTo(0.5 - 0.3 * 0.5);
+});
+
+it.each([90, 115, 130])("carries Push into compact Jam Groove without reversing the sample at %i BPM", bpm => {
+  const { root } = fakeModel();
+  const hips = root.getObjectByName("Hips");
+  hips.userData.danceEntries = {};
+  const left = { foot: root.getObjectByName("LeftFoot") };
+  const right = { foot: root.getObjectByName("RightFoot") };
+  left.foot.position.y -= 0.05;
+  const motion = createMarcusMotion(root, { hips, left, right }, () => {}, () => {});
+  const fade = motion.begin({ target: "push" }, "dance_jamgroove", 0, 60 / bpm, true);
+  const dt = 1 / 60;
+  let last = 0;
+  for (let tick = 1; tick <= 9; tick++) {
+    const t = tick * dt;
+    const weight = 1 - THREE.MathUtils.smoothstep(t, 0, fade);
+    const stride = { time: t * 0.5, duration: 1 };
+    const sample = motion.pushSample(stride, dt, weight);
+    // The old immediate delay caused the wrist spike at dance entry.
+    if (tick <= 2) expect(sample).toBeGreaterThan(stride.time);
+    expect(sample).toBeGreaterThan(last);
+    if (t >= 0.107) expect(sample).toBeCloseTo(stride.time - 0.3 * t * weight, 8);
+    last = sample;
+    motion.transfer(dt);
+  }
 });

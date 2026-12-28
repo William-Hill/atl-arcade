@@ -70,13 +70,22 @@ test("the Open Graph share card renders", async ({ page, request }) => {
 });
 
 test("the game starts and draws frames with no page error", async ({ page }) => {
+  // Software WebGL can take several seconds per frame on hosted runners (#519, #796).
+  // Bound this case separately so the HTTP and share checks keep their normal deadlines.
+  test.setTimeout(300_000);
+  const started = Date.now();
+  const report = (stage) => console.log(`Game smoke +${Date.now() - started} ms: ${stage}`);
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   await page.goto("/?mute=1");
-  await page.waitForFunction(() => window.__atl && window.__atl.frames > 30, null, { timeout: 90000 });
+  report("page loaded");
+  await page.waitForFunction(() => window.__atl && window.__atl.frames > 30, null, { timeout: 240_000 });
+  report("frame 31 reached");
   await expect(page.locator("#loader")).toHaveCount(0, { timeout: 10000 });
   const phase = await page.evaluate(() => window.__atl.front?.phase ?? null);
   expect(["intro", "title", "play"]).toContain(phase);
+  report(`loader gone, phase ${phase}, taking screenshot`);
   await page.screenshot({ path: `${SHOTS}/game.png` });
+  report("screenshot saved");
   expect(errors).toEqual([]);
 });

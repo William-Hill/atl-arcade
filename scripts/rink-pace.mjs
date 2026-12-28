@@ -9,7 +9,7 @@ import { simTricks } from "../src/input/trick-constants.js";
 import { goalsFor } from "../src/level/goals.js";
 import { createGoals, stepGoals, goalsJson, computeResults } from "../src/sim/skate/goals.js";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 const rows = [];
 const def = goalsFor("rink"), env = createLevelEnv(RINK);
 for (const skater of ["nia","marcus"]) for (const bpm of [90,100,115,130]) {
@@ -42,4 +42,5 @@ for (const skater of ["nia","marcus"]) for (const bpm of [90,100,115,130]) {
   assert.equal(results.medal,"gold");
   assert.equal(run.skater.stats.bonks,0);
 }
+mkdirSync("reports/v1-validation/followup", { recursive: true });
 writeFileSync("reports/v1-validation/followup/rink.json",JSON.stringify(rows,null,2)+"\n");

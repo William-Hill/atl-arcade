@@ -30,7 +30,8 @@ async function start(page, name) {
     window.__clips = {};
     const frame = () => {
       const clip = window.__atl.skaterModel.clip;
-      window.__clips[clip] ??= { yaw: window.__atl.skater.yaw, x: window.__atl.skater.position[0], z: window.__atl.skater.position[2], speed: window.__atl.skater.speed };
+      const { yaw, position: [x, , z], speed, wallSlide } = window.__atl.skater;
+      window.__clips[clip] ??= { yaw, x, z, speed, sliding: Boolean(wallSlide) };
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -103,6 +104,9 @@ for (const name of ["nia", "marcus"]) {
     const clips = await page.evaluate(() => window.__clips);
     // The ledge: the lean, no hand, and no brake clip from the speed loss.
     expect(Object.keys(atLedge)).toContain("carve_right");
+    expect(atLedge.carve_right.sliding).toBe(true);
+    expect(atLedge.carve_right.x).toBeGreaterThanOrEqual(-16);
+    expect(atLedge.carve_right.z).toBeLessThan(-6);
     expect(atLedge.carve_right.x).toBeLessThan(-8);
     expect(atLedge.carve_right.z).toBeGreaterThan(-7);
     expect(Object.keys(atLedge)).not.toContain("wall_slide_left");

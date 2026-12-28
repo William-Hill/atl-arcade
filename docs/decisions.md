@@ -5857,3 +5857,7 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 **The IK cost (#714).** `__lab.ikCost()` gave the mean of 300 frames. The mean follows each stop of the page by the scheduler (1.07 ms in 1 of 3 Metal runs, at a load average near 18). Decision: the lab gives `{ count, mean, median, max }` (`src/viewer/cost-stats.js`, pure), and the test compares the median with the same 1 ms limit. The limit does not change. The cost is CPU time, so a slow CPU can be over the limit with no load: see the report.
 
 **`a11y.spec.js:217`.** No change. It passed in the Metal run of 2026-12-20, and the keyboard path of the test reaches `#settings-version` on the high tier with SwiftShader. The cause of the 2 failures of 2026-12-18 and 2026-12-19 was not found.
+
+## 2026-12-27 — Wait for the expected Zone 3 art (#763)
+
+A reset can leave every package idle until the next frame. Check for the specific packages visible at each stop to reach ready, then let active loads finish. Already prefetched packages qualify. Both the mesh inspection and the ride setup use the same condition. Keep the existing geometry checks and all four package assertions.

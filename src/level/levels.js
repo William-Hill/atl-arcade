@@ -53,7 +53,15 @@ export const LEVELS = {
     // The skate objects on mapped features (#14) stand on the finished
     // ground, so they go in after the zones; the facade rules tag only
     // buildings and go on top.
-    return withFacadeRules(withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default), rules.default);
+    let built = withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default);
+    if (new URLSearchParams(globalThis.location?.search ?? "").get("roofcolors") === "1") {
+      const [{ withRoofColors }, table] = await Promise.all([
+        import("./geo/roof-colors.js"),
+        import("../../levels/beltline-eastside/roof-colors.json"),
+      ]);
+      built = withRoofColors(built, table.default);
+    }
+    return withFacadeRules(built, rules.default);
   },
 };
 

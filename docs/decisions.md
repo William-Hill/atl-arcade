@@ -5985,3 +5985,11 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-27 · Opt-in measured Eastside roofs (#436)
+
+Use `?roofcolors=1` to load a separate 61-color palette and USDA credit for the Eastside in toon and PBR. Convert the quantized sRGB values to linear vertex colors. Apply these to building tops and fitted shingles while preserving style, wall tint and shingle choices for missing samples. Keep the default view, landmark assets and baked map unchanged.
+
+The [sampler](../scripts/naip-roofs.py) verifies the [NAIP tile notice](sources.md) and matches low, lidar-confirmed footprints against image edges. Reject weak matches or offsets over 4 m. The accepted shift was one pixel south (0.3 m) across 43,596 edge samples. Inset each footprint, mask trees with near-infrared and the canopy grid, discard shadow and require 80 clear pixels and at least 25% confidence. Lower confidence means no sample.
+
+This gives 205 of 251 flat roofs and 433 of 791 pitched roofs, including 389 of 739 fitted kits. To reproduce, run `python3 scripts/naip-roofs.py /tmp/eastside-roofs.tif > /tmp/roof-colors.json` and compare with `levels/beltline-eastside/roof-colors.json`. Keep all source imagery outside the repository.

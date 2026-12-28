@@ -1443,7 +1443,7 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   if (style.id === "victorian-house" && b.height <= KIT.roof.maxHeight) return victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts);
   if (HOUSES.has(style.id) && front && !(mural && mural.edge === front.edge)) counts.porch = housePorch(depth, ring, style, si, base, floorH, top, front, foot, wallColor(style, b.id), pitch);
   if (roofForm(b, style) === "gable" && b.height <= KIT.roof.maxHeight) {
-    const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
+    const shingle = b.measuredRoof ?? SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
     if (gableRoof(m, ring, top, wallColor(style, b.id), shingle, si, pitch)) {
       counts.roof = 1;
       return counts;
@@ -1503,7 +1503,7 @@ function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, fro
   const plan = victorianPlan(b.id, ring, edge);
   const wall = wallColor(style, b.id);
   const accent = style.accents[hash32(`${b.id}:accent`) % style.accents.length];
-  const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
+  const shingle = b.measuredRoof ?? SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
   if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan, pitch);
   // The gable goes toward the porch end: away from the turret.
   if (flat || !victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1, pitch)) return counts;

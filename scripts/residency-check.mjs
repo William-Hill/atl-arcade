@@ -5,7 +5,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 // Use --effects only on a build containing the separate visual study.
 // For ground batching, keep residency enabled in both runs.
-const triangles = process.argv.includes("--triangles");
+// For the memory experiment, keep both draw and triangle optimizations fixed.
+const lean = process.argv.includes("--leanphone");
+const triangles = lean || process.argv.includes("--triangles");
 const drawpack = triangles || process.argv.includes("--drawpack");
 const effects = process.argv.includes("--effects");
 const root = (process.env.RESIDENCY_OUT ?? "reports/residency") + "/";
@@ -62,7 +64,8 @@ async function run(device, variant) {
     (effects ? "&canopy=1&pavement=1&fronts=1&bounce=1" : "") +
     (drawpack || enabled ? "&residency=1" : "") +
     (drawpack && (triangles || enabled) ? "&drawpack=1" : "") +
-    (drawpack && !(triangles && enabled) ? "&trianglepack=0" : "") +
+    (lean && enabled ? "&leanphone=1" : "") +
+    (drawpack && !lean && !(triangles && enabled) ? "&trianglepack=0" : "") +
     (mode === "views" ? "&capture=1&cars=0&npcs=0&peds=0&skaters=0" : "&perf=1");
   await p.goto(base + params);
   if (mode === "peak")
@@ -87,11 +90,12 @@ async function run(device, variant) {
   const meta = await p.evaluate(() => {
     const a = __atl,
       c = document.querySelector("#stage");
-    return { gpu: a.gpu, render: a.render, canvas: [c.width, c.height], flags: a.detailStudy, packed: !!a.phoneDraw, trimming: !!a.phoneDraw?.trimming, active: !!a.residency };
+    return { gpu: a.gpu, render: a.render, canvas: [c.width, c.height], flags: a.detailStudy, shared: a.leanPhone?.triangles ?? 0, packed: !!a.phoneDraw, trimming: !!a.phoneDraw?.trimming, active: !!a.residency };
   });
   assert.equal(meta.active, phone && (drawpack || enabled));
   assert.equal(meta.packed, phone && drawpack && (triangles || enabled));
-  assert.equal(meta.trimming, phone && triangles && enabled);
+  assert.equal(meta.trimming, phone && (lean || (triangles && enabled)));
+  assert.equal(meta.shared > 0, phone && lean && enabled);
   assert.equal(meta.render.quality, quality);
   if (effects) assert.deepEqual(meta.flags, { canopy: true, pavement: true, fronts: true, bounce: true });
   const row = { device, variant, params, meta, errors, frames: {} };

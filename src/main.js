@@ -112,7 +112,7 @@ import { createPedsView } from "./render/peds-view.js";
 import { createPedModels, PED_MODEL_COUNT } from "./render/ped-models.js";
 import { createMeshyPropsView } from "./render/people-props-view.js";
 import { cachedPitch, carGroundSampler, carPitch, createTraffic, stepTraffic, streetHeightSampler, streetsOnly, trafficLanes } from "./sim/traffic/traffic.js";
-import { createGeoGroundSampler } from "./level/geo/geo-ground.js";
+import { createGeoGroundSampler, createSurfaceIndex, GEO_CELL } from "./level/geo/geo-ground.js";
 import { parkedCars } from "./sim/traffic/parking.js";
 import { createCarView } from "./render/car-view.js";
 import { carModelOptions, createCarModelView, loadCarModels } from "./render/car-models.js";
@@ -183,8 +183,10 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
+const leanRequested = params.get("leanphone") === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
+const compactTransfer = leanRequested && qualityFor(qualityParam, null, deviceFacts) === "phone";
 const trickPreview = params.get("trickpreview") === "1";
-const playerVariant = { small: smallSkater, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
+const playerVariant = { small: smallSkater, compact: compactTransfer, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
@@ -489,7 +491,9 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new
   nodes.then((kit) => { clearTimeout(timer); done(kit); });
 });
 // The skate env: the ground sampler, the props, the grindables.
-const env = createLevelEnv(level, { props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
+const leanPhone = leanRequested && quality === "phone";
+const surfaceIndex = leanPhone ? createSurfaceIndex(level) : null;
+const env = createLevelEnv(level, { surfaceIndex, props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
 const phoneResidency = useResidency(params, eastsidePhoto, quality) && typeof createImageBitmap === "function"
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
@@ -715,7 +719,7 @@ const carSeed = seeds.traffic;
 const levelSample = env.sampleGround;
 const levelTerrain = geo ? terrainOf(level) : null;
 // The car heights come from the streets alone (streetsOnly).
-const carHeight = carsOn ? streetHeightSampler(createGeoGroundSampler(streetsOnly(level)), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
+const carHeight = carsOn ? streetHeightSampler(createGeoGroundSampler(streetsOnly(level), GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
 const parked = carsOn
   ? parkedCars(level, levelSample, { heightAt: (x, z) => carHeight(x, z, -Infinity) }).map((c) => ({ ...c, pitch: carPitch(c, (x, z) => carHeight(x, z, c.y)) }))
   : [];
@@ -728,8 +732,8 @@ const pedTotal = pedCount(quality, paramFor("peds", params, savedSettings));
 const pedsOn = geo && pedTotal > 0;
 // The walker heights come from the level less the buildings, so a walker
 // at a footprint edge stays on the sidewalk, not on the roof.
-const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
-const makePeds = pedsOn ? createPedSpawner(level, { seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props }) : null;
+const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
+const makePeds = pedsOn ? createPedSpawner(level, { surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props }) : null;
 let peds = makePeds?.() ?? null;
 // Combo points for the walker cheer on the next step, from __atl.peds.cheer().
 let pedCheer = 0;
@@ -743,7 +747,7 @@ if (pedsView) scene.add(pedsView.group);
 // ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
 // how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ compact: leanPhone, prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
@@ -868,7 +872,7 @@ const skaterLoads = new Map();
 function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
-    const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, playerVariant);
+    const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { ...playerVariant, compact: leanPhone });
     const p = loadSkaterModel(name, bytes, { ...playerVariant, chase: true, danceTrial: params.get("dancetrial") }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
@@ -2338,6 +2342,7 @@ window.__atl = {
       return phoneDraw?.info.crowd ?? null;
     },
   } : {}),
+  get leanPhone() { return surfaceIndex ? { triangles: surfaceIndex.count } : null; },
   get phoneDraw() { return phoneDraw?.info ?? null; },
   get residency() { return phoneResidency?.info ?? null; },
   // An estimate of the GPU memory of the scene's textures (src/perf/texture-memory.js).

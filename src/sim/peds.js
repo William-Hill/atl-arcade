@@ -19,7 +19,7 @@ import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.
 import { CROWD, seededRandom } from "./npc/crowd.js";
 import { closestApproach, giveWay, niaMotion } from "./npc/give-way.js";
 import { sidewalkLayout, piecePoints } from "../level/geo/curbs.js";
-import { createGeoGroundSampler } from "../level/geo/geo-ground.js";
+import { createGeoGroundSampler, GEO_CELL, geoShapes } from "../level/geo/geo-ground.js";
 import { EDGE } from "../level/geo/lanes.js";
 import { orientRing } from "../level/geo/extrude.js";
 import { frontEdges } from "../level/geo/facade-kit.js";
@@ -28,7 +28,6 @@ import { LANDMARKS } from "../level/geo/landmarks.js";
 import { propObstacles } from "../level/geo/props.js";
 import { createGrid, gridNear, gridOf, gridSet } from "./grid.js";
 import { farStride, stepsOnTick, viewerDistance } from "./far-step.js";
-import { geoShapes } from "../level/geo/geo-ground.js";
 import { ACT, POSE, busStops, cheerIds, groupSize, groupSlot, nearestFreePlace, pedPlaces, pickRole, placePassed, stayTime, stepToward, takesGoal, walkableAt } from "./ped-activity.js";
 
 export const PEDS = {
@@ -264,7 +263,7 @@ export function roomAt(route, s) {
 
 // The routes of a level, its hubs, and the spawn candidates. One build per
 // level object. `fronts` is the Map of frontEdges() (tests can pass one).
-export function pedRoutes(level, { fronts } = {}) {
+export function pedRoutes(level, { fronts, surfaceIndex = null } = {}) {
   if (ROUTES.has(level)) return ROUTES.get(level);
   const strips = level.strips ?? [];
   const surf = level.surfaces ?? {};
@@ -272,8 +271,9 @@ export function pedRoutes(level, { fronts } = {}) {
   const built = {};
   const trailIds = new Set(strips.filter((s) => s.kind === "trail").map((s) => s.id));
   const trailW = strips.find((s) => s.kind === "trail")?.width ?? 4.3;
-  const ground = createGeoGroundSampler(level);
-  const kindOf = new Map(geoShapes(level).map((g) => [g.id, g.kind]));
+  const ground = createGeoGroundSampler(level, GEO_CELL, { surfaceIndex });
+  // Skate triangles have no kind, so skipping them preserves the lookup result.
+  const kindOf = new Map(geoShapes(level, { skipSurfaces: Boolean(surfaceIndex) }).map((g) => [g.id, g.kind]));
   const walkable = walkableAt(ground, kindOf);
   for (const line of chainStrips(strips, "trail")) {
     const r = routeOf("trail", line, trailW, trailIds, surf.trail ?? 0);
@@ -320,7 +320,7 @@ export function pedRoutes(level, { fronts } = {}) {
   Object.assign(built, { routes, hubs });
   // The bus stops on the sidewalks of the main streets, each a hub.
   const highway = new Map(strips.filter((s) => s.kind === "street").map((s) => [s.id, s.highway]));
-  const streets = createGeoGroundSampler({ ...level, buildings: [], areas: [], strips: strips.filter((s) => s.kind === "street") });
+  const streets = createGeoGroundSampler({ ...level, buildings: [], areas: [], strips: strips.filter((s) => s.kind === "street") }, GEO_CELL, { surfaceIndex });
   built.candidates = { grid: candidateGrid(routes, () => 0) };
   built.stops = busStops(built, (x, z) => highway.get(streets(x, z)?.id) ?? null).filter((st) => routeOpen(built, routes[st.route], st.s));
   for (const st of built.stops) hubs.push({ kind: "bus", x: st.x, z: st.z, w: HUBS.bus });
@@ -666,8 +666,8 @@ export function createPeds(level, options) {
 // A restart reuses the city layout and gives each new run its own walkers
 // and place occupancy. Rebuilding these indexes looks up thousands of
 // ground points even when the level and props are the same.
-export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts } = {}) {
-  const built = pedRoutes(level, { fronts });
+export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, surfaceIndex = null } = {}) {
+  const built = pedRoutes(level, { fronts, surfaceIndex });
   const places = pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs });
   const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)));
   return () => spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });

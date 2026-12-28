@@ -1,3 +1,4 @@
+import { phoneModelBytes } from "./phone-model-bytes.js";
 import { bodyFor, modelScale } from "../sim/skate/body.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -87,6 +88,9 @@ export function wrapModel(model, name = null) {
 export function fetchSkaterModel(name = "nia", onProgress = null, variant = {}) {
   const url = skaterModelUrl(name, variant);
   if (!url) return Promise.reject(new Error(`Unknown skater model: ${name}`));
+  if (variant.compact && variant.small && !variant.npc) {
+    return phoneModelBytes(url, () => fetchSkaterModel(name, onProgress, { ...variant, compact: false }), onProgress);
+  }
   return fetch(url).then(async (res) => {
     if (!res.ok) throw new Error(`Skater model ${name}: HTTP ${res.status}`);
     const total = Number(res.headers.get("content-length")) || 0;

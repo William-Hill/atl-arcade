@@ -1,0 +1,38 @@
+# Made on the Eastside
+
+[Play the 30-second aerial film](made-on-the-eastside.mp4) · [Camera coordinates and credit](provenance.json) · [Capture script](../../scripts/eastside-storyboard.mjs)
+
+This silent City pitch study uses the playable Eastside level and the game's daylight renderer. Three camera moves follow the trail south. Each shot lasts ten seconds. No paid services or generative models were used. The estimated and actual external cost was $0.
+
+| Shot | Opening | Midpoint | Last frame |
+|---|---|---|---|
+| 0–10 s · Ponce City Market | ![Approach](shot-1-0.jpg) | ![Tower](shot-1-5.jpg) | ![Roofline](shot-1-10.jpg) |
+| 10–20 s · Telephone Factory Lofts | ![North approach](shot-2-0.jpg) | ![Window bays](shot-2-5.jpg) | ![Trail side](shot-2-10.jpg) |
+| 20–30 s · Krog Street Market | ![Approach](shot-3-0.jpg) | ![Market front](shot-3-5.jpg) | ![Entrance](shot-3-10.jpg) |
+
+## Review
+
+The master contains 900 distinct 1920 × 1080 game frames at 30 fps. The camera follows a shallow arc, updating its position once per fixed step. Every camera position was checked during capture. Locations and geometry came directly from build `main-7-nH06Kx.js`. Only the camera and a fading location title vary by shot. Street and market placement use the existing game data, with all its approximations.
+
+The video keeps the OSM credit visible. Cars, traffic and competing skaters were turned off. The film uses the game's murals and introduces no extra scenery. I reviewed the nine source frames and a decoded one-second contact sheet. The Ponce tower stays on its roof, the Telephone window bays track the factory's trail frontage and the Krog sign faces the camera on the final approach. The edge of the modeled city remains visible as haze beyond Ponce. The view is an illustration of the game.
+
+All 900 encoded master frames were compared to the corresponding game screenshots. Structural similarity (SSIM) averaged 0.9831, with a minimum of 0.9761. The smaller 1280 × 720 copy here also has 900 unique frames. Against a scaled master, its mean SSIM was 0.9782 and its minimum was 0.9659. This checks encoding fidelity. It does not independently survey the city.
+
+## Reproduce
+
+Serve the existing build on localhost. In a second terminal, use an empty directory for the master. This requires local Chromium and FFmpeg with libx264.
+
+```sh
+node scripts/zones/serve-dist.mjs dist 5837
+```
+
+```sh
+out="$(mktemp -d)"
+STORYBOARD_OUT="$out" node scripts/eastside-storyboard.mjs --film
+ffmpeg -i "$out/made-on-the-eastside.mp4" -vf scale=1280:720:flags=lanczos -an \
+  -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$out/preview.mp4"
+```
+
+Omit `--film` for a nine-image camera check. Use `STORYBOARD_OUT` to keep the accompanying record separate from the published evidence.
+
+Map data © OpenStreetMap contributors, ODbL. Heights from Overture Maps Foundation. [Source credits](../../docs/sources.md).

@@ -6003,3 +6003,7 @@ Use 1 m stations for support pairs in both trail bridge LODs. Ralph McGill keeps
 ## 2026-12-27 · Guide mural rewards (#223)
 
 Reuse the three Eastside mural designs for 5, 10 and 13 claimed spots. Keep earned prints after a progress reset and read the existing outfits field so old saves carry over. The Guide uses the small atlas for previews and requests the full atlas on export to produce a 3:1 JPEG. Claiming a spot keeps its original score.
+
+## 2026-12-28 · Eastside aerial storyboard (#437)
+
+Keep the [30-second pitch study](../reports/eastside-storyboard/README.md) outside the shipped game. The recording follows the baked level through Ponce, Telephone Factory and Krog. It uses local camera animation with no paid generation or soundtrack. The source frames and provenance document the earlier game bundle used for the study. Any paid generative treatment requires a separate estimate and owner approval.

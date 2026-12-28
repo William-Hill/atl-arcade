@@ -6022,7 +6022,7 @@ At 734 × 343 a full upward drag from rest obscured 21 px of the lesson. Move th
 
 ## 2026-12-27 · Combine visible Eastside ground draws on phone (#785)
 
-Enable `drawpack=1` on the Eastside phone PBR follow view. Leave it off by default and skip far terrain, isometric views and incompatible tiles. Combine the static surface attributes once. Rebuild a single draw index from the existing visibility, layer and frustum decisions. Ground culling and the level retain their original tile handles. The batch uses the same material, shadow reception and depth settings. Neither collision nor streamed pavement reads its draw index.
+On the Eastside phone PBR follow view, `drawpack=1` alone enables batching and triangle trimming. The separate `residency=1` flag controls texture streaming. The budget benchmark uses both, while the crowd test also checks drawing with streaming off. Leave it off by default and skip far terrain, isometric views and incompatible tiles. Combine the static surface attributes once. Rebuild a single draw index from the existing visibility, layer and frustum decisions. Ground culling and the level retain their original tile handles. The batch uses the same material, shadow reception and depth settings. Neither collision nor streamed pavement reads its draw index.
 
 Use `node scripts/residency-check.mjs --views --drawpack` and `--peak --drawpack` against the production preview. Both sides enable residency. Five matched phone views saved 15 to 23 calls each without changing their triangle counts. Both 11-stop runs peaked at 370.9 MiB and finished at 361.5 MiB. Dense stops such as Ford Factory still exceeded 125 draws. Removing the flag restores separate tile draws.
 

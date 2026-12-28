@@ -8,8 +8,9 @@ import { createLevelEnv } from "../src/level/ground.js";
 const [trail] = chainStrips(level.strips, "trail");
 const ride = followLineScript(trail, level.spawn, createLevelEnv(level), {frames: 900}).script;
 const returning = turns("nia").find(r => r.boundary === 470);
-for (const profile of ["desktop", "phone"]) {
-  const phone = profile === "phone";
+for (const profile of ["desktop", "phone", "phone-standalone"]) {
+  const phone = profile !== "desktop";
+  const residency = profile !== "phone-standalone";
   test.describe(profile, () => {
     test.use({viewport: phone ? {width:393,height:852} : {width:1280,height:720}, isMobile:phone,hasTouch:phone});
     test("triangle culling preserves the same skating frame", async ({page}, info) => {
@@ -17,8 +18,14 @@ for (const profile of ["desktop", "phone"]) {
       const errors = [];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto("/?level=beltline&run=free&quality=" + (phone?"phone":"high") +
-        "&look=pbr&governor=0&mute=1&intro=0&teach=0&buildin=0&perf=1&residency=1&drawpack=1&seed=123&npcseed=1&time=12&date=06-21&wind=0&weather=clear&facts=offline");
+        "&look=pbr&governor=0&mute=1&intro=0&teach=0&buildin=0&perf=1" + (residency ? "&residency=1" : "") +
+        "&drawpack=1&seed=123&npcseed=1&time=12&date=06-21&wind=0&weather=clear&facts=offline");
       await page.waitForFunction(()=>window.__atl?.ready && __atl.pedModels?.loaded && __atl.level.props.loaded && __atl.skaterModel.loaded, null, {timeout:120000});
+      expect(await page.evaluate(() => ({
+        packing: !!__atl.phoneDraw,
+        trimming: !!__atl.phoneDraw?.trimming,
+        streaming: !!__atl.residency,
+      }))).toEqual({ packing: phone, trimming: phone, streaming: phone && residency });
       if (await page.locator("#turn-hint button").isVisible()) await page.locator("#turn-hint button").click();
       await page.evaluate(({ride,start})=>{
         __atl.capture.hold(12);

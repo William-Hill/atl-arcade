@@ -188,7 +188,10 @@ export function createRailMotion(root, model, legs, saveBone, moveAnkle) {
           }
         }
         const parallel = blend.weights[i === lead ? "grind_royale" : "grind_soul"] ?? 0;
-        if (wide && rail.kind === "rail" && parallel > 0.82 && !support && !state.velocity?.[1]) {
+        // The cross-section is constant along a straight, level bar only.
+        // A sampled curve or kink can turn under the toe even with zero rise.
+        const straight = rail?.points?.length === 2 && rail.points[0][1] === rail.points[1][1];
+        if (wide && straight && rail.kind === "rail" && parallel > 0.82 && !support && !state.velocity?.[1]) {
           const vertices = skateVertices[i] ??= rigidSkate(model.skinnedMeshes, foot);
           local.copy(root.matrixWorld).invert().multiply(foot.matrixWorld);
           // The presentation root can still be easing onto the rail.

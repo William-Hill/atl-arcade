@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { AnimationClip, Bone, BufferGeometry, Float32BufferAttribute, Group, Matrix4, QuaternionKeyframeTrack, VectorKeyframeTrack } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { describe, expect, it } from "vitest";
+import { GREYBOX } from "../level/greybox.js";
+import { prepareGrindables } from "../sim/skate/grind.js";
 import { alignNiaClips } from "./nia.js";
 import { createRailMotion, previewRails } from "./rail-motion.js";
 import { replaceTrickRotations } from "./trick-preview.js";
@@ -98,12 +100,16 @@ it.each([
 });
 
 it.each([
+  [true, .05, "rail", "grind_soul", 1, false, "rail-kinked"],
+  [true, .05, "rail", "grind_royale", 0, false, "rail-kinked"],
+  [true, .05, "rail", "grind_soul", 1, false, "rail-curved"],
+  [true, .05, "rail", "grind_royale", 0, false, "rail-curved"],
   [true, .05, "rail", "grind_soul", 1, true],
   [true, .05, "rail", "grind_royale", 0, true],
   [true, .025, "rail", "grind_soul", 1, false],
   [true, .05, "ledge", "grind_soul", 1, false],
   [false, .05, "rail", "grind_soul", 1, false],
-])("checks lengthwise contact for preview %s, radius %s, %s, %s", (trickPreview, radius, kind, clip, index, corrected) => {
+])("lengthwise contact %# for preview %s, radius %s, %s, %s", (trickPreview, radius, kind, clip, index, corrected, id = "rail-straight") => {
   const root = new Group();
   const bone = name => {
     const b = new Bone();
@@ -122,7 +128,9 @@ it.each([
   const skinnedMesh = { skeleton, bindMatrix: new Matrix4(), geometry };
   const model = { name: "nia", controls: {}, trickPreview, skinnedMesh, skinnedMeshes: [skinnedMesh] };
   const motion = createRailMotion(root, model, legs, () => {}, (leg, target) => leg.foot.position.fromArray(target));
-  motion.balance({ state: "grind" }, { weights: { [clip]: 1 } }, { kind, radius });
+  const rail = prepareGrindables(GREYBOX).find(g => g.id === id);
+  expect(rail).toBeDefined();
+  motion.balance({ state: "grind" }, { weights: { [clip]: 1 } }, { ...rail, kind, radius });
   const p = feet[index].position;
   expect(p.y).toBeCloseTo(0, 6);
   if (corrected) {

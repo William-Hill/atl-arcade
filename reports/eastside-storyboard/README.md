@@ -20,7 +20,9 @@ All 900 encoded master frames were compared to the corresponding game screenshot
 
 ## Reproduce
 
-Serve the existing build on localhost. In a second terminal, use an empty directory for the master. This requires Playwright Chromium and FFmpeg with libx264. Set `CHROME` to use a local Chromium executable. The script uses Metal on macOS and enables SwiftShader fallback elsewhere. Software rendering may time out on these full-size shots. The opening shot waits for the trail and both approach models at Ponce.
+The nine published JPEG hashes apply only to the original recording with `main-7-nH06Kx.js`. The source revision for that bundle was not recorded. Browser and GPU differences may also change pixels. The later review used `main-x8XqbTlJ.js` to check the camera path. It left the original images and film intact.
+
+From the repository root, use `grep -o 'main-[[:alnum:]_-]*\.js' dist/index.html` to identify the local bundle. Use the archived build for a historical comparison. To test the same shots on current code run `npm run build` and retain the new bundle name with the results. Serve the chosen build on localhost. In a second terminal, use an empty directory for the master. This requires Playwright Chromium and FFmpeg with libx264. Set `CHROME` to use a local Chromium executable. The script uses Metal on macOS and enables SwiftShader fallback elsewhere. Software rendering may time out on these full-size shots. The opening shot waits for the trail and both approach models at Ponce.
 
 ```sh
 node scripts/zones/serve-dist.mjs dist 5837
@@ -29,11 +31,12 @@ node scripts/zones/serve-dist.mjs dist 5837
 ```sh
 out="$(mktemp -d)"
 STORYBOARD_OUT="$out" node scripts/eastside-storyboard.mjs --film
-ffmpeg -i "$out/made-on-the-eastside.mp4" -vf scale=1280:720:flags=lanczos -an \
-  -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$out/preview.mp4"
+node scripts/eastside-preview.mjs "$out" "$out-preview"
 ```
 
-Omit `--film` for a nine-image camera check. Use `STORYBOARD_OUT` to keep the accompanying record separate from the published evidence.
+Omit `--film` for a nine-image camera check and skip the preview command in that case. The second script needs the 1080p master and its capture record. The repository contains only the 720p delivery copy. With FFmpeg 9.0.1 the original master reproduced the committed copy byte for byte.
+
+The new directory contains the nine source images, the 720p film and a combined provenance record. The top-level `video` and `checks` describe the master. Its filename is omitted from the delivery record because the master stays in the capture directory. `preview.video` and `preview.checks` describe the included film and compare every frame to a Lanczos reduction of its matching master frame. The script refuses an existing output directory.
 
 Map data © OpenStreetMap contributors, ODbL. Heights from Overture Maps Foundation. [Source credits](../../docs/sources.md).
 

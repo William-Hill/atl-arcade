@@ -100,7 +100,6 @@
     {
       "title": "Ponce City Market",
       "file": "shot-1-0.jpg",
-      "sha256": "43a0088f09b027d3c5704105591074a02b633a46f603c429a213de53de482722",
       "frame": 0,
       "seconds": 0,
       "cam": [
@@ -110,12 +109,12 @@
         -204,
         44,
         -856
-      ]
+      ],
+      "sha256": "43a0088f09b027d3c5704105591074a02b633a46f603c429a213de53de482722"
     },
     {
       "title": "Ponce City Market",
       "file": "shot-1-5.jpg",
-      "sha256": "42283fe73e1db18fb305730694f796baf3cc64204ee3ce062b50cc715d1a03f8",
       "frame": 150,
       "seconds": 5,
       "cam": [
@@ -125,12 +124,12 @@
         -208.51911363760777,
         45.506371212535925,
         -859.5148661625839
-      ]
+      ],
+      "sha256": "42283fe73e1db18fb305730694f796baf3cc64204ee3ce062b50cc715d1a03f8"
     },
     {
       "title": "Ponce City Market",
       "file": "shot-1-10.jpg",
-      "sha256": "8662ebb9044312cb69cc96e4b3ba47efc0c3506f6a4b7ff697dd8a2149662451",
       "frame": 299,
       "seconds": 9.966666666666667,
       "cam": [
@@ -140,12 +139,12 @@
         -213,
         47,
         -863
-      ]
+      ],
+      "sha256": "8662ebb9044312cb69cc96e4b3ba47efc0c3506f6a4b7ff697dd8a2149662451"
     },
     {
       "title": "Telephone Factory Lofts",
       "file": "shot-2-0.jpg",
-      "sha256": "33f0dbec0719b5f28117b902c38ccb48399466087e591b584256068abd90acb3",
       "frame": 300,
       "seconds": 10,
       "cam": [
@@ -155,12 +154,12 @@
         222,
         30,
         -367
-      ]
+      ],
+      "sha256": "33f0dbec0719b5f28117b902c38ccb48399466087e591b584256068abd90acb3"
     },
     {
       "title": "Telephone Factory Lofts",
       "file": "shot-2-5.jpg",
-      "sha256": "205bff9c48471e26a7db56536b27ccf047b63f3cc2dd19a94b0fed4ecbdb4fae",
       "frame": 450,
       "seconds": 15,
       "cam": [
@@ -170,12 +169,12 @@
         223.00424747502396,
         30,
         -365.99575252497607
-      ]
+      ],
+      "sha256": "205bff9c48471e26a7db56536b27ccf047b63f3cc2dd19a94b0fed4ecbdb4fae"
     },
     {
       "title": "Telephone Factory Lofts",
       "file": "shot-2-10.jpg",
-      "sha256": "ce9cf6d9ce79b72c7f0e21d94d0414992f84f5c27bfef98891a88aa68d0394bc",
       "frame": 599,
       "seconds": 19.966666666666665,
       "cam": [
@@ -185,12 +184,12 @@
         224,
         30,
         -365
-      ]
+      ],
+      "sha256": "ce9cf6d9ce79b72c7f0e21d94d0414992f84f5c27bfef98891a88aa68d0394bc"
     },
     {
       "title": "Krog Street Market",
       "file": "shot-3-0.jpg",
-      "sha256": "0e1eee2c7f039ded0648688ec873f6381f53bffb2f65ff644f7fa5707ed4b061",
       "frame": 600,
       "seconds": 20,
       "cam": [
@@ -200,12 +199,12 @@
         -57,
         35,
         861
-      ]
+      ],
+      "sha256": "0e1eee2c7f039ded0648688ec873f6381f53bffb2f65ff644f7fa5707ed4b061"
     },
     {
       "title": "Krog Street Market",
       "file": "shot-3-5.jpg",
-      "sha256": "20e892f0012b2353d1c82acd99634bdc6813e667e1b419b1d0b0c6e039ce3556",
       "frame": 750,
       "seconds": 25,
       "cam": [
@@ -215,12 +214,12 @@
         -52.9830100999042,
         35,
         858.9915050499521
-      ]
+      ],
+      "sha256": "20e892f0012b2353d1c82acd99634bdc6813e667e1b419b1d0b0c6e039ce3556"
     },
     {
       "title": "Krog Street Market",
       "file": "shot-3-10.jpg",
-      "sha256": "4354be9288b526fadd1beb0e1b0ccf831b2fff46d6a5b87fd3705c6f3bce1992",
       "frame": 899,
       "seconds": 29.966666666666665,
       "cam": [
@@ -230,44 +229,49 @@
         -49,
         35,
         857
-      ]
+      ],
+      "sha256": "4354be9288b526fadd1beb0e1b0ccf831b2fff46d6a5b87fd3705c6f3bce1992"
     }
   ],
   "encoder": "ffmpeg version 9.0.1 Copyright (c) 2000-2026 the FFmpeg developers",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
-  "master": {
-    "video": {
-      "sha256": "65a9ff9590cedcddb6d8d57711f37ec33e3096a895686e86683499835d59d297",
-      "codec_name": "h264",
-      "codec_type": "video",
-      "width": 1920,
-      "height": 1080,
-      "avg_frame_rate": "30/1",
-      "duration": "30.000000",
-      "nb_read_frames": "900"
-    },
-    "checks": {
-      "distinctFrames": 900,
-      "minSSIM": 0.976067,
-      "meanSSIM": 0.9831097477777786
-    }
-  },
   "checks": {
     "distinctFrames": 900,
-    "minSSIM": 0.965864,
-    "meanSSIM": 0.9781890566666667,
-    "reference": "Lanczos reduction of each 1080p master frame to 720p"
+    "minSSIM": 0.976067,
+    "meanSSIM": 0.9831097477777786
   },
   "video": {
-    "sha256": "91f914290e012007df31c3fd12131359615974a9bd40aba41650ebb5c2a3882a",
+    "sha256": "65a9ff9590cedcddb6d8d57711f37ec33e3096a895686e86683499835d59d297",
     "codec_name": "h264",
     "codec_type": "video",
-    "width": 1280,
-    "height": 720,
+    "width": 1920,
+    "height": 1080,
     "avg_frame_rate": "30/1",
     "duration": "30.000000",
     "nb_read_frames": "900",
-    "file": "made-on-the-eastside.mp4",
-    "encoder": "libx264, slow, CRF 23, yuv420p, faststart"
+    "side_data_list": [
+      {}
+    ]
+  },
+  "preview": {
+    "tool": "scripts/eastside-preview.mjs",
+    "checks": {
+      "distinctFrames": 900,
+      "minSSIM": 0.965864,
+      "meanSSIM": 0.9781890566666678,
+      "reference": "Lanczos reduction of each 1080p master frame to 720p"
+    },
+    "video": {
+      "file": "made-on-the-eastside.mp4",
+      "sha256": "91f914290e012007df31c3fd12131359615974a9bd40aba41650ebb5c2a3882a",
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "nb_read_frames": "900",
+      "duration": "30.000000",
+      "avg_frame_rate": "30/1",
+      "encoder": "libx264, slow, CRF 23, yuv420p, faststart"
+    }
   }
 }

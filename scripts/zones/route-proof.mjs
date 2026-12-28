@@ -23,6 +23,17 @@ export function missingArt(paths, fallback, branches = false) {
   return [...locations, ...(branches ? sideLocations : []), ...(fallback ? [] : landmarks)].filter(name => !files.has(name + ".glb"));
 }
 
+// Only location packages are intercepted. Landmarks must still load on fallback.
+export function landmarksReady(state) {
+  return state?.loaded === true && state.failed === 0 && state.glb?.models === landmarks.length;
+}
+
+export function checkColdRide(files, counters, state) {
+  assert.deepEqual(missingArt(files.map(f => f.path), false), [], "Missing route art");
+  assert.ok(landmarksReady(state), "Incomplete landmarks");
+  for (const key of ["bonks", "falls", "respawns"]) assert.equal(counters[key], 0, key);
+}
+
 export function compareTracks(loaded, blocked) {
   assert.ok(loaded.length > 1 && loaded.length === blocked.length, "Incomplete fallback samples");
   let max = 0;
@@ -191,8 +202,6 @@ export async function runProof({ browser, open, skater, ride, distance, inventor
     result.blocked = [...blocked].sort();
   } else {
     await settle();
-    result.landmarks = await page.evaluate(() => window.__atl.level.landmarks);
-    if (!result.landmarks?.loaded || result.landmarks.failed) result.faults.push("landmark loading");
     files.push(...await inventory(page, requests));
     assert.ok(files.every(f => f.bytes > 0 && f.status === 200));
     assert.equal(files.filter(f => f.path.includes("/geo-mesh-worker-")).length, 1);
@@ -201,6 +210,8 @@ export async function runProof({ browser, open, skater, ride, distance, inventor
     result.families = Object.fromEntries(Object.entries(Object.groupBy(files, f => group(f.path)))
       .map(([key, rows]) => [key, rows.reduce((sum, f) => sum + f.bytes, 0)]).sort((a, b) => b[1] - a[1]));
   }
+  result.landmarks = await page.evaluate(() => window.__atl.level.landmarks);
+  if (!landmarksReady(result.landmarks)) result.faults.push("landmark loading");
   result.missing = missingArt(fallback ? result.blocked : files.map(f => f.path), fallback);
   if (result.missing.length) result.faults.push("missing art");
   if (errors.length) result.faults.push("browser errors");
@@ -249,6 +260,7 @@ export async function runBranches({ browser, open, skater, folder, plansFile }) 
     save();
   }
   await settle();
+  assert.ok(landmarksReady(await page.evaluate(() => window.__atl.level.landmarks)), "Incomplete landmarks");
   missing = missingArt([...requests.values()].filter(f => f.status === 200 && f.bytes).map(f => f.path), false, true);
   save();
   await page.close();

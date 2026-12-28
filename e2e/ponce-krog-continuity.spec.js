@@ -272,6 +272,7 @@ async function rideOne(page, plan, { folder = "shots", shots = true } = {}) {
   samples.push(endSample(samples[samples.length - 1], { tick: plan.ticks, position: finish, ...terminal }));
   const target = plan.target ?? plan.expected;
   const { breaks, summary } = rideBreaks(samples, { script: plan.script, expected: target });
+  if (summary.falls) breaks.push({ kind: "fall", detail: `The rider fell ${summary.falls} time(s).` });
   const packages = packageBreaks(log);
   for (const name of packages.failed) breaks.push({ kind: "package", tick: null, seconds: null, position: null, yaw: null, detail: `The package ${name} failed to load.` });
   // A package that started to load and is not ready at the end is also a break.

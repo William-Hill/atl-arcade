@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareTracks, crossesBack, missingArt, proofTrack, selectBranches } from "./route-proof.mjs";
+import { checkColdRide, landmarksReady, compareTracks, crossesBack, missingArt, proofTrack, selectBranches } from "./route-proof.mjs";
 
 const track = (...values) => values.map((z, i) => ({ tick: i * 5, position: [1, 2, z] }));
 
@@ -12,6 +12,21 @@ describe("deployed Eastside evidence (#477)", () => {
     paths[0] = paths[1];
     expect(missingArt(paths, false)).toEqual([expected[0]]);
     expect(missingArt([], true)).toHaveLength(30);
+  });
+  it("rejects a cold finish with unrequested art or a recovered fall", () => {
+    const files = missingArt([], false).map(name => ({ path: "/assets/" + name + "-12345678.glb" }));
+    const counters = { bonks: 0, falls: 0, respawns: 0 };
+    const state = { loaded: true, failed: 0, glb: { models: 8 } };
+    checkColdRide(files, counters, state);
+    expect(() => checkColdRide(files.slice(1), counters, state)).toThrow(/Missing route art/);
+    expect(() => checkColdRide(files, { ...counters, falls: 1 }, state)).toThrow(/falls/);
+  });
+  it("requires all landmarks even when location loads are deliberately blocked", () => {
+    const state = { loaded: true, failed: 0, glb: { models: 8 } };
+    expect(landmarksReady(state)).toBe(true);
+    for (const bad of [null, { ...state, failed: 1 }, { ...state, loaded: false }, { ...state, glb: { models: 7 } }]) {
+      expect(landmarksReady(bad)).toBe(false);
+    }
   });
   it("only counts a turn after crossing the boundary and returning", () => {
     expect(crossesBack(track(-285, -275, -290), -275)).toBe(false);

@@ -6,6 +6,7 @@ import baseline from "../../reports/eastside-baseline/replay.json" with { type: 
 import { createLevelEnv } from "../../src/level/ground.js";
 import { followLineScript, projectOnLine } from "../../src/playtest/trail-script.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
+import { checkColdRide } from "./route-proof.mjs";
 import { frameStats } from "../perf-lib.mjs";
 import { level } from "./eastside-zone-6/geometry.mjs";
 
@@ -195,13 +196,13 @@ async function benchmark(browser, skater) {
   const results = {};
   for (const { name, script, start, expected } of rides) {
     console.log("Starting", name);
-    const { positions, times, finish, events } = await page.evaluate(async ({ script, start }) => {
+    const { positions, times, finish, counters, events } = await page.evaluate(async ({ script, start }) => {
       __atl.recorder.start(1);
       __atl.fps.start();
       const finish = await __atl.runScript(script, start);
       const times = __atl.fps.stop();
       const positions = __atl.recorder.stop().map(s => s.skater);
-      return { positions, times, finish: finish.position, events: __atl.events };
+      return { positions, times, finish: finish.position, counters: finish.stats, events: __atl.events };
     }, { script, start });
     assert.equal(positions.length, times.length);
     let ms = 0;
@@ -221,12 +222,14 @@ async function benchmark(browser, skater) {
     const bytes = files.reduce((n, f) => n + f.bytes, 0);
     const bodyBytes = files.reduce((n, f) => n + f.bodyBytes, 0);
     const stats = frameStats(times);
-    results[name] = { stats, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
+    const landmarks = await page.evaluate(() => window.__atl.level.landmarks);
+    results[name] = { stats, counters, landmarks, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
       over50: times.filter(t => t > 50).length, over100: times.filter(t => t > 100).length,
       worst: frames.toSorted((a, b) => b.dt - a.dt).slice(0, 10) };
     console.log(name, stats, { bytes, bodyBytes, settleMs }, finish, expected, errors);
     save(skater + "-" + name + "-frames", frames);
     save(skater + "-bench", { meta, results, errors, files });
+    checkColdRide(files, counters, landmarks);
     assert.ok(Math.hypot(...finish.map((v, i) => v - expected[i])) < 0.5);
   }
   await page.close();

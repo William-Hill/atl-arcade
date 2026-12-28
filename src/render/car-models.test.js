@@ -4,6 +4,7 @@ import {
   CAR_LOD_DISTANCES,
   MAX_STEER,
   carLodFor,
+  carModelOptions,
   lampLayout,
   lampLevels,
   createCarModelView,
@@ -144,6 +145,19 @@ describe("car models", () => {
     const distances = { lod0: 10, lod1: 20, lod2: 30 };
     expect(carLodFor(15, { distances })).toBe(1);
     expect(carLodFor(25, { distances })).toBe(2);
+  });
+
+  it("keeps rigged wheels nearby on phone and leaves desktop LOD distances intact", () => {
+    const phone = carModelOptions("phone");
+    expect(phone.lod0).toBe(false);
+    expect(carLodFor(0, phone)).toBe(1);
+    expect(carLodFor(17.99, phone)).toBe(1);
+    expect(carLodFor(18, phone)).toBe(2);
+    expect(carLodFor(79.99, phone)).toBe(2);
+    expect(carLodFor(80, phone)).toBe(-1);
+    expect(carLodFor(18, carModelOptions("high"))).toBe(0);
+    expect(carLodFor(18, carModelOptions("low"))).toBe(1);
+    expect(carLodFor(100, carModelOptions("low"))).toBe(2);
   });
 
   it("falls back to the nearest loaded level, the more detailed first", () => {

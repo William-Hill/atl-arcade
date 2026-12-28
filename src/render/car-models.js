@@ -38,6 +38,17 @@ export const CAR_LOD_URL = new URL(
 // lod2, the kit cars of src/render/car-view.js beyond.
 export const CAR_LOD_DISTANCES = { lod0: 25, lod1: 70, lod2: 140 };
 
+// On phone retain the rigged wheels close up, use the shared static GLB
+// down the street, then the existing kit cars to the same draw distance.
+// Use the resolved tier so automatic phone detection and saved settings
+// choose the same models as an explicit ?quality=phone (#765).
+export function carModelOptions(quality) {
+  if (quality === "phone") {
+    return { lod0: false, distances: { lod0: 0, lod1: 18, lod2: 80 } };
+  }
+  return { lod0: quality !== "low", distances: CAR_LOD_DISTANCES };
+}
+
 // Pure: the GLB LOD (0, 1, 2) for a car `distance` m away, or -1 past the
 // LOD2 band. Without LOD0 (the low tiers) LOD1 draws the near cars too.
 export function carLodFor(
@@ -57,15 +68,6 @@ export function nearestLevel(levels, lod) {
     if (levels[lod + d]) return lod + d;
   }
   return -1;
-}
-
-// Whether the page asked for a low tier (?quality=low|phone): those skip the
-// 1024 px LOD0 GLBs and draw LOD1 near.
-function lowTierParam() {
-  const q = new URLSearchParams(globalThis.location?.search ?? "").get(
-    "quality",
-  );
-  return q === "low" || q === "phone";
 }
 
 const WHEELS = ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"];
@@ -168,11 +170,11 @@ export function vehicleLod2(kind, scene) {
   };
 }
 
-// Loads { kind: { lod0, lod1, lod2 } }. lod0: false (the default on
-// ?quality=low|phone) skips the 1024 px rigged GLBs.
+// Loads { kind: { lod0, lod1, lod2 } }. lod0: false on the
+// phone and low tiers skips the 1024 px rigged GLBs.
 export async function loadCarModels(
   kinds = Object.keys(CAR_MODEL_URLS),
-  { lod0 = !lowTierParam() } = {},
+  { lod0 = true } = {},
 ) {
   const loader = new GLTFLoader().register(budgetPlugin).setDRACOLoader(getDracoLoader());
   const want = kinds.filter((k) => CAR_MODEL_URLS[k]);

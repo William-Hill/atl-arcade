@@ -40,7 +40,7 @@ async function aimAtParkedRow(page) {
     const fz = -Math.sin(car.yaw);
     window.__atl.setFixedCamera(car.x - fx * 20, car.y + 3.5, car.z - fz * 20, car.x + fx * 15, car.y + 0.6, car.z + fz * 15);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    return { row: row(car) + 1, drawn: cars.drawn, lod0: cars.lod0, triangles: cars.triangles, calls: window.__atl.rendererInfo.calls, frameTriangles: window.__atl.rendererInfo.triangles };
+    return { row: row(car) + 1, drawn: cars.drawn, lod0: cars.lod0, models: cars.models, triangles: cars.triangles, calls: window.__atl.rendererInfo.calls, frameTriangles: window.__atl.rendererInfo.triangles };
   });
 }
 
@@ -103,8 +103,16 @@ test.describe("phone", () => {
     // look and loads the page again (#246). That reload came during the
     // screenshot and the screenshot did not end (#519).
     await open(page, "view=fixed&skater=capsule&quality=phone&governor=0");
+    // #765: the kit cars cost much less while the GLBs stream. Wait for
+    // the model view, then verify the measured row actually draws GLBs.
+    await page.waitForFunction(() => {
+      const models = window.__atl.cars.models;
+      return models.error || models.drawn !== undefined;
+    }, null, { timeout: 60000 });
     const shot = await aimAtParkedRow(page);
     console.log(`phone street view: ${JSON.stringify(shot)}`);
+    expect(shot.models.error).toBeUndefined();
+    expect(shot.models.drawn).toBeGreaterThanOrEqual(3);
     expect(shot.lod0).toBeGreaterThanOrEqual(3);
     // The cars add a small part of the phone frame.
     expect(shot.triangles).toBeLessThan(15000);

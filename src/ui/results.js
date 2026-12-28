@@ -142,7 +142,7 @@ export function createResults(parent, { storage = null, title = "", onReplay = (
     renderBoard(client.local, client.localRank, client.storage ? "This device" : "This session");
     const receipt = await submission;
     if (receipt.offline || shown !== result) return;
-    const top = await client.fetchTop();
+    const top = await client.fetchTop(receipt.rank);
     if (top.offline || shown !== result) return;
     // The board can change between POST and GET. Never attribute someone
     // else's row to the player if the receipt no longer matches.

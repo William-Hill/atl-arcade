@@ -3,8 +3,15 @@
 // server without pointing at the unrelated Rush prize board.
 const LIMIT = 10;
 const validScore = (score) => Number.isSafeInteger(score) && score >= 0;
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return false;
+  // Date.parse silently rolls February 30 into March. Compare the calendar
+  // part separately so a valid timezone offset can still cross midnight.
+  const day = value.slice(0, 10);
+  return Number.isFinite(Date.parse(value)) && new Date(day).toISOString().startsWith(day);
+}
 const validEntry = (e) => e && typeof e.initials === "string" && /^[A-Z]{3}$/.test(e.initials) && validScore(e.score) &&
-  typeof e.createdAt === "string" && Number.isFinite(Date.parse(e.createdAt));
+  validDate(e.createdAt);
 const byScore = (a, b) => b.score - a.score || Date.parse(a.createdAt) - Date.parse(b.createdAt);
 const ranked = (entries) => entries.slice(0, LIMIT).map(({ initials, score, createdAt }, i) => ({ initials, score, createdAt, rank: i + 1 }));
 
@@ -71,11 +78,14 @@ export class LeaderboardClient {
     return { rank: localRank, qualifiedForBoard: rank <= LIMIT, offline: true };
   }
 
-  async fetchTop() {
+  async fetchTop(submittedRank = 0) {
     if (this.base) {
       try {
         const { entries } = await this.request("GET");
-        if (Array.isArray(entries) && entries.length <= LIMIT && entries.every(validEntry)) {
+        // An outside-top-ten receipt requires a full board, even when the
+        // GET is served by a stale replica. Keep the local board otherwise.
+        if (Array.isArray(entries) && entries.length >= Math.min(submittedRank, LIMIT) &&
+            entries.length <= LIMIT && entries.every(validEntry)) {
           return { entries: ranked(entries.sort(byScore)), offline: false };
         }
       } catch { /* Fall back to the device's board. */ }

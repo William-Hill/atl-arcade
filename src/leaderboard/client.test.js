@@ -79,6 +79,21 @@ it.each([
   expect(top.entries[0].score).toBe(500);
 });
 
+it.each(["0", "2026-02-30T00:00:00Z"])("rejects malformed date %s locally and online", async (createdAt) => {
+  const entries = [{ initials: "NIA", score: 99, createdAt }];
+  const storage = localStorageStub();
+  const client = new LeaderboardClient({ level, storage, base, fetcher: async () => response({ entries }) });
+  storage.setItem(client.key, JSON.stringify(entries));
+  expect(client.readLocal()).toEqual([]);
+  expect(await client.fetchTop()).toEqual({ offline: true, entries: [] });
+});
+
+it("keeps the saved score when a rank outside the top ten returns an incomplete board", async () => {
+  const client = new LeaderboardClient({ level, base, fetcher: async () => response({ rank: 11, entries: [] }) });
+  const receipt = await client.submit("MAR", 50);
+  expect(await client.fetchTop(receipt.rank)).toMatchObject({ offline: true, entries: [{ score: 50 }] });
+});
+
 it("keeps each receipt's offline rank if requests resolve out of order", async () => {
   const waiting = [];
   const client = new LeaderboardClient({level, base, fetcher: () => new Promise(resolve => waiting.push(resolve))});

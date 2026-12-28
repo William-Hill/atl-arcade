@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser. Keep the source Draco streams for the depth-sensitive meshes listed in RETAIN_GRID (#762).",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "inman-village.glb": {
-      "sha256": "1368076dea14c02b1c91d4f618ab0d6383bd5ade91497c1cb9e363f23a340ce7",
+      "sha256": "25700d1dbd6b180d795d1c5bbdb8454a2bedf01160faf75dba58c7adffc96a2c",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone-6/inman-village.glb",

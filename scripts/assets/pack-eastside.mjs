@@ -59,6 +59,26 @@ function targetBits(name, extent) {
   return PLANTS.test(name) ? Math.min(14, bits) : bits;
 }
 
+// These surfaces are only millimetres apart in the source exports (#762).
+// Retain the original Draco streams for both sides of each affected pair.
+// A second encode can move a joint through the paving, flatten a narrow
+// sawcut or reverse a small triangle on the Zone 3 shoulder.
+const RETAIN_GRID = new Set([
+  "Trail_Zone1 pale brushed concrete",
+  "Trail_Zone1 recessed control joints",
+  "Trail_Zone3 aggregate",
+  "Trail_Highland center sawcut",
+  "Trail_Zone5 concrete scoring",
+  "Trail_Zone5 Dobbs weathered concrete",
+  "Trail_Zone6 concrete scoring",
+  "Trail_Zone6 Inman weathered concrete",
+  "Trail_Z7 cast sidewalk",
+  "Trail_Z7 control joints",
+  "Trail_Z7 crossing bars",
+  "Trail_Z7 crossing table",
+  "Trail_Z7 tactile plates",
+]);
+
 // The bits of the grid that a decoded attribute array is on: the extent over
 // the smallest step between two values on one axis.
 function gridBits(array, size, extent) {
@@ -97,6 +117,7 @@ async function geometry(bytes, stats) {
   const wanted = new Map();
   for (const [i, mesh] of json.meshes.entries()) {
     assert.equal(mesh.name, meshes[i].getName());
+    if (RETAIN_GRID.has(mesh.name)) continue;
     for (const [j, prim] of meshes[i].listPrimitives().entries()) {
       const position = prim.getAttribute("POSITION");
       const extent = extentOf(position);
@@ -315,10 +336,13 @@ for (const { file, json, views, images, input } of packages) {
 }
 
 for (const [folder, files] of provenance) {
+  const preservesDepth = packages.some(({ file, json }) =>
+    path.dirname(file) === folder && json.meshes.some(mesh => RETAIN_GRID.has(mesh.name)));
   const record = {
-    date: "2026-12-20",
+    date: preservesDepth ? "2026-12-27" : "2026-12-20",
     tool: "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-    prompt: "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
+    prompt: "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser."
+      + (preservesDepth ? " Keep the source Draco streams for the depth-sensitive meshes listed in RETAIN_GRID (#762)." : ""),
     credits: "Original artists, references and licenses in the input provenance files below.",
     files,
   };

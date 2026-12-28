@@ -49,12 +49,13 @@ function area(soup) {
 }
 
 const round = (n, digits = 1) => Number(n.toFixed(digits));
-const report = [];
-for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path)).sort()) {
+// The same depth probe checks both the authored export and the ride variant.
+export async function packageGaps(file) {
+  const report = [];
   const doc = await io.read(file);
   const nodes = doc.getRoot().listNodes().filter((node) => node.getMesh());
   const decals = nodes.filter((node) => isGroundDecal(node.getName()));
-  if (!decals.length) continue;
+  if (!decals.length) return report;
   const pavement = nodes.filter((node) => isPavement(node.getName()));
   const grid = triangleGrid(pavement.map(triangles));
   for (const node of decals) {
@@ -62,7 +63,7 @@ for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path
     const gaps = decalGaps(soup, grid).map((g) => g * 1000);
     const at = (f) => (gaps.length ? round(gaps[Math.floor((gaps.length - 1) * f)]) : null);
     report.push({
-      file: file.replace("assets/landmarks/", ""),
+      file: file.replace(/^assets\/(landmarks|eastside)\//, ""),
       mesh: node.getName(),
       // The side that the loader gives it. The loader tests a sample of
       // the triangles, so this field uses the same sample. The gap
@@ -76,5 +77,13 @@ for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path
       gapMm: { min: at(0), p10: at(0.1), median: at(0.5), p90: at(0.9), max: at(1) },
     });
   }
+  return report;
 }
-process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+
+if (import.meta.main) {
+  const report = [];
+  for (const file of files("assets/landmarks").filter((path) => PACKAGES.test(path)).sort()) {
+    report.push(...await packageGaps(file));
+  }
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+}

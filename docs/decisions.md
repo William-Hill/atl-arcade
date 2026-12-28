@@ -5861,3 +5861,9 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 ## 2026-12-27 — Wait for the expected Zone 3 art (#763)
 
 A reset can leave every package idle until the next frame. Check for the specific packages visible at each stop to reach ready, then let active loads finish. Already prefetched packages qualify. Both the mesh inspection and the ride setup use the same condition. Keep the existing geometry checks and all four package assertions.
+
+## 2026-12-27 — Preserve the source precision of thin Eastside surfaces (#762)
+
+After the package readiness fix, the original Zone 3 corridor still had one flipped aggregate face. A 5 mm position grid can also move a joint across the paving or collapse a sawcut. Drawing paint higher cannot restore dropped triangles. Retain the original Draco streams on the affected meshes and their supports in seven ride packages. Use the existing compression policy elsewhere. Ground, collision geometry, test tolerances and the 34 MB cap stay unchanged.
+
+The regression compares packed and authored triangle counts, pavement coverage, decal side and above/below counts. It preserves the six original Krog crossing samples under the sidewalk. The independent browser checks still measure maximum burial depth, the ordering of the joints and plates, and the mesh normals.

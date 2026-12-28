@@ -300,6 +300,7 @@ export function createPedModels({ prepare = null, count = PED_MODEL_COUNT.high, 
   return {
     group,
     ready,
+    get bakedCrowd() { return crowdView?.group; },
     // The trail uses its own actors, sharing the decoded rigs, clips,
     // outfit textures and LOD selection with the pedestrian pool.
     rig,

@@ -5993,3 +5993,17 @@ Enable `residency=1` only on Eastside PBR at phone quality when bitmap resizing 
 Run `node scripts/residency-check.mjs` with `--peak`, `--views` and `--ride` separately, pointing DETAIL_URL at the production preview. The first samples the populated 11-stop trip including a return. The second matches poses, cameras and collision counts with the HUD visible on return. The last times a populated turn across the streaming boundary in both directions. Append `--effects` only for a build containing the four optional visual effects. The harness verifies those switches so an unsupported build cannot silently stand in for the study. Run `node scripts/residency-route.mjs` separately for the 2 km held-clock replay. The standard phone performance budget stays unchanged.
 
 On Chromium 153 and Metal phone emulation, the 11-stop peak fell from 845.7 to 370.9 MiB and returned at 361.5 MiB with all 30 packages. The standalone continuous replay peaked at 379.3 MiB. A separate local build carrying the four study effects peaked at 844.6 MiB off and 369.9 MiB on, returning at 360.4 MiB. The phone and desktop captures matched positions, ground IDs and live collider counts. The images were captured after streaming settled. The return jump on the standalone build showed about 0.7 s between the first and last observed texture work. These are scene estimates on a desktop GPU. Actual device memory and transient image quality remain unverified.
+
+## 2026-12-27 · Combine visible Eastside ground draws on phone (#785)
+
+Enable `drawpack=1` on the Eastside phone PBR follow view. Leave it off by default and skip far terrain, isometric views and incompatible tiles. Combine the static surface attributes once. Rebuild a single draw index from the existing visibility, layer and frustum decisions. Ground culling and the level retain their original tile handles. The batch uses the same material, shadow reception and depth settings. Neither collision nor streamed pavement reads its draw index.
+
+Use `node scripts/residency-check.mjs --views --drawpack` and `--peak --drawpack` against the production preview. Both sides enable residency. Five matched phone views saved 15 to 23 calls each without changing their triangle counts. Both 11-stop runs peaked at 370.9 MiB and finished at 361.5 MiB. Dense stops such as Ford Factory still exceeded 125 draws. Removing the flag restores separate tile draws.
+
+## 2026-12-27 · Skip invisible ground and crowd triangles on phone (#786)
+
+Keep this inside the opt-in Eastside phone PBR `drawpack=1` experiment. Add `trianglepack=0` to isolate the ground batching from #785. Reject a terrain triangle only when all three vertices lie outside the same frustum plane with a 5 cm margin. Leave asset detail, distance rules, streamed materials, overlays and simulation intact.
+
+For posed pedestrian batches on the single-sample path without shadows, retain a triangle if any visible walker using that pose could cover a sample. Keep ambiguous edges and triangles at the eye plane. Restore original indices when a pose stops contributing or the pass is disabled. The CPU cost of coverage testing is a tradeoff for the geometry savings.
+
+Run the focused `e2e/phone-crowd.spec.js` and the production `scripts/residency-check.mjs` views and peak checks with `--triangles`. All ten held frames in the local Metal test had identical RGBA samples. Five phone frames saved 69,908 to 122,872 triangles each. The desktop control retained its counts. This sample does not establish fidelity on every device or route.

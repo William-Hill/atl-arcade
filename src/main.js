@@ -538,6 +538,9 @@ const defer = {
   }),
 };
 const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : createLevelView(level);
+const phoneDraw = params.get("drawpack") === "1" && eastsidePhoto && quality === "phone" && !farTerrain && params.get("view") !== "iso"
+  ? (await import("./render/phone-draw.js")).createPhoneDraw(levelView.root, { triangles: params.get("trianglepack") !== "0" && !tier.shadows })
+  : null;
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -1085,11 +1088,12 @@ function labelPostPasses() {
   }
 }
 labelPostPasses();
-function draw() {
+function draw(trim = phoneDraw?.info.trimming) {
   const player = skaterView.model;
   player?.updateDetail?.(camera, player.root);
   renderer.info.reset();
   drawSplit?.begin();
+  phoneDraw?.update(camera, post?.sceneTarget, pedModels?.bakedCrowd, trim);
   if (post) post.render();
   else renderer.render(scene, camera);
   drawSplit?.end();
@@ -2308,6 +2312,15 @@ window.__atl = {
   get frameReadout() {
     return frameReadout ? readoutStats(frameReadout) : null;
   },
+  ...(import.meta.env.DEV ? {
+    // Draw the held frame twice without advancing the rider or crowd.
+    redrawTriangles(enabled) {
+      if (!captureClock) throw Error("Hold the capture clock before comparing triangles");
+      draw(enabled && phoneDraw?.info.trimming);
+      return phoneDraw?.info.crowd ?? null;
+    },
+  } : {}),
+  get phoneDraw() { return phoneDraw?.info ?? null; },
   get residency() { return phoneResidency?.info ?? null; },
   // An estimate of the GPU memory of the scene's textures (src/perf/texture-memory.js).
   get textureMemory() {

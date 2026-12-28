@@ -4,6 +4,9 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 // Use --effects only on a build containing the separate visual study.
+// For ground batching, keep residency enabled in both runs.
+const triangles = process.argv.includes("--triangles");
+const drawpack = triangles || process.argv.includes("--drawpack");
 const effects = process.argv.includes("--effects");
 const root = (process.env.RESIDENCY_OUT ?? "reports/residency") + "/";
 mkdirSync(root, { recursive: true });
@@ -57,7 +60,9 @@ async function run(device, variant) {
     "?level=beltline&look=pbr&run=free&skater=nia&seed=123&npcseed=1&governor=0&intro=0&teach=0&buildin=0&facts=offline&mute=1&wind=0&camfx=0&date=06-21&weather=clear&time=12&quality=" +
     quality +
     (effects ? "&canopy=1&pavement=1&fronts=1&bounce=1" : "") +
-    (enabled ? "&residency=1" : "") +
+    (drawpack || enabled ? "&residency=1" : "") +
+    (drawpack && (triangles || enabled) ? "&drawpack=1" : "") +
+    (drawpack && !(triangles && enabled) ? "&trianglepack=0" : "") +
     (mode === "views" ? "&capture=1&cars=0&npcs=0&peds=0&skaters=0" : "&perf=1");
   await p.goto(base + params);
   if (mode === "peak")
@@ -82,9 +87,11 @@ async function run(device, variant) {
   const meta = await p.evaluate(() => {
     const a = __atl,
       c = document.querySelector("#stage");
-    return { gpu: a.gpu, render: a.render, canvas: [c.width, c.height], flags: a.detailStudy, active: !!a.residency };
+    return { gpu: a.gpu, render: a.render, canvas: [c.width, c.height], flags: a.detailStudy, packed: !!a.phoneDraw, trimming: !!a.phoneDraw?.trimming, active: !!a.residency };
   });
-  assert.equal(meta.active, phone && enabled);
+  assert.equal(meta.active, phone && (drawpack || enabled));
+  assert.equal(meta.packed, phone && drawpack && (triangles || enabled));
+  assert.equal(meta.trimming, phone && triangles && enabled);
   assert.equal(meta.render.quality, quality);
   if (effects) assert.deepEqual(meta.flags, { canopy: true, pavement: true, fronts: true, bounce: true });
   const row = { device, variant, params, meta, errors, frames: {} };
@@ -190,6 +197,7 @@ async function run(device, variant) {
             },
             draw: a.rendererInfo,
             manager: a.residency,
+            batch: a.phoneDraw,
             packages: packages.sort(),
             failed: a.level.landmarks.failed,
             mb: memory.MB,
@@ -235,7 +243,7 @@ try {
         const ref = ctrl.frames[name];
         if (mode === "views") assert.deepEqual(f.pose, ref.pose);
         assert.deepEqual(f.packages, ref.packages);
-        if (mode === "peak" && r.variant === "after") assert.ok(f.peak < 400, name + " at " + f.peak);
+        if (mode === "peak" && (drawpack || r.variant === "after")) assert.ok(f.peak < 400, name + " at " + f.peak);
       }
   }
   console.log("Matched", results.length, "runs");

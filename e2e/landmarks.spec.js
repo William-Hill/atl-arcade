@@ -183,10 +183,20 @@ test.describe("the rides are valid in the pure simulation", () => {
 // Accumulate consecutive repeats so a longer pause still fails (#764).
 function longestStallMs(frames) {
   let advanced = frames[0];
+  let repeating = false;
   let longest = 0;
   for (const frame of frames.slice(1)) {
-    if (frame.tick > advanced.tick) advanced = frame;
-    else longest = Math.max(longest, frame.t - advanced.t);
+    const ticks = frame.tick - advanced.tick;
+    if (ticks > 0) {
+      // Include the frame that ends a repeat. Credit the time actually
+      // simulated so a slow draw that catches up is not a paused game.
+      if (repeating) longest = Math.max(longest, frame.t - advanced.t - ticks * FIXED_DT * 1000);
+      advanced = frame;
+      repeating = false;
+    } else {
+      longest = Math.max(longest, frame.t - advanced.t);
+      repeating = true;
+    }
   }
   return longest;
 }
@@ -194,6 +204,9 @@ function longestStallMs(frames) {
 test("the Found banner pause check accepts early frames and detects a stalled clock", () => {
   const trace = [{ t: 0, tick: 1 }, { t: 8, tick: 1 }, { t: 16.7, tick: 2 }, { t: 25, tick: 2 }];
   expect(longestStallMs(trace)).toBeLessThanOrEqual(FIXED_DT * 1000);
+  const repeat = trace.slice(0, 2);
+  expect(longestStallMs([...repeat, { t: 100, tick: 2 }])).toBeGreaterThan(FIXED_DT * 1000);
+  expect(longestStallMs([...repeat, { t: 50, tick: 4 }])).toBeLessThanOrEqual(FIXED_DT * 1000);
   expect(longestStallMs([...trace, { t: 34, tick: 2 }])).toBeGreaterThan(FIXED_DT * 1000);
 });
 

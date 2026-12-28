@@ -5880,3 +5880,7 @@ In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hid
 ## 2026-12-27 · Wait for startup before counting skater choices (#769)
 
 Wait for the game ready signal before counting skater buttons in the shell. Keep the two-button count, selection state, model and URL checks.
+
+## 2026-12-27 · Separate held poses from continuous movement in the clip scorecard (#510)
+
+The grind controller snaps to the rail before the visible approach ends. Wait at least 0.35 seconds on the rail before pausing for a held pose. Refilm all six affected grinds for a new panel. Verify the requested player file on both cameras, then replay the approach, hold and recovery independently. The [review procedure](characters/clip-scorecard/review-510.md) preserves the original scores and requires fresh judgments for changed exports. No gameplay code or player assets change.

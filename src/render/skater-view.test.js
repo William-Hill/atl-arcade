@@ -462,3 +462,51 @@ it.each([90, 115, 130])("carries Push into compact Jam Groove without reversing 
     motion.transfer(dt);
   }
 });
+
+it("follows Jam Step simulation time when a long render frame drops a tick", () => {
+  const model = fakeModel();
+  const clip = model.animations.find(c => c.name === "dance_jamstep");
+  clip.userData.jamStepTrial = true;
+  clip.duration = 1.6;
+  clip.tracks.push(new THREE.NumberKeyframeTrack(".position[z]", [0, 1.6], [0, 1.6]));
+  const view = createSkaterView({ fxScale: 0 });
+  view.attachModel(model);
+  const roll = { ...spawn(0), speed: 6 };
+  view.respawn(roll);
+  const tick = 1 / 60;
+  const render = (i, elapsed) => {
+    const style = { clip: clip.name, time: (i % 56) * tick, duration: 120 / 130 };
+    view.sync({ ...roll, style, tick: i + 1 }, elapsed, { time: i * tick, bpm: 130 });
+    return model.root.position.z;
+  };
+  for (let i = 0; i < 28; i++) render(i, tick);
+  // Five physics steps were accepted during six ticks of wall time.
+  expect(render(32, 6 * tick)).toBeCloseTo(33 * 1.6 / 56, 6);
+  expect(render(32, 0)).toBeCloseTo(33 * 1.6 / 56, 6);
+  for (let i = 33; i <= 56; i++) render(i, tick);
+  expect(model.root.position.z).toBeCloseTo(1.6 / 56, 6);
+  view.freezePose(true);
+  expect(render(60, tick)).toBeCloseTo(1.6 / 56, 6);
+  view.freezePose(false);
+  expect(render(61, tick)).toBeCloseTo(6 * 1.6 / 56, 6);
+  expect(render(62, tick / 2)).toBeCloseTo(6.5 * 1.6 / 56, 6);
+  expect(render(62, tick / 2)).toBeCloseTo(7 * 1.6 / 56, 6);
+});
+
+it("orients Cross Step clearance with Nia while she turns from a backward roll", () => {
+  const model = fakeModel();
+  const angles = [];
+  model.clearCross = (_legs, _weight, angle) => angles.push(angle);
+  const view = createSkaterView({ fxScale: 0 });
+  view.attachModel(model);
+  const roll = { ...spawn(0.37), speed: 6, backward: true };
+  view.respawn(roll);
+  const pivot = view.group.getObjectByName("skater-facing");
+  expect(pivot.rotation.y).toBeCloseTo(Math.PI);
+  for (let i = 0; i < 20; i++) {
+    const style = { clip: "dance_crisscross", time: i / 60, duration: 1.2 };
+    view.sync({ ...roll, style, tick: i + 1 });
+    expect(angles.at(-1)).toBeCloseTo(roll.yaw + pivot.rotation.y);
+  }
+  expect(angles[0]).toBeGreaterThan(roll.yaw + Math.PI / 2);
+});

@@ -200,7 +200,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
       }
     }
     // Held Jam Step restarts its score clock on a whole simulation tick.
-    // Stretch only the generated trial to that interval, without seeking at each award.
+    // Stretch only the generated trial to that interval.
     const clip = next.getClip();
     if (clip.userData?.jamStepTrial && style?.duration > 0) {
       const ticks = Math.ceil((style.duration - 1e-6) / FIXED_DT);
@@ -738,6 +738,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
+        // The fixed stepper can drop time on a slow frame. Keep the generated
+        // Jam Step within the current scoring tick, including sub-frame draws.
+        // Back out the delta that mixer.update is about to add to this action.
+        if (!frozen && dt > 0 && state.style?.clip === anim.clip && current?.getClip().userData?.jamStepTrial) {
+          const advance = dt * timeScale * current.timeScale;
+          const start = state.style.time * current.timeScale;
+          const end = start + FIXED_DT * current.timeScale;
+          current.time = Math.min(Math.max(current.time, start) + advance, end) - advance;
+        }
         mixer.update(dt);
         if (rig) {
           // Frozen (for the tests): the layers hold their last values.
@@ -762,7 +771,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         // The offline stride eval can add a pose before the normal contact solve.
         if (stride && strideLayer) strideLayer({ state, stride, blend, lean, legs, saveBone, moveAnkle });
         if (model.clearCross && legs && !frozen && state.state === "rolling" && blend.weights.dance_crisscross) {
-          model.clearCross(legs, blend.weights.dance_crisscross, state.yaw, saveBone);
+          model.clearCross(legs, blend.weights.dance_crisscross, state.yaw + spin + facing, saveBone);
         }
         const ikReady = ikOn && legs && ground;
         let wheelClearance;

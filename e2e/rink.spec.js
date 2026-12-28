@@ -91,3 +91,21 @@ test("an opt-in Eastside finish leads to the rink", async ({ page }) => {
   await page.waitForURL(/level=rink/);
   await page.waitForFunction(() => window.__atl?.level.name === "rink", null, { timeout: 60000 });
 });
+
+test("blocked device storage keeps rink scores for the session", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage blocked", "SecurityError"); },
+    });
+  });
+  await page.goto("/?level=rink&look=toon&quality=low&mute=1");
+  await page.waitForFunction(() => window.__atl?.ready && window.__atl.frames > 5, null, { timeout: 90000 });
+  for (const count of [1, 2]) {
+    await page.evaluate(() => window.__atl.goals.setTimeLeft(0));
+    await expect(page.locator("#results-board [role=status]")).toContainText("This session", { timeout: 20000 });
+    await expect(page.locator("#results-board li")).toHaveCount(count);
+    await page.locator("#results-replay").click();
+    await expect(page.locator("#results")).toBeHidden();
+  }
+});

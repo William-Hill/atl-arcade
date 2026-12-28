@@ -6099,3 +6099,7 @@ The National Register record shows classrooms in the plans. Describe training as
 ## Krog crossing paint preview (#477, #615)
 
 Use `krogpaint=1` to split the affected Irwin–Krog crossing strip at the cast sidewalk edge on load. Only the covered portion rises 8 mm, leaving about 1 mm clearance. Raising the whole stripe would lift its exposed tips off the road. Keep the normal render path, source meshes, depth bias and ride surfaces unchanged.
+
+## 2026-12-28 · Test pedestrian yielding on Lake Avenue (#477, #615)
+
+Seed 3 put both skaters through the same walker's animated mesh on the Lake Avenue bend. The citywide sidewalk limit left only 0.5 m on either side of the line. In development, use `?dev=1&zone6=lake-yield` to let walkers on that route leave conversation or group formation and step aside for a moving rider. They use the mapped walk width or a walkable shoulder and check street props before moving. Ordinary play keeps the existing behavior. The crossing and Lake checks use the same combined circle radius of 0.65 m. Inspect animated meshes separately because limbs can extend beyond the circles.

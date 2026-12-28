@@ -491,6 +491,11 @@ it("follows Jam Step simulation time when a long render frame drops a tick", () 
   expect(render(61, tick)).toBeCloseTo(6 * 1.6 / 56, 6);
   expect(render(62, tick / 2)).toBeCloseTo(6.5 * 1.6 / 56, 6);
   expect(render(62, tick / 2)).toBeCloseTo(7 * 1.6 / 56, 6);
+  for (let i = 63; i < 111; i++) render(i, tick);
+  // The mixer has wrapped but the controller has not advanced yet.
+  expect(render(111, tick)).toBeCloseTo(0, 6);
+  expect(render(111, tick / 2)).toBeCloseTo(0, 6);
+  expect(render(112, tick / 2)).toBeCloseTo(0.5 * 1.6 / 56, 6);
 });
 
 it("orients Cross Step clearance with Nia while she turns from a backward roll", () => {

@@ -74,6 +74,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
   const actions = new Map();
   let anim = createAnimState();
   let current = null;
+  let jamStepDrawTime = 0;
   let faceState = createFaceState();
   let heldFace = null;
   // The procedural layers (#291): the bone rig, the layer state, and the body
@@ -203,6 +204,7 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
     // Stretch only the generated trial to that interval.
     const clip = next.getClip();
     if (clip.userData?.jamStepTrial && style?.duration > 0) {
+      jamStepDrawTime = 0;
       const ticks = Math.ceil((style.duration - 1e-6) / FIXED_DT);
       next.timeScale = clip.duration / (ticks * FIXED_DT);
     }
@@ -738,14 +740,15 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         applyLean();
         facing = stepFacing(facing, anim.facing, dt);
         pivot.rotation.y = facing;
-        // The fixed stepper can drop time on a slow frame. Keep the generated
-        // Jam Step within the current scoring tick, including sub-frame draws.
-        // Back out the delta that mixer.update is about to add to this action.
+        // Track the portion drawn within a simulation tick independently of
+        // the mixer's wrapped time. Extra draws at the seam must stay at zero.
+        if (state.tick !== previousTick) jamStepDrawTime = 0;
         if (!frozen && dt > 0 && state.style?.clip === anim.clip && current?.getClip().userData?.jamStepTrial) {
-          const advance = dt * timeScale * current.timeScale;
-          const start = state.style.time * current.timeScale;
-          const end = start + FIXED_DT * current.timeScale;
-          current.time = Math.min(Math.max(current.time, start) + advance, end) - advance;
+          jamStepDrawTime = Math.min(FIXED_DT, jamStepDrawTime + dt * timeScale);
+          const sample = (state.style.time + jamStepDrawTime) * current.timeScale;
+          const phase = sample >= current.getClip().duration - 1e-9 ? 0 : sample;
+          // The mixer advances the action once more before sampling its tracks.
+          current.time = phase - dt * timeScale * current.timeScale;
         }
         mixer.update(dt);
         if (rig) {

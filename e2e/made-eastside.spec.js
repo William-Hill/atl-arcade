@@ -121,8 +121,13 @@ for (const phone of [false, true]) {
       await map();
       await expect(panel.locator(".es-badge")).toBeVisible();
       expect(await progress()).toEqual(earned);
+      await page.waitForFunction(() => __atl.fullmap.state.draws > 0 && !__atl.fullmap.state.pulsing);
+      const draws = await page.evaluate(() => __atl.fullmap.state.draws);
       await action("Ride the mission again");
       expect(await progress()).toBeNull();
+      await press(page.locator("#fullmap-tab-map"));
+      await expect.poll(() => page.evaluate(() => __atl.fullmap.state.draws)).toBeGreaterThan(draws);
+      await press(page.locator("#fullmap-tab-mission"));
       await action("Start mission");
       expect((await progress()).visits).toEqual([]);
       expect(errors).toEqual([]);

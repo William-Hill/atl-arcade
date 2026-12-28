@@ -107,6 +107,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   let frame = null;
   let skater = null;
   let dirty = true;
+  let preview;
 
   const root = el("div", "fullmap", null);
   root.id = "fullmap";
@@ -664,8 +665,8 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       }
     }
 
-    if (mission?.preview) {
-      const [x, z] = mission.preview;
+    if (preview) {
+      const [x, z] = preview;
       const [tx, ty] = screenOf(x, groundAt(x, z), z);
       ctx.save();
       ctx.beginPath();
@@ -731,6 +732,13 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       skater = s;
       if (!state.open) return;
       syncSpots(performance.now());
+      // Replaying the itinerary changes the destination without changing
+      // the landmark icons. Repaint even when the player has not panned.
+      const next = mission?.preview;
+      if (next !== preview) {
+        preview = next;
+        dirty = true;
+      }
       const { w, h } = size();
       if (state.view && (canvas.width !== Math.round(w * Math.min(2, window.devicePixelRatio || 1)) || dirty || pulses.size > 0)) {
         dirty = false;

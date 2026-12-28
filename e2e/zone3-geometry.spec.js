@@ -36,8 +36,12 @@ const SOUTH_JOINT = [242.6878, -281.563];
 const ZONE = [180, 460, -345, 200];
 
 // The art packages of the zone, and a skater place that loads each one.
-const ART = ["ralph-mcgill", "corridor", "skatepark", "south-join"];
-const LOAD_AT = [[262, -257], [300, -60], [330, 120]];
+const LOAD_AT = [
+  { x: 262, z: -257, packages: ["ralph-mcgill", "corridor"] },
+  { x: 300, z: -60, packages: ["skatepark"] },
+  { x: 330, z: 120, packages: ["south-join"] },
+];
+const ART = LOAD_AT.flatMap(({ packages }) => packages);
 
 // Coplanar limits. A face pair is coplanar when the two planes are parallel
 // (normal dot over PARALLEL), every point of one face is within COPLANAR m of
@@ -489,11 +493,20 @@ test("the play surface: slope, steps, normals and duplicate base faces", async (
   expect(fresh, "play surface faults that are not in KNOWN").toEqual([]);
 });
 
+// The first poll can precede the frame that starts a load (#763).
+// Wait for each required package, including ones already prefetched.
+async function waitForArt(packages, timeout) {
+  await page.waitForFunction((names) => {
+    const status = window.__atl.level.zone3;
+    return names.every((name) => status[name] === "ready") && !Object.values(status).includes("loading");
+  }, packages, { timeout, polling: 500 });
+}
+
 test("the art meshes: flipped normals, duplicate and coplanar faces", async () => {
   test.setTimeout(900000);
-  for (const [x, z] of LOAD_AT) {
+  for (const { x, z, packages } of LOAD_AT) {
     await page.evaluate(([x, z]) => window.__atl.resetSkater([x, (window.__atl.level.sample(x, z)?.height ?? 23) + 0.1, z], 0), [x, z]);
-    await page.waitForFunction(() => Object.values(window.__atl.level.zone3).every((s) => s !== "loading"), null, { timeout: 300000, polling: 1000 });
+    await waitForArt(packages, 300000);
   }
   const status = await page.evaluate(() => window.__atl.level.zone3);
   step(`art ${JSON.stringify(status)}`);
@@ -804,7 +817,8 @@ test("rides through the south landing and the Willoughby turn, both directions",
     step(`ride ${name}: ${ride.meters.toFixed(1)} m, ${ride.planned.ticks} ticks`);
     // The art of the ride is in view before the ride starts.
     await page.evaluate(({ spawn }) => window.__atl.resetSkater(spawn.position, spawn.yaw), ride);
-    await page.waitForFunction(() => Object.values(window.__atl.level.zone3).every((s) => s !== "loading"), null, { timeout: 120000, polling: 500 });
+    const packages = name.startsWith("landing-") ? ["ralph-mcgill", "corridor"] : ["corridor", "skatepark"];
+    await waitForArt(packages, 120000);
     await page.evaluate(({ script, spawn }) => {
       const { THREE } = window.__z3;
       const scene = window.__atl.scene;

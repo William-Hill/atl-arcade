@@ -5909,6 +5909,16 @@ The grind controller snaps to the rail before the visible approach ends. Wait at
 
 Load a fresh skeleton before binding each dance mixer. Reusing the previous pose changed 71 of 128 measurement rows on 6f9ed649. The same inputs now give identical results in forward and reverse case order. Awards and returns to Coast stayed the same.
 
+## 2026-12-27 — Wait for the expected Zone 3 art (#763)
+
+A reset can leave every package idle until the next frame. Check for the specific packages visible at each stop to reach ready, then let active loads finish. Already prefetched packages qualify. Both the mesh inspection and the ride setup use the same condition. Keep the existing geometry checks and all four package assertions.
+
+## 2026-12-27 — Preserve the source precision of thin Eastside surfaces (#762)
+
+After the package readiness fix, the original Zone 3 corridor still had one flipped aggregate face. A 5 mm position grid can also move a joint across the paving or collapse a sawcut. Drawing paint higher cannot restore dropped triangles. Keep the source depth of the affected meshes and their supports in seven ride packages. Fourteen streams stay verbatim. For Inman paving, re-encode with no further position or UV quantization and 16-bit normals. The original streams cost 34,015,671 bytes on the #477 cold route. Repacking this one surface saves 37,381 Brotli bytes while preserving all 1,705 oriented triangles, vertex colors, positions and UVs. Use the existing compression policy elsewhere. Ground, collision geometry, test tolerances and the 34 MB cap stay unchanged.
+
+The regression compares packed and authored triangle counts, pavement coverage, decal side and above/below counts. It preserves the six original Krog crossing samples under the sidewalk. The independent browser checks still measure maximum burial depth, the ordering of the joints and plates, and the mesh normals.
+
 ## 2026-12-28 · Separate trail cost from the Glen Iris building (#775)
 
 Keep OpenCities in its separate trial build. Compare that build off/on/on/off

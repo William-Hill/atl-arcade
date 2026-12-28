@@ -1681,7 +1681,7 @@ const settingsMenu = createSettingsMenu({
   controls: remapScreen,
   tricks: { open: () => trickList.open() },
   // "Reset progress" and the notice when the storage fails (#220, E-5, E-8).
-  progress: landmarkTracker ? { saved: () => landmarkTracker.saved, onReset: () => { landmarkTracker.reset(); mission?.reset(); } } : null,
+  progress: landmarkTracker ? { saved: () => landmarkTracker.saved, onReset: () => landmarkTracker.reset() } : null,
   // The version button and "What is new" (#453). vite.config.js sets the
   // version from src/content/changelog.js; the list loads on open.
   version: typeof __GAME_VERSION__ === "string" ? __GAME_VERSION__ : null,

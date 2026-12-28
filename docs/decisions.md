@@ -6009,3 +6009,5 @@ Reuse the three Eastside mural designs for 5, 10 and 13 claimed spots. Keep earn
 Enable only with `?level=beltline&run=tour&mission=made-eastside` and the full map available. Reuse the three prepared landmark find zones, existing art and card sources. The gold destination points to a reachable approach, especially at Telephone Factory where the find point is on the trail. A visit stamps once per itinerary regardless of lifetime status or answer. Treat claims and their rewards independently. Keep questions in the paused map, give an active skate challenge priority, and store mission progress separately in the browser. No changes to world geometry or collision. Verify both viewports with `e2e/made-eastside.spec.js`.
 
 If a required stop, prepared find zone or story source is unavailable, omit the itinerary for that load. Ordinary Tour remains available and saved stamps survive. A missing optional challenge hint only hides that hint.
+
+Reset progress in Settings clears landmark finds, claims and run points. Keep mission stamps and answers until the player chooses “Ride the mission again” on the completed itinerary.

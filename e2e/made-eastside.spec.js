@@ -108,10 +108,19 @@ for (const phone of [false, true]) {
       await action("Keep skating");
       await expect(panel).toBeHidden();
       await expect(page.locator("#hud-goal")).not.toContainText("Eastside Explorer");
+      // Settings resets the landmark game only. The player chooses when
+      // to start a fresh itinerary from the completed mission itself.
+      const earned = await progress();
+      await press(page.locator("#settings-toggle"));
+      await press(page.locator("#settings-reset"));
+      await press(page.locator("#settings-reset-yes"));
+      await expect(page.locator("#settings-status")).toHaveText("Progress reset.");
+      expect(await progress()).toEqual(earned);
       await page.reload();
       await ready(page);
       await map();
       await expect(panel.locator(".es-badge")).toBeVisible();
+      expect(await progress()).toEqual(earned);
       await action("Ride the mission again");
       expect(await progress()).toBeNull();
       await action("Start mission");

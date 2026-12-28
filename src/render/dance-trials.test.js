@@ -7,7 +7,9 @@ describe("optional dance trials", () => {
       .map(name => Object.freeze({ name })));
     const model = { name:"marcus", animations };
     for (const flag of [null, "0", "unknown", "jamgroove"]) {
-      danceTrials(model,flag).forEach((clip,i) => expect(clip).toBe(animations[i]));
+      const clips = danceTrials(model, flag);
+      expect(clips).toHaveLength(animations.length);
+      for (const [i, original] of animations.entries()) expect(clips[i]).toBe(original);
     }
   });
 

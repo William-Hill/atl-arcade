@@ -141,7 +141,10 @@ try {
       const ff = spawnSync("ffmpeg",["-v","error","-y",...inputs,"-filter_complex_threads","1","-filter_complex",
         "[0:v][1:v]vstack,format=yuv420p,split[normal][slow];[slow]setpts=2*PTS[half];[normal][half]concat=n=2:v=1:a=0,fps=30",
         "-threads","2","-c:v","libx264","-crf","18","-preset","veryfast","-movflags","+faststart",dir+".mp4"],{encoding:"utf8"});
-      if (ff.status) throw Error(ff.stderr);
+      if (ff.error) throw ff.error;
+      if (ff.status !== 0) {
+        throw Error(`FFmpeg failed for ${key} (exit ${ff.status}, signal ${ff.signal}): ${ff.stderr}`);
+      }
     }
   }
 } finally { await browser.close(); }

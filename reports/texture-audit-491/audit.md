@@ -6,9 +6,9 @@
 
 | Item | Value |
 |---|---:|
-| Packages | 35 (19.01 MB of GLB) |
+| Packages | 35 (19.36 MB of GLB) |
 | Draws (one for each primitive) | 841 |
-| Triangles | 2,155,530 |
+| Triangles | 2,158,180 |
 | Materials in use | 793 |
 | Draws of sign letters (meshes named in capital letters) | 54, on 16 materials, 0 with a map |
 | Flat materials (a color, no map) | 601, on 648 draws |
@@ -36,8 +36,8 @@ Verdict of the script: do not pack (no-device-result, no-repeated-texture-after-
 
 | Package | KB | Draws | Flat materials / draws | Map materials / draws | Maps that repeat | Textures (shared) | Embedded KB | GPU MB | Atlas saves at most | Flat merge saves at most |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `eastside-zone-1/north-approaches.glb` | 253.4 | 23 | 21 / 21 | 2 / 2 | 2 | 3 (2) | 6.9 | 8.00 | 0 | 20 |
-| `eastside-zone-1/ponce-approaches.glb` | 139.5 | 11 | 9 / 10 | 1 / 1 | 1 | 2 (2) | 0.0 | 6.67 | 0 | 9 |
+| `eastside-zone-1/north-approaches.glb` | 270.2 | 23 | 21 / 21 | 2 / 2 | 2 | 3 (2) | 6.9 | 8.00 | 0 | 20 |
+| `eastside-zone-1/ponce-approaches.glb` | 142.6 | 11 | 9 / 10 | 1 / 1 | 1 | 2 (2) | 0.0 | 6.67 | 0 | 9 |
 | `eastside-zone-2/east.glb` | 180.4 | 10 | 7 / 7 | 3 / 3 | 3 | 5 (3) | 12.0 | 6.67 | 0 | 6 |
 | `eastside-zone-2/gateway.glb` | 204.9 | 35 | 28 / 30 | 5 / 5 | 5 | 6 (3) | 39.3 | 8.00 | 0 | 29 |
 | `eastside-zone-2/legacy-angier.glb` | 606.6 | 28 | 20 / 20 | 8 / 8 | 8 | 9 (7) | 9.8 | 12.00 | 0 | 19 |
@@ -46,19 +46,19 @@ Verdict of the script: do not pack (no-device-result, no-repeated-texture-after-
 | `eastside-zone-2/legacy-junction.glb` | 669.5 | 26 | 19 / 19 | 7 / 7 | 7 | 7 (6) | 11.9 | 9.33 | 0 | 18 |
 | `eastside-zone-2/park.glb` | 401.5 | 27 | 21 / 21 | 6 / 6 | 6 | 8 (4) | 44.7 | 9.38 | 0 | 20 |
 | `eastside-zone-2/west.glb` | 89.7 | 2 | 1 / 1 | 1 / 1 | 1 | 2 (2) | 0.0 | 2.67 | 0 | 0 |
-| `eastside-zone-5/dobbs.glb` | 428.2 | 23 | 14 / 14 | 9 / 9 | 9 | 17 (12) | 60.8 | 22.67 | 0 | 13 |
+| `eastside-zone-5/dobbs.glb` | 583.8 | 23 | 14 / 14 | 9 / 9 | 9 | 17 (12) | 60.8 | 22.67 | 0 | 13 |
 | `eastside-zone-5/west-blocks.glb` | 54.5 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
-| `eastside-zone-6/inman-village.glb` | 617.5 | 40 | 25 / 25 | 15 / 15 | 15 | 25 (12) | 71.9 | 33.33 | 0 | 24 |
+| `eastside-zone-6/inman-village.glb` | 773.5 | 40 | 25 / 25 | 15 / 15 | 15 | 25 (12) | 71.9 | 33.33 | 0 | 24 |
 | `eastside-zone-6/ladybird-grove.glb` | 217.8 | 17 | 10 / 10 | 7 / 7 | 7 | 13 (6) | 142.4 | 17.33 | 0 | 9 |
 | `eastside-zone-6/lake-avenue-east.glb` | 51.8 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
 | `eastside-zone-6/lake-avenue-mid.glb` | 48.7 | 2 | 0 / 0 | 2 / 2 | 2 | 6 (6) | 0.0 | 8.00 | 0 | 0 |
 | `eastside-zone-6/mariposa.glb` | 991.7 | 31 | 21 / 21 | 10 / 10 | 10 | 18 (1) | 214.3 | 24.00 | 0 | 20 |
-| `eastside-zone3/corridor.glb` | 372.7 | 15 | 12 / 12 | 3 / 3 | 3 | 7 (5) | 41.3 | 9.33 | 0 | 11 |
+| `eastside-zone3/corridor.glb` | 375.9 | 15 | 12 / 12 | 3 / 3 | 3 | 7 (5) | 41.3 | 9.33 | 0 | 11 |
 | `eastside-zone3/skatepark.glb` | 196.5 | 21 | 6 / 17 | 3 / 4 | 3 | 7 (6) | 6.7 | 9.33 | 0 | 16 |
 | `eastside-zone3/south-join.glb` | 82.6 | 9 | 6 / 6 | 3 / 3 | 3 | 7 (7) | 0.0 | 9.33 | 0 | 5 |
 | `eastside-zone4/bernina-south.glb` | 269.3 | 12 | 9 / 9 | 3 / 3 | 3 | 9 (7) | 70.5 | 12.00 | 0 | 8 |
 | `eastside-zone4/freedom-west.glb` | 18.1 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (2) | 3.1 | 4.00 | 0 | 0 |
-| `eastside-zone4/highland-current.glb` | 468.6 | 25 | 19 / 19 | 6 / 6 | 6 | 14 (6) | 189.8 | 18.67 | 0 | 18 |
+| `eastside-zone4/highland-current.glb` | 477.5 | 25 | 19 / 19 | 6 / 6 | 6 | 14 (6) | 189.8 | 18.67 | 0 | 18 |
 | `eastside-zone4/highland-landings.glb` | 49.0 | 6 | 4 / 4 | 2 / 2 | 2 | 6 (5) | 2.7 | 8.00 | 0 | 3 |
 | `eastside-zone4/south-trail.glb` | 47.0 | 3 | 1 / 1 | 2 / 2 | 2 | 6 (5) | 27.6 | 8.00 | 0 | 0 |
 | `freedom-south/freedom-south-pbr.glb` | 1294.4 | 27 | 21 / 24 | 3 / 3 | 3 | 9 (7) | 69.7 | 12.00 | 0 | 23 |
@@ -69,7 +69,7 @@ Verdict of the script: do not pack (no-device-result, no-repeated-texture-after-
 | `ponce-trial/ponce-trail.glb` | 3836.7 | 148 | 122 / 123 | 25 / 25 | 25 | 13 (0) | 1196.5 | 49.33 | 0 | 122 |
 | `ponce-trial/ralph-mcgill/ralph-mcgill-bridge.glb` | 1867.5 | 41 | 34 / 34 | 7 / 7 | 7 | 9 (2) | 899.5 | 40.00 | 0 | 33 |
 | `zone7/east-sidewalks.glb` | 30.9 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
-| `zone7/irwin-krog.glb` | 1142.4 | 38 | 26 / 29 | 9 / 9 | 9 | 15 (6) | 127.7 | 20.00 | 0 | 28 |
+| `zone7/irwin-krog.glb` | 1158.9 | 38 | 26 / 29 | 9 / 9 | 9 | 15 (6) | 127.7 | 20.00 | 0 | 28 |
 | `zone7/west-sidewalks.glb` | 14.9 | 1 | 0 / 0 | 1 / 1 | 1 | 3 (3) | 0.0 | 4.00 | 0 | 0 |
 
 ## Textures

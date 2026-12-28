@@ -1,10 +1,18 @@
 # Texture audit of the Eastside pilot packages (#491)
 
+## Current audit · 2026-12-28
+
+The [tables](audit.md) cover 35 packages at `866b4089` with 841 primitive draws and 175 distinct images. After excluding 39 shared images, 134 of the remaining 136 repeat on their meshes. Packing the two nonrepeating images into a conventional atlas would save **zero draws**. All 54 sign-letter draws use flat colors.
+
+Keep the existing materials. The physical phone profile (#476) is still outstanding. The audit counts primitives and inspects UVs. It cannot measure frame time or identify a phone bottleneck.
+
+## Original audit and follow-up
+
 > 2026-12-20, #477: `audit.md` and `audit.json` were made again after `scripts/assets/pack-eastside.mjs` removed the hidden meshes of zone 4 from the ride packages (841 draws, from 863). The numbers in this text are those of the first audit. The result does not change.
 
 Date: 2026-12-19. Source: the 35 GLB files in `assets/eastside` that the zone views load (the output of `scripts/assets/pack-eastside.mjs`, #620), which include the Ralph McGill bridge package and the three zone 3 packages.
 
-## Result
+### Original result
 
 **No atlas was made.** The audit found no compatible texture family to pack, and #476 has no device result that shows a texture cost.
 
@@ -15,7 +23,7 @@ node scripts/texture-audit.mjs           # writes audit.md and audit.json in thi
 node scripts/texture-audit.mjs --check   # fails if the tables are old
 ```
 
-The pure part is `src/perf/texture-audit.js` (Vitest: `src/perf/texture-audit.test.js`). The script reads each GLB with glTF Transform, decodes the Draco streams, and records each image (hash, size, bytes), each material (its maps) and each primitive (its material, triangles and UV box). The full tables are in `audit.md`: one line for each package and one line for each of the 182 images, with its uses, bytes, materials and draws.
+The pure part is `src/perf/texture-audit.js` (Vitest: `src/perf/texture-audit.test.js`). The script reads each GLB with glTF Transform, decodes the Draco streams, and records each image (hash, size, bytes), each material (its maps) and each primitive (its material, triangles and UV box). The full tables are in `audit.md`: one line for each package and one line for each distinct image, with its uses, bytes, materials and draws.
 
 ## Prerequisites (read on 2026-12-19)
 

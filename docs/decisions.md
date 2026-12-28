@@ -6083,3 +6083,7 @@ Verification. 33 client and goal unit tests passed. The existing goals suite and
 Shared Rink Finale links open a fresh run with both level=rink and rink=1. Add the F and K glyphs to the image renderer. Scores from shared links never enter the local board.
 
 A skater facing inward beside the boards could disappear behind spectators. The follow camera now treats the oval as a vertical boundary for camera rays only. The existing camera swing chooses a clear angle. Skater collision, board height, scoring and spectator placement stay unchanged. Check all four sides with the skater stopped and facing the center on desktop and portrait phone.
+
+## 2026-12-28 · Eastside material sources and texture audit (#106, #491)
+
+Record the painted murals, facade kit and separate toon and PBR ground sources in `docs/sources.md`. Keep the current packages. The refreshed audit finds zero draws to save by packing the two nonrepeating images left after shared maps are excluded. A physical phone profile (#476) is still needed to rank rendering costs.

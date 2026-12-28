@@ -11,7 +11,7 @@
  "packages": [
   {
    "file": "eastside-zone-1/north-approaches.glb",
-   "bytes": 259528,
+   "bytes": 276648,
    "draws": 23,
    "triangles": 35491,
    "materials": 23,
@@ -36,7 +36,7 @@
   },
   {
    "file": "eastside-zone-1/ponce-approaches.glb",
-   "bytes": 142872,
+   "bytes": 146000,
    "draws": 11,
    "triangles": 29292,
    "materials": 10,
@@ -261,9 +261,9 @@
   },
   {
    "file": "eastside-zone-5/dobbs.glb",
-   "bytes": 438508,
+   "bytes": 597772,
    "draws": 23,
-   "triangles": 45394,
+   "triangles": 45608,
    "materials": 23,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -311,9 +311,9 @@
   },
   {
    "file": "eastside-zone-6/inman-village.glb",
-   "bytes": 632364,
+   "bytes": 792080,
    "draws": 40,
-   "triangles": 71930,
+   "triangles": 72060,
    "materials": 40,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -436,7 +436,7 @@
   },
   {
    "file": "eastside-zone3/corridor.glb",
-   "bytes": 381692,
+   "bytes": 384880,
    "draws": 15,
    "triangles": 46595,
    "materials": 15,
@@ -561,9 +561,9 @@
   },
   {
    "file": "eastside-zone4/highland-current.glb",
-   "bytes": 479812,
+   "bytes": 488988,
    "draws": 25,
-   "triangles": 39502,
+   "triangles": 41808,
    "materials": 25,
    "sameMaterialSaves": 0,
    "letteringDraws": 0,
@@ -836,7 +836,7 @@
   },
   {
    "file": "zone7/irwin-krog.glb",
-   "bytes": 1169768,
+   "bytes": 1186732,
    "draws": 38,
    "triangles": 168299,
    "materials": 35,
@@ -1816,7 +1816,7 @@
    ],
    "materials": 21,
    "draws": 21,
-   "triangles": 28492,
+   "triangles": 28494,
    "tiles": true
   },
   {
@@ -3239,7 +3239,7 @@
    ],
    "materials": 2,
    "draws": 2,
-   "triangles": 3206,
+   "triangles": 3208,
    "tiles": true
   },
   {
@@ -4736,7 +4736,7 @@
    ],
    "materials": 18,
    "draws": 18,
-   "triangles": 20680,
+   "triangles": 20682,
    "tiles": true
   },
   {
@@ -5148,9 +5148,9 @@
  ],
  "totals": {
   "packages": 35,
-  "packageBytes": 19928920,
+  "packageBytes": 20297476,
   "draws": 841,
-  "triangles": 2155530,
+  "triangles": 2158180,
   "materials": 793,
   "flatMaterials": 601,
   "sameMaterialSaves": 48,

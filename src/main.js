@@ -967,6 +967,10 @@ if (camParam.length === 6 && camParam.every(Number.isFinite)) {
   const [sx, sy, sz] = level.spawn.position;
   camera.position.set(sx - 40, sy + 45, sz + 60);
   camera.lookAt(sx, sy, sz);
+} else if (level.rink && view === "fixed") {
+  // Look past the spawn along the floor from below the acoustic ceiling.
+  camera.position.set(-20, 6, 5);
+  camera.lookAt(-10, 1, 0);
 } else {
   camera.position.set(-6, 38, 44);
   camera.lookAt(0, 0, 2);

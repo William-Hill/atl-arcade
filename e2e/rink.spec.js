@@ -134,3 +134,13 @@ test("blocked device storage keeps rink scores for the session", async ({ page }
     await expect(page.locator("#results")).toBeHidden();
   }
 });
+
+test("the default fixed camera sits below the rink ceiling and inside the boards", async ({ page }, info) => {
+  await page.goto("/?level=rink&view=fixed&look=toon&mute=1&quality=low");
+  await page.waitForFunction(() => window.__atl?.ready && window.__atl.skaterModel.loaded && window.__atl.frames > 5);
+  const [x, y, z] = await page.evaluate(() => window.__atl.cameraPosition);
+  expect(Math.hypot(x / 24, z / 14)).toBeLessThan(1);
+  expect(y).toBeLessThan(9);
+  expect(y).toBeGreaterThan(1.3);
+  await page.screenshot({ path: info.outputPath("rink-fixed.png") });
+});

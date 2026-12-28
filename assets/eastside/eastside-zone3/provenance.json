@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "tool": "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
-  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser.",
+  "prompt": "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser. Keep the source Draco streams for the depth-sensitive meshes listed in RETAIN_GRID (#762).",
   "credits": "Original artists, references and licenses in the input provenance files below.",
   "files": {
     "corridor.glb": {
-      "sha256": "7004f105e1e7c6092a2ca2e7d06973eecf3ce95964565da48f4aecfed6a0f943",
+      "sha256": "c440b0cb3b88a3f4ebca970d769692d2376dc1f4cded533219280a14c39edb69",
       "inputs": [
         {
           "source": "assets/landmarks/eastside-zone3/corridor.glb",

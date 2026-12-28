@@ -112,6 +112,9 @@ done
 The [dance probe](../../../scripts/stride/review-dances.js) uses both rigs,
 a push or a coast before the move, and 90, 100, 115 and 130 BPM. It records
 joint height peaks and the lowest rigid skate geometry on flat ground.
+Each case binds a fresh skeleton. The recorder repeats the matrix in reverse
+order and requires identical rows before saving. This catches motion leaking
+through joints without animation tracks, such as the hips in compact Toe Spin.
 Treat the compact model's lowest vertices as an estimate. The selector
 uses Jam Groove's original rotating slot. All 128 cases awarded two cycles
 and returned to coast. Each spin awarded 160 points per cycle and the

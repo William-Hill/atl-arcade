@@ -8,10 +8,16 @@ const rows = [];
 await withReplayPage(async page => {
   for (const name of ["nia", "marcus"]) {
     for (const small of [false, true]) {
-      const samples = await page.evaluate(async args => {
+      const run = reverse => page.evaluate(async args => {
         const { reviewDances } = await import("/scripts/stride/review-dances.js");
         return reviewDances(...args);
-      }, [name, small]);
+      }, [name, small, reverse]);
+      const samples = await run(false);
+      // Reversing all three loops exposes leakage through an unkeyed joint
+      // even when the score and return to Coast look correct.
+      await page.reload();
+      const reversed = await run(true);
+      assert.deepEqual(reversed.reverse(), samples, name + " dance measurements depend on case order");
       console.log(name, small ? "phone" : "desktop", samples.length);
       assert.equal(samples.length, 32);
       rows.push(...samples);

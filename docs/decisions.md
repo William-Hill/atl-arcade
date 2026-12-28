@@ -5906,3 +5906,5 @@ Follow the same loadLevel path as the game for the live projection. Reading raw 
 ## 2026-12-27 · Separate held poses from continuous movement in the clip scorecard (#510)
 
 The grind controller snaps to the rail before the visible approach ends. Wait at least 0.35 seconds on the rail before pausing for a held pose. Refilm all six affected grinds for a new panel. Verify the requested player file on both cameras, then replay the approach, hold and recovery independently. The [review procedure](characters/clip-scorecard/review-510.md) preserves the original scores and requires fresh judgments for changed exports. No gameplay code or player assets change.
+
+Load a fresh skeleton before binding each dance mixer. Reusing the previous pose changed 71 of 128 measurement rows on 6f9ed649. The same inputs now give identical results in forward and reverse case order. Awards and returns to Coast stayed the same.

@@ -10,12 +10,8 @@ import { danceFor } from "../../src/sim/skate/tricks.js";
 import { dancesFor, STYLE } from "../../src/sim/skate/constants.js";
 import { supportProbe } from "./replay.js";
 
-export async function reviewDances(skater, small) {
-  const model = await loadSkaterModel(skater, null, { small, chase: true });
-  const bone = suffix => model.skinnedMesh.skeleton.bones.find(b => b.name.endsWith(suffix));
-  const support = ["LeftFoot", "RightFoot"].map(name => supportProbe(model, bone(name)));
+export async function reviewDances(skater, small, reverse = false) {
   const joints = ["Hips", "Spine2", "LeftArm", "RightArm", "LeftHand", "RightHand", "Head"];
-  const bones = joints.map(bone);
   const cases = [
     ["style2", "l", "dance_spin"],
     ["style2", "d", "dance_sitspin"],
@@ -27,12 +23,19 @@ export async function reviewDances(skater, small) {
       ["style1", "d", "dance_jamstep"],
     ]),
   ];
+  const ordered = values => reverse ? values.reverse() : values;
   const rows = [];
-  for (const [button, dir, clip] of cases) {
+  for (const [button, dir, clip] of ordered(cases)) {
     const move = dir ? danceFor(button, skater, dir) : dancesFor(STYLE.moves[0], skater)[0];
     if (move.clip !== clip) throw Error("Unexpected slot for " + clip);
-    for (const bpm of [90, 100, 115, 130]) {
-      for (const push of [false, true]) {
+    for (const bpm of ordered([90, 100, 115, 130])) {
+      for (const push of ordered([false, true])) {
+        // The mixer binds unkeyed bones in their current pose. Start each
+        // case from a pristine skeleton, using the cached player asset.
+        const model = await loadSkaterModel(skater, null, { small, chase: true });
+        const bone = suffix => model.skinnedMesh.skeleton.bones.find(b => b.name.endsWith(suffix));
+        const support = ["LeftFoot", "RightFoot"].map(name => supportProbe(model, bone(name)));
+        const bones = joints.map(bone);
         const env = { skater, bpm, skate: skateFor(bodyFor(skater)), tricks: dir !== null };
         const view = createSkaterView({ footIk: !small, sampleGround: FLAT_GROUND.sampleGround });
         view.attachModel(model);

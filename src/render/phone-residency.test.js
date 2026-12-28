@@ -162,3 +162,40 @@ it("closes a late decode when the last package is discarded during promotion", a
   expect(late.close).toHaveBeenCalledOnce();
   expect(pool.info).toMatchObject({ errors: 0, pending: 0, unique: 0, bytes: 0 });
 });
+
+it("retries detail and eviction on revisits after transient decode failures", async () => {
+  install();
+  const pool = createResidency(), args = scene(new Blob());
+  await pool.register(...args);
+  const t = args[0].material.map;
+  createImageBitmap.mockRejectedValueOnce(new Error("promotion failed"));
+  await settle(pool);
+  expect(t.image.width).toBe(48);
+  await settle(pool, 600);
+  await settle(pool);
+  expect(t.image.width).toBe(1024);
+  createImageBitmap.mockRejectedValueOnce(new Error("demotion failed"));
+  await settle(pool, 600);
+  expect(t.image.width).toBe(1024);
+  await settle(pool);
+  await settle(pool, 600);
+  expect(t.image.width).toBe(48);
+  expect(pool.info.errors).toBe(2);
+});
+
+it("does not strand earlier owners when an embedded buffer cannot be read", async () => {
+  install();
+  const pool = createResidency(), args = scene(new Blob());
+  const [root, parser] = args;
+  const normal = new Texture(decode(1024));
+  root.material.normalMap = normal;
+  parser.associations.set(normal, { textures: 1 });
+  parser.json.textures.push({ source: 1 });
+  parser.json.images.push({ bufferView: 0 });
+  parser.getDependency = async () => { throw new Error("buffer unavailable"); };
+  await pool.register(...args);
+  expect(pool.info.errors).toBe(1);
+  expect(normal.image.close).not.toHaveBeenCalled();
+  pool.release(root);
+  expect(pool.info).toMatchObject({ unique: 0, bytes: 0 });
+});

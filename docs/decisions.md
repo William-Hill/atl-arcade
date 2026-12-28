@@ -5857,3 +5857,9 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 **The IK cost (#714).** `__lab.ikCost()` gave the mean of 300 frames. The mean follows each stop of the page by the scheduler (1.07 ms in 1 of 3 Metal runs, at a load average near 18). Decision: the lab gives `{ count, mean, median, max }` (`src/viewer/cost-stats.js`, pure), and the test compares the median with the same 1 ms limit. The limit does not change. The cost is CPU time, so a slow CPU can be over the limit with no load: see the report.
 
 **`a11y.spec.js:217`.** No change. It passed in the Metal run of 2026-12-20, and the keyboard path of the test reaches `#settings-version` on the high tier with SwiftShader. The cause of the 2 failures of 2026-12-18 and 2026-12-19 was not found.
+
+## 2026-12-27 · Phone car geometry (#765)
+
+The parked-row test could measure 1,840 triangles from temporary kit cars while GLBs were loading. With 14 GLB cars, the same view measured 41,630. Wait for the model view and check the number of GLB cars before enforcing the existing limit of fewer than 15,000 triangles. Keep the counter for all cars in the distance bands, including cars behind the camera.
+
+Use the resolved quality tier for the loader and renderer. On phone, keep the animated wheels below 18 m, show the existing textured static model from 18 to 80 m, then use the kit to the original draw distance. This gives up middle-distance wheel motion. The nearest rig, vehicle population, lamps, traffic rules and collision bodies stay intact. Low and high keep the original distance thresholds. Automatic and saved phone and low settings now skip the 1024 px model just like explicit tier selections.

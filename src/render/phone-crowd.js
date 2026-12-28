@@ -95,7 +95,12 @@ export function createCrowdCoverage(band) {
   return function update(group, camera, target) {
     result.source = result.saved = result.walkers = 0;
     visible.clear();
-    if (group && target?.samples === 0 && camera.isPerspectiveCamera) {
+    // Coverage uses full-target pixel centers. A subviewport can put a
+    // sample between those centers, so restore every pose for that pass.
+    const viewport = target?.viewport;
+    const full = !viewport || (viewport.x === 0 && viewport.y === 0 &&
+      viewport.z === target.width && viewport.w === target.height);
+    if (group && full && target?.samples === 0 && camera.isPerspectiveCamera) {
       vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(vp);
       group.updateWorldMatrix(true, true);

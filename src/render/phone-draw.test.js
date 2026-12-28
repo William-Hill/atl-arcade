@@ -117,6 +117,24 @@ function crowdFixture() {
 }
 
 describe("phone crowd visibility", () => {
+  it("restores a shared pose when a subviewport moves the sample centers", () => {
+    const { draw, camera, group, batch, id, count } = crowdFixture();
+    batch.addInstance(id);
+    const original = batch.geometry.index.array.slice();
+    const target = new T.WebGLRenderTarget(10, 10);
+    draw.update(camera, target, group);
+    expect(count()).toBe(0);
+    // The triangle now crosses column 4.5, the middle of a 9 px viewport.
+    target.viewport.set(0, 0, 9, 10);
+    draw.update(camera, target, group);
+    expect(count()).toBe(9000);
+    expect(batch.geometry.index.array).toEqual(original);
+    target.viewport.set(0, 0, 10, 10);
+    draw.update(camera, target, group);
+    expect(count()).toBe(0);
+    target.dispose();
+  });
+
   it("restores the exact original pose when another instance can cover a sample", () => {
     const { batch, id, draw, run, count } = crowdFixture();
     const original = batch.geometry.index.array.slice();

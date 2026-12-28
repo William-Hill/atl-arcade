@@ -5951,3 +5951,25 @@ Keep the existing Nia southbound Brotli 4 budget and the desktop frame-rate harn
 ## 2026-12-27 · Preview desktop skin repairs behind skinpreview=1 (#458, #459)
 
 Keep the current players and #447 ceilings in place. The [desktop preview](characters/skin-strain/preview/README.md) fits the shoulders, cuffs, knees and shorts offline, adjusts response poses and corrects three Marcus leg rotations without retiming the clips. Recheck deformation on the decoded transfers because packing at eight-bit weight precision reintroduced shorts stretch on Marcus. Only his preview uses 16-bit weights. Both players pass the requested regional limits and the original baseline comparison. Marcus retains 21 legacy twist exceptions, so this is an opt-in review build. Phone and NPC models stay unchanged.
+
+## 2026-12-28 — Compare rolling dance clips without changing the shipped players (#621, #623, #626)
+
+Use an explicit player-only `dancetrial` URL option. The Jam variants (`jamgroove`, `jamstep`) use the existing rig sampler at load time. Each closes in two source beats, with low arms trailing a right then left transfer. Keep Marcus's loaded-foot blend, selectors and awards. The diagnostic `surf-source` skips only the generated Swag Surf replacement for comparison with #632. The normal wave still mirrors across two awards. No default change or external motion capture. See [the study](review/dance-trials.md) for source limits and review requirements.
+
+### Cross Step (#627)
+
+For `dancetrial=crisscross`, sample the existing crossing order. Increase the longitudinal stagger through overlap, lift the leading skate and open both arms for balance. Preserve the full stride when open and leave each rig's entry mechanism in place. Compare the four axle pairs and sixteen wheel pairs per tick. The compact sole band gives a proxy only.
+
+### ATL Rydin (#586, #631)
+
+The opt-in `dancetrial=atlrydin` straightens the recovering and supporting wheels without changing the authored push, approach, stride span or eight-count clock. Give Nia a small delayed shoulder turn. Keep Marcus's measured shoulder delay. #595 still needs permission and a skater's timing comparison.
+
+### Swag Surf elbow check (#626)
+
+At 100 BPM the generated desktop Nia wave reached 43.1 degrees off the anatomical elbow hinge (35 degree warning). The `swagsurf` trial rolls each upper arm toward the bend plane and cancels the rotation at the forearm. Retain the original sweep, stepping side, facial controls and wrist path. Keep the raw export, current wave and trial separate in the measurements. Marcus keeps #632.
+
+### Cloud dance validation (#621, #623, #626, #627, #631)
+
+Keep the trial opt-in. Start compensating Nia’s Surf arm roll at 0.42 radians to cover the Push blend. Share the Jam arm motion with the shoulders. Tune the crossing stagger and lift for each source, preserving compact Nia’s left lead and desktop Nia’s alternating lead. Compare 90 BPM Surf from Coast at 11 m/s on all arms of the study so the six beats and exit finish above idle speed. Keep the original gates. Neither desktop skin supplies shoulder weights at the 0.5 cutoff, so #447 coverage and reviewer approval remain pending.
+
+For the #510 order check, load a new model and create a new view for each replay and each selector probe. Reusing a player across respawns changed the first approach pose, including bones without tracks on the target clip. Keep the parsed GLB cache and compare the unrounded samples by case key.

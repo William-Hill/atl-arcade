@@ -1,8 +1,8 @@
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
-export async function withReplayPage(run) {
-  const server = await createServer({ server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
+export async function withReplayPage(run, { port = 0 } = {}) {
+  const server = await createServer({ server: { host: "127.0.0.1", port, strictPort: port !== 0 }, logLevel: "error" });
   let browser;
   try {
     await server.listen();

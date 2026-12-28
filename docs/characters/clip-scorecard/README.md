@@ -4,6 +4,8 @@ This is a measure only. No clip and no GLB changed. #447 finds skin faults by nu
 
 **AI judges do not replace the review by real skaters** (AGENTS.md). **They cannot confirm that a dance is true to Atlanta** (#22, #116). The scores below are a baseline for the owner, not a release gate.
 
+For a fresh review, follow the [corrected grind capture and motion checks](review-510.md). Preserve the original ratings below.
+
 ## Method
 
 1. Film. `scripts/skater-clip-frames.mjs` (extended for #451) renders each clip at 30 fps on a stepped clock: the clip time is set for each frame, and no wall clock moves the pose.

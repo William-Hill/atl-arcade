@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "validate:landmarks": "node scripts/validate-landmarks.mjs",
-    "prebuild": "npm run validate:landmarks",
+    "prebuild": "npm run validate:landmarks && node scripts/assets/landmark-sites.mjs --check",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

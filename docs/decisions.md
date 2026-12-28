@@ -6127,3 +6127,9 @@ Use `?roofcolors=1` to load a separate 61-color palette and USDA credit for the 
 The [sampler](../scripts/naip-roofs.py) verifies the [NAIP tile notice](sources.md) and matches low, lidar-confirmed footprints against image edges. Reject weak matches or offsets over 4 m. The accepted shift was one pixel south (0.3 m) across 43,596 edge samples. Inset each footprint, mask trees with near-infrared and the canopy grid, discard shadow and require 80 clear pixels and at least 25% confidence. Lower confidence means no sample.
 
 This gives 205 of 251 flat roofs and 433 of 791 pitched roofs, including 389 of 739 fitted kits. To reproduce, run `python3 scripts/naip-roofs.py /tmp/eastside-roofs.tif > /tmp/roof-colors.json` and compare with `levels/beltline-eastside/roof-colors.json`. Keep all source imagery outside the repository.
+
+## 2026-12-28 — Optional Ralph McGill column contact (#820)
+
+On Eastside with PBR landmark GLBs, `?mcgillfeet=1` lowers only the downhill bottom corners of the two short columns before attachment and shadow assembly. Their flat bases left gaps of up to 3.42 and 11.33 cm on the sloping bank. Sample the existing terrain and allow 0.1 mm for Float32 rounding. Require both seam copies of all four corners in both LODs and the measured drops within 1 mm. Skip the adjustment if those checks fail. Keep the experiment off by default.
+
+The packed models, caps, uphill corners, terrain and collision rules stay as authored. In a scoped Chromium software render, the perimeter met the near bank at every triangle crossing and endpoint in both LODs. The minimum path clearance across all four columns stayed at 0.874 m. Draw and triangle counts were unchanged. The existing uphill cap intersection and deck selection near the bank remain separate concerns. These checks do not establish hardware performance or rider interaction.

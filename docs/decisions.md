@@ -5895,6 +5895,14 @@ All three Nia runs on a534993e missed the strict 1 ms median on the loaded host.
 
 The 300-frame median over three focused Metal runs was 0.5 ms for Nia and 0.2–0.3 ms for Marcus. Both skaters’ blend, lean and foot contact sheets matched a534993e byte for byte. Keep the 1 ms check and the existing phone IK setting.
 
+## 2026-12-27 · Reproduce the archived landmark sites (#740)
+
+An isolated run with revision 7291ad4c reproduced assets/landmarks/sites.json byte for byte. Changing just the level back left modern terrain heights in the output. Restoring the old terrain module recovered all bridge decks. The building anchor still required its older placement dependencies. Regenerating with today's level would move the Ponce City Market model origin from 3.98 to 15.15 m while retaining its historic mesh.
+
+Rebuild the authored recipe using the archived revision. Use the read-only --check to detect drift in either the stored recipe or the live projection, and --current to emit the live candidate separately. Revisit the known projection difference with a coordinated model and terrain review. The default rebuild requires local Git history. The check works in a shallow checkout. The prebuild step runs the check before Vite.
+
+Follow the same loadLevel path as the game for the live projection. Reading raw level.json missed 445 North Avenue terrain samples and 289 around Freedom Parkway, with differences up to 4.09 m and 1.79 m respectively. The historical generator runs without loading any live modules or installed packages.
+
 ## 2026-12-27 — Wait for the expected Zone 3 art (#763)
 
 A reset can leave every package idle until the next frame. Check for the specific packages visible at each stop to reach ready, then let active loads finish. Already prefetched packages qualify. Both the mesh inspection and the ride setup use the same condition. Keep the existing geometry checks and all four package assertions.

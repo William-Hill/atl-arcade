@@ -5985,3 +5985,9 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-27 · Clear Eastside bridge columns from streets and sidewalks (#739)
+
+Keep the authored bridge decks from #740. Select ground paths by segment distance. Checking vertices alone missed long sidewalks w741961718 and w1389689840 and would have placed four columns inside the 0.6 m clearance margin. Test the final positions against every non-deck strip in the current level, independently of the clearance filter.
+
+Use 1 m stations for support pairs in both trail bridge LODs. Ralph McGill keeps four columns with at least 0.87 m clearance. North Avenue and Ponce have no clear pair and span the road without intermediate columns. Rebuild the Blender sources and the shared-map ride variants together. This changes scenery only. The North Avenue girder remains low above the road in the archived deck geometry. Vertical clearance needs a separate terrain and deck review.

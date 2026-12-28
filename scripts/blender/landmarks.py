@@ -1320,6 +1320,21 @@ def clear_columns(paths, margin, at, normal, lim, cols, col_r):
     return out
 
 
+def deck_frames(pts):
+    n = len(pts)
+    frames = []
+    for i in range(n):
+        a = pts[max(0, i - 1)]
+        b = pts[min(n - 1, i + 1)]
+        dx, dz = b[0] - a[0], b[2] - a[2]
+        l = math.hypot(dx, dz) or 1
+        frames.append(((dx / l, dz / l), (-dz / l, dx / l)))
+    s = [0.0]
+    for i in range(1, n):
+        s.append(s[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]))
+    return n, frames, s
+
+
 def bridges(site, lod):
     mb = MB()
     mb.supports = []
@@ -1342,17 +1357,7 @@ def bridges(site, lod):
         pts = dk["points"][::k] + ([dk["points"][-1]] if (len(dk["points"]) - 1) % k else [])
         w = dk["width"]
         trail_rail = dk["highway"] in ("cycleway", "footway") or not road
-        n = len(pts)
-        frames = []
-        for i in range(n):
-            a = pts[max(0, i - 1)]
-            b = pts[min(n - 1, i + 1)]
-            dx, dz = b[0] - a[0], b[2] - a[2]
-            l = math.hypot(dx, dz) or 1
-            frames.append(((dx / l, dz / l), (-dz / l, dx / l)))
-        s = [0.0]
-        for i in range(1, n):
-            s.append(s[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]))
+        n, frames, s = deck_frames(pts)
         O = lambda i, off, dy: (pts[i][0] + frames[i][1][0] * off, pts[i][1] + dy, pts[i][2] + frames[i][1][1] * off)
         depth = 1.9 if road else 1.7
         fmat = "concrete" if road else "steel_green"
@@ -1415,6 +1420,12 @@ def bridges(site, lod):
             top_y = pts[i][1] - (2.1 if road else 1.75)
             if top_y - g > 0.4:
                 mb.box((pts[i][0], g - 1.0, pts[i][2]), (w + 1.6, top_y - g + 1.0, 1.4), math.atan2(tx, tz) + math.pi / 2, "concrete", skip=("-y",))
+        # A 3 m or 6 m deck sample skips the narrow shoulders of the trail
+        # crossings. Use the same 1 m stations on both LODs for supports only.
+        trail_supports = not road and "clear" in site
+        if trail_supports:
+            pts = dk["points"]
+            n, frames, s = deck_frames(pts)
         step = 16.0 if road else 14.0
         acc = 0.0
         col_r = 0.5 if road else 0.4 * math.sqrt(2)
@@ -1426,16 +1437,22 @@ def bridges(site, lod):
             # None where there is no clearance for a bent.
             g = pts[i][3]
             cap_top = pts[i][1] - (2.0 if road else 1.7)
-            if cap_top - g < 3.0 or s[-1] - s[i] < step * 0.6:
+            if cap_top - g < (1.25 if trail_supports else 3.0) or s[-1] - s[i] < (3.0 if trail_supports else step * 0.6):
                 return None
             (nx, nz) = frames[i][1]
             return g, cap_top, clear_columns(site.get("clear", []), site.get("margin", 0.0), (pts[i][0], pts[i][2]), (nx, nz), lim, cols, col_r)
 
         for i in range(1, n - 1):
-            if s[i] - acc < step or s[-1] - s[i] < step * 0.6:
+            # Short trail spans may only have a clear seat beside the
+            # abutment. Use the first clear pair on each bank. Where there
+            # is no safe seat, leave the span supported at its ends.
+            if trail_supports:
+                if s[i] < 3 or (acc and s[i] - acc < step):
+                    continue
+            elif s[i] - acc < step or s[-1] - s[i] < step * 0.6:
                 continue
             b = bent(i)
-            if b is None:
+            if b is None or (trail_supports and len(b[2]) != cols):
                 continue
             acc = s[i]
             if not b[2]:
@@ -1596,7 +1613,7 @@ def main():
         dists = LOD_DIST.get(key) or [0, 120 if group == "bridges" else 140]
         for lod in range(nlod):
             mb = fn(site, lod)
-            if getattr(mb, "supports", None):
+            if hasattr(mb, "supports"):
                 supports[f"lod{lod}"] = mb.supports
             if key in SECTIONS:
                 parts = [(f"{key}_s{k}_lod{lod}", c, sm) for k, (c, sm) in split_sections(mb, site, SECTIONS[key]).items()]

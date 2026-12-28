@@ -33,16 +33,23 @@ node scripts/assets/landmark-sites.mjs
 ~/tools/blender -b -P scripts/blender/landmarks.py -- --only ponce-city-market
 ```
 
-Bridge supports (#724): `node scripts/assets/bridge-clearance.mjs` writes
-`assets/landmarks/bridge-clearance.json`, the ground paths under the decks of
-`bridge-freedom-parkway` (from `src/level/geo/bridge-clearance.js`). The
-generator puts no column of a bent nearer than 0.6 m to the edge of such a
-path: it moves the column along the cap of the bent, or it moves the bent
-along the deck. It writes the column positions to `supports` in
-`landmarks-build.json`, and `src/level/geo/bridge-clearance.test.js` checks
-them against the level. After a change to the paths of the level, run the
-script and build `bridge-freedom-parkway` again. The three trail bridges do
-not have this rule.
+Bridge supports (#724, #739) use the current Eastside streets and paths.
+Run `node scripts/assets/bridge-clearance.mjs` to regenerate
+`assets/landmarks/bridge-clearance.json` after a level change. The filter
+includes long segments that pass under a deck even if both endpoints are
+distant. Freedom Parkway can adjust columns along the cap or move the bent.
+The three trail bridges look for an entire pair at 1 m intervals on the
+archived deck, using the same positions in both LODs. Every column must clear
+the edge of every ground path by at least 0.6 m. Ralph McGill has four
+columns. North Avenue and Ponce span the crossing with no intermediate
+columns because there is no safe seat for a pair.
+
+Rebuild affected bridges using the command in their provenance files.
+After compression, update `landmarks-build.json` from the staged build
+(including `supports` and compressed sizes) and rerun
+`node scripts/assets/pack-landmark-maps.mjs` for the ride models.
+`src/level/geo/bridge-clearance.test.js` checks the stored paths against
+the level and the three trail bridges against all non-deck strips.
 
 Without the Blender program, the generator also runs in the Blender Python
 module (`pip install bpy==5.2.3`, then `import bpy` before the script runs).
@@ -84,9 +91,9 @@ show more floors than the uphill walls. Bridge structure follows
 | `assets/landmarks/telephone-factory-lofts/telephone-factory-lofts.glb` | lod0 3,769 / lod1 1,101 | 0.50 MB | 12 (8x 512x512, 4x 256x256) | 12.0 MiB |
 | `assets/landmarks/studioplex/studioplex.glb` | lod0 4,298 / lod1 1,601 | 0.44 MB | 11 (7x 512x512, 4x 256x256) | 10.7 MiB |
 | `assets/landmarks/new-realm-brewing/new-realm-brewing.glb` | lod0 2,352 / lod1 529 | 0.42 MB | 11 (7x 512x512, 4x 256x256) | 10.7 MiB |
-| `assets/landmarks/bridge-north-ave/bridge-north-ave.glb` | lod0 1,444 / lod1 420 | 0.09 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
-| `assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb` | lod0 828 / lod1 260 | 0.08 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
-| `assets/landmarks/bridge-ponce/bridge-ponce.glb` | lod0 844 / lod1 276 | 0.08 MB | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
+| `assets/landmarks/bridge-north-ave/bridge-north-ave.glb` | lod0 1,416 / lod1 392 | 15,524 B | 1 (128x128) | 0.08 MiB |
+| `assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb` | lod0 856 / lod1 288 | 35,884 B | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
+| `assets/landmarks/bridge-ponce/bridge-ponce.glb` | lod0 816 / lod1 248 | 12,380 B | 1 (128x128) | 0.08 MiB |
 | `assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb` | lod0 7,658 / lod1 3,370 | 0.07 MB (rebuilt and compressed on 2026-12-19, #724) | 4 (2x 512x512, 1x 128x128, 1x 256x256) | 3.1 MiB |
 
 GPU memory is an estimate: RGBA8 with mipmaps (w x h x 4 x 4/3) per image in

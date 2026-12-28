@@ -55,7 +55,12 @@ process.once("exit", () => rmSync(temp, { recursive: true, force: true }));
 mkdirSync(root, { recursive: true });
 assert.equal(readdirSync(root).length, 0, "Use an empty capture directory");
 console.log("Writing Eastside capture to", root);
-const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
+    : ["--enable-unsafe-swiftshader"],
+});
 const errors = [];
 try {
   const page = await browser.newPage({ viewport });
@@ -88,11 +93,14 @@ try {
       document.body.append(caption);
       if (getComputedStyle(caption).visibility !== "visible") throw Error("Missing location title");
     }, { start, from, title, i });
-    await page.waitForFunction(() => {
-      const a = __atl;
-      const states = [2,3,4,5,6,7].flatMap((j) => Object.values(a.level["zone" + j] ?? {}));
-      return a.frames > 60 && a.level.landmarks.loaded && !states.includes("loading") && !states.includes("failed");
-    }, null, { timeout: 120000 });
+    await page.waitForFunction((isPonce) => {
+      const { frames, level } = __atl;
+      // Distant packages may stay idle. Ponce needs all three local models.
+      if (isPonce && !["legacy", "north", "ponce"].every(id => level.zone1?.[id] === "ready")) return false;
+      const states = [1, 2, 3, 4, 5, 6, 7].flatMap(j => Object.values(level["zone" + j] ?? {}));
+      return frames > 60 && level.props.loaded && level.landmarks.loaded &&
+        !states.includes("loading") && !states.includes("failed");
+    }, i === 0, { timeout: 120000 });
     assert.equal(await page.evaluate(() => __atl.level.landmarks.failed), 0, "Landmark load failed");
     details.renderer = await page.evaluate(async fps => {
       __atl.capture.hold(fps);

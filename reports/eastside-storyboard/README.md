@@ -20,7 +20,7 @@ All 900 encoded master frames were compared to the corresponding game screenshot
 
 ## Reproduce
 
-Serve the existing build on localhost. In a second terminal, use an empty directory for the master. This requires local Chromium and FFmpeg with libx264.
+Serve the existing build on localhost. In a second terminal, use an empty directory for the master. This requires Playwright Chromium and FFmpeg with libx264. Set `CHROME` to use a local Chromium executable. The script uses Metal on macOS and enables SwiftShader fallback elsewhere. Software rendering may time out on these full-size shots. The opening shot waits for the trail and both approach models at Ponce.
 
 ```sh
 node scripts/zones/serve-dist.mjs dist 5837

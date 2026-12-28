@@ -16,6 +16,8 @@ import { offSkateObjects, skateObjectGrindables } from "./skate-objects.js";
 
 export function createGroundSampler(level) {
   const boxes = level.objects.filter((o) => o.size && o.kind !== "rail");
+  // Rotation about the vertical axis, shared with the Rapier boxes (#19).
+  const axes = new Map(boxes.filter((o) => o.angleY).map((o) => [o, [Math.cos(o.angleY), Math.sin(o.angleY)]]));
   const ramps = level.objects.filter((o) => o.kind === "ramp");
 
   return function sampleGround(x, z) {
@@ -23,7 +25,12 @@ export function createGroundSampler(level) {
     for (const o of boxes) {
       const [cx, cy, cz] = o.position;
       const [sx, sy, sz] = o.size;
-      if (Math.abs(x - cx) > sx / 2 || Math.abs(z - cz) > sz / 2) continue;
+      let dx = x - cx, dz = z - cz;
+      if (o.angleY) {
+        const [c, s] = axes.get(o);
+        [dx, dz] = [c * dx - s * dz, s * dx + c * dz];
+      }
+      if (Math.abs(dx) > sx / 2 || Math.abs(dz) > sz / 2) continue;
       const height = cy + sy / 2;
       if (!best || height > best.height) best = { height, normal: [0, 1, 0], id: o.id };
     }

@@ -52,11 +52,40 @@ test("run preview HTML and JPEG", async ({ page, request, baseURL }) => {
     const art = await jpeg("level=beltline-eastside&score=987654321");
     expect(art.equals(await jpeg("level=beltline-eastside&score=1"))).toBe(false);
     expect(art.equals(await jpeg("level=greybox&score=987654321"))).toBe(false);
+    expect(art.equals(await jpeg("level=rink&score=1500"))).toBe(false);
     await page.screenshot({ path: test.info().outputPath("preview.png") });
     for (const url of [new URL("/", server ? baseURL : origin), new URL(path + "&private=yes", origin)]) {
       await page.goto(url.href, { waitUntil: "commit" });
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", SITE + "/share/skate-atl-card-1200x630.jpg");
     }
+  } finally {
+    server?.close();
+  }
+});
+
+test("the rink preview starts a new gated rink run without importing a score", async ({ page, baseURL }) => {
+  test.setTimeout(120000);
+  let origin = process.env.RUN_SHARE_URL;
+  let server;
+  if (!origin) {
+    server = createServer(handler).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    origin = "http://127.0.0.1:" + server.address().port;
+  }
+  try {
+    await page.goto(origin + "/api/run?level=rink&score=1500");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", SITE + "/api/run?level=rink&score=1500&image=1");
+    expect(await page.locator("img").evaluate(img => img.naturalWidth)).toBe(1200);
+    await page.screenshot({ path: test.info().outputPath("rink-share.png") });
+    const play = page.getByRole("link");
+    await expect(play).toHaveAttribute("href", "/?level=rink&rink=1");
+    // Route only the local fixture across the two loopback ports.
+    if (server) await page.route(origin + "/?level=rink&rink=1", route =>
+      route.fulfill({ status: 302, headers: { location: baseURL + "/" + new URL(route.request().url()).search } }));
+    await play.click();
+    await page.waitForFunction(() => window.__atl?.level.name === "rink" && window.__atl.ready, null, { timeout: 90000 });
+    expect(await page.evaluate(() => window.__atl.goals.json.score)).toBe(0);
+    expect(await page.evaluate(() => localStorage.getItem("atl.leaderboard.rink"))).toBeNull();
   } finally {
     server?.close();
   }

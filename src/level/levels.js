@@ -19,6 +19,7 @@ function facadeRulesVariant() {
 
 export const LEVELS = {
   greybox: async () => GREYBOX,
+  rink: async () => (await import("./rink.js")).RINK,
   "beltline-eastside": async () => {
     const [level, canopy, skatepark, features, skateObjects, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),

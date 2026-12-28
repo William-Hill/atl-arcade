@@ -250,7 +250,7 @@ export function featureView(position, lookAt, skaterPosition, feature, fov, aspe
   return { inFrame: inFrame / (N + 1), clear: clear / (N + 1) };
 }
 
-export function createFollowCamera(camera, { RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}), features = [], lead: leadOn = true }) {
+export function createFollowCamera(camera, { cameraBoundary, RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}), features = [], lead: leadOn = true }) {
   // The first pose uses the tuning for the screen shape, so a tall screen
   // does not start at the landscape pose and ease in after each reset.
   let state = createCameraState(skater, framingFor(camera.aspect));
@@ -290,8 +290,8 @@ export function createFollowCamera(camera, { RAPIER, world, skater, props = [], 
     dir.divideScalar(len);
     const ray = new RAPIER.Ray({ x: origin.x, y: origin.y, z: origin.z }, { x: dir.x, y: dir.y, z: dir.z });
     const hit = world.castRay(ray, len, true, undefined, rayGroups);
-    if (!hit) return Infinity;
-    return hit.timeOfImpact ?? hit.toi;
+    const distance = hit ? (hit.timeOfImpact ?? hit.toi) : Infinity;
+    return cameraBoundary ? Math.min(distance, cameraBoundary(pivot, cam.position)) : distance;
   }
 
   function applyOffset(right, up) {

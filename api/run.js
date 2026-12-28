@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   const title = run ? `${Number(raw).toLocaleString("en-US")} points on ${run.name} · Skate ATL` : "Skate ATL";
   const url = run ? run.url.replaceAll("&", "&amp;") : SITE + "/";
   const art = run ? url + "&amp;image=1" : SITE + card;
-  const play = run ? "/?level=" + level : "/";
+  const play = !run ? "/" : level === "rink" ? "/?level=rink&amp;rink=1" : "/?level=" + level;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   return res.end(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

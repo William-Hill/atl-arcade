@@ -1,8 +1,9 @@
 // Five columns per glyph, low bit at the top. No system fonts required
-// in the serverless runtime. Only the two level labels and digits are used.
+// in the serverless runtime. Only level labels, digits and PTS are used.
 const glyphs = {
   " ": "0000000000", A: "7e1111117e", B: "7f49494936", C: "3e41414122",
   D: "7f4141221c", E: "7f49494941", I: "41417f4141", L: "7f40404040",
+  F: "7f09090901", K: "7f08142241",
   N: "7f0204087f", P: "7f09090906", R: "7f09192946", S: "2649494932",
   T: "01017f0101", Z: "6151494543",
   0: "3e4141413e", 1: "00427f4000", 2: "6251494946", 3: "2241494936",

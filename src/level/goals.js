@@ -24,6 +24,15 @@ export const GREYBOX_GOALS = {
 
 export const LEVEL_GOALS = {
   greybox: GREYBOX_GOALS,
+  rink: {
+    level: "rink", time: RUN_TIME, overtime: 10,
+    goals: [
+      { id: "moves", type: "dances", target: 4, label: "Score with 4 dances" },
+      { id: "mix", type: "variety", target: 2, label: "Mix 2 different dances" },
+      { id: "points", type: "dancePoints", target: 1000, label: "Earn 1,000 dance points" },
+    ],
+    medals: { bronze: 1000, silver: 4000, gold: 10000 },
+  },
   "beltline-eastside": beltline,
 };
 

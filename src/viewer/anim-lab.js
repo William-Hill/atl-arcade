@@ -405,7 +405,7 @@ const lab = {
 window.__lab = lab;
 
 try {
-  const loaded = await loadSkaterModel(params.get("skater") ?? "nia");
+  const loaded = await loadSkaterModel(params.get("skater") ?? "nia", null, { preview: params.get("skinpreview") === "1" });
   if (params.get("toon") !== "0") toonSkater(loaded);
   view.attachModel(loaded);
   measureFlatGap();

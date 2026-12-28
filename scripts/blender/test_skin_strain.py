@@ -9,6 +9,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 import skin_strain as ss  # noqa: E402
 
 
+class MarcusKitTest(unittest.TestCase):
+    def test_old_and_current_layouts_have_separate_limits(self):
+        for parts in (ss.MARCUS_PARTS, ss.MARCUS_KIT):
+            self.assertEqual(ss.marcus_parts_for(reversed(parts)), parts)
+            with self.assertRaises(ValueError):
+                ss.marcus_parts_for(parts[:-1])
+        self.assertTrue(set(ss.MARCUS_KIT).isdisjoint(ss.MARCUS_PARTS))
+
+
 def strip(n=200, spacing=0.01):
     """A strip of n quads along x: 2n+2 vertices, all weighted to bone 0."""
     xs = np.arange(n + 1) * spacing

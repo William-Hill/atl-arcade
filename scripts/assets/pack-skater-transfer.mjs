@@ -3,7 +3,7 @@
 //   npm i --no-save sharp@0.35.5
 //   node scripts/assets/pack-skater-transfer.mjs
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
@@ -21,6 +21,12 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 });
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const root = "assets/skaters";
+// The skin repair is opt-in and works only in an isolated staging tree.
+const repair = process.argv.includes("--skin-preview");
+if (repair && realpathSync(".").startsWith(realpathSync(new URL("../../", import.meta.url)))) {
+  throw new Error("Build skin previews in a scratch directory outside the project");
+}
+
 
 function write(input, bytes) {
   const file = input.replace(/\.glb$/, "-transfer.glb");
@@ -119,7 +125,9 @@ for (const [name, maps] of [
   doc.getRoot().listExtensionsUsed().find((extension) => extension.extensionName === "KHR_draco_mesh_compression")?.dispose();
   const chase = trackChaseVertices(doc);
   const originalBind = firstInverseBind(doc);
-  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14 }));
+  // Eight-bit weights reintroduce shorts stretch on the fitted Marcus rig.
+  const weights = repair && name === "marcus" ? { quantizeWeight: 16 } : {};
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, ...weights }));
   const positionDecode = originalBind.invert().multiply(firstInverseBind(doc)).toArray();
   const model = doc.getRoot();
   model.setExtras({ ...model.getExtras(), positionDecode });

@@ -226,6 +226,29 @@ describe("the LOD1 helpers", () => {
 });
 
 describe("skaterModelUrl", () => {
+  it.each(["nia", "marcus"])("keeps %s repairs off phone and NPC models", (name) => {
+    expect(skaterModelUrl(name, { preview: true })).toContain("/repair-preview/" + name + ".glb");
+    for (const variant of [{ small: true }, { npc: true }]) {
+      expect(skaterModelUrl(name, { ...variant, preview: true })).toBe(skaterModelUrl(name, variant));
+    }
+  });
+  it.each(["nia", "marcus"])("matches the %s preview provenance and preserves clip timing", (name) => {
+    const url = new URL(skaterModelUrl(name, { preview: true }));
+    const original = readGlbJson(new URL(SKATER_MODELS[name]));
+    const preview = readGlbJson(url);
+    const origin = JSON.parse(readFileSync(new URL("provenance.json", url), "utf8")).players[name + ".glb"];
+    expect(statSync(url).size).toBe(origin.bytes);
+    expect(origin.bytes).toBeLessThan(10_000_000);
+    expect(createHash("sha256").update(readFileSync(url)).digest("hex")).toBe(origin.sha256);
+    expect(preview.meshes[0].extras.targetNames).toEqual(original.meshes[0].extras.targetNames);
+    expect(preview.skins[0].joints.map((i) => preview.nodes[i].name)).toEqual(original.skins[0].joints.map((i) => original.nodes[i].name));
+    expect(tris(preview)).toBe(tris(original));
+    const times = (model) => model.animations.map((clip) => {
+      const tracks = clip.samplers.map((s) => model.accessors[s.input]);
+      return [clip.name, Math.min(...tracks.map((t) => t.min[0])), Math.max(...tracks.map((t) => t.max[0]))];
+    });
+    expect(times(preview)).toEqual(times(original));
+  });
   it("gives the small variant only when asked", () => {
     expect(skaterModelUrl("nia")).toBe(SKATER_MODELS.nia);
     expect(skaterModelUrl("nia", { small: true })).toBe(SKATER_MODELS_SMALL.nia);

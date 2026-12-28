@@ -181,11 +181,12 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), { small: smallSkater }) : null;
+const playerVariant = { small: smallSkater, preview: !smallSkater && params.get("skinpreview") === "1" };
+const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
-if (skaterBytes && !smallSkater) parseSkaterGltf(skaterName, skaterBytes);
+if (skaterBytes && !smallSkater) parseSkaterGltf(skaterName, skaterBytes, playerVariant);
 // What is not near the spawn loads after the first frame (#187, #190): the
 // NPC-only skater model, the car GLBs, the Meshy people and props, the
 // landmark GLBs, and the GLB tree batch (its impostor bake takes 1 to 2 s
@@ -857,8 +858,8 @@ const skaterLoads = new Map();
 function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
-    const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, { small: smallSkater });
-    const p = loadSkaterModel(name, bytes, { small: smallSkater, chase: true }).then((loaded) => {
+    const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, playerVariant);
+    const p = loadSkaterModel(name, bytes, { ...playerVariant, chase: true }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);

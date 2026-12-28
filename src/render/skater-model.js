@@ -19,6 +19,13 @@ export const SKATER_MODELS = {
   marcus: new URL("../../assets/skaters/marcus/skater-transfer.glb", import.meta.url).href,
 };
 
+// Desktop-only repaired response and skin candidates (#107, #458, #459).
+// A URL reference emits the assets without preloading them on ordinary rides.
+const REPAIR_MODELS = {
+  nia: new URL("../../assets/skaters/repair-preview/nia.glb", import.meta.url).href,
+  marcus: new URL("../../assets/skaters/repair-preview/marcus.glb", import.meta.url).href,
+};
+
 // Phone models (#74) keep the compact body and the same skeleton and clip names.
 export const SKATER_MODELS_SMALL = {
   nia: new URL("../../assets/skaters/nia/skater-1024.glb", import.meta.url).href,
@@ -42,8 +49,9 @@ export const SKATER_MODELS_LOD1 = {
 };
 
 // Pure: the model URL for a skater. `small` picks the 1024 px variant.
-export function skaterModelUrl(name, { small = false, npc = false } = {}) {
+export function skaterModelUrl(name, { small = false, npc = false, preview = false } = {}) {
   if (npc) return SKATER_MODELS_NPC[name] ?? null;
+  if (preview && !small) return REPAIR_MODELS[name] ?? null;
   return (small ? SKATER_MODELS_SMALL[name] : null) ?? SKATER_MODELS[name] ?? null;
 }
 
@@ -165,7 +173,7 @@ export function parseSkaterGltf(name = "nia", bytes = null, variant = {}) {
   const promise = (async () => {
     // Download the decoder alongside the packed player. Compact models
     // and NPCs use only Draco.
-    const decoder = url === SKATER_MODELS[name] ? import("three/examples/jsm/libs/meshopt_decoder.module.js") : null;
+    const decoder = (url === SKATER_MODELS[name] || url === REPAIR_MODELS[name]) ? import("three/examples/jsm/libs/meshopt_decoder.module.js") : null;
     const [module, data] = await Promise.all([decoder, bytes]);
     if (module) loader.setMeshoptDecoder(module.MeshoptDecoder);
     const gltf = data ? await loader.parseAsync(data, url.slice(0, url.lastIndexOf("/") + 1)) : await loader.loadAsync(url);
@@ -281,8 +289,8 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
 // the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false, sourceClips = false } = {}) {
-  const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small });
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false, sourceClips = false, preview = false } = {}) {
+  const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small, preview });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
   const scene = gltf.userData.taken ? cloneSkinned(pristine) : gltf.scene;

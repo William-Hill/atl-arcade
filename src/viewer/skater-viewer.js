@@ -187,7 +187,7 @@ try {
   // ?small=1 shows the phone GLB (skater-1024.glb).
   const name = params.get("skater") ?? "nia";
   const small = params.get("small") === "1";
-  const model = await loadSkaterModel(name, null, { small });
+  const model = await loadSkaterModel(name, null, { small, preview: params.get("skinpreview") === "1" });
   // ?look=pbr: the materials of the game's pbr look, lit by a room
   // environment map. Without it, the viewer shows the GLB materials.
   if (params.get("look") === "pbr") {

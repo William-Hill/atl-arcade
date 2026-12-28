@@ -98,7 +98,7 @@ def strain_regions(arm, mesh, rest, marcus_parts=False):
             continue
         regions[region] = (picked, lengths, (ss.STRETCH_P99_MAX, ss.CRUSH_P01_MIN))
     if marcus_parts:
-        for name in ss.MARCUS_PARTS:
+        for name in ss.marcus_parts_for(slot.name for slot in mesh.material_slots):
             index = next(i for i, slot in enumerate(mesh.material_slots) if slot.name == name)
             part = np.array(sorted({tuple(sorted(edge)) for polygon in mesh.data.polygons
                                     if polygon.material_index == index
@@ -206,7 +206,7 @@ def audit(path, all_clips=False, clips=None, check_deformation=False, marcus_par
     if check_deformation or marcus_parts:
         regions, setup_errors = strain_regions(arm, mesh, rest_np, marcus_parts)
         if not check_deformation:
-            regions = {k: v for k, v in regions.items() if k in ss.MARCUS_PARTS}
+            regions = {k: v for k, v in regions.items() if k in ss.MARCUS_PARTS + ss.MARCUS_KIT}
             setup_errors = []
     strain_asked = check_deformation or marcus_parts
     if strain_asked and not regions and not setup_errors:

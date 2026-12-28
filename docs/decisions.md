@@ -5860,4 +5860,4 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 
 ## 2026-12-27 · Wait for the landscape resize before restoring the portrait hint (#767)
 
-Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. In an overloaded SwiftShader Pixel 7 run the hint disappeared as Playwright started the tap after the screenshot. Tap OK as soon as the hint returns. Take its picture on another turn after manual dismissal.
+Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.

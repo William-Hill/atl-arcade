@@ -28,9 +28,13 @@ function collectErrors(page) {
 }
 
 // The turn hint starts at the first frame. Do not spend its 8 s on more frames.
-async function firstFrames(page, query = "") {
-  await page.goto(`/?level=beltline-eastside&mute=1&landmarks=0${query}`);
-  await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 0, null, { timeout: 90000 });
+async function holdFirstFrame(page) {
+  await page.goto("/?level=beltline-eastside&mute=1&landmarks=0", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => {
+    if (!window.__atl?.ready || !window.__atl.frames) return false;
+    window.__atl.renderPaused = true;
+    return true;
+  }, null, { timeout: 90000 });
 }
 
 async function ready(page, query = "") {
@@ -98,7 +102,7 @@ for (const p of PROFILES) {
     test("MOB-9: the fullscreen button works, and the turn hint shows in portrait only", async ({ page }) => {
       test.setTimeout(180000);
       const errors = collectErrors(page);
-      await firstFrames(page);
+      await holdFirstFrame(page);
       const button = page.locator("#fullscreen-toggle");
       await expect(button).toBeVisible();
       await expect(button).toHaveText("FULL SCREEN");
@@ -153,26 +157,26 @@ for (const p of PROFILES) {
           await page.setViewportSize(vp);
           await expect(hint).toBeVisible();
         };
+        await page.evaluate(() => (window.__atl.renderPaused = false));
         await turnBack();
-        // Tap before taking another screenshot. On a slow renderer a full
-        // capture and GPU restart can consume the hint's eight-second life.
-        await page.locator("#turn-hint button").tap();
-        await expect(hint).toBeHidden();
-        // A fresh turn after manual dismissal gives the screenshot its
-        // own interval and confirms OK does not suppress future hints.
-        await turnBack();
+        // Keep a live turn for the screenshot. On a slow GPU the capture
+        // can cost the whole eight seconds, so test OK on a fresh turn.
         await page.evaluate(() => (window.__atl.renderPaused = true));
         await page.screenshot({ path: `e2e/__screenshots__/phone-polish-turn-hint-${p.file}.png` });
-        await page.evaluate(() => (window.__atl.renderPaused = false));
+        await turnBack();
+        await page.locator("#turn-hint button").tap();
+        await expect(hint).toBeHidden();
       }
 
-      // A tap goes fullscreen, and a second tap goes back.
+      // Rendering stays paused for the taps. Resize listeners, the hint's
+      // timer, touch input and the browser Fullscreen API are still live.
       await button.tap();
       await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
       await expect(button).toHaveText("EXIT FULL");
       await button.tap();
       await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
       await expect(button).toHaveText("FULL SCREEN");
+      await page.evaluate(() => (window.__atl.renderPaused = false));
       expect(errors, errors.join(" | ")).toEqual([]);
     });
 

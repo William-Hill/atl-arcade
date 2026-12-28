@@ -6011,3 +6011,9 @@ Enable only with `?level=beltline&run=tour&mission=made-eastside` and the full m
 If a required stop, prepared find zone or story source is unavailable, omit the itinerary for that load. Ordinary Tour remains available and saved stamps survive. A missing optional challenge hint only hides that hint.
 
 Reset progress in Settings clears landmark finds, claims and run points. Keep mission stamps and answers until the player chooses “Ride the mission again” on the completed itinerary.
+
+## 2026-12-27 · Keep the first Eastside lesson readable on touch screens (#298)
+
+The Freedom Parkway banner covered the lesson and phone controls. Turning the phone back could also put TRICKS under SETTINGS. In portrait, keep the lesson beside the map and move the rotation hint and goal chips to the sides. On short screens put the discovery beside the skater and move SWITCH clear of the wheels. In landscape, fit the full discovery above the head and move the goal left of the wheels. This costs a smaller type size and more wrapping on small phones. Keep this arrangement through push and steer so the controls stay put as the banner fades. Recalculate the normal TRICKS position when the lesson changes, even if the viewport stays the same. Preserve the existing daylight title, intro, Settings, static card and skate physics.
+
+The regression in `e2e/first-push.spec.js` checks the projected skater and HUD at opening, rotation, return and banner dismissal at six starting sizes. A touch drag checks that the steering hint clears the buttons at 360 px. On the 390 px title path it also checks the gap between TRICKS and SETTINGS when the jump lesson begins.

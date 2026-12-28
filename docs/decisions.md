@@ -5884,3 +5884,7 @@ Wait for the game ready signal before counting skater buttons in the shell. Keep
 ## 2026-12-27 · Wait for the landscape resize before restoring the portrait hint (#767)
 
 Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
+
+## 2026-12-28 — Five-view landmark evidence (#18)
+
+Use a scripted sheet for the eight ride GLBs and the two market templates. Check each packed model against the production build and keep the source hashes and angles with the sheets. An isolated first LOD view covers silhouette and construction. The game camera and full-route checks cover visibility.

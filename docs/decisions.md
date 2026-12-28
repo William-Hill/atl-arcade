@@ -5871,3 +5871,9 @@ Use the resolved quality tier for the loader and renderer. On phone, keep the an
 ## 2026-12-27 · Wait for Controls to release focus before reopening Settings (#713)
 
 In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hidden button still received O at 8188 ms and lost focus at 8196 ms. The dialog stops key propagation, so Settings stayed closed. Wait for focus to leave Controls and check the reopened modal owns focus before testing every Tab stop. This is a test change. Rapid keys during native focus transfer can still be swallowed.
+
+## 2026-12-27 · Reuse rigid skate transforms per contact probe (#714)
+
+All three Nia runs on a534993e missed the strict 1 ms median on the loaded host. Her 1,408 wheel vertices inherit 28 relative position morph slots. Every delta on the wheels is zero, while the body still uses those channels. Check the mesh once and compute each rigid bone transform once per probe. Retain the original operation order, the live pose and world matrices, every rim sample, and the existing Three.js vertex path for blended weights or actual position morphs.
+
+The 300-frame median over three focused Metal runs was 0.5 ms for Nia and 0.2–0.3 ms for Marcus. Both skaters’ blend, lean and foot contact sheets matched a534993e byte for byte. Keep the 1 ms check and the existing phone IK setting.

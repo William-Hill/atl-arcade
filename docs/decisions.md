@@ -5914,3 +5914,11 @@ Load a fresh skeleton before binding each dance mixer. Reusing the previous pose
 Walkers wait before entering a branch when a moving skater could turn into it. They skip new cheers in the opening and move into single file before a narrowing. Keep the same pool sizes, seeded draws, collision geometry and streets. The two waypoints beside the Alaska walk sign change only the scripted route.
 
 Use the prescribed 7 m/s line for the pedestrian regressions and the actual controller for both skaters' route checks. Marcus uses his own steering inputs on the same side paths with the same expected finishes as Nia. Cold deployed rides, visibility and device performance still need separate measurements.
+
+## 2026-12-28 — Five-view landmark evidence (#18)
+
+Use a scripted sheet for the eight ride GLBs and the two market templates. Check each packed model against the production build and keep the source hashes and angles with the sheets. An isolated first LOD view covers silhouette and construction. The game camera and full-route checks cover visibility.
+
+## 2026-12-28 — Repeat Eastside checks against a pinned deployment (#477)
+
+Keep the existing Nia southbound Brotli 4 budget and the desktop frame-rate harness separate. The opt-in proof mode draws a fixed-clock ride in a fresh browser for each direction and skater. It records the route files by family and fails on missing art, incomplete samples, or a mismatched fallback. The deployed server needs only the built game. Branch inputs come from the matching planner. Keep the 75 m review stations plus the former Freedom pier, and cap each branch at three pictures. See [the route checks](route-proof.md).

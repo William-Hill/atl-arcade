@@ -859,7 +859,7 @@ function skaterLoad(name) {
   if (!skaterLoads.has(name)) {
     // A phone keeps the 1024 px skater after a switch too (#74).
     const bytes = name === skaterName ? skaterBytes : fetchSkaterModel(name, null, playerVariant);
-    const p = loadSkaterModel(name, bytes, { ...playerVariant, chase: true }).then((loaded) => {
+    const p = loadSkaterModel(name, bytes, { ...playerVariant, chase: true, danceTrial: params.get("dancetrial") }).then((loaded) => {
       // The look picks the skater's materials: toon swap + ink hull, or the
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);

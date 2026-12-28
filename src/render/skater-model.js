@@ -289,7 +289,7 @@ export async function cloneSkaterModel(name = "nia", bytes = null, { lod1 = fals
 // Loads a skater GLB. Returns the wrapper, the skinned meshes, the clips, and
 // the face (null when the skater has no expression controls). `bytes` is an optional
 // promise from fetchSkaterModel().
-export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false, sourceClips = false, preview = false } = {}) {
+export async function loadSkaterModel(name = "nia", bytes = null, { small = false, chase = false, sourceClips = false, preview = false, danceTrial = null } = {}) {
   const { gltf, pristine } = await parseSkaterGltf(name, bytes, { small, preview });
   // A second load of the same skater takes a fresh clone, because the
   // first load changed the scene.
@@ -317,8 +317,13 @@ export async function loadSkaterModel(name = "nia", bytes = null, { small = fals
       const bone = suffix => skin.skeleton.bones.find(joint => joint.name.endsWith(suffix));
       prepareFingers(skin, bone, chase && Boolean(skin.morphTargetDictionary));
     }
-    model.animations = withSwagSurf(model);
+    if (danceTrial !== "surf-source") model.animations = withSwagSurf(model);
     if (name === "marcus") model.animations = marcusDances(model, small, Boolean(updateDetail));
+    if (danceTrial && danceTrial !== "surf-source") {
+      const { danceTrials } = await import("./dance-trials.js");
+      model.animations = danceTrials(model, danceTrial, small);
+      model.root.updateMatrixWorld(true);
+    }
   }
   return model;
 }

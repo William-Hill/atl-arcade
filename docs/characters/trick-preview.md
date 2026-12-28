@@ -4,16 +4,17 @@ Try `/?level=greybox&quality=high&skater=nia&trickpreview=1`, then change the sk
 
 ## Reproduce
 
-Run from the checkout with its locked dependencies and Blender 5.2.4. Supply a new path outside the repository. Blender takes two threads. The command fits one rig at a time, writes scratch GLBs, then reimports the encoded rotations on the matching decoded mesh. It exits nonzero on joint or flip failures, floor penetration, a palm residual over 10 mm, or a regression against #447. Set `RIG=marcus-compact` before running the block to generate and compare just that rig. Use `unset RIG` for all four.
+Run from the checkout with its locked dependencies and Blender 5.2.4. The block creates and prints a new temporary workspace outside the checkout. Its fit subdirectory must be absent when the generator starts. Blender takes two threads. The command fits one rig at a time, writes scratch GLBs, then reimports the encoded rotations on the matching decoded mesh. It exits nonzero on joint or flip failures, floor penetration, a palm residual over 10 mm, or a regression against #447. Set `RIG=marcus-compact` before running the block to generate and compare just that rig. Use `unset RIG` for all four.
 
 ```sh
 (
-  : "${work:?Set work to an external scratch directory}"
   case "${RIG:-}" in
     "") set -- nia-desktop nia-compact marcus-desktop marcus-compact ;;
     nia-desktop|nia-compact|marcus-desktop|marcus-compact) set -- "$RIG" ;;
     *) echo "Unknown RIG: $RIG" >&2; exit 1 ;;
   esac
+  work=$(mktemp -d /tmp/atl-tricks.XXXXXXXX) || exit 1
+  printf 'Trick fit workspace: %s\n' "$work"
   RIG="${RIG:-}" node scripts/stride/trick-preview.mjs "$work/fit" || exit 1
   for rig in "$@"; do
     cmp "assets/skaters/trick-preview/$rig.glb" "$work/fit/trick-preview/$rig.glb" || exit 1
@@ -25,7 +26,7 @@ Inspect each `fit.json` before and after IK and `check.json` after reimport. Wor
 
 ## Matched gameplay
 
-Use the independent #510 recorder to supply the two baseline folders. Run each command serially with port 5911 free. The replay consumes its scripts and trace digests. Use Chromium with Metal on macOS. On a Linux cloud worker set `METAL=0` for SwiftShader. Use a fresh output directory for every recording.
+Set `work` to the existing directory that contains the independent #510 recorder’s `desktop` and `phone` baseline folders. Run each command serially with port 5911 free. The replay consumes its scripts and trace digests. Use Chromium with Metal on macOS. On a Linux cloud worker set `METAL=0` for SwiftShader. Use a fresh output directory for every recording.
 
 ```sh
 for tier in desktop phone; do

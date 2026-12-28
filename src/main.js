@@ -665,7 +665,12 @@ if (landmarkRim) scene.add(landmarkRim.mesh);
 // of a Found grind claim, near its zone. ?rings=0 leaves it out too.
 const claimTargets = landmarkRings ? createClaimTargets({ look, reducedMotion: () => effects.reducedMotion }) : null;
 if (claimTargets) scene.add(claimTargets.group);
-const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, { after: firstFrame, prepareTexture }) : null;
+const landmarkModels = landmarkGlbs ? createLandmarkModels(level.name, {
+  after: firstFrame, prepareTexture,
+  mcGillBank: level.name === "beltline-eastside" && params.get("mcgillfeet") === "1"
+    ? (x, z) => terrainOf(level).height(x, z) + (level.surfaces?.ground ?? 0)
+    : null,
+}) : null;
 if (landmarkModels) {
   scene.add(landmarkModels.root);
   landmarkModels.ready.catch((err) => console.error(err));

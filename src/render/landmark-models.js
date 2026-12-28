@@ -100,6 +100,40 @@ export function sharedTextures(cache = new Map(), maps = SHARED_MAPS) {
 
 // Returns { root, info, ready }. `ready` resolves when every model is placed.
 // The sites are of one level (sites.json `level`); on another level, nothing.
+// #820. Local X/Z of the two downhill corners per short column and the
+// measured drop in metres. Match both seam copies in both LODs before
+// changing anything. The bank rises through the untouched uphill corners.
+const downhill = [
+  [7.66626, 7.87099, 0.0342], [8.27928, 7.35600, 0.0060],
+  [5.90633, 9.35099, 0.1133], [6.51817, 8.83718, 0.0850],
+];
+
+export function seatMcGillFeet(levels, [ox, oy, oz], bank) {
+  if (levels.length !== 2) return;
+  const edits = [];
+  for (const { node } of levels) {
+    const counts = downhill.map(() => 0);
+    node.traverse((mesh) => {
+      if (!mesh.isMesh || mesh.material.name !== "lm_concrete") return;
+      const p = mesh.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        if (Math.abs(p.getY(i) + 2.75952) > 0.0001) continue;
+        const x = p.getX(i), z = p.getZ(i);
+        const j = downhill.findIndex(([a, b]) => Math.hypot(x - a, z - b) < 0.0001);
+        if (j < 0) continue;
+        const y = bank(ox + x, oz + z) - oy;
+        if (!(Math.abs(p.getY(i) - y - downhill[j][2]) < 0.001)) continue;
+        counts[j]++;
+        edits.push([p, i, y]);
+      }
+    });
+    if (counts.some(n => n !== 2)) return;
+  }
+  // Before upload and shadow assembly. Stay inside the tall pair's bounds.
+  // A tenth of a millimetre covers Float32 terrain rounding.
+  for (const [p, i, y] of edits) p.setY(i, y - 0.0001);
+}
+
 // The LOD groups of a GLB scene: "<name>_lod<n>" nodes by <name> (a whole
 // building, or one section of a large one), each sorted by level.
 export function lodGroups(nodes) {
@@ -241,7 +275,7 @@ function shadowLights(scene) {
 
 export function createLandmarkModels(
   levelName,
-  { keys = LANDMARK_MODEL_KEYS, after = null, prepareTexture = null } = {},
+  { keys = LANDMARK_MODEL_KEYS, after = null, prepareTexture = null, mcGillBank = null } = {},
 ) {
   const root = new THREE.Group();
   root.name = "landmark-models";
@@ -307,6 +341,7 @@ export function createLandmarkModels(
         if (prepareTexture) await prepareSite(gltf.scene);
         const shadowParts = [];
         for (const [name, levels] of lodGroups(gltf.scene.children)) {
+          if (mcGillBank && k === "bridge-ralph-mcgill") seatMcGillFeet(levels, site.origin, mcGillBank);
           // Each group (a building, or a section of one) switches from its
           // own center: the node translation of its levels.
           const lod = new THREE.LOD();

@@ -48,3 +48,48 @@ it("keeps the Inman paving intact through its second encode (#762)", async () =>
   expect(source.length).toBeGreaterThan(0);
   expect(await faces("eastside")).toEqual(source);
 });
+
+it.each(["landmarks", "eastside"])("fits only the covered part of the Krog stripe in %s", async folder => {
+  const { BufferGeometry, Float32BufferAttribute, Group, Mesh } = await import("three");
+  const { fitKrogPaint } = await import("../../src/render/krog-paint.js");
+  const { heightNear, triangleGrid, worldTriangles } = await import("../../src/render/overlay-depth.js");
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    "draco3d.decoder": await draco3d.createDecoderModule(),
+  });
+  const doc = await io.read(`assets/${folder}/zone7/irwin-krog.glb`);
+  const art = new Group();
+  function load(name) {
+    const node = doc.getRoot().listNodes().find(n => n.getName() === name);
+    const [prim] = node.getMesh().listPrimitives();
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(prim.getAttribute("POSITION").getArray(), 3));
+    geometry.setIndex(Array.from(prim.getIndices().getArray()));
+    const mesh = new Mesh(geometry);
+    mesh.name = name.replaceAll(" ", "_");
+    art.add(mesh);
+    return mesh;
+  }
+  const bars = load("Trail_Z7 crossing bars");
+  const sidewalk = triangleGrid([worldTriangles(load("Trail_Z7 cast sidewalk"))]);
+  const before = worldTriangles(bars);
+  fitKrogPaint(art);
+  const after = triangleGrid([worldTriangles(bars)]);
+  // Probe the same footprint before and after subdivision, including exposed tips.
+  let changed = 0, worst = 0;
+  for (let i = 0; i < before.length; i += 9) {
+    let lifted = false;
+    for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20 - a; b++) {
+      const [x, y, z] = [i, i + 1, i + 2].map(k =>
+        (a * before[k] + b * before[k + 3] + (20 - a - b) * before[k + 6]) / 20);
+      const h = heightNear(sidewalk, x, y, z);
+      const target = h !== null && h > y;
+      lifted ||= target;
+      const actual = heightNear(after, x, y, z);
+      if (actual === null) throw new Error("Missing crossing paint");
+      worst = Math.max(worst, Math.abs(actual - (target ? h + 0.0009 : y)));
+    }
+    if (lifted) changed++;
+  }
+  expect(changed).toBe(6);
+  expect(worst).toBeLessThan(0.0002);
+});

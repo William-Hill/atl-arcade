@@ -312,6 +312,7 @@ const zone7Module = eastsidePhoto
   ? await import("./render/zone7-view.js")
   : null;
 const zone7Art = zone7Module?.createZone7View(scene, {
+  krogPaint: params.get("krogpaint") === "1",
   showProps: params.get("props") !== "0",
   approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone7") !== "before"),
 });
@@ -703,7 +704,10 @@ const npcSeed = seeds.crowd;
 const npcsOn = geo && params.get("npcs") !== "0";
 // stepCrowd is pure. Reuse the seeded start and its ground profiles on
 // reset, before parked and moving cars are added to the ground sampler.
-const initialCrowd = npcsOn ? createCrowd(level, { seed: npcSeed, ground: env.sampleGround }) : null;
+const initialCrowd = npcsOn ? createCrowd(level, {
+  seed: npcSeed, ground: env.sampleGround,
+  freedomYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone3") === "corner-yield",
+}) : null;
 let crowd = initialCrowd;
 const npcView = crowd ? createNpcView(crowd, { look }) : null;
 if (npcView) {
@@ -735,7 +739,10 @@ const pedsOn = geo && pedTotal > 0;
 // The walker heights come from the level less the buildings, so a walker
 // at a footprint edge stays on the sidewalk, not on the roof.
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
-const makePeds = pedsOn ? createPedSpawner(level, { surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props }) : null;
+const makePeds = pedsOn ? createPedSpawner(level, {
+  surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
+  lakeYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone6") === "lake-yield",
+}) : null;
 let peds = makePeds?.() ?? null;
 // Combo points for the walker cheer on the next step, from __atl.peds.cheer().
 let pedCheer = 0;

@@ -94,21 +94,34 @@ const round = (v) => Math.round(v * 1000) / 1000;
 // Use the same line, spawn, initial speed and endpoint for the second
 // rider. Never substitute the simulated finish for the target: that
 // would make a replay that gets stuck look like a success.
-function replanSide(r, env, skater) {
+export function planSide(r, env, skater, { guide = true } = {}) {
+  const signs = r.name.startsWith("4-bridge-to-alaska");
+  const nia = skater === SKATER;
+  if (nia && !(guide && signs)) return r;
   const at = ([x, , z]) => projectOnLine(r.line, x, z).s;
-  const meters = Math.abs(at(r.expected) - at(r.start.position));
+  const meters = Math.abs(at(nia ? r.target : r.expected) - at(r.start.position));
   // Give Marcus time to line up the underpass and the east approach.
   // Use the shorter sightline between the signs along the Alaska walk.
   const early = ["1-approach", "1-return", "6-trailToEast"].includes(r.name);
-  const signs = r.name.startsWith("4-bridge-to-alaska");
-  const cruise = early || signs ? 4.5 : Math.max(3, meters * 60 / ticksOf(r.script) - 0.3);
-  const lookAhead = early ? 3.6 : signs ? 1.7 : cruise * 0.45;
-  const { script } = followLineScript(r.line, r.start, env, {
+  const cruise = nia ? r.cruise : early || signs ? 4.5 : Math.max(3, meters * 60 / ticksOf(r.script) - 0.3);
+  const lookAhead = nia ? r.lookAhead : early ? 3.6 : signs ? 1.7 : cruise * 0.45;
+  // Hold the deck center past the west tip of w638316217's parapet
+  // (x 119.67), then line up north of the sign at (115, 369.64).
+  // Only steer by this line. Measure progress on the original route.
+  const steeringLine = signs && guide ? r.line.flatMap(([x, z]) => {
+    if (x !== 118) return [[x, z]];
+    const bend = [[119, 369.65], [116, 369.12]];
+    return r.name.endsWith("-return") ? bend.reverse() : bend;
+  }) : r.line;
+  const { script, state } = followLineScript(r.line, r.start, env, {
+    steeringLine,
     k: skateFor(bodyFor(skater)), meters, cruise, startSpeed: r.speed ?? 0,
     lookAhead, gain: 3.3, finishPushStrokes: true,
     frames: Math.ceil((meters / cruise + 15) * 60),
   });
-  return { ...r, script };
+  // The replay prediction belongs to this input sequence. Keep the mapped
+  // destination in r.target for the independent route completion check.
+  return { ...r, script, expected: state.position };
 }
 
 // The plans: { name, group, zone, start, speed, script, ticks, expected, target, line, boundary }.
@@ -136,7 +149,7 @@ export function plans(skater = SKATER) {
     ...["south", "north"].map((name) => tidy("main", mainRide(name, env, skater))),
     ...turns(skater).map((r) => tidy("turn", r)),
     ...BOUNDARIES.map((z) => tidy("turn", carveTurn(z, parked, skateFor(bodyFor(skater))))),
-    ...sideRides().map((r) => tidy("side", skater === SKATER ? r : replanSide(r, parked, skater))),
+    ...sideRides().map((r) => tidy("side", planSide(r, parked, skater))),
   ];
 }
 

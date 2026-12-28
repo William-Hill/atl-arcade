@@ -666,11 +666,19 @@ export function createPeds(level, options) {
 // A restart reuses the city layout and gives each new run its own walkers
 // and place occupancy. Rebuilding these indexes looks up thousands of
 // ground points even when the level and props are the same.
-export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, surfaceIndex = null } = {}) {
+export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, lakeYield = false, surfaceIndex = null } = {}) {
   const built = pedRoutes(level, { fronts, surfaceIndex });
+  // Require two shared points to exclude branches that meet Lake Avenue at a corner.
+  const lake = lakeYield && level.strips?.find(s => s.id === "w742982443");
+  const route = lake && built.routes.find(r => r.kind === "sidewalk"
+    && r.path.points.filter(([x, z]) => lake.points.some(([u, v]) => x === u && z === v)).length >= 2);
   const places = pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs });
   const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)));
-  return () => spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });
+  return () => {
+    const state = spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });
+    if (route) state.lake = { route, room: lake.width / 2 - PEDS.radius };
+    return state;
+  };
 }
 
 function spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt }) {
@@ -1073,6 +1081,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     }
     const near = nia && Math.hypot(nia[0] - p.x, nia[2] - p.z) < trailLook;
     const trailNear = route.kind === "trail" && near;
+    const lake = near && route === state.lake?.route && playerSpeed > 1
+      && Math.abs(p.y - nia[1]) < 1 && ridingCentre(p, route.path, state.player);
     if (near && route.kind === "sidewalk" && playerSpeed > 1 && !p.talk && Math.abs(p.y - nia[1]) < 1 && crossingRider(p, state.player, playerSpeed)) {
       p.speed = 0;
       probe?.mark("decide");
@@ -1080,7 +1090,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     }
     // Resume walking in time to yield, facing along the path again.
     if (p.talk > 0) {
-      p.talk = trailNear && playerSpeed > 1 ? 0 : p.talk - dt;
+      p.talk = lake || (trailNear && playerSpeed > 1) ? 0 : p.talk - dt;
       p.speed = 0;
       const o = boundTo(state, p.with, p.withSpawns);
       if (o) face(p, o.x, o.z);
@@ -1100,7 +1110,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     }
     // The camera pool also walks the trail. Read overtakes from behind
     // and give the player priority over a group slot or a passing lane.
-    const room = roomAt(route, p.s);
+    const room = lake ? PEDS.trailClear : roomAt(route, p.s);
     let yielding = null;
     if (trailNear) {
       yielding = giveWay({ ...p, radius: PEDS.radius }, state.player, {
@@ -1111,6 +1121,15 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         passedLeft: p.stuck > 0 && p.offset < 0,
         passedRight: p.stuck > 0 && p.offset > 0,
       });
+    }
+    if (lake) {
+      // Pick a side once, while there is still time to clear a blocked lane.
+      let side = p.yieldSide || Math.sign(p.offset) || p.dir;
+      if (!p.yieldSide && Math.hypot(nia[0] - p.x, nia[2] - p.z) > PEDS.giveWay
+        && hitsProp(state, ...pathOffsetPoint(route.path, p.s, side * state.lake.room), p.x, p.z)) side = -side;
+      // Use the grass only where the whole walker fits. Stay inside the curb otherwise.
+      const shoulder = state.built.walkable(...pathOffsetPoint(route.path, p.s, side * (room + PEDS.radius)));
+      yielding = { side, target: side * (shoulder ? room : state.lake.room), want: p.cruise };
     }
     p.yieldSide = yielding?.side ?? 0;
     if (p.lead >= 0 && !yielding) {
@@ -1206,7 +1225,9 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const s0 = p.s;
     probe?.mark("move");
     // Allow normal deceleration unless this step would consume the remaining gap.
+    const shoulderStep = lake || (route === state.lake?.route && Math.abs(p.offset) > room);
     const held = (opening < Infinity && Math.hypot(nx - p.x, nz - p.z) > opening)
+      || (shoulderStep && (!state.built.walkable(nx, nz) || hitsProp(state, nx, nz, p.x, p.z)))
       || overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]);
     probe?.mark("proximity");
     if (held) {
@@ -1219,7 +1240,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       p.phase = (p.phase + (ds / p.strideLen) * Math.PI * 2) % (Math.PI * 200);
       p.stuck = 0;
       placePed(state, p);
-      if (Math.abs(p.s - p.ySampled) >= PEDS.heightStep) sampleHeight(state, p);
+      if (shoulderStep || Math.abs(p.s - p.ySampled) >= PEDS.heightStep) sampleHeight(state, p);
     }
     probe?.mark("move");
     if (end || p.stuck > PEDS.stuck) {

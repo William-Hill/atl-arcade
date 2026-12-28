@@ -13,9 +13,9 @@ const { trail } = JSON.parse(readFileSync("reports/eastside-baseline/replay.json
 const joint = projectOnLine(trail, 207.7612, -323.5431).s;
 const points = Array.from({ length: 161 }, (_, i) => pointAt(trail, joint - 20 + i / 4));
 
-test("Eastside north joint and Krog paint stay within the documented fault envelopes", async ({ page }, info) => {
+for (const fit of [false, true]) test(fit ? "Krog paint follows the cast sidewalk with krogpaint=1" : "Eastside north joint and Krog paint stay within the documented fault envelopes", async ({ page }, info) => {
   test.setTimeout(240000);
-  await page.goto("/?level=beltline&run=free&quality=high&skater=nia&look=pbr&mute=1&governor=0");
+  await page.goto("/?level=beltline&run=free&quality=high&skater=nia&look=pbr&mute=1&governor=0" + (fit ? "&krogpaint=1" : ""));
   await page.waitForFunction(() => window.__atl?.skaterModel.loaded, null, { timeout: 120000 });
   const grade = await page.evaluate(points => {
     const samples = points.map(([x, z]) => ({ x, z, ...__atl.level.sample(x, z) }));
@@ -39,15 +39,16 @@ test("Eastside north joint and Krog paint stay within the documented fault envel
       if (mesh.isMesh && isPavement(mesh.name)) pavement.push({ name: mesh.name, grid: triangleGrid([worldTriangles(mesh)]) });
     });
     const bars = worldTriangles(root.getObjectByName("Trail_Z7_crossing_bars"));
-    const buried = [];
+    const buried = [], strip = [];
     for (let i = 0; i < bars.length; i += 9) {
       const [x, y, z] = [0, 1, 2].map(axis => (bars[i + axis] + bars[i + 3 + axis] + bars[i + 6 + axis]) / 3);
       for (const { name, grid } of pavement) {
         const h = heightNear(grid, x, y, z);
+        if (h !== null && /cast_sidewalk/i.test(name) && x > -97.25 && x < -96.7 && z > 806.5 && z < 808.9) strip.push((y - h) * 1000);
         if (h !== null && h > y && h - y < 0.3) buried.push({ name, x, y, z, mm: (h - y) * 1000 });
       }
     }
-    return { triangles: bars.length / 9, surfaces: pavement.map(p => p.name), buried };
+    return { triangles: bars.length / 9, surfaces: pavement.map(p => p.name), strip, buried };
   });
   const report = JSON.stringify({ grade, paint }, null, 2);
   console.log(report);
@@ -58,4 +59,12 @@ test("Eastside north joint and Krog paint stay within the documented fault envel
   expect(paint.surfaces.some(name => /sidewalk/i.test(name))).toBe(true);
   expect(paint.buried.length).toBeLessThanOrEqual(6);
   for (const hit of paint.buried) expect(hit.mm).toBeLessThan(7.3);
+  if (fit) {
+    expect(paint.buried).toEqual([]);
+    expect(paint.strip.length).toBeGreaterThanOrEqual(6);
+    for (const mm of paint.strip) {
+      expect(mm).toBeGreaterThan(0);
+      expect(mm).toBeLessThan(1.1);
+    }
+  }
 });

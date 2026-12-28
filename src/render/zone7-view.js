@@ -18,7 +18,7 @@ const PACKAGES = [
   { id: "east", url: new URL("../../assets/eastside/zone7/east-sidewalks.glb", import.meta.url), bounds: [18, 486, 760, 973], prefetch: 65 },
 ];
 
-export function createZone7View(scene, { showProps, approaches = true }) {
+export function createZone7View(scene, { showProps, approaches = true, krogPaint = false }) {
   const chunks = PACKAGES.map(chunk => ({ ...chunk, enabled: approaches || chunk.id === "mcgruder" }));
   const loader = createApproachLoader(chunks, {
     label: "Eastside Zone 7",
@@ -32,6 +32,10 @@ export function createZone7View(scene, { showProps, approaches = true }) {
         object.receiveShadow = true;
       });
       applyDecalDepth(art);
+      if (krogPaint && chunk.id === "irwin-krog") {
+        const { fitKrogPaint } = await import("./krog-paint.js");
+        fitKrogPaint(art);
+      }
       return art;
     },
     attach: tracedAttach((chunk, art) => {

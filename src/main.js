@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -489,6 +490,10 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new
 });
 // The skate env: the ground sampler, the props, the grindables.
 const env = createLevelEnv(level, { props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
+const phoneResidency = useResidency(params, eastsidePhoto, quality) && typeof createImageBitmap === "function"
+  ? (await import("./render/phone-residency.js")).createResidency()
+  : null;
+setPhoneStreaming(phoneResidency);
 const skaterEnv = createSkaterEnv(level, env.grindables);
 const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
@@ -742,7 +747,7 @@ if (pedModels) {
 }
 // The Meshy fountains, bollards and BeltLine props at their placements in
 // env.props (src/render/people-props-view.js); ?meshyprops=0 hides them.
-const meshyProps = geo && params.get("props") !== "0" && params.get("meshyprops") !== "0" ? createMeshyPropsView(env.props, { after: firstFrame }) : null;
+const meshyProps = geo && params.get("props") !== "0" && params.get("meshyprops") !== "0" ? createMeshyPropsView(env.props, { after: firstFrame, prepareMaps: phoneResidency?.phonePropMaps }) : null;
 if (meshyProps) {
   scene.add(meshyProps.group);
   meshyProps.ready.catch((err) => console.error(err));
@@ -2074,6 +2079,7 @@ function frame(now) {
   if (meshyProps) meshyProps.update(camera.position);
   // Starts the landmark template loads in range of the camera (#431).
   if (landmarks) landmarks.update(camera.position);
+  phoneResidency?.update(camera.position);
   perf.end("views");
   // The view test for the people and NPC skater syncs (#189), from the
   // camera of this frame.
@@ -2302,6 +2308,7 @@ window.__atl = {
   get frameReadout() {
     return frameReadout ? readoutStats(frameReadout) : null;
   },
+  get residency() { return phoneResidency?.info ?? null; },
   // An estimate of the GPU memory of the scene's textures (src/perf/texture-memory.js).
   get textureMemory() {
     return sceneTextureMemory(scene, [], renderer);

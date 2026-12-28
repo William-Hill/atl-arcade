@@ -45,7 +45,7 @@ function placement(p, m) {
 
 // `after` (a promise) holds the downloads back, for example until the first
 // frame (#190).
-export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = null } = {}) {
+export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = null, prepareMaps = null } = {}) {
   const group = new THREE.Group();
   group.name = "meshy-props";
   const byKind = new Map();
@@ -59,6 +59,7 @@ export function createMeshyPropsView(props, { urls = MESHY_PROP_URLS, after = nu
     [...byKind].map(async ([kind, list]) => {
       await after;
       const gltf = await loader.loadAsync(urls[kind]);
+      if (prepareMaps) await prepareMaps(gltf.scene);
       // Keep the original nodes and ride clip for the moving trail bikes.
       if (kind === "city_bike") bike = gltf;
       gltf.scene.updateMatrixWorld(true);

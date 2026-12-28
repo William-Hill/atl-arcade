@@ -5888,3 +5888,7 @@ Measure the 44 px OK target in the same snapshot as the portrait hint, starting 
 ## 2026-12-28 — Five-view landmark evidence (#18)
 
 Use a scripted sheet for the eight ride GLBs and the two market templates. Check each packed model against the production build and keep the source hashes and angles with the sheets. An isolated first LOD view covers silhouette and construction. The game camera and full-route checks cover visibility.
+
+## 2026-12-28 — Repeat Eastside checks against a pinned deployment (#477)
+
+Keep the existing Nia southbound Brotli 4 budget and the desktop frame-rate harness separate. The opt-in proof mode draws a fixed-clock ride in a fresh browser for each direction and skater. It records the route files by family and fails on missing art, incomplete samples, or a mismatched fallback. The deployed server needs only the built game. Branch inputs come from the matching planner. Keep the 75 m review stations plus the former Freedom pier, and cap each branch at three pictures. See [the route checks](route-proof.md).

@@ -5857,3 +5857,7 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 **The IK cost (#714).** `__lab.ikCost()` gave the mean of 300 frames. The mean follows each stop of the page by the scheduler (1.07 ms in 1 of 3 Metal runs, at a load average near 18). Decision: the lab gives `{ count, mean, median, max }` (`src/viewer/cost-stats.js`, pure), and the test compares the median with the same 1 ms limit. The limit does not change. The cost is CPU time, so a slow CPU can be over the limit with no load: see the report.
 
 **`a11y.spec.js:217`.** No change. It passed in the Metal run of 2026-12-20, and the keyboard path of the test reaches `#settings-version` on the high tier with SwiftShader. The cause of the 2 failures of 2026-12-18 and 2026-12-19 was not found.
+
+## 2026-12-27 · Deterministic ledge approach (#766)
+
+**#766.** On Metal the original keyboard release could land at 0.358 rad and miss the ledge. At a held 60 Hz, releasing on the first step above 0.35 reached 0.370 and still missed. Releasing above 0.4 reached 0.421 and hit the ledge with Nia at x −9.52, z −6.33. Use the game's 60 Hz capture clock with real W/A keys, step to each heading and contact, and check that the lean starts before the end of the ledge. Preserve the subsequent hand slide, no-brake and wrong-side assertions. Gameplay and clip selection are unchanged.

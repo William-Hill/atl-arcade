@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { checkBudget } from "./perf-lib.mjs";
-import { completeRide, frameTail, packageMismatch, studyMismatch } from "./glen-iris-study.mjs";
+import { completeRide, frameTail, packageMismatch, studyMismatch, studyReport } from "./glen-iris-study.mjs";
 
 function runs() {
   const zones = () => Object.fromEntries([2, 3, 4, 5, 6, 7].map(i => [i, i === 3
@@ -87,4 +87,15 @@ it("preserves absolute failures without dividing by an interrupted toon control"
   });
   expect(failures).toContain("phone/pbr calls 142 > 125");
   expect(failures).toContain("phone/pbr vsToon: no phone/toon run to compare with (run both looks)");
+});
+
+it("rejects a thrown ride even after four matching PBR rows and keeps completed costs", () => {
+  const rows = runs().map(row => ({ ...row, quality: "phone", look: "pbr" }));
+  const reason = "phone/toon run 4: readiness timeout";
+  expect(studyReport([], reason)).toEqual({ mismatch: reason, measured: [] });
+  expect(studyReport(rows, null).mismatch).toBeNull();
+  const { mismatch, measured } = studyReport(rows, reason);
+  expect(mismatch).toBe(reason);
+  expect(checkBudget(measured, { tiers: { "phone/pbr": { calls: 125 } } }))
+    .toContain("phone/pbr calls 142 > 125");
 });

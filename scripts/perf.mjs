@@ -26,7 +26,7 @@ import { cpus, loadavg } from "node:os";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, resolve, sep } from "node:path";
-import { completeRide, frameTail, installStudyProbe, order, studyMismatch } from "./glen-iris-study.mjs";
+import { frameTail, installStudyProbe, order, studyReport } from "./glen-iris-study.mjs";
 import { preview } from "vite";
 import { chromium } from "@playwright/test";
 import { chainStrips, followLineScript } from "../src/playtest/trail-script.js";
@@ -254,6 +254,8 @@ async function oneRun(quality, look, n) {
 
 const passOffset = Math.max(0, ...runs.map((r) => r.run ?? 0));
 
+let studyAbort = null;
+
 // Writes the JSON after each run, so a stopped run keeps the rows so far.
 function save() {
   const result = {
@@ -265,6 +267,7 @@ function save() {
     rideSeconds: seconds,
     maxWallSeconds: maxWall,
     extra,
+    ...(studyAbort && { studyAbort }),
     runs,
   };
   if (out) {
@@ -275,10 +278,17 @@ function save() {
 }
 
 try {
-  for (let n = 1; n <= repeat; n += 1) {
+  rides: for (let n = 1; n <= repeat; n += 1) {
     for (const quality of tiers) {
       for (const look of looks) {
-        const row = await oneRun(quality, look, n);
+        let row;
+        try {
+          row = await oneRun(quality, look, n);
+        } catch (error) {
+          if (!study) throw error;
+          studyAbort = `${quality}/${look} run ${n}: ${error?.message ?? error}`;
+          break rides;
+        }
         runs.push(row);
         save();
         const s = row.systems;
@@ -296,7 +306,7 @@ try {
 
 const result = save();
 console.log(`wrote ${out}`);
-const mismatch = study && studyMismatch(runs.filter(row => row.look === "pbr"), runs.filter(row => row.look === "toon"));
+const { mismatch, measured } = study ? studyReport(runs, studyAbort) : { measured: runs };
 if (mismatch) {
   console.error("Unmatched Glen Iris study: " + mismatch);
   process.exitCode = 1;
@@ -324,7 +334,6 @@ if (budgetPath) {
   if (busy.length) console.warn(`the load average was over the CPU count (${cpus().length}) in ${busy.length} run(s), up to ${Math.max(...busy.map((r) => r.load))}; the geometry counts can be too high. Run perf:check again on a quiet machine before you raise a cap.`);
   // Keep absolute overages visible on completed rides even if the study
   // cannot establish a comparison. Never divide by a failed control.
-  const measured = study ? runs.filter(completeRide) : runs;
   for (const t of toonRatios(measured, budget)) console.log(`${t.run} ${t.metric} ${t.value} is ${t.ratio}x toon (${t.toon}), cap ${t.cap}x`);
   const over = checkBudget(measured, budget);
   for (const o of over) console.error(`OVER BUDGET ${o}`);

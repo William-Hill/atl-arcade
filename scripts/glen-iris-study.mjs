@@ -114,3 +114,10 @@ export function studyMismatch(rows, controls = []) {
   }
   return null;
 }
+
+// A thrown ride has no row. Keep absolute costs from earlier completed runs,
+// including when the final control fails after all four PBR rides.
+export function studyReport(runs, aborted) {
+  const mismatch = aborted || studyMismatch(runs.filter(r => r.look === "pbr"), runs.filter(r => r.look === "toon"));
+  return { mismatch, measured: runs.filter(completeRide) };
+}

@@ -81,7 +81,7 @@ for (const { key, json, views, input } of packages) {
 }
 
 writeFileSync(output + "/provenance.json", JSON.stringify({
-  date: "2026-12-20",
+  date: "2026-12-27",
   tool: "node scripts/assets/pack-landmark-maps.mjs",
   prompt: "Move the maps that two or more landmark GLBs embed to one shared file each. Do not encode an image or a mesh again.",
   credits: "Original tools, references and licenses in the input provenance files below.",

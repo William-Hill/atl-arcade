@@ -3,6 +3,657 @@
  "level": "beltline-eastside",
  "margin": 0.6,
  "bridges": {
+  "bridge-north-ave": {
+   "decks": [
+    "w741961708",
+    "w83294497"
+   ],
+   "paths": [
+    {
+     "id": "w1118174881",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       -51.22,
+       -724.89
+      ],
+      [
+       6.58,
+       -722.11
+      ]
+     ]
+    },
+    {
+     "id": "w1118174883",
+     "name": "Beltline Access Line",
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -79.78,
+       -728.38
+      ],
+      [
+       -76.23,
+       -723.68
+      ],
+      [
+       -68.31,
+       -723.71
+      ]
+     ]
+    },
+    {
+     "id": "w1216499871",
+     "name": "North Avenue Northeast",
+     "kind": "street",
+     "highway": "secondary",
+     "halfWidth": 6,
+     "points": [
+      [
+       -143.21,
+       -708.98
+      ],
+      [
+       -83.98,
+       -709.58
+      ]
+     ]
+    },
+    {
+     "id": "w1396654845",
+     "name": "Beltline Access Line",
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -61.51,
+       -672.25
+      ],
+      [
+       -44.93,
+       -679.11
+      ]
+     ]
+    },
+    {
+     "id": "w1396654847",
+     "name": "Beltline Access Line",
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -66.66,
+       -684.89
+      ],
+      [
+       -73.61,
+       -682.16
+      ]
+     ]
+    },
+    {
+     "id": "w217437347",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       -145.46,
+       -695.63
+      ],
+      [
+       -79.3,
+       -697.22
+      ],
+      [
+       -25.74,
+       -698.51
+      ],
+      [
+       81.24,
+       -699.17
+      ]
+     ]
+    },
+    {
+     "id": "w712007596",
+     "name": null,
+     "kind": "street",
+     "highway": "service",
+     "halfWidth": 2,
+     "points": [
+      [
+       -69.13,
+       -656.93
+      ],
+      [
+       -70.95,
+       -675.11
+      ],
+      [
+       -73.61,
+       -682.16
+      ],
+      [
+       -79.3,
+       -697.22
+      ],
+      [
+       -83.98,
+       -709.58
+      ]
+     ]
+    },
+    {
+     "id": "w741961706",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -67.27,
+       -742.2
+      ],
+      [
+       -59.53,
+       -737.73
+      ]
+     ]
+    },
+    {
+     "id": "w741961707",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -44.01,
+       -696.34
+      ],
+      [
+       -42.6,
+       -690.5
+      ],
+      [
+       -44.38,
+       -677.9
+      ]
+     ]
+    },
+    {
+     "id": "w741961709",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -59.53,
+       -737.73
+      ],
+      [
+       -56.02,
+       -734.15
+      ],
+      [
+       -54.33,
+       -731.45
+      ]
+     ]
+    },
+    {
+     "id": "w741961710",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -54.33,
+       -731.45
+      ],
+      [
+       -51.22,
+       -724.89
+      ],
+      [
+       -50.36,
+       -722.17
+      ]
+     ]
+    },
+    {
+     "id": "w741961718",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       7.27,
+       -719.6
+      ],
+      [
+       -106.58,
+       -719.67
+      ]
+     ]
+    },
+    {
+     "id": "w782645243",
+     "name": "North Avenue Northeast",
+     "kind": "street",
+     "highway": "secondary",
+     "halfWidth": 6,
+     "points": [
+      [
+       -83.98,
+       -709.58
+      ],
+      [
+       -62.21,
+       -709.76
+      ],
+      [
+       14.32,
+       -710.04
+      ]
+     ]
+    },
+    {
+     "id": "w83291378",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -90.53,
+       -805.12
+      ],
+      [
+       -67.27,
+       -742.2
+      ],
+      [
+       -66.58,
+       -736.1
+      ],
+      [
+       -68.2,
+       -729.96
+      ],
+      [
+       -68.31,
+       -723.71
+      ]
+     ]
+    },
+    {
+     "id": "w83294499",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -58.37,
+       -695.54
+      ],
+      [
+       -56.52,
+       -691.99
+      ],
+      [
+       -49.52,
+       -686.85
+      ],
+      [
+       -46.97,
+       -683.69
+      ],
+      [
+       -44.93,
+       -679.11
+      ],
+      [
+       -44.38,
+       -677.9
+      ],
+      [
+       -28.48,
+       -641.21
+      ]
+     ]
+    }
+   ]
+  },
+  "bridge-ralph-mcgill": {
+   "decks": [
+    "w83291376"
+   ],
+   "paths": [
+    {
+     "id": "w1389689840",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       180.74,
+       -277.89
+      ],
+      [
+       277.77,
+       -313.74
+      ]
+     ]
+    },
+    {
+     "id": "w28685648",
+     "name": "Ralph McGill Boulevard Northeast",
+     "kind": "street",
+     "highway": "secondary",
+     "halfWidth": 6,
+     "points": [
+      [
+       327.22,
+       -344.73
+      ],
+      [
+       250.23,
+       -311.12
+      ],
+      [
+       219.27,
+       -299.45
+      ],
+      [
+       133.02,
+       -268.39
+      ]
+     ]
+    },
+    {
+     "id": "w638300914",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       229.45,
+       -314.97
+      ],
+      [
+       181.83,
+       -296.69
+      ]
+     ]
+    },
+    {
+     "id": "w638347073",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       324.55,
+       -351.39
+      ],
+      [
+       229.45,
+       -314.97
+      ]
+     ]
+    },
+    {
+     "id": "w83291377",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       235.25,
+       -290.98
+      ],
+      [
+       264.9,
+       -253.44
+      ]
+     ]
+    },
+    {
+     "id": "w83294499",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       179.55,
+       -355.9
+      ],
+      [
+       201.73,
+       -330.77
+      ],
+      [
+       215.45,
+       -314.33
+      ]
+     ]
+    }
+   ]
+  },
+  "bridge-ponce": {
+   "decks": [
+    "w83291379"
+   ],
+   "paths": [
+    {
+     "id": "w1092952109",
+     "name": null,
+     "kind": "street",
+     "highway": "service",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -149.73,
+       -949.67
+      ],
+      [
+       -148.68,
+       -942.48
+      ],
+      [
+       -145.85,
+       -933.06
+      ],
+      [
+       -141.02,
+       -915.46
+      ]
+     ]
+    },
+    {
+     "id": "w119882125",
+     "name": "Ponce de Leon Avenue Northeast",
+     "kind": "street",
+     "highway": "trunk",
+     "halfWidth": 7,
+     "points": [
+      [
+       -96.14,
+       -969.82
+      ],
+      [
+       -117.02,
+       -963.79
+      ],
+      [
+       -127.27,
+       -961.34
+      ],
+      [
+       -137.39,
+       -959.21
+      ],
+      [
+       -148.86,
+       -958.15
+      ],
+      [
+       -167.49,
+       -958.9
+      ]
+     ]
+    },
+    {
+     "id": "w1255405484",
+     "name": null,
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -143.37,
+       -965.52
+      ],
+      [
+       -133.07,
+       -966.39
+      ],
+      [
+       -120.66,
+       -969.05
+      ],
+      [
+       -107.92,
+       -972.96
+      ]
+     ]
+    },
+    {
+     "id": "w1389205812",
+     "name": null,
+     "kind": "sidewalk",
+     "highway": "footway",
+     "halfWidth": 1,
+     "points": [
+      [
+       -141.85,
+       -943.21
+      ],
+      [
+       -112.28,
+       -948.72
+      ],
+      [
+       -69.87,
+       -960.6
+      ]
+     ]
+    },
+    {
+     "id": "w1455524749",
+     "name": null,
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -143.61,
+       -972.96
+      ],
+      [
+       -143.37,
+       -965.52
+      ]
+     ]
+    },
+    {
+     "id": "w1499709551",
+     "name": "Ponce de Leon Avenue Northeast",
+     "kind": "street",
+     "highway": "trunk",
+     "halfWidth": 7,
+     "points": [
+      [
+       -166.35,
+       -949.52
+      ],
+      [
+       -149.73,
+       -949.67
+      ],
+      [
+       -138.93,
+       -950.93
+      ],
+      [
+       -127.1,
+       -953.3
+      ],
+      [
+       -106.81,
+       -958.16
+      ],
+      [
+       -93.47,
+       -961.65
+      ]
+     ]
+    },
+    {
+     "id": "w1499709556",
+     "name": null,
+     "kind": "path",
+     "highway": "cycleway",
+     "halfWidth": 1.5,
+     "points": [
+      [
+       -164.64,
+       -966.03
+      ],
+      [
+       -143.37,
+       -965.52
+      ]
+     ]
+    },
+    {
+     "id": "w83291378",
+     "name": "Atlanta Beltline Eastside Trail",
+     "kind": "trail",
+     "highway": "cycleway",
+     "halfWidth": 2.15,
+     "points": [
+      [
+       -121.23,
+       -941.58
+      ],
+      [
+       -107.4,
+       -876.38
+      ]
+     ]
+    }
+   ]
+  },
   "bridge-freedom-parkway": {
    "decks": [
     "w156324719",

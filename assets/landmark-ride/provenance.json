@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "tool": "node scripts/assets/pack-landmark-maps.mjs",
   "prompt": "Move the maps that two or more landmark GLBs embed to one shared file each. Do not encode an image or a mesh again.",
   "credits": "Original tools, references and licenses in the input provenance files below.",
@@ -103,19 +103,9 @@
           "credits": "assets/landmarks/new-realm-brewing/provenance.json"
         },
         {
-          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
-          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
-        },
-        {
           "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "sha256": "c4d21ba9af77072f916cbcce147dd0a4566ae0970843743825ff1d6ac439585b",
           "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
-          "credits": "assets/landmarks/bridge-ponce/provenance.json"
         },
         {
           "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
@@ -148,21 +138,6 @@
           "credits": "assets/landmarks/new-realm-brewing/provenance.json"
         },
         {
-          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
-          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
-          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
-          "credits": "assets/landmarks/bridge-ponce/provenance.json"
-        },
-        {
           "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
           "sha256": "81c59f1ffa4aeafa8c428891dc3a91535ab2b9cb4585af490183f31a85327604",
           "credits": "assets/landmarks/bridge-freedom-parkway/provenance.json"
@@ -191,21 +166,6 @@
           "source": "assets/landmarks/new-realm-brewing/new-realm-brewing.glb",
           "sha256": "1c129627dbd77928c94448a3b30cfd766acb4de8f71dbf2fefdd0084f4be4157",
           "credits": "assets/landmarks/new-realm-brewing/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
-          "credits": "assets/landmarks/bridge-north-ave/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
-          "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
-        },
-        {
-          "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
-          "credits": "assets/landmarks/bridge-ponce/provenance.json"
         },
         {
           "source": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",
@@ -344,17 +304,17 @@
       "inputs": [
         {
           "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "sha256": "95706688e40fcd9d8a2389bc66bf8b7b858952e234c31dc981d86b8ddc8e0af3",
           "credits": "assets/landmarks/bridge-north-ave/provenance.json"
         },
         {
           "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "sha256": "c4d21ba9af77072f916cbcce147dd0a4566ae0970843743825ff1d6ac439585b",
           "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
         },
         {
           "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "sha256": "0502a47f7e3eae6584a8fb40d3316801f8928dde45d59e9ff7f2bfc32382fa2f",
           "credits": "assets/landmarks/bridge-ponce/provenance.json"
         },
         {
@@ -405,31 +365,31 @@
       ]
     },
     "bridge-north-ave.glb": {
-      "sha256": "18b99323f8444f957ca6d8ec48e6cc938849a04977be2467002006c0cab3a32b",
+      "sha256": "fdddece1b756643eea20bd3cca48de77fbf6993abbfc7e3fc2e909d42e76ff66",
       "inputs": [
         {
           "source": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-          "sha256": "ad00e2330f4316cf5617e42db7ea805a717cb908e6cbfa6e835492f200513008",
+          "sha256": "95706688e40fcd9d8a2389bc66bf8b7b858952e234c31dc981d86b8ddc8e0af3",
           "credits": "assets/landmarks/bridge-north-ave/provenance.json"
         }
       ]
     },
     "bridge-ralph-mcgill.glb": {
-      "sha256": "4df7ab50749369cdb7a7aa13f11e8f2836beb9178d4247a91ce15b9ada0c9052",
+      "sha256": "03dee2d80138abf317f9cfd4678186db8b1b644c906334a5d385bdd8d360de32",
       "inputs": [
         {
           "source": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-          "sha256": "23463521267c7499e2b0a4382ae12a8351cb907a4cec12dea045993dd1c22770",
+          "sha256": "c4d21ba9af77072f916cbcce147dd0a4566ae0970843743825ff1d6ac439585b",
           "credits": "assets/landmarks/bridge-ralph-mcgill/provenance.json"
         }
       ]
     },
     "bridge-ponce.glb": {
-      "sha256": "1b7de152323464c3fa245b145b55ead33c843edc54a39622004bae22bbbcf797",
+      "sha256": "95fc6b75f068304f2c4a54353bd3293140f94921767da9cfbab94946daeda9e1",
       "inputs": [
         {
           "source": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-          "sha256": "943f135237cc7700478299dee5b72cea33a2315b4bbfdb06b92584d476871393",
+          "sha256": "0502a47f7e3eae6584a8fb40d3316801f8928dde45d59e9ff7f2bfc32382fa2f",
           "credits": "assets/landmarks/bridge-ponce/provenance.json"
         }
       ]

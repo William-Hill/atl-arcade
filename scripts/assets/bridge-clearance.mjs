@@ -9,9 +9,11 @@ import { pathsUnder, SUPPORT_MARGIN } from "../../src/level/geo/bridge-clearance
 const LEVEL = "levels/beltline-eastside/level.json";
 const FILE = "assets/landmarks/bridge-clearance.json";
 // The bridge groups with a clearance rule, and the level strips of their decks
-// (the same ids as scripts/assets/landmark-sites.mjs). The three trail bridges
-// are not in this list: their models are not changed by #724.
+// (the same ids as scripts/assets/landmark-sites.mjs).
 export const GROUPS = {
+  "bridge-north-ave": ["w741961708", "w83294497"],
+  "bridge-ralph-mcgill": ["w83291376"],
+  "bridge-ponce": ["w83291379"],
   "bridge-freedom-parkway": ["w156324719", "w156324725", "w29094065", "w29094070", "w44851092"],
 };
 

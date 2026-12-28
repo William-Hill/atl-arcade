@@ -1,0 +1,52 @@
+import { expect, it } from "vitest";
+import { frameTail, studyMismatch } from "./glen-iris-study.mjs";
+
+function runs() {
+  const zones = () => Object.fromEntries([2, 3, 4, 5, 6, 7].map(i => [i, i === 3
+    ? { corridor: "ready", skatepark: "ready", freedom: "ready", "south-join": "ready" }
+    : { corridor: "idle" }]));
+  return [null, "w208170013", "w208170013", null].map(building => ({
+    finished: true, errors: [], frame: { frames: 896 },
+    calls: 142, triangles: building ? 466535 : 415891,
+    study: {
+      building, startPackages: zones(), packages: zones(),
+      landmarks: { loaded: true, failed: 0 },
+      visible: ["surface-3,-1", "tree"], gpu: "test",
+      tiles: ["building-1,-3", "surface-3,-1"],
+      finish: { position: [325, 23, -117], ground: "w83291377" },
+    },
+  }));
+}
+
+it("keeps a real cost difference when route and streaming match", () => {
+  expect(studyMismatch(runs())).toBeNull();
+});
+
+it.each([
+  ["incomplete", rows => rows.pop()],
+  ["wrong study build", rows => delete rows[0].study.building],
+  ["wrong order", rows => rows[1].study.building = null],
+  ["timeout", rows => rows[2].finished = false],
+  ["browser error", rows => rows[3].errors.push("asset error")],
+  ["no frames", rows => rows[0].frame.frames = 0],
+  ["failed landmark", rows => rows[2].study.landmarks.failed++],
+  ["different start", rows => rows[0].study.startPackages[2].corridor = "ready"],
+  ["different end", rows => rows[1].study.packages[3].corridor = "idle"],
+  ["pending", rows => rows.forEach(r => r.study.packages[3].corridor = "loading")],
+  ["failed", rows => rows.forEach(r => r.study.startPackages[3].corridor = "failed")],
+  ["missing zone", rows => rows.forEach(r => delete r.study.packages[7])],
+  ["missing art", rows => rows.forEach(r => r.study.packages[3].freedom = "idle")],
+  ["different visible meshes", rows => rows[2].study.visible.pop()],
+  ["different tile", rows => rows[1].study.tiles[0] = "building-2,-3"],
+  ["missing tiles", rows => rows.forEach(r => r.study.tiles = [])],
+  ["different position", rows => rows[2].study.finish.position[0]++],
+])("rejects %s comparisons", (_, change) => {
+  const rows = runs();
+  change(rows);
+  expect(studyMismatch(rows)).toBeTruthy();
+});
+
+it("retains the raw intervals and uses the profiler warmup and percentile rule", () => {
+  const intervals = [70, 80, 90, 100, 110, 10, 0, 25, 30, 40];
+  expect(frameTail(intervals)).toEqual({ p99Ms: 30, worstMs: 40, over25: 2, intervals });
+});

@@ -5884,3 +5884,16 @@ Wait for the game ready signal before counting skater buttons in the shell. Keep
 ## 2026-12-27 · Wait for the landscape resize before restoring the portrait hint (#767)
 
 Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
+
+## 2026-12-28 · Separate trail cost from the Glen Iris building (#775)
+
+Keep OpenCities in its separate trial build. Compare that build off/on/on/off
+on the standard phone route, then verify the adapted tile at street level on
+desktop and emulated phone. Reject comparisons with different streaming,
+visible items or finishes. Keep the budget checks independent.
+
+All 50,644 extra triangles in the historical pair came from four pedestrian
+batches. Current main and all four study endpoints used 142 calls and 415,919
+triangles, above both limits. The nearby phone views added 52 triangles with
+equal calls. Keep existing limits and defaults. The host was busy and the
+physical phone comparison remains open. See [the method and results](perf/775.md).

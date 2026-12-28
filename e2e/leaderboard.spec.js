@@ -28,8 +28,17 @@ for (const [device, width, height] of [["desktop", 1280, 720], ["portrait", 390,
         await a.capture.step(130);
         await ride;
         a.goals.setTimeLeft(0);
-        await a.capture.step(170);
+        await a.capture.step(2);
       }, key);
+      // Leaving during ROUND OVER must not lose the run. The panel has
+      // not opened yet, and opening it later must not submit a second time.
+      const finish = await page.evaluate((key) => {
+        const g = window.__atl.goals;
+        const saved = JSON.parse(localStorage.getItem(key));
+        return { phase: g.phase, shown: g.shown, saved: saved.filter(row => row.initials === "NIA").map(row => row.score), score: g.results.score };
+      }, key);
+      expect(finish).toMatchObject({ phase: "stopping", shown: null, saved: [finish.score] });
+      await page.evaluate(() => window.__atl.capture.step(168));
       const board = page.locator("#results-board");
       const replay = page.locator("#results-replay");
       await expect(replay).toBeFocused();

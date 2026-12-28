@@ -1429,7 +1429,13 @@ function simulate(dt) {
   if (goals && !goals.ended && !attract) {
     goals = stepGoals(goals, run, goalDef, dt, { cards: cardCount() });
     for (const id of goals.justCleared) events.push({ tick: run.tick, type: "gap", id });
-    if (goals.ended) events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
+    if (goals.ended) {
+      // Persist the banked score on the final tick, before the round-end
+      // hold. A player can leave before the results panel opens.
+      const finish = goalsJson(goals, goalDef);
+      events.push({ tick: run.tick, type: "run-end", ...finish });
+      results.recordRun(finish, skaterEnv.skater);
+    }
   }
   // The viewer of the far-step and of the walker pool: the camera, or the
   // skater in a seeded replay (the camera moves with the render frames).
@@ -2038,7 +2044,7 @@ function frame(now) {
   }
   if (results && phase === "results" && !results.shown) {
     const end = runResults();
-    results.show(end, landmarkTracker ? resultsCards(landmarkTracker.view(), storyParts) : [], skaterEnv.skater);
+    results.show(end, landmarkTracker ? resultsCards(landmarkTracker.view(), storyParts) : []);
     if (!roundEndCalled) callouts?.end(end);
     roundEndCalled = true;
   }

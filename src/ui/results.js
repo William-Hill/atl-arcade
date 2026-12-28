@@ -136,16 +136,19 @@ export function createResults(parent, { level, storage = null, title = "", onRep
     }
   }
 
+  let recorded = null;
   async function recordRun(result, skater) {
+    if (recorded) return;
+    recorded = result;
     if (client?.level !== result.level) client = new LeaderboardClient({ level: result.level, storage });
     const tag = skater === "nia" ? "NIA" : skater === "marcus" ? "MAR" : "ATL";
     const submission = client.submit(tag, result.score);
     // Local rankings are available before any network round trip.
     renderBoard(client.local, client.localRank, client.storage ? "This device" : "This session");
     const receipt = await submission;
-    if (receipt.offline || shown !== result) return;
+    if (receipt.offline || recorded !== result) return;
     const top = await client.fetchTop(receipt.rank);
-    if (top.offline || shown !== result) return;
+    if (top.offline || recorded !== result) return;
     // The board can change between POST and GET. Never attribute someone
     // else's row to the player if the receipt no longer matches.
     const row = top.entries[receipt.rank - 1];
@@ -211,13 +214,13 @@ export function createResults(parent, { level, storage = null, title = "", onRep
   }
 
   return {
+    recordRun,
     // `cards` are the story card models of this run (src/landmarks/
     // story-card.js resultsCards()).
-    show(results, cards = [], skater) {
+    show(results, cards = []) {
       if (shown) return;
       shown = results;
       showCopy(results.score);
-      recordRun(results, skater);
       renderSpots(cards);
       root.dataset.medal = results.medal ?? "none";
       medal.textContent = results.medal ? `${MEDAL_NAMES[results.medal]} medal` : "No medal";
@@ -244,6 +247,7 @@ export function createResults(parent, { level, storage = null, title = "", onRep
       replay.focus({ preventScroll: true });
     },
     hide() {
+      recorded = null;
       shown = null;
       showCopy(null);
       root.hidden = true;

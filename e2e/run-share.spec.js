@@ -42,7 +42,7 @@ test("run preview HTML and JPEG", async ({ page, request, baseURL }) => {
     }
     await expect(page.getByRole("link")).toHaveAttribute("href", "/?level=beltline-eastside");
     const jpeg = async (query) => {
-      const response = await request.get(new URL("/api/run?" + query + "&image=1", origin).href);
+      const response = await request.get(new URL("/api/run?" + query + "&image=1", origin).href, { maxRedirects: 0 });
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain("image/jpeg");
       const bytes = await response.body();

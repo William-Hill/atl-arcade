@@ -5861,3 +5861,9 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 ## 2026-12-27 · Deterministic ledge approach (#766)
 
 **#766.** On Metal the original keyboard release could land at 0.358 rad and miss the ledge. At a held 60 Hz, releasing on the first step above 0.35 reached 0.370 and still missed. Releasing above 0.4 reached 0.421 and hit the ledge with Nia at x −9.52, z −6.33. Use the game's 60 Hz capture clock with real W/A keys, step to each heading and contact, and check that the lean starts before the end of the ledge. Preserve the subsequent hand slide, no-brake and wrong-side assertions. Gameplay and clip selection are unchanged.
+
+## 2026-12-27 · Reproduce the archived landmark sites (#740)
+
+An isolated run with revision 7291ad4c reproduced assets/landmarks/sites.json byte for byte. Changing just the level back left modern terrain heights in the output. Restoring the old terrain module recovered all bridge decks. The building anchor still required its older placement dependencies. Regenerating with today's level would move the Ponce City Market model origin from 3.98 to 15.15 m while retaining its historic mesh.
+
+Rebuild the authored recipe using the archived revision. Use the read-only --check to detect drift in either the stored recipe or the live projection, and --current to emit the live candidate separately. Revisit the known projection difference with a coordinated model and terrain review. The default rebuild requires local Git history. The check works in a shallow checkout. The prebuild step runs the check before Vite.

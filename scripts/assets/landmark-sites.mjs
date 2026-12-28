@@ -1,9 +1,11 @@
-// Writes assets/landmarks/sites.json: the real footprints, heights, terrain,
-// and bridge decks of the beltline-eastside landmarks, in local meters around
-// each landmark origin, for scripts/blender/landmarks.py. Uses the same pure
-// level code as the game (landmarks.js, terrain.js, bridges.js), so a model
-// built from this file fits where the game puts the building or deck.
-//   node scripts/assets/landmark-sites.mjs
+// #740. The authored GLBs depend on the November level and terrain code.
+// Default: rebuild their recipe using those exact inputs in a temporary folder.
+// --check: verify both the published recipe and drift of today's projection.
+// --current: print today's candidate to stdout for a coordinated model rebuild.
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import fs from "node:fs";
 import { landmarkPlacements } from "../../src/level/geo/landmarks.js";
 import { buildingSpan, terrainOf, bridgeDeck, BRIDGE } from "../../src/level/geo/terrain.js";
@@ -117,6 +119,47 @@ for (const g of BRIDGES) {
   out.bridges[g.key] = { title: g.title, style: g.style, origin, decks, terrain: terrainGrid(bb, origin, 2, 14) };
 }
 
-fs.writeFileSync("assets/landmarks/sites.json", JSON.stringify(out));
-for (const [k, v] of Object.entries(out.buildings)) console.log(k, "origin", v.origin, "base", v.base, "top", v.top, "trail", JSON.stringify(v.trail), "anchor", v.anchor ?? "", v.sign ? "sign " + JSON.stringify(v.sign) : "");
-for (const [k, v] of Object.entries(out.bridges)) console.log(k, "origin", v.origin, v.decks.map((d) => `${d.osm} w${d.width} n${d.points.length} host ${d.host}`).join("; "));
+const file = "assets/landmarks/sites.json";
+const revision = "7291ad4c6fe6f1fc62defab4516086e2e2f6eb48";
+const authored = "5f98eebe34560701811a7b75acb387144d84c74fc0bba220a94be11243197b44";
+const projection = "7eb8189475202e00a22c39bb3eac8b3c24ab8a3fde2c39af4da534d64037ee2f";
+const digest = (data) => createHash("sha256").update(data).digest("hex");
+const current = JSON.stringify(out);
+
+// Re-run the archived generator, including the old imports used indirectly
+// by landmarkPlacements. A modern terrain.js changes even the PCM anchor.
+function rebuild() {
+  const dir = fs.mkdtempSync(join(tmpdir(), "atl-sites-"));
+  try {
+    const script = "scripts/assets/landmark-sites.mjs";
+    const sources = ["terrain", "geo-ground", "bridges", "landmarks"].map((name) => `src/level/geo/${name}.js`);
+    for (const name of [script, LEVEL, ...sources]) {
+      const bytes = execFileSync("git", ["show", `${revision}:${name}`], { maxBuffer: 64 * 1024 * 1024 });
+      fs.mkdirSync(dirname(join(dir, name)), { recursive: true });
+      fs.writeFileSync(join(dir, name), bytes);
+    }
+    fs.writeFileSync(join(dir, "package.json"), '{"type":"module"}');
+    fs.mkdirSync(dirname(join(dir, file)), { recursive: true });
+    execFileSync(process.execPath, [script], { cwd: dir });
+    const bytes = fs.readFileSync(join(dir, file));
+    if (digest(bytes) !== authored) throw Error("Archived recipe changed. Check the model inputs before writing.");
+    return bytes;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const mode = process.argv.slice(2).join(" ");
+if (mode === "--current") {
+  process.stdout.write(current);
+} else if (mode === "--check") {
+  // Supports shallow checkouts. No archive or filesystem writes needed.
+  if (digest(fs.readFileSync(file)) !== authored) throw Error(`${file} differs from the authored model recipe at ${revision}`);
+  if (digest(current) !== projection) throw Error("Live terrain or landmark inputs changed. Compare --current against sites.json and review model placement.");
+  console.log("Authored sites verified. The live level still differs by the recorded #740 projection.");
+} else if (!mode) {
+  fs.writeFileSync(file, rebuild());
+  console.log(`Rebuilt ${file} from ${revision}. Use --current to inspect the live level separately.`);
+} else {
+  throw Error("Usage: node scripts/assets/landmark-sites.mjs [--check | --current]");
+}

@@ -1,4 +1,4 @@
-import { BufferGeometry, MathUtils, Quaternion, Vector3 } from "three";
+import { BufferGeometry, MathUtils, Matrix4, Quaternion, Vector3, Vector4 } from "three";
 
 // Blender gives every material every shape. Three allocates a full
 // floating-point texture layer for each, even on the rigid parts. Keep
@@ -277,8 +277,47 @@ function wheelSpreadProbe(wheels) {
   };
 }
 
+// Rigid wheel vertices share the same foot transform. Compute each bone
+// matrix once per probe, keeping the same operation order as SkinnedMesh.
+// A blended or morphing wheel stays on Three's general vertex path.
+export function rigidWheelProbe(wheels) {
+  const { geometry, skeleton } = wheels;
+  const { position, skinIndex, skinWeight } = geometry.attributes;
+  if (!wheels.isSkinnedMesh || !skinWeight) return null;
+  // Nia's wheels inherit 28 body morph slots, all with zero position
+  // deltas. Inspect values once, including interleaved attributes.
+  for (const delta of geometry.morphAttributes.position ?? []) {
+    if (!geometry.morphTargetsRelative) return null;
+    for (let i = 0; i < delta.count; i++) {
+      if (delta.getX(i) !== 0 || delta.getY(i) !== 0 || delta.getZ(i) !== 0) return null;
+    }
+  }
+  const transforms = new Map();
+  const matrices = [];
+  const bound = new Vector4();
+  for (let i = 0; i < position.count; i++) {
+    if (skinWeight.getX(i) !== 1 || skinWeight.getY(i) || skinWeight.getZ(i) || skinWeight.getW(i)) return null;
+    const id = skinIndex.getX(i);
+    if (!transforms.has(id)) transforms.set(id, new Matrix4());
+    matrices.push(transforms.get(id));
+  }
+  return {
+    refresh() {
+      for (const [id, matrix] of transforms) {
+        matrix.multiplyMatrices(skeleton.bones[id].matrixWorld, skeleton.boneInverses[id]);
+      }
+    },
+    read(i, point) {
+      bound.set(position.getX(i), position.getY(i), position.getZ(i), 1);
+      bound.applyMatrix4(wheels.bindMatrix).applyMatrix4(matrices[i]);
+      return point.copy(bound).applyMatrix4(wheels.bindMatrixInverse);
+    },
+  };
+}
+
 function wheelProbe(wheels) {
   const wheelIds = wheelQuadrants(wheels);
+  const rigid = rigidWheelProbe(wheels);
   const point = wheels.position.clone();
   const supports = Array.from({ length: 8 }, () => point.clone());
   const low = new Float64Array(8);
@@ -290,8 +329,11 @@ function wheelProbe(wheels) {
   }
   return (ground, normal) => {
     low.fill(Infinity);
+    rigid?.refresh();
     for (let i = 0; i < wheelIds.length; i++) {
-      wheels.getVertexPosition(i, point).applyMatrix4(wheels.matrixWorld);
+      if (rigid) rigid.read(i, point);
+      else wheels.getVertexPosition(i, point);
+      point.applyMatrix4(wheels.matrixWorld);
       point.toArray(vertices, 3 * i);
       const projected = point.x * normal[0] + point.y * normal[1] + point.z * normal[2];
       const id = wheelIds[i];

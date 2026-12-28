@@ -5867,3 +5867,7 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 The parked-row test could measure 1,840 triangles from temporary kit cars while GLBs were loading. With 14 GLB cars, the same view measured 41,630. Wait for the model view and check the number of GLB cars before enforcing the existing limit of fewer than 15,000 triangles. Keep the counter for all cars in the distance bands, including cars behind the camera.
 
 Use the resolved quality tier for the loader and renderer. On phone, keep the animated wheels below 18 m, show the existing textured static model from 18 to 80 m, then use the kit to the original draw distance. This gives up middle-distance wheel motion. The nearest rig, vehicle population, lamps, traffic rules and collision bodies stay intact. Low and high keep the original distance thresholds. Automatic and saved phone and low settings now skip the 1024 px model just like explicit tier selections.
+
+## 2026-12-27 · Wait for Controls to release focus before reopening Settings (#713)
+
+In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hidden button still received O at 8188 ms and lost focus at 8196 ms. The dialog stops key propagation, so Settings stayed closed. Wait for focus to leave Controls and check the reopened modal owns focus before testing every Tab stop. This is a test change. Rapid keys during native focus transfer can still be swallowed.

@@ -60,7 +60,8 @@ function targetBits(name, extent) {
 }
 
 // These surfaces are only millimetres apart in the source exports (#762).
-// Retain the original Draco streams for both sides of each affected pair.
+// Keep the source precision of each affected pair. Inman paving uses
+// a separate position-preserving encode below.
 // A second encode can move a joint through the paving, flatten a narrow
 // sawcut or reverse a small triangle on the Zone 3 shoulder.
 const RETAIN_GRID = new Set([
@@ -71,7 +72,6 @@ const RETAIN_GRID = new Set([
   "Trail_Zone5 concrete scoring",
   "Trail_Zone5 Dobbs weathered concrete",
   "Trail_Zone6 concrete scoring",
-  "Trail_Zone6 Inman weathered concrete",
   "Trail_Z7 cast sidewalk",
   "Trail_Z7 control joints",
   "Trail_Z7 crossing bars",
@@ -122,6 +122,15 @@ async function geometry(bytes, stats) {
       const position = prim.getAttribute("POSITION");
       const extent = extentOf(position);
       if (!(extent > 0)) continue;
+      // Inman paving has no degenerate triangles. It can use Edgebreaker
+      // without quantizing positions or UVs. Only its normals need 16 bits.
+      // Preserve its original stream too if the encoder drops a triangle.
+      if (mesh.name === "Trail_Zone6 Inman weathered concrete") {
+        const key = "0,0,16";
+        if (!wanted.has(key)) wanted.set(key, []);
+        wanted.get(key).push([i, j]);
+        continue;
+      }
       const now = gridBits(position.getArray(), 3, extent);
       let bits = targetBits(mesh.name, extent);
       let uvBits = 14;
@@ -159,11 +168,11 @@ async function geometry(bytes, stats) {
     json.accessors[owner[name]].count = count;
   };
   for (const [key, list] of wanted) {
-    const [bits, uvBits] = key.split(",").map(Number);
+    const [bits, uvBits, normalBits = 10] = key.split(",").map(Number);
     const doc = await io.readBinary(bytes);
     await doc.transform(draco({
       method: "edgebreaker", encodeSpeed: 0, decodeSpeed: 5,
-      quantizePosition: bits, quantizeNormal: 10, quantizeTexcoord: uvBits, quantizeColor: 8,
+      quantizePosition: bits, quantizeNormal: normalBits, quantizeTexcoord: uvBits, quantizeColor: 8,
     }));
     const packed = parseGlb(await io.writeBinary(doc));
     // Edgebreaker drops the triangles with no area on the grid (two corners
@@ -174,6 +183,7 @@ async function geometry(bytes, stats) {
       const next = packed.json.meshes[i].primitives[j];
       const dropped = (json.accessors[prim.indices].count - packed.json.accessors[next.indices].count) / 3;
       assert.ok(dropped >= 0);
+      if (bits === 0 && dropped > 0) continue;
       const stream = prim.extensions.KHR_draco_mesh_compression;
       const encoded = next.extensions.KHR_draco_mesh_compression;
       const view = packed.json.bufferViews[encoded.bufferView];
@@ -342,7 +352,8 @@ for (const [folder, files] of provenance) {
     date: preservesDepth ? "2026-12-27" : "2026-12-20",
     tool: "node scripts/assets/pack-eastside.mjs (glTF Transform 4.5.1, Draco 1.5.9, sharp 0.35.5)",
     prompt: "Compress the existing Eastside ride exports and share matching maps across location packages. Remove the meshes that the game hides in each load. Encode the geometry on a grid of 5 mm or less (plants: 14 bits), or on the grid of the export when that grid is coarser."
-      + (preservesDepth ? " Keep the source Draco streams for the depth-sensitive meshes listed in RETAIN_GRID (#762)." : ""),
+      + (preservesDepth ? " Keep the source Draco streams for the depth-sensitive meshes listed in RETAIN_GRID (#762)." : "")
+      + (folder === "assets/eastside/eastside-zone-6" ? " Keep Inman paving positions and UVs unquantized on re-encode." : ""),
     credits: "Original artists, references and licenses in the input provenance files below.",
     files,
   };

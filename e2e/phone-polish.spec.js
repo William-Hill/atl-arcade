@@ -27,10 +27,10 @@ function collectErrors(page) {
   return errors;
 }
 
-// The game runs (the load screen is gone); the skater may still load.
+// The turn hint starts at the first frame. Do not spend its 8 s on more frames.
 async function firstFrames(page, query = "") {
   await page.goto(`/?level=beltline-eastside&mute=1&landmarks=0${query}`);
-  await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 5, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.frames > 0, null, { timeout: 90000 });
 }
 
 async function ready(page, query = "") {
@@ -58,7 +58,8 @@ function boxes(page) {
       if (r.width < 1 || r.height < 1) continue;
       out[name] = { x: r.left, y: r.top, w: r.width, h: r.height };
     }
-    return { items: out, w: innerWidth, h: innerHeight };
+    const ok = document.querySelector("#turn-hint button")?.getBoundingClientRect();
+    return { items: out, w: innerWidth, h: innerHeight, okSize: ok && Math.min(ok.width, ok.height) };
   });
 }
 
@@ -107,8 +108,7 @@ for (const p of PROFILES) {
 
       // Targets of 44 px, text of 4.5:1 on any scene, and no overlap. The
       // hint goes after 8 s, so it is measured first.
-      const { items, w, h } = await boxes(page);
-      const okBox = p.portrait ? await page.locator("#turn-hint button").boundingBox() : null;
+      const { items, w, h, okSize } = await boxes(page);
       await page.screenshot({ path: `e2e/__screenshots__/phone-polish-${p.file}.png` });
       const mine = ["fullscreen", ...(p.portrait ? ["turn"] : [])];
       for (const name of mine) {
@@ -128,14 +128,26 @@ for (const p of PROFILES) {
       if (p.portrait) expect(photo.height).toBeGreaterThanOrEqual(44);
       expectContrast(await colors(page, "#fullscreen-toggle"), "fullscreen button");
       if (p.portrait) {
-        expect(Math.min(okBox.width, okBox.height)).toBeGreaterThanOrEqual(44);
+        expect(okSize).toBeGreaterThanOrEqual(44);
         expectContrast(await colors(page, "#turn-hint"), "turn hint");
         expectContrast(await colors(page, "#turn-hint button"), "turn hint button");
         // The hint goes after 8 s; a turn back to portrait shows it again,
         // and OK closes it.
         await expect(hint).toBeHidden({ timeout: 15000 });
         const vp = page.viewportSize();
+        // The timeout already hid the hint. Wait for screen-controls' resize
+        // listener to see landscape before requesting portrait again (#767).
+        await page.evaluate(() => {
+          window.__sawLandscape = false;
+          function resized() {
+            if (innerWidth <= innerHeight) return;
+            window.__sawLandscape = true;
+            window.removeEventListener("resize", resized);
+          }
+          window.addEventListener("resize", resized);
+        });
         await page.setViewportSize({ width: vp.height, height: vp.width });
+        await page.waitForFunction(() => window.__sawLandscape && innerWidth > innerHeight);
         await expect(hint).toBeHidden();
         await page.setViewportSize(vp);
         await expect(hint).toBeVisible();

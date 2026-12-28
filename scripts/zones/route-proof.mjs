@@ -29,9 +29,26 @@ export function compareTracks(loaded, blocked) {
   for (const [i, sample] of loaded.entries()) {
     const other = blocked[i];
     assert.equal(sample.tick, other.tick, "Mismatched fallback tick");
+    for (const point of [sample, other]) {
+      assert.ok(Array.isArray(point.position) && point.position.length === 3 && point.position.every(Number.isFinite),
+        "Invalid fallback position");
+    }
     max = Math.max(max, Math.hypot(...sample.position.map((n, j) => n - other.position[j])));
   }
   return max;
+}
+
+// runScript resolves on the next input poll. Preserve its exact final
+// surface and counters even when the next drawn frame overshoots the end.
+export function proofTrack(samples, ticks, terminal) {
+  const track = samples.filter(s => s.tick < ticks);
+  assert.ok(track.length && track.every((s, i) => s.tick === 5 * i)
+    && ticks - track.at(-1).tick <= 5, "Missing or repeated simulation samples");
+  const last = endSample(track.at(-1), { ...terminal, tick: ticks });
+  last.groundId = terminal.groundId;
+  last.yaw = terminal.yaw;
+  last.camera = samples.find(s => s.tick === ticks)?.camera ?? null;
+  return [...track, last];
 }
 
 // One runScript call per line. Step at the existing #477 clock. Never
@@ -60,13 +77,20 @@ async function ridePage({ script, start, line, speed, marks }) {
   image.width = 640;
   image.height = 360;
   const ctx = image.getContext("2d");
-  const tick0 = a.ticks, bumps = a.npcs.bumps;
+  const tick0 = a.ticks;
   let terminal;
   a.runScript(script, start).then(s => {
     const [x, y, z] = s.position;
-    terminal = { position: [x, y, z], ground: a.level.sample(x, z, y)?.height ?? null, ...s.stats };
+    terminal = { position: [x, y, z], groundId: s.groundId, yaw: s.yaw, ground: a.level.sample(x, z, y)?.height ?? null, ...s.stats };
   });
   a.skater.speed = speed;
+  // runScript resets the crowd and skater. Include tick zero so the
+  // first five ticks count toward distance and any immediate collision.
+  const bumps = a.npcs.bumps;
+  const initial = a.skater;
+  const [ix, iy, iz] = initial.position;
+  samples.push({ tick: 0, position: [ix, iy, iz], ground: a.level.sample(ix, iz, iy)?.height ?? null,
+    yaw: initial.yaw, groundId: initial.groundId, camera: null, ...initial.stats, bumps: 0 });
   let prior;
   const record = tick => {
     const states = packages();
@@ -125,13 +149,10 @@ export async function proofRide(page, plan, folder, distance, fallback) {
   await page.evaluate("window.routeProjection = (" + projectOnLine.toString() + "); void 0");
   const { shots, samples, log, terminal, contacts } = await page.evaluate(ridePage, { script, line, start, speed, marks });
   assert.ok(terminal, name + " did not finish");
-  const track = samples.filter(s => s.tick < ticks);
-  assert.ok(track.length && track[0].tick <= 5 && track.every((s, i) => !i || s.tick - track[i - 1].tick === 5)
-    && ticks - track.at(-1).tick <= 5, "Missing or repeated simulation samples");
-  track.push(endSample(track.at(-1), { ...terminal, tick: ticks }));
+  const track = proofTrack(samples, ticks, terminal);
   const { summary, breaks } = rideBreaks(track, { script, expected: plan.target ?? plan.expected });
   const packages = packageBreaks(log);
-  const outside = samples.filter(s => !s.visible);
+  const outside = samples.filter(s => s.visible === false);
   mkdirSync(folder);
   const images = shots.map(({ jpeg, ...shot }, index) => {
     const bytes = Buffer.from(jpeg, "base64");
@@ -165,7 +186,7 @@ export async function runProof({ browser, open, skater, ride, distance, inventor
     assert.equal(loaded.meta.chrome, meta.chrome);
     result.difference = compareTracks(loaded.track, track);
     result.groundChanges = track.filter((s, i) => s.groundId !== loaded.track[i].groundId).length;
-    result.cameraDifference = Math.max(...track.map((s, i) => Math.hypot(...s.camera.map((n, j) => n - loaded.track[i].camera[j]))));
+    result.cameraDifference = Math.max(...track.map((s, i) => s.camera ? Math.hypot(...s.camera.map((n, j) => n - loaded.track[i].camera[j])) : 0));
     if (!(result.difference < 0.01) || result.groundChanges) result.faults.push("fallback drift");
     result.blocked = [...blocked].sort();
   } else {

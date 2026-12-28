@@ -84,7 +84,7 @@ base = base.replace(/\/$/, "");
 
 const gpu = args.includes("--gpu");
 const launchArgs = ["--no-sandbox", "--disable-dev-shm-usage", gpu ? "--ignore-gpu-blocklist" : "--enable-unsafe-swiftshader"];
-const browser = await chromium.launch({ args: launchArgs });
+const browser = await chromium.launch({ executablePath: process.env.CHROME, args: launchArgs });
 
 async function measure(path) {
   const { defaultBrowserType, ...phone } = devices["Pixel 7"]; // eslint-disable-line no-unused-vars

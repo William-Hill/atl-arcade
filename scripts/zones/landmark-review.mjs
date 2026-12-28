@@ -28,7 +28,7 @@ const server = await createServer({ server: { host: "127.0.0.1", port: Number(pr
 let browser;
 try {
   await server.listen();
-  browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+  browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--enable-unsafe-swiftshader"] });
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));

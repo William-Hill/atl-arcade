@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareTracks, crossesBack, missingArt, selectBranches } from "./route-proof.mjs";
+import { compareTracks, crossesBack, missingArt, proofTrack, selectBranches } from "./route-proof.mjs";
 
 const track = (...values) => values.map((z, i) => ({ tick: i * 5, position: [1, 2, z] }));
 
@@ -28,6 +28,27 @@ describe("deployed Eastside evidence (#477)", () => {
     blocked[1].tick++;
     expect(() => compareTracks(loaded, blocked)).toThrow();
     expect(() => compareTracks([], [])).toThrow();
+  });
+  it("rejects missing axes and invalid positions even when both tracks agree", () => {
+    for (const position of [[], [1, 2], [1, NaN, 3], [1, null, 3]]) {
+      const samples = track(1, 2);
+      samples[1].position = position;
+      expect(() => compareTracks(samples, samples)).toThrow();
+    }
+  });
+  it("keeps the initial counters and terminal ground without inventing a camera frame", () => {
+    const samples = track(1, 2, 3);
+    samples[0].bonks = 0;
+    Object.assign(samples[1], { bonks: 1, groundId: "before" });
+    samples[2].camera = [1, 2, 3];
+    const end = { position: [1, 2, 4], bonks: 1, groundId: "after" };
+    const result = proofTrack(samples, 9, end);
+    expect(result.map(s => s.tick)).toEqual([0, 5, 9]);
+    expect(result.at(-1).bonks - result[0].bonks).toBe(1);
+    expect(result.at(-1)).toMatchObject({ groundId: "after", camera: null });
+    expect(proofTrack(samples, 10, end).at(-1).camera).toEqual(samples[2].camera);
+    expect(() => proofTrack(samples.slice(1), 9, end)).toThrow();
+    expect(() => proofTrack(samples, 16, end)).toThrow();
   });
   it("rejects wrong-rider, incomplete, duplicate and empty plan selections", () => {
     const data = { skater: "nia", plans: Array.from({ length: 79 }, (_, i) => ({

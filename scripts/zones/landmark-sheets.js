@@ -10,7 +10,7 @@ export async function sheets(models, angles) {
   loader.pluginCallbacks.unshift(sharedTextures());
   const rows = { bridges: [], buildings: [], templates: [] };
   for (const name of models) {
-    const { scene } = await loader.loadAsync("/assets/landmark-ride/" + name);
+    const { scene } = await loader.loadAsync(new URL("/assets/landmark-ride/" + name, location.href).href);
     const model = new THREE.Group();
     for (const levels of lodGroups(scene.children).values()) model.add(levels[0].node);
     rows[name.startsWith("bridge-") ? "bridges" : "buildings"].push([name, model]);

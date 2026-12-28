@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // presses the keys: the skater pushes from the spawn to the north side.
 // - A turn of about 80 degrees: a bonk at the north building (its face is
 //   at z = -10).
-// - A turn of about 20 degrees: a slide along the north ledge (0.55 m high,
+// - A turn of about 24 degrees: a slide along the north ledge (0.55 m high,
 //   its street face at z = -6.7, x from -16 to -8). The ledge is too low for
 //   the hand, so the lean plays (carve_right). Past the ledge, a second turn
 //   gives a slide along the building, with the wall on the left.
@@ -30,7 +30,7 @@ async function start(page, name) {
     window.__clips = {};
     const frame = () => {
       const clip = window.__atl.skaterModel.clip;
-      window.__clips[clip] ??= { yaw: window.__atl.skater.yaw, z: window.__atl.skater.position[2], speed: window.__atl.skater.speed };
+      window.__clips[clip] ??= { yaw: window.__atl.skater.yaw, x: window.__atl.skater.position[0], z: window.__atl.skater.position[2], speed: window.__atl.skater.speed };
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -43,6 +43,39 @@ async function turnTo(page, yaw) {
   await page.keyboard.down("KeyA");
   await page.waitForFunction((y) => window.__atl.skater.yaw >= y, yaw, { timeout: 30000, polling: 16 });
   await page.keyboard.up("KeyA");
+}
+
+// #766: a release at 0.35 rad can miss the end of the ledge. Drive the
+// real keys at 60 Hz, stopping the game clock between key events. The
+// browser's polling delay cannot extend a turn by another simulation tick.
+async function ledgeRide(page) {
+  await page.evaluate(() => window.__atl.capture.hold(60));
+  await page.keyboard.down("KeyW");
+  const turn = async () => {
+    await page.keyboard.down("KeyA");
+    await page.evaluate(async () => {
+      const a = window.__atl;
+      for (let i = 0; i < 60 && a.skater.yaw < 0.4; i++) await a.capture.step();
+      if (a.skater.yaw < 0.4) throw new Error("Turn did not reach 0.4 rad");
+    });
+    await page.keyboard.up("KeyA");
+  };
+  await turn();
+  const atLedge = await page.evaluate(async () => {
+    const a = window.__atl;
+    for (let i = 0; i < 240 && a.skater.position[0] <= -7.5; i++) await a.capture.step();
+    if (a.skater.position[0] <= -7.5) throw new Error("Did not pass the ledge");
+    return window.__clips;
+  });
+  await turn();
+  await page.evaluate(async () => {
+    const a = window.__atl;
+    for (let i = 0; i < 120 && !window.__clips.wall_slide_left; i++) await a.capture.step();
+    if (!window.__clips.wall_slide_left) throw new Error("Missing wall slide");
+    await a.capture.step(9); // 150 ms, past the 0.1 s fade.
+  });
+  await page.keyboard.up("KeyW");
+  return atLedge;
 }
 
 for (const name of ["nia", "marcus"]) {
@@ -65,19 +98,12 @@ for (const name of ["nia", "marcus"]) {
     test.setTimeout(180000);
     const errors = collectErrors(page);
     await start(page, name);
-    await turnTo(page, 0.35);
-    // Past the east end of the ledge, turn to the building.
-    await page.waitForFunction(() => window.__atl.skater.position[0] > -7.5, null, { timeout: 60000, polling: 16 });
-    const atLedge = await page.evaluate(() => ({ ...window.__clips }));
-    await turnTo(page, 0.4);
-    await page.waitForFunction(() => window.__clips.wall_slide_left, null, { timeout: 60000, polling: 16 });
-    // The fade into the clip is 0.1 s.
-    await page.waitForTimeout(150);
+    const atLedge = await ledgeRide(page);
     await page.screenshot({ path: `e2e/__screenshots__/anim-107-${name}-game-wall-slide.png` });
-    await page.keyboard.up("KeyW");
     const clips = await page.evaluate(() => window.__clips);
     // The ledge: the lean, no hand, and no brake clip from the speed loss.
     expect(Object.keys(atLedge)).toContain("carve_right");
+    expect(atLedge.carve_right.x).toBeLessThan(-8);
     expect(atLedge.carve_right.z).toBeGreaterThan(-7);
     expect(Object.keys(atLedge)).not.toContain("wall_slide_left");
     expect(Object.keys(atLedge)).not.toContain("brake");

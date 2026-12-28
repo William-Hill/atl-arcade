@@ -10,6 +10,8 @@
 // - "combo": one banked combo is `target` points or more (combo.best).
 // - "cards": the skater collected `target` fact cards. The count comes from
 //   the caller (the fact cards of #17), so this module does not know the cards.
+// - "dances", "variety", "dancePoints": scored dance links, unique dance
+//   names and their earned points before the combo multiplier (#19).
 // - "gap": a named gap. The skater is in the air inside `zone` and lands
 //   with no bail. `from` (optional) is the list of take-off kinds that count
 //   ("jump", "ramp", "edge", "grind"). `landing` (optional) is a second zone:
@@ -25,6 +27,7 @@ export function createGoals(def) {
   return {
     time: 0,
     timeLeft: def.time ?? RUN_TIME,
+    ...(def.level === "rink" ? { dance: { count: 0, names: [], points: 0 } } : {}),
     ended: false,
     score: 0,
     best: 0,
@@ -80,12 +83,21 @@ export function stepGoals(g, run, def, dt, { cards = g.cards, minAirTime = COMBO
     air = null;
   }
 
+  let dance = g.dance;
+  if (dance) {
+    for (const { move, name, earned } of run.moves) {
+      if (move !== "style" || earned <= 0) continue;
+      const names = dance.names.includes(name) ? dance.names : [...dance.names, name];
+      dance = { count: dance.count + 1, names, points: dance.points + earned };
+    }
+  }
   const over = time >= limit;
   const ended = over && (!run.combo.active || time >= limit + (def.overtime ?? 10));
   return {
     time,
     timeLeft: Math.max(0, limit - time),
     ended,
+    ...(dance ? { dance } : {}),
     score: run.combo.score,
     best: run.combo.best,
     cards,
@@ -105,6 +117,7 @@ export function goalsJson(g, def) {
     bestCombo: g.best,
     cards: g.cards,
     gaps: [...g.gaps],
+    ...(g.dance ? { dances: g.dance.count, variety: g.dance.names.length, dancePoints: g.dance.points } : {}),
   };
 }
 
@@ -118,6 +131,7 @@ export function computeResults(json, def) {
     if (goal.type === "score") value = json.score;
     else if (goal.type === "combo") value = json.bestCombo;
     else if (goal.type === "cards") value = json.cards;
+    else if (goal.type === "dances" || goal.type === "variety" || goal.type === "dancePoints") value = json[goal.type] ?? 0;
     else if (goal.type === "gap") {
       value = json.gaps.includes(goal.id) ? 1 : 0;
       target = 1;
@@ -154,7 +168,7 @@ export function checkGoalDef(def) {
     if (ids.has(g.id)) problems.push(`duplicate goal id "${g.id}"`);
     ids.add(g.id);
     if (!g.label) problems.push(`goal "${g.id}" has no label`);
-    if (!["score", "combo", "cards", "gap"].includes(g.type)) problems.push(`goal "${g.id}" has unknown type "${g.type}"`);
+    if (!["score", "combo", "cards", "gap", "dances", "variety", "dancePoints"].includes(g.type)) problems.push(`goal "${g.id}" has unknown type "${g.type}"`);
     if (g.type === "gap" && !(g.zone && Number.isFinite(g.zone.x) && Number.isFinite(g.zone.z) && g.zone.r > 0)) problems.push(`gap "${g.id}" has no valid zone`);
     if (g.landing && !(Number.isFinite(g.landing.x) && Number.isFinite(g.landing.z) && g.landing.r > 0)) problems.push(`gap "${g.id}" has no valid landing zone`);
     if (g.type !== "gap" && !(g.target > 0)) problems.push(`goal "${g.id}" has no target`);

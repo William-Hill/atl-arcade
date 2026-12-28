@@ -532,7 +532,9 @@ const defer = {
     return texture;
   }),
 };
-const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : createLevelView(level);
+const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : level.rink
+  ? (await import("./render/rink.js")).createRinkView(level)
+  : createLevelView(level);
 scene.add(levelView.root);
 performance.mark("atl:view");
 
@@ -1288,7 +1290,7 @@ const storyParts = {
   artOf: (id) => (params.get("cardart") === "0" ? null : cardArtUrl(id, import.meta.env.BASE_URL)),
 };
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
-const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
+const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, rink: level.name === "beltline-eastside" && params.get("rink") === "1", onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
 // results screen for ROUND_END.hold s while the skater rolls on.
 let roundEndedFor = 0;
@@ -1967,7 +1969,8 @@ function frame(now) {
   // the reach warning of a timed round. No warning in the overtime.
   const phase = roundPhase(goals, { endedFor: roundEndedFor });
   landmarkGuide = landmarkNow ? guideLine(landmarkNow, skater.position, skater.yaw, { claims: landmarkTimed, timeLeft: phase === "play" ? goals.timeLeft : null }) : null;
-  hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (landmarkGuide?.text ?? null) : null);
+  const hint = level.rink ? "Rink · 2× dance points" : landmarkGuide?.text;
+  hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (hint ?? null) : null);
   // The trick HUD (#330): the manual bar follows the skater hip (1 m up).
   {
     const compactHud = isCompact(window.innerWidth, window.innerHeight);
@@ -2041,6 +2044,7 @@ function frame(now) {
       setTimeout(() => buildIn.counter.remove(), 1000);
     }
   }
+  levelView.updateRink?.(effects.reducedMotion ? 0 : run.time);
   if (levelView.update) {
     const replacedBuildings = artTrial?.baseBuildingVisible
       ? (artTrial.detailVisible ? trialBuildingIds : selectedTrial.baseBuildingIds)
@@ -2382,6 +2386,7 @@ window.__atl = {
     save: () => photo.save()
   },
   level: {
+    rink: levelView.rink ?? null,
     name: level.name,
     format: level.format ?? "greybox",
     objectCount: level.objects.length,

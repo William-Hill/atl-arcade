@@ -269,8 +269,9 @@ describe("the level goal data", () => {
     expect(goalsFor("constructor")).toBe(null);
   });
 
-  it("has a score target, a combo target, 3 fact cards and 2 named gaps per level", () => {
+  it("has a score target, a combo target, 3 fact cards and 2 named gaps per street level", () => {
     for (const [name, def] of Object.entries(LEVEL_GOALS)) {
+      if (name === "rink") continue; // The dance-only goals have their own tests in rink.test.js.
       const types = def.goals.map((g) => g.type).sort();
       expect(types, name).toEqual(["cards", "combo", "gap", "gap", "score"]);
       expect(def.goals.find((g) => g.type === "cards").target, name).toBe(3);

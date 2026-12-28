@@ -76,6 +76,7 @@ export function createPhysicsWorld(R, level, { geoMeshes = null } = {}) {
       const desc = R.ColliderDesc.cuboid(o.size[0] / 2, o.size[1] / 2, o.size[2] / 2)
         .setTranslation(o.position[0], o.position[1], o.position[2])
         .setCollisionGroups(group);
+      if (o.angleY) desc.setRotation({ x: 0, y: Math.sin(o.angleY / 2), z: 0, w: Math.cos(o.angleY / 2) });
       made.push(world.createCollider(desc));
     } else if (o.kind === "rail") {
       const pts = sampleSpline(o.spline, 8);

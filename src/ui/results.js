@@ -31,7 +31,7 @@ export { TOUR_BUTTON };
 // calls `onCard(model, button)` (the story card view opens over the panel).
 // `busy()` is true while that view is open: Enter then does not replay.
 export const SPOTS_TITLE = "Spots claimed";
-export function createResults(parent, { title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
+export function createResults(parent, { title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, rink = false, onCard = () => {}, busy = () => false } = {}) {
   const root = el("div", "results", parent);
   root.id = "results";
   root.hidden = true;
@@ -96,6 +96,21 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
     tour.addEventListener("click", (e) => {
       e.stopPropagation();
       if (shown) onTour();
+    });
+  }
+
+  if (rink) {
+    const finale = el("button", "results-tour", card, "Skate the rink finale");
+    finale.type = "button";
+    finale.id = "results-rink";
+    finale.addEventListener("keydown", (e) => e.stopPropagation());
+    finale.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!shown) return;
+      const next = new URL(location.href);
+      next.searchParams.set("level", "rink");
+      next.searchParams.delete("run");
+      location.assign(next);
     });
   }
 

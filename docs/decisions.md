@@ -5999,3 +5999,7 @@ On Chromium 153 and Metal phone emulation, the 11-stop peak fell from 845.7 to 3
 Keep the authored bridge decks from #740. Select ground paths by segment distance. Checking vertices alone missed long sidewalks w741961718 and w1389689840 and would have placed four columns inside the 0.6 m clearance margin. Test the final positions against every non-deck strip in the current level, independently of the clearance filter.
 
 Use 1 m stations for support pairs in both trail bridge LODs. Ralph McGill keeps four columns with at least 0.87 m clearance. North Avenue and Ponce have no clear pair and span the road without intermediate columns. Rebuild the Blender sources and the shared-map ride variants together. This changes scenery only. The North Avenue girder remains low above the road in the archived deck geometry. Vertical clearance needs a separate terrain and deck review.
+
+## 2026-12-27 · Guide mural rewards (#223)
+
+Reuse the three Eastside mural designs for 5, 10 and 13 claimed spots. Keep earned prints after a progress reset and read the existing outfits field so old saves carry over. The Guide uses the small atlas for previews and requests the full atlas on export to produce a 3:1 JPEG. Claiming a spot keeps its original score.

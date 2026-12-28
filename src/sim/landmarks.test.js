@@ -913,6 +913,21 @@ describe("AC-6 and E-6: the save", () => {
     expect(writeLandmarkSave(blockedStorage(), fresh())).toBe(false);
   });
 
+  it.each(["reset", "find"])("retains prints earned in another tab on %s", action => {
+    const storage = fakeStorage();
+    const tab = () => createLandmarkTracker({ data: SPOTS, level: LEVEL, storage });
+    const older = tab();
+    const newer = tab();
+    newer.mark("bridge", "claimed");
+    newer.mark("park", "claimed");
+    expect(newer.state.outfits).toBe(1);
+    if (action === "reset") older.reset();
+    else older.mark("warehouse", "found");
+    expect(older.state.outfits).toBe(1);
+    expect(tab().state.outfits).toBe(1);
+    expect(tab().state.found).toEqual(action === "reset" ? [] : ["warehouse"]);
+  });
+
   it("resets every level and keeps the unlocked outfits", () => {
     const storage = fakeStorage({ [KEY]: JSON.stringify({ v: 1, levels: { "other-level": { found: ["a"], claimed: ["a"], outfits: 2 } } }) });
     const tracker = createLandmarkTracker({ data: SPOTS, level: LEVEL, storage });

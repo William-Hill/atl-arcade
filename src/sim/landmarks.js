@@ -105,7 +105,7 @@ export function unlockCounts(claimSpots, k = LANDMARKS) {
   return k.unlockFractions.map((f) => Math.ceil((Math.round(f * 100) * claimSpots) / 100));
 }
 
-// The count of outfits that `claimed` claims unlock.
+// The count of mural prints (v1 save field "outfits") that `claimed` claims unlock.
 export function outfitsFor(claimed, claimSpots, k = LANDMARKS) {
   if (claimSpots <= 0) return 0;
   return unlockCounts(claimSpots, k).filter((n) => claimed >= n).length;
@@ -255,7 +255,7 @@ export function startLandmarkRun(state) {
   return { ...state, run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
 
-// "Reset progress": every spot is Unknown again. The unlocked outfits stay.
+// "Reset progress": every spot is Unknown again. The unlocked prints stay.
 export function resetLandmarks(state) {
   return { ...state, found: [], claimed: [], run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
@@ -437,7 +437,13 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     if (first) claimed = [...claimed, spot.id];
     run = { ...run, claimed: [...run.claimed, { id: spot.id, points, first }], claimSum: run.claimSum + points };
     events.claimed.push({ id: spot.id, points, first, goal: spot.challenge?.goal ?? null });
-    items.push(claimedBanner(spot, points));
+    const banner = claimedBanner(spot, points);
+    const earned = outfitsFor(claimed.length, state.claimSpots, k);
+    if (earned > outfits) {
+      outfits = earned;
+      banner.unlocked = true;
+    }
+    items.push(banner);
   }
   for (const spot of finds) {
     if (found.includes(spot.id)) continue;
@@ -446,7 +452,6 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     events.found.push(spot.id);
     items.push(foundBanner(spot));
   }
-  outfits = Math.max(outfits, outfitsFor(claimed.length, state.claimSpots, k));
   // A Found banner that still waits for a spot that is now Claimed is stale.
   const banner = claims.length ? dropFound(state.banner, claims.map((s) => s.id)) : state.banner;
   return { ...state, found, claimed, outfits, run, banner: stepBanner(banner, dt, items, k, { hold }), events };
@@ -645,13 +650,21 @@ export function withLevelProgress(save, state) {
 // Writes the progress of `state`. Returns false when the storage is missing
 // or throws.
 export function writeLandmarkSave(storage, state, k = LANDMARKS) {
+  return persistLevel(storage, state, k).saved;
+}
+
+// A different tab may have unlocked another print since this level loaded.
+// Only rewards are permanent. Reset still deliberately clears the spots.
+function persistLevel(storage, state, k) {
   const read = readLandmarkSave(storage, k);
-  if (!read.ok) return false;
+  if (!read.ok) return { state, saved: false };
+  const earned = Math.min(levelProgress(read.save, state.level).outfits, k.unlockFractions.length);
+  if (earned > state.outfits) state = { ...state, outfits: earned };
   try {
     storage.setItem(k.saveKey, JSON.stringify(withLevelProgress(read.save, state)));
-    return true;
+    return { state, saved: true };
   } catch {
-    return false;
+    return { state, saved: false };
   }
 }
 
@@ -681,10 +694,11 @@ export function createLandmarkTracker({ data, level = {}, storage = null, k = LA
   let state = createLandmarks(spots, { level: data.level, progress: levelProgress(read.save, data.level) }, k);
   // Try one write at the start: some browsers read and then refuse to write.
   // A value from another version stays until the first change.
-  let saved = read.ok && (read.foreign || writeLandmarkSave(storage, state, k));
+  let saved = read.ok;
   const persist = () => {
-    saved = writeLandmarkSave(storage, state, k);
+    ({ state, saved } = persistLevel(storage, state, k));
   };
+  if (read.ok && !read.foreign) persist();
   const changed = () => state.events.found.length > 0 || state.events.claimed.length > 0;
   return {
     get state() {
@@ -711,7 +725,8 @@ export function createLandmarkTracker({ data, level = {}, storage = null, k = LA
     // "Reset progress", after the confirm dialog.
     reset() {
       state = resetLandmarks(state);
-      saved = resetLandmarkSave(storage, k) && writeLandmarkSave(storage, state, k);
+      saved = resetLandmarkSave(storage, k);
+      if (saved) persist();
     },
   };
 }

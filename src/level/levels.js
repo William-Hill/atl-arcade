@@ -13,14 +13,16 @@ import { withFacadeRules } from "./geo/facade-rules.js";
 // `?facaderules=sample` loads the sample rule file of the level instead of
 // its rule file (levels/<level>/facade-rules.sample.json, issue #318), for
 // the screenshot check and for agents that try a rule.
+// The hero variant adds only credited trim to the existing rule file.
 function facadeRulesVariant() {
-  return new URLSearchParams(globalThis.location?.search ?? "").get("facaderules") === "sample" ? "sample" : null;
+  return new URLSearchParams(globalThis.location?.search ?? "").get("facaderules");
 }
 
 export const LEVELS = {
   greybox: async () => GREYBOX,
   rink: async () => (await import("./rink.js")).RINK,
   "beltline-eastside": async () => {
+    const variant = facadeRulesVariant();
     const [level, canopy, skatepark, features, skateObjects, districts, rules, { withInmanJunction }, { withInmanSouthPaving }, { withDobbsAccess }, { withMcGruderAccess }, { withEastsideZone1 }, { withZone7 }, { withEastsideZone2 }, { withEastsideZone3 }, { withEastsideZone4 }, { withEastsideZone5 }, { withEastsideZone6 }] = await Promise.all([
       import("../../levels/beltline-eastside/level.json"),
       import("../../levels/beltline-eastside/canopy.json"),
@@ -28,7 +30,7 @@ export const LEVELS = {
       import("../../assets/skate-features/features.json"),
       import("../../levels/beltline-eastside/skate-objects.json"),
       import("../../levels/beltline-eastside/historic-districts.json"),
-      facadeRulesVariant() === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
+      variant === "sample" ? import("../../levels/beltline-eastside/facade-rules.sample.json") : import("../../levels/beltline-eastside/facade-rules.json"),
       import("./geo/inman-junction.js"),
       import("./geo/inman-south-paving.js"),
       import("./geo/dobbs-access.js"),
@@ -54,7 +56,21 @@ export const LEVELS = {
     // The skate objects on mapped features (#14) stand on the finished
     // ground, so they go in after the zones; the facade rules tag only
     // buildings and go on top.
-    return withFacadeRules(withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default), rules.default);
+    let built = withSkateObjects(withEastsideZone6(withEastsideZone5(central)), skateObjects.default, features.default);
+    if (new URLSearchParams(globalThis.location?.search ?? "").get("roofcolors") === "1") {
+      const [{ withRoofColors }, table] = await Promise.all([
+        import("./geo/roof-colors.js"),
+        import("../../levels/beltline-eastside/roof-colors.json"),
+      ]);
+      built = withRoofColors(built, table.default);
+    }
+    if (variant === "hero") {
+      const { default: hero } = await import("../../levels/beltline-eastside/facade-rules.hero.json");
+      const overrides = { ...rules.default.overrides };
+      for (const [id, entry] of Object.entries(hero.overrides)) overrides[id] = { ...overrides[id], ...entry };
+      return withFacadeRules(built, { ...rules.default, overrides });
+    }
+    return withFacadeRules(built, rules.default);
   },
 };
 

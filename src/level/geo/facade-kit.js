@@ -1443,7 +1443,7 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   if (style.id === "victorian-house" && b.height <= KIT.roof.maxHeight) return victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, front, mural, counts);
   if (HOUSES.has(style.id) && front && !(mural && mural.edge === front.edge)) counts.porch = housePorch(depth, ring, style, si, base, floorH, top, front, foot, wallColor(style, b.id), pitch);
   if (roofForm(b, style) === "gable" && b.height <= KIT.roof.maxHeight) {
-    const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
+    const shingle = b.measuredRoof ?? SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
     if (gableRoof(m, ring, top, wallColor(style, b.id), shingle, si, pitch)) {
       counts.roof = 1;
       return counts;
@@ -1452,7 +1452,12 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   if (HOUSES.has(style.id) && b.height <= KIT.roof.maxHeight) return counts;
   const p = style.parapet ?? 0;
   if (hasCornice(style, b.height)) {
-    ledge(m, ring, top - KIT.cornice.height, top, KIT.cornice.out, style.trim, si);
+    // #435 keeps the original cap and bed framing the lighter band.
+    // Blend the kit tint so the trim stays quieter than the path at skate height.
+    const tint = b.facadeRule?.cornice;
+    const palette = tint === "light" ? "brick-loft" : "modern-apartment";
+    const trim = tint ? style.trim.map((v, i) => v * 0.65 + STYLES[STYLE_INDEX[palette]].trim[i] * 0.35) : style.trim;
+    ledge(m, ring, top - KIT.cornice.height, top, KIT.cornice.out, trim, si);
     counts.cornice = 1;
     // The stacked profiles: a bed molding under the cornice and a cap step
     // on it. They are small, so they go in the depth tile.
@@ -1503,7 +1508,7 @@ function victorianKit(m, depth, b, ring, style, si, base, top, foot, floorH, fro
   const plan = victorianPlan(b.id, ring, edge);
   const wall = wallColor(style, b.id);
   const accent = style.accents[hash32(`${b.id}:accent`) % style.accents.length];
-  const shingle = SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
+  const shingle = b.measuredRoof ?? SHINGLES[hash32(`${b.id}:roof`) % SHINGLES.length];
   if (front && !(mural && mural.edge === front.edge)) counts.porch = victorianPorch(depth, ring, style, si, base, floorH, top, front, foot, wall, accent, plan, pitch);
   // The gable goes toward the porch end: away from the turret.
   if (flat || !victorianRoof(m, ring, top, wall, shingle, accent, si, edge, plan.turretEnd ? -1 : 1, pitch)) return counts;

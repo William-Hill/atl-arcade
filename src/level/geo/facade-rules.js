@@ -27,8 +27,8 @@
 // - A result gives `style` (a styles.js STYLES id) and may give `roof`
 //   ("gable" or "flat", the roofForm()) and `pitch` (the gable pitch in
 //   degrees, PITCH_RANGE).
-// - Unknown keys are an error, so a typo does not pass in silence. A later
-//   field (issue #435) is a new key here.
+// - Unknown keys are an error, so a typo does not pass in silence. A
+//   per-building cornice (#435) requires attributed photo evidence.
 
 import { STYLE_INDEX } from "./styles.js";
 
@@ -37,6 +37,7 @@ export const ROOF_FORMS = ["gable", "flat"];
 export const PITCH_RANGE = [15, 50];
 
 const RESULT_KEYS = new Set(["style", "roof", "pitch", "note"]);
+const OVERRIDE_KEYS = new Set([...RESULT_KEYS, "cornice", "photos"]);
 const RULE_KEYS = new Set(["id", "match", ...RESULT_KEYS]);
 const MATCH_KEYS = new Set(["type", "height", "use"]);
 const FILE_KEYS = new Set(["about", "license", "rules", "overrides"]);
@@ -56,6 +57,22 @@ function checkResult(r, where, styleIds) {
   if (r.roof !== undefined) out.roof = r.roof;
   if (r.pitch !== undefined) out.pitch = r.pitch;
   return out;
+}
+
+// #435. A trim-only entry inherits the underlying style. Keep the photo
+// credits with the source file rather than copying them into worker meshes.
+function checkOverride(r, where, styleIds) {
+  checkKeys(r, OVERRIDE_KEYS, where);
+  if (r.cornice === undefined && r.photos === undefined) return checkResult(r, where, styleIds);
+  if (!["light", "dark"].includes(r.cornice)) throw new Error(`facade rules: ${where} needs a light or dark cornice`);
+  const valid = (p) => typeof p?.author === "string" && p.author.trim() &&
+    typeof p.license === "string" && p.license.trim() &&
+    typeof p.url === "string" && /^(https:\/\/commons\.wikimedia\.org\/wiki\/File:|photos\/)[^\s]+$/.test(p.url);
+  if (!Array.isArray(r.photos) || !r.photos.length || !r.photos.every(valid)) {
+    throw new Error(`facade rules: ${where} needs photo sources with author and license`);
+  }
+  const result = r.style !== undefined || r.roof !== undefined || r.pitch !== undefined ? checkResult(r, where, styleIds) : {};
+  return { ...result, cornice: r.cornice };
 }
 
 function checkMatch(m, where) {
@@ -97,8 +114,7 @@ export function parseFacadeRules(file, styleIds = new Set(Object.keys(STYLE_INDE
   if (file.overrides !== undefined) {
     if (!file.overrides || typeof file.overrides !== "object" || Array.isArray(file.overrides)) throw new Error("facade rules: overrides is not an object");
     for (const [id, r] of Object.entries(file.overrides)) {
-      checkKeys(r, RESULT_KEYS, `override "${id}"`);
-      overrides.set(id, checkResult(r, `override "${id}"`, styleIds));
+      overrides.set(id, checkOverride(r, `override "${id}"`, styleIds));
     }
   }
   return { rules, overrides };
@@ -129,9 +145,10 @@ export function ruleMatches(match, b) {
 export function facadeRuleFor(b, parsed) {
   if (!parsed) return null;
   const o = parsed.overrides.get(b.id);
-  if (o) return { ...o, source: "override", ref: b.id };
-  for (const r of parsed.rules) if (ruleMatches(r.match, b)) return { ...r.result, source: "rule", ref: r.id };
-  return null;
+  if (o?.style) return { ...o, source: "override", ref: b.id };
+  const rule = parsed.rules.find((r) => ruleMatches(r.match, b));
+  if (rule) return { ...rule.result, ...o, source: "rule", ref: rule.id };
+  return o ? { ...o, source: "override", ref: b.id } : null;
 }
 
 // Pure: the level with `facadeRule` on each building that a rule or an

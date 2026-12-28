@@ -206,10 +206,10 @@ export function buildingTest(level, sample = createGeoGroundSampler(level)) {
   };
 }
 
-// The roof color of a building with the facade detail: the style roof
-// color, or a light tint of the wall.
-export function roofColorOf(style, wall) {
-  return style.roofColor ?? tint(wall, 0.45);
+// An optional NAIP sample takes precedence over the style roof color
+// and the fallback wall tint.
+export function roofColorOf(style, wall, measuredRoof) {
+  return measuredRoof ?? style.roofColor ?? tint(wall, 0.45);
 }
 
 // Awnings over the street-facing ground floor of a storefront style.
@@ -736,7 +736,7 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       const facade = { style: STYLE_INDEX[style.id], bay: style.bay, floorHeight: style.floorHeight, floors: floorCount(b, style, span.top - span.base), parapet: style.parapet, corniceColor: style.trim, blank };
       // The plinth is cast stone: the style trim, a little darker.
       const plinth = { bottom: span.foot, color: style.trim.map((c) => c * PLINTH_SHADE) };
-      const body = extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.base, top: span.top }, { color, roofColor: roofColorOf(style, color), facade, plinth });
+      const body = extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.base, top: span.top }, { color, roofColor: roofColorOf(style, color, b.measuredRoof), facade, plinth });
       const aw = awningsFor(b, style, isStreet);
       const geometry = aw.indices.length ? [body, span.base ? liftMesh(aw, () => span.base) : aw] : [body];
       if (replaceableBuildingIds.includes(b.id)) {
@@ -764,7 +764,7 @@ export function buildGeoMeshes(level, { detail = true, terrainStep = 1, surfaces
       if (!mine(b)) continue;
       const color = buildingColor(b.id);
       const span = buildingSpan(level, b);
-      add(claimed.has(b.id) ? "claimed" : "building", b, extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.foot, top: span.top }, { color, roofColor: tint(color, 0.35) }));
+      add(claimed.has(b.id) ? "claimed" : "building", b, extrudeFootprint({ outer: b.outer, holes: b.holes ?? [], base: span.foot, top: span.top }, { color, roofColor: b.measuredRoof ?? tint(color, 0.35) }));
     }
   }
 

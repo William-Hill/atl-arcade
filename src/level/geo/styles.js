@@ -375,6 +375,10 @@ const RESTYLEABLE = new Set(["modern-apartment", "stucco-apartment", "craftsman-
 // here: a building with a `facadeRule` tag (withFacadeRules()) takes its
 // style as it is, with no district mix.
 export function chooseStyle(b, level = null) {
+  if (b.facadeRule?.source === "override" && b.facadeRule.style) return b.facadeRule.style;
+  // #435 leaves #408 labels in their own source. An individual style
+  // wins, then a known label, then a rule, then the existing style mix.
+  if (typeof b.facadeLabel?.style === "string" && Object.hasOwn(STYLE_INDEX, b.facadeLabel.style)) return b.facadeLabel.style;
   if (b.facadeRule?.style) return b.facadeRule.style;
   return districtStyleMix(b, baseStyle(b, level));
 }

@@ -4,12 +4,18 @@ Try `/?level=greybox&quality=high&skater=nia&trickpreview=1`, then change the sk
 
 ## Reproduce
 
-Run from the checkout with its locked dependencies and Blender 5.2.4. Supply a new path outside the repository. Blender takes two threads. The command fits one rig at a time, writes scratch GLBs, then reimports the encoded rotations on the matching decoded mesh. It exits nonzero on joint or flip failures, floor penetration, a palm residual over 10 mm, or a regression against #447. Use `RIG=marcus-compact` to isolate one rig.
+Run from the checkout with its locked dependencies and Blender 5.2.4. Supply a new path outside the repository. Blender takes two threads. The command fits one rig at a time, writes scratch GLBs, then reimports the encoded rotations on the matching decoded mesh. It exits nonzero on joint or flip failures, floor penetration, a palm residual over 10 mm, or a regression against #447. Set `RIG=marcus-compact` before running the block to generate and compare just that rig. Use `unset RIG` for all four.
 
 ```sh
 (
-  node scripts/stride/trick-preview.mjs "$work/fit" || exit 1
-  for rig in nia-desktop nia-compact marcus-desktop marcus-compact; do
+  : "${work:?Set work to an external scratch directory}"
+  case "${RIG:-}" in
+    "") set -- nia-desktop nia-compact marcus-desktop marcus-compact ;;
+    nia-desktop|nia-compact|marcus-desktop|marcus-compact) set -- "$RIG" ;;
+    *) echo "Unknown RIG: $RIG" >&2; exit 1 ;;
+  esac
+  RIG="${RIG:-}" node scripts/stride/trick-preview.mjs "$work/fit" || exit 1
+  for rig in "$@"; do
     cmp "assets/skaters/trick-preview/$rig.glb" "$work/fit/trick-preview/$rig.glb" || exit 1
   done
 )

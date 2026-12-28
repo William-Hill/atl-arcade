@@ -5885,6 +5885,30 @@ Wait for the game ready signal before counting skater buttons in the shell. Keep
 
 Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
 
+## 2026-12-28 · Separate the software-rendered startup deadline (#796)
+
+Both production smoke jobs on dd14aca4 exceeded the 120 s test limit and the 90 s frame wait on retry. The same game bundle started on Metal. Allow 240 s for frame 31 and 300 s overall for this one software WebGL test, including the screenshot. Report elapsed time at navigation, frame 31, loader removal and screenshot completion. Keep the other deadlines, renderer, assertions and player performance budgets unchanged.
+
+## 2026-12-27 · Reuse rigid skate transforms per contact probe (#714)
+
+All three Nia runs on a534993e missed the strict 1 ms median on the loaded host. Her 1,408 wheel vertices inherit 28 relative position morph slots. Every delta on the wheels is zero, while the body still uses those channels. Check the mesh once and compute each rigid bone transform once per probe. Retain the original operation order, the live pose and world matrices, every rim sample, and the existing Three.js vertex path for blended weights or actual position morphs.
+
+The 300-frame median over three focused Metal runs was 0.5 ms for Nia and 0.2–0.3 ms for Marcus. Both skaters’ blend, lean and foot contact sheets matched a534993e byte for byte. Keep the 1 ms check and the existing phone IK setting.
+
+## 2026-12-27 · Reproduce the archived landmark sites (#740)
+
+An isolated run with revision 7291ad4c reproduced assets/landmarks/sites.json byte for byte. Changing just the level back left modern terrain heights in the output. Restoring the old terrain module recovered all bridge decks. The building anchor still required its older placement dependencies. Regenerating with today's level would move the Ponce City Market model origin from 3.98 to 15.15 m while retaining its historic mesh.
+
+Rebuild the authored recipe using the archived revision. Use the read-only --check to detect drift in either the stored recipe or the live projection, and --current to emit the live candidate separately. Revisit the known projection difference with a coordinated model and terrain review. The default rebuild requires local Git history. The check works in a shallow checkout. The prebuild step runs the check before Vite.
+
+Follow the same loadLevel path as the game for the live projection. Reading raw level.json missed 445 North Avenue terrain samples and 289 around Freedom Parkway, with differences up to 4.09 m and 1.79 m respectively. The historical generator runs without loading any live modules or installed packages.
+
+## 2026-12-27 · Separate held poses from continuous movement in the clip scorecard (#510)
+
+The grind controller snaps to the rail before the visible approach ends. Wait at least 0.35 seconds on the rail before pausing for a held pose. Refilm all six affected grinds for a new panel. Verify the requested player file on both cameras, then replay the approach, hold and recovery independently. The [review procedure](characters/clip-scorecard/review-510.md) preserves the original scores and requires fresh judgments for changed exports. No gameplay code or player assets change.
+
+Load a fresh skeleton before binding each dance mixer. Reusing the previous pose changed 71 of 128 measurement rows on 6f9ed649. The same inputs now give identical results in forward and reverse case order. Awards and returns to Coast stayed the same.
+
 ## 2026-12-28 · Separate trail cost from the Glen Iris building (#775)
 
 Keep OpenCities in its separate trial build. Compare that build off/on/on/off

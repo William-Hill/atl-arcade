@@ -5876,3 +5876,7 @@ In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hid
 
 - **#764.** The recorder uses the same requestAnimationFrame timestamp as the game. A frame may arrive before a fixed simulation step is due. While the banner is up, a stall longer than one step still fails. Keep the banner duration, movement and mean cadence checks.
 - **#768.** In the synchronous drawRings test hook, measure renderer calls between each ring or cone mesh's before/after render callbacks and restore the hooks and visibility in finally. The high tier must yield 0 / 1 / 2 calls with neither, the band alone and both. The phone must yield 0 before a find and 1 for all five found spots. Late scenery and shadow passes outside those meshes cannot affect the result.
+
+## 2026-12-27 · Wait for startup before counting skater choices (#769)
+
+Wait for the game ready signal before counting skater buttons in the shell. Keep the two-button count, selection state, model and URL checks.

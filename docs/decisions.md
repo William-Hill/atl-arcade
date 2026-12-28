@@ -5885,6 +5885,10 @@ Wait for the game ready signal before counting skater buttons in the shell. Keep
 
 Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
 
+## 2026-12-28 · Separate the software-rendered startup deadline (#796)
+
+Both production smoke jobs on dd14aca4 exceeded the 120 s test limit and the 90 s frame wait on retry. The same game bundle started on Metal. Allow 240 s for frame 31 and 300 s overall for this one software WebGL test, including the screenshot. Report elapsed time at navigation, frame 31, loader removal and screenshot completion. Keep the other deadlines, renderer, assertions and player performance budgets unchanged.
+
 ## 2026-12-27 · Reuse rigid skate transforms per contact probe (#714)
 
 All three Nia runs on a534993e missed the strict 1 ms median on the loaded host. Her 1,408 wheel vertices inherit 28 relative position morph slots. Every delta on the wheels is zero, while the body still uses those channels. Check the mesh once and compute each rigid bone transform once per probe. Retain the original operation order, the live pose and world matrices, every rim sample, and the existing Three.js vertex path for blended weights or actual position morphs.

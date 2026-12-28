@@ -6113,3 +6113,17 @@ Leave Auburn and Euclid unchanged. Both sidewalk lines extend to z 972.96, throu
 ## 2026-12-28 · Wait at the skatepark east entry on the return to Freedom (#647)
 
 The original Willoughby overlap and Freedom lateral step stay clear under #803. On the reverse connector ride, the outside of the skatepark bend puts a crowd walker across a rider's line. Both skaters triggered a soft bump on seed 3. In development, `?dev=1&zone3=corner-yield` lets that walker brake before the sharp corner and resume after the rider passes. It keeps the current lane and uses the usual acceleration. The prescribed 48 passes stay unchanged. The separate reverse ride uses steering and push inputs with each skater's controller. A soft bump alone does not establish animated mesh contact.
+
+## 2026-12-27 · Optional Hotel Clermont cornice (#435, partial)
+
+On BeltLine Eastside, `?facaderules=hero` adds [credited trim](../levels/beltline-eastside/facade-rules.hero.json) to the existing rules. Leave the default file empty. A specific style override takes precedence over a recognized #408 label, then the first matching rule, then the ordinary style mix. A trim-only entry inherits the style and roof. The phone tier skips the kit. The desktop toon and PBR looks share the same geometry.
+
+City address point 351376 and OSM footprint `w208127207` match [Hotel Clermont at 789 Ponce de Leon Avenue](https://hotelclermont.com/contact/). [Hotel Clermont 1 by JJonahJackalope](https://commons.wikimedia.org/wiki/File:Hotel_Clermont_1.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows pale trim below the parapet. A blind comparison favored the original dark edge over a full light tint in both looks. Blend 35% of the light kit color into the existing cornice as an approximation. Keep its cap and lower molding unchanged. No photo is bundled. This covers one of ten required buildings. Keep protected frontages and buildings without matched, credited photographs out of the file.
+
+## 2026-12-27 · Opt-in measured Eastside roofs (#436)
+
+Use `?roofcolors=1` to load a separate 61-color palette and USDA credit for the Eastside in toon and PBR. Convert the quantized sRGB values to linear vertex colors. Apply these to building tops and fitted shingles while preserving style, wall tint and shingle choices for missing samples. Keep the default view, landmark assets and baked map unchanged.
+
+The [sampler](../scripts/naip-roofs.py) verifies the [NAIP tile notice](sources.md) and matches low, lidar-confirmed footprints against image edges. Reject weak matches or offsets over 4 m. The accepted shift was one pixel south (0.3 m) across 43,596 edge samples. Inset each footprint, mask trees with near-infrared and the canopy grid, discard shadow and require 80 clear pixels and at least 25% confidence. Lower confidence means no sample.
+
+This gives 205 of 251 flat roofs and 433 of 791 pitched roofs, including 389 of 739 fitted kits. To reproduce, run `python3 scripts/naip-roofs.py /tmp/eastside-roofs.tif > /tmp/roof-colors.json` and compare with `levels/beltline-eastside/roof-colors.json`. Keep all source imagery outside the repository.

@@ -1,0 +1,16 @@
+{
+  "about": "Photo-referenced trim only. Enable with ?facaderules=hero. See docs/decisions.md #435.",
+  "overrides": {
+    "w208127207": {
+      "cornice": "light",
+      "note": "Hotel Clermont at 789 Ponce de Leon Ave NE, city address point 351376. A pale band runs under the parapet. Continue this trim around the kit as an artistic approximation.",
+      "photos": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Hotel_Clermont_1.jpg",
+          "author": "JJonahJackalope",
+          "license": "CC BY-SA 4.0"
+        }
+      ]
+    }
+  }
+}

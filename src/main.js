@@ -5,6 +5,7 @@ import { createLevelLights, createLevelView } from "./render/level-view.js";
 import { createDebugColliders } from "./render/debug-colliders.js";
 import { skateContacts } from "./render/marcus-detail.js";
 import { createSkaterView } from "./render/skater-view.js";
+import { previewRails } from "./render/rail-motion.js";
 import { cloneSkaterModel, fetchSkaterModel, loadSkaterModel, parseSkaterGltf } from "./render/skater-model.js";
 import { createLoader } from "./ui/loader.js";
 import { pbrSkater, toonSkater } from "./render/toon.js";
@@ -181,7 +182,8 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const playerVariant = { small: smallSkater, preview: !smallSkater && params.get("skinpreview") === "1" };
+const trickPreview = params.get("trickpreview") === "1";
+const playerVariant = { small: smallSkater, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
 const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
@@ -796,7 +798,7 @@ const footIkOn = params.get("footik") === "1" || (params.get("footik") !== "0" &
 const skaterView = createSkaterView({
   footIk: footIkOn,
   sampleGround: (x, z, y) => groundCull.skateGround(env.sampleGround(x, z, y), x, z),
-  grindables: skaterEnv.grindables,
+  grindables: trickPreview ? previewRails(skaterEnv.grindables, level.objects) : skaterEnv.grindables,
   lean: params.get("lean") !== "0",
 });
 scene.add(skaterView.group);
@@ -1916,6 +1918,7 @@ function frame(now) {
     for (let i = 0; i < stepped.steps; i += 1) {
       simulate(stepper.dt);
       if (skater.justLanded) touchdown = skater.landing;
+      else if (trickPreview && skater.manualEnd?.result === "stumble") touchdown = skater.manualEnd;
       ran += 1;
       if (hitStopLeft > 0) {
         // The steps of this frame after the PERFECT run after the hit stop,

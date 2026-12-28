@@ -327,3 +327,56 @@ describe("grind lean", () => {
     expect(grindLean({ state: "rolling", grind: null })).toBe(0);
   });
 });
+
+it.each([
+  [true, "stumble", "land_stumble"],
+  [true, "clean", "coast"],
+  [false, "stumble", "coast"],
+])("manual exit with preview=%s and result=%s plays %s", (trickPreview, result, expected) => {
+  const view = createSkaterView({ fxScale: 0 });
+  view.attachModel({ ...fakeModel(), trickPreview });
+  const rolling = { ...spawn(0), speed: 6 };
+  view.respawn(rolling);
+  for (const clip of ["manual", "manual_toe"]) {
+    for (let tick = 1; tick <= 20; tick++) {
+      view.sync({ ...rolling, tick, manual: { balance: 0 }, trick: { clip, kind: "manual" } });
+    }
+    expect(view.clip).toBe(clip);
+    const exit = { ...rolling, tick: 21, landing: null, manualEnd: { result } };
+    view.sync(exit);
+    expect(view.clip).toBe(expected);
+    expect(exit.landing).toBeNull();
+    for (let tick = 22; tick <= 60; tick++) view.sync({ ...rolling, tick });
+    expect(view.clip).toBe("coast");
+    view.respawn(rolling);
+  }
+});
+
+it("keeps a fully weighted preview grab on its authored arm pose during a chest turn", () => {
+  function armAngle(trickPreview) {
+    const model = fakeModel();
+    model.trickPreview = trickPreview;
+    let parent = model.root.getObjectByName("Hips");
+    for (const name of ["Spine", "Spine1", "Spine2", "Neck", "Head"]) {
+      const bone = new THREE.Bone();
+      bone.name = name;
+      parent.add(bone);
+      parent = bone;
+    }
+    const arm = new THREE.Bone();
+    arm.name = "LeftArm";
+    model.root.getObjectByName("Spine2").add(arm);
+    const grab = model.animations.find(a => a.name === "air_rocket");
+    grab.tracks.push(new THREE.QuaternionKeyframeTrack("Spine.quaternion", [0, 1],
+      [0, 0, 0, 1, Math.sin(0.6), 0, 0, Math.cos(0.6)]));
+    const view = createSkaterView({ fxScale: 1 });
+    view.attachModel(model);
+    const air = { ...spawn(0), state: "air", speed: 6 };
+    view.respawn(air);
+    for (let tick = 1; tick <= 20; tick++) view.sync({ ...air, tick, trick: { clip: grab.name } });
+    expect(view.weights.air_rocket).toBe(1);
+    return arm.quaternion.angleTo(new THREE.Quaternion());
+  }
+  expect(armAngle(false)).toBeGreaterThan(0.001);
+  expect(armAngle(true)).toBeCloseTo(0, 6);
+});

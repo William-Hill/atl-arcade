@@ -5973,3 +5973,15 @@ At 100 BPM the generated desktop Nia wave reached 43.1 degrees off the anatomica
 Keep the trial opt-in. Start compensating Nia’s Surf arm roll at 0.42 radians to cover the Push blend. Share the Jam arm motion with the shoulders. Tune the crossing stagger and lift for each source, preserving compact Nia’s left lead and desktop Nia’s alternating lead. Compare 90 BPM Surf from Coast at 11 m/s on all arms of the study so the six beats and exit finish above idle speed. Keep the original gates. Neither desktop skin supplies shoulder weights at the 0.5 cutoff, so #447 coverage and reviewer approval remain pending.
 
 For the #510 order check, load a new model and create a new view for each replay and each selector probe. Reusing a player across respawns changed the first approach pose, including bones without tracks on the target clip. Keep the parsed GLB cache and compare the unrounded samples by case key.
+
+## 2026-12-28 · Opt-in trick motion review (#329, #658–675)
+
+Use `trickpreview=1` to load a small set of replacement rotation tracks on the selected player. Desktop uses the #458/#459 skin preview, so use `skinpreview=1` alone as its control. The phone control keeps the original compact mesh. The preview leaves scoring, inputs, the controller, cached clips and NPCs alone. Removing the flag restores normal selection. [Review steps and limitations](characters/trick-preview.md).
+
+The existing rail solver knows about narrow rails. The Greybox tube has a 50 mm radius, which the simulation discards when it prepares a spline. Carry that radius on the preview renderer's copy and aim transverse plates at the top of the tube, preserving the along-rail stride except for Unity. Centering both Unity boots can make them overlap. On a wide bar, give each Unity plate at least 13 cm along the rail on its own side of the skater origin. Keep the narrow control unchanged. The plate target alone cannot establish wheel or boot clearance.
+
+In the preview, fade procedural arm lag and counter-twist with the grab weight. At full weight the fitted palms stay on the authored targets. Continue tracking the springs so the effects return on release. A manual balance-out reports `manualEnd` for one tick. Carry that event through multi-tick render frames and use the existing stumble recovery. Leave the simulation and default animation selection unchanged.
+
+### #329, #663, #666 · Lengthwise skate on a wide rail
+
+With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.

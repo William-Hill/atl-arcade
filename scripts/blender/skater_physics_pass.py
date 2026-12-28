@@ -2134,4 +2134,5 @@ def main():
         raise RuntimeError(f"[physics] joint gate FAIL: {', '.join(gate_failed)}. The clips are in {glb}; do not graft them.")
 
 
-main()
+if __name__ == "__main__":
+    main()

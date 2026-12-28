@@ -40,7 +40,7 @@ function replay(plan, env, k) {
     }
   }
   sample();
-  return rideBreaks(samples, { script: plan.script, expected: plan.target ?? plan.expected });
+  return { ...rideBreaks(samples, { script: plan.script, expected: plan.target ?? plan.expected }), finish: s.position };
 }
 
 beforeAll(() => {
@@ -106,8 +106,11 @@ it("clears the Alaska parapet both ways for both riders on the original #477 rou
       const control = planSide(r, env, rider, { guide: false });
       const guided = planSide(r, env, rider);
       expect(replay(control, env, k).summary.slides, label).toBeGreaterThan(0);
-      expect({ ...guided, script: control.script }, label).toEqual(control);
-      const { summary, breaks } = replay(guided, env, k);
+      expect({ ...guided, script: control.script, expected: control.expected }, label).toEqual(control);
+      expect(guided.target, label).toEqual(r.target);
+      const { summary, breaks, finish } = replay(guided, env, k);
+      expect(guided.expected, label).toEqual(finish);
+      expect(guided.expected, label).not.toEqual(r.expected);
       expect(breaks, label).toEqual([]);
       expect(summary, label).toMatchObject({ slides: 0, bonks: 0, falls: 0, respawns: 0 });
     }

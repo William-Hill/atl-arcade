@@ -6106,7 +6106,7 @@ Seed 3 put both skaters through the same walker's animated mesh on the Lake Aven
 
 ## 2026-12-28 · Steer clear of the Highland bridge parapet on the Alaska check (#477, #615)
 
-The straight approach to (118, 369.17) put the body ring against the north parapet of sidewalk w638316217. Guide the two scripted rides nearer the deck center until the parapet ends, then pass north of the sign at (115, 369.64). Keep measuring progress, deviation and finish on the original route. Keep the original steering as a replay control. Nia's outbound and return slide counts went from 15 and 1 to zero. Marcus's went from 42 and 5 to zero.
+The straight approach to (118, 369.17) put the body ring against the north parapet of sidewalk w638316217. Guide the two scripted rides nearer the deck center until the parapet ends, then pass north of the sign at (115, 369.64). Keep measuring progress, deviation and finish on the original route. Predict each finish from the inputs for that rider. Check the replay against both that prediction and the original side ride finish within 30 cm. Keep the mapped target for route completion and the original steering as a replay control. Nia's outbound and return slide counts went from 15 and 1 to zero. Marcus's went from 42 and 5 to zero.
 
 Leave Auburn and Euclid unchanged. Both sidewalk lines extend to z 972.96, through the south fence at z 969.96. The recorded targets are 3.47 m and 3.23 m from their respective sidewalk centerlines. Finishing on those 2 m walks would require different endpoints.
 

@@ -113,13 +113,15 @@ export function planSide(r, env, skater, { guide = true } = {}) {
     const bend = [[119, 369.65], [116, 369.12]];
     return r.name.endsWith("-return") ? bend.reverse() : bend;
   }) : r.line;
-  const { script } = followLineScript(r.line, r.start, env, {
+  const { script, state } = followLineScript(r.line, r.start, env, {
     steeringLine,
     k: skateFor(bodyFor(skater)), meters, cruise, startSpeed: r.speed ?? 0,
     lookAhead, gain: 3.3, finishPushStrokes: true,
     frames: Math.ceil((meters / cruise + 15) * 60),
   });
-  return { ...r, script };
+  // The replay prediction belongs to this input sequence. Keep the mapped
+  // destination in r.target for the independent route completion check.
+  return { ...r, script, expected: state.position };
 }
 
 // The plans: { name, group, zone, start, speed, script, ticks, expected, target, line, boundary }.

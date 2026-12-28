@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { galleryDistance } from "../render/rink.js";
 import { RINK } from "./rink.js";
 import { loadLevel, resolveLevelName } from "./levels.js";
 import { createLevelEnv } from "./ground.js";
@@ -10,6 +11,14 @@ import { createGoals, stepGoals } from "../sim/skate/goals.js";
 import { goalStatus } from "../ui/goal-progress.js";
 
 describe("the rink finale (#19)", () => {
+  it("keeps clear camera rays and measures the gallery along the sloping 3D ray", () => {
+    const from = [20, 1, 0];
+    expect(galleryDistance(RINK.rink, from, [21, 2, 0])).toBe(Infinity);
+    expect(galleryDistance(RINK.rink, from, [20, 6, 0])).toBe(Infinity);
+    expect(galleryDistance(RINK.rink, from, [28, 7, 0])).toBeCloseTo(5);
+    expect(galleryDistance(RINK.rink, [0, 1, -13], [0, 1, -16])).toBeCloseTo(1);
+  });
+
   it("loads only by selection and keeps both seams and board centres solid", async () => {
     expect(resolveLevelName()).toBe("beltline-eastside");
     const level = await loadLevel("rink");

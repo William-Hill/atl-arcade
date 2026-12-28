@@ -56,6 +56,22 @@ function maple(g, w, h) {
   }
 }
 
+// The camera can see over the low boards, but cannot sit among the fans.
+// Intersect its segment from the skater with the vertical oval at the
+// boards. Return distance along the 3D ray for the usual swing and clip.
+export function galleryDistance({ rx, rz }, from, to) {
+  const x = from[0] / rx, z = from[2] / rz;
+  const u = to[0] / rx, v = to[2] / rz;
+  if (u * u + v * v < 1) return Infinity;
+  const dx = u - x, dz = v - z;
+  const a = dx * dx + dz * dz;
+  if (!a) return 0;
+  const b = x * dx + z * dz;
+  const c = Math.min(0, x * x + z * z - 1);
+  const t = (Math.sqrt(b * b - a * c) - b) / a;
+  return t * Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+}
+
 export function createRinkView(level) {
   const { rx, rz } = level.rink;
   const root = new THREE.Group();
@@ -166,5 +182,6 @@ export function createRinkView(level) {
     fans.position.y = hair.position.y = bounce;
     ball.rotation.y = time * 0.44;
   }
-  return { root, rink: { people, lights: lights.length }, updateRink };
+  const cameraBoundary = (from, to) => galleryDistance(level.rink, from, to);
+  return { root, rink: { people, lights: lights.length }, updateRink, cameraBoundary };
 }

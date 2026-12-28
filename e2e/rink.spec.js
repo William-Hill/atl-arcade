@@ -15,6 +15,28 @@ for (const phone of [false, true]) {
   const id = phone ? "phone" : "desktop";
   test.describe("rink " + id, () => {
     if (phone) test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    test("the follow camera stays inside the gallery", async ({ page }, info) => {
+      test.setTimeout(150000);
+      await page.goto("/?level=rink&look=toon&governor=0&mute=1&quality=" + (phone ? "phone" : "low"));
+      await page.waitForFunction(() => window.__atl?.ready && window.__atl.skaterModel.loaded && window.__atl.frames > 5);
+      await page.evaluate(() => window.__atl.capture.hold(12));
+      for (const [x, z, yaw] of [[0, 13.2, Math.PI / 2], [23.2, 0, Math.PI], [0, -13.2, -Math.PI / 2], [-23.2, 0, 0]]) {
+        const positions = await page.evaluate(async ({ x, z, yaw }) => {
+          const a = window.__atl;
+          await a.runScript([], { position: [x, 0, z], yaw });
+          const samples = [];
+          for (let i = 0; i < 12; i++) {
+            await a.capture.step(1);
+            samples.push(a.cameraPosition);
+          }
+          return samples;
+        }, { x, z, yaw });
+        await page.screenshot({ path: info.outputPath("gallery-" + x + "-" + z + ".png") });
+        const radii = positions.map(([cx, , cz]) => Math.hypot(cx / 24, cz / 14));
+        expect.soft(Math.max(...radii), "gallery at " + [x, z]).toBeLessThan(1);
+      }
+    });
+
     test("a dance run clears the finale and resets on replay", async ({ page }, testInfo) => {
       test.setTimeout(240000);
       const errors = [];

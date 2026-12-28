@@ -6081,3 +6081,5 @@ Verification. 33 client and goal unit tests passed. The existing goals suite and
 - **Unshortened round.** A follow-up Playwright run on both profiles advanced the existing capture clock until the 150 s timer elapsed naturally, with no clock edit. Both runs completed the goal, bronze and replay assertions.
 
 Shared Rink Finale links open a fresh run with both level=rink and rink=1. Add the F and K glyphs to the image renderer. Scores from shared links never enter the local board.
+
+A skater facing inward beside the boards could disappear behind spectators. The follow camera now treats the oval as a vertical boundary for camera rays only. The existing camera swing chooses a clear angle. Skater collision, board height, scoring and spectator placement stay unchanged. Check all four sides with the skater stopped and facing the center on desktop and portrait phone.

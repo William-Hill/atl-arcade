@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
-import { packageGaps } from "./decal-gaps.mjs";
+import { packageGaps } from "./decal-gaps-lib.mjs";
 
 // Compare the packed geometry with the source, including any authored
 // exceptions. Sampling only the surviving triangles hid a flattened sawcut.

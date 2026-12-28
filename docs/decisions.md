@@ -5985,3 +5985,9 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-27 · Optional Hotel Clermont cornice (#435, partial)
+
+On BeltLine Eastside, `?facaderules=hero` adds [credited trim](../levels/beltline-eastside/facade-rules.hero.json) to the existing rules. Leave the default file empty. A specific style override takes precedence over a recognized #408 label, then the first matching rule, then the ordinary style mix. A trim-only entry inherits the style and roof. The phone tier skips the kit. The desktop toon and PBR looks share the same geometry.
+
+City address point 351376 and OSM footprint `w208127207` match [Hotel Clermont at 789 Ponce de Leon Avenue](https://hotelclermont.com/contact/). [Hotel Clermont 1 by JJonahJackalope](https://commons.wikimedia.org/wiki/File:Hotel_Clermont_1.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows pale trim below the parapet. A blind comparison favored the original dark edge over a full light tint in both looks. Blend 35% of the light kit color into the existing cornice as an approximation. Keep its cap and lower molding unchanged. No photo is bundled. This covers one of ten required buildings. Keep protected frontages and buildings without matched, credited photographs out of the file.

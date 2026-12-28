@@ -1452,7 +1452,12 @@ export function buildingKit(m, b, span = { base: 0, top: b.height }, depth = m, 
   if (HOUSES.has(style.id) && b.height <= KIT.roof.maxHeight) return counts;
   const p = style.parapet ?? 0;
   if (hasCornice(style, b.height)) {
-    ledge(m, ring, top - KIT.cornice.height, top, KIT.cornice.out, style.trim, si);
+    // #435 keeps the original cap and bed framing the lighter band.
+    // Blend the kit tint so the trim stays quieter than the path at skate height.
+    const tint = b.facadeRule?.cornice;
+    const palette = tint === "light" ? "brick-loft" : "modern-apartment";
+    const trim = tint ? style.trim.map((v, i) => v * 0.65 + STYLES[STYLE_INDEX[palette]].trim[i] * 0.35) : style.trim;
+    ledge(m, ring, top - KIT.cornice.height, top, KIT.cornice.out, trim, si);
     counts.cornice = 1;
     // The stacked profiles: a bed molding under the cornice and a cap step
     // on it. They are small, so they go in the depth tile.

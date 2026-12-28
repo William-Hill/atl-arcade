@@ -42,6 +42,7 @@ test("the skater select menu loads the other skater on the BeltLine", async ({ p
   page.on("pageerror", (err) => errors.push(String(err)));
 
   await page.goto("/?level=beltline&mute=1");
+  await page.waitForFunction(() => window.__atl?.ready, null, { timeout: 60000 });
   const menu = page.locator("#skater-select");
   await expect(menu.locator("button")).toHaveCount(2);
   await expect(menu.locator('button[data-skater="nia"]')).toHaveAttribute("aria-pressed", "true");

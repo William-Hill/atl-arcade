@@ -5858,6 +5858,43 @@ NOT verified: a person did not look at the faster `land_hard` in the game; a har
 
 **`a11y.spec.js:217`.** No change. It passed in the Metal run of 2026-12-20, and the keyboard path of the test reaches `#settings-version` on the high tier with SwiftShader. The cause of the 2 failures of 2026-12-18 and 2026-12-19 was not found.
 
+## 2026-12-27 · Deterministic ledge approach (#766)
+
+**#766.** On Metal the original keyboard release could land at 0.358 rad and miss the ledge. At a held 60 Hz, releasing on the first step above 0.35 reached 0.370 and still missed. Releasing above 0.4 reached 0.421 and hit the ledge with Nia at x −9.52, z −6.33. Use the game's 60 Hz capture clock with real W/A keys, step to each heading and contact, and check that the lean starts before the end of the ledge. Preserve the subsequent hand slide, no-brake and wrong-side assertions. Gameplay and clip selection are unchanged.
+
+## 2026-12-27 · Phone car geometry (#765)
+
+The parked-row test could measure 1,840 triangles from temporary kit cars while GLBs were loading. With 14 GLB cars, the same view measured 41,630. Wait for the model view and check the number of GLB cars before enforcing the existing limit of fewer than 15,000 triangles. Keep the counter for all cars in the distance bands, including cars behind the camera.
+
+Use the resolved quality tier for the loader and renderer. On phone, keep the animated wheels below 18 m, show the existing textured static model from 18 to 80 m, then use the kit to the original draw distance. This gives up middle-distance wheel motion. The nearest rig, vehicle population, lamps, traffic rules and collision bodies stay intact. Low and high keep the original distance thresholds. Automatic and saved phone and low settings now skip the 1024 px model just like explicit tier selections.
+
+## 2026-12-27 · Wait for Controls to release focus before reopening Settings (#713)
+
+In a Chromium Metal replay of Escape then O, Controls closed at 8173 ms. Its hidden button still received O at 8188 ms and lost focus at 8196 ms. The dialog stops key propagation, so Settings stayed closed. Wait for focus to leave Controls and check the reopened modal owns focus before testing every Tab stop. This is a test change. Rapid keys during native focus transfer can still be swallowed.
+
+## 2026-12-27 · Landmark banner timing and draw calls (#764, #768)
+
+- **#764.** The recorder uses the same requestAnimationFrame timestamp as the game. A frame may arrive before a fixed simulation step is due. While the banner is up, a stall longer than one step still fails. Keep the banner duration, movement and mean cadence checks.
+- **#768.** In the synchronous drawRings test hook, measure renderer calls between each ring or cone mesh's before/after render callbacks and restore the hooks and visibility in finally. The high tier must yield 0 / 1 / 2 calls with neither, the band alone and both. The phone must yield 0 before a find and 1 for all five found spots. Late scenery and shadow passes outside those meshes cannot affect the result.
+
+## 2026-12-27 · Wait for startup before counting skater choices (#769)
+
+Wait for the game ready signal before counting skater buttons in the shell. Keep the two-button count, selection state, model and URL checks.
+
+## 2026-12-27 · Wait for the landscape resize before restoring the portrait hint (#767)
+
+Measure the 44 px OK target in the same snapshot as the portrait hint, starting at the first frame. After the 8 s dismissal, observe the actual landscape resize event before turning back. A hidden hint alone cannot prove a turn. Under heavy SwiftShader load the OK tap lost its eight-second window even without taking a picture, and a fullscreen check timed out too. Keep the live turn for the screenshot, then pause the game renderer and turn again for the taps. Browser resize, timers, touch and fullscreen stay active.
+
+## 2026-12-28 · Separate the software-rendered startup deadline (#796)
+
+Both production smoke jobs on dd14aca4 exceeded the 120 s test limit and the 90 s frame wait on retry. The same game bundle started on Metal. Allow 240 s for frame 31 and 300 s overall for this one software WebGL test, including the screenshot. Report elapsed time at navigation, frame 31, loader removal and screenshot completion. Keep the other deadlines, renderer, assertions and player performance budgets unchanged.
+
+## 2026-12-27 · Reuse rigid skate transforms per contact probe (#714)
+
+All three Nia runs on a534993e missed the strict 1 ms median on the loaded host. Her 1,408 wheel vertices inherit 28 relative position morph slots. Every delta on the wheels is zero, while the body still uses those channels. Check the mesh once and compute each rigid bone transform once per probe. Retain the original operation order, the live pose and world matrices, every rim sample, and the existing Three.js vertex path for blended weights or actual position morphs.
+
+The 300-frame median over three focused Metal runs was 0.5 ms for Nia and 0.2–0.3 ms for Marcus. Both skaters’ blend, lean and foot contact sheets matched a534993e byte for byte. Keep the 1 ms check and the existing phone IK setting.
+
 ## 2026-12-27 — Wait for the expected Zone 3 art (#763)
 
 A reset can leave every package idle until the next frame. Check for the specific packages visible at each stop to reach ready, then let active loads finish. Already prefetched packages qualify. Both the mesh inspection and the ride setup use the same condition. Keep the existing geometry checks and all four package assertions.

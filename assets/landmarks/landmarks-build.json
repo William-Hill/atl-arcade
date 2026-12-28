@@ -134,10 +134,10 @@
   },
   "bridge-north-ave": {
     "file": "assets/landmarks/bridge-north-ave/bridge-north-ave.glb",
-    "bytes": 86956,
+    "bytes": 15524,
     "triangles": {
-      "lod0": 1444,
-      "lod1": 420
+      "lod0": 1416,
+      "lod1": 392
     },
     "lodDistance": [
       0,
@@ -145,24 +145,25 @@
     ],
     "sections": 1,
     "textures": {
-      "lm_concrete_color": "512x512",
-      "lm_fence_color": "128x128",
-      "lm_trim_normal": "512x512",
-      "lm_trim_rough": "256x256"
+      "lm_fence_color": "128x128"
     },
-    "gpuTextureBytes": 3233109,
+    "gpuTextureBytes": 87381,
     "origin": [
       -56.16,
       13.63,
       -709.62
-    ]
+    ],
+    "supports": {
+      "lod0": [],
+      "lod1": []
+    }
   },
   "bridge-ralph-mcgill": {
     "file": "assets/landmarks/bridge-ralph-mcgill/bridge-ralph-mcgill.glb",
-    "bytes": 82260,
+    "bytes": 35884,
     "triangles": {
-      "lod0": 828,
-      "lod1": 260
+      "lod0": 856,
+      "lod1": 288
     },
     "lodDistance": [
       0,
@@ -180,14 +181,68 @@
       225.35,
       22.12,
       -302.65
-    ]
+    ],
+    "supports": {
+      "lod0": [
+        {
+          "deck": "w83291376",
+          "x": 221.44,
+          "z": -309.04,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 219.68,
+          "z": -307.56,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 233.58,
+          "z": -294.73,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 231.82,
+          "z": -293.25,
+          "radius": 0.57
+        }
+      ],
+      "lod1": [
+        {
+          "deck": "w83291376",
+          "x": 221.44,
+          "z": -309.04,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 219.68,
+          "z": -307.56,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 233.58,
+          "z": -294.73,
+          "radius": 0.57
+        },
+        {
+          "deck": "w83291376",
+          "x": 231.82,
+          "z": -293.25,
+          "radius": 0.57
+        }
+      ]
+    }
   },
   "bridge-ponce": {
     "file": "assets/landmarks/bridge-ponce/bridge-ponce.glb",
-    "bytes": 82064,
+    "bytes": 12380,
     "triangles": {
-      "lod0": 844,
-      "lod1": 276
+      "lod0": 816,
+      "lod1": 248
     },
     "lodDistance": [
       0,
@@ -195,17 +250,18 @@
     ],
     "sections": 1,
     "textures": {
-      "lm_concrete_color": "512x512",
-      "lm_fence_color": "128x128",
-      "lm_trim_normal": "512x512",
-      "lm_trim_rough": "256x256"
+      "lm_fence_color": "128x128"
     },
-    "gpuTextureBytes": 3233109,
+    "gpuTextureBytes": 87381,
     "origin": [
       -124.51,
       12.34,
       -957.27
-    ]
+    ],
+    "supports": {
+      "lod0": [],
+      "lod1": []
+    }
   },
   "bridge-freedom-parkway": {
     "file": "assets/landmarks/bridge-freedom-parkway/bridge-freedom-parkway.glb",

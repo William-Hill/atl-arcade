@@ -26,22 +26,33 @@ export function lineDistance(points, x, z) {
   return best;
 }
 
-// The strips of the level that go under (or near) the decks of one bridge
-// group. `deckIds` are the strips of the group; they are not ground paths.
-// `reach` is the distance from a deck line, in meters, in which a path
-// counts. Each path keeps only its points near the decks (and one point more
-// at each end), so the data stays small.
+// Two segments can cross even when all four endpoints are far apart.
+// Otherwise a closest pair includes an endpoint. This also handles
+// collinear and zero-length segments with positive reach.
+function nearSegment(a, b, c, d, reach) {
+  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+  return segmentDistance(...a, c, d) < reach || segmentDistance(...b, c, d) < reach ||
+    segmentDistance(...c, a, b) < reach || segmentDistance(...d, a, b) < reach;
+}
+
+// Keep the stretch of each path from the first through the last segment
+// within reach of a deck. Long sidewalks may have no nearby vertices (#739).
 export function pathsUnder(level, deckIds, reach = 30) {
   const decks = deckIds.map((id) => level.strips.find((s) => s.id === id));
-  const near = (p) => decks.some((d) => lineDistance(d.points, p[0], p[1]) < reach);
+  const near = (a, b) => decks.some(({ points }) =>
+    points.some((d, i) => i > 0 && nearSegment(a, b, points[i - 1], d, reach)));
   const out = [];
   for (const s of level.strips) {
     if (deckIds.includes(s.id)) continue;
-    const flags = s.points.map(near);
-    const first = flags.indexOf(true);
-    if (first < 0) continue;
-    const last = flags.lastIndexOf(true);
-    const points = s.points.slice(Math.max(0, first - 1), last + 2).map(([x, z]) => [r2(x), r2(z)]);
+    let first = -1, last;
+    for (let i = 1; i < s.points.length; i++) {
+      if (!near(s.points[i - 1], s.points[i])) continue;
+      if (first === -1) first = i - 1;
+      last = i;
+    }
+    if (first === -1) continue;
+    const points = s.points.slice(first, last + 1).map(([x, z]) => [r2(x), r2(z)]);
     out.push({ id: s.id, name: s.name ?? null, kind: s.kind, highway: s.highway ?? null, halfWidth: r2(s.width / 2), points });
   }
   return out;

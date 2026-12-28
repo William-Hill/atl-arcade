@@ -19,7 +19,13 @@ export async function sheets(models, angles) {
   const view = createLandmarksView(await loadLevel("beltline"), { renderer, look: "pbr" });
   await view.ready;
   if (view.info.pbr !== 2) throw Error("Missing near-detail landmark materials");
-  for (const lod of view.root.children.filter(o => o.isLOD)) rows.templates.push([lod.name, lod.levels[0].object]);
+  for (const lod of view.root.children.filter(o => o.isLOD)) {
+    // Keep model-relative angles, but retain world height for overhang shading.
+    const near = lod.levels[0].object;
+    near.removeFromParent();
+    near.position.y += lod.position.y;
+    rows.templates.push([lod.name, near]);
+  }
   if (rows.templates.length !== 2) throw Error("Missing landmark template");
 
   const width = 320, height = 192;

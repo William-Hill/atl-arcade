@@ -7,10 +7,12 @@ Try `/?level=greybox&quality=high&skater=nia&trickpreview=1`, then change the sk
 Run from the checkout with its locked dependencies and Blender 5.2.4. Supply a new path outside the repository. Blender takes two threads. The command fits one rig at a time, writes scratch GLBs, then reimports the encoded rotations on the matching decoded mesh. It exits nonzero on joint or flip failures, floor penetration, a palm residual over 10 mm, or a regression against #447. Use `RIG=marcus-compact` to isolate one rig.
 
 ```sh
-node scripts/stride/trick-preview.mjs "$work/fit"
-for rig in nia-desktop nia-compact marcus-desktop marcus-compact; do
-  cmp "assets/skaters/trick-preview/$rig.glb" "$work/fit/trick-preview/$rig.glb" || exit 1
-done
+(
+  node scripts/stride/trick-preview.mjs "$work/fit" || exit 1
+  for rig in nia-desktop nia-compact marcus-desktop marcus-compact; do
+    cmp "assets/skaters/trick-preview/$rig.glb" "$work/fit/trick-preview/$rig.glb" || exit 1
+  done
+)
 ```
 
 Inspect each `fit.json` before and after IK and `check.json` after reimport. World points use Blender axes in millimetres. Each sampled action includes its terminal key. The solver uses the physics pass's mirrored skate boxes and shin capsules. Nia's Manual uses 36° lead and 11° loaded pitch corrections. The heel and toe traces use the lowest tire vertex per axle. Marcus's compact Tuck shares the reach with the forearm to reduce shoulder stretch. His compact Rocket uses the desktop pose on the common bind skeleton, including the torso and wrists. Finger contact, toe-stop clearance, and actual bearing load still require inspection.

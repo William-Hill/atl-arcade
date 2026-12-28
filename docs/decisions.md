@@ -5919,6 +5919,21 @@ After the package readiness fix, the original Zone 3 corridor still had one flip
 
 The regression compares packed and authored triangle counts, pavement coverage, decal side and above/below counts. It preserves the six original Krog crossing samples under the sidewalk. The independent browser checks still measure maximum burial depth, the ordering of the joints and plates, and the mesh normals.
 
+## 2026-12-28 · Separate trail cost from the Glen Iris building (#775)
+
+Keep OpenCities in its separate trial build. Compare that build off/on/on/off
+on the standard phone route, then verify the adapted tile at street level on
+desktop and emulated phone. Reject comparisons with different streaming,
+visible items or finishes. Keep the budget checks independent.
+
+All 50,644 extra triangles in the historical pair came from four pedestrian
+batches. Current main and all four study endpoints used 142 calls and 415,919
+triangles, above both limits. The nearby phone views added 52 triangles with
+equal calls. Keep existing limits and defaults. The host was busy and the
+physical phone comparison remains open. See [the method and results](perf/775.md).
+
+For #775, record package status in held views as well as timed rides. Reject missing or failed packages even when both sides match. A toon run must finish without browser errors and produce measured frames before it can serve as the control for a relative budget. These checks leave the game and budgets unchanged.
+
 ## 2026-12-27 · Crossing clearance and repeatable Eastside rides (#477, #647)
 
 Walkers wait before entering a branch when a moving skater could turn into it. They skip new cheers in the opening and move into single file before a narrowing. Keep the same pool sizes, seeded draws, collision geometry and streets. The two waypoints beside the Alaska walk sign change only the scripted route.

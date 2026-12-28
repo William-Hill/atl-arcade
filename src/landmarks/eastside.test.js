@@ -46,6 +46,25 @@ test("only valid visits and answer states survive a reload", () => {
   expect(missionGuide(route, visit(route, fresh(), at(ford)), at(ford), 0, true)).toContain("Telephone");
 });
 
+test("the Telephone question asks about plans and keeps the saved answer order", () => {
+  expect(phone.question).toContain("plan to");
+  expect(phone.choices[phone.answer]).toBe("Train workers");
+  expect(phone.fact).toContain("plan to train");
+  const state = visit(route, fresh(), at(phone));
+  expect(answer(state, phone, 0).answers[phone.id]).toBe("hint");
+  expect(answer(state, phone, 1).answers[phone.id]).toBe("solved");
+});
+
+test("Krog cites the market and the Telephone lofts even when visited first", () => {
+  expect(krog.alsoCite).toBe(phone.id);
+  expect(krog.source.url).toBe("https://beltline.org/things-to-do/shopping-dining/");
+  expect(phone.source.url).toBe(phone.spot.card.find(f => f.text.includes("loft apartments")).source.url);
+  for (const url of ["javascript:alert(1)", "https://npgallery.nps.gov.example.org/GetAsset/x", "https://user@npgallery.nps.gov/GetAsset/x"]) {
+    const invalid = spots().map(s => s.id === phone.id ? { ...s, card: [{ source: { name: "Invalid", url } }] } : s);
+    expect(eastsideRoute(invalid)).toBeNull();
+  }
+});
+
 test("incomplete mission data leaves ordinary Tour available", () => {
   expect(eastsideRoute(null)).toBeNull();
   expect(createEastside([], null, false)).toBeNull();

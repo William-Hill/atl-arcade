@@ -131,3 +131,16 @@ The script also writes `11-traffic.jpg`, but the follow camera replaces the fixe
 | `title.jpg` | The title screen (#301) |
 
 The pictures in `docs/review/screenshots/` were taken on 2026-11-24 from `main` at `087a8a8` (headless Chromium, SwiftShader, the look and the tier that the game picks with no URL parameter).
+
+## v1.0.0 review · 2026-12-28 · open
+
+The initial review covered `087a8a8..10917229`. The follow-up covers the lesson changes below and the results and rink at `46faf8df`. The approval, counts and screenshots above apply to the pitch only. Landmark validation and 631 focused tests passed. External source availability, the full visual walkthrough and human review remain open.
+
+| Rule | Evidence and disposition |
+|---|---|
+| R1–R2 | No stigma, crime, policing or traffic threat found in the sampled mission and lesson copy. The HUD uses GOOD, PERFECT and WOBBLE. CRASH is in the exclusion list (`src/ui/trick-hud-text.js`). Traffic tests cover yielding and parked barriers (`src/sim/traffic/`). Check the changed streets and signs visually on the candidate build. |
+| R3 | The Guide reuses SKATE ATL, RINK and SHINE (`src/ui/mural-prints.js`, `assets/murals/provenance.json`). The 15 replacement landmark pictures have in-game render credits in `public/landmark-cards/provenance.json`. A mesh-name scan of 35 Eastside GLBs cannot verify painted surfaces. Keep visual review open. |
+| R4 | All 65 facts at 15 spots match entries in `docs/research/2026-11-10-landmark-facts.md`. The three catalog cards use recorded rows in `src/facts/fixtures/beltline-eastside.json`. Optional Tour mission `?run=tour&mission=made-eastside` reuses Ford, Telephone and Krog sources (`src/landmarks/eastside.js`). |
+| R4 follow-up | The Telephone card and quiz now describe planned training, consistent with the classrooms on the plans. Krog cites both the BeltLine market page and the National Park Service record for the Telephone Factory lofts. Check both citations on the review build. |
+| Credits | Check [the material inventory](../sources.md) against the painted mural, facade and PBR ground records in `assets/{murals,facades,ground/pbr}/provenance.json`. The four tracks are documented in `assets/music/LICENSE.md`. The beat accents have CC0 credits in `assets/sfx/provenance.json`. |
+| R5 and release scope | [Skater and dancer review](skater-review.md) remains open. The public #815 browser checks covered the rink, local top ten, copy action and 1200 × 630 card. The image uses the existing logo and trail art with a level label and self-reported score. The original static card remains the fallback. Review the wording and rink presentation with skaters. |

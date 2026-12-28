@@ -73,7 +73,7 @@ Limits:
 - **Western Electric built it for warehousing, repair and light manufacturing.**
   - Source: National Park Service, National Register of Historic Places, https://npgallery.nps.gov/GetAsset/d8095a36-1aa1-4e20-8b0c-ff521bb7cf30
   - Quote: "The Western Electric Company Building in Atlanta was constructed by the Western Electric Company for warehousing, repair, light manufacturing, and other activities."
-- **The original plans show classrooms, so the building trained employees as well as housing their work.**
+- **Classrooms in the original plans suggest that Western Electric planned to train workers here.**
   - Source: National Park Service, National Register of Historic Places, https://npgallery.nps.gov/GetAsset/d8095a36-1aa1-4e20-8b0c-ff521bb7cf30
   - Quote: "The original building plans show a number of rooms which were designated as classrooms, indicating the building was to be used to train employees as well as provide a workplace."
 - **Today each floor of the old manufacturing and office section holds 18 loft apartments.**

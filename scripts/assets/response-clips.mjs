@@ -18,10 +18,15 @@
 //   glance_left, glance_right          a quick step round a prop, with a turn to that side
 //   land_hard                          a deep landing with a hand to the ground and a slow extension
 //   rail_miss_left, rail_miss_right    a look and a reach to the rail on that side
+import { previewDirectory } from "./preview-directory.js";
 import { MathUtils, Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import { solveTwoBone } from "../../src/render/foot-ik.js";
 import { accessorBytes, readGlb, writeGlb } from "../skater-clips-splice.mjs";
 import { dedupAnimationAccessors } from "./glb-anim-dedup.js";
+
+// The skin repair is opt-in and works only in an isolated staging tree.
+const repair = process.argv.includes("--skin-preview");
+if (repair) previewDirectory(".");
 
 const FPS = 30;
 const X = new Vector3(1, 0, 0); // left
@@ -76,6 +81,7 @@ function loadRig(player) {
   nodes.forEach((node, i) => {
     for (const child of node.children ?? []) joints[i].add(joints[child]);
   });
+  const bind = new Map(joints.map((j) => [j, rotation(j)]));
   const clip = animations.find((a) => a.name === "coast");
   const property = { rotation: "quaternion", translation: "position", scale: "scale" };
   for (const { target, sampler } of clip.channels) {
@@ -110,6 +116,15 @@ function loadRig(player) {
     const thumb = position(bone(side + "HandThumb1")).sub(position(hand)).normalize();
     const normal = fingers.clone().cross(thumb).multiplyScalar(sign).normalize();
     rig.arms[side] = { sign, hand, arm: bone(side + "Arm"), fore: bone(side + "ForeArm"), fingers: fingers.applyQuaternion(inverse), normal: normal.applyQuaternion(inverse) };
+    // The natural elbow bend differs by up to 36 degrees. A more flexed
+    // bind pose needs a lower brace to avoid pulling the sleeve at the
+    // shoulder. Scale the offsets with the bend, independently of the rig.
+    const { arm, fore } = rig.arms[side];
+    const upperAxis = Y.clone().applyQuaternion(bind.get(arm));
+    const bend = upperAxis.angleTo(Y.clone().applyQuaternion(bind.get(fore)));
+    rig.arms[side].hinge = upperAxis.cross(Z).normalize().applyQuaternion(bind.get(arm).clone().invert());
+    rig.arms[side].bindBend = bend;
+    rig.arms[side].braceDrop = MathUtils.smoothstep(MathUtils.radToDeg(bend), 10, 35);
     rig.arms[side].length = position(rig.arms[side].arm).distanceTo(position(rig.arms[side].fore)) + position(rig.arms[side].fore).distanceTo(position(hand));
   }
   rig.leg = (rig.legs.Left.length + rig.legs.Right.length) / 2;
@@ -168,6 +183,12 @@ function reachTo(rig, side, point, elbow, w = 1) {
   const wrist = position(hand);
   const target = wrist.clone().lerp(point, w);
   const pole = shoulder.clone().add(elbow);
+  // Leave a small bend, even on an unreachable target. At full extension
+  // the two-bone solve has no stable plane for the elbow.
+  if (repair) {
+    pole.copy(position(fore).lerp(pole, w));
+    target.sub(shoulder).clampLength(0, rig.arms[side].length * 0.965).add(shoulder);
+  }
   const solution = solveTwoBone(shoulder.toArray(), position(fore).toArray(), wrist.toArray(), target.toArray(), pole.toArray());
   aim(arm, fore, solution.knee);
   aim(fore, hand, solution.ankle);
@@ -180,7 +201,7 @@ const WALL = 0.28;
 
 // Turn a hand so that the fingers and the palm point along two world
 // directions, with the weight w.
-function palm(rig, side, fingers, normal, w = 1) {
+function palm(rig, side, fingers, normal, w = 1, roll = 0) {
   if (w <= 0) return;
   const { hand, fingers: f0, normal: n0 } = rig.arms[side];
   const basis = (f, n) => {
@@ -191,11 +212,35 @@ function palm(rig, side, fingers, normal, w = 1) {
   const now = rotation(hand);
   const from = basis(f0.clone().applyQuaternion(now), n0.clone().applyQuaternion(now));
   const delta = new Quaternion().setFromRotationMatrix(basis(fingers, normal).multiply(from.invert()));
+  // Share the brace twist with the forearm before setting the palm in
+  // world space. Rotating about the wrist axis preserves contact.
+  if (roll) {
+    const { fore, sign } = rig.arms[side];
+    rock(fore, position(hand).sub(position(fore)).normalize(), roll * sign * w);
+  }
   setRotation(hand, now.clone().slerp(delta.multiply(now), w));
 }
 
 const other = (side) => (side === "Left" ? "Right" : "Left");
 const sideOf = (sign) => (sign > 0 ? "Left" : "Right");
+
+// The positional solve places the wrist and elbow, but leaves axial
+// rotation unconstrained. Roll the upper arm toward the bend plane.
+// Preserve a fifth of the bind bend to accommodate a pre-flexed elbow.
+// Restore the forearm in world space so the hand stays at its target.
+function alignElbow(rig, side) {
+  const { arm, fore, hand, hinge, bindBend, sign } = rig.arms[side];
+  const upper = position(fore).sub(position(arm)).normalize();
+  const lower = position(hand).sub(position(fore)).normalize();
+  const normal = upper.clone().cross(lower).normalize();
+  const current = rotation(arm);
+  const axis = hinge.clone().applyQuaternion(current);
+  const angle = Math.atan2(axis.clone().cross(normal).dot(upper), axis.dot(normal));
+  const world = rotation(fore);
+  const roll = new Quaternion().setFromAxisAngle(upper, angle - sign * bindBend * 0.2);
+  setRotation(arm, roll.multiply(current));
+  setRotation(fore, world);
+}
 
 // --- The clips -----------------------------------------------------------
 // Each pose function sets the rig for the time t (s) and returns the
@@ -213,12 +258,18 @@ function wallSlide(rig, t, sign) {
     head: { yaw: sign * 24, pitch: 3 },
   });
   const miss = Math.max(skate(rig, wall), skate(rig, other(wall), v(-sign * 0.03, 0, -0.03)));
-  // The hand of the wall side goes to the wall at shoulder height, the
+  // The hand of the wall side goes to the wall near shoulder height, the
   // palm on the wall and the elbow down. It moves a little along the wall
   // as the skater rolls.
-  const shoulder = position(rig.arms[wall].arm);
-  reachTo(rig, wall, v(sign * WALL, shoulder.y - 0.04 + 0.015 * Math.sin(2 * phase), shoulder.z + 0.2 + 0.03 * bob), v(sign * 0.05, -0.4, -0.25));
-  palm(rig, wall, v(0, 0.8, 0.6), v(sign, 0, 0));
+  const { arm, braceDrop } = rig.arms[wall];
+  const shoulder = position(arm);
+  if (repair) {
+    reachTo(rig, wall, v(sign * WALL, shoulder.y - 0.04 - 0.13 * braceDrop + 0.015 * Math.sin(2 * phase), shoulder.z + 0.2 - 0.06 * braceDrop + 0.02 * bob), v(sign * 0.05, -0.4, -0.25));
+    palm(rig, wall, v(0, 0.8, 0.6), v(sign, 0, 0), 1, 36);
+  } else {
+    reachTo(rig, wall, v(sign * WALL, shoulder.y - 0.04 + 0.015 * Math.sin(2 * phase), shoulder.z + 0.2 + 0.03 * bob), v(sign * 0.05, -0.4, -0.25));
+    palm(rig, wall, v(0, 0.8, 0.6), v(sign, 0, 0));
+  }
   // The other arm is out and low for balance.
   reach(rig, other(wall), v(-sign * 0.55, -0.6 - 0.02 * bob, 0.1), v(-sign * 0.3, -0.2, -0.3));
   return miss;
@@ -226,9 +277,12 @@ function wallSlide(rig, t, sign) {
 
 // The hit of a wall in front: the hands come up, the arms push, and the
 // body rocks back.
+const BRACE_START = 0.08;
+const BRACE_END = 0.3;
+const braceWeight = (t) => curve(t, [[0, 0.35], [BRACE_START, 1], [BRACE_END, 1], [0.6, 0]]);
 function bonk(rig, t) {
   const crouch = curve(t, [[0, 0.25], [0.08, 1], [0.18, 0.9], [0.34, 0.35], [0.6, 0]]);
-  const brace = curve(t, [[0, 0.35], [0.08, 1], [0.3, 1], [0.6, 0]]);
+  const brace = braceWeight(t);
   const push = curve(t, [[0.08, 0], [0.3, 1], [0.6, 0]]);
   body(rig, {
     move: v(0, -0.08 * crouch, -0.05 * crouch - 0.1 * push),
@@ -240,9 +294,15 @@ function bonk(rig, t) {
   // The palms stay at the wall. The body comes in on the bent arms, and
   // the arms push it back.
   for (const [side, sign] of Object.entries(SIDES)) {
-    const shoulder = position(rig.arms[side].arm);
-    reachTo(rig, side, v(sign * 0.13, shoulder.y - 0.05 + 0.03 * push, rig.center.z + WALL), v(sign * 0.4, -0.3, 0), brace);
-    palm(rig, side, v(-sign * 0.15, 1, 0.1), v(0, 0, 1), brace);
+    const { arm, braceDrop } = rig.arms[side];
+    const shoulder = position(arm);
+    if (repair) {
+      reachTo(rig, side, v(sign * (0.13 + 0.08 * braceDrop), shoulder.y - 0.11 - 0.06 * braceDrop + 0.03 * push, rig.center.z + WALL), v(sign * 0.4, -0.3, 0), brace);
+      palm(rig, side, v(-sign * 0.15, 1, 0.1), v(0, 0, 1), brace, 34 - 18 * braceDrop);
+    } else {
+      reachTo(rig, side, v(sign * 0.13, shoulder.y - 0.05 + 0.03 * push, rig.center.z + WALL), v(sign * 0.4, -0.3, 0), brace);
+      palm(rig, side, v(-sign * 0.15, 1, 0.1), v(0, 0, 1), brace);
+    }
   }
   return miss;
 }
@@ -264,8 +324,13 @@ function glance(rig, t, sign) {
   const miss = Math.max(skate(rig, prop, v(sign * 0.11 * e, 0.1 * lift, 0.1 * e), sign * 10 * e), skate(rig, other(prop), v(sign * 0.02 * e, 0, -0.03 * e)));
   // The arm of the prop side comes in front of the chest, away from the
   // prop. The other arm goes out.
-  reach(rig, prop, v(sign * 0.3, -0.4, 0.5), v(-sign * 0.2, -0.4, -0.1), e);
-  reach(rig, other(prop), v(sign * 0.75, -0.3, 0.05), v(sign * 0.2, -0.3, -0.3), e);
+  if (repair) {
+    reach(rig, prop, v(sign * 0.25, -0.45, 0.38), v(-sign * 0.2, -0.4, -0.1), e);
+    reach(rig, other(prop), v(sign * 0.63, -0.42, 0.05), v(sign * 0.2, -0.3, -0.3), e);
+  } else {
+    reach(rig, prop, v(sign * 0.3, -0.4, 0.5), v(-sign * 0.2, -0.4, -0.1), e);
+    reach(rig, other(prop), v(sign * 0.75, -0.3, 0.05), v(sign * 0.2, -0.3, -0.3), e);
+  }
   return miss;
 }
 
@@ -276,22 +341,26 @@ function landHard(rig, t, sign) {
   const c = curve(t, [[0, 0.3], [0.1, 1], [0.24, 1], [0.5, 0.4], [0.8, 0]]);
   const touch = curve(t, [[0, 0.2], [0.1, 1], [0.26, 1], [0.5, 0]]);
   body(rig, {
-    move: v(sign * 0.03 * c, -0.47 * rig.leg * c, -0.14 * c),
+    move: v(sign * 0.03 * c, (repair ? -0.42 : -0.47) * rig.leg * c, -0.14 * c),
     hips: { pitch: 20 * c },
-    spine: { pitch: 30 * c, roll: sign * 5 * touch },
+    spine: { pitch: (repair ? 35 : 30) * c, roll: sign * (repair ? -16 : 5) * touch },
     head: { pitch: -40 * c },
   });
   let miss = 0;
-  for (const [side, s] of Object.entries(SIDES)) miss = Math.max(miss, skate(rig, side, v(s * 0.05 * c, 0, side === down ? -0.05 * c : 0.07 * c)));
-  // The wrist goes down beside the skate. With the fingers down, the
-  // fingertips touch the ground.
+  for (const [side, s] of Object.entries(SIDES)) miss = Math.max(miss, skate(rig, side, v(s * (repair ? 0.025 : 0.05) * c, 0, side === down ? (repair ? -0.03 : -0.05) * c : 0.07 * c)));
+  // Reach down beside the skate. The arm length limits how close the
+  // fingers can come to the floor on each rig.
   const { arm, length } = rig.arms[down];
   const shoulder = position(arm);
   const ground = v(sign * 0.34, 0.2, rig.center.z + 0.2).sub(shoulder).divideScalar(length);
   reach(rig, down, ground, v(sign * 0.3, -0.1, -0.3), touch);
   palm(rig, down, v(0, -1, 0.25), v(0, -0.2, -1), touch);
   // The other arm goes out to the side and back for balance.
-  reach(rig, other(down), v(-sign * 0.75, -0.05, -0.3), v(-sign * 0.2, -0.3, -0.4), c);
+  if (repair) {
+    reach(rig, other(down), v(-sign * 0.62, -0.46, -0.11), v(-sign * 0.3, -0.25, -0.35), c);
+  } else {
+    reach(rig, other(down), v(-sign * 0.75, -0.05, -0.3), v(-sign * 0.2, -0.3, -0.4), c);
+  }
   return miss;
 }
 
@@ -306,7 +375,7 @@ function railMiss(rig, t, sign) {
     head: { yaw: sign * 38 * e, pitch: 14 * e },
   });
   const miss = Math.max(skate(rig, "Left"), skate(rig, "Right"));
-  reach(rig, rail, v(sign * 0.72, -0.55, 0.22), v(sign * 0.2, -0.3, -0.3), e);
+  reach(rig, rail, repair ? v(sign * 0.65, -0.62, 0.22) : v(sign * 0.72, -0.55, 0.22), v(sign * 0.2, -0.3, -0.3), e);
   palm(rig, rail, v(sign * 0.8, -0.3, 0.5), v(0, -1, 0), e);
   reach(rig, other(rail), v(-sign * 0.35, -0.8, -0.2), v(-sign * 0.3, -0.2, -0.3), e);
   return miss;
@@ -358,7 +427,23 @@ function addClips(player, lead) {
     for (let frame = 0; frame <= count; frame += 1) {
       reset(rig);
       miss = Math.max(miss, pose(rig, frame / FPS));
+      if (repair) for (const side of Object.keys(SIDES)) alignElbow(rig, side);
       poses.push({ hips: rig.hips.position.toArray(), rotations: rig.joints.map((joint) => joint.quaternion.toArray()) });
+    }
+    if (repair && name === "bonk") {
+      // Interpolate the wrist in forearm space as the brace comes and goes.
+      // Repeated world-space solves can flip the palm through 180 degrees
+      // when the elbow sweeps around a nearly opposite finger direction.
+      for (const { hand } of Object.values(rig.arms)) {
+        const j = rig.joints.indexOf(hand);
+        for (let i = 0; i <= count; i++) {
+          const t = i / FPS;
+          const w = braceWeight(t);
+          if (w === 1) continue;
+          const key = t < BRACE_START ? Math.ceil(BRACE_START * FPS) : Math.floor(BRACE_END * FPS);
+          poses[i].rotations[j] = rig.rest[j].clone().slerp(new Quaternion().fromArray(poses[key].rotations[j]), w).toArray();
+        }
+      }
     }
     if (loop) poses[count] = poses[0];
     // Keep each rotation on the short way from the key before it.
@@ -401,6 +486,7 @@ for (const [path, lead] of [
   ["marcus/skater", -1],
   ["marcus/skater-1024", -1],
 ]) {
+  if (repair && !["nia/hero/skater", "marcus/skater"].includes(path)) continue;
   const file = "assets/skaters/" + path + ".glb";
   const player = readGlb(file);
   const before = player.bin.length;

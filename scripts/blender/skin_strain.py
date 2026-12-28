@@ -17,6 +17,21 @@ CRUSH_P01_MIN = 1 / 3
 MARCUS_PART_P99_MAX = 1.25
 MARCUS_PARTS = tuple(f"tripo_part_{n}_material" for n in (1, 3, 4, 6, 8))
 
+# The current kit uses descriptive materials. Keep its measurements
+# distinct from the old mesh so it never inherits old stretch exceptions.
+MARCUS_KIT = ("Navy twill and knee pads", "Rib knit", "Skates - black leather",
+              "Skates - cotton and stops", "Skates - charcoal binding")
+
+
+def marcus_parts_for(slots):
+    """Select a complete material layout, never silently omit a region."""
+    available = set(slots)
+    for layout in (MARCUS_PARTS, MARCUS_KIT):
+        if available.issuperset(layout):
+            return layout
+    raise ValueError(f"Unrecognized Marcus rig. Missing kit materials: {sorted(set(MARCUS_KIT) - available)}")
+
+
 # Region name -> bone name parts, for each side. The bone match ignores a
 # rig prefix such as "mixamorig:". "hand" also takes all finger bones.
 REGION_PARTS = {

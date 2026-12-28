@@ -5947,3 +5947,7 @@ Use a scripted sheet for the eight ride GLBs and the two market templates. Check
 ## 2026-12-28 — Repeat Eastside checks against a pinned deployment (#477)
 
 Keep the existing Nia southbound Brotli 4 budget and the desktop frame-rate harness separate. The opt-in proof mode draws a fixed-clock ride in a fresh browser for each direction and skater. It records the route files by family and fails on missing art, incomplete samples, or a mismatched fallback. The deployed server needs only the built game. Branch inputs come from the matching planner. Keep the 75 m review stations plus the former Freedom pier, and cap each branch at three pictures. See [the route checks](route-proof.md).
+
+## 2026-12-27 · Preview desktop skin repairs behind skinpreview=1 (#458, #459)
+
+Keep the current players and #447 ceilings in place. The [desktop preview](characters/skin-strain/preview/README.md) fits the shoulders, cuffs, knees and shorts offline, adjusts response poses and corrects three Marcus leg rotations without retiming the clips. Recheck deformation on the decoded transfers because packing at eight-bit weight precision reintroduced shorts stretch on Marcus. Only his preview uses 16-bit weights. Both players pass the requested regional limits and the original baseline comparison. Marcus retains 21 legacy twist exceptions, so this is an opt-in review build. Phone and NPC models stay unchanged.

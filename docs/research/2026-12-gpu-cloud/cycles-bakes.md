@@ -30,3 +30,37 @@ The six Blender processes took 93.41 seconds wall time, including 48.98 seconds 
 ## Recommendation
 
 **ADOPT** CUDA as an opt-in backend for offline bake iteration on the cloud T4. Keep the CPU path for repeatable comparisons. Treat the near-tie between CUDA and OptiX on Nia as one sample. Check art quality and the game texture and transfer budgets separately before replacing any packaged maps. Follow-up [#568](https://github.com/William-Hill/atl-arcade/issues/568).
+
+## Repeating the fixture bakes (#568)
+
+Run from the repository root with Blender 5.3.0 and its bundled glTF importer. Each case runs in a separate background process. This example uses eight CPU threads and a private temporary directory.
+
+```sh
+export BLENDER="${BLENDER:-blender}"
+out="$(mktemp -d)"
+for fixture in lake nia
+do
+  "$BLENDER" -b --factory-startup -t 8 --python-exit-code 1 \
+    --python scripts/blender/cycles_fixture.py -- \
+    --fixture "$fixture" --backend cpu --out "$out" || exit 1
+done
+```
+
+On a machine with one NVIDIA T4 visible to Cycles, run the following in the same shell to add the CUDA cases.
+
+```sh
+for fixture in lake nia
+do
+  "$BLENDER" -b --factory-startup -t 8 --python-exit-code 1 \
+    --python scripts/blender/cycles_fixture.py -- \
+    --fixture "$fixture" --backend cuda --out "$out" || exit 1
+done
+```
+
+CPU is the default. A CUDA request enables just the T4, checks the selected device ID and GPU mode, and fails if CUDA or a unique T4 is unavailable. Use the explicit CPU invocation for fallback. Each case prints its selection before baking and records it in `$out/<fixture>-<backend>/provenance.json` alongside input and output hashes, triangle counts, and bake times. A new run needs a fresh case directory outside the repository. Use the same source hashes and Blender version for a timing comparison.
+
+The script reloads `diffuse.png`, `normal.png` and `ao.png` and checks dimensions and pixel variation. It also checks the normal map's blue channel and grayscale occlusion. Inspect the maps at native resolution for projection gaps, color bleed and seams before drawing any art-quality conclusions.
+
+### Local check on 2026-12-27
+
+Blender 5.3.0 selected CPU for both fixtures on the M4 Max. All six saved maps passed at 1024 × 1024. Lake Avenue East went from 4,674 to 2,570 triangles. The current Nia export has 172,904 triangles and its proxy has 95,096, so the historical Nia timings use a different input. Lake's normal map is nearly flat, as expected for the paving. Nia's automatic unwrap produces many tiny islands and abrupt normal changes. Keep these outputs for offline timing only. No new T4 bake or in-game asset replacement was performed.

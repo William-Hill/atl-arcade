@@ -6,7 +6,7 @@
 //   node scripts/skater-clip-frames.mjs --out <dir> [--skaters nia,marcus]
 //     [--clips push,coast,carve_left,carve_right | @scorecard]
 //     [--views three-quarter,left,game] [--fps 30]
-//     [--glb nia=<file>] [--strip 10] [--close 4]
+//     [--glb nia=<file>] [--strip 10] [--close 4] [--metal]
 // It writes <dir>/<skater>/<view>/<clip>-<frame>.png and <dir>/frames.json.
 //
 // Views: a view of skater.html (three-quarter, left, back, ...), or "game":
@@ -18,8 +18,10 @@
 // version from git history). The GLB in assets/ does not change.
 // --strip N: also writes <dir>/strips/<skater>-<clip>.png, one row for each
 // view: coast, N frames of the clip from t = 0 to the end, coast.
+// --strip-only: capture just the strip samples and any requested close-ups.
 // --close N: also writes <dir>/close/<skater>-<clip>.png, N full-size
 // frames of the first skater.html view, cropped to the skater (2 columns).
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -40,6 +42,7 @@ const GW = Number(arg("game-width", 1280));
 const GH = Number(arg("game-height", 720));
 const level = arg("level", "greybox");
 const stripCells = Number(arg("strip", 0));
+const stripOnly = process.argv.includes("--strip-only");
 const closeCells = Number(arg("close", 0));
 const CLOSE = Number(arg("close-size", 1000));
 // A bad number stops the run before the browser starts (#454 review).
@@ -48,17 +51,24 @@ const need = (name, v, ok) => {
 };
 need("fps", FPS, (v) => Number.isFinite(v) && v > 0);
 need("strip", stripCells, (v) => Number.isInteger(v) && v >= 0);
+if (stripOnly && !stripCells) throw Error("--strip-only needs --strip N");
 need("close", closeCells, (v) => Number.isInteger(v) && v >= 0);
 const glbs = Object.fromEntries(
   (arg("glb", "") || "")
     .split(",")
     .filter(Boolean)
-    .map((kv) => kv.split("=")),
+    .map((kv) => kv.split(/=(.*)/s)),
 );
+for (const [name, file] of Object.entries(glbs)) {
+  if (!skaters.includes(name) || !file) throw Error("Expected --glb skater=path for a selected player");
+}
 const SCORECARD = /^(air_|grind_|manual|dance_)/;
+const stripFrame = (i, n) => stripCells === 1 ? 0 : Math.round((i * (n - 1)) / (stripCells - 1));
 const pad = (f) => String(f).padStart(4, "0");
 
-const browser = await chromium.launch({ args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"] });
+const gpu = process.argv.includes("--metal") ? ["--enable-gpu", "--use-angle=metal"] : ["--enable-unsafe-swiftshader"];
+const browser = await chromium.launch({ args: [...gpu, "--disable-dev-shm-usage"] });
+const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const index = {};
 let errors = 0;
 
@@ -66,12 +76,23 @@ async function open(skater, viewport, url) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   page.on("console", (m) => m.type() === "error" && (errors += 1, console.error(m.text())));
   page.on("pageerror", (e) => (errors += 1, console.error(String(e))));
+  // Use the exact desktop resource on both cameras. A silent fallback
+  // to the compact model would invalidate the trial and its blind score.
+  const { request, glb, sha256 } = index[skater];
+  let replaced = false;
   if (glbs[skater]) {
-    const body = readFileSync(glbs[skater]);
-    const folder = skater === "nia" ? "nia/hero" : skater;
-    await page.route(`**/assets/skaters/${folder}/skater-transfer.glb*`, (route) => route.fulfill({ body, contentType: "model/gltf-binary" }));
+    await page.route(url => url.pathname === request, route => {
+      replaced = true;
+      return route.fulfill({ path: glb, contentType: "model/gltf-binary" });
+    });
   }
-  await page.goto(url);
+  const [response] = await Promise.all([
+    page.waitForResponse(r => new URL(r.url()).pathname === request, { timeout: 60000 }),
+    page.goto(url),
+  ]);
+  if ((glbs[skater] && !replaced) || !response.ok() || digest(await response.body()) !== sha256) {
+    throw Error("Unexpected player transfer in " + url);
+  }
   return page;
 }
 
@@ -84,11 +105,9 @@ async function viewerPage(skater, viewport = { width: W, height: H }) {
 }
 
 async function gamePage(skater) {
-  const page = await open(skater, { width: GW, height: GH }, `${base}/?level=${level}&mute=1&intro=0&npcs=0&skater=${skater}`);
+  const page = await open(skater, { width: GW, height: GH }, `${base}/?level=${level}&capture=1&quality=high&npcs=0&seed=787&facts=offline&hitstop=0&skater=${skater}`);
   await page.waitForFunction(() => window.__atl && window.__atl.ready && window.__atl.skaterModel?.loaded && window.__atl.frames > 60, null, { timeout: 120000 });
-  // The follow camera settles behind the skater at the spawn; then the render stops.
-  await page.evaluate(() => (window.__atl.renderPaused = true));
-  page.setup = "ground";
+  await page.evaluate(() => window.__atl.capture.hold(60));
   return page;
 }
 
@@ -97,51 +116,59 @@ async function gamePage(skater) {
 // at the spawn. The real sim runs there (runScript), then the render stops.
 const kindOf = (clip) => (clip.startsWith("grind_") ? "grind" : clip.startsWith("air_") ? "air" : "ground");
 async function setup(page, kind) {
-  if (page.setup === kind) return;
-  page.setup = kind;
+  if (page.setup?.kind === kind) return page.setup;
   const plan = {
     ground: { script: [{ frames: 90 }], start: { position: [-24, 0, 0], yaw: 0 } },
     grind: { script: [{ frames: 60, input: { push: true } }, { frames: 600, input: { grind: true } }], start: { position: [-24, 0, -2], yaw: 0 } },
     air: { script: [{ frames: 30, input: { push: true } }, { frames: 1, input: { jump: true } }, { frames: 200 }], start: { position: [-24, 0, 3], yaw: 0 } },
   }[kind];
-  await page.evaluate((p) => {
-    window.__filmTicks = 0;
-    window.__atl.renderPaused = false;
-    window.__atl.runScript(p.script, p.start);
-  }, plan);
-  await page.waitForFunction(
-    (k) => {
-      const s = window.__atl.skater;
-      window.__filmTicks += 1;
-      const done = k === "grind" ? s.state === "grind" && s.position[0] > -14 : k === "air" ? s.state === "air" && s.velocity[1] <= 0 : window.__filmTicks > 60;
-      if (done) window.__atl.renderPaused = true;
-      return done;
-    },
-    kind,
-    { timeout: 60000, polling: "raf" },
-  );
+  // A controller snap starts the visible transfer onto the rail. Wait
+  // through its approach before stopping the mixer for the pose strip.
+  page.setup = await page.evaluate(async ({ kind, script, start }) => {
+    const game = window.__atl;
+    game.renderPaused = false;
+    game.runScript(script, start);
+    const duration = script.reduce((n, entry) => n + entry.frames, 0);
+    for (let tick = 1; tick <= duration; tick++) {
+      await game.capture.step(1);
+      const s = game.skater;
+      const ready = kind === "grind" ? s.state === "grind" && s.grind.time >= 0.35 && s.position[0] > -14
+        : kind === "air" ? s.state === "air" && s.velocity[1] <= 0 : tick >= 60;
+      if (ready) {
+        game.renderPaused = true;
+        return { kind, tick: game.run.tick, state: s.state, position: s.position, grindTime: s.grind?.time ?? null };
+      }
+    }
+    throw Error("Unable to stage " + kind + " in the supplied level");
+  }, { kind, ...plan });
+  return page.setup;
 }
 
 // Films one clip in one view: a PNG for each frame at FPS, and coast t = 0.
 async function film(page, skater, view, clip, dir, firstOnly = false) {
-  if (view === "game") await setup(page, kindOf(clip));
+  const pose = view === "game" ? await setup(page, kindOf(clip)) : undefined;
   const draw = view === "game" ? ([c, , t]) => window.__atl.skaterModel.filmClip(c, t) : ([c, v, t]) => window.__skater.sheet(c, 1, v, [t]);
   const info = await page.evaluate(draw, [clip, view, 0]);
   // As before #451: frames 0 to n - 1, so a loop clip does not show its
   // first pose two times in a video.
   const n = firstOnly ? 1 : Math.max(2, Math.round(info.duration * FPS));
   const times = [];
+  const selected = stripOnly ? new Set(Array.from({ length: stripCells }, (_, i) => stripFrame(i, n))) : null;
   for (let f = 0; f < n; f += 1) {
     const t = f / FPS;
     times.push(t);
+    if (selected && !selected.has(f)) continue;
     await page.evaluate(draw, [clip, view, t]);
     await page.screenshot({ path: join(dir, `${clip}-${pad(f)}.png`) });
   }
-  return { duration: info.duration, frames: n, times };
+  return { duration: info.duration, frames: n, times, pose, savedFrames: selected ? [...selected] : undefined };
 }
 
 for (const skater of skaters) {
-  index[skater] = { glb: glbs[skater] ?? `assets/skaters/${skater}/skater.glb`, views: {} };
+  const folder = skater === "nia" ? "nia/hero" : skater;
+  const request = `/assets/skaters/${folder}/skater-transfer.glb`;
+  const glb = glbs[skater] ?? request.slice(1);
+  index[skater] = { request, glb, sha256: digest(readFileSync(glb)), views: {} };
   const viewer = await viewerPage(skater);
   const all = await viewer.evaluate(() => window.__skater.clips);
   const clips = clipArg === "@scorecard" ? all.filter((c) => SCORECARD.test(c)) : clipArg.split(",");
@@ -256,7 +283,7 @@ if (stripCells) {
         const { frames, times } = v[clip];
         for (let i = 0; i < stripCells; i += 1) {
           // One cell shows frame 0; more cells spread from the first frame to the last.
-          const f = stripCells === 1 ? 0 : Math.round((i * (frames - 1)) / (stripCells - 1));
+          const f = stripFrame(i, frames);
           cells.push({ file: join(out, skater, view, `${clip}-${pad(f)}.png`), label: `${times[f].toFixed(2)} s`, crop: cropFor(skater, view, clip) });
         }
         cells.push({ ...coast });

@@ -6003,3 +6003,11 @@ Use 1 m stations for support pairs in both trail bridge LODs. Ralph McGill keeps
 ## 2026-12-27 · Guide mural rewards (#223)
 
 Reuse the three Eastside mural designs for 5, 10 and 13 claimed spots. Keep earned prints after a progress reset and read the existing outfits field so old saves carry over. The Guide uses the small atlas for previews and requests the full atlas on export to produce a 3:1 JPEG. Claiming a spot keeps its original score.
+
+## 2026-12-27 — Made on the Eastside in Tour (#771, #772, #773)
+
+Enable only with `?level=beltline&run=tour&mission=made-eastside` and the full map available. Reuse the three prepared landmark find zones, existing art and card sources. The gold destination points to a reachable approach, especially at Telephone Factory where the find point is on the trail. A visit stamps once per itinerary regardless of lifetime status or answer. Treat claims and their rewards independently. Keep questions in the paused map, give an active skate challenge priority, and store mission progress separately in the browser. No changes to world geometry or collision. Verify both viewports with `e2e/made-eastside.spec.js`.
+
+If a required stop, prepared find zone or story source is unavailable, omit the itinerary for that load. Ordinary Tour remains available and saved stamps survive. A missing optional challenge hint only hides that hint.
+
+Reset progress in Settings clears landmark finds, claims and run points. Keep mission stamps and answers until the player chooses “Ride the mission again” on the completed itinerary.

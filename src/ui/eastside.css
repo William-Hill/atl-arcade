@@ -1,0 +1,52 @@
+#fullmap .eastside {
+  --navy: var(--ui-map-bg);
+  position: absolute;
+  inset: calc(72px + env(safe-area-inset-top)) auto calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  width: min(394px, calc(100vw - 36px));
+  height: fit-content;
+  max-height: calc(100% - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: var(--card-paper);
+  color: var(--navy);
+  font: var(--ui-weight-regular) var(--ui-text-lg)/1.35 var(--ui-font);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: 0 6px 0 var(--navy), 0 10px 32px var(--ui-ink-35);
+}
+#fullmap:has(.eastside) .fullmap-hint,
+#fullmap[data-tab="mission"] :is(.fullmap-legend, .fullmap-tools) { display:none }
+.es-band, .es-stamps { display:flex; justify-content:space-between; gap:6px }
+.es-band { background:var(--ui-gold); padding:12px 18px; text-transform:uppercase; font-weight:var(--ui-weight-black); letter-spacing:.07em; font-size:var(--ui-text-xs) }
+.es-content { padding:16px 18px }
+.es-content h2, .es-content h3 { margin:0; line-height:1.05; letter-spacing:-.04em; font-size:var(--ui-text-3xl); font-weight:var(--ui-weight-black) }
+.es-content h3 { font-size:var(--ui-text-2xl); margin-bottom:8px }
+.es-content p { margin:10px 0 }
+.es-content a { font-size:var(--ui-text-md); color:var(--card-link); display:block; margin:10px 0 }
+.es-content strong { display:block; margin:10px 0 }
+.es-stamps { margin:14px 0 }
+#fullmap .eastside button {
+  width:100%; height:auto; min-height:44px; padding:9px 8px;
+  border:2px solid var(--navy); border-radius:var(--ui-radius-lg); font:var(--ui-weight-bold) var(--ui-text-base)/1.25 var(--ui-font);
+  background:transparent; color:var(--navy); margin-top:6px;
+}
+#fullmap .es-stamps button { font-size:var(--ui-text-md); width:auto; flex:auto; padding:4px; margin:0; border:1px dashed var(--ui-map-street) }
+#fullmap .es-stamps button:disabled { cursor:default; opacity:1 }
+#fullmap .es-stamps button[aria-current=true] { border:2px solid var(--navy); background:var(--ui-gold) }
+#fullmap .es-stamps button.visited, .es-badge { color:var(--ui-white); background:var(--ui-map-grass); border-color:var(--ui-map-grass) }
+#fullmap .eastside .es-primary { background:var(--navy); color:var(--ui-white) }
+#fullmap .eastside .es-link { border:none; text-decoration:underline; margin:0 }
+#fullmap .eastside button:enabled:hover { background:var(--ui-gold); color:var(--navy) }
+#fullmap .eastside :is(button, a):focus-visible { outline:var(--ui-focus-ring-on-light); outline-offset:var(--ui-focus-offset); box-shadow:none }
+.es-art { width:100%; height:clamp(78px, 16vh, 146px); object-fit:cover; border-radius:var(--ui-radius-lg); display:block }
+.es-label { margin:12px 0 4px; text-transform:uppercase; font-size:var(--ui-text-xs); font-weight:var(--ui-weight-black); letter-spacing:.09em; color:var(--ui-bronze-deep) }
+.es-badge { padding:10px; margin:10px 0; text-align:center; font-weight:var(--ui-weight-heavy); border-radius:var(--ui-radius) }
+.es-hint { padding:9px; background:var(--card-foil-2); border-radius:var(--ui-radius) }
+.es-note { color:var(--card-muted); font-size:var(--ui-text-md) }
+@media (max-width:1000px) { #fullmap:has(.eastside) .fullmap-title { display:none } }
+@media (max-width:620px) {
+  #fullmap:has(.eastside) .fullmap-tab { padding:0 9px }
+  #fullmap .eastside { left:50%; transform:translateX(-50%); width:min(394px, calc(100vw - 24px)) }
+}
+@media (max-height:760px) { .es-art { height:80px } .es-content { padding:12px 16px } }
+@media (max-height:540px) { .es-art { display:none } }

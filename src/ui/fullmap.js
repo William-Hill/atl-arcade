@@ -60,11 +60,11 @@ function el(tag, className, parent, text) {
 // Null turns it off.
 // `storyOf(spot)` gives the story card model of an unlocked spot (#220,
 // src/landmarks/story-card.js storyCardModel()), or null for the plain panel.
-export function createFullMap(parent, level, { source = createIconSource({ level }), onChange = () => {}, canOpen = () => true, iso = null, groundAt = () => 0, onTravel = null, travelMode = "any", freeRun = false, reducedMotion = () => false, storyOf = () => null } = {}) {
+export function createFullMap(parent, level, { source = createIconSource({ level }), onChange = () => {}, canOpen = () => true, iso = null, groundAt = () => 0, onTravel = null, travelMode = "any", freeRun = false, reducedMotion = () => false, storyOf = () => null, mission = null } = {}) {
   const bounds = level.bounds;
   const spots = streetLabelSpots(level.strips);
   // `card` is the id of the spot whose panel is open. `tab` is "map" or
-  // "guide". `pulses` counts the claim pulses that started, `pulsing` those
+  // "guide" or the optional "mission". `pulses` counts the claim pulses that started, `pulsing` those
   // that run now.
   const state = { open: false, view: null, draws: 0, selected: null, layer: iso ? "iso" : "plan", target: null, travel: Boolean(onTravel), tab: "map", card: null, iconPx: ICON_SIZE.fullmap, pulses: 0, pulsing: 0 };
   const hasSpots = () => Boolean(source.view && source.view.spots.length);
@@ -107,6 +107,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   let frame = null;
   let skater = null;
   let dirty = true;
+  let preview;
 
   const root = el("div", "fullmap", null);
   root.id = "fullmap";
@@ -126,9 +127,15 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   tabs.hidden = !hasSpots();
   const mapTab = el("button", "fullmap-tab", tabs, "Map");
   const guideTab = el("button", "fullmap-tab", tabs, "Guide");
+  const missionTab = mission ? el("button", "fullmap-tab", tabs, "Mission") : null;
+  if (missionTab) {
+    missionTab.id = "fullmap-tab-mission";
+    missionTab.setAttribute("aria-controls", "eastside");
+    missionTab.addEventListener("click", () => setTab("mission"));
+  }
   mapTab.id = "fullmap-tab-map";
   guideTab.id = "fullmap-tab-guide";
-  for (const t of [mapTab, guideTab]) {
+  for (const t of [mapTab, guideTab, missionTab].filter(Boolean)) {
     t.type = "button";
     t.setAttribute("role", "tab");
   }
@@ -154,6 +161,12 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   const travelBtn = onTravel ? el("button", "fullmap-travel", info, "Travel here (T)") : null;
   if (travelBtn) travelBtn.type = "button";
   const guide = createGuide(root, { onPick: (id, e) => openSpot(id, { from: e.currentTarget, center: true }) });
+  const itinerary = mission?.mount(root, close, ([x, z]) => {
+    setTab("map");
+    const [mx, mz] = toMap(x, groundAt(x, z), z);
+    setView({ x: mx, z: mz, zoom: 1.4 });
+    mapTab.focus({ preventScroll: true });
+  });
   const card = createSpotCard(root, { onClose: () => closeCard(), reducedMotion });
   const legend = el("div", "fullmap-legend", root);
   const legendRows = [["you", "You"]];
@@ -238,11 +251,20 @@ export function createFullMap(parent, level, { source = createIconSource({ level
   }
 
   function setTab(tab) {
-    state.tab = tab === "guide" && hasSpots() ? "guide" : "map";
+    const touring = Boolean(itinerary && tab === "mission");
+    if (itinerary) {
+      itinerary.root.hidden = !touring;
+      missionTab.setAttribute("aria-selected", String(touring));
+      if (touring) {
+        select(null);
+        itinerary.show();
+      }
+    }
+    state.tab = touring ? "mission" : tab === "guide" && hasSpots() ? "guide" : "map";
     const on = state.tab === "guide";
     guide.root.hidden = !on;
     root.dataset.tab = state.tab;
-    mapTab.setAttribute("aria-selected", String(!on));
+    mapTab.setAttribute("aria-selected", String(state.tab === "map"));
     guideTab.setAttribute("aria-selected", String(on));
     if (on) guide.render(source.view);
   }
@@ -288,13 +310,13 @@ export function createFullMap(parent, level, { source = createIconSource({ level
     }
     state.open = true;
     root.hidden = false;
-    setTab(state.tab);
+    setTab(itinerary ? "mission" : state.tab);
     const { w, h } = size();
     state.view = fitView(mapBounds(), w, h);
     select(null);
     dirty = true;
     onChange(true);
-    closeBtn.focus({ preventScroll: true });
+    (itinerary ? missionTab : closeBtn).focus({ preventScroll: true });
   }
 
   function close() {
@@ -390,7 +412,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       return;
     }
     // In a list or a panel the arrow keys scroll it; they do not pan the map.
-    if (e.code.startsWith("Arrow") && on?.closest(".fullmap-guide, .fullmap-card")) {
+    if (e.code.startsWith("Arrow") && on?.closest(".fullmap-guide, .fullmap-card, .eastside")) {
       e.stopImmediatePropagation();
       return;
     }
@@ -480,6 +502,7 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       const r = canvas.getBoundingClientRect();
       const { w, h } = size();
       const [x, z] = screenToWorld(state.view, w, h, e.clientX - r.left, e.clientY - r.top);
+      if (state.tab === "mission") setTab("map");
       const hit = nearestIcon(mappedIcons(), x, z, 18 / state.view.zoom);
       if (hit) {
         select(source.icons.find((i) => i.id === hit.id));
@@ -642,6 +665,20 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       }
     }
 
+    if (preview) {
+      const [x, z] = preview;
+      const [tx, ty] = screenOf(x, groundAt(x, z), z);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(tx, ty, 22, 0, Math.PI * 2);
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.strokeStyle = COLORS.gold;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.restore();
+    }
     if (skater) {
       const [ax, ay] = screenOf(...skater.position);
       // The heading on the screen: the skater forward direction is
@@ -695,6 +732,13 @@ export function createFullMap(parent, level, { source = createIconSource({ level
       skater = s;
       if (!state.open) return;
       syncSpots(performance.now());
+      // Replaying the itinerary changes the destination without changing
+      // the landmark icons. Repaint even when the player has not panned.
+      const next = mission?.preview;
+      if (next !== preview) {
+        preview = next;
+        dirty = true;
+      }
       const { w, h } = size();
       if (state.view && (canvas.width !== Math.round(w * Math.min(2, window.devicePixelRatio || 1)) || dirty || pulses.size > 0)) {
         dirty = false;

@@ -1292,6 +1292,11 @@ const storyParts = {
   accentOf: (spot) => (spot ? districtAccent(spot.at[0], spot.at[1], landmarkAnchors) : null),
   artOf: (id) => (params.get("cardart") === "0" ? null : cardArtUrl(id, import.meta.env.BASE_URL)),
 };
+// An optional itinerary on the existing untimed Tour (#771–773).
+const mission = runRules.mode === "tour" && landmarkTracker && level.name === "beltline-eastside"
+  && params.get("mission") === "made-eastside" && params.get("fullmap") !== "0"
+  ? (await import("./ui/eastside.js")).createEastside(landmarkTracker.state.spots, settingsStorage, Boolean(touch), storyParts.artOf)
+  : null;
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
 const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
@@ -1315,6 +1320,7 @@ const minimap =
     ? createMinimap(document.body, level, {
         mode: ["north", "heading"].includes(minimapParam) ? minimapParam : undefined,
         onExpand: () => fullmap?.open(),
+        mission,
         source: mapIconSource,
         reducedMotion: () => effects.reducedMotion,
       })
@@ -1461,6 +1467,7 @@ function simulate(dt) {
     const step = landmarkStepArgs(run, { timed: landmarkTimed, goals, teleported: landmarkTravel, tour: runRules.mode === "tour" });
     landmarkTravel = false;
     const changed = landmarkTracker.step(step.obs, dt, { active: step.active, hold: Boolean(factPopup?.state.visible) });
+    if (mission && step.active && !step.obs.teleported) mission.step(step.obs.position);
     for (const id of changed.found) {
       events.push({ tick: run.tick, type: "landmark-found", id });
       chimes.play("found");
@@ -1734,6 +1741,7 @@ function firstPad() {
 fullmap =
   geo && params.get("fullmap") !== "0"
     ? createFullMap(document.body, level, {
+        mission,
         source: mapIconSource,
         // A free run claims no spot. A timed run and a tour (#260) claim.
         freeRun: !landmarkTimed,
@@ -1972,6 +1980,10 @@ function frame(now) {
   // the reach warning of a timed round. No warning in the overtime.
   const phase = roundPhase(goals, { endedFor: roundEndedFor });
   landmarkGuide = landmarkNow ? guideLine(landmarkNow, skater.position, skater.yaw, { claims: landmarkTimed, timeLeft: phase === "play" ? goals.timeLeft : null }) : null;
+  // Leave the claim countdown and active trick feedback in charge.
+  if (mission && !mission.dismissed && !run.combo.active && !landmarkNow.spots.some(s => s.active || s.attempt)) {
+    landmarkGuide = { kind: "mission", text: mission.guide(skater.position, skater.yaw) };
+  }
   hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (landmarkGuide?.text ?? null) : null);
   // The trick HUD (#330): the manual bar follows the skater hip (1 m up).
   {

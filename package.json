@@ -48,6 +48,7 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
     "earcut": "3.2.4",
+    "sharp": "0.35.5",
     "three": "0.186.1"
   },
   "engines": {

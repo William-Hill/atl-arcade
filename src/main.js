@@ -1306,7 +1306,7 @@ const mission = runRules.mode === "tour" && landmarkTracker && level.name === "b
   ? (await import("./ui/eastside.js")).createEastside(landmarkTracker.state.spots, settingsStorage, Boolean(touch), storyParts.artOf)
   : null;
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
-const results = goalDef ? createResults(document.body, { title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
+const results = goalDef ? createResults(document.body, { level: goalDef.level, storage: settingsStorage, title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
 // results screen for ROUND_END.hold s while the skater rolls on.
 let roundEndedFor = 0;
@@ -1429,7 +1429,13 @@ function simulate(dt) {
   if (goals && !goals.ended && !attract) {
     goals = stepGoals(goals, run, goalDef, dt, { cards: cardCount() });
     for (const id of goals.justCleared) events.push({ tick: run.tick, type: "gap", id });
-    if (goals.ended) events.push({ tick: run.tick, type: "run-end", ...goalsJson(goals, goalDef) });
+    if (goals.ended) {
+      // Persist the banked score on the final tick, before the round-end
+      // hold. A player can leave before the results panel opens.
+      const finish = goalsJson(goals, goalDef);
+      events.push({ tick: run.tick, type: "run-end", ...finish });
+      results.recordRun(finish, skaterEnv.skater);
+    }
   }
   // The viewer of the far-step and of the walker pool: the camera, or the
   // skater in a seeded replay (the camera moves with the render frames).

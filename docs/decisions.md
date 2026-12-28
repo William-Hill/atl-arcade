@@ -5985,3 +5985,7 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-27 · Guide mural rewards (#223)
+
+Reuse the three Eastside mural designs for 5, 10 and 13 claimed spots. Keep earned prints after a progress reset and read the existing outfits field so old saves carry over. The Guide uses the small atlas for previews and requests the full atlas on export to produce a 3:1 JPEG. Claiming a spot keeps its original score.

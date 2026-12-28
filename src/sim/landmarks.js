@@ -105,7 +105,7 @@ export function unlockCounts(claimSpots, k = LANDMARKS) {
   return k.unlockFractions.map((f) => Math.ceil((Math.round(f * 100) * claimSpots) / 100));
 }
 
-// The count of outfits that `claimed` claims unlock.
+// The count of mural prints (v1 save field "outfits") that `claimed` claims unlock.
 export function outfitsFor(claimed, claimSpots, k = LANDMARKS) {
   if (claimSpots <= 0) return 0;
   return unlockCounts(claimSpots, k).filter((n) => claimed >= n).length;
@@ -255,7 +255,7 @@ export function startLandmarkRun(state) {
   return { ...state, run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
 
-// "Reset progress": every spot is Unknown again. The unlocked outfits stay.
+// "Reset progress": every spot is Unknown again. The unlocked prints stay.
 export function resetLandmarks(state) {
   return { ...state, found: [], claimed: [], run: newRunPart(), track: NO_TRACK, banner: NO_BANNER, events: NO_EVENTS };
 }
@@ -437,7 +437,13 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     if (first) claimed = [...claimed, spot.id];
     run = { ...run, claimed: [...run.claimed, { id: spot.id, points, first }], claimSum: run.claimSum + points };
     events.claimed.push({ id: spot.id, points, first, goal: spot.challenge?.goal ?? null });
-    items.push(claimedBanner(spot, points));
+    const banner = claimedBanner(spot, points);
+    const earned = outfitsFor(claimed.length, state.claimSpots, k);
+    if (earned > outfits) {
+      outfits = earned;
+      banner.unlocked = true;
+    }
+    items.push(banner);
   }
   for (const spot of finds) {
     if (found.includes(spot.id)) continue;
@@ -446,7 +452,6 @@ function applyChanges(state, dt, claims, finds, k, hold = false) {
     events.found.push(spot.id);
     items.push(foundBanner(spot));
   }
-  outfits = Math.max(outfits, outfitsFor(claimed.length, state.claimSpots, k));
   // A Found banner that still waits for a spot that is now Claimed is stale.
   const banner = claims.length ? dropFound(state.banner, claims.map((s) => s.id)) : state.banner;
   return { ...state, found, claimed, outfits, run, banner: stepBanner(banner, dt, items, k, { hold }), events };

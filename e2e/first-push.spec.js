@@ -84,6 +84,25 @@ for (const [width, height, title] of [[390, 844, true], [360, 640], [844, 390, t
       await page.evaluate(() => __atl.capture.release());
       await expect(page.locator("#landmark-banner")).toBeHidden({ timeout: 30000 });
       await checkLayout(page, info, "settled");
+      if (width === 734) {
+        // The knob can travel 56 px above its resting centre. Check the
+        // active drag as well as the idle base on a short landscape screen.
+        const base = await page.locator(".touch-stick-base").boundingBox();
+        const x = base.x + base.width / 2, y = base.y + base.height / 2;
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 75 }] });
+        try {
+          await expect(page.locator(".touch-stick-base")).toHaveAttribute("data-active", "1");
+          await expect.poll(async () => (await page.locator(".touch-stick-knob").boundingBox()).y).toBeLessThan(y - 80);
+          const knob = await page.locator(".touch-stick-knob").boundingBox();
+          const lesson = await page.locator("#teach").boundingBox();
+          await page.screenshot({ path: info.outputPath("pushing.jpg") });
+          expect(knob.y).toBeGreaterThanOrEqual(lesson.y + lesson.height);
+        } finally {
+          await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        }
+      }
       if (width === 360) {
         // Scripted input displays keyboard keys. Touch shows a wider
         // two-arrow icon and an instruction that used to wrap under PHOTO.

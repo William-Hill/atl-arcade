@@ -1206,6 +1206,9 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
   body.touch:has(#landmark-banner) #teach:is([data-step="push"], [data-step="steer"]) {
     top: calc(134px + env(safe-area-inset-top));
+    /* The floating stick can also start above its resting position.
+       Keep the noninteractive lesson legible over an arbitrary drag. */
+    z-index: 11;
     left: calc(12px + env(safe-area-inset-left));
     transform: none;
     max-width: 240px;
@@ -1227,6 +1230,11 @@ body.photo-open #fullscreen-toggle, body.photo-open #turn-hint { visibility: hid
       line-height: 1.15;
       .lb-title, .lb-text { display: inline; font-size: inherit; line-height: inherit; }
       .lb-title { color: var(--ui-gold); margin-right: 0.4em; }
+    }
+    /* Keep a full 56 px upward throw and the 30 px knob radius
+       clear of the hint, without changing the touch zone or response. */
+    @media (max-height: 380px) {
+      .touch-stick-base { top: calc(100% - 80px - env(safe-area-inset-bottom)); }
     }
     /* During rotation the wheels can reach the regular goal row. */
     #fullscreen-toggle { bottom: calc(5px + env(safe-area-inset-bottom)); }

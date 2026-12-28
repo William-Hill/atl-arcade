@@ -29,8 +29,19 @@ export function installStudyProbe() {
       const list = renderer.renderLists.get(a.scene, 0);
       const items = [...list.opaque, ...list.transmissive, ...list.transparent];
       const visible = items.map(item => item.object.name).filter(Boolean).sort();
+      // The batch name stays constant as walkers enter, leave or change LOD.
+      // Slots are never removed by createPedCrowd. Ignore pose frame numbers.
+      const crowd = {};
+      for (const { object } of items) {
+        if (!object.isBatchedMesh || !object.name.startsWith("ped-crowd-")) continue;
+        const sizes = [];
+        for (let i = 0; i < object.instanceCount; i++) {
+          if (object.getVisibleAt(i)) sizes.push(object.getGeometryRangeAt(object.getGeometryIdAt(i)).count);
+        }
+        crowd[object.name] = sizes.sort((a, b) => a - b);
+      }
       return {
-        building: a.level.roofStudy, gpu: a.gpu, packages: packages(),
+        crowd, building: a.level.roofStudy, gpu: a.gpu, packages: packages(),
         landmarks: { loaded: a.level.landmarks.loaded, failed: a.level.landmarks.failed },
         finish: end && { position: [...end.position], ground: end.groundId, stats: end.stats },
         visible, tiles: visible.filter(name => /^(surface|building|depth|kit|markings)-/.test(name)),
@@ -62,21 +73,28 @@ export function packageMismatch(packages) {
   return null;
 }
 
-function complete(row) {
+export function completeRide(row) {
   return row.finished && row.errors.length === 0 && row.frame.frames > 0;
+}
+
+// The renderer can cull individual instances after assembling each batch.
+export function crowdDraws(split) {
+  return (split?.rows ?? []).filter(r => r.kind.startsWith("batched:ped-crowd-"))
+    .map(({ pass, kind, calls, triangles }) => [pass, kind, calls, triangles])
+    .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
 }
 
 // Varying costs are a finding. Different streamed packages or route endpoints
 // invalidate the comparison, even if the two triangle totals happen to agree.
 export function studyMismatch(rows, controls = []) {
-  if (controls.length && (controls.length !== order.length || !controls.every(complete))) {
+  if (controls.length && (controls.length !== order.length || !controls.every(completeRide))) {
     return "expected four complete toon controls";
   }
   if (rows.length !== order.length) return "expected four phone PBR rides";
   for (const [i, row] of rows.entries()) {
     const s = row.study;
     const run = "ride " + (i + 1);
-    if (!complete(row) || !s?.finish) return run + ": incomplete ride";
+    if (!completeRide(row) || !s?.finish) return run + ": incomplete ride";
     if (s.building !== order[i]) return run + ": incorrect OpenCities variant";
     if (!s.tiles.length || !s.landmarks.loaded || s.landmarks.failed) return run + ": missing tiles or landmarks";
     for (const key of ["startPackages", "packages"]) {
@@ -87,7 +105,10 @@ export function studyMismatch(rows, controls = []) {
     for (const name of ["corridor", "skatepark", "freedom", "south-join"]) {
       if (s.packages[3][name] !== "ready") return run + ": missing trail package " + name;
     }
-    for (const key of ["startPackages", "packages", "finish", "tiles", "visible", "gpu"]) {
+    const draws = crowdDraws(row.drawSplit);
+    if (!draws.length || !Object.keys(s.crowd ?? {}).length) return run + ": missing pedestrian batches";
+    if (!isDeepStrictEqual(draws, crowdDraws(rows[0].drawSplit))) return run + ": different pedestrian draws";
+    for (const key of ["crowd", "startPackages", "packages", "finish", "tiles", "visible", "gpu"]) {
       if (!isDeepStrictEqual(s[key], rows[0].study[key])) return run + ": unmatched " + key;
     }
   }

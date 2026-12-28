@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { frameTail, packageMismatch, studyMismatch } from "./glen-iris-study.mjs";
+import { checkBudget } from "./perf-lib.mjs";
+import { completeRide, frameTail, packageMismatch, studyMismatch } from "./glen-iris-study.mjs";
 
 function runs() {
   const zones = () => Object.fromEntries([2, 3, 4, 5, 6, 7].map(i => [i, i === 3
@@ -8,7 +9,9 @@ function runs() {
   return [null, "w208170013", "w208170013", null].map(building => ({
     finished: true, errors: [], frame: { frames: 896 },
     calls: 142, triangles: building ? 466535 : 415891,
+    drawSplit: { rows: [{ pass: "main", kind: "batched:ped-crowd-jogger", calls: 1, triangles: 100 }] },
     study: {
+      crowd: { "ped-crowd-jogger": [300] },
       building, startPackages: zones(), packages: zones(),
       landmarks: { loaded: true, failed: 0 },
       visible: ["surface-3,-1", "tree"], gpu: "test",
@@ -38,6 +41,10 @@ it.each([
   ["missing art", rows => rows.forEach(r => r.study.packages[3].freedom = "idle")],
   ["different visible meshes", rows => rows[2].study.visible.pop()],
   ["different tile", rows => rows[1].study.tiles[0] = "building-2,-3"],
+  ["different walker counts", rows => rows[1].study.crowd["ped-crowd-jogger"].push(300)],
+  ["different walker detail", rows => rows[1].study.crowd["ped-crowd-jogger"][0] = 30],
+  ["different submitted crowds", rows => rows[2].drawSplit.rows[0].triangles++],
+  ["missing crowd data", rows => rows.forEach(r => delete r.drawSplit)],
   ["missing tiles", rows => rows.forEach(r => r.study.tiles = [])],
   ["different position", rows => rows[2].study.finish.position[0]++],
 ])("rejects %s comparisons", (_, change) => {
@@ -68,4 +75,16 @@ it.each([
   expect(studyMismatch(runs(), controls)).toBeNull();
   change(controls);
   expect(studyMismatch(runs(), controls)).toContain("toon");
+});
+
+it("preserves absolute failures without dividing by an interrupted toon control", () => {
+  const measured = runs().map((row, run) => ({ ...row, run, quality: "phone", look: "pbr" }));
+  const controls = measured.map(row => ({ ...row, look: "toon" }));
+  controls[0].finished = false;
+  expect(studyMismatch(measured, controls)).toContain("toon");
+  const failures = checkBudget([...measured, ...controls].filter(completeRide), {
+    tiers: { "phone/pbr": { calls: 125, vsToon: { calls: 1.3 } } },
+  });
+  expect(failures).toContain("phone/pbr calls 142 > 125");
+  expect(failures).toContain("phone/pbr vsToon: no phone/toon run to compare with (run both looks)");
 });

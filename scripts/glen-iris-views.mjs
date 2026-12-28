@@ -8,7 +8,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
 import { frameStats } from "./perf-lib.mjs";
-import { frameTail, installStudyProbe, order, packageMismatch } from "./glen-iris-study.mjs";
+import { crowdDraws, frameTail, installStudyProbe, order, packageMismatch } from "./glen-iris-study.mjs";
 
 const { values } = parseArgs({ options: {
   dist: { type: "string" }, out: { type: "string", default: "reports/glen-iris" },
@@ -151,6 +151,8 @@ try {
     if (time) {
       for (const { ride } of runs) {
         assert.ok(ride.scene.finish);
+        assert.deepEqual(ride.scene.crowd, a.ride.scene.crowd);
+        assert.deepEqual(crowdDraws(ride.split), crowdDraws(a.ride.split));
         assert.equal(packageMismatch(ride.scene.packages), null);
         assert.deepEqual(ride.scene.finish, a.ride.scene.finish);
         assert.deepEqual(ride.scene.packages, a.ride.scene.packages);

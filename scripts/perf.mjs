@@ -26,7 +26,7 @@ import { cpus, loadavg } from "node:os";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, resolve, sep } from "node:path";
-import { frameTail, installStudyProbe, order, studyMismatch } from "./glen-iris-study.mjs";
+import { completeRide, frameTail, installStudyProbe, order, studyMismatch } from "./glen-iris-study.mjs";
 import { preview } from "vite";
 import { chromium } from "@playwright/test";
 import { chainStrips, followLineScript } from "../src/playtest/trail-script.js";
@@ -296,12 +296,14 @@ try {
 
 const result = save();
 console.log(`wrote ${out}`);
-if (study) {
-  const mismatch = studyMismatch(runs.filter(row => row.look === "pbr"), runs.filter(row => row.look === "toon"));
-  if (mismatch) throw Error("Unmatched Glen Iris study: " + mismatch);
+const mismatch = study && studyMismatch(runs.filter(row => row.look === "pbr"), runs.filter(row => row.look === "toon"));
+if (mismatch) {
+  console.error("Unmatched Glen Iris study: " + mismatch);
+  process.exitCode = 1;
+} else if (study) {
   console.log("Matched Glen Iris off/on/on/off rides. See study.tiles, study.tail and drawSplit for each PBR row.");
 }
-if (md) {
+if (md && !mismatch) {
   const mdPath = resolve(ROOT, md);
   const doc = existsSync(mdPath) ? readFileSync(mdPath, "utf8") : "";
   writeFileSync(mdPath, spliceMarkdown(doc, renderMarkdown(result)));
@@ -320,9 +322,12 @@ if (budgetPath) {
   // load of 50 (docs/decisions.md, 2026-11-06, the gates of epic/city-look).
   const busy = runs.filter((r) => r.load > cpus().length);
   if (busy.length) console.warn(`the load average was over the CPU count (${cpus().length}) in ${busy.length} run(s), up to ${Math.max(...busy.map((r) => r.load))}; the geometry counts can be too high. Run perf:check again on a quiet machine before you raise a cap.`);
-  for (const t of toonRatios(runs, budget)) console.log(`${t.run} ${t.metric} ${t.value} is ${t.ratio}x toon (${t.toon}), cap ${t.cap}x`);
-  const over = checkBudget(runs, budget);
+  // Keep absolute overages visible on completed rides even if the study
+  // cannot establish a comparison. Never divide by a failed control.
+  const measured = study ? runs.filter(completeRide) : runs;
+  for (const t of toonRatios(measured, budget)) console.log(`${t.run} ${t.metric} ${t.value} is ${t.ratio}x toon (${t.toon}), cap ${t.cap}x`);
+  const over = checkBudget(measured, budget);
   for (const o of over) console.error(`OVER BUDGET ${o}`);
   if (over.length) process.exit(1);
-  console.log("budget: PASS");
+  if (!mismatch) console.log("budget: PASS");
 }

@@ -5921,3 +5921,5 @@ batches. Current main and all four study endpoints used 142 calls and 415,919
 triangles, above both limits. The nearby phone views added 52 triangles with
 equal calls. Keep existing limits and defaults. The host was busy and the
 physical phone comparison remains open. See [the method and results](perf/775.md).
+
+For #775, record package status in held views as well as timed rides. Reject missing or failed packages even when both sides match. A toon run must finish without browser errors and produce measured frames before it can serve as the control for a relative budget. These checks leave the game and budgets unchanged.

@@ -297,7 +297,7 @@ try {
 const result = save();
 console.log(`wrote ${out}`);
 if (study) {
-  const mismatch = studyMismatch(runs.filter(row => row.look === "pbr"));
+  const mismatch = studyMismatch(runs.filter(row => row.look === "pbr"), runs.filter(row => row.look === "toon"));
   if (mismatch) throw Error("Unmatched Glen Iris study: " + mismatch);
   console.log("Matched Glen Iris off/on/on/off rides. See study.tiles, study.tail and drawSplit for each PBR row.");
 }

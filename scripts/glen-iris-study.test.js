@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { frameTail, studyMismatch } from "./glen-iris-study.mjs";
+import { frameTail, packageMismatch, studyMismatch } from "./glen-iris-study.mjs";
 
 function runs() {
   const zones = () => Object.fromEntries([2, 3, 4, 5, 6, 7].map(i => [i, i === 3
@@ -49,4 +49,23 @@ it.each([
 it("retains the raw intervals and uses the profiler warmup and percentile rule", () => {
   const intervals = [70, 80, 90, 100, 110, 10, 0, 25, 30, 40];
   expect(frameTail(intervals)).toEqual({ p99Ms: 30, worstMs: 40, over25: 2, intervals });
+});
+
+it.each(["failed", "loading", null, undefined])("rejects a matched fallback with status %s", state => {
+  const packages = runs()[0].study.packages;
+  expect(packageMismatch(packages)).toBeNull();
+  packages[2] = state === null ? {} : { corridor: state };
+  expect(packageMismatch(packages)).toContain("zone 2");
+});
+
+it.each([
+  ["missing ride", controls => controls.pop()],
+  ["timeout", controls => controls[0].finished = false],
+  ["error", controls => controls[1].errors.push("failed")],
+  ["empty frames", controls => controls[2].frame.frames = 0],
+])("rejects a toon control with %s", (_, change) => {
+  const controls = runs();
+  expect(studyMismatch(runs(), controls)).toBeNull();
+  change(controls);
+  expect(studyMismatch(runs(), controls)).toContain("toon");
 });

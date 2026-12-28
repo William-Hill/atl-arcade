@@ -8,7 +8,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
 import { frameStats } from "./perf-lib.mjs";
-import { frameTail, installStudyProbe, order } from "./glen-iris-study.mjs";
+import { frameTail, installStudyProbe, order, packageMismatch } from "./glen-iris-study.mjs";
 
 const { values } = parseArgs({ options: {
   dist: { type: "string" }, out: { type: "string", default: "reports/glen-iris" },
@@ -57,9 +57,10 @@ async function holdView({ pose, ticks }) {
     const s = a.skater;
     samples.push([[...s.position], s.groundId, s.bonked, s.wallSlide]);
   }
+  const { tiles, packages, landmarks } = window.glenIrisProbe.snapshot(a.skater);
   return {
     pose: { samples, camera: a.cameraPosition, look: a.cameraLook, fov: a.fov, clip: a.skaterModel.clip, stats: a.skater.stats },
-    draw: a.rendererInfo, tiles: window.glenIrisProbe.snapshot(a.skater).tiles,
+    draw: a.rendererInfo, tiles, packages, landmarks,
   };
 }
 
@@ -95,7 +96,9 @@ async function run(browser, device, building) {
   }, views.north);
   await page.waitForFunction(() => performance.getEntriesByName("atl:eastside-zone-1-art").length && window.glenIrisProbe.ready(), null, { timeout: 90000 });
   assert.equal(await page.evaluate(() => window.__atl.level.landmarks.failed), 0);
-  const data = { query, meta, load: loadavg()[0] };
+  const startPackages = await page.evaluate(() => window.glenIrisProbe.packages());
+  assert.equal(packageMismatch(startPackages), null);
+  const data = { query, meta, startPackages, load: loadavg()[0] };
   if (time) {
     const { intervals, ...ride } = await page.evaluate(measureRide);
     data.ride = { ...ride, frame: frameStats(intervals), tail: frameTail(intervals) };
@@ -144,8 +147,11 @@ try {
       save();
     }
     const [a, b] = runs;
+    for (const row of runs) assert.deepEqual(row.startPackages, a.startPackages);
     if (time) {
       for (const { ride } of runs) {
+        assert.ok(ride.scene.finish);
+        assert.equal(packageMismatch(ride.scene.packages), null);
         assert.deepEqual(ride.scene.finish, a.ride.scene.finish);
         assert.deepEqual(ride.scene.packages, a.ride.scene.packages);
         assert.deepEqual(ride.scene.tiles, a.ride.scene.tiles);
@@ -157,6 +163,9 @@ try {
       assert.deepEqual(a.physics, b.physics);
       for (const name of Object.keys(views)) {
         const frame = a.views[name];
+        assert.equal(packageMismatch(frame.packages), null);
+        assert.deepEqual(frame.packages, b.views[name].packages);
+        for (const view of [frame, b.views[name]]) assert.deepEqual(view.landmarks, { loaded: true, failed: 0 });
         assert.deepEqual(frame.pose, b.views[name].pose);
         assert.deepEqual(frame.tiles, b.views[name].tiles);
         assert.ok(frame.tiles.includes("building--4,-8"), "Glen Iris tile is out of view");

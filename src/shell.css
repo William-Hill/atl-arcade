@@ -641,6 +641,7 @@ body.results-open #touch-controls { display: none; }
   touch-action: manipulation;
 }
 /* The second action (#260): a tour, the landmark loop with no timer. 44 px high. */
+.results-copy,
 .results-tour {
   display: block;
   width: 100%;

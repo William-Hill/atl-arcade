@@ -8,6 +8,7 @@
 
 import { cardButtonLabel } from "../landmarks/story-card.js";
 import "./story-card.css";
+import { createRunCopy } from "./run-copy.js";
 import { TOUR_BUTTON } from "./results-text.js";
 
 const MEDAL_NAMES = { gold: "Gold", silver: "Silver", bronze: "Bronze" };
@@ -31,7 +32,7 @@ export { TOUR_BUTTON };
 // calls `onCard(model, button)` (the story card view opens over the panel).
 // `busy()` is true while that view is open: Enter then does not replay.
 export const SPOTS_TITLE = "Spots claimed";
-export function createResults(parent, { title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
+export function createResults(parent, { level, title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
   const root = el("div", "results", parent);
   root.id = "results";
   root.hidden = true;
@@ -99,6 +100,7 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
     });
   }
 
+  const showCopy = createRunCopy(card, level);
   let shown = null;
   const doReplay = () => {
     if (!shown) return;
@@ -161,6 +163,7 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
     // story-card.js resultsCards()).
     show(results, cards = []) {
       shown = results;
+      showCopy(results.score);
       renderSpots(cards);
       root.dataset.medal = results.medal ?? "none";
       medal.textContent = results.medal ? `${MEDAL_NAMES[results.medal]} medal` : "No medal";
@@ -187,6 +190,7 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
     },
     hide() {
       shown = null;
+      showCopy(null);
       root.hidden = true;
       document.body.classList.remove("results-open");
       if (document.activeElement === replay) replay.blur();

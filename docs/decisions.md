@@ -5985,3 +5985,19 @@ In the preview, fade procedural arm lag and counter-twist with the grab weight. 
 ### #329, #663, #666 · Lengthwise skate on a wide rail
 
 With trick preview enabled, use the loaded foot's rigid vertices to place the lengthwise skate against the side of a level wide tube during Soul and Royale. Ease the correction in near lock and release it early on dismount. Move the trailing Soul skate slightly backward to protect toe clearance. Keep the transverse plate target and the existing narrow-bar solution. A Frontside turn worsened plate penetration on exit and was rejected. The side correction leaves transverse wheel, frame and boot intersections unresolved.
+
+## 2026-12-28 — Run links (#373)
+
+William approved one Vercel function with the existing static card as fallback.
+Copy run link on a completed timed run shares only the goal level ID and
+integer points (0–999,999,999). These are self-reported scores, never proof
+for a leaderboard. The public origin is fixed. Only BeltLine Eastside and
+the greybox practice plaza have labels. Invalid links use the original
+card and link home. The game root is unchanged.
+
+The same function serves crawler HTML and, with image=1, a JPEG made
+from the local logo card and font-independent lettering. Sharp moves
+from transitive development use to a pinned runtime dependency at the
+locked version for Vercel's Linux prebuild. No remote artwork or storage.
+Set RUN_SHARE_URL to the deployment origin for the preview check in
+e2e/run-share.spec.js. Without it the spec serves the handler locally.

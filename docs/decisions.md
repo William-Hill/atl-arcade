@@ -6091,3 +6091,7 @@ Record the painted murals, facade kit and separate toon and PBR ground sources i
 ## 2026-12-28 · Approved style references (#114)
 
 William selected C for the BeltLine, D for the skater, E for the Old Fourth Ward mural and E for night lighting. [Section 13](art-direction-pbr.md#13-history-the-first-check-and-the-style-frames-114) links the four original frames and their provenance. These choices guide future art reviews. They require no new assets or credits and leave the game’s lighting presets unchanged.
+
+## 2026-12-28 · Sources for Made on the Eastside (#22)
+
+The National Register record shows classrooms in the plans. Describe training as an intended use in the Telephone card and quiz. Keep the correct choice second. Krog compares the market with the Telephone lofts, so show both credited records even if the player visits Krog first. Keep visits and answers independent of the links.

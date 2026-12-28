@@ -89,10 +89,28 @@ for (const phone of [false, true]) {
           await pause(1450);
           await press(panel.locator(".es-choice").first());
         } else if (index === 1) {
+          await expect(panel.locator("strong")).toContainText("plan to");
+          await page.screenshot({ path: test.info().outputPath("telephone-plan.png"), scale: "css" });
+          await press(panel.locator(".es-choice").first());
+          await expect(panel.locator(".es-hint")).toContainText("classroom");
           await action("Skip question");
         } else await press(panel.locator(".es-choice").last());
         if (index !== 1) {
-          await expect(panel.locator("a")).toHaveAttribute("href", /^https:/);
+          const links = panel.getByRole("link");
+          await expect(links).toHaveCount(index === 2 ? 2 : 1);
+          for (const link of await links.all()) {
+            await expect(link).toHaveAttribute("href", /^https:/);
+            await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+            await expect(link).toHaveAccessibleName(/opens in a new tab/);
+          }
+          if (index === 2) {
+            await expect(links.first()).toHaveAccessibleName(/Krog Street Market.*Atlanta BeltLine/);
+            await expect(links.last()).toHaveAccessibleName(/Telephone Factory.*National Park Service/);
+            await expect(links.first()).toHaveAttribute("href", /^https:\/\/beltline\.org\//);
+            await expect(links.last()).toHaveAttribute("href", /^https:\/\/npgallery\.nps\.gov\/GetAsset\//);
+            expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+            await page.screenshot({ path: test.info().outputPath("krog-sources.png"), scale: "css" });
+          }
           await pause(1500);
           await action(index === 2 ? "See my stamp" : "Next stop");
         }

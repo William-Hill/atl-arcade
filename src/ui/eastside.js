@@ -103,14 +103,17 @@ export function createEastside(spots, storage, touch, artOf) {
             });
           } else {
             add(content, "p", "", (status === "solved" ? "You got it! " : "") + stop.fact);
-            const source = add(content, "a", "", stop.source.name + " ↗");
-            source.href = stop.source.url;
-            source.target = "_blank";
-            source.rel = "noopener noreferrer";
+            for (const ref of [stop, ...route.filter(s => s.id === stop.alsoCite)]) {
+              const label = stop.alsoCite ? ref.spot.name + " — " + ref.source.name : ref.source.name;
+              const source = add(content, "a", "", label + " (opens in a new tab)");
+              source.href = ref.source.url;
+              source.target = "_blank";
+              source.rel = "noopener noreferrer";
+            }
             button(content, "es-primary", next ? "Next stop" : "See my stamp", () => render(null));
           }
         } else if (!next) {
-          add(content, "p", "", "Rail cars upstairs. Classrooms at work. A factory site where people meet for a meal. Which place would you show a friend first?");
+          add(content, "p", "", "Rail cars upstairs. Classrooms on a factory plan. A factory site where people meet for a meal. Which place would you show a friend first?");
           add(content, "p", "es-note", "Select a stamp to revisit its story.");
           button(content, "es-primary", "Keep skating", () => { dismissed = true; close(); });
           button(content, "es-link", "Ride the mission again", () => {

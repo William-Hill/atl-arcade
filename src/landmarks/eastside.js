@@ -15,19 +15,20 @@ const stops = [
   },
   {
     id: "telephone-factory-lofts", label: "Telephone",
-    clue: "Western Electric stored and repaired equipment here. The plans also show classrooms.",
-    question: "What else happened inside the factory?",
-    choices: ["People came to buy school desks", "Employees trained on site"],
-    answer: 1, hint: "Think about how a new worker might learn to repair a phone.",
-    fact: "Employees learned skills where they worked. The former manufacturing and office floors now house lofts.",
+    clue: "The factory plans show rooms marked as classrooms.",
+    question: "What did Western Electric likely plan to do in those rooms?",
+    choices: ["Sell school desks", "Train workers"],
+    answer: 1, hint: "What might a new worker learn in a classroom?",
+    fact: "The classrooms suggest a plan to train workers here. Today, people live in lofts in the old factory.",
   },
   {
     id: "krog-street-market", label: "Krog", approach: [-100, 890],
+    alsoCite: "telephone-factory-lofts",
     clue: "People eat together on the Atlanta Stove Works site. The Telephone Factory now has lofts.",
     question: "What do the two places have in common?",
     choices: ["Both became apartments", "Both found new uses after manufacturing"],
     answer: 1, hint: "A dining hall and apartments serve different needs. Think about what came before.",
-    fact: "The Stove Works site became a gathering place. The Telephone Factory became homes.",
+    fact: "People share meals at Krog Street Market on the old Stove Works site. People live in lofts at the Telephone Factory.",
   },
 ];
 
@@ -40,13 +41,15 @@ export function eastsideRoute(spots) {
     const spot = spots.find((p) => p?.id === s.id);
     const find = spot?.find;
     const source = Array.isArray(spot?.card) && spot.card.at(-1)?.source;
-    if (!find || !source?.name || !safeSourceUrl(source.url)) return null;
+    const url = safeSourceUrl(source?.url);
+    const prefix = s.id === "krog-street-market" ? "https://beltline.org/" : "https://npgallery.nps.gov/GetAsset/";
+    if (!find || !source?.name || !url?.startsWith(prefix)) return null;
     if (find.edge != null) {
       if (!find.box || !Array.isArray(find.shapes) || !find.shapes.length) return null;
     } else if (!Number.isFinite(find.r) || !Number.isFinite(find.at?.[0]) || !Number.isFinite(find.at?.[1])) return null;
     const at = s.approach ?? find.at;
     if (!at) return null;
-    route.push({ ...s, spot, at, source });
+    route.push({ ...s, spot, at, source: { name: source.name, url } });
   }
   return route;
 }

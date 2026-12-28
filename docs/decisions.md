@@ -6095,3 +6095,7 @@ William selected C for the BeltLine, D for the skater, E for the Old Fourth Ward
 ## 2026-12-28 · Sources for Made on the Eastside (#22)
 
 The National Register record shows classrooms in the plans. Describe training as an intended use in the Telephone card and quiz. Keep the correct choice second. Krog compares the market with the Telephone lofts, so show both credited records even if the player visits Krog first. Keep visits and answers independent of the links.
+
+## Krog crossing paint preview (#477, #615)
+
+Use `krogpaint=1` to split the affected Irwin–Krog crossing strip at the cast sidewalk edge on load. Only the covered portion rises 8 mm, leaving about 1 mm clearance. Raising the whole stripe would lift its exposed tips off the road. Keep the normal render path, source meshes, depth bias and ride surfaces unchanged.

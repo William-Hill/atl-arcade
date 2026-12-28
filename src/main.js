@@ -312,6 +312,7 @@ const zone7Module = eastsidePhoto
   ? await import("./render/zone7-view.js")
   : null;
 const zone7Art = zone7Module?.createZone7View(scene, {
+  krogPaint: params.get("krogpaint") === "1",
   showProps: params.get("props") !== "0",
   approaches: !previousEastsideArt && (!import.meta.env.DEV || params.get("zone7") !== "before"),
 });

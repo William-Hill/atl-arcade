@@ -15,13 +15,14 @@ export async function sheets(models, angles) {
     for (const levels of lodGroups(scene.children).values()) model.add(levels[0].node);
     rows[name.startsWith("bridge-") ? "bridges" : "buildings"].push([name, model]);
   }
-  const view = createLandmarksView(await loadLevel("beltline"));
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const view = createLandmarksView(await loadLevel("beltline"), { renderer, look: "pbr" });
   await view.ready;
+  if (view.info.pbr !== 2) throw Error("Missing near-detail landmark materials");
   for (const lod of view.root.children.filter(o => o.isLOD)) rows.templates.push([lod.name, lod.levels[0].object]);
   if (rows.templates.length !== 2) throw Error("Missing landmark template");
 
   const width = 320, height = 192;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(width * 2, height * 2);
   renderer.setClearColor(0xe4ebf2);
   const scene = new THREE.Scene();

@@ -972,13 +972,19 @@ function crossingRider(p, player, speed) {
 // A rider can turn onto a branch before giveWay sees the new heading.
 // Avoid starting a cheer in the opening. A walker approaching the opening
 // waits outside while a moving rider is in range. Let anyone inside finish.
-function atEntrance(state, p, crossing) {
+// Return the distance available for the next step. An ex-member can still
+// be travelling at catch-up speed, even inside its normal stopping distance.
+export function entranceRoom(state, p, crossing) {
+  let room = Infinity;
   const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
-  return gridNear(state.built.entrances, p.x, p.z, PEDS.near, ({ x, z, points }) => {
+  gridNear(state.built.entrances, p.x, p.z, PEDS.near, ({ x, z, points }) => {
     if (Math.hypot(p.x - x, p.z - z) > PEDS.near) return false;
     const d = projectOnLine(points, p.x, p.z).d;
-    if (!crossing) return d < clearance;
-    const braking = p.cruise ** 2 / (4 * PEDS.accel);
+    if (!crossing) {
+      if (d < clearance) room = 0;
+      return room === 0;
+    }
+    const braking = Math.max(p.speed, p.cruise) ** 2 / (4 * PEDS.accel);
     if (d < clearance || d > clearance + braking + PEDS.margin) return false;
     const rider = state.player;
     const dx = x - rider.x, dz = z - rider.z;
@@ -986,8 +992,12 @@ function atEntrance(state, p, crossing) {
     const arrival = (dx * rider.vx + dz * rider.vz) / speed2;
     if (arrival <= 0 || arrival * p.cruise > d + clearance) return false;
     if (Math.hypot(dx - arrival * rider.vx, dz - arrival * rider.vz) > PEDS.trailClear) return false;
-    return projectOnLine(points, p.x + p.fx * PEDS.radius, p.z + p.fz * PEDS.radius).d < d;
+    if (projectOnLine(points, p.x + p.fx * PEDS.radius, p.z + p.fz * PEDS.radius).d < d) {
+      room = Math.min(room, d - clearance);
+    }
+    return room === 0;
   });
+  return room;
 }
 
 // Steps the pool by dt. `focus` is the pool center [x, z] (the camera),
@@ -1026,7 +1036,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       // Keep the seeded sequence and any current cheer when skipping a
       // new stop in the path of a moving skater.
       const duration = lerp(rand(), ACT.cheer.time);
-      if (playerSpeed > 1 && state.routes[p.route].kind === "trail" && atEntrance(state, p, false)) continue;
+      if (playerSpeed > 1 && state.routes[p.route].kind === "trail" && entranceRoom(state, p, false) === 0) continue;
       p.cheer = duration;
       state.cheers += 1;
     }
@@ -1171,7 +1181,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         continue;
       }
     }
-    if (trailNear && playerSpeed > 1 && !yielding && atEntrance(state, p, true)) want = 0;
+    const opening = trailNear && playerSpeed > 1 && !yielding ? entranceRoom(state, p, true) : Infinity;
+    if (opening < Infinity) want = 0;
     if (yielding) want = Math.min(want, yielding.want);
     target = yielding?.target ?? target;
     // A blocked jogger can stop mid-pass. Keep even the passing lane
@@ -1194,7 +1205,9 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const [nx, nz] = pathOffsetPoint(route.path, s, offset);
     const s0 = p.s;
     probe?.mark("move");
-    const held = overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]);
+    // Allow normal deceleration unless this step would consume the remaining gap.
+    const held = (opening < Infinity && Math.hypot(nx - p.x, nz - p.z) > opening)
+      || overlapsPed(state, p, nx, nz) || touchesMover(state.movers, nx, nz, [p.x, p.z]);
     probe?.mark("proximity");
     if (held) {
       p.speed = 0;

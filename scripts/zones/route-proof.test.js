@@ -17,9 +17,13 @@ describe("deployed Eastside evidence (#477)", () => {
     const files = missingArt([], false).map(name => ({ path: "/assets/" + name + "-12345678.glb" }));
     const counters = { bonks: 0, falls: 0, respawns: 0 };
     const state = { loaded: true, failed: 0, glb: { models: 8 } };
-    checkColdRide(files, counters, state);
-    expect(() => checkColdRide(files.slice(1), counters, state)).toThrow(/Missing route art/);
-    expect(() => checkColdRide(files, { ...counters, falls: 1 }, state)).toThrow(/falls/);
+    const ponce = { legacy: "ready", north: "ready", ponce: "ready" };
+    checkColdRide(files, counters, state, ponce);
+    for (const bad of [null, { ...ponce, legacy: "loading" }, { ...ponce, north: "failed" }, { ...ponce, ponce: "idle" }]) {
+      expect(() => checkColdRide(files, counters, state, bad)).toThrow(/Incomplete Ponce/);
+    }
+    expect(() => checkColdRide(files.slice(1), counters, state, ponce)).toThrow(/Missing route art/);
+    expect(() => checkColdRide(files, { ...counters, falls: 1 }, state, ponce)).toThrow(/falls/);
   });
   it("requires all landmarks even when location loads are deliberately blocked", () => {
     const state = { loaded: true, failed: 0, glb: { models: 8 } };

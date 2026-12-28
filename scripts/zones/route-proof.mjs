@@ -28,9 +28,15 @@ export function landmarksReady(state) {
   return state?.loaded === true && state.failed === 0 && state.glb?.models === landmarks.length;
 }
 
-export function checkColdRide(files, counters, state) {
+// Successful HTTP responses alone cannot establish that the GLBs decoded.
+export function ponceReady(zone) {
+  return ["legacy", "north", "ponce"].every(id => zone?.[id] === "ready");
+}
+
+export function checkColdRide(files, counters, state, ponce) {
   assert.deepEqual(missingArt(files.map(f => f.path), false), [], "Missing route art");
   assert.ok(landmarksReady(state), "Incomplete landmarks");
+  assert.ok(ponceReady(ponce), "Incomplete Ponce models");
   for (const key of ["bonks", "falls", "respawns"]) assert.equal(counters[key], 0, key);
 }
 
@@ -68,7 +74,7 @@ async function ridePage({ script, start, line, speed, marks }) {
   const a = window.__atl;
   const packages = () => {
     const result = {};
-    for (const n of [2, 3, 4, 5, 6, 7]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) {
       for (const [id, state] of Object.entries(a.level["zone" + n] ?? {})) result[n + "/" + id] = state;
     }
     return result;
@@ -202,6 +208,8 @@ export async function runProof({ browser, open, skater, ride, distance, inventor
     result.blocked = [...blocked].sort();
   } else {
     await settle();
+    result.ponce = await page.evaluate(() => window.__atl.level.zone1);
+    if (!ponceReady(result.ponce)) result.faults.push("Ponce loading");
     files.push(...await inventory(page, requests));
     assert.ok(files.every(f => f.bytes > 0 && f.status === 200));
     assert.equal(files.filter(f => f.path.includes("/geo-mesh-worker-")).length, 1);
@@ -264,7 +272,10 @@ export async function runBranches({ browser, open, skater, folder, plansFile }) 
   missing = missingArt([...requests.values()].filter(f => f.status === 200 && f.bytes).map(f => f.path), false, true);
   save();
   await page.close();
-  if (plans.length === 79) assert.deepEqual(missing, []);
+  if (plans.length === 79) {
+    assert.deepEqual(missing, []);
+    assert.ok(rides.some(r => ["legacy", "north", "ponce"].every(id => r.packages.ready.includes("1/" + id))), "Incomplete Ponce models");
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(rides.filter(r => r.faults.length).map(r => [r.name, r.faults]), []);
 }

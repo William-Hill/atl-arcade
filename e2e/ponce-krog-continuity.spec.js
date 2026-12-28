@@ -94,7 +94,7 @@ async function openGame(page, { fallback = false } = {}) {
     const a = window.__atl;
     const packages = () => {
       const out = {};
-      for (const n of [2, 3, 4, 5, 6, 7]) for (const [id, state] of Object.entries(a.level[`zone${n}`] ?? {})) out[`zone${n}/${id}`] = state;
+      for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const [id, state] of Object.entries(a.level[`zone${n}`] ?? {})) out[`zone${n}/${id}`] = state;
       return out;
     };
     const tool = {
@@ -356,6 +356,7 @@ test.describe("Ponce City Market to Krog Street continuity (#477)", () => {
       expect(result.meters).toBeGreaterThan(data.trailMeters - 10);
       expect(result.shots.length).toBe(Math.ceil(data.trailMeters / 75) + 1);
       // Each package that started to load on the way is in the scene at the end.
+      expect(result.packages.ready).toEqual(expect.arrayContaining(["zone1/legacy", "zone1/north", "zone1/ponce"]));
       expect(result.packages.failed).toEqual([]);
       expect(result.packages.loadingAtEnd).toEqual([]);
     });

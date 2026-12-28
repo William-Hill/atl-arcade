@@ -222,14 +222,14 @@ async function benchmark(browser, skater) {
     const bytes = files.reduce((n, f) => n + f.bytes, 0);
     const bodyBytes = files.reduce((n, f) => n + f.bodyBytes, 0);
     const stats = frameStats(times);
-    const landmarks = await page.evaluate(() => window.__atl.level.landmarks);
-    results[name] = { stats, counters, landmarks, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
+    const { landmarks, ponce } = await page.evaluate(() => ({ landmarks: __atl.level.landmarks, ponce: __atl.level.zone1 }));
+    results[name] = { stats, counters, landmarks, ponce, ms, settleMs, responses: files.length, bytes, bodyBytes, start, finish, expected, events,
       over50: times.filter(t => t > 50).length, over100: times.filter(t => t > 100).length,
       worst: frames.toSorted((a, b) => b.dt - a.dt).slice(0, 10) };
     console.log(name, stats, { bytes, bodyBytes, settleMs }, finish, expected, errors);
     save(skater + "-" + name + "-frames", frames);
     save(skater + "-bench", { meta, results, errors, files });
-    checkColdRide(files, counters, landmarks);
+    checkColdRide(files, counters, landmarks, ponce);
     assert.ok(Math.hypot(...finish.map((v, i) => v - expected[i])) < 0.5);
   }
   await page.close();

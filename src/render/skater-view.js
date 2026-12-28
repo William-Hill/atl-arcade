@@ -3,7 +3,7 @@ import { FIXED_DT } from "../sim/fixed-step.js";
 import { SKATE, SKATER_BODY, STYLE } from "../sim/skate/constants.js";
 import { ATL_RYDIN } from "../sim/skate/tricks.js";
 import { cheer, createFaceState, stepFace } from "./face-anim.js";
-import { ANIM, CLIPS, DANCE_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
+import { ANIM, CLIPS, DANCE_CLIPS, GRAB_CLIPS, beatLength, beatPhase, createAnimState, grooveRate, groupOf, respawnAnim, stepAnim, stepFacing, wrapAngle } from "./skater-anim.js";
 import { hardClipHold, landingHold, wallIsTall, wallSideOf } from "./skater-response.js";
 import { stompLift } from "./atown-stomp.js";
 import { createBlend, leanLayers, leanTarget, rollFor, startBlend, stepBlend, stepLean } from "./anim-blend.js";
@@ -677,7 +677,11 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
         // rig's twist back each frame, and the hips turn without a stop.
         restoreBones();
         if (rig) rig.restore();
-        const r = stepAnim(anim, state, dt, { has: canPlay(state) });
+        // Balance-outs arrive on manualEnd for one tick. Let the preview
+        // use the existing stumble transition without changing sim events.
+        const poseState = model.trickPreview && state.manualEnd?.result === "stumble" && !state.landing
+          ? { ...state, landing: state.manualEnd } : state;
+        const r = stepAnim(anim, poseState, dt, { has: canPlay(state) });
         anim = r.anim;
         if (r.change) {
           enter(r.change.to, r.change.fade);
@@ -737,7 +741,13 @@ export function createSkaterView({ lean: leanOn = true, footIk = false, sampleGr
           if (fdt > 0) prevTurn = turn;
           const omega = rig.measure(fdt);
           if (!frozen) fx = stepFx(fx, { clip: anim.clip, clock, bpm, yawRate: anim.yawRate, spin: spinRate, omega, up: rig.up, scale: fxLevel }, fdt);
-          rig.apply(fx);
+          // Lag and counter-twist move the palms away from the fitted
+          // boots. Keep tracking momentum, fading its rotation back in
+          // as the grab releases. Vertical drop moves both together.
+          const grip = model.trickPreview
+            ? GRAB_CLIPS.reduce((sum, clip) => sum + (blend.weights[clip] ?? 0), 0) : 0;
+          const free = 1 - THREE.MathUtils.smoothstep(grip, 0, 1);
+          rig.apply(grip ? { ...fx, twistOut: fx.twistOut * free, out: fx.out.map(v => v * free) } : fx);
         }
         marcus?.transfer(dt * timeScale);
         // The offline stride eval can add a pose before the normal contact solve.

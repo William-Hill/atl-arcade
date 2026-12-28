@@ -1,0 +1,87 @@
+{
+  "tool": "scripts/stride/trick-preview.mjs and trick-poses.py, Blender 5.2.4, Three.js, glTF Transform",
+  "prompt": "Fit hand targets, ankle limits, symmetric tuck, grind support and manual axle pitch on both current players. Preserve clip timing and skin.",
+  "credits": "Skate ATL procedural edits based on local 02d39587 trick, manual and tuck trials. No third-party motion or paid generation.",
+  "date": "2026-12-28",
+  "scope": "Player preview only. No prior blind scores apply to these exports.",
+  "files": {
+    "nia-desktop.glb": {
+      "base": "repair-preview/nia.glb",
+      "source_provenance": "../repair-preview/provenance.json",
+      "source_sha256": "a350f3c00648f814e94348e33f755ad3f74fdfdc3d806c4d935690293ff8dd80",
+      "sha256": "98c77622780fb21a67b759a169f415a3152b2a2ef11fe35969ea5ae1733d8b84",
+      "clips": [
+        "air_japan",
+        "air_liukang",
+        "air_mute",
+        "air_rocket",
+        "air_tuckknee",
+        "grind_makio",
+        "grind_royale",
+        "grind_soul",
+        "grind_frontside",
+        "manual",
+        "manual_toe"
+      ]
+    },
+    "nia-compact.glb": {
+      "base": "nia/skater-1024.glb",
+      "source_provenance": "../nia/provenance.json",
+      "source_sha256": "5bf7ded440a088b2939aee18ff660a14abe925f121383de702349dd46164aacf",
+      "sha256": "c2fe3fe39340cdc3369e09b80acc260e3272b217d23a2955aacad8941bf2fc5e",
+      "clips": [
+        "air_japan",
+        "air_liukang",
+        "air_mute",
+        "air_rocket",
+        "air_tuckknee",
+        "grind_makio",
+        "grind_royale",
+        "grind_soul",
+        "grind_frontside",
+        "manual",
+        "manual_toe",
+        "land_stumble"
+      ]
+    },
+    "marcus-desktop.glb": {
+      "base": "repair-preview/marcus.glb",
+      "source_provenance": "../repair-preview/provenance.json",
+      "source_sha256": "a018f868bf314e68e3c9bd5035eee58a55ebb2d417e655497b4b1af86cf6cf97",
+      "sha256": "ef113d27be9b3f5a881f7d6eae22d5a009d40455eaeca7110fc020bd90a6cc80",
+      "clips": [
+        "air_japan",
+        "air_liukang",
+        "air_mute",
+        "air_rocket",
+        "air_tuckknee",
+        "grind_frontside",
+        "grind_unity",
+        "grind_makio",
+        "grind_royale",
+        "manual_toe"
+      ]
+    },
+    "marcus-compact.glb": {
+      "rocketSource": "assets/skaters/marcus/skater.glb",
+      "rocket_sha256": "85ebb3b85602867a6970ddf739b7eef2cbe4b902edba01ae0b8883598f0f89f4",
+      "base": "marcus/skater-1024.glb",
+      "source_provenance": "../marcus/provenance.json",
+      "source_sha256": "293d9a08aaa34f04962db6d89966f16ae178241f2df971818b6386f49303c50b",
+      "sha256": "b08cc6446d371401129ded83050bb31ef6cb1d9e7733a3f8f64fcf01e822caf8",
+      "clips": [
+        "air_japan",
+        "air_liukang",
+        "air_mute",
+        "air_rocket",
+        "air_tuckknee",
+        "grind_frontside",
+        "grind_unity",
+        "grind_makio",
+        "grind_royale",
+        "manual_toe",
+        "land_stumble"
+      ]
+    }
+  }
+}

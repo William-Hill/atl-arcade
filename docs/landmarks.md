@@ -2,19 +2,28 @@
 
 Procedural Blender models of the hero buildings and the trail bridges of the
 `beltline-eastside` level, for the pbr look (`?look=pbr`). Each model is built
-on the real OSM footprint, at the height and ground the game already uses, so
-it stands exactly where the game puts the building or deck.
+on its OSM footprint with the terrain and placement rules from the original
+November level. The live level has since changed (see #740).
 
 - Generator: `scripts/blender/landmarks.py` (Blender 5.2.3, headless).
 - Site data: `scripts/assets/landmark-sites.mjs` writes `assets/landmarks/sites.json`
-  with the same pure level code as the game (`landmarks.js`, `terrain.js`
-  `buildingSpan`/`bridgeDeck`, `bridges.js`).
+  using the archived level and placement code at `7291ad4c`. A default
+  rebuild needs that Git history and runs independently of the live game. `npm run build` calls the read-only
+  `node scripts/assets/landmark-sites.mjs --check` even in shallow clones.
 - Output: `assets/landmarks/<key>/<key>.glb` (Draco, one node per LOD) and
   `provenance.json`; `assets/landmarks/landmarks-build.json` has the stats.
 - Checks: `node scripts/assets/landmarks-check.mjs --out x.png <glb...>` (load
   check and lineup, GLTFLoader + DRACOLoader), and
   `node scripts/assets/landmarks-shots.mjs --out docs/landmarks` (BEFORE /
   AFTER in the real game renderer, identical cameras).
+
+Run `node scripts/assets/landmark-sites.mjs --current > /tmp/live-sites.json`
+to inspect the projection after the game loader applies the Eastside zones,
+including the North Avenue roadbed. Compare it with the stored sites before
+changing the model inputs. For example, the live projection places the Ponce
+City Market origin at 15.15 m while its GLB uses 3.98 m. The check pins both
+the authored bytes and the known live projection. If either changes, review
+the terrain, deck heights and model fit together before updating the hashes.
 
 Rebuild:
 
@@ -61,8 +70,8 @@ City Market) with `extras.lodDistance` (m): build a `THREE.LOD` from them.
 
 
 Heights: a building's walls run from `buildingSpan().base` (the lowest
-footprint ground less 0.5 m) to `top = ground + height`, the same as the
-generic extrusion and its collider. Windows are only placed where they are
+footprint ground less 0.5 m) to `top = ground + height`, using the
+archived terrain. Windows are only placed where they are
 above the local ground, so the downhill walls of the Telephone Factory Lofts
 show more floors than the uphill walls. Bridge structure follows
 `bridgeDeck()` on the OSM span of each deck.

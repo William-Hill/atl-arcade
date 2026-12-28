@@ -137,26 +137,33 @@ for (const p of PROFILES) {
         const vp = page.viewportSize();
         // The timeout already hid the hint. Wait for screen-controls' resize
         // listener to see landscape before requesting portrait again (#767).
-        await page.evaluate(() => {
-          window.__sawLandscape = false;
-          function resized() {
-            if (innerWidth <= innerHeight) return;
-            window.__sawLandscape = true;
-            window.removeEventListener("resize", resized);
-          }
-          window.addEventListener("resize", resized);
-        });
-        await page.setViewportSize({ width: vp.height, height: vp.width });
-        await page.waitForFunction(() => window.__sawLandscape && innerWidth > innerHeight);
+        const turnBack = async () => {
+          await page.evaluate(() => {
+            window.__sawLandscape = false;
+            function resized() {
+              if (innerWidth <= innerHeight) return;
+              window.__sawLandscape = true;
+              window.removeEventListener("resize", resized);
+            }
+            window.addEventListener("resize", resized);
+          });
+          await page.setViewportSize({ width: vp.height, height: vp.width });
+          await page.waitForFunction(() => window.__sawLandscape && innerWidth > innerHeight);
+          await expect(hint).toBeHidden();
+          await page.setViewportSize(vp);
+          await expect(hint).toBeVisible();
+        };
+        await turnBack();
+        // Tap before taking another screenshot. On a slow renderer a full
+        // capture and GPU restart can consume the hint's eight-second life.
+        await page.locator("#turn-hint button").tap();
         await expect(hint).toBeHidden();
-        await page.setViewportSize(vp);
-        await expect(hint).toBeVisible();
+        // A fresh turn after manual dismissal gives the screenshot its
+        // own interval and confirms OK does not suppress future hints.
+        await turnBack();
         await page.evaluate(() => (window.__atl.renderPaused = true));
         await page.screenshot({ path: `e2e/__screenshots__/phone-polish-turn-hint-${p.file}.png` });
         await page.evaluate(() => (window.__atl.renderPaused = false));
-        await expect(hint).toBeVisible();
-        await page.locator("#turn-hint button").tap();
-        await expect(hint).toBeHidden();
       }
 
       // A tap goes fullscreen, and a second tap goes back.

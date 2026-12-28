@@ -2,7 +2,7 @@
 // Usage: node scripts/zones/fault-recheck.mjs [output-directory]
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { createLevelEnv } from "../../src/level/ground.js";
 import { zone3Ways } from "../../src/level/geo/zone3/park.js";
 import { projectOnLine } from "../../src/playtest/trail-script.js";
@@ -67,7 +67,10 @@ export function junctionPass(level, env, tier, seed, name, decision, bank) {
     closest, largest, overlaps, bumps: crowd.bumps, cheers: walkers.cheers };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+// Early Node 24 releases need a fallback when a linked CLI is invoked.
+const mainModule = import.meta.main ?? (process.argv[1] && existsSync(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)));
+if (mainModule) await main();
 
 async function main() {
   const { level } = await import("./eastside-zone-6/geometry.mjs");

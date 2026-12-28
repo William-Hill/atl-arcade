@@ -9,7 +9,7 @@
 //
 // Run as a program, it writes the plans as JSON:
 //   node scripts/zones/ponce-krog-plans.mjs <file> [nia|marcus]
-import { writeFileSync } from "node:fs";
+import { writeFileSync, existsSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import baseline from "../../reports/eastside-baseline/replay.json" with { type: "json" };
 import { createLevelEnv } from "../../src/level/ground.js";
@@ -143,7 +143,10 @@ export function plans(skater = SKATER) {
 // The distance from Ponce City Market along the trail line, in meters.
 export const stationOf = ([x, , z]) => projectOnLine(TRAIL, x, z);
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Early Node 24 releases need a fallback when a linked CLI is invoked.
+const mainModule = import.meta.main ?? (process.argv[1] && existsSync(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)));
+if (mainModule) {
   const file = process.argv[2];
   if (!file) throw new Error("usage: node scripts/zones/ponce-krog-plans.mjs <file> [nia|marcus]");
   const skater = process.argv[3] ?? SKATER;

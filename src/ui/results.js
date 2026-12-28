@@ -8,6 +8,9 @@
 
 import { cardButtonLabel } from "../landmarks/story-card.js";
 import "./story-card.css";
+import { createRunCopy } from "./run-copy.js";
+import { LeaderboardClient } from "../leaderboard/client.js";
+import "./leaderboard.css";
 import { TOUR_BUTTON } from "./results-text.js";
 
 const MEDAL_NAMES = { gold: "Gold", silver: "Silver", bronze: "Bronze" };
@@ -31,7 +34,7 @@ export { TOUR_BUTTON };
 // calls `onCard(model, button)` (the story card view opens over the panel).
 // `busy()` is true while that view is open: Enter then does not replay.
 export const SPOTS_TITLE = "Spots claimed";
-export function createResults(parent, { title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
+export function createResults(parent, { level, storage = null, title = "", onReplay = () => {}, tracks = [], trackId = null, onTrack = () => {}, onTour = null, onCard = () => {}, busy = () => false } = {}) {
   const root = el("div", "results", parent);
   root.id = "results";
   root.hidden = true;
@@ -47,7 +50,8 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   const medal = el("div", "results-medal", card);
   medal.id = "results-medal";
 
-  const stats = el("dl", "results-stats", card);
+  const totals = el("div", "results-totals", card);
+  const stats = el("dl", "results-stats", totals);
   el("dt", "", stats, "Score");
   const score = el("dd", "", stats);
   score.id = "results-score";
@@ -97,6 +101,56 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
       e.stopPropagation();
       if (shown) onTour();
     });
+  }
+
+  const showCopy = createRunCopy(card, level);
+  // #21. Keep the primary actions above the scores on a short screen.
+  const jump = el("button", "results-top", totals, "Top 10 ↓");
+  jump.type = "button";
+  jump.setAttribute("aria-controls", "results-board");
+  const board = el("section", "results-board", card);
+  board.id = "results-board";
+  board.tabIndex = -1;
+  board.setAttribute("aria-labelledby", "results-board-title");
+  const headingRow = el("div", "results-board-head", board);
+  el("h3", "", headingRow, "Top 10").id = "results-board-title";
+  const scope = el("span", "", headingRow);
+  scope.setAttribute("role", "status");
+  const rows = el("ol", "", board);
+  jump.addEventListener("keydown", (e) => e.stopPropagation());
+  jump.addEventListener("click", () => {
+    board.focus({ preventScroll: true });
+    board.scrollIntoView({ block: "nearest" });
+  });
+
+  let client;
+  function renderBoard(entries, rank, source) {
+    scope.textContent = source + (rank ? " · #" + fmt(rank) : " · Outside top 10");
+    rows.replaceChildren();
+    for (const entry of entries) {
+      const row = el("li", "", rows);
+      el("span", "", row, "#" + entry.rank);
+      el("span", "", row, entry.initials);
+      el("strong", "", row, fmt(entry.score));
+      if (entry.rank === rank) row.setAttribute("aria-current", "true");
+    }
+  }
+
+  async function recordRun(result, skater) {
+    if (client?.level !== result.level) client = new LeaderboardClient({ level: result.level, storage });
+    const tag = skater === "nia" ? "NIA" : skater === "marcus" ? "MAR" : "ATL";
+    const submission = client.submit(tag, result.score);
+    // Local rankings are available before any network round trip.
+    renderBoard(client.local, client.localRank, client.storage ? "This device" : "This session");
+    const receipt = await submission;
+    if (receipt.offline || shown !== result) return;
+    const top = await client.fetchTop(receipt.rank);
+    if (top.offline || shown !== result) return;
+    // The board can change between POST and GET. Never attribute someone
+    // else's row to the player if the receipt no longer matches.
+    const row = top.entries[receipt.rank - 1];
+    if (receipt.qualifiedForBoard && (row?.initials !== tag || row.score !== result.score)) return;
+    renderBoard(top.entries, receipt.rank, "Online");
   }
 
   let shown = null;
@@ -159,8 +213,11 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
   return {
     // `cards` are the story card models of this run (src/landmarks/
     // story-card.js resultsCards()).
-    show(results, cards = []) {
+    show(results, cards = [], skater) {
+      if (shown) return;
       shown = results;
+      showCopy(results.score);
+      recordRun(results, skater);
       renderSpots(cards);
       root.dataset.medal = results.medal ?? "none";
       medal.textContent = results.medal ? `${MEDAL_NAMES[results.medal]} medal` : "No medal";
@@ -182,11 +239,13 @@ export function createResults(parent, { title = "", onReplay = () => {}, tracks 
         }),
       );
       root.hidden = false;
+      card.scrollTop = 0;
       document.body.classList.add("results-open");
       replay.focus({ preventScroll: true });
     },
     hide() {
       shown = null;
+      showCopy(null);
       root.hidden = true;
       document.body.classList.remove("results-open");
       if (document.activeElement === replay) replay.blur();

@@ -6045,3 +6045,29 @@ Run `node scripts/phone-memory-equivalence.mjs` after the build. All nine files 
 Check the unmodified 15-second `scripts/perf.mjs` phone benchmark with both looks and `docs/perf/budget.json`. Use `&residency=1&drawpack=1` on both sides, adding only `&leanphone=1` for the candidate. In local Chromium 153 on Metal, the control exceeded heap in both looks and PBR transfer limits. All three enabled passes met all standard caps. PBR heap fell from 127.6 to 70.1–78.2 MB and toon from 105.8 to 51.8–73.0 MB. PBR transfer fell from 4.48 to 3.87 MB before first frame and 13.53 to 12.32 MB overall, including 0.97 MB JS. Toon fell from 6.05 to 5.44 MB overall. PBR mean frame time was 16.7 ms off and 16.7–17.9 ms on, p95 16.7 ms off and 16.7–16.8 ms on. Toon mean and p95 held at 16.7 ms. These measurements cover phone emulation on a shared host. Physical phone performance remains unverified.
 
 A separate startup diagnostic collected garbage after 120 frames and asset readiness. Retained JS heap fell from 92.6 to 48.7 MiB for PBR and 86.3 to 41.5 MiB for toon. Buffer backing storage rose by about 2.4 MiB. Both sides had 45 walkers, 68 moving cars and 450 parked cars. PBR retained three near walkers plus 42 baked walkers with eight frames and 1,222,088 vertices. No collection was forced during the benchmark.
+
+## 2026-12-28 — Run links (#373)
+
+William approved one Vercel function with the existing static card as fallback.
+Copy run link on a completed timed run shares only the goal level ID and
+integer points (0–999,999,999). These are self-reported scores, never proof
+for a leaderboard. The public origin is fixed. Only BeltLine Eastside and
+the greybox practice plaza have labels. Invalid links use the original
+card and link home. The game root is unchanged.
+
+The same function serves crawler HTML and, with image=1, a JPEG made
+from the local logo card and font-independent lettering. Sharp moves
+from transitive development use to a pinned runtime dependency at the
+locked version for Vercel's Linux prebuild. No remote artwork or storage.
+Set RUN_SHARE_URL to the deployment origin for the preview check in
+e2e/run-share.spec.js. Without it the spec serves the handler locally.
+
+## 2026-12-27 — Per-level scores and submission integrity (#21)
+
+The default backend is the device. Timed results submit the banked score once to the resolved level's local top ten. Claim bonuses count toward the medal only. Tour and free skate have no timed submission. Tie order is the earlier run first, then insertion order. Store at most ten rows under `atl.leaderboard.<level>`. If storage is blocked, keep the current session's board in memory. Use the fixed avatar tags NIA, MAR and ATL. Collect no player names, email addresses or account identifiers. The score list sits below replay and Tour, with a keyboard and touch shortcut from the stats. Hide the touch overlay while the modal is open so it cannot intercept taps.
+
+Contract verified against `renderatl-rush` revision `848bda1`, `src/leaderboard/LeaderboardClient.js`. Reuse its score-only POST and top-ten GET on `/api/leaderboard`. Rush runs one board. A compatible Skate ATL server must scope both requests by `?level=<level>` and echo the level with its response. GET adds `limit=10`. POST sends only initials, score, consent false and source skate-atl. Use the dedicated build-time `VITE_SKATE_LEADERBOARD_API_BASE` only for that compatible service. Leave it unset in the default build. The client omits cookies and referrers. An error, timeout or incorrect response leaves the local board visible without resubmitting the run. Tests mock the remote contract. No actual server was used or deployed.
+
+Scores in localStorage are editable and have no competitive authority. Validate the format and reject unsafe integers, malformed tags and invalid dates. A public competitive board needs authoritative score validation, a level-bound replay or server-issued run proof, rate limits, deduplication and server timestamps before rollout. Do not use these client scores for prizes or verified rankings.
+
+Verification. 33 client and goal unit tests passed. The existing goals suite and new leaderboard checks passed all 11 Chromium Metal cases, including desktop, portrait and landscape replay, ten scores, keyboard, touch, single insertion and offline reload.

@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": { "api/run.js": { "includeFiles": "public/share/skate-atl-card-1200x630.jpg" } },
   "git": { "deploymentEnabled": false },
   "headers": [
     {

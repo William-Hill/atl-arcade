@@ -213,9 +213,18 @@ function overlapsAny(list, i, x, z, r) {
 // `ground` is the level ground sampler (see lineHeights). With it, the NPCs
 // stand on the ground of their line; without it, at the flat surface height
 // of the line (the tests).
-export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null } = {}) {
+export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null, freedomYield = false } = {}) {
   const rand = seededRandom(seed);
   const lines = crowdLines(level, { sidewalkLines: mix.sidewalk?.lines ?? 0 });
+  if (freedomYield) {
+    // The skatepark east entry joins a narrower path beside the Freedom connector.
+    const entry = level.strips.find(s => s.id === "zone3:skatepark:east-entry");
+    if (entry) for (const line of lines) {
+      if (line.kind === "path" && chainWidth([entry], line.kind, line.path.points, 0)) {
+        line.corner = projectOnLine(line.path.points, ...entry.points.at(-1)).s;
+      }
+    }
+  }
   if (ground) {
     for (const line of lines) {
       const ids = new Set(level.strips.filter((st) => st.kind === line.kind).map((st) => st.id));
@@ -370,6 +379,7 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, pr
       niaRadius: CROWD.niaRadius,
       lateralSpeed: CROWD.lateralSpeed,
       path: line.path,
+      corner: line.corner,
       passedLeft,
       passedRight,
     });

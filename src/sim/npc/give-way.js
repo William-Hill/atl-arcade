@@ -97,7 +97,7 @@ export function closestApproach(npc, nia, k = GIVE_WAY) {
 // changes its offset. Returns { target, want, side, room, t }: the line
 // offset to go to, the speed cap, the side (+1 is the + side of the line),
 // whether the spot clears Nia's line, and the time to the closest approach.
-export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed, path, passedLeft, passedRight }, k = GIVE_WAY) {
+export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed, path, corner, passedLeft, passedRight }, k = GIVE_WAY) {
   if (!nia) return null;
   const need = npc.radius + niaRadius + k.margin;
   if (Math.hypot(nia.x - npc.x, nia.z - npc.z) > k.reach + k.maxLook * (Math.hypot(nia.vx, nia.vz) + npc.speed) + need) return null;
@@ -112,23 +112,28 @@ export function giveWay(npc, nia, { maxOff, niaRadius, lateralSpeed, path, passe
     approach = closestApproach(npc, { ...nia, vx, vz }, k);
   }
   const { t, gap, cx, cz } = approach;
+  const along = Math.abs(nia.vx * npc.fx + nia.vz * npc.fz);
+  const across = Math.abs(nia.vx * -npc.fz + nia.vz * npc.fx);
+  const crossing = across > along;
   // A skater cuts inside a bend. Where a group barely fits next to the
   // centre line, start moving to the outside while there is time to cross.
-  if (path && maxOff < need && t > 0 && gap < need + maxOff && Math.abs(nia.vx * npc.fx + nia.vz * npc.fz) > 3) {
+  if (path && maxOff < need && t > 0 && gap < need + maxOff && along > 3) {
     const s = npc.s + npc.dir * npc.speed * t;
     const [x, z] = pathPoint(path, s);
     const [tx, tz] = pathTangent(path, s);
     const a = pathPoint(path, s - 7);
     const b = pathPoint(path, s + 7);
     const bend = ((a[1] + b[1]) / 2 - z) * tx - ((a[0] + b[0]) / 2 - x) * tz;
+    // At the sharp skatepark turn the outside lane crosses the connector.
+    // Brake on the approach instead of stepping across a crossing rider.
+    if (corner !== undefined && crossing && Math.abs(s - corner) < 7 && Math.abs(bend) > maxOff + need) {
+      return { target: npc.offset, want: 0, side: Math.sign(npc.offset) || npc.dir, room: false, t };
+    }
     const side = -Math.sign(bend);
     if (Math.abs(bend) > maxOff - npc.radius - niaRadius && Math.abs(side * maxOff - npc.offset) < lateralSpeed * t) {
       return { target: side * maxOff, want: npc.cruise, side, room: true, t };
     }
   }
-  const along = Math.abs(nia.vx * npc.fx + nia.vz * npc.fz);
-  const across = Math.abs(nia.vx * -npc.fz + nia.vz * npc.fx);
-  const crossing = across > along;
   const crossingRoom = crossing ? npc.cruise * k.crossingTime : 0;
   if (gap >= need + crossingRoom + (npc.yieldSide ? k.hold : 0)) return null;
   // A moving Nia who goes away from the NPC has passed it: the NPC does not

@@ -704,7 +704,10 @@ const npcSeed = seeds.crowd;
 const npcsOn = geo && params.get("npcs") !== "0";
 // stepCrowd is pure. Reuse the seeded start and its ground profiles on
 // reset, before parked and moving cars are added to the ground sampler.
-const initialCrowd = npcsOn ? createCrowd(level, { seed: npcSeed, ground: env.sampleGround }) : null;
+const initialCrowd = npcsOn ? createCrowd(level, {
+  seed: npcSeed, ground: env.sampleGround,
+  freedomYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone3") === "corner-yield",
+}) : null;
 let crowd = initialCrowd;
 const npcView = crowd ? createNpcView(crowd, { look }) : null;
 if (npcView) {

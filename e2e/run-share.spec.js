@@ -61,3 +61,26 @@ test("run preview HTML and JPEG", async ({ page, request, baseURL }) => {
     server?.close();
   }
 });
+
+test("the rink preview starts a new gated rink run without importing a score", async ({ page, baseURL }) => {
+  test.setTimeout(120000);
+  const server = createServer(handler).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const local = "http://127.0.0.1:" + server.address().port;
+    await page.goto(local + "/api/run?level=rink&score=1500");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", SITE + "/api/run?level=rink&score=1500&image=1");
+    expect(await page.locator("img").evaluate(img => img.naturalWidth)).toBe(1200);
+    const play = page.getByRole("link");
+    await expect(play).toHaveAttribute("href", "/?level=rink&rink=1");
+    // Vite and the local function live on different loopback ports.
+    await page.route(local + "/?level=rink&rink=1", route =>
+      route.fulfill({ status: 302, headers: { location: baseURL + "/" + new URL(route.request().url()).search } }));
+    await play.click();
+    await page.waitForFunction(() => window.__atl?.level.name === "rink" && window.__atl.ready, null, { timeout: 90000 });
+    expect(await page.evaluate(() => window.__atl.goals.json.score)).toBe(0);
+    expect(await page.evaluate(() => localStorage.getItem("atl.leaderboard.rink"))).toBeNull();
+  } finally {
+    server.close();
+  }
+});

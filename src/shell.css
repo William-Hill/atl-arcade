@@ -506,6 +506,27 @@ body.touch #minimap {
     margin: 0 auto;
   }
 }
+/* The rink has no minimap. Put dance goals under the skater selector,
+   leaving the feet visible when the player crosses the centre mark. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #hud-goals:has([data-goal="dances"]) {
+    top: calc(76px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    left: auto;
+    bottom: auto;
+    flex-direction: column;
+    align-items: flex-end;
+    visibility: visible;
+  }
+  #hud:has([data-goal="dances"]) .hud-met {
+    top: calc(250px + env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(12px + env(safe-area-inset-left));
+    right: auto;
+    margin: 0;
+    max-width: calc(100vw - 168px);
+  }
+}
 /* A phone in landscape: the HUD column is full to the stick, so the chips
    leave the score line. They stand in a column at the left of the minimap
    (the same size rule as #minimap), under the skater select and above the

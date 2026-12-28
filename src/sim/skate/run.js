@@ -99,7 +99,7 @@ export function stepRun(run, input, dt, env = FLAT_GROUND, skaterEnv = { grindab
     else if (prev.airFrom === "launch") judge(COMBO.rampAirPoints, "air", "Ramp Air");
     else if (prev.airFrom === "jump" || prev.airFrom === "grind") judge(COMBO.hopPoints, "air", "Hop");
   }
-  if (skater.justStyled) judge(skater.justStyled.points, "style", skater.justStyled.name, { dir: skater.justStyled.dir ?? null });
+  if (skater.justStyled) judge(skater.justStyled.points * (skaterEnv.styleMultiplier ?? 1), "style", skater.justStyled.name, { dir: skater.justStyled.dir ?? null });
   // A bail banks bailBank of the pending points at multiplier 1 (F7). It is
   // reported in `bailBanked`, not in `banked`: `banked` is a combo bank (the
   // combo callout, the cheer, and the landmark combo challenges read it).

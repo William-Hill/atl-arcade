@@ -15,6 +15,9 @@ export const GOAL_ROWS = [
   { key: "combo", short: "Combo" },
   { key: "cards", short: "Cards" },
   { key: "gap", short: "Gaps" },
+  { key: "dances", short: "Dances" },
+  { key: "variety", short: "Different" },
+  { key: "dancePoints", short: "Dance pts" },
 ];
 
 export const DONE_MARK = "✓";

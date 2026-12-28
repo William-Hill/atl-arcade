@@ -19,3 +19,17 @@ it("falls back without reflecting query values or the request host", async () =>
     expect(html).not.toMatch(/untrusted|private|script>|constructor|points on/);
   }
 });
+
+it("renders every level label and links the rink preview to its opt-in route", async () => {
+  for (const level of ["greybox", "beltline-eastside", "rink"]) {
+    const { url } = runLink(level, 123456789);
+    const bytes = await handler({ url: url + "&image=1" }, { setHeader() {}, end: body => body });
+    expect(bytes.subarray(0, 3).toString("hex")).toBe("ffd8ff");
+  }
+  const run = runLink("rink", 1500);
+  expect(run).toEqual({ name: "Rink Finale", url: "https://skate-atl.vercel.app/api/run?level=rink&score=1500" });
+  const html = await handler({ url: run.url, headers: { host: "untrusted.test" } }, { setHeader() {}, end: body => body });
+  expect(html).toContain('href="/?level=rink&amp;rink=1"');
+  expect(html).toContain("1,500 points on Rink Finale");
+  expect(html).not.toContain("untrusted");
+});

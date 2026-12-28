@@ -1,6 +1,14 @@
 #!/bin/bash
 # Build and audit the two desktop preview players entirely in a new directory.
 set -euo pipefail
+unset ATL_REPRODUCE_SKIN
+if [[ $# == 1 && $1 == --reproduce-20261227 ]]; then
+  export ATL_REPRODUCE_SKIN=20261227
+  echo "Reproducing the December 27 fit with historical linear sampling"
+elif [[ $# != 0 ]]; then
+  echo "Usage: bash scripts/blender/skin-preview.sh [--reproduce-20261227]" >&2
+  exit 2
+fi
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 stage=$(mktemp -d "${TMPDIR:-/tmp}/atl-skin.XXXXXXXX")

@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import draco3d from "draco3dgltf";
+import { poseTrack } from "./skin-track.js";
 import { Matrix4, Object3D } from "three";
 import { readGlb, writeGlb } from "../skater-clips-splice.mjs";
 
@@ -58,20 +59,14 @@ function dump() {
       const field = { rotation: "quaternion", translation: "position", scale: "scale" }[channel.getTargetPath()];
       if (!field) throw new Error("Unexpected animation channel");
       const object = nodes.get(channel.getTargetNode())[field];
-      const key = (i) => object.clone().fromArray(values.getElement(i, []));
       if (field === "scale") {
         for (const value of values.getArray()) manifest.maxScaleDeviation = Math.max(manifest.maxScaleDeviation, Math.abs(1 - value));
       }
-      let index = 0;
-      return { times, apply(t) {
-        while (index + 1 < times.length && times[index + 1] <= t) index++;
-        object.copy(key(index));
-        if (field === "quaternion") object.normalize();
-        if (index + 1 >= times.length || t <= times[index]) return;
-        const alpha = (t - times[index]) / (times[index + 1] - times[index]);
-        if (field === "quaternion") object.slerp(key(index + 1).normalize(), alpha);
-        else object.lerp(key(index + 1), alpha);
-      } };
+      const mode = sampler.getInterpolation();
+      // The reviewed December 27 transfers used linear sampling for STEP.
+      // Only the explicit historical reproduction command requests that fit.
+      const historical = process.env.ATL_REPRODUCE_SKIN === "20261227";
+      return poseTrack(object, times, values, historical && mode === "STEP" ? "LINEAR" : mode);
     });
     const start = Math.min(...tracks.map((t) => t.times[0]));
     const end = Math.max(...tracks.map((t) => t.times.at(-1)));

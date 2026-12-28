@@ -52,10 +52,16 @@ with NumPy and SciPy. The two Blender paths below match the recorded run.
 ```sh
 BLENDER="/Applications/Blender 5.3.app/Contents/MacOS/Blender" \
 RIG_BLENDER="/Applications/Blender.app/Contents/MacOS/Blender" \
-bash scripts/blender/skin-preview.sh
+bash scripts/blender/skin-preview.sh --reproduce-20261227
 
 E2E_PORT=5873 node_modules/.bin/playwright test -c playwright.metal.config.js --workers=1 e2e/skin-preview.spec.js
 ```
+
+The December 27 fitter interpolated STEP keys between poses. The reproduction
+option preserves that historical input to the solver. Playback and Blender
+validation use the original clip interpolation. Omit the option for new fits
+to hold each STEP key until its successor. Audit those new weights separately
+before replacing a transfer or its recorded hashes.
 
 The script prints its temporary directory. Inspect `fitted/<player>/strain.json`
 and `fitted/<player>/decoded/strain.json` there. It writes the transfers

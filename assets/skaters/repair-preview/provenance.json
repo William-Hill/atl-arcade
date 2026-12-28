@@ -1,6 +1,7 @@
 {
   "date": "2026-12-27",
-  "tool": "scripts/blender/skin-preview.sh with Node 26.5.0, Three.js 0.186.1, glTF Transform 4.5.1, Draco, Meshoptimizer 1.3.0, sharp 0.35.5, Python 3.14, NumPy 2.4.4, SciPy 1.18.0, Apple clang and Blender 5.3 / 5.2.4",
+  "tool": "scripts/blender/skin-preview.sh --reproduce-20261227 with Node 26.5.0, Three.js 0.186.1, glTF Transform 4.5.1, Draco, Meshoptimizer 1.3.0, sharp 0.35.5, Python 3.14, NumPy 2.4.4, SciPy 1.18.0, Apple clang and Blender 5.3 / 5.2.4",
+  "fit_sampling": "December 27 fitting matrices blended STEP channels. Playback retains the authored interpolation. New fits hold STEP keys.",
   "prompt": "Preserve the existing players, geometry, facial targets, skates and clip timing. Align response elbows, reduce cloth stretch, smooth shoulders, correct three Marcus leg twists, and check both staged desktop players against the original gates.",
   "credits": "Codex procedural adjustments on the original Skate ATL players. Nia and Marcus retain their approved source credits in the linked provenance records. No new third-party animation, generated media or paid credits.",
   "input_revision": "3021d0e66e493858fdc10e5c042fe2c9007f9fa9",

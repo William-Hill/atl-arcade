@@ -1,4 +1,4 @@
-import { residency } from "./phone-streaming.js";
+import { residency, tourBudget } from "./phone-streaming.js";
 import { budgetPlugin } from "./stream-budget.js";
 // Three.js loading and clean-up of repeated package arrivals (#475). The
 // states, the timeout and the retry are in approach-loader.js (pure).
@@ -80,7 +80,10 @@ export function tracedAttach(attach) {
   return (entry, art) => {
     const id = art.userData.activationId ?? entry.id;
     activationTrace.start(id, "attach");
-    activationTrace.block(id, "attach", () => attach(entry, art));
+    activationTrace.block(id, "attach", () => {
+      tourBudget?.pack(art);
+      attach(entry, art);
+    });
     activationTrace.end(id, "attach");
   };
 }

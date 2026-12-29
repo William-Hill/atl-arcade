@@ -183,7 +183,9 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const leanRequested = params.get("leanphone") === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
+const tourRequested = params.get("tourbudget") === "1" && params.get("view") !== "iso" &&
+  lookFor(paramFor("look", params, savedSettings)) === "pbr";
+const leanRequested = (params.get("leanphone") ?? (tourRequested ? "1" : null)) === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
 const compactTransfer = leanRequested && qualityFor(qualityParam, null, deviceFacts) === "phone";
 const trickPreview = params.get("trickpreview") === "1";
 const playerVariant = { small: smallSkater, compact: compactTransfer, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
@@ -498,7 +500,10 @@ const env = createLevelEnv(level, { surfaceIndex, props: levelPropsOn, placed: p
 const phoneResidency = useResidency(params, eastsidePhoto, quality) && typeof createImageBitmap === "function"
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
-setPhoneStreaming(phoneResidency);
+const tour = tourRequested && eastsidePhoto && quality === "phone" && !tier.shadows && !farTerrain
+  ? (await import("./render/tour-budget.js")).createTourBudget()
+  : null;
+setPhoneStreaming(phoneResidency, tour);
 const skaterEnv = createSkaterEnv(level, env.grindables);
 const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
@@ -545,7 +550,7 @@ const defer = {
 const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : level.rink
   ? (await import("./render/rink.js")).createRinkView(level)
   : createLevelView(level);
-const phoneDraw = params.get("drawpack") === "1" && eastsidePhoto && quality === "phone" && !farTerrain && params.get("view") !== "iso"
+const phoneDraw = (params.get("drawpack") ?? (tour && "1")) === "1" && eastsidePhoto && quality === "phone" && !farTerrain && params.get("view") !== "iso"
   ? (await import("./render/phone-draw.js")).createPhoneDraw(levelView.root, { triangles: params.get("trianglepack") !== "0" && !tier.shadows })
   : null;
 scene.add(levelView.root);

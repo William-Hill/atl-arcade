@@ -487,7 +487,10 @@ function release(state, p) {
   p.with = -1;
   p.cheer = 0;
   p.yieldSide = 0;
-  if (state.pathYield) p.stepSpeed = null;
+  if (state.pathYield) {
+    p.stepSpeed = null;
+    p.stopPass = null;
+  }
 }
 
 // A group can walk abreast on the shoulder. When it narrows, follow
@@ -789,19 +792,21 @@ function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
   const rider = state.player;
   const g = p.goal;
   const gap = nia && Math.abs(p.y - nia[1]) < 1 ? Math.hypot(rider.x - p.x, rider.z - p.z) : Infinity;
-  // Braking cuts the velocity used by pathPass. Hold an already claimed
-  // shoulder until the rider restarts, rolls clear or leaves the walkway.
-  if (p.yieldSide && playerSpeed <= 1 && gap < PEDS.giveWay) return;
-  const near = playerSpeed > 1 && gap < PEDS.trailLook;
-  if (!near && p.x === g.x && p.z === g.z) {
+  // Preserve the target through braking, even if the previous step
+  // was blocked. A passenger must finish moving out of the lane.
+  const committed = p.stopPass && playerSpeed <= 1 && gap < PEDS.giveWay;
+  const near = playerSpeed > 0 && gap < PEDS.trailLook;
+  if (!committed && !near && p.x === g.x && p.z === g.z) {
     p.yieldSide = 0;
+    p.stopPass = null;
     return;
   }
   const [tx, tz] = pathTangent(route.path, g.s);
   const [cx, cz] = pathPoint(route.path, g.s);
   const offset = (p.z - cz) * tx - (p.x - cx) * tz;
-  const pass = near
-    && pathPass(state, { ...p, s: g.s, offset }, route, playerSpeed);
+  const pass = committed ? p.stopPass : near
+    ? pathPass(state, { ...p, s: g.s, offset }, route, playerSpeed) : null;
+  p.stopPass = pass;
   p.yieldSide = pass?.side ?? 0;
 
   const [x, z] = pass ? pathOffsetPoint(route.path, g.s, pass.target) : [g.x, g.z];

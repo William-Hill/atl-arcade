@@ -157,8 +157,10 @@ it("batches facade tiles only on tour and follows replacement, build-in and came
       }
       const batch = root.getObjectByName("building-drawpack");
       expect(batch.material).toBe(a.material);
+      expect(draw.info.buildings.tiles).toBe(2);
       const indices = () => {
         draw.update(camera);
+        expect(draw.info.buildings.triangles).toBe(batch.geometry.drawRange.count / 3);
         return [...batch.geometry.index.array.slice(0, batch.geometry.drawRange.count)];
       };
       expect(indices()).toEqual([0,1,2,6,7,8]);

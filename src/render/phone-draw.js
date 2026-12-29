@@ -66,6 +66,7 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   // the original objects for the overlay replacement and build-in controls.
   const walls = packTiles(root, "building", triangles);
   if (!walls) return ground;
+  ground.info.buildings = walls.info;
   return {
     info: ground.info,
     update(camera, target, crowd, trim = triangles) {

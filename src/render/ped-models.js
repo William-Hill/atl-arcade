@@ -89,7 +89,7 @@ export function poseClip(pose) {
 // `crowd` (the walker pool size, needs WEBGL_multi_draw) draws the other
 // walkers as baked people too; figureSkip then hides every instanced figure
 // of peds-view.js, also while the GLBs load (unless they fail).
-export function createPedModels({ compact = false, prepare = null, count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
+export function createPedModels({ retainParser = true, compact = false, prepare = null, count = PED_MODEL_COUNT.high, urls = PED_MODEL_URLS, after = null, crowd = 0, crowdFrames = CROWD_FRAMES, variants = PED_VARIANTS, variantUrls = PED_VARIANT_URLS } = {}) {
   const group = new THREE.Group();
   group.name = "ped-models";
   const skip = new Set();
@@ -135,7 +135,9 @@ export function createPedModels({ compact = false, prepare = null, count = PED_M
       Promise.all([
         ...Object.entries(urls).map(async ([k, u]) => {
           const bytes = compact && urls === PED_MODEL_URLS ? await phoneModelBytes(u, () => null) : null;
-          gltfs[k] = bytes ? await loader.parseAsync(bytes, THREE.LoaderUtils.extractUrlBase(u)) : await loader.loadAsync(u);
+          const model = bytes ? await loader.parseAsync(bytes, THREE.LoaderUtils.extractUrlBase(u)) : await loader.loadAsync(u);
+          // Crowd baking and rig cloning only use these two fields.
+          gltfs[k] = retainParser ? model : { scene: model.scene, animations: model.animations };
         }),
         // A variant that fails to load leaves its walkers in the person's
         // own texture.

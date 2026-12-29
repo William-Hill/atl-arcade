@@ -98,8 +98,16 @@ function packTiles(root, family, triangles) {
     geometry.setAttribute(name, merged);
   }
   let offset = 0;
+  const fast = !!tourBudget?.batch;
   const tiles = sources.map((object) => {
     const tile = { object, z: 0, base: offset, blocks: triangles ? (tourBudget ? tourBudget.bounds(object.geometry, BLOCK) : blocksFor(object.geometry)) : null };
+    // A fully accepted static block already at its previous offset
+    // still has exactly the same rebased indices, even as the eye moves.
+    if (fast) {
+      tile.at = new Int32Array(Math.ceil(object.geometry.index.count / BLOCK)).fill(-1);
+      tile.version = object.geometry.index.version;
+      tile.frame = -1;
+    }
     offset += object.geometry.attributes.position.count;
     return tile;
   });
@@ -122,7 +130,9 @@ function packTiles(root, family, triangles) {
   const center = new THREE.Vector4(), visible = [];
   const box = new THREE.Box3();
   const opaqueOrder = (a, b) => a.z - b.z || a.object.id - b.object.id;
+  let frame = 0;
   function update(camera, target, crowd, trim = triangles) {
+    frame++;
     if (walkers) info.crowd = walkers(trim ? crowd : null, camera, target);
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const planes = frustum.planes;
@@ -140,11 +150,20 @@ function packTiles(root, family, triangles) {
     }
     visible.sort(opaqueOrder);
     let count = 0;
-    for (const { object, base, blocks } of visible) {
+    let dirty = fast ? Infinity : 0, limit = 0;
+    for (const tile of visible) {
+      const { object, base, blocks, at } = tile;
       const src = object.geometry.index.array;
       if (!trim || !blocks || object.userData.moving) {
+        dirty = Math.min(dirty, count);
         for (let i = 0; i < src.length; i++) output[count++] = base + src[i];
+        limit = count;
         continue;
+      }
+      if (fast) {
+        if (tile.frame !== frame - 1 || tile.version !== object.geometry.index.version) at.fill(-1);
+        tile.frame = frame;
+        tile.version = object.geometry.index.version;
       }
       const v = object.geometry.attributes.position.array;
       const compact = blocks instanceof Float32Array;
@@ -155,9 +174,19 @@ function packTiles(root, family, triangles) {
           box.max.fromArray(blocks, i * 6 + 3);
         }
         const mask = clipPlanes(compact ? box : blocks[i].box, planes);
+        if (fast) {
+          const previous = at[i];
+          at[i] = mask === 0 ? count : -1;
+          if (mask === 0 && previous === count) {
+            count += end - start;
+            continue;
+          }
+        }
         if (mask < 0) continue;
         if (mask === 0) {
+          dirty = Math.min(dirty, count);
           for (let i = start; i < end; i++) output[count++] = base + src[i];
+          limit = count;
           continue;
         }
         triangles: for (let i = start; i < end; i += 3) {
@@ -168,6 +197,14 @@ function packTiles(root, family, triangles) {
             const plane = planes[31 - Math.clz32(bits & -bits)];
             if (outside(plane, v, 3 * a) && outside(plane, v, 3 * b) && outside(plane, v, 3 * c)) continue triangles;
           }
+          if (fast) {
+            if (output[count] === base + a && output[count + 1] === base + b && output[count + 2] === base + c) {
+              count += 3;
+              continue;
+            }
+            dirty = Math.min(dirty, count);
+            limit = count + 3;
+          }
           output[count++] = base + a;
           output[count++] = base + b;
           output[count++] = base + c;
@@ -177,9 +214,14 @@ function packTiles(root, family, triangles) {
     geometry.setDrawRange(0, count);
     batch.visible = count > 0;
     info.triangles = count / 3;
-    if (count) {
+    if (count && dirty < count) {
+      // A previous update may not have reached WebGL yet.
+      if (fast) for (const range of index.updateRanges) {
+        dirty = Math.min(dirty, range.start);
+        limit = Math.max(limit, range.start + range.count);
+      }
       index.clearUpdateRanges();
-      index.addUpdateRange(0, count);
+      index.addUpdateRange(fast ? dirty : 0, fast ? limit - dirty : count);
       index.needsUpdate = true;
     }
   }

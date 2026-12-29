@@ -83,7 +83,7 @@ function misses(ax, ay, bx, by, cx, cy) {
 
 // Outcodes use homogeneous clip space. Only a common rejecting plane
 // suffices. In particular, keep triangles that straddle the camera.
-export function createTourBudget() {
+export function createTourBudget({ batch = false } = {}) {
 
   // Tile positions are Float32. Store their exact extrema without a
   // persistent Box3, two Vector3s and a range object per 48 triangles.
@@ -108,6 +108,20 @@ export function createTourBudget() {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
     let output;
+    // Static package geometry. Reuse only an exact projection, including
+    // the sample grid and both attribute versions. Keep Float64 precision.
+    const last = batch ? new Matrix4() : null;
+    let width, height, posVersion, srcVersion, saved, savedCount;
+    function submit(array, n) {
+      if (n === src.length) return;
+      g.setDrawRange(0, n);
+      if (n && array !== src) {
+        index.array = array;
+        index.clearUpdateRanges();
+        index.addUpdateRange(0, n);
+        index.needsUpdate = true;
+      }
+    }
     object.onBeforeRender = (renderer, scene, camera) => {
       if (!camera.isPerspectiveCamera) return;
       const e = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -115,6 +129,19 @@ export function createTourBudget() {
       const t = renderer?.getRenderTarget();
       const v = t?.viewport;
       const single = t?.samples === 0 && v && !v.x && !v.y && v.z === t.width && v.w === t.height;
+      if (last) {
+        const w = single ? t.width : -1, h = single ? t.height : -1;
+        if (saved && width === w && height === h && posVersion === p.version &&
+            srcVersion === index.version && last.equals(matrix)) {
+          submit(saved, savedCount);
+          return;
+        }
+        last.copy(matrix);
+        width = w;
+        height = h;
+        posVersion = p.version;
+        srcVersion = index.version;
+      }
       if (codes.length < p.count) {
         codes = new Uint8Array(p.count);
         cols = new Float32Array(p.count);
@@ -133,25 +160,32 @@ export function createTourBudget() {
         } else cols[i] = -1;
         codes[i] = (X < -w) | (X > w) << 1 | (Y < -w) << 2 | (Y > w) << 3 | (Z < -w) << 4 | (Z > w) << 5;
       }
-      output ??= new src.constructor(src.length);
+      // A retained prefix needs only a draw range. Materialize the
+      // compact index at the first surviving face beyond a hole.
+      let prefix = batch;
+      if (!prefix) output ??= new src.constructor(src.length);
       let n = 0;
       for (let i = 0; i < src.length; i += 3) {
         const a = src[i], b = src[i+1], c = src[i+2];
         if (codes[a] & codes[b] & codes[c]) continue;
         if (cols[a] !== -1 && cols[b] !== -1 && cols[c] !== -1 &&
             misses(cols[a], rows[a], cols[b], rows[b], cols[c], rows[c])) continue;
+        if (prefix) {
+          if (i === n) {
+            n += 3;
+            continue;
+          }
+          prefix = false;
+          output ??= new src.constructor(src.length);
+          output.set(src.subarray(0, n));
+        }
         output[n++] = a;
         output[n++] = b;
         output[n++] = c;
       }
-      if (n === src.length) return;
-      g.setDrawRange(0, n);
-      if (n) {
-        index.array = output;
-        index.clearUpdateRanges();
-        index.addUpdateRange(0, n);
-        index.needsUpdate = true;
-      }
+      saved = prefix ? src : output;
+      savedCount = n;
+      submit(saved, n);
     };
     object.onAfterRender = () => {
       g.setDrawRange(0, Infinity);
@@ -159,6 +193,8 @@ export function createTourBudget() {
         index.array = src;
         index.clearUpdateRanges();
         index.needsUpdate = true;
+        // Account only for our own temporary swap and restore.
+        if (last) srcVersion += 2;
       }
     };
   }
@@ -205,5 +241,5 @@ export function createTourBudget() {
     }
     for (const mesh of other) trim(mesh);
   }
-  return { pack, bounds };
+  return { pack, bounds, batch };
 }

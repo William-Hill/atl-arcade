@@ -1,5 +1,6 @@
+import { Scene, PerspectiveCamera } from "three";
 import { describe, expect, it, vi } from "vitest";
-import { PBR_GRADE_GLSL, createLitePost, creaseInk, disposeComposer, halftoneRadius, keepShadowMap, syncComposerSize } from "./post.js";
+import { PBR_GRADE_GLSL, createPost, createLitePost, creaseInk, disposeComposer, halftoneRadius, keepShadowMap, syncComposerSize } from "./post.js";
 import { setPostToggles } from "./post-toggles.js";
 import { GRADE_PIVOT } from "./pbr-palette.js";
 
@@ -137,5 +138,32 @@ describe("PBR_GRADE_GLSL", () => {
     expect(lines[0]).toBe("#ifndef PBR_GRADE_FN");
     expect(lines[1]).toBe("#define PBR_GRADE_FN");
     expect(lines.at(-1)).toBe("#endif");
+  });
+});
+
+describe("full-resolution post targets (#831)", () => {
+  it.each([["pbr", true], ["pbr", false], ["toon", true]])("keeps the scene samples and depth for %s, resolveScene=%s", (look, resolveScene) => {
+    let size = 800;
+    const renderer = { getDrawingBufferSize: v => v.set(size, 600), getPixelRatio: () => 1 };
+    const post = createPost(renderer, new Scene(), new PerspectiveCamera(), { look, resolveScene });
+    const target = post.sceneTarget;
+    const disposed = vi.fn();
+    target.addEventListener("dispose", disposed);
+    expect(target.samples).toBe(4);
+    if (look === "pbr") expect(target.depthTexture).toBeTruthy();
+    const split = look === "pbr" && resolveScene;
+    for (const buffer of [post.composer.readBuffer, post.composer.writeBuffer]) {
+      expect(buffer.samples).toBe(split ? 0 : 4);
+      expect(buffer.depthBuffer).toBe(!split);
+    }
+    post.composer.swapBuffers();
+    if (split) expect(post.sceneTarget).toBe(target);
+    size = 1024;
+    post.setSize();
+    expect(target.width).toBe(1024);
+    expect(post.composer.readBuffer.width).toBe(1024);
+    disposed.mockClear();
+    post.dispose();
+    expect(disposed).toHaveBeenCalledOnce();
   });
 });

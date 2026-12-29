@@ -219,7 +219,7 @@ function triangleSurface({ a, ux, uy, uz, vx, vy, vz, inv, normal }, x, z) {
 // The phone samplers use different obstacles and street shapes, but
 // identical skate surfaces. Keep one immutable grid of plane coefficients.
 // Float64 preserves the arithmetic of groundTriangle and triangleSurface.
-export function createSurfaceIndex(level, cell = GEO_CELL) {
+export function createSurfaceIndex(level, cell = GEO_CELL, { compact = false } = {}) {
   const cells = new Map(),
     ids = [];
   const surfaces = level.skateSurfaces ?? [];
@@ -283,7 +283,10 @@ export function createSurfaceIndex(level, cell = GEO_CELL) {
     const j = winning + 10;
     return { height, id: ids[winning / stride], normal: [p[j], p[j + 1], p[j + 2]] };
   }
-  return { sample, keys: () => cells.keys(), count: ids.length, cell, surfaces };
+  const index = { sample, keys: () => cells.keys(), count: ids.length, cell, surfaces };
+  // Street and walker levels are shallow copies of the same terrain.
+  if (compact) index.sharedTerrain = { grid: level.terrain, sampler: terrainOf(level) };
+  return index;
 }
 
 // `obstacles` are solid circles { id, c: [x, z], r, top, glance }, for example the
@@ -292,24 +295,43 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
   const shared = surfaceIndex?.surfaces === level.skateSurfaces && surfaceIndex?.cell === cell ? surfaceIndex : null;
   const shapes = [...geoShapes(level, { skipSurfaces: Boolean(shared) }), ...obstacles];
   const grid = new Map();
+  const compact = shared?.sharedTerrain;
+  const indexedShapes = compact ? shapes : null;
+  const boxes = compact ? new Float64Array(shapes.length * 4) : null;
+  let slots = 0;
   // Each grid entry keeps its shape box: a point outside the box skips the
   // shape test (the ring test, the deck height) at once (#189).
-  for (const s of shapes) {
+  for (let i = 0; i < shapes.length; i++) {
+    const s = shapes[i];
     const box = shapeBox(s);
-    const entry = { s, ...box };
+    const entry = compact ? i : { s, ...box };
+    if (compact) boxes.set([box.minX, box.maxX, box.minZ, box.maxZ], i * 4);
     for (let ix = Math.floor(box.minX / cell); ix <= Math.floor(box.maxX / cell); ix += 1) {
       for (let iz = Math.floor(box.minZ / cell); iz <= Math.floor(box.maxZ / cell); iz += 1) {
         const k = cellKey(ix, iz);
         let list = grid.get(k);
         if (!list) grid.set(k, (list = []));
         list.push(entry);
+        slots++;
       }
+    }
+  }
+  // A sparse cell maps to [count, ...shape indices] in a single buffer.
+  // Preserve insertion order for ties and use doubles for the box tests.
+  const packed = compact ? new Uint32Array(slots + grid.size) : null;
+  if (packed) {
+    let cursor = 0;
+    for (const [key, list] of grid) {
+      grid.set(key, cursor);
+      packed[cursor++] = list.length;
+      packed.set(list, cursor);
+      cursor += list.length;
     }
   }
   const { minX, maxX, minZ, maxZ } = level.bounds;
   const groundTop = level.surfaces?.ground ?? 0;
 
-  const terrain = terrainOf(level);
+  const terrain = compact && compact.grid === level.terrain ? compact.sampler : terrainOf(level);
 
   function sampleGround(x, z, y = Infinity) {
     if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
@@ -322,9 +344,11 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
     if (shared) best = shared.sample(key, x, z, best);
     const list = grid.get(key);
     let ramp = null;
-    if (list) {
-      for (const e of list) {
-        const s = e.s;
+    if (list !== undefined) {
+      const count = packed ? packed[list] : list.length;
+      for (let i = 0; i < count; i++) {
+        const e = packed ? packed[list + 1 + i] : list[i];
+        const s = packed ? indexedShapes[e] : e.s;
         if (s.triangle) {
           const surface = triangleSurface(s.triangle, x, z);
           if (surface && surface.height > best.height) best = { ...surface, id: s.id };
@@ -336,7 +360,10 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
           if (r) ramp = { height: r.height + t, normal: r.normal, id: s.id, top: s.ramp.h0 + t };
           continue;
         }
-        if (x < e.minX || x > e.maxX || z < e.minZ || z > e.maxZ) continue;
+        if (packed) {
+          const j = 4 * e;
+          if (x < boxes[j] || x > boxes[j + 1] || z < boxes[j + 2] || z > boxes[j + 3]) continue;
+        } else if (x < e.minX || x > e.maxX || z < e.minZ || z > e.maxZ) continue;
         if (s.deck) {
           // The deck height walks the whole bridge line: test the segment
           // first, and the normal only for a deck that wins.

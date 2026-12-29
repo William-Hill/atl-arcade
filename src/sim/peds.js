@@ -16,7 +16,7 @@
 
 import { SKATER_BODIES, skateFor } from "./skate/body.js";
 import { chainStrips, projectOnLine } from "../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent, samplePathPose } from "./npc/path.js";
 import { CROWD, seededRandom } from "./npc/crowd.js";
 import { closestApproach, giveWay, niaMotion } from "./npc/give-way.js";
 import { sidewalkLayout, piecePoints } from "../level/geo/curbs.js";
@@ -420,6 +420,10 @@ function placePed(state, p) {
   const r = state.routes[p.route];
   const [x, z] = pathOffsetPoint(r.path, p.s, p.offset);
   const [tx, tz] = pathTangent(r.path, p.s);
+  acceptPose(state, p, x, z, tx, tz);
+}
+
+function acceptPose(state, p, x, z, tx, tz) {
   p.x = x;
   p.z = z;
   p.fx = tx * p.dir;
@@ -649,10 +653,16 @@ function spawn(state, p, rMin, rMax) {
   return false;
 }
 
-function propIndex(obstacles) {
+// Eastside fits well inside 65,536 cells on either axis. Numeric keys
+// avoid building nine short strings for every proximity query.
+function propKey(ix, iz, numeric) {
+  return numeric ? ix * 65536 + iz : `${ix},${iz}`;
+}
+
+function propIndex(obstacles, numeric) {
   const grid = new Map();
   for (const o of obstacles) {
-    const k = `${Math.floor(o.c[0] / 8)},${Math.floor(o.c[1] / 8)}`;
+    const k = propKey(Math.floor(o.c[0] / 8), Math.floor(o.c[1] / 8), numeric);
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k).push({ x: o.c[0], z: o.c[1], r: o.r });
   }
@@ -671,17 +681,18 @@ export function createPeds(level, options) {
 // A restart reuses the city layout and gives each new run its own walkers
 // and place occupancy. Rebuilding these indexes looks up thousands of
 // ground points even when the level and props are the same.
-export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, lakeYield = false, pathYield = false, surfaceIndex = null } = {}) {
+export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, lakeYield = false, pathYield = false, reusePath = false, surfaceIndex = null } = {}) {
   const built = pedRoutes(level, { fronts, surfaceIndex });
   // Require two shared points to exclude branches that meet Lake Avenue at a corner.
   const lake = lakeYield && level.strips?.find(s => s.id === "w742982443");
   const route = lake && built.routes.find(r => r.kind === "sidewalk"
     && r.path.points.filter(([x, z]) => lake.points.some(([u, v]) => x === u && z === v)).length >= 2);
   const places = pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs });
-  const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)));
+  const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)), reusePath);
   return () => {
     const state = spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });
     if (pathYield) state.pathYield = true;
+    if (reusePath) state.reusePath = true;
     if (route) state.lake = { route, room: lake.width / 2 - PEDS.radius };
     return state;
   };
@@ -729,6 +740,7 @@ function scatter(state) {
 // The things a walker steps around near (x, z): the other walkers, the
 // street props, Nia, and the others (the crowd, the NPC skaters, in
 // state.movers).
+const noProps = [];
 function forEachNear(state, p, nia, fn) {
   const reach = PEDS.look + 1;
   gridNear(state.grid, p.x, p.z, reach, (o) => {
@@ -738,7 +750,7 @@ function forEachNear(state, p, nia, fn) {
   });
   const ix = Math.floor(p.x / 8);
   const iz = Math.floor(p.z / 8);
-  for (let a = ix - 1; a <= ix + 1; a += 1) for (let b = iz - 1; b <= iz + 1; b += 1) for (const o of state.props.get(`${a},${b}`) ?? []) fn(o.x, o.z, o.r, null);
+  for (let a = ix - 1; a <= ix + 1; a += 1) for (let b = iz - 1; b <= iz + 1; b += 1) for (const o of state.props.get(propKey(a, b, state.reusePath)) ?? noProps) fn(o.x, o.z, o.r, null);
   gridNear(state.movers, p.x, p.z, reach + 3, (o) => {
     if (!o.nia && Math.abs(o.x - p.x) <= reach + 3 && Math.abs(o.z - p.z) <= reach + 3) fn(o.x, o.z, o.r, null);
   });
@@ -939,7 +951,7 @@ function propAhead(state, p) {
   let nearest = Infinity;
   for (let a = ix - 1; a <= ix + 1; a += 1) {
     for (let b = iz - 1; b <= iz + 1; b += 1) {
-      for (const o of state.props.get(`${a},${b}`) ?? []) {
+      for (const o of state.props.get(propKey(a, b, state.reusePath)) ?? noProps) {
         const dx = o.x - p.x;
         const dz = o.z - p.z;
         const fwd = dx * p.fx + dz * p.fz;
@@ -965,7 +977,7 @@ function hitsProp(state, x, z, fx, fz) {
   const iz = Math.floor(z / 8);
   for (let a = ix - 1; a <= ix + 1; a += 1) {
     for (let b = iz - 1; b <= iz + 1; b += 1) {
-      for (const o of state.props.get(`${a},${b}`) ?? []) {
+      for (const o of state.props.get(propKey(a, b, state.reusePath)) ?? noProps) {
         const need = PEDS.radius + o.r;
         const d2 = (o.x - x) ** 2 + (o.z - z) ** 2;
         if (d2 < need * need && d2 < (o.x - fx) ** 2 + (o.z - fz) ** 2) return true;
@@ -1188,6 +1200,7 @@ export function entranceRoom(state, p, crossing) {
 // `far` is the list of far-step bands; an empty list turns the far-step off
 // (the tests and the bench compare the two).
 export function stepPeds(state, dt, { focus = null, nia = null, others = [], banked = 0, probe = null, far = PEDS.far } = {}) {
+  const pose = state.reusePath ? [0, 0, 0, 0] : null;
   probe?.begin();
   state.probe = probe;
   state.time += dt;
@@ -1403,7 +1416,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const end = closed || s < 0.5 || s > route.path.length - 0.5;
     if (closed) s = p.s;
     else if (end) s = clamp(s, 0.5, route.path.length - 0.5);
-    let [nx, nz] = pathOffsetPoint(route.path, s, offset);
+    const point = pose ? samplePathPose(route.path, s, offset, pose) : pathOffsetPoint(route.path, s, offset);
+    let nx = point[0], nz = point[1];
     // Make a little room along the shoulder if another walker occupies
     // the intended step. The same terrain and collision checks still apply.
     if (pass && p.stuck > 0 && Math.abs(p.offset) < PEDS.trailClear
@@ -1412,7 +1426,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       if (back >= 0.5 && back <= route.path.length - 0.5 && routeOpen(state.built, route, back)) {
         s = back;
         offset = p.offset;
-        [nx, nz] = pathOffsetPoint(route.path, s, offset);
+        [nx, nz] = pose ? samplePathPose(route.path, s, offset, pose) : pathOffsetPoint(route.path, s, offset);
       }
     }
     const s0 = p.s;
@@ -1435,7 +1449,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       p.offset = offset;
       p.phase = (p.phase + (ds / p.strideLen) * Math.PI * 2) % (Math.PI * 200);
       p.stuck = 0;
-      placePed(state, p);
+      if (pose) acceptPose(state, p, nx, nz, pose[2], pose[3]);
+      else placePed(state, p);
       if (shoulderStep || Math.abs(p.s - p.ySampled) >= PEDS.heightStep) sampleHeight(state, p);
     }
     probe?.mark("move");

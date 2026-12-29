@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createGeoGroundSampler, createSurfaceIndex, GEO_CELL } from "./geo-ground.js";
-import { encodeHeights } from "./terrain.js";
+import { encodeHeights, terrainOf } from "./terrain.js";
 import { releaseTileData } from "./tour-heap.js";
 
 test("packed cells preserve exact heights, first ties, empty cells and obstacles", () => {
@@ -67,4 +67,20 @@ test("compact strips, wall skins and props preserve doubles, ties and sloped nor
   for (const x of [-24, -16.5000000005, -16, -15.5, 0, 1, 16, 24, 25.0000000005])
     for (const z of [0, 1.0000000005, 1.000000002, 4, 8, 16])
       for (const y of [0, Infinity]) expect(packed(x, z, y)).toStrictEqual(regular(x, z, y));
+});
+
+test("only compact shallow copies reuse the terrain cache before building shapes", () => {
+  const level = {
+    bounds: { minX: 0, minZ: 0, maxX: 10, maxZ: 10 },
+    terrain: { x0: 0, z0: 0, cell: 10, cols: 2, rows: 2, data: encodeHeights([1, 2, 3, 4]) },
+    strips: [], buildings: [], areas: [], skateSurfaces: [],
+  };
+  const surfaceIndex = createSurfaceIndex(level, GEO_CELL, { compact: true });
+  const copy = { ...level }, other = { ...level, terrain: { ...level.terrain } }, ordinary = { ...level };
+  createGeoGroundSampler(copy, GEO_CELL, { surfaceIndex });
+  createGeoGroundSampler(other, GEO_CELL, { surfaceIndex });
+  createGeoGroundSampler(ordinary);
+  expect(terrainOf(copy)).toBe(terrainOf(level));
+  expect(terrainOf(other)).not.toBe(terrainOf(level));
+  expect(terrainOf(ordinary)).not.toBe(terrainOf(level));
 });

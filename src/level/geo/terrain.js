@@ -104,12 +104,12 @@ export function createTerrain({ cell, x0, z0, cols, rows, heights }) {
 }
 
 // The terrain of a level (cached per level object).
-export function terrainOf(level) {
+export function terrainOf(level, shared = null) {
   if (!level?.terrain) return FLAT_TERRAIN;
   let t = cache.get(level);
   if (!t) {
     const g = level.terrain;
-    t = createTerrain({ ...g, heights: decode(g.data, g.cols * g.rows) });
+    t = shared?.grid === g ? shared.sampler : createTerrain({ ...g, heights: decode(g.data, g.cols * g.rows) });
     cache.set(level, t);
   }
   return t;

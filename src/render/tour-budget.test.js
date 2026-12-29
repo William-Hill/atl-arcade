@@ -312,3 +312,23 @@ it("matches every stock index through tile swaps, skipped uploads and camera cha
     setPhoneStreaming(null);
   }
 });
+
+it("drops cached clips after updating an interleaved position buffer", () => {
+  const root = new T.Group(), o = mesh(), g = o.geometry;
+  const data = new T.InterleavedBuffer(g.attributes.position.array, 3);
+  const pos = new T.InterleavedBufferAttribute(data, 3, 0);
+  g.setAttribute("position", pos);
+  root.add(o);
+  createTourBudget({ batch: true }).pack(root);
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  function draw() {
+    o.onBeforeRender({ getRenderTarget: () => null }, root, camera);
+    const result = [...g.index.array.slice(0, g.drawRange.count)];
+    o.onAfterRender();
+    return result;
+  }
+  expect(draw()).toEqual([0, 1, 2]);
+  for (let i = 3; i < 6; i++) pos.setZ(i, -4);
+  pos.needsUpdate = true;
+  expect(draw()).toEqual([0, 1, 2, 3, 4, 5]);
+});

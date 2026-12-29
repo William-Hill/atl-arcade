@@ -319,9 +319,11 @@ function packShapes(shapes) {
 // street props (src/level/geo/props.js).
 export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [], surfaceIndex = null } = {}) {
   const shared = surfaceIndex?.surfaces === level.skateSurfaces && surfaceIndex?.cell === cell ? surfaceIndex : null;
+  const compact = shared?.sharedTerrain;
+  // Register shallow copies before geoShapes creates bridge deck closures.
+  const terrain = terrainOf(level, compact);
   const shapes = [...geoShapes(level, { skipSurfaces: Boolean(shared) }), ...obstacles];
   const grid = new Map();
-  const compact = shared?.sharedTerrain;
   const indexedShapes = compact ? shapes : null;
   const boxes = compact ? new Float64Array(shapes.length * 4) : null;
   let slots = 0;
@@ -358,7 +360,6 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
   const { minX, maxX, minZ, maxZ } = level.bounds;
   const groundTop = level.surfaces?.ground ?? 0;
 
-  const terrain = compact && compact.grid === level.terrain ? compact.sampler : terrainOf(level);
 
   function sampleGround(x, z, y = Infinity) {
     if (x < minX || x > maxX || z < minZ || z > maxZ) return null;

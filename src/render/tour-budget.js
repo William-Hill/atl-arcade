@@ -124,6 +124,7 @@ export function createTourBudget({ batch = false } = {}) {
   function trim(object) {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
+    const positions = p.isInterleavedBufferAttribute ? p.data : p;
     let output, boxes, keep, pages;
     const spatial = batch && p.count >= 256 && !p.isInterleavedBufferAttribute &&
       p.itemSize === 3 && p.array instanceof Float32Array && !p.normalized;
@@ -150,12 +151,12 @@ export function createTourBudget({ batch = false } = {}) {
       const single = t?.samples === 0 && v && !v.x && !v.y && v.z === t.width && v.w === t.height;
       if (last) {
         const w = single ? t.width : -1, h = single ? t.height : -1;
-        if (saved && width === w && height === h && posVersion === p.version &&
+        if (saved && width === w && height === h && posVersion === positions.version &&
             srcVersion === index.version && last.equals(matrix)) {
           submit(saved, savedCount);
           return;
         }
-        if (spatial && (!boxes || posVersion !== p.version || srcVersion !== index.version)) {
+        if (spatial && (!boxes || posVersion !== positions.version || srcVersion !== index.version)) {
           boxes = bounds(g, STEP);
           keep = new Uint8Array(boxes.length / 6);
           pages = new Uint8Array(Math.ceil(p.count / PAGE));
@@ -163,7 +164,7 @@ export function createTourBudget({ batch = false } = {}) {
         last.copy(matrix);
         width = w;
         height = h;
-        posVersion = p.version;
+        posVersion = positions.version;
         srcVersion = index.version;
       }
       if (codes.length < p.count) {

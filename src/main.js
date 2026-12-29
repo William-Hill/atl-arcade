@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
+import { compactRequest, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -186,10 +186,12 @@ const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qual
 const tourRequested = params.get("tourbudget") === "1" && params.get("view") !== "iso" &&
   lookFor(paramFor("look", params, savedSettings)) === "pbr";
 const leanRequested = (params.get("leanphone") ?? (tourRequested ? "1" : null)) === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
-const compactTransfer = leanRequested && qualityFor(qualityParam, null, deviceFacts) === "phone";
+const predictedQuality = qualityFor(qualityParam, null, deviceFacts);
+const compactTransfer = compactRequest(params, leanRequested, qualityParam, predictedQuality);
 const trickPreview = params.get("trickpreview") === "1";
 const playerVariant = { small: smallSkater, compact: compactTransfer, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
-const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
+const startSkaterFetch = () => skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
+let skaterBytes = compactTransfer == null ? null : startSkaterFetch();
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
@@ -273,6 +275,11 @@ const artTrial = selectedTrial?.create(scene, { level, initial: params.get(trial
 const gpuName = rendererName(renderer);
 const autoQuality = geo ? qualityFor(null, gpuName, deviceFacts) : "low";
 const quality = geo ? qualityFor(qualityParam, gpuName, deviceFacts) : "low";
+if (compactTransfer == null) {
+  playerVariant.compact = compactRequest(params, leanRequested, qualityParam, predictedQuality, quality);
+  skaterBytes = startSkaterFetch();
+  skaterBytes?.catch(() => {});
+}
 // The settings menu can turn the shadow map on or off for any tier.
 const tier = { ...QUALITY[quality], shadows: typeof savedSettings.shadows === "boolean" ? savedSettings.shadows : QUALITY[quality].shadows };
 renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, tier.pixelRatio));

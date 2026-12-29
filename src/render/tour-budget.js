@@ -130,7 +130,12 @@ export function createTourBudget() {
     };
   }
 
+  // Prewarmed packages reach both preparation and attachment. Packages
+  // without a warmup pass are packed at attachment alone.
+  const packed = new WeakSet();
   function pack(root) {
+    if (packed.has(root)) return;
+    packed.add(root);
     const groups = new Map(), other = [];
     const seen = new Set(), shared = new Set();
     root.traverse((o) => {

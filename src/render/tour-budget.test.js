@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import * as T from "three";
 import { createTourBudget } from "./tour-budget.js";
-import { useResidency } from "./phone-streaming.js";
+import { createTrailArtPreparation } from "./prepare-trail-art.js";
+import { qualityFor } from "./quality.js";
+import { compactRequest, setPhoneStreaming, useResidency } from "./phone-streaming.js";
 
 function mesh(color = 0xff3344) {
   const g = new T.BufferGeometry();
@@ -88,4 +90,43 @@ it("preserves UVs and groups by texture identity, leaving blended draws in place
   const batch = root.children[2];
   expect(batch.material.map).toBe(a.material.map);
   expect(batch.geometry.attributes.uv.getX(8)).toBe(0.75);
+});
+
+it("warms the same material that is attached for a streamed package", async () => {
+  const root = new T.Group();
+  root.userData.activationId = "test-package";
+  root.add(mesh(), mesh());
+  const tour = createTourBudget();
+  const oldFrame = globalThis.requestAnimationFrame;
+  const compiled = [];
+  setPhoneStreaming(null, tour);
+  try {
+    globalThis.requestAnimationFrame = cb => cb();
+    const prepare = createTrailArtPreparation({
+      getRenderTarget: () => null,
+      compileAsync: model => compiled.push(...model.children.map(o => o.material)),
+    }, new T.Scene(), new T.PerspectiveCamera(), () => false);
+    await prepare(root);
+    tour.pack(root);
+    expect(root.children).toHaveLength(1);
+    expect(compiled).toHaveLength(1);
+    expect(compiled[0]).toBe(root.children[0].material);
+  } finally {
+    setPhoneStreaming(null);
+    if (oldFrame) globalThis.requestAnimationFrame = oldFrame;
+    else delete globalThis.requestAnimationFrame;
+  }
+});
+
+it("waits for the GPU before choosing implicit compact bytes on automatic tiers", () => {
+  const params = new URLSearchParams("tourbudget=1");
+  const device = { touch: true, width: 390, height: 844 };
+  const predicted = qualityFor(null, null, device);
+  expect(compactRequest(params, true, null, predicted)).toBeNull();
+  for (const gpu of ["SwiftShader", "Apple GPU"]) {
+    const tier = qualityFor(null, gpu, device);
+    expect(compactRequest(params, true, null, predicted, tier)).toBe(gpu === "Apple GPU");
+  }
+  expect(compactRequest(params, true, "phone", predicted)).toBe(true);
+  expect(compactRequest(params, false, "phone", predicted)).toBe(false);
 });

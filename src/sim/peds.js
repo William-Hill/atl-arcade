@@ -794,7 +794,9 @@ function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
   const gap = nia && Math.abs(p.y - nia[1]) < 1 ? Math.hypot(rider.x - p.x, rider.z - p.z) : Infinity;
   // Preserve the target through braking, even if the previous step
   // was blocked. A passenger must finish moving out of the lane.
-  const committed = p.stopPass && playerSpeed <= 1 && gap < PEDS.giveWay;
+  const prior = p.stopPass;
+  const committed = prior && playerSpeed <= 1 && gap < PEDS.giveWay
+    && (p.x - rider.x) * prior.dx + (p.z - rider.z) * prior.dz >= -PEDS.trailClear;
   const near = playerSpeed > 0 && gap < PEDS.trailLook;
   if (!committed && !near && p.x === g.x && p.z === g.z) {
     p.yieldSide = 0;
@@ -806,8 +808,34 @@ function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
   const offset = (p.z - cz) * tx - (p.x - cx) * tz;
   const pass = committed ? p.stopPass : near
     ? pathPass(state, { ...p, s: g.s, offset }, route, playerSpeed) : null;
+  if (pass && !committed) {
+    pass.dx = rider.vx / playerSpeed;
+    pass.dz = rider.vz / playerSpeed;
+  }
   p.stopPass = pass;
   p.yieldSide = pass?.side ?? 0;
+
+  // A wait on a narrow curb can end without crossing the
+  // rider. Rejoin the same walk in the direction of a slow approach
+  // from this exact location, instead of walking back across the lane.
+  if (pass && playerSpeed > 0 && playerSpeed <= 1
+    && (p.stay <= 0 || gap < PEDS.trailClear + PEDS.niaRadius)
+    && Math.abs(tx * rider.vx + tz * rider.vz) >= 0.7 * playerSpeed
+    && Math.abs(pass.target) < PEDS.radius + PEDS.niaRadius
+    && (p.x - rider.x) * rider.vx + (p.z - rider.z) * rider.vz > 0) {
+    const dir = Math.sign(tx * rider.vx + tz * rider.vz);
+    if (dir && routeOpen(state.built, route, g.s + dir * PEDS.look)) {
+      p.dir = dir;
+      p.offset = offset;
+      p.s = g.s;
+      p.stopPass = null;
+      p.yieldSide = 0;
+      g.user = -1;
+      p.goal = null;
+      p.leg = null;
+      return;
+    }
+  }
 
   const [x, z] = pass ? pathOffsetPoint(route.path, g.s, pass.target) : [g.x, g.z];
   const distance = Math.hypot(x - p.x, z - p.z);
@@ -836,7 +864,7 @@ function stepGoal(state, p, dt, nia, playerSpeed) {
       yieldAtStop(state, p, route, dt, nia, playerSpeed);
       // Keep the slot until the rider clears the passenger. The trip
       // back to the saved lane can cross the rider's path.
-      if (p.yieldSide) return;
+      if (!p.goal || p.yieldSide) return;
     }
     if (p.stay <= 0) p.leg = "back";
     return;

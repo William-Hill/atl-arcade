@@ -104,7 +104,7 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
 });
 
 // The slot at the Auburn bus stop faces the curb, across the walking line.
-it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4]])("keeps the bus queue clear for a %i s wait with %i braking ticks, creeping from %i m", (stay, stopped, start) => {
+it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4], [8, 0, 4]])("keeps the bus queue clear for a %i s wait with %i braking ticks, creeping from %i m", (stay, stopped, start) => {
   const creeping = start > 0;
   const state = createPeds(level, {
     count: 1, radius: 150, focus: [-272, 855], pathYield: true,
@@ -120,19 +120,17 @@ it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4]])("keeps the bu
   let closest = Infinity, step = 0, outward = 0, inward = 0;
   for (let tick = 0; tick < (creeping ? 1600 : 300 + stopped); tick++) {
     const i = tick <= 110 ? tick : Math.max(110, tick - stopped);
-    // Roll at 0.8 m/s from tick 3. From 12 m the passenger can cross.
-    // At 4 m only the 0.65 m curb is available, so ride the far half
-    // of the lane. A late centre-line approach still lacks clearance.
-    const along = creeping ? -start + Math.min(i, 2) / 10 + Math.max(0, i - 2) * 0.8 / 60 : -15 + i / 10;
-    const [rx, rz] = pathOffsetPoint(path, s + along, start === 4 ? -0.25 : 0);
+    // Brake mid-step, creep down the centre, then stop 3 m beyond the queue.
+    const along = creeping ? Math.min(3, -start + Math.min(i, 2) / 10 + Math.max(0, i - 2) * 0.8 / 60) : -15 + i / 10;
+    const [rx, rz] = pathOffsetPoint(path, s + along, 0);
     const prev = [p.x, p.z];
     stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
     const d = Math.hypot(p.x - prev[0], p.z - prev[1]);
-    if (stay === 8) {
+    if (stay === 8 && !creeping) {
       expect(p.speed).toBeCloseTo(d * 60, 6);
       if (i < 150) outward += d;
       else inward += d;
-    } else if (Math.abs(along) < 1e-6) {
+    } else if (start === 4 ? i === 110 : Math.abs(along) < 1e-6) {
       expect(p.leg).toBe("stay");
       expect(goal.user).toBe(p.id);
     }
@@ -141,7 +139,7 @@ it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4]])("keeps the bu
   }
   expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
   expect(step).toBeLessThanOrEqual(1.8 / 60 + 1e-9);
-  if (stay === 8) {
+  if (stay === 8 && !creeping) {
     expect(outward).toBeGreaterThan(0.1);
     expect(inward).toBeGreaterThan(0.1);
     expect([p.x, p.z]).toEqual([x, z]);

@@ -970,13 +970,20 @@ function ridingCentre(p, path, player) {
 
 // A rider can push during the pass. Budget for the fastest playable
 // skater, or the measured speed when entering faster on a descent.
-const topPushSpeed = Math.max(...Object.values(SKATER_BODIES).map(body => skateFor(body).maxSpeed));
+const riders = Object.values(SKATER_BODIES).map(body => skateFor(body));
+const topPushSpeed = Math.max(...riders.map(k => k.maxSpeed));
+const peakThrust = Math.max(...riders.map(k => k.pushAccel)) * Math.PI / 2;
 const passSpeed = 1.8;
-export function canSwitchSide(p, speed, ahead) {
+export function canSwitchSide(p, speed, ahead, riderOffset = 0) {
   const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
-  const closing = Math.max(speed, topPushSpeed) + Math.max(p.speed, p.cruise);
-  const available = (ahead - clearance) / closing;
-  return ahead >= PEDS.giveWay && available * passSpeed >= Math.abs(p.offset) + PEDS.trailClear;
+  if (ahead < PEDS.giveWay) return false;
+  // Only count travel until we clear the actual rider lane. Both bodies
+  // keep moving. Bound a push by peak stroke thrust and by the speed cap.
+  const fromLane = Math.abs(p.offset - riderOffset);
+  const seconds = (fromLane + clearance) / passSpeed;
+  const pushed = speed * seconds + 0.5 * peakThrust * seconds ** 2;
+  const riderTravel = Math.min(pushed, Math.max(speed, topPushSpeed) * seconds);
+  return ahead >= clearance + riderTravel + seconds * Math.max(p.speed, p.cruise);
 }
 
 // Use the walkable shoulder only while sharing the same path.
@@ -986,7 +993,8 @@ function pathPass(state, p, route, speed) {
   // its endpoints, so a nearby side street cannot trigger a pass.
   const [tx, tz] = pathTangent(route.path, p.s);
   if (Math.abs(rider.vx * tx + rider.vz * tz) < 0.7 * speed) return null;
-  if (projectOnLine(route.path.points, rider.x, rider.z).d >= PEDS.trailClear - PEDS.radius - PEDS.niaRadius) return null;
+  const projected = projectOnLine(route.path.points, rider.x, rider.z);
+  if (projected.d >= PEDS.trailClear - PEDS.radius - PEDS.niaRadius) return null;
   const ahead = ((p.x - rider.x) * rider.vx + (p.z - rider.z) * rider.vz) / speed;
   if (ahead < -PEDS.trailClear || (ahead < 0 && !p.yieldSide)) return null;
   const clear = (side, distance = PEDS.trailClear) => {
@@ -996,7 +1004,10 @@ function pathPass(state, p, route, speed) {
   };
   let side = p.yieldSide || Math.sign(p.offset) || p.dir;
   if (!clear(side)) {
-    if (!canSwitchSide(p, speed, ahead) || !clear(-side)) {
+    const [cx, cz] = pathPoint(route.path, projected.s);
+    const [rx, rz] = pathTangent(route.path, projected.s);
+    const riderOffset = (rider.z - cz) * rx - (rider.x - cx) * rz;
+    if (!canSwitchSide(p, speed, ahead, riderOffset) || !clear(-side)) {
       // A narrow sidewalk can have a little space left inside the curb.
       // Stay on this side and leave chats and groups in place.
       const edge = route.room + PEDS.margin;

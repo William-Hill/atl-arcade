@@ -289,6 +289,32 @@ export function createSurfaceIndex(level, cell = GEO_CELL, { compact = false } =
   return index;
 }
 
+// Only the compact sampler owns this array. Replace immutable strip, wall
+// and prop records with their IDs after indexing. Keep the original slots
+// for tie order and leave decks, rings and ramps on their specialized paths.
+const SEGMENT = 1, CIRCLE = 2, ABSOLUTE = 4, GLANCE = 8;
+function packShapes(shapes) {
+  const flags = new Uint8Array(shapes.length);
+  const data = new Float64Array(6 * shapes.length);
+  for (let i = 0; i < shapes.length; i++) {
+    const s = shapes[i];
+    if (s.deck || s.ramp || s.rings || s.triangle) continue;
+    const a = s.c || s.a;
+    const j = i * 6;
+    data[j] = a[0];
+    data[j + 1] = a[1];
+    if (!s.c) {
+      data[j + 2] = s.b[0];
+      data[j + 3] = s.b[1];
+    }
+    data[j + 4] = s.r;
+    data[j + 5] = s.top;
+    flags[i] = (s.c ? CIRCLE : SEGMENT) | (s.abs ? ABSOLUTE : 0) | (s.glance ? GLANCE : 0);
+    shapes[i] = s.id;
+  }
+  return { flags, data };
+}
+
 // `obstacles` are solid circles { id, c: [x, z], r, top, glance }, for example the
 // street props (src/level/geo/props.js).
 export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [], surfaceIndex = null } = {}) {
@@ -328,6 +354,7 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
       cursor += list.length;
     }
   }
+  const simple = compact ? packShapes(indexedShapes) : null;
   const { minX, maxX, minZ, maxZ } = level.bounds;
   const groundTop = level.surfaces?.ground ?? 0;
 
@@ -348,6 +375,21 @@ export function createGeoGroundSampler(level, cell = GEO_CELL, { obstacles = [],
       const count = packed ? packed[list] : list.length;
       for (let i = 0; i < count; i++) {
         const e = packed ? packed[list + 1 + i] : list[i];
+        if (packed && simple.flags[e]) {
+          const b = 4 * e;
+          if (x < boxes[b] || x > boxes[b + 1] || z < boxes[b + 2] || z > boxes[b + 3]) continue;
+          const f = simple.flags[e], d = simple.data, j = 6 * e;
+          const h = f & ABSOLUTE ? d[j + 5] : d[j + 5] + t;
+          if (h <= best.height) continue;
+          const distance = f & CIRCLE
+            ? Math.hypot(x - d[j], z - d[j + 1])
+            : distanceToSegment(x, z, d[j], d[j + 1], d[j + 2], d[j + 3]);
+          if (distance <= d[j + 4]) {
+            best = { height: h, normal: f & ABSOLUTE ? UP : n, id: indexedShapes[e] };
+            if (f & GLANCE) best.glance = true;
+          }
+          continue;
+        }
         const s = packed ? indexedShapes[e] : e.s;
         if (s.triangle) {
           const surface = triangleSurface(s.triangle, x, z);

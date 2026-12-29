@@ -54,8 +54,7 @@ const CELL = 2; // m, the cell of the pavement grid.
 
 // A grid of triangles for a height query. `soups`: Float32Arrays with 9
 // numbers (3 world points) for each triangle.
-export function triangleGrid(soups) {
-  const cells = new Map();
+function visitCells(soups, add) {
   soups.forEach((soup, s) => {
     for (let t = 0; t < soup.length; t += 9) {
       const x0 = Math.floor(Math.min(soup[t], soup[t + 3], soup[t + 6]) / CELL);
@@ -64,23 +63,69 @@ export function triangleGrid(soups) {
       const z1 = Math.floor(Math.max(soup[t + 2], soup[t + 5], soup[t + 8]) / CELL);
       for (let i = x0; i <= x1; i++) {
         for (let j = z0; j <= z1; j++) {
-          const key = `${i},${j}`;
-          let list = cells.get(key);
-          if (!list) cells.set(key, (list = []));
-          list.push(s, t);
+          add(i, j, s, t);
         }
       }
     }
+  });
+}
+
+// #827. A returning skater rebuilds the same panel index. Store the
+// ordered (soup, offset) pairs contiguously without an array per cell.
+export function triangleGrid(soups, compact = false) {
+  if (compact) {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const p of soups) {
+      for (let k = 0; k < p.length; k += 3) {
+        const i = Math.floor(p[k] / CELL), j = Math.floor(p[k + 2] / CELL);
+        left = Math.min(left, i);
+        right = Math.max(right, i);
+        top = Math.min(top, j);
+        bottom = Math.max(bottom, j);
+      }
+    }
+    const width = right - left + 1, count = width * (bottom - top + 1);
+    // Fall back to sparse storage for widely separated meshes.
+    if (count > 0 && count <= 65536) {
+      const starts = new Uint32Array(count + 1);
+      const cell = (i, j) => (j - top) * width + i - left;
+      visitCells(soups, (i, j) => { starts[cell(i, j) + 1] += 2; });
+      for (let k = 1; k <= count; k++) starts[k] += starts[k - 1];
+      const next = starts.slice(), pairs = new Uint32Array(starts[count]);
+      visitCells(soups, (i, j, s, t) => {
+        const k = cell(i, j);
+        pairs[next[k]++] = s;
+        pairs[next[k]++] = t;
+      });
+      return { soups, pairs, starts, cell, left, right, top, bottom };
+    }
+  }
+  const cells = new Map();
+  visitCells(soups, (i, j, s, t) => {
+    const key = `${i},${j}`;
+    let list = cells.get(key);
+    if (!list) cells.set(key, (list = []));
+    list.push(s, t);
   });
   return { soups, cells };
 }
 
 // The height of the grid surface at (x, z) that is nearest to `y`, or null.
 export function heightNear(grid, x, y, z) {
-  const list = grid.cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`);
-  if (!list) return null;
+  const i = Math.floor(x / CELL), j = Math.floor(z / CELL);
+  let list = grid.pairs, start = 0, end;
+  if (list) {
+    if (i < grid.left || i > grid.right || j < grid.top || j > grid.bottom) return null;
+    const cell = grid.cell(i, j);
+    start = grid.starts[cell];
+    end = grid.starts[cell + 1];
+  } else {
+    list = grid.cells.get(`${i},${j}`);
+    if (!list) return null;
+    end = list.length;
+  }
   let best = null;
-  for (let k = 0; k < list.length; k += 2) {
+  for (let k = start; k < end; k += 2) {
     const p = grid.soups[list[k]];
     const t = list[k + 1];
     const ax = p[t], ay = p[t + 1], az = p[t + 2];

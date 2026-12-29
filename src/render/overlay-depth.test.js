@@ -154,3 +154,20 @@ describe("apply decal depth", () => {
     expect(applyDecalDepth(model)).toEqual({ under: 0, over: 0 });
   });
 });
+
+it("packs pavement queries without changing boundaries, height ties or triangle order", () => {
+  const panels = [square(-4, -4, 10, 2), square(-2, -4, 8, 4)];
+  const control = triangleGrid(panels), packed = triangleGrid(panels, true);
+  expect(packed.pairs).toBeInstanceOf(Uint32Array);
+  for (const y of [1, 3, 5]) {
+    for (const x of [-6, -4, -2, -0.01, 0, 4, 6, 8]) {
+      for (const z of [-6, -4, 0, 4, 6, 8]) {
+        expect(heightNear(packed, x, y, z)).toBe(heightNear(control, x, y, z));
+      }
+    }
+  }
+  expect(heightNear(triangleGrid([], true), 0, 0, 0)).toBeNull();
+  const sparse = triangleGrid([...panels, square(9000, 9000, 1, 17)], true);
+  expect(sparse.cells).toBeInstanceOf(Map);
+  expect(heightNear(sparse, 9000, 17, 9000)).toBe(17);
+});

@@ -514,7 +514,7 @@ const phoneResidency = useResidency(params, eastsidePhoto, quality, eligible) &&
 const tour = eligible
   ? (await import("./render/tour-budget.js")).createTourBudget({ batch: params.get("tourbatch") === "1" })
   : null;
-setPhoneStreaming(phoneResidency, tour);
+setPhoneStreaming(phoneResidency, tour, tourHeap);
 const skaterEnv = createSkaterEnv(level, env.grindables);
 const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).

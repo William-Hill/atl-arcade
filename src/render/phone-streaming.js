@@ -3,9 +3,10 @@ export function useResidency(params, eastsidePhoto, quality, eligible = false) {
   return eastsidePhoto && quality === "phone" && (params.get("residency") ?? (eligible ? "1" : null)) === "1";
 }
 
-export let residency, tourBudget;
+export let residency, tourBudget, compactPavement;
 
-export function setPhoneStreaming(manager, tour = null) {
+export function setPhoneStreaming(manager, tour = null, compact = false) {
+  compactPavement = compact;
   tourBudget = tour;
   residency = manager;
 }

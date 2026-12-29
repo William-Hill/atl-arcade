@@ -81,6 +81,23 @@ function misses(ax, ay, bx, by, cx, cy) {
   return true;
 }
 
+// Bounds in index order preserve the order of coplanar faces. Bound
+// each clip coordinate independently, using the same evaluation order
+// as the vertex loop. Even the largest possible w must fail the plane.
+const STEP = 64 * 3;
+const PAGE = 64;
+function outside(e, box, j) {
+  const x = box[j], y = box[j+1], z = box[j+2];
+  const X = box[j+3], Y = box[j+4], Z = box[j+5];
+  const w = e[3]*(e[3]<0?x:X) + e[7]*(e[7]<0?y:Y) + e[11]*(e[11]<0?z:Z) + e[15] + 0.01;
+  for (let k = 0; k < 3; k++) {
+    const a = e[k], b = e[k+4], c = e[k+8], d = e[k+12];
+    if (a*(a<0?x:X) + b*(b<0?y:Y) + c*(c<0?z:Z) + d < -w ||
+        a*(a<0?X:x) + b*(b<0?Y:y) + c*(c<0?Z:z) + d > w) return true;
+  }
+  return false;
+}
+
 // Outcodes use homogeneous clip space. Only a common rejecting plane
 // suffices. In particular, keep triangles that straddle the camera.
 export function createTourBudget({ batch = false } = {}) {
@@ -107,7 +124,9 @@ export function createTourBudget({ batch = false } = {}) {
   function trim(object) {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
-    let output;
+    let output, boxes, keep, pages;
+    const spatial = batch && p.count >= 256 && !p.isInterleavedBufferAttribute &&
+      p.itemSize === 3 && p.array instanceof Float32Array && !p.normalized;
     // Static package geometry. Reuse only an exact projection, including
     // the sample grid and both attribute versions. Keep Float64 precision.
     const last = batch ? new Matrix4() : null;
@@ -136,6 +155,11 @@ export function createTourBudget({ batch = false } = {}) {
           submit(saved, savedCount);
           return;
         }
+        if (spatial && (!boxes || posVersion !== p.version || srcVersion !== index.version)) {
+          boxes = bounds(g, STEP);
+          keep = new Uint8Array(boxes.length / 6);
+          pages = new Uint8Array(Math.ceil(p.count / PAGE));
+        }
         last.copy(matrix);
         width = w;
         height = h;
@@ -147,8 +171,26 @@ export function createTourBudget({ batch = false } = {}) {
         cols = new Float32Array(p.count);
         rows = new Float32Array(p.count);
       }
+      // A vertex may be shared across distant blocks. Mark every
+      // page read by any surviving face before skipping projections.
+      if (boxes) {
+        pages.fill(0);
+        for (let b = 0; b < keep.length; b++) {
+          keep[b] = !outside(e, boxes, 6*b);
+          if (!keep[b]) continue;
+          const end = Math.min(src.length, (b+1)*STEP);
+          for (let i = b*STEP; i < end; i++) pages[src[i] >>> 6] = 1;
+        }
+      }
+      const raw = boxes && p.array;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        if (pages && !(i & 63) && !pages[i >>> 6]) {
+          i += PAGE - 1;
+          continue;
+        }
+        const x = raw ? raw[3*i] : p.getX(i);
+        const y = raw ? raw[3*i+1] : p.getY(i);
+        const z = raw ? raw[3*i+2] : p.getZ(i);
         const X = e[0]*x + e[4]*y + e[8]*z + e[12];
         const Y = e[1]*x + e[5]*y + e[9]*z + e[13];
         const Z = e[2]*x + e[6]*y + e[10]*z + e[14];
@@ -165,7 +207,15 @@ export function createTourBudget({ batch = false } = {}) {
       let prefix = batch;
       if (!prefix) output ??= new src.constructor(src.length);
       let n = 0;
+      let next = keep ? 0 : -1;
       for (let i = 0; i < src.length; i += 3) {
+        if (i === next) {
+          next += STEP;
+          if (!keep[i / STEP]) {
+            i += STEP - 3;
+            continue;
+          }
+        }
         const a = src[i], b = src[i+1], c = src[i+2];
         if (codes[a] & codes[b] & codes[c]) continue;
         if (cols[a] !== -1 && cols[b] !== -1 && cols[c] !== -1 &&

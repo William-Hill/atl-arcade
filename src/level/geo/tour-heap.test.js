@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { createGeoGroundSampler, createSurfaceIndex, GEO_CELL } from "./geo-ground.js";
+import { encodeHeights } from "./terrain.js";
 import { releaseTileData } from "./tour-heap.js";
 
 test("packed cells preserve exact heights, first ties, empty cells and obstacles", () => {
@@ -37,4 +38,33 @@ test("tile storage aliases only bit-identical slices and keeps the source indice
   expect(b.geometry.attributes.position.array[0]).toBe(2);
   expect(b.geometry.index).toEqual([0]);
   expect(c.geometry.attributes.position.array.buffer).not.toBe(merged.buffer);
+});
+
+test("compact strips, wall skins and props preserve doubles, ties and sloped normals", () => {
+  const level = {
+    bounds: { minX: -32, minZ: -32, maxX: 32, maxZ: 32 },
+    terrain: { x0: -32, z0: -32, cell: 64, cols: 2, rows: 2, data: encodeHeights([1, 2, 3, 4]) },
+    surfaces: { trail: 0.123456789 },
+    strips: [{ id: "trail", kind: "trail", width: 2.000000002, points: [[-24, 0], [24, 0]] }],
+    buildings: [], areas: [], skateSurfaces: [],
+  };
+  const obstacles = [
+    { id: "tie", c: [0, 0], r: 1, top: level.surfaces.trail },
+    { id: "wall", a: [-16.000000001, 4], b: [-16.000000001, 16], r: 0.5, abs: true, top: 9.000000001 },
+    { id: "post", c: [16, 8], r: 0.75, top: 4.000000001, glance: true },
+    { id: "point", a: [0, 8], b: [0, 8], r: 1, top: 1, glance: true },
+    { id: "deck", a: [-8, 16], b: [8, 16], r: 1, top: 1, deck: x => 9 + x / 10 },
+  ];
+  const make = compact => createGeoGroundSampler(level, GEO_CELL, {
+    obstacles, surfaceIndex: createSurfaceIndex(level, GEO_CELL, { compact }),
+  });
+  const regular = make(false), packed = make(true);
+  expect(packed.shapeCount).toBe(regular.shapeCount);
+  expect(packed.cellCount).toBe(regular.cellCount);
+  expect(packed(0, 0).id).toBe("trail");
+  expect(packed(-16, 8).height).toBe(obstacles[1].top);
+  expect(packed(16, 8).glance).toBe(true);
+  for (const x of [-24, -16.5000000005, -16, -15.5, 0, 1, 16, 24, 25.0000000005])
+    for (const z of [0, 1.0000000005, 1.000000002, 4, 8, 16])
+      for (const y of [0, Infinity]) expect(packed(x, z, y)).toStrictEqual(regular(x, z, y));
 });

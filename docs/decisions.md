@@ -6166,3 +6166,5 @@ Compare the full Made on the Eastside ride with the same art, camera, crowd, sim
 - With phone `tourbudget=1`, `tourbatch=1` reuses unchanged index blocks, uploads dirty ranges and caches exact package projections. Keep the existing triangle coverage test. `tourheap=1` shares equal vertex data and terrain samples, packs ground cells when lean phone is enabled, and releases intermediate data after consumption. Keep ground queries at double precision and in their original order.
 
 A fixed-step still checks visual parity. Use uninterrupted production rides with video off to evaluate the performance change. Phone emulation cannot establish physical phone behavior.
+
+The moving phone camera rarely repeats a projection. With `tourbatch=1`, reject a block only when its complete bounds miss a common plane, then project every vertex page referenced by the remaining blocks. Keep source triangle order. With `tourheap=1`, store the simple ground shapes as doubles with their original IDs and pack the pavement cells into ordered triangle references. Widely separated pavement uses the sparse lookup. The sampler still resolves ties in source order.

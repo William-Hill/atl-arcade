@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { compactRequest, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
+import { tourEligible, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -183,15 +183,16 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const tourRequested = params.get("tourbudget") === "1" && params.get("view") !== "iso" &&
-  lookFor(paramFor("look", params, savedSettings)) === "pbr";
-const leanRequested = (params.get("leanphone") ?? (tourRequested ? "1" : null)) === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
-const predictedQuality = qualityFor(qualityParam, null, deviceFacts);
-const compactTransfer = compactRequest(params, leanRequested, qualityParam, predictedQuality);
+const eastsideTransfer = resolveLevelName(params.get("level")) === "beltline-eastside";
+const leanRequested = params.get("leanphone") === "1" && eastsideTransfer;
+const predictedPhone = qualityFor(qualityParam, null, deviceFacts) === "phone";
+// Only the implicit opt-in needs the final GPU tier, scene and shadow rules.
+const waitForTier = predictedPhone && eastsideTransfer && !params.has("leanphone") && params.get("tourbudget") === "1";
+const compactTransfer = leanRequested && predictedPhone;
 const trickPreview = params.get("trickpreview") === "1";
 const playerVariant = { small: smallSkater, compact: compactTransfer, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
 const startSkaterFetch = () => skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
-let skaterBytes = compactTransfer == null ? null : startSkaterFetch();
+let skaterBytes = waitForTier ? null : startSkaterFetch();
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
@@ -275,11 +276,6 @@ const artTrial = selectedTrial?.create(scene, { level, initial: params.get(trial
 const gpuName = rendererName(renderer);
 const autoQuality = geo ? qualityFor(null, gpuName, deviceFacts) : "low";
 const quality = geo ? qualityFor(qualityParam, gpuName, deviceFacts) : "low";
-if (compactTransfer == null) {
-  playerVariant.compact = compactRequest(params, leanRequested, qualityParam, predictedQuality, quality);
-  skaterBytes = startSkaterFetch();
-  skaterBytes?.catch(() => {});
-}
 // The settings menu can turn the shadow map on or off for any tier.
 const tier = { ...QUALITY[quality], shadows: typeof savedSettings.shadows === "boolean" ? savedSettings.shadows : QUALITY[quality].shadows };
 renderer.setPixelRatio(pixelRatioFor(window.devicePixelRatio, tier.pixelRatio));
@@ -297,6 +293,20 @@ const GEO_FOG_NEAR = tier.fogNear;
 // The Eastside defaults to the tuned PBR look. Settings and ?look= can override it.
 const look = geo ? lookFor(paramFor("look", params, savedSettings)) : "toon";
 const eastsidePhoto = level.name === "beltline-eastside" && look === "pbr" && !artTrial;
+// The coarse far ground: past 60 m on low, past 350 m on high (#188).
+// ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
+const farTerrainParam = params.get("farterrain");
+const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
+const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
+// The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
+const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
+const eligible = tourEligible(params, eastsidePhoto, quality, tier.shadows, farTerrain);
+const leanPhone = quality === "phone" && (leanRequested || (eligible && !params.has("leanphone")));
+if (waitForTier) {
+  playerVariant.compact = leanPhone;
+  skaterBytes = startSkaterFetch();
+  skaterBytes?.catch(() => {});
+}
 const previousEastsideArt = import.meta.env.DEV && params.get("eastside-art") === "before";
 const wave2ArtEnabled = eastsidePhoto
   && (!import.meta.env.DEV || params.get("eastside-wave2") !== "before");
@@ -373,13 +383,6 @@ if (geo && !smallSkater && meshWorkers !== null && typeof Worker === "function")
   }
 }
 const meshFallback = (why) => why && console.warn("level worker failed; building on the main thread", why);
-// The coarse far ground: past 60 m on low, past 350 m on high (#188).
-// ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
-const farTerrainParam = params.get("farterrain");
-const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
-const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
-// The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
-const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
 const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
 const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
@@ -501,13 +504,12 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new
   nodes.then((kit) => { clearTimeout(timer); done(kit); });
 });
 // The skate env: the ground sampler, the props, the grindables.
-const leanPhone = leanRequested && quality === "phone";
 const surfaceIndex = leanPhone ? createSurfaceIndex(level) : null;
 const env = createLevelEnv(level, { surfaceIndex, props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
-const phoneResidency = useResidency(params, eastsidePhoto, quality) && typeof createImageBitmap === "function"
+const phoneResidency = useResidency(params, eastsidePhoto, quality, eligible) && typeof createImageBitmap === "function"
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
-const tour = tourRequested && eastsidePhoto && quality === "phone" && !tier.shadows && !farTerrain
+const tour = eligible
   ? (await import("./render/tour-budget.js")).createTourBudget()
   : null;
 setPhoneStreaming(phoneResidency, tour);

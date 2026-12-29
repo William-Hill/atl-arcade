@@ -3,7 +3,7 @@ import * as T from "three";
 import { createTourBudget } from "./tour-budget.js";
 import { createTrailArtPreparation } from "./prepare-trail-art.js";
 import { qualityFor } from "./quality.js";
-import { compactRequest, setPhoneStreaming, useResidency } from "./phone-streaming.js";
+import { tourEligible, setPhoneStreaming, useResidency } from "./phone-streaming.js";
 
 function mesh(color = 0xff3344) {
   const g = new T.BufferGeometry();
@@ -55,11 +55,11 @@ it("keeps hidden, transformed, mapped, pavement and shared geometry independent"
 
 it("only opts in to streaming on Eastside phone PBR and respects an explicit opt-out", () => {
   const params = new URLSearchParams("tourbudget=1");
-  expect(useResidency(params, true, "phone")).toBe(true);
+  expect(useResidency(params, true, "phone", true)).toBe(true);
   expect(useResidency(params, true, "high")).toBe(false);
   expect(useResidency(params, false, "phone")).toBe(false);
   params.set("residency", "0");
-  expect(useResidency(params, true, "phone")).toBe(false);
+  expect(useResidency(params, true, "phone", true)).toBe(false);
 });
 
 it("skips a face between sample columns only in a full single-sample target", () => {
@@ -118,15 +118,19 @@ it("warms the same material that is attached for a streamed package", async () =
   }
 });
 
-it("waits for the GPU before choosing implicit compact bytes on automatic tiers", () => {
+it("keeps implicit settings together on the confirmed phone tier", () => {
   const params = new URLSearchParams("tourbudget=1");
   const device = { touch: true, width: 390, height: 844 };
-  const predicted = qualityFor(null, null, device);
-  expect(compactRequest(params, true, null, predicted)).toBeNull();
-  for (const gpu of ["SwiftShader", "Apple GPU"]) {
+  for (const [gpu, shadows, far, expected] of [
+    ["SwiftShader", false, false, false], ["Apple GPU", false, false, true],
+    ["Apple GPU", true, false, false], ["Apple GPU", false, true, false],
+  ]) {
     const tier = qualityFor(null, gpu, device);
-    expect(compactRequest(params, true, null, predicted, tier)).toBe(gpu === "Apple GPU");
+    const eligible = tourEligible(params, true, tier, shadows, far);
+    expect(eligible).toBe(expected);
+    expect(useResidency(params, true, tier, eligible)).toBe(expected);
   }
-  expect(compactRequest(params, true, "phone", predicted)).toBe(true);
-  expect(compactRequest(params, false, "phone", predicted)).toBe(false);
+  params.set("residency", "1");
+  expect(useResidency(params, true, "phone", false)).toBe(true);
+  expect(tourEligible(new URLSearchParams(), true, "phone", false, false)).toBe(false);
 });

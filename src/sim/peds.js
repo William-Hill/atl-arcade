@@ -967,9 +967,16 @@ function ridingCentre(p, path, player) {
   return Math.abs(offset) < PEDS.trailClear - PEDS.radius - PEDS.niaRadius;
 }
 
-// A group slot or the normal sidewalk lane can sit directly in a rider’s
-// line. Use the walkable shoulder only while sharing the same path.
-function pathPass(state, p, route, speed) {
+// Reserve the combined radii before the rider arrives. Bound closing
+// speed conservatively even when the walker is turning to face a group.
+export function canSwitchSide(p, speed, ahead, lateralSpeed) {
+  const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
+  const available = (ahead - clearance) / (speed + Math.max(p.speed, p.cruise));
+  return ahead >= PEDS.giveWay && available * lateralSpeed >= Math.abs(p.offset) + PEDS.trailClear;
+}
+
+// Use the walkable shoulder only while sharing the same path.
+function pathPass(state, p, route, speed, lateralSpeed) {
   const rider = state.player;
   // A talking walker faces their partner. Use the actual path, including
   // its endpoints, so a nearby side street cannot trigger a pass.
@@ -985,7 +992,7 @@ function pathPass(state, p, route, speed) {
   };
   let side = p.yieldSide || Math.sign(p.offset) || p.dir;
   if (!clear(side)) {
-    if (ahead < PEDS.giveWay || !clear(-side)) {
+    if (!canSwitchSide(p, speed, ahead, lateralSpeed) || !clear(-side)) {
       // A narrow sidewalk can have a little space left inside the curb.
       // Stay on this side and leave chats and groups in place.
       const edge = route.room + PEDS.margin;
@@ -1144,7 +1151,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       continue;
     }
     const pass = state.pathYield && near && route.kind === "sidewalk" && playerSpeed > 1
-      && Math.abs(p.y - nia[1]) < 1 && pathPass(state, p, route, playerSpeed);
+      && Math.abs(p.y - nia[1]) < 1 && pathPass(state, p, route, playerSpeed, lateralSpeed);
     // Resume walking in time to yield, facing along the path again.
     if (p.talk > 0) {
       p.talk = pass || lake || (trailNear && playerSpeed > 1) ? 0 : p.talk - dt;

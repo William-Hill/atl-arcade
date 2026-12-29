@@ -54,6 +54,14 @@ for (const phone of [true, false]) test.describe(phone ? "touch" : "keyboard", (
       await expect(panel).toBeVisible();
     };
     const sample = async name => {
+      if (focus) {
+        for (const notice of [goal, banner]) {
+          await expect(notice).toBeVisible();
+          const rect = await notice.boundingBox();
+          expect(rect?.width).toBeGreaterThan(0);
+          expect(rect?.height).toBeGreaterThan(0);
+        }
+      }
       const result = await bounds(page);
       await info.attach(name, { body: JSON.stringify(result), contentType: "application/json" });
       await page.screenshot({ path: info.outputPath(name + ".jpg"), scale: "css", quality: 90 });

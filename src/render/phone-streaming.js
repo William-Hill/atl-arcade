@@ -1,6 +1,6 @@
 // Connect the optional phone manager before streamed packages begin decoding.
-export function useResidency(params, eastsidePhoto, quality) {
-  return eastsidePhoto && quality === "phone" && (params.get("residency") ?? (params.get("view") !== "iso" && params.get("tourbudget"))) === "1";
+export function useResidency(params, eastsidePhoto, quality, eligible = false) {
+  return eastsidePhoto && quality === "phone" && (params.get("residency") ?? (eligible ? "1" : null)) === "1";
 }
 
 export let residency, tourBudget;
@@ -10,10 +10,7 @@ export function setPhoneStreaming(manager, tour = null) {
   residency = manager;
 }
 
-// An implicit lean transfer must wait for renderer detection on automatic
-// tiers. A phone-sized software renderer still selects the low tier.
-export function compactRequest(params, requested, qualityParam, predicted, confirmed) {
-  if (!requested || predicted !== "phone") return false;
-  if (params.has("leanphone") || qualityParam === "phone") return true;
-  return confirmed == null ? null : confirmed === "phone";
+export function tourEligible(params, eastsidePhoto, quality, shadows, farTerrain) {
+  return params.get("tourbudget") === "1" && params.get("view") !== "iso" &&
+    eastsidePhoto && quality === "phone" && !shadows && !farTerrain;
 }

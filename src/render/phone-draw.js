@@ -98,7 +98,7 @@ function packTiles(root, family, triangles) {
     geometry.setAttribute(name, merged);
   }
   let offset = 0;
-  const fast = !!tourBudget?.batch;
+  const fast = triangles && !!tourBudget?.batch;
   const tiles = sources.map((object) => {
     const tile = { object, z: 0, base: offset, blocks: triangles ? (tourBudget ? tourBudget.bounds(object.geometry, BLOCK) : blocksFor(object.geometry)) : null };
     // A fully accepted static block already at its previous offset

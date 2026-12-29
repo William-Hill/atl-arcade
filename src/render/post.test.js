@@ -1,3 +1,5 @@
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { Scene, PerspectiveCamera } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { PBR_GRADE_GLSL, createPost, createLitePost, creaseInk, disposeComposer, halftoneRadius, keepShadowMap, syncComposerSize } from "./post.js";
@@ -166,4 +168,32 @@ describe("full-resolution post targets (#831)", () => {
     post.dispose();
     expect(disposed).toHaveBeenCalledOnce();
   });
+});
+
+it("feeds GTAO the scene color and depth across swaps and resizing", () => {
+  const city = vi.spyOn(RenderPass.prototype, "render").mockImplementation(() => {});
+  const ao = vi.spyOn(GTAOPass.prototype, "render").mockImplementation(() => {});
+  let post;
+  try {
+    let width = 1080;
+    const renderer = { getDrawingBufferSize: v => v.set(width, 720), getPixelRatio: () => 1 };
+    post = createPost(renderer, new Scene(), new PerspectiveCamera(), { look: "pbr", resolveScene: true });
+    const { composer, sceneTarget } = post;
+    for (width of [1080, 1280]) {
+      post.setSize();
+      const { writeBuffer, readBuffer } = composer;
+      composer.passes[0].render(renderer, writeBuffer, readBuffer);
+      post.gtao.render(renderer, writeBuffer, readBuffer);
+      expect(city.mock.lastCall[2]).toBe(sceneTarget);
+      expect(ao.mock.lastCall[2]).toBe(sceneTarget);
+      expect(ao.mock.lastCall[1]).toBe(writeBuffer);
+      expect(post.gtao.gtaoMaterial.uniforms.tDepth.value).toBe(sceneTarget.depthTexture);
+      expect(sceneTarget.width).toBe(width);
+      composer.swapBuffers();
+    }
+  } finally {
+    city.mockRestore();
+    ao.mockRestore();
+    post?.dispose();
+  }
 });

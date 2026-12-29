@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import * as T from "three";
 import { createTourBudget } from "./tour-budget.js";
 import { createTrailArtPreparation } from "./prepare-trail-art.js";
@@ -237,8 +237,11 @@ it("reuses a static projection and invalidates it on target, transform and attri
   const target = new T.WebGLRenderTarget(100, 100);
   const src = g.index.array;
   g.attributes.position.array.set([-0.01,0,-8, 0.01,0,-8, 0,1,-8]);
-  function draw() {
+  const reads = vi.spyOn(g.attributes.position, "getX");
+  function draw(cached = false) {
+    reads.mockClear();
     o.onBeforeRender({ getRenderTarget: () => target }, root, camera);
+    expect(reads).toHaveBeenCalledTimes(cached ? 0 : g.attributes.position.count);
     const result = [...g.index.array.slice(0, g.drawRange.count)];
     o.onAfterRender();
     expect(g.index.array).toBe(src);
@@ -248,11 +251,11 @@ it("reuses a static projection and invalidates it on target, transform and attri
   expect(draw()).toEqual([]);
   target.samples = 4;
   expect(draw()).toEqual([0,1,2]);
-  expect(draw()).toEqual([0,1,2]);
+  expect(draw(true)).toEqual([0,1,2]);
   expect(g.index.version).toBe(0);
   o.matrixWorld.makeRotationY(Math.PI);
   expect(draw()).toEqual([3,4,5]);
-  expect(draw()).toEqual([3,4,5]);
+  expect(draw(true)).toEqual([3,4,5]);
   g.attributes.position.setXYZ(3, 0, 0, -4);
   g.attributes.position.setXYZ(4, 1, 0, -4);
   g.attributes.position.setXYZ(5, 0, 1, -4);
@@ -264,6 +267,7 @@ it("reuses a static projection and invalidates it on target, transform and attri
   src.set([0,1,2], 3);
   g.index.needsUpdate = true;
   expect(draw()).toEqual([]);
+  reads.mockRestore();
   target.dispose();
 });
 

@@ -12,7 +12,7 @@
 // and they never fall. The crowd does not change Nia's motion.
 
 import { chainStrips, projectOnLine } from "../../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./path.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent, samplePathPose } from "./path.js";
 import { farStride, stepsOnTick, viewerDistance } from "../far-step.js";
 import { GIVE_WAY, giveWay, niaMotion } from "./give-way.js";
 import { BRIDGE_HEADROOM } from "../../level/geo/geo-ground.js";
@@ -176,12 +176,16 @@ function place(npc, lines) {
   const line = lines[npc.line];
   const [x, z] = pathOffsetPoint(line.path, npc.s, npc.offset);
   const [tx, tz] = pathTangent(line.path, npc.s);
+  const y = footHeight(line, npc.s, x, z);
+  return { ...npc, x, z, y, fx: tx * npc.dir, fz: tz * npc.dir };
+}
+
+function footHeight(line, s, x, z) {
   // The profile picks the correct level at a bridge. Sample at the feet
   // as well: the verge can be considerably steeper than the centre line.
-  const profile = heightAt(line, npc.s);
+  const profile = heightAt(line, s);
   const ground = line.ground?.(x, z, profile + 0.1);
-  const y = ground && line.ids.has(ground.id) ? ground.height : profile;
-  return { ...npc, x, z, y, fx: tx * npc.dir, fz: tz * npc.dir };
+  return ground && line.ids.has(ground.id) ? ground.height : profile;
 }
 
 // True when a step from (fx, fz) to (x, z) goes deeper into one of the
@@ -308,13 +312,14 @@ export function createCrowd(level, { seed = 1, mix = DEFAULT_MIX, ground = null,
 // it gets the time of each phase of the step. It does not change the step.
 // `far` is the list of far-step bands; an empty list turns the far-step off
 // (the tests and the bench compare the two).
-export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, probe = null, far = CROWD.far } = {}) {
+export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, probe = null, far = CROWD.far, reusePath = false } = {}) {
+  const pose = reusePath ? [0, 0, 0, 0] : null;
   probe?.begin();
   const { lines } = crowd;
   const full = dt;
   const viewers = focus ? [focus] : [];
   if (focus && nia) viewers.push([nia[0], nia[2]]);
-  const list = crowd.npcs.map((n) => ({ ...n }));
+  const list = reusePath ? crowd.npcs.slice() : crowd.npcs.map((n) => ({ ...n }));
   const seen = others.length ? list.concat(others) : list;
   let bumps = crowd.bumps;
   const nx = nia ? nia[0] : 0;
@@ -322,9 +327,16 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, pr
   const motion = niaMotion(crowd.nia ?? null, nia, full);
 
   for (let i = 0; i < list.length; i += 1) {
-    const n = list[i];
+    let n = list[i];
     const stride = viewers.length ? farStride(viewerDistance(n.x, n.z, viewers), far) : 1;
     if (!stepsOnTick(crowd.tick, n.id, stride)) continue;
+    // Share only unmodified far actors. Keep the ordered neighbor view
+    // current even when it includes the separate skater obstacles.
+    if (reusePath) {
+      n = { ...n };
+      list[i] = n;
+      if (seen !== list) seen[i] = n;
+    }
     probe?.mark("other");
     dt = full * stride;
     const line = lines[n.line];
@@ -403,21 +415,31 @@ export function stepCrowd(crowd, dt, nia = null, others = [], { focus = null, pr
     }
 
     // Try the full move, then the side step only, then the forward step only.
-    const tries = [
-      [s, n.offset + latStep],
-      [n.s, n.offset + latStep],
-      [s, n.offset],
-    ];
     const ox = n.x;
     const oz = n.z;
     let moved = false;
-    for (const [ts, toff] of tries) {
-      const c = place({ ...n, s: ts, offset: toff, dir }, lines);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ts = attempt === 1 ? n.s : s;
+      const toff = attempt === 2 ? n.offset : n.offset + latStep;
+      const c = pose ? null : place({ ...n, s: ts, offset: toff, dir }, lines);
+      if (pose) samplePathPose(line.path, ts, toff, pose);
+      const x = pose ? pose[0] : c.x;
+      const z = pose ? pose[1] : c.z;
+      const y = pose ? footHeight(line, ts, x, z) : c.y;
       probe?.mark("move");
-      const free = !overlapsAny(list, i, c.x, c.z, n.radius) && !intoOthers(others, n.x, n.z, c.x, c.z, n.radius);
+      const free = !overlapsAny(list, i, x, z, n.radius) && !intoOthers(others, n.x, n.z, x, z, n.radius);
       probe?.mark("proximity");
       if (free) {
-        Object.assign(n, c);
+        if (pose) {
+          n.s = ts;
+          n.offset = toff;
+          n.dir = dir;
+          n.x = x;
+          n.y = y;
+          n.z = z;
+          n.fx = pose[2] * dir;
+          n.fz = pose[3] * dir;
+        } else Object.assign(n, c);
         moved = true;
         break;
       }

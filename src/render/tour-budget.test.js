@@ -1,9 +1,9 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import * as T from "three";
 import { createTourBudget } from "./tour-budget.js";
 import { createTrailArtPreparation } from "./prepare-trail-art.js";
 import { qualityFor } from "./quality.js";
-import { tourEligible, setPhoneStreaming, useResidency } from "./phone-streaming.js";
+import { eastsideTrials, tourEligible, setPhoneStreaming, useResidency } from "./phone-streaming.js";
 
 function mesh(color = 0xff3344) {
   const g = new T.BufferGeometry();
@@ -225,6 +225,139 @@ it("rejects only subpixel faces that miss every candidate center, in either wind
       expect(g.drawRange.count).toBe(count);
       o.onAfterRender();
       expect([...g.index.array.slice(0, 3)]).toEqual(order);
+    }
+  }
+});
+
+it("reuses a static projection and invalidates it on target, transform and attribute changes", () => {
+  const root = new T.Group(), o = mesh(), g = o.geometry;
+  root.add(o);
+  createTourBudget({ batch: true }).pack(root);
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  const target = new T.WebGLRenderTarget(100, 100);
+  const src = g.index.array;
+  g.attributes.position.array.set([-0.01,0,-8, 0.01,0,-8, 0,1,-8]);
+  const reads = vi.spyOn(g.attributes.position, "getX");
+  function draw(cached = false) {
+    reads.mockClear();
+    o.onBeforeRender({ getRenderTarget: () => target }, root, camera);
+    expect(reads).toHaveBeenCalledTimes(cached ? 0 : g.attributes.position.count);
+    const result = [...g.index.array.slice(0, g.drawRange.count)];
+    o.onAfterRender();
+    expect(g.index.array).toBe(src);
+    expect(g.drawRange.count).toBe(Infinity);
+    return result;
+  }
+  expect(draw()).toEqual([]);
+  target.samples = 4;
+  expect(draw()).toEqual([0,1,2]);
+  expect(draw(true)).toEqual([0,1,2]);
+  expect(g.index.version).toBe(0);
+  o.matrixWorld.makeRotationY(Math.PI);
+  expect(draw()).toEqual([3,4,5]);
+  expect(draw(true)).toEqual([3,4,5]);
+  g.attributes.position.setXYZ(3, 0, 0, -4);
+  g.attributes.position.setXYZ(4, 1, 0, -4);
+  g.attributes.position.setXYZ(5, 0, 1, -4);
+  g.attributes.position.needsUpdate = true;
+  expect(draw()).toEqual([]);
+  o.matrixWorld.identity();
+  target.samples = 0;
+  expect(draw()).toEqual([3,4,5]);
+  src.set([0,1,2], 3);
+  g.index.needsUpdate = true;
+  expect(draw()).toEqual([]);
+  reads.mockRestore();
+  target.dispose();
+});
+
+it("matches every stock index through tile swaps, skipped uploads and camera changes", async () => {
+  const { createPhoneDraw } = await import("./phone-draw.js");
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  function setup(batch) {
+    const root = new T.Group(), tiles = [mesh(), mesh(), mesh()];
+    for (const [i, o] of tiles.entries()) {
+      o.name = "surface-" + i;
+      o.material = tiles[0].material;
+      o.matrixAutoUpdate = false;
+      o.geometry = new T.PlaneGeometry(12, 12, 12, 12).translate(i, 0, -6 - 8*i);
+      root.add(o);
+    }
+    setPhoneStreaming(null, createTourBudget({ batch }));
+    const draw = createPhoneDraw(root, { triangles: true });
+    return { draw, tiles, g: root.children[0].geometry };
+  }
+  try {
+    const stock = setup(false), fast = setup(true);
+    const gpu = new Uint32Array(fast.g.index.count);
+    for (const [i, yaw] of [0,0,0.2,0.4,0,Math.PI,0,0.12,0].entries()) {
+      camera.rotation.y = yaw;
+      camera.updateMatrixWorld();
+      for (const { draw, tiles } of [stock, fast]) {
+        tiles[1].visible = i !== 3;
+        tiles[0].userData.moving = i === 6;
+        draw.update(camera, null, null, i !== 7);
+      }
+      const { index, drawRange } = fast.g;
+      expect(drawRange.count).toBe(stock.g.drawRange.count);
+      if (i === 1) expect(index.updateRanges).toHaveLength(0);
+      if (i === 2) continue;
+      for (const { start, count } of index.updateRanges) {
+        gpu.set(index.array.subarray(start, start + count), start);
+      }
+      index.clearUpdateRanges();
+      expect(gpu.slice(0, drawRange.count)).toEqual(stock.g.index.array.slice(0, drawRange.count));
+    }
+  } finally {
+    setPhoneStreaming(null);
+  }
+});
+
+it("drops cached clips after updating an interleaved position buffer", () => {
+  const root = new T.Group(), o = mesh(), g = o.geometry;
+  const data = new T.InterleavedBuffer(g.attributes.position.array, 3);
+  const pos = new T.InterleavedBufferAttribute(data, 3, 0);
+  g.setAttribute("position", pos);
+  root.add(o);
+  createTourBudget({ batch: true }).pack(root);
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  function draw() {
+    o.onBeforeRender({ getRenderTarget: () => null }, root, camera);
+    const result = [...g.index.array.slice(0, g.drawRange.count)];
+    o.onAfterRender();
+    return result;
+  }
+  expect(draw()).toEqual([0, 1, 2]);
+  for (let i = 3; i < 6; i++) pos.setZ(i, -4);
+  pos.needsUpdate = true;
+  expect(draw()).toEqual([0, 1, 2, 3, 4, 5]);
+});
+
+it.each([
+  ["tourheap", "tourHeap", "phone"],
+  ["tourbatch", "batch", "phone"],
+  ["tourframe", "tourFrame", "high"],
+  ["tourresolve", "resolveScene", "high"],
+  ["tourpaths", "reusePath", "both"],
+])("gates %s independently on the supported Eastside tiers", (flag, key, tier) => {
+  for (const quality of ["low", "phone", "high"]) {
+    for (const budget of [false, true]) {
+      for (const value of [null, "0", "1", "true"]) {
+        const params = new URLSearchParams();
+        if (budget) params.set("tourbudget", "1");
+        if (value !== null) params.set(flag, value);
+        const { eligible, ...options } = eastsideTrials(params, true, quality, false, false);
+        expect(eligible).toBe(quality === "phone" && budget);
+        const allowed = tier === "both" || (tier === "phone" ? eligible : quality === "high");
+        expect(Object.keys(options).filter(k => options[k])).toEqual(allowed && value === "1" ? [key] : []);
+        expect(eastsideTrials(params, false, quality, false, false)[key]).toBe(false);
+        if (tier === "phone") {
+          expect(eastsideTrials(params, true, quality, true, false)[key]).toBe(false);
+          expect(eastsideTrials(params, true, quality, false, true)[key]).toBe(false);
+        }
+        params.set("view", "iso");
+        if (tier === "phone" || key === "resolveScene") expect(eastsideTrials(params, true, quality, false, false)[key]).toBe(false);
+      }
     }
   }
 });

@@ -1,4 +1,4 @@
-import { tourBudget } from "./phone-streaming.js";
+import { compactPavement, tourBudget } from "./phone-streaming.js";
 import * as THREE from "three";
 import { heightNear, isPavement, triangleGrid, worldTriangles } from "./overlay-depth.js";
 
@@ -64,7 +64,7 @@ export function createGroundCull() {
       let parent = panel.object;
       while (parent?.visible) parent = parent.parent;
       if (parent) continue;
-      panel.grid ??= triangleGrid([worldTriangles(panel.object)]);
+      panel.grid ??= triangleGrid([worldTriangles(panel.object)], compactPavement);
       const top = heightNear(panel.grid, x, hit.height, z);
       // Leave decks, ledges and other levels to the ground sampler.
       if (top !== null && top > height && top - hit.height < 0.06) height = top;

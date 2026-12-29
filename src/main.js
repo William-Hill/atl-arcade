@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { tourEligible, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
+import { releaseTileData } from "./level/geo/tour-heap.js";
+import { eastsideTrials, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -300,7 +301,8 @@ const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.f
 const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
 // The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
 const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
-const eligible = tourEligible(params, eastsidePhoto, quality, tier.shadows, farTerrain);
+const trials = eastsideTrials(params, eastsidePhoto, quality, tier.shadows, farTerrain);
+const { eligible, tourHeap, reusePath } = trials;
 const leanPhone = quality === "phone" && (leanRequested || (eligible && !params.has("leanphone")));
 if (waitForTier) {
   playerVariant.compact = leanPhone;
@@ -504,15 +506,15 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new
   nodes.then((kit) => { clearTimeout(timer); done(kit); });
 });
 // The skate env: the ground sampler, the props, the grindables.
-const surfaceIndex = leanPhone ? createSurfaceIndex(level) : null;
+const surfaceIndex = leanPhone ? createSurfaceIndex(level, GEO_CELL, { compact: tourHeap }) : null;
 const env = createLevelEnv(level, { surfaceIndex, props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
 const phoneResidency = useResidency(params, eastsidePhoto, quality, eligible) && typeof createImageBitmap === "function"
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
 const tour = eligible
-  ? (await import("./render/tour-budget.js")).createTourBudget()
+  ? (await import("./render/tour-budget.js")).createTourBudget({ batch: trials.batch })
   : null;
-setPhoneStreaming(phoneResidency, tour);
+setPhoneStreaming(phoneResidency, tour, tourHeap);
 const skaterEnv = createSkaterEnv(level, env.grindables);
 const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
@@ -711,7 +713,7 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
-    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
+    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, tourFrame: trials.tourFrame, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
       console.error(err);
@@ -763,7 +765,7 @@ const pedsOn = geo && pedTotal > 0;
 // at a footprint edge stays on the sidewalk, not on the roof.
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
 const makePeds = pedsOn ? createPedSpawner(level, {
-  surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
+  surfaceIndex, compact: tourHeap, reusePath, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
   pathYield: params.get("pathyield") === "1",
   lakeYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone6") === "lake-yield",
 }) : null;
@@ -780,7 +782,7 @@ if (pedsView) scene.add(pedsView.group);
 // ?pedrigs=<n> sets how many walkers get a rigged person, ?crowdframes=<n>
 // how many baked walk poses the rest step through
 // (src/render/ped-models.js).
-const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ compact: leanPhone, prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
+const pedModels = pedsView && look === "pbr" && params.get("pedglb") !== "0" && PED_MODEL_COUNT[quality] > 0 ? createPedModels({ retainParser: !tourHeap, compact: leanPhone, prepare: prepareTexture, count: numParam("pedrigs") ?? PED_MODEL_COUNT[quality], crowdFrames: numParam("crowdframes"), after: firstFrame, ...(params.get("pedvariants") === "0" ? { variants: {}, variantUrls: {} } : {}), crowd: params.get("pedcrowd") !== "0" && renderer.extensions.has("WEBGL_multi_draw") ? peds.peds.length : 0 }) : null;
 if (pedModels) {
   scene.add(pedModels.group);
   pedModels.ready.catch((err) => console.error(err));
@@ -911,6 +913,9 @@ function skaterLoad(name) {
       // pbr env-lit standard materials. ?toon=0 keeps the raw GLB shading.
       if (params.get("toon") !== "0") (look === "pbr" ? pbrSkater : toonSkater)(loaded);
       if (loaded.controls?.wheelGaps && tier.shadows) loaded.contacts = skateContacts(loaded);
+      // The download promise also keys the parsed GLTF WeakMap. Only NPC
+      // cloning needs that key after the playable model has been cached.
+      if (tourHeap && !skatersOn && name === skaterName) skaterBytes = null;
       return loaded;
     });
     p.catch(() => skaterLoads.delete(name));
@@ -1051,7 +1056,7 @@ if (view === "orbit") {
 // the lite ink pass on the phone tier, none on the low tier.
 // The pbr look has no halftone dots: on glass and in shade they read as speckle
 // (docs/art-loop/reports/brick-loft-r0-judge.md).
-const postOptions = { fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
+const postOptions = { resolveScene: trials.resolveScene, fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
 // The build-in and the sight cut of its camera also go on the AO normal
 // pass (the toon look draws every mesh with this one material), or the AO
@@ -1198,6 +1203,7 @@ const RAPIER = await physicsReady;
 performance.mark("atl:physics");
 loader.step("physics");
 const physics = createPhysicsWorld(RAPIER, level, { geoMeshes });
+if (tourHeap) releaseTileData(geoMeshes, levelView);
 performance.mark("atl:world");
 const debug = createDebugColliders(physics.world);
 scene.add(debug.lines);
@@ -1481,7 +1487,7 @@ function simulate(dt) {
   // skater in a seeded replay (the camera moves with the render frames).
   const focus = seeded ? [skater.position[0], skater.position[2]] : [camera.position.x, camera.position.z];
   perf.begin("crowd");
-  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus });
+  if (crowd) crowd = stepCrowd(crowd, dt, skater.position, npcSkaters ? skaterObstacles(npcSkaters) : [], { focus, reusePath });
   perf.end("crowd");
   perf.begin("traffic");
   if (traffic) traffic = stepTraffic(traffic, dt, skater.position, { focus });
@@ -1663,7 +1669,7 @@ function runScript(entries, { position, yaw, seed, location = null } = {}) {
 // Mouse drag on the canvas and the right stick turn the follow camera.
 let lookInput = null;
 if (view === "follow") {
-  follow = createFollowCamera(camera, { cameraBoundary: levelView.cameraBoundary, RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
+  follow = createFollowCamera(camera, { cameraBoundary: levelView.cameraBoundary, RAPIER, world: physics.world, skater, props: env.props, compactCanopy: tourHeap, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
   lookInput = createLookInput({ element: renderer.domElement });
 }
 

@@ -167,17 +167,20 @@ export function stepToward(x, z, tx, tz, speed, dt, arrive = ACT.arrive) {
 // of the offset of the point from the route), or null. `candidates` is
 // pedRoutes().candidates (a point every 4 m of each route, in a grid).
 function nearestRoute(built, x, z, reach) {
-  const { grid } = built.candidates;
+  const { grid, visitCell } = built.candidates;
   const cell = 32;
   let best = null;
+  function consider(route, px, pz) {
+    const d = Math.hypot(px - x, pz - z);
+    if (d <= reach + 4 && (!best || d < best.d)) best = { route, d };
+  }
   const ix = Math.floor(x / cell);
   const iz = Math.floor(z / cell);
   for (let a = ix - 1; a <= ix + 1; a += 1) {
     for (let b = iz - 1; b <= iz + 1; b += 1) {
-      for (const p of grid.get(`${a},${b}`) ?? []) {
-        const d = Math.hypot(p.x - x, p.z - z);
-        if (d <= reach + 4 && (!best || d < best.d)) best = { route: p.route, d };
-      }
+      const key = `${a},${b}`;
+      if (visitCell) visitCell(key, consider);
+      else for (const p of grid.get(key) ?? []) consider(p.route, p.x, p.z);
     }
   }
   if (!best) return null;

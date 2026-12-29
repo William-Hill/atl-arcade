@@ -81,9 +81,73 @@ function misses(ax, ay, bx, by, cx, cy) {
   return true;
 }
 
+// Bounds in index order preserve the order of coplanar faces. Bound
+// each clip coordinate independently, using the same evaluation order
+// as the vertex loop. Even the largest possible w must fail the plane.
+const STEP = 64 * 3;
+const PAGE = 64;
+function outside(e, box, j) {
+  const x = box[j], y = box[j+1], z = box[j+2];
+  const X = box[j+3], Y = box[j+4], Z = box[j+5];
+  const w = e[3]*(e[3]<0?x:X) + e[7]*(e[7]<0?y:Y) + e[11]*(e[11]<0?z:Z) + e[15] + 0.01;
+  for (let k = 0; k < 3; k++) {
+    const a = e[k], b = e[k+4], c = e[k+8], d = e[k+12];
+    if (a*(a<0?x:X) + b*(b<0?y:Y) + c*(c<0?z:Z) + d < -w ||
+        a*(a<0?X:x) + b*(b<0?Y:y) + c*(c<0?Z:z) + d > w) return true;
+  }
+  return false;
+}
+
+// Most blocks reference a handful of pages. Cache up to six 16-bit
+// page numbers per block and fall back to scanning unusual blocks.
+const SLOTS = 6;
+function pageList(src, count) {
+  if (count > 65535) return null;
+  const list = new Uint16Array(SLOTS * Math.ceil(src.length / STEP));
+  for (let start = 0, j = 0; start < src.length; start += STEP, j += SLOTS) {
+    const end = Math.min(start + STEP, src.length);
+    let used = 0;
+    for (let i = start; i < end; i++) {
+      const page = (src[i] >>> 6) + 1; // zero terminates the list
+      let k = 0;
+      while (k < used && list[j+k] !== page) k++;
+      if (k < used) continue;
+      if (used === SLOTS) {
+        list[j] = 0;
+        break;
+      }
+      list[j + used++] = page;
+    }
+  }
+  return list;
+}
+
+// The packed path only sees non-normalized Float32 triples. Keep
+// arithmetic and rounding identical to the general attribute path.
+function project(raw, pages, e, width, height, codes, cols, rows) {
+  const halfW = width * 0.5, halfH = height * 0.5;
+  for (let page = 0; page < pages.length; page++) {
+    if (!pages[page]) continue;
+    const end = Math.min((page + 1) * PAGE, raw.length / 3);
+    for (let i = page * PAGE; i < end; i++) {
+      const x = raw[3*i], y = raw[3*i+1], z = raw[3*i+2];
+      const X = e[0]*x + e[4]*y + e[8]*z + e[12];
+      const Y = e[1]*x + e[5]*y + e[9]*z + e[13];
+      const Z = e[2]*x + e[6]*y + e[10]*z + e[14];
+      const depth = e[3]*x + e[7]*y + e[11]*z + e[15];
+      const w = depth + 0.01;
+      if (halfW >= 0 && depth > 4 && Math.abs(X) <= depth && Math.abs(Y) <= depth) {
+        cols[i] = halfW * (1 + X / depth) - 0.5;
+        rows[i] = halfH * (1 + Y / depth) - 0.5;
+      } else cols[i] = -1;
+      codes[i] = (X < -w) | (X > w) << 1 | (Y < -w) << 2 | (Y > w) << 3 | (Z < -w) << 4 | (Z > w) << 5;
+    }
+  }
+}
+
 // Outcodes use homogeneous clip space. Only a common rejecting plane
 // suffices. In particular, keep triangles that straddle the camera.
-export function createTourBudget() {
+export function createTourBudget({ batch = false } = {}) {
 
   // Tile positions are Float32. Store their exact extrema without a
   // persistent Box3, two Vector3s and a range object per 48 triangles.
@@ -107,7 +171,24 @@ export function createTourBudget() {
   function trim(object) {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
-    let output;
+    const positions = p.isInterleavedBufferAttribute ? p.data : p;
+    let output, boxes, keep, pages, list;
+    const spatial = batch && p.count >= 256 && !p.isInterleavedBufferAttribute &&
+      p.itemSize === 3 && p.array instanceof Float32Array && !p.normalized;
+    // Static package geometry. Reuse only an exact projection, including
+    // the sample grid and both attribute versions. Keep Float64 precision.
+    const last = batch ? new Matrix4() : null;
+    let width, height, posVersion, srcVersion, saved, savedCount;
+    function submit(array, n) {
+      if (n === src.length) return;
+      g.setDrawRange(0, n);
+      if (n && array !== src) {
+        index.array = array;
+        index.clearUpdateRanges();
+        index.addUpdateRange(0, n);
+        index.needsUpdate = true;
+      }
+    }
     object.onBeforeRender = (renderer, scene, camera) => {
       if (!camera.isPerspectiveCamera) return;
       const e = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -115,12 +196,47 @@ export function createTourBudget() {
       const t = renderer?.getRenderTarget();
       const v = t?.viewport;
       const single = t?.samples === 0 && v && !v.x && !v.y && v.z === t.width && v.w === t.height;
+      if (last) {
+        const w = single ? t.width : -1, h = single ? t.height : -1;
+        if (saved && width === w && height === h && posVersion === positions.version &&
+            srcVersion === index.version && last.equals(matrix)) {
+          submit(saved, savedCount);
+          return;
+        }
+        if (spatial && (!boxes || posVersion !== positions.version || srcVersion !== index.version)) {
+          boxes = bounds(g, STEP);
+          keep = new Uint8Array(boxes.length / 6);
+          pages = new Uint8Array(Math.ceil(p.count / PAGE));
+          list = pageList(src, pages.length);
+        }
+        last.copy(matrix);
+        width = w;
+        height = h;
+        posVersion = positions.version;
+        srcVersion = index.version;
+      }
       if (codes.length < p.count) {
         codes = new Uint8Array(p.count);
         cols = new Float32Array(p.count);
         rows = new Float32Array(p.count);
       }
-      for (let i = 0; i < p.count; i++) {
+      // A vertex may be shared across distant blocks. Mark every
+      // page read by any surviving face before skipping projections.
+      if (boxes) {
+        pages.fill(0);
+        for (let b = 0; b < keep.length; b++) {
+          keep[b] = !outside(e, boxes, 6*b);
+          if (!keep[b]) continue;
+          const j = b * SLOTS;
+          if (list && list[j]) {
+            for (let k = j; k < j + SLOTS && list[k]; k++) pages[list[k]-1] = 1;
+          } else {
+            const end = Math.min(src.length, (b+1)*STEP);
+            for (let i = b*STEP; i < end; i++) pages[src[i] >>> 6] = 1;
+          }
+        }
+        project(p.array, pages, e, width, height, codes, cols, rows);
+      } else for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         const X = e[0]*x + e[4]*y + e[8]*z + e[12];
         const Y = e[1]*x + e[5]*y + e[9]*z + e[13];
@@ -133,25 +249,40 @@ export function createTourBudget() {
         } else cols[i] = -1;
         codes[i] = (X < -w) | (X > w) << 1 | (Y < -w) << 2 | (Y > w) << 3 | (Z < -w) << 4 | (Z > w) << 5;
       }
-      output ??= new src.constructor(src.length);
+      // A retained prefix needs only a draw range. Materialize the
+      // compact index at the first surviving face beyond a hole.
+      let prefix = batch;
+      if (!prefix) output ??= new src.constructor(src.length);
       let n = 0;
+      let next = keep ? 0 : -1;
       for (let i = 0; i < src.length; i += 3) {
+        if (i === next) {
+          next += STEP;
+          if (!keep[i / STEP]) {
+            i += STEP - 3;
+            continue;
+          }
+        }
         const a = src[i], b = src[i+1], c = src[i+2];
         if (codes[a] & codes[b] & codes[c]) continue;
         if (cols[a] !== -1 && cols[b] !== -1 && cols[c] !== -1 &&
             misses(cols[a], rows[a], cols[b], rows[b], cols[c], rows[c])) continue;
+        if (prefix) {
+          if (i === n) {
+            n += 3;
+            continue;
+          }
+          prefix = false;
+          output ??= new src.constructor(src.length);
+          output.set(src.subarray(0, n));
+        }
         output[n++] = a;
         output[n++] = b;
         output[n++] = c;
       }
-      if (n === src.length) return;
-      g.setDrawRange(0, n);
-      if (n) {
-        index.array = output;
-        index.clearUpdateRanges();
-        index.addUpdateRange(0, n);
-        index.needsUpdate = true;
-      }
+      saved = prefix ? src : output;
+      savedCount = n;
+      submit(saved, n);
     };
     object.onAfterRender = () => {
       g.setDrawRange(0, Infinity);
@@ -159,6 +290,8 @@ export function createTourBudget() {
         index.array = src;
         index.clearUpdateRanges();
         index.needsUpdate = true;
+        // Account only for our own temporary swap and restore.
+        if (last) srcVersion += 2;
       }
     };
   }
@@ -205,5 +338,5 @@ export function createTourBudget() {
     }
     for (const mesh of other) trim(mesh);
   }
-  return { pack, bounds };
+  return { pack, bounds, batch };
 }

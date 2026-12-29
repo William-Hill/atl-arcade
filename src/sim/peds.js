@@ -16,7 +16,7 @@
 
 import { SKATER_BODIES, skateFor } from "./skate/body.js";
 import { chainStrips, projectOnLine } from "../playtest/trail-script.js";
-import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.js";
+import { createPath, pathOffsetPoint, pathPoint, pathTangent, samplePathPose } from "./npc/path.js";
 import { CROWD, seededRandom } from "./npc/crowd.js";
 import { closestApproach, giveWay, niaMotion } from "./npc/give-way.js";
 import { sidewalkLayout, piecePoints } from "../level/geo/curbs.js";
@@ -105,6 +105,7 @@ const LANES = {
 export const EDGE_WALK = { out: 1.1, step: 2, minRun: 24 };
 
 const ROUTES = new WeakMap();
+const COMPACT_ROUTES = new WeakMap();
 
 function centroid(ring) {
   let x = 0;
@@ -264,8 +265,9 @@ export function roomAt(route, s) {
 
 // The routes of a level, its hubs, and the spawn candidates. One build per
 // level object. `fronts` is the Map of frontEdges() (tests can pass one).
-export function pedRoutes(level, { fronts, surfaceIndex = null } = {}) {
-  if (ROUTES.has(level)) return ROUTES.get(level);
+export function pedRoutes(level, { fronts, surfaceIndex = null, compact = false } = {}) {
+  const cache = compact ? COMPACT_ROUTES : ROUTES;
+  if (cache.has(level)) return cache.get(level);
   const strips = level.strips ?? [];
   const surf = level.surfaces ?? {};
   const routes = [];
@@ -322,7 +324,8 @@ export function pedRoutes(level, { fronts, surfaceIndex = null } = {}) {
   // The bus stops on the sidewalks of the main streets, each a hub.
   const highway = new Map(strips.filter((s) => s.kind === "street").map((s) => [s.id, s.highway]));
   const streets = createGeoGroundSampler({ ...level, buildings: [], areas: [], strips: strips.filter((s) => s.kind === "street") }, GEO_CELL, { surfaceIndex });
-  built.candidates = { grid: candidateGrid(routes, () => 0) };
+  // busStops only reads routes. Skip the temporary grid on the compact path.
+  if (!compact) built.candidates = { grid: candidateGrid(routes, () => 0) };
   built.stops = busStops(built, (x, z) => highway.get(streets(x, z)?.id) ?? null).filter((st) => routeOpen(built, routes[st.route], st.s));
   for (const st of built.stops) hubs.push({ kind: "bus", x: st.x, z: st.z, w: HUBS.bus });
   built.hubIndex = { grid: hubGrid(hubs, HUBS.sigma), cell: HUBS.sigma };
@@ -330,8 +333,8 @@ export function pedRoutes(level, { fronts, surfaceIndex = null } = {}) {
   // its density weight.
   const points = [];
   const grid = candidateGrid(routes, (x, z) => hubDensity(built, x, z), points);
-  built.candidates = { points, grid };
-  ROUTES.set(level, built);
+  built.candidates = compact ? compactCandidates(grid, points.length) : { points, grid };
+  cache.set(level, built);
   return built;
 }
 
@@ -379,6 +382,56 @@ function candidateGrid(routes, hubAt, points = []) {
   return grid;
 }
 
+// Replace each private bucket with an offset into [count, ...records].
+// Doubles preserve the original weights, coordinates and distance tests.
+// Cold callers (inspection) can still read a cell with get.
+class PackedGrid {
+  constructor(cells, count, fields) {
+    this.cells = cells;
+    this.fields = fields;
+    const data = this.data = new Float64Array(cells.size + count * fields.length);
+    let i = 0;
+    for (const [key, bucket] of cells) {
+      cells.set(key, i);
+      data[i++] = bucket.length;
+      for (const item of bucket) for (const field of fields) data[i++] = item[field];
+    }
+  }
+
+  read(i) {
+    const item = {};
+    for (const field of this.fields) item[field] = this.data[i++];
+    return item;
+  }
+
+  get(key) {
+    const start = this.cells.get(key);
+    if (start === undefined) return;
+    return Array.from({ length: this.data[start] }, (_, i) => this.read(start + 1 + i * this.fields.length));
+  }
+}
+
+function compactCandidates(cells, count) {
+  const grid = new PackedGrid(cells, count, ["route", "s", "x", "z", "hub", "w"]);
+  return {
+    grid,
+    visitCell(key, visit) {
+      const start = grid.cells.get(key);
+      if (start === undefined) return;
+      const data = grid.data;
+      for (let i = start + 1, end = i + 6 * data[start]; i < end; i += 6) {
+        visit(data[i], data[i + 2], data[i + 3]);
+      }
+    },
+    // Debug enumeration follows candidateGrid's route and distance order.
+    get points() {
+      const points = [];
+      for (const key of grid.cells.keys()) for (const p of grid.get(key)) points.push(p);
+      return points.sort((a, b) => a.route - b.route || a.s - b.s);
+    },
+  };
+}
+
 // The spawn candidates between rMin and rMax m of (fx, fz), with the
 // running sum of their weights, for a weighted pick.
 function candidatesIn(routes, fx, fz, rMin, rMax) {
@@ -389,7 +442,21 @@ function candidatesIn(routes, fx, fz, rMin, rMax) {
   const c = PEDS.cell;
   for (let a = Math.floor((fx - rMax) / c); a <= Math.floor((fx + rMax) / c); a += 1) {
     for (let b = Math.floor((fz - rMax) / c); b <= Math.floor((fz + rMax) / c); b += 1) {
-      for (const p of grid.get(`${a},${b}`) ?? []) {
+      const key = `${a},${b}`;
+      if (grid instanceof PackedGrid) {
+        const start = grid.cells.get(key);
+        if (start === undefined) continue;
+        const data = grid.data;
+        for (let i = start + 1, end = i + 6 * data[start]; i < end; i += 6) {
+          const d = Math.hypot(data[i + 2] - fx, data[i + 3] - fz);
+          if (d < rMin || d > rMax) continue;
+          total += data[i + 5];
+          list.push(i);
+          cum.push(total);
+        }
+        continue;
+      }
+      for (const p of grid.get(key) ?? []) {
         const d = Math.hypot(p.x - fx, p.z - fz);
         if (d < rMin || d > rMax) continue;
         total += p.w;
@@ -398,7 +465,7 @@ function candidatesIn(routes, fx, fz, rMin, rMax) {
       }
     }
   }
-  return { list, cum, total };
+  return grid instanceof PackedGrid ? { list, cum, total, grid } : { list, cum, total };
 }
 
 function pick(set, u) {
@@ -410,7 +477,7 @@ function pick(set, u) {
     if (set.cum[mid] < target) lo = mid + 1;
     else hi = mid;
   }
-  return set.list[lo];
+  return set.grid ? set.grid.read(set.list[lo]) : set.list[lo];
 }
 
 const lerp = (r, [a, b]) => a + r * (b - a);
@@ -420,6 +487,10 @@ function placePed(state, p) {
   const r = state.routes[p.route];
   const [x, z] = pathOffsetPoint(r.path, p.s, p.offset);
   const [tx, tz] = pathTangent(r.path, p.s);
+  acceptPose(state, p, x, z, tx, tz);
+}
+
+function acceptPose(state, p, x, z, tx, tz) {
   p.x = x;
   p.z = z;
   p.fx = tx * p.dir;
@@ -649,14 +720,23 @@ function spawn(state, p, rMin, rMax) {
   return false;
 }
 
-function propIndex(obstacles) {
+// Eastside fits well inside 65,536 cells on either axis. Numeric keys
+// avoid building nine short strings for every proximity query.
+function propKey(ix, iz, numeric) {
+  return numeric ? ix * 65536 + iz : `${ix},${iz}`;
+}
+
+function propIndex(obstacles, numeric, compact) {
   const grid = new Map();
   for (const o of obstacles) {
-    const k = `${Math.floor(o.c[0] / 8)},${Math.floor(o.c[1] / 8)}`;
+    const k = propKey(Math.floor(o.c[0] / 8), Math.floor(o.c[1] / 8), numeric);
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k).push({ x: o.c[0], z: o.c[1], r: o.r });
   }
-  return grid;
+  if (!compact) return grid;
+  const packed = new PackedGrid(grid, obstacles.length, ["x", "z", "r"]);
+  packed.scratch = [];
+  return packed;
 }
 
 // A seeded pool of walkers around `focus` ([x, z]). `heightAt(x, z, y,
@@ -671,17 +751,18 @@ export function createPeds(level, options) {
 // A restart reuses the city layout and gives each new run its own walkers
 // and place occupancy. Rebuilding these indexes looks up thousands of
 // ground points even when the level and props are the same.
-export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, lakeYield = false, pathYield = false, surfaceIndex = null } = {}) {
-  const built = pedRoutes(level, { fronts, surfaceIndex });
+export function createPedSpawner(level, { seed = 1, count = PED_COUNT.low, radius = PED_RADIUS.low, focus = null, heightAt = null, props = [], fronts, lakeYield = false, pathYield = false, reusePath = false, compact = false, surfaceIndex = null } = {}) {
+  const built = pedRoutes(level, { fronts, surfaceIndex, compact });
   // Require two shared points to exclude branches that meet Lake Avenue at a corner.
   const lake = lakeYield && level.strips?.find(s => s.id === "w742982443");
   const route = lake && built.routes.find(r => r.kind === "sidewalk"
     && r.path.points.filter(([x, z]) => lake.points.some(([u, v]) => x === u && z === v)).length >= 2);
   const places = pedPlaces(built, { walkable: built.walkable, props, stops: built.stops, hubs: built.hubs });
-  const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)));
+  const obstacles = propIndex(propObstacles(props.filter((p) => !p.roof)), reusePath, compact);
   return () => {
     const state = spawnPeds(level, { built, places, obstacles, seed, count, radius, focus, heightAt });
     if (pathYield) state.pathYield = true;
+    if (reusePath) state.reusePath = true;
     if (route) state.lake = { route, room: lake.width / 2 - PEDS.radius };
     return state;
   };
@@ -729,6 +810,24 @@ function scatter(state) {
 // The things a walker steps around near (x, z): the other walkers, the
 // street props, Nia, and the others (the crowd, the NPC skaters, in
 // state.movers).
+// These three loops consume one cell synchronously and never retain a
+// prop. Reuse a scratch bucket by size, separate from public get() reads.
+function propCell(props, key) {
+  if (!(props instanceof PackedGrid)) return props.get(key) ?? noProps;
+  const start = props.cells.get(key);
+  if (start === undefined) return noProps;
+  const data = props.data;
+  const count = data[start];
+  const bucket = props.scratch[count] ??= Array.from({ length: count }, () => ({ x: 0, z: 0, r: 0 }));
+  for (let i = 0, j = start + 1; i < count; i++, j += 3) {
+    bucket[i].x = data[j];
+    bucket[i].z = data[j + 1];
+    bucket[i].r = data[j + 2];
+  }
+  return bucket;
+}
+
+const noProps = [];
 function forEachNear(state, p, nia, fn) {
   const reach = PEDS.look + 1;
   gridNear(state.grid, p.x, p.z, reach, (o) => {
@@ -738,7 +837,7 @@ function forEachNear(state, p, nia, fn) {
   });
   const ix = Math.floor(p.x / 8);
   const iz = Math.floor(p.z / 8);
-  for (let a = ix - 1; a <= ix + 1; a += 1) for (let b = iz - 1; b <= iz + 1; b += 1) for (const o of state.props.get(`${a},${b}`) ?? []) fn(o.x, o.z, o.r, null);
+  for (let a = ix - 1; a <= ix + 1; a += 1) for (let b = iz - 1; b <= iz + 1; b += 1) for (const o of propCell(state.props, propKey(a, b, state.reusePath))) fn(o.x, o.z, o.r, null);
   gridNear(state.movers, p.x, p.z, reach + 3, (o) => {
     if (!o.nia && Math.abs(o.x - p.x) <= reach + 3 && Math.abs(o.z - p.z) <= reach + 3) fn(o.x, o.z, o.r, null);
   });
@@ -939,7 +1038,7 @@ function propAhead(state, p) {
   let nearest = Infinity;
   for (let a = ix - 1; a <= ix + 1; a += 1) {
     for (let b = iz - 1; b <= iz + 1; b += 1) {
-      for (const o of state.props.get(`${a},${b}`) ?? []) {
+      for (const o of propCell(state.props, propKey(a, b, state.reusePath))) {
         const dx = o.x - p.x;
         const dz = o.z - p.z;
         const fwd = dx * p.fx + dz * p.fz;
@@ -965,7 +1064,7 @@ function hitsProp(state, x, z, fx, fz) {
   const iz = Math.floor(z / 8);
   for (let a = ix - 1; a <= ix + 1; a += 1) {
     for (let b = iz - 1; b <= iz + 1; b += 1) {
-      for (const o of state.props.get(`${a},${b}`) ?? []) {
+      for (const o of propCell(state.props, propKey(a, b, state.reusePath))) {
         const need = PEDS.radius + o.r;
         const d2 = (o.x - x) ** 2 + (o.z - z) ** 2;
         if (d2 < need * need && d2 < (o.x - fx) ** 2 + (o.z - fz) ** 2) return true;
@@ -1188,6 +1287,7 @@ export function entranceRoom(state, p, crossing) {
 // `far` is the list of far-step bands; an empty list turns the far-step off
 // (the tests and the bench compare the two).
 export function stepPeds(state, dt, { focus = null, nia = null, others = [], banked = 0, probe = null, far = PEDS.far } = {}) {
+  const pose = state.reusePath ? [0, 0, 0, 0] : null;
   probe?.begin();
   state.probe = probe;
   state.time += dt;
@@ -1403,7 +1503,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const end = closed || s < 0.5 || s > route.path.length - 0.5;
     if (closed) s = p.s;
     else if (end) s = clamp(s, 0.5, route.path.length - 0.5);
-    let [nx, nz] = pathOffsetPoint(route.path, s, offset);
+    const point = pose ? samplePathPose(route.path, s, offset, pose) : pathOffsetPoint(route.path, s, offset);
+    let nx = point[0], nz = point[1];
     // Make a little room along the shoulder if another walker occupies
     // the intended step. The same terrain and collision checks still apply.
     if (pass && p.stuck > 0 && Math.abs(p.offset) < PEDS.trailClear
@@ -1412,7 +1513,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       if (back >= 0.5 && back <= route.path.length - 0.5 && routeOpen(state.built, route, back)) {
         s = back;
         offset = p.offset;
-        [nx, nz] = pathOffsetPoint(route.path, s, offset);
+        [nx, nz] = pose ? samplePathPose(route.path, s, offset, pose) : pathOffsetPoint(route.path, s, offset);
       }
     }
     const s0 = p.s;
@@ -1435,7 +1536,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       p.offset = offset;
       p.phase = (p.phase + (ds / p.strideLen) * Math.PI * 2) % (Math.PI * 200);
       p.stuck = 0;
-      placePed(state, p);
+      if (pose) acceptPose(state, p, nx, nz, pose[2], pose[3]);
+      else placePed(state, p);
       if (shoulderStep || Math.abs(p.s - p.ySampled) >= PEDS.heightStep) sampleHeight(state, p);
     }
     probe?.mark("move");

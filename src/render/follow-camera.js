@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { yawFromHeading } from "../sim/skate/controller.js";
-import { NO_LOOK, cameraGoal, cameraPivot, canopyNear, canopyVolumes, chooseSwing, createCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, smoothFactor, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
+import { NO_LOOK, cameraGoal, cameraPivot, canopyNear, canopyVolumes, chooseSwing, createCanopyIndex, createCompactCanopyIndex, createCameraState, createLook, framingFor, isVert, orbitAbout, placeCamera, resolveClip, smoothFactor, stepCamera, stepLook, stepSwing } from "../sim/camera.js";
 import { CAMERA_FX, cameraFxOffsets, createCameraFx, stepCameraFx } from "../sim/camera-fx.js";
 import { CAMERA } from "../sim/skate/constants.js";
 import { ALL_GROUPS, GROUP, collisionGroups } from "../physics/world.js";
@@ -250,13 +250,13 @@ export function featureView(position, lookAt, skaterPosition, feature, fov, aspe
   return { inFrame: inFrame / (N + 1), clear: clear / (N + 1) };
 }
 
-export function createFollowCamera(camera, { cameraBoundary, RAPIER, world, skater, props = [], canopy: canopyOn = true, fence = null, motion = () => ({}), features = [], lead: leadOn = true }) {
+export function createFollowCamera(camera, { cameraBoundary, RAPIER, world, skater, props = [], canopy: canopyOn = true, compactCanopy = false, fence = null, motion = () => ({}), features = [], lead: leadOn = true }) {
   // The first pose uses the tuning for the screen shape, so a tall screen
   // does not start at the landscape pose and ease in after each reset.
   let state = createCameraState(skater, framingFor(camera.aspect));
   let fx = createCameraFx();
   let offsets = cameraFxOffsets(fx, FX_TUNING);
-  const canopy = createCanopyIndex(canopyVolumes(props));
+  const canopy = compactCanopy ? createCompactCanopyIndex(props) : createCanopyIndex(canopyVolumes(props));
   const rayGroups = collisionGroups(ALL_GROUPS, GROUP.wall | GROUP.ground | GROUP.ledge);
   const origin = new THREE.Vector3();
   const dir = new THREE.Vector3();

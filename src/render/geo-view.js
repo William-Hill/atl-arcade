@@ -1280,7 +1280,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
   // GLBs change tree yaw, which affects neither lamp heads nor mulch.
   let fallbackTrees = prepared ? treeTemplates({ season, cards: leafCards }) : null;
   if (prepared) props.groundLight = materials.surface.userData.setGroundLight?.(warmProps.placements);
-  async function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay } = {}) {
+  async function addProps(placements, templates, { renderer = null, impostors = true, replacedByOverlay, tourFrame = false } = {}) {
     if (prepared) await warmProps.next();
     // The procedural trees take the place of the two kit trees.
     // The GLB trees take the place of the procedural ones in the pbr look,
@@ -1340,7 +1340,7 @@ export function createGeoView(level, meshes = buildGeoMeshes(level), { lod0Dista
       props.farTrees = farTreeLayer.info;
     }
     if (prepared && farTreeLayer) await warmProps.next();
-    const options = { lod0Distance, drawDistance, fade, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null };
+    const options = { lod0Distance, drawDistance, fade, tourFrame, tint: glbKinds.size ? (p) => (glbKinds.has(p.kind) ? treeTint(p) : null) : null };
     const batch = prepared
       ? await assemblePropBatch(placed, all, materials.props, options, warmProps.next)
       : createPropBatch(placed, all, materials.props, options);

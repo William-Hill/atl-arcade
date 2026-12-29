@@ -433,6 +433,10 @@ const RAY_DIR = [0, 0, 0];
 // would be on the skater), but the camera must swing away, or the trunk
 // stays against her side on the screen.
 export function canopyDistance(from, to, volumes, near = 0, hold = near, clearance = false) {
+  return rayDistance(from, to, volumes, near, hold, clearance);
+}
+
+function rayDistance(from, to, volumes, near, hold, clearance, read) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -445,7 +449,7 @@ export function canopyDistance(from, to, volumes, near = 0, hold = near, clearan
   u[2] = dz / len;
   let best = Infinity;
   for (let i = 0; i < volumes.length; i += 1) {
-    const v = volumes[i];
+    const v = read ? read(volumes[i]) : volumes[i];
     // Inside the extra clearance, the ray has already crossed its outer
     // boundary. Test the bark so the camera can still swing to a clear side.
     const { trunk } = v;
@@ -463,17 +467,12 @@ export function canopyDistance(from, to, volumes, near = 0, hold = near, clearan
   return best <= len ? best : Infinity;
 }
 
-// Pure: a grid of canopy volumes for fast segment queries. `cell` in m.
-// `distance(from, to)` is canopyDistance over the volumes near the segment;
-// `inside(q)` says if a point is in any volume. `near()` gives a new array
-// (for tests and debug). `distance` and `inside` run each frame, so they
-// use numeric cell keys and reuse one list and one stamp per volume: no
-// new Set, array or string per query.
-export function createCanopyIndex(volumes, cell = 16) {
+// A numeric key for a cell. The 2^21 span holds +/- 16,000 km of 16 m cells.
+const SPAN = 2097152;
+const keyOf = (ix, iz) => (ix + SPAN / 2) * SPAN + (iz + SPAN / 2);
+
+function canopyGrid(volumes, cell) {
   const grid = new Map();
-  // A numeric key for a cell. The 2^21 span holds +/- 16,000 km of 16 m cells.
-  const SPAN = 2097152;
-  const keyOf = (ix, iz) => (ix + SPAN / 2) * SPAN + (iz + SPAN / 2);
   volumes.forEach((v, i) => {
     const r = Math.max(v.crown.radii[0], v.crown.radii[2], v.trunk.r);
     for (let ix = Math.floor((v.crown.center[0] - r) / cell); ix <= Math.floor((v.crown.center[0] + r) / cell); ix += 1) {
@@ -485,8 +484,71 @@ export function createCanopyIndex(volumes, cell = 16) {
       }
     }
   });
+  return grid;
+}
+
+// Pure: a grid of canopy volumes for fast segment queries. `cell` in m.
+// `distance(from, to)` is canopyDistance over the volumes near the segment;
+// `inside(q)` says if a point is in any volume. `near()` gives a new array
+// (for tests and debug). `distance` and `inside` run each frame, so they
+// use numeric cell keys and reuse one list and one stamp per volume: no
+// new Set, array or string per query.
+export function createCanopyIndex(volumes, cell = 16) {
+  return canopyQueries(cell, volumes.length, canopyGrid(volumes, cell), volumes);
+}
+
+// Opt-in for treeVolume placements. Keep doubles for exact ray contacts.
+// Build separately so the query closures retain neither the source objects
+// nor the temporary Map and its per-cell lists.
+export function createCompactCanopyIndex(props, cell = 16) {
+  const volumes = canopyVolumes(props);
+  const data = new Float64Array(volumes.length * 8);
+  volumes.forEach(({ crown, trunk }, i) => {
+    data.set([...crown.center, crown.radii[0], crown.radii[1], trunk.r, trunk.bark, trunk.y0], i * 8);
+  });
+  const grid = canopyGrid(volumes, cell);
+  const keys = Float64Array.from(grid.keys()).sort();
+  const offsets = new Uint32Array(keys.length + 1);
+  for (let i = 0; i < keys.length; i++) offsets[i + 1] = offsets[i] + grid.get(keys[i]).length;
+  const ids = volumes.length <= 65536 ? new Uint16Array(offsets[keys.length]) : new Uint32Array(offsets[keys.length]);
+  for (let i = 0; i < keys.length; i++) ids.set(grid.get(keys[i]), offsets[i]);
+  return canopyQueries(cell, volumes.length, null, null, { keys, offsets, ids, data });
+}
+
+function cellIndex(keys, key) {
+  let lo = 0, hi = keys.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (keys[mid] < key) lo = mid + 1;
+    else hi = mid;
+  }
+  return keys[lo] === key ? lo : -1;
+}
+
+// The trunk shares the crown's axis and ends at its center. The crown
+// has equal horizontal radii. Reuse one object for all ray and point tests.
+function unpackTree(data, i, v = { crown: { center: [], radii: [] }, trunk: {} }) {
+  const k = i * 8;
+  const { center, radii } = v.crown;
+  center[0] = v.trunk.x = data[k];
+  center[1] = v.trunk.y1 = data[k + 1];
+  center[2] = v.trunk.z = data[k + 2];
+  radii[0] = radii[2] = data[k + 3];
+  radii[1] = data[k + 4];
+  v.trunk.r = data[k + 5];
+  v.trunk.bark = data[k + 6];
+  v.trunk.y0 = data[k + 7];
+  return v;
+}
+
+function canopyQueries(cell, count, grid, volumes, packed = null) {
+  let scratch;
+  const read = packed ? (i) => {
+    scratch = unpackTree(packed.data, i, scratch);
+    return scratch;
+  } : null;
   // The query stamp of each volume: a volume is in the list once per query.
-  const stamps = new Uint32Array(volumes.length);
+  const stamps = new Uint32Array(count);
   let stamp = 0;
   const found = [];
   // Fills `found` with the volumes in the cells of the box. Returns its length.
@@ -502,31 +564,36 @@ export function createCanopyIndex(volumes, cell = 16) {
     const z1 = Math.floor(maxZ / cell);
     for (let ix = Math.floor(minX / cell); ix <= x1; ix += 1) {
       for (let iz = z0; iz <= z1; iz += 1) {
-        const list = grid.get(keyOf(ix, iz));
+        const key = keyOf(ix, iz);
+        const slot = packed ? cellIndex(packed.keys, key) : 0;
+        if (slot < 0) continue;
+        const list = packed ? packed.ids : grid.get(key);
         if (!list) continue;
-        for (let j = 0; j < list.length; j += 1) {
+        const end = packed ? packed.offsets[slot + 1] : list.length;
+        for (let j = packed ? packed.offsets[slot] : 0; j < end; j += 1) {
           const i = list[j];
           if (stamps[i] === stamp) continue;
           stamps[i] = stamp;
-          found.push(volumes[i]);
+          found.push(packed ? i : volumes[i]);
         }
       }
     }
     return found.length;
   }
   return {
-    count: volumes.length,
+    count,
     near(minX, minZ, maxX, maxZ) {
       collect(minX, minZ, maxX, maxZ);
+      if (packed) return found.map(i => unpackTree(packed.data, i));
       return found.slice();
     },
     distance(from, to, near = 0, hold = near, clearance = false) {
       if (!collect(Math.min(from[0], to[0]), Math.min(from[2], to[2]), Math.max(from[0], to[0]), Math.max(from[2], to[2]))) return Infinity;
-      return canopyDistance(from, to, found, near, hold, clearance);
+      return rayDistance(from, to, found, near, hold, clearance, read);
     },
     inside(q) {
       collect(q[0], q[2], q[0], q[2]);
-      for (let i = 0; i < found.length; i += 1) if (insideVolume(found[i], q)) return true;
+      for (let i = 0; i < found.length; i += 1) if (insideVolume(read ? read(found[i]) : found[i], q)) return true;
       return false;
     },
   };

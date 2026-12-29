@@ -81,7 +81,7 @@ export async function assemblePropBatch(placements, templates, material, options
   return step.value;
 }
 
-function* assembleProps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock } = {}) {
+function* assembleProps(placements, templates, material, { lod0Distance, drawDistance, fade = null, tint = null, lodFade = lodFadeOn(), clock, tourFrame = false } = {}) {
   const fading = new Set(fade ? fade.kinds.filter((k) => templates[k] && templates[`${k}_lod1`]) : []);
   const kinds = [...new Set(placements.map((p) => p.kind))].filter((k) => templates[k]).sort();
   const geoms = new Map();
@@ -172,7 +172,13 @@ function* assembleProps(placements, templates, material, { lod0Distance, drawDis
       const cz = cameraPosition.z;
       fader.begin(cameraPosition, time);
       for (let i = 0; i < used.length; i += 1) {
-        const d = overlayVisible && replaced?.[i] ? Infinity : Math.hypot(xz[i * 2] - cx, xz[i * 2 + 1] - cz);
+        const dx = xz[i * 2] - cx, dz = xz[i * 2 + 1] - cz;
+        // #831: either axis alone can prove the distance is outside.
+        // Only skip an unchanged hidden target. Let the first update and
+        // every transition run normally, including fades in fader.end().
+        if (tourFrame && (Math.abs(dx) >= drawDistance || Math.abs(dz) >= drawDistance)
+            && (i < plainCount ? fader.fade.lod[i] === -1 : state[i] === 0)) continue;
+        const d = overlayVisible && replaced?.[i] ? Infinity : Math.hypot(dx, dz);
         if (i >= plainCount) {
           // Most trees stay hidden. Avoid allocating thousands of LOD
           // pairs per frame once their instances are already switched off.

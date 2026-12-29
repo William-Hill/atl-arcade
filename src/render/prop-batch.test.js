@@ -139,6 +139,30 @@ describe("createPropBatch", () => {
     expect(batch.mesh.getVisibleAt(2)).toBe(true);
   });
 
+  it.each([false, true])("keeps the same instances and fades with tourFrame, lodFade=%s", (lodFade) => {
+    const props = [
+      { kind: "lamp", x: 0, z: 0 },
+      { kind: "bench", x: 0, z: 0 },
+      { kind: "lamp", x: 200, z: 0, replacedByOverlay: true },
+    ];
+    const options = { lod0Distance: 60, drawDistance: 200, lodFade, fade: { band: 10, kinds: ["bench"] } };
+    const reference = createPropBatch(props, templates, new THREE.MeshBasicMaterial(), options);
+    const fast = createPropBatch(props, templates, new THREE.MeshBasicMaterial(), { ...options, tourFrame: true });
+    // Start hidden, enter, fade out, reverse, finish a fade while hidden,
+    // teleport, cross the tree blend band, then leave along the other axis.
+    const path = [202, 201, 200, 199.99, 200, 201, 199, 200, 201, 202, 203, 204, 60, 59, 50, 49, 0];
+    const cameras = path.map(x => ({ x, z: 0 })).concat([{ x: 0, z: -201 }, { x: 0, z: -202 }, { x: 0, z: -199 }]);
+    for (const [tick, camera] of cameras.entries()) {
+      for (const b of [reference, fast]) b.update(camera, tick / 10, tick === 3 || tick === 4);
+      expect(fast.info).toEqual(reference.info);
+      expect(fast.fade).toEqual(reference.fade);
+      for (let id = 0; id < reference.mesh.instanceCount; id++) {
+        expect(fast.mesh.getVisibleAt(id)).toBe(reference.mesh.getVisibleAt(id));
+        expect(fast.mesh.getGeometryIdAt(id)).toBe(reference.mesh.getGeometryIdAt(id));
+      }
+    }
+  });
+
   it("colors each placement by tint()", () => {
     const batch = createPropBatch(placements, templates, material, { lod0Distance: 60, drawDistance: 200, tint: (p) => (p.x === 100 ? [0.5, 1, 1] : null) });
     const c = new THREE.Color();

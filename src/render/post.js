@@ -237,7 +237,7 @@ export function keepShadowMap(pass) {
   return pass;
 }
 
-export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halftone = true, ink: inkStrength = 0.85, look = "toon" }) {
+export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halftone = true, ink: inkStrength = 0.85, look = "toon", resolveScene = false }) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const pbr = look === "pbr";
   const target = new THREE.WebGLRenderTarget(size.x, size.y, {
@@ -245,8 +245,19 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
     samples: 4,
     ...(pbr ? { depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType) } : {}),
   });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
+  // Only the city pass has geometric edges. Keep its four samples and
+  // resolved depth. Subsequent passes shade a fullscreen triangle from
+  // resolved pixels, so they need neither MSAA resolves nor depth writes.
+  const sceneTarget = pbr && resolveScene ? target : null;
+  const composer = new EffectComposer(renderer, sceneTarget
+    ? new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, depthBuffer: false })
+    : target);
+  const city = new RenderPass(scene, camera);
+  if (sceneTarget) {
+    const render = city.render.bind(city);
+    city.render = (r, write, read, ...args) => render(r, write, sceneTarget, ...args);
+  }
+  composer.addPass(city);
 
   const gtao = new GTAOPass(scene, camera, size.x, size.y);
   // The tree leaf cut (src/render/leaf-cut.js): the AO sees the trunks, the
@@ -276,6 +287,7 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
     // no normal texture is supplied, so the city is drawn only once.
     const render = gtao.render.bind(gtao);
     gtao.render = (r, write, read, ...args) => {
+      if (sceneTarget) read = sceneTarget;
       if (read.depthTexture !== gtao.depthTexture) gtao.setGBuffer(read.depthTexture);
       render(r, write, read, ...args);
     };
@@ -331,7 +343,7 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
     kind: "full",
     composer,
     get sceneTarget() {
-      return composer.readBuffer;
+      return sceneTarget ?? composer.readBuffer;
     },
     gtao,
     ink,
@@ -345,10 +357,11 @@ export function createPost(renderer, scene, camera, { fadeNear, fadeFar, halfton
       const s = renderer.getDrawingBufferSize(new THREE.Vector2());
       // EffectComposer multiplies by the pixel ratio itself.
       syncComposerSize(composer, renderer, s);
+      sceneTarget?.setSize(s.x, s.y);
       if (ink) ink.uniforms.resolution.value.set(s.x, s.y);
     },
     dispose() {
-      // The composer also disposes `target`, its first render target.
+      sceneTarget?.dispose();
       disposeComposer(composer);
     },
   };

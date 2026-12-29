@@ -104,7 +104,11 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
 });
 
 // The slot at the Auburn bus stop faces the curb, across the walking line.
-it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4], [8, 0, 4]])("keeps the bus queue clear for a %i s wait with %i braking ticks, creeping from %i m", (stay, stopped, start) => {
+it.each([
+  [8, 0, 0], [2, 0, 0], [2, 60, 0],
+  [2, 0, 12], [2, 0, 4], [8, 0, 4],
+  [2, 0, 0, "retreat"], [2, 0, 0, "park"],
+])("keeps the bus queue clear for a %i s wait with %i braking ticks, creeping from %i m, case %#", (stay, stopped, start, action) => {
   const creeping = start > 0;
   const state = createPeds(level, {
     count: 1, radius: 150, focus: [-272, 855], pathYield: true,
@@ -121,7 +125,9 @@ it.each([[8, 0, 0], [2, 0, 0], [2, 60, 0], [2, 0, 12], [2, 0, 4], [8, 0, 4]])("k
   for (let tick = 0; tick < (creeping ? 1600 : 300 + stopped); tick++) {
     const i = tick <= 110 ? tick : Math.max(110, tick - stopped);
     // Brake mid-step, creep down the centre, then stop 3 m beyond the queue.
-    const along = creeping ? Math.min(3, -start + Math.min(i, 2) / 10 + Math.max(0, i - 2) * 0.8 / 60) : -15 + i / 10;
+    // Also check abandoning the approach and remaining parked before the stop.
+    const along = action && i >= 110 ? -4 - (action === "retreat" ? Math.min(1, (i - 110) * 0.8 / 60) : 0)
+      : creeping ? Math.min(3, -start + Math.min(i, 2) / 10 + Math.max(0, i - 2) * 0.8 / 60) : -15 + i / 10;
     const [rx, rz] = pathOffsetPoint(path, s + along, 0);
     const prev = [p.x, p.z];
     stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });

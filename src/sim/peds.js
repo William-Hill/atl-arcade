@@ -796,7 +796,11 @@ function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
   // was blocked. A passenger must finish moving out of the lane.
   const prior = p.stopPass;
   const committed = prior && playerSpeed <= 1 && gap < PEDS.giveWay
-    && (p.x - rider.x) * prior.dx + (p.z - rider.z) * prior.dz >= -PEDS.trailClear;
+    && (p.x - rider.x) * prior.dx + (p.z - rider.z) * prior.dz >= -PEDS.trailClear
+    // Protect a nearby stationary rider and allow a short braking pause.
+    // Farther out, a retreat or long stop must not reserve a slot forever.
+    && (gap < PEDS.trailClear || (playerSpeed === 0 ? p.stay > -1
+      : rider.vx * prior.dx + rider.vz * prior.dz >= 0.7 * playerSpeed));
   const near = playerSpeed > 0 && gap < PEDS.trailLook;
   if (!committed && !near && p.x === g.x && p.z === g.z) {
     p.yieldSide = 0;

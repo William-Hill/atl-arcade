@@ -101,6 +101,62 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
   expect(trial.peds[15].speed).toBeCloseTo(trial.peds[15].cruise);
 });
 
+// The slot at the Auburn bus stop faces the curb, across the walking line.
+it("steps away from the bus queue and returns to the same slot after the rider passes", () => {
+  const state = createPeds(level, {
+    count: 1, radius: 150, focus: [-272, 855], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10], p = state.peds[0];
+  const goal = state.places.byRoute.get(10).find(g => g.kind === "bus" && Math.abs(g.s - 359.2) < 0.01);
+  const { x, z, s } = goal;
+  goal.user = p.id;
+  Object.assign(p, { route: 10, s, x, z, dir: -1, offset: -0.45, speed: 0, pause: 0,
+    y: env.sampleGround(x, z).height, goal, leg: "stay", stay: 8, home: { s: s - 0.01, offset: -0.45 } });
+  const spawn = p.spawns;
+  let closest = Infinity, step = 0;
+  for (let i = 0; i < 300; i++) {
+    const [rx, rz] = pathOffsetPoint(path, s - 15 + i / 10, 0);
+    const prev = [p.x, p.z];
+    stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
+    step = Math.max(step, Math.hypot(p.x - prev[0], p.z - prev[1]));
+    closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
+  }
+  expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  expect(step).toBeLessThanOrEqual(1.8 / 60 + 1e-9);
+  expect([p.x, p.z]).toEqual([x, z]);
+  expect(p.goal).toBe(goal);
+  for (let i = 0; i < 300; i++) stepPeds(state, 1 / 60);
+  expect(p.goal).toBeNull();
+  expect(p.speed).toBeGreaterThan(0);
+  expect(p.spawns).toBe(spawn);
+});
+
+// A rider overtaking the walker has time to pass on the curb side.
+// Reserve enough time even if the walker stops or the rider accelerates.
+it("clears a narrow Auburn lane during an overtake and walks on", () => {
+  const state = createPeds(level, {
+    count: 1, radius: 150, focus: [-334, 913], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10], p = state.peds[0];
+  const s = 442.5;
+  const [x, z] = pathOffsetPoint(path, s, 0.45);
+  const [fx, fz] = pathTangent(path, s);
+  Object.assign(p, { route: 10, s, x, z, fx, fz, dir: 1, offset: 0.45, speed: 1, cruise: 1,
+    y: env.sampleGround(x, z).height, goal: null, leg: null, pause: 0 });
+  let closest = Infinity;
+  for (let i = 0; i < 160; i++) {
+    const [rx, rz] = pathOffsetPoint(path, s - 10.9 + i * 0.2, 0);
+    stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
+    closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
+  }
+  expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  expect(p.yieldSide).toBe(0);
+  expect(p.s).toBeGreaterThan(s);
+  expect(p.speed).toBeGreaterThan(0);
+});
+
 // Auburn has only one usable shoulder where two walkers meet.
 it("leaves room for both Auburn walkers to finish the sidestep", () => {
   const state = createPeds(level, { seed: 1, count: 2, radius: 150, focus: [-293, 876], pathYield: true, heightAt: (x, z) => env.sampleGround(x, z).height });

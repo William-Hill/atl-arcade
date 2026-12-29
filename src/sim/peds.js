@@ -782,8 +782,35 @@ function moveFree(state, p, x, z) {
   return true;
 }
 
+// Keep the bus slot reserved. Use the passenger’s actual position, since
+// its saved route offset is where it will resume walking after the wait.
+function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
+  const rider = state.player;
+  const g = p.goal;
+  const near = playerSpeed > 1 && Math.abs(p.y - nia[1]) < 1
+    && Math.hypot(rider.x - p.x, rider.z - p.z) < PEDS.trailLook;
+  if (!near && p.x === g.x && p.z === g.z) {
+    p.yieldSide = 0;
+    return;
+  }
+  const [tx, tz] = pathTangent(route.path, g.s);
+  const [cx, cz] = pathPoint(route.path, g.s);
+  const offset = (p.z - cz) * tx - (p.x - cx) * tz;
+  const pass = near
+    && pathPass(state, { ...p, s: g.s, offset }, route, playerSpeed);
+  p.yieldSide = pass?.side ?? 0;
+
+  const [x, z] = pass ? pathOffsetPoint(route.path, g.s, pass.target) : [g.x, g.z];
+  const distance = Math.hypot(x - p.x, z - p.z);
+  if (!distance) return;
+  const fraction = Math.min(1, passSpeed * dt / distance);
+  const nx = p.x + (x - p.x) * fraction;
+  const nz = p.z + (z - p.z) * fraction;
+  if (state.built.walkable(nx, nz, p.y) && !hitsProp(state, nx, nz, p.x, p.z)) moveFree(state, p, nx, nz);
+}
+
 // A walker with a goal: to the place, a stay, and back to its route spot.
-function stepGoal(state, p, dt) {
+function stepGoal(state, p, dt, nia, playerSpeed) {
   const g = p.goal;
   const route = state.routes[p.route];
   if (p.leg === "stay") {
@@ -793,6 +820,9 @@ function stepGoal(state, p, dt) {
     p.pose = g.kind === "bench" ? POSE.sit : POSE.walk;
     p.stay -= dt;
     if (p.stay <= 0) p.leg = "back";
+    if (state.pathYield && g.kind === "bus" && route.kind === "sidewalk") {
+      yieldAtStop(state, p, route, dt, nia, playerSpeed);
+    }
     return;
   }
   p.pose = POSE.walk;
@@ -974,7 +1004,7 @@ const riders = Object.values(SKATER_BODIES).map(body => skateFor(body));
 const topPushSpeed = Math.max(...riders.map(k => k.maxSpeed));
 const peakThrust = Math.max(...riders.map(k => k.pushAccel)) * Math.PI / 2;
 const passSpeed = 1.8;
-export function canSwitchSide(p, speed, ahead, riderOffset = 0) {
+export function canSwitchSide(p, speed, ahead, riderOffset = 0, overtaking = false) {
   const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
   if (ahead < PEDS.giveWay) return false;
   // Only count travel until we clear the actual rider lane. Both bodies
@@ -983,7 +1013,7 @@ export function canSwitchSide(p, speed, ahead, riderOffset = 0) {
   const seconds = (fromLane + clearance) / passSpeed;
   const pushed = speed * seconds + 0.5 * peakThrust * seconds ** 2;
   const riderTravel = Math.min(pushed, Math.max(speed, topPushSpeed) * seconds);
-  return ahead >= clearance + riderTravel + seconds * Math.max(p.speed, p.cruise);
+  return ahead >= clearance + riderTravel + seconds * (overtaking ? 0 : Math.max(p.speed, p.cruise));
 }
 
 // Use the walkable shoulder only while sharing the same path.
@@ -1007,17 +1037,29 @@ function pathPass(state, p, route, speed) {
     const [cx, cz] = pathPoint(route.path, projected.s);
     const [rx, rz] = pathTangent(route.path, projected.s);
     const riderOffset = (rider.z - cz) * rx - (rider.x - cx) * rz;
-    if (!canSwitchSide(p, speed, ahead, riderOffset) || !clear(-side)) {
+    // In an overtake even a walker braking to a standstill does not
+    // close the gap. Reserve braking room before a possible reversal.
+    const overtaking = (rider.vx * tx + rider.vz * tz) * p.dir > 0
+      && routeOpen(state.built, route, p.s + p.dir * PEDS.look);
+    if (!canSwitchSide(p, speed, ahead, riderOffset, overtaking) || !clear(-side)) {
       // A narrow sidewalk can have a little space left inside the curb.
       // Stay on this side and leave chats and groups in place.
-      const edge = route.room + PEDS.margin;
+      const tight = route.room + PEDS.margin;
+      const wide = PEDS.radius + PEDS.niaRadius + PEDS.margin;
+      const edge = tight < wide && clear(side, wide) ? wide : tight;
       if (p.talk || p.lead >= 0 || p.members || edge >= PEDS.trailClear
         || Math.abs(p.offset) > edge || !clear(side, edge)) return null;
       return { side, target: side * edge, want: p.cruise };
     }
     side = -side;
   }
-  return { side, target: side * PEDS.trailClear, want: p.cruise };
+  // Keep the end of the walk open for a rider turning at the corner.
+  const look = PEDS.trailClear + PEDS.radius + p.cruise ** 2 / (4 * PEDS.accel);
+  // A walker already in the corner needs to finish turning.
+  const open = (rider.vx * tx + rider.vz * tz) * p.dir < 0
+    || !routeOpen(state.built, route, p.s + p.dir * PEDS.trailClear)
+    || routeOpen(state.built, route, p.s + p.dir * look);
+  return { side, target: side * PEDS.trailClear, want: open ? p.cruise : 0 };
 }
 
 // Sidewalks intersect the trail at North Avenue. Stop before entering
@@ -1152,7 +1194,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       continue;
     }
     if (p.goal) {
-      stepGoal(state, p, dt);
+      stepGoal(state, p, dt, nia, playerSpeed);
       probe?.mark("decide");
       continue;
     }
@@ -1301,7 +1343,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     probe?.mark("decide");
     // Keep the committed sidewalk pace even if the rider slows below 8 m/s.
     const step = (pass ? passSpeed : yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
-    const offset = p.offset + clamp(target - p.offset, -step, step);
+    let offset = p.offset + clamp(target - p.offset, -step, step);
     p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
     let s = p.s + p.dir * p.speed * dt;
     // A closed piece of the walk ahead (routeOpen()) is a route end.
@@ -1309,7 +1351,18 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     const end = closed || s < 0.5 || s > route.path.length - 0.5;
     if (closed) s = p.s;
     else if (end) s = clamp(s, 0.5, route.path.length - 0.5);
-    const [nx, nz] = pathOffsetPoint(route.path, s, offset);
+    let [nx, nz] = pathOffsetPoint(route.path, s, offset);
+    // Make a little room along the shoulder if another walker occupies
+    // the intended step. The same terrain and collision checks still apply.
+    if (pass && p.stuck > 0 && Math.abs(p.offset) < PEDS.trailClear
+      && overlapsPed(state, p, nx, nz)) {
+      const back = p.s - p.dir * PEDS.asideSpeed * dt;
+      if (back >= 0.5 && back <= route.path.length - 0.5 && routeOpen(state.built, route, back)) {
+        s = back;
+        offset = p.offset;
+        [nx, nz] = pathOffsetPoint(route.path, s, offset);
+      }
+    }
     const s0 = p.s;
     probe?.mark("move");
     // Allow normal deceleration unless this step would consume the remaining gap.

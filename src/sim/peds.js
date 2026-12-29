@@ -487,6 +487,7 @@ function release(state, p) {
   p.with = -1;
   p.cheer = 0;
   p.yieldSide = 0;
+  if (state.pathYield) p.stepSpeed = null;
 }
 
 // A group can walk abreast on the shoulder. When it narrows, follow
@@ -787,8 +788,11 @@ function moveFree(state, p, x, z) {
 function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
   const rider = state.player;
   const g = p.goal;
-  const near = playerSpeed > 1 && Math.abs(p.y - nia[1]) < 1
-    && Math.hypot(rider.x - p.x, rider.z - p.z) < PEDS.trailLook;
+  const gap = nia && Math.abs(p.y - nia[1]) < 1 ? Math.hypot(rider.x - p.x, rider.z - p.z) : Infinity;
+  // Braking cuts the velocity used by pathPass. Hold an already claimed
+  // shoulder until the rider restarts, rolls clear or leaves the walkway.
+  if (p.yieldSide && playerSpeed <= 1 && gap < PEDS.giveWay) return;
+  const near = playerSpeed > 1 && gap < PEDS.trailLook;
   if (!near && p.x === g.x && p.z === g.z) {
     p.yieldSide = 0;
     return;
@@ -1191,6 +1195,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     probe?.mark("other");
     dt = full * stride;
     const route = state.routes[p.route];
+    if (state.pathYield) p.stepSpeed = null;
     // A cheer: stop, turn to Nia, and cheer (a place stays held).
     if (p.cheer > 0) {
       p.cheer -= dt;
@@ -1383,7 +1388,10 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       p.speed = 0;
       p.stuck = (p.stuck ?? 0) + dt;
     } else {
-      const ds = Math.abs(s - p.s);
+      // Animation uses the accepted step, including a lateral or backward
+      // move. Do not feed that speed into forward acceleration next tick.
+      const ds = pass ? Math.hypot(nx - p.x, nz - p.z) : Math.abs(s - p.s);
+      if (pass && dt > 0) p.stepSpeed = ds / dt;
       p.s = s;
       p.offset = offset;
       p.phase = (p.phase + (ds / p.strideLen) * Math.PI * 2) % (Math.PI * 200);

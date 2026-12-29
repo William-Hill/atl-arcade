@@ -249,7 +249,7 @@ export async function createPedCrowd(gltfs, { people, kindOf, colorOf = null, ma
         const kind = kindOf(w.id);
         const b = batches.get(kind);
         if (!b) continue;
-        const frame = crowdFrame(w.phase, w.speed, frames, w.pose);
+        const frame = crowdFrame(w.phase, w.stepSpeed ?? w.speed, frames, w.pose);
         const yaw = Math.atan2(w.fx, w.fz);
         const d = Math.hypot(w.x - eye.x, w.y - eye.y, w.z - eye.z);
         const k = place(b, w.id, frame, d, w.x, w.y, w.z, yaw, scale);

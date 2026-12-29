@@ -1,3 +1,5 @@
+import { gridSet } from "../../src/sim/grid.js";
+import { pedStride } from "../../src/render/peds-view.js";
 import { pathOffsetPoint, pathTangent } from "../../src/sim/npc/path.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { beforeAll, expect, it } from "vitest";
@@ -102,7 +104,7 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
 });
 
 // The slot at the Auburn bus stop faces the curb, across the walking line.
-it.each([8, 2])("stays clear during the pass when the bus wait is %i seconds", stay => {
+it.each([[8, 0], [2, 0], [2, 60]])("keeps the bus queue clear for a %i s wait with %i braking ticks", (stay, stopped) => {
   const state = createPeds(level, {
     count: 1, radius: 150, focus: [-272, 855], pathYield: true,
     heightAt: (x, z) => env.sampleGround(x, z).height,
@@ -115,7 +117,8 @@ it.each([8, 2])("stays clear during the pass when the bus wait is %i seconds", s
     y: env.sampleGround(x, z).height, goal, leg: "stay", stay, home: { s: s - 0.01, offset: -0.45 } });
   const spawn = p.spawns;
   let closest = Infinity, step = 0, outward = 0, inward = 0;
-  for (let i = 0; i < 300; i++) {
+  for (let tick = 0; tick < 300 + stopped; tick++) {
+    const i = tick <= 110 ? tick : Math.max(110, tick - stopped);
     const [rx, rz] = pathOffsetPoint(path, s - 15 + i / 10, 0);
     const prev = [p.x, p.z];
     stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
@@ -224,4 +227,39 @@ it.each(["slows", "accelerates", "passes on the same side", "slows after committ
     closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
   }
   expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+});
+
+it("animates a yielding backstep without treating it as forward acceleration", () => {
+  const state = createPeds(level, {
+    seed: 1, count: 2, radius: 150, focus: [-293, 876], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10];
+  const s = 388.15;
+  const [tx, tz] = pathTangent(path, s);
+  for (const [i, p] of state.peds.entries()) {
+    const at = s + i * 0.37, offset = 0.45 - i * 0.48;
+    const [x, z] = pathOffsetPoint(path, at, offset);
+    Object.assign(p, { route: 10, goal: null, leg: null, s: at, x, z,
+      y: env.sampleGround(x, z).height, dir: 1, offset, fx: tx, fz: tz,
+      speed: 0, cruise: 1, pause: 0, cheer: i, talk: 0, stuck: 0 });
+    gridSet(state.grid, p, x, z);
+  }
+  const p = state.peds[0];
+  function ride(at) {
+    const [x, z] = pathOffsetPoint(path, at, 0);
+    stepPeds(state, 1 / 60, { nia: [x, env.sampleGround(x, z).height, z] });
+  }
+  ride(s - 10);
+  ride(s - 9.9);
+  expect(p.stuck).toBeGreaterThan(0);
+  expect(pedStride(p)).toBe(0);
+  const prev = [p.x, p.z];
+  ride(s - 9.8);
+  expect(p.s).toBeLessThan(s);
+  expect(p.stepSpeed).toBeCloseTo(60 * Math.hypot(p.x - prev[0], p.z - prev[1]), 6);
+  expect(pedStride(p)).toBeGreaterThan(0.5);
+  expect(p.speed).toBeLessThan(PEDS.asideSpeed);
+  stepPeds(state, 1 / 60);
+  expect(p.stepSpeed).toBeNull();
 });

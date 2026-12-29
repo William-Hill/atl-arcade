@@ -34,7 +34,7 @@ it.each([[true, false], [false, true], [true, true]])(
         (x, z) => terrain.flat ? 0 : terrain.height(x, z),
       );
       const spawn = createPedSpawner(level, {
-        seed, surfaceIndex, count: PED_COUNT.phone, radius: PED_RADIUS.phone, props, pathYield: true, reusePath,
+        seed, surfaceIndex, compact, count: PED_COUNT.phone, radius: PED_RADIUS.phone, props, pathYield: true, reusePath,
         heightAt,
       });
       return { crowd: createCrowd(level, { seed, ground }), walkers: spawn(), ground, heightAt, reusePath };

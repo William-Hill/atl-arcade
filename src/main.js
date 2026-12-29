@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { releaseTileData } from "./level/geo/tour-heap.js";
-import { tourEligible, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
+import { eastsideTrials, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -301,8 +301,8 @@ const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.f
 const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
 // The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
 const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
-const eligible = tourEligible(params, eastsidePhoto, quality, tier.shadows, farTerrain);
-const tourHeap = eligible && params.get("tourheap") === "1";
+const trials = eastsideTrials(params, eastsidePhoto, quality, tier.shadows, farTerrain);
+const { eligible, tourHeap, reusePath } = trials;
 const leanPhone = quality === "phone" && (leanRequested || (eligible && !params.has("leanphone")));
 if (waitForTier) {
   playerVariant.compact = leanPhone;
@@ -512,7 +512,7 @@ const phoneResidency = useResidency(params, eastsidePhoto, quality, eligible) &&
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
 const tour = eligible
-  ? (await import("./render/tour-budget.js")).createTourBudget({ batch: params.get("tourbatch") === "1" })
+  ? (await import("./render/tour-budget.js")).createTourBudget({ batch: trials.batch })
   : null;
 setPhoneStreaming(phoneResidency, tour, tourHeap);
 const skaterEnv = createSkaterEnv(level, env.grindables);
@@ -713,7 +713,7 @@ const landmarksFailed = () => landmarkGlbsFailed + (landmarks?.info.failed ?? 0)
 if (geo && params.get("props") !== "0") {
   const renderProps = artTrial?.hidesBaseProp ? env.props.filter((prop) => !artTrial.hidesBaseProp(prop)) : env.props;
   Promise.all([lateLoads.run("props", () => loadPropTemplates({ glbTrees, timeoutMs: propTimeoutFor(lateLoads.plan) })), glbTrees ? firstFrame : null])
-    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, tourFrame: eastsidePhoto && quality === "high" && params.get("tourframe") === "1", replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
+    .then(([templates]) => levelView.addProps(renderProps, templates, { renderer, tourFrame: trials.tourFrame, replacedByOverlay: artTrial?.replacesProp ?? eastsideZone1?.replacesProp, impostors: params.get("impostors") !== "0" }))
     .catch((err) => {
       levelView.props.error = String(err);
       console.error(err);
@@ -729,7 +729,6 @@ const npcSeed = seeds.crowd;
 const npcsOn = geo && params.get("npcs") !== "0";
 // stepCrowd is pure. Reuse the seeded start and its ground profiles on
 // reset, before parked and moving cars are added to the ground sampler.
-const reusePath = eastsidePhoto && params.get("tourpaths") === "1";
 const initialCrowd = npcsOn ? createCrowd(level, {
   seed: npcSeed, ground: env.sampleGround,
   freedomYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone3") === "corner-yield",
@@ -766,7 +765,7 @@ const pedsOn = geo && pedTotal > 0;
 // at a footprint edge stays on the sidewalk, not on the roof.
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
 const makePeds = pedsOn ? createPedSpawner(level, {
-  surfaceIndex, reusePath, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
+  surfaceIndex, compact: tourHeap, reusePath, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
   pathYield: params.get("pathyield") === "1",
   lakeYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone6") === "lake-yield",
 }) : null;
@@ -1057,7 +1056,7 @@ if (view === "orbit") {
 // the lite ink pass on the phone tier, none on the low tier.
 // The pbr look has no halftone dots: on glass and in shade they read as speckle
 // (docs/art-loop/reports/brick-loft-r0-judge.md).
-const postOptions = { resolveScene: eastsidePhoto && quality === "high" && !iso && params.get("tourresolve") === "1", fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
+const postOptions = { resolveScene: trials.resolveScene, fadeNear: iso ? ISO_BACK * 4 : GEO_FOG_NEAR * 0.5, fadeFar: iso ? ISO_BACK * 5 : GEO_FAR * 0.8, halftone: look !== "pbr" && params.get("halftone") !== "0", ink: LOOKS[look].ink, grade: LOOKS[look].grade, look };
 let post = tier.post === "full" ? createPost(renderer, scene, camera, postOptions) : tier.post === "lite" ? createLitePost(renderer, scene, camera, postOptions) : null;
 // The build-in and the sight cut of its camera also go on the AO normal
 // pass (the toon look draws every mesh with this one material), or the AO
@@ -1670,7 +1669,7 @@ function runScript(entries, { position, yaw, seed, location = null } = {}) {
 // Mouse drag on the canvas and the right stick turn the follow camera.
 let lookInput = null;
 if (view === "follow") {
-  follow = createFollowCamera(camera, { cameraBoundary: levelView.cameraBoundary, RAPIER, world: physics.world, skater, props: env.props, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
+  follow = createFollowCamera(camera, { cameraBoundary: levelView.cameraBoundary, RAPIER, world: physics.world, skater, props: env.props, compactCanopy: tourHeap, canopy: params.get("canopycam") !== "0", fence: env.fence, motion: () => ({ reducedMotion: effects.reducedMotion, off: params.get("fx") === "0" || camFxOff }), features: skateFeatures(skaterEnv.grindables, level.skateObjects?.placements), lead: params.get("camlead") !== "0" });
   lookInput = createLookInput({ element: renderer.domElement });
 }
 

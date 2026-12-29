@@ -6168,3 +6168,5 @@ Compare the full Made on the Eastside ride with the same art, camera, crowd, sim
 A fixed-step still checks visual parity. Use uninterrupted production rides with video off to evaluate the performance change. Phone emulation cannot establish physical phone behavior.
 
 The moving phone camera rarely repeats a projection. With `tourbatch=1`, reject a block only when its complete bounds miss a common plane, then project every vertex page referenced by the remaining blocks. Keep source triangle order. With `tourheap=1`, store the simple ground shapes as doubles with their original IDs and pack the pavement cells into ordered triangle references. Widely separated pavement uses the sparse lookup. The sampler still resolves ties in source order.
+
+A denser phone repeat found a 100.51 MiB sample after Telephone Factory. For `tourheap=1`, pack the camera's tree volumes and the walkers' candidate and obstacle grids in double precision. Preserve the original lookups when disabled. For `tourbatch=1`, cache the vertex pages used by a block. Scan the block instead when a list would overflow. Keep the original winding, sample grid, index order and rendering scale.

@@ -98,6 +98,53 @@ function outside(e, box, j) {
   return false;
 }
 
+// Most blocks reference a handful of pages. Cache up to six 16-bit
+// page numbers per block and fall back to scanning unusual blocks.
+const SLOTS = 6;
+function pageList(src, count) {
+  if (count > 65535) return null;
+  const list = new Uint16Array(SLOTS * Math.ceil(src.length / STEP));
+  for (let start = 0, j = 0; start < src.length; start += STEP, j += SLOTS) {
+    const end = Math.min(start + STEP, src.length);
+    let used = 0;
+    for (let i = start; i < end; i++) {
+      const page = (src[i] >>> 6) + 1; // zero terminates the list
+      let k = 0;
+      while (k < used && list[j+k] !== page) k++;
+      if (k < used) continue;
+      if (used === SLOTS) {
+        list[j] = 0;
+        break;
+      }
+      list[j + used++] = page;
+    }
+  }
+  return list;
+}
+
+// The packed path only sees non-normalized Float32 triples. Keep
+// arithmetic and rounding identical to the general attribute path.
+function project(raw, pages, e, width, height, codes, cols, rows) {
+  const halfW = width * 0.5, halfH = height * 0.5;
+  for (let page = 0; page < pages.length; page++) {
+    if (!pages[page]) continue;
+    const end = Math.min((page + 1) * PAGE, raw.length / 3);
+    for (let i = page * PAGE; i < end; i++) {
+      const x = raw[3*i], y = raw[3*i+1], z = raw[3*i+2];
+      const X = e[0]*x + e[4]*y + e[8]*z + e[12];
+      const Y = e[1]*x + e[5]*y + e[9]*z + e[13];
+      const Z = e[2]*x + e[6]*y + e[10]*z + e[14];
+      const depth = e[3]*x + e[7]*y + e[11]*z + e[15];
+      const w = depth + 0.01;
+      if (halfW >= 0 && depth > 4 && Math.abs(X) <= depth && Math.abs(Y) <= depth) {
+        cols[i] = halfW * (1 + X / depth) - 0.5;
+        rows[i] = halfH * (1 + Y / depth) - 0.5;
+      } else cols[i] = -1;
+      codes[i] = (X < -w) | (X > w) << 1 | (Y < -w) << 2 | (Y > w) << 3 | (Z < -w) << 4 | (Z > w) << 5;
+    }
+  }
+}
+
 // Outcodes use homogeneous clip space. Only a common rejecting plane
 // suffices. In particular, keep triangles that straddle the camera.
 export function createTourBudget({ batch = false } = {}) {
@@ -125,7 +172,7 @@ export function createTourBudget({ batch = false } = {}) {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
     const positions = p.isInterleavedBufferAttribute ? p.data : p;
-    let output, boxes, keep, pages;
+    let output, boxes, keep, pages, list;
     const spatial = batch && p.count >= 256 && !p.isInterleavedBufferAttribute &&
       p.itemSize === 3 && p.array instanceof Float32Array && !p.normalized;
     // Static package geometry. Reuse only an exact projection, including
@@ -160,6 +207,7 @@ export function createTourBudget({ batch = false } = {}) {
           boxes = bounds(g, STEP);
           keep = new Uint8Array(boxes.length / 6);
           pages = new Uint8Array(Math.ceil(p.count / PAGE));
+          list = pageList(src, pages.length);
         }
         last.copy(matrix);
         width = w;
@@ -179,19 +227,17 @@ export function createTourBudget({ batch = false } = {}) {
         for (let b = 0; b < keep.length; b++) {
           keep[b] = !outside(e, boxes, 6*b);
           if (!keep[b]) continue;
-          const end = Math.min(src.length, (b+1)*STEP);
-          for (let i = b*STEP; i < end; i++) pages[src[i] >>> 6] = 1;
+          const j = b * SLOTS;
+          if (list && list[j]) {
+            for (let k = j; k < j + SLOTS && list[k]; k++) pages[list[k]-1] = 1;
+          } else {
+            const end = Math.min(src.length, (b+1)*STEP);
+            for (let i = b*STEP; i < end; i++) pages[src[i] >>> 6] = 1;
+          }
         }
-      }
-      const raw = boxes && p.array;
-      for (let i = 0; i < p.count; i++) {
-        if (pages && !(i & 63) && !pages[i >>> 6]) {
-          i += PAGE - 1;
-          continue;
-        }
-        const x = raw ? raw[3*i] : p.getX(i);
-        const y = raw ? raw[3*i+1] : p.getY(i);
-        const z = raw ? raw[3*i+2] : p.getZ(i);
+        project(p.array, pages, e, width, height, codes, cols, rows);
+      } else for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         const X = e[0]*x + e[4]*y + e[8]*z + e[12];
         const Y = e[1]*x + e[5]*y + e[9]*z + e[13];
         const Z = e[2]*x + e[6]*y + e[10]*z + e[14];

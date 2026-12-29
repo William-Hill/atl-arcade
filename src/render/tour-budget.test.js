@@ -3,7 +3,7 @@ import * as T from "three";
 import { createTourBudget } from "./tour-budget.js";
 import { createTrailArtPreparation } from "./prepare-trail-art.js";
 import { qualityFor } from "./quality.js";
-import { tourEligible, setPhoneStreaming, useResidency } from "./phone-streaming.js";
+import { eastsideTrials, tourEligible, setPhoneStreaming, useResidency } from "./phone-streaming.js";
 
 function mesh(color = 0xff3344) {
   const g = new T.BufferGeometry();
@@ -331,4 +331,33 @@ it("drops cached clips after updating an interleaved position buffer", () => {
   for (let i = 3; i < 6; i++) pos.setZ(i, -4);
   pos.needsUpdate = true;
   expect(draw()).toEqual([0, 1, 2, 3, 4, 5]);
+});
+
+it.each([
+  ["tourheap", "tourHeap", "phone"],
+  ["tourbatch", "batch", "phone"],
+  ["tourframe", "tourFrame", "high"],
+  ["tourresolve", "resolveScene", "high"],
+  ["tourpaths", "reusePath", "both"],
+])("gates %s independently on the supported Eastside tiers", (flag, key, tier) => {
+  for (const quality of ["low", "phone", "high"]) {
+    for (const budget of [false, true]) {
+      for (const value of [null, "0", "1", "true"]) {
+        const params = new URLSearchParams();
+        if (budget) params.set("tourbudget", "1");
+        if (value !== null) params.set(flag, value);
+        const { eligible, ...options } = eastsideTrials(params, true, quality, false, false);
+        expect(eligible).toBe(quality === "phone" && budget);
+        const allowed = tier === "both" || (tier === "phone" ? eligible : quality === "high");
+        expect(Object.keys(options).filter(k => options[k])).toEqual(allowed && value === "1" ? [key] : []);
+        expect(eastsideTrials(params, false, quality, false, false)[key]).toBe(false);
+        if (tier === "phone") {
+          expect(eastsideTrials(params, true, quality, true, false)[key]).toBe(false);
+          expect(eastsideTrials(params, true, quality, false, true)[key]).toBe(false);
+        }
+        params.set("view", "iso");
+        if (tier === "phone" || key === "resolveScene") expect(eastsideTrials(params, true, quality, false, false)[key]).toBe(false);
+      }
+    }
+  }
 });

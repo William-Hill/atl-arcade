@@ -1,5 +1,7 @@
 // #828. A separate input comparison, never part of the #477 plans.
 // node scripts/zones/turn-contacts.mjs nia > /tmp/nia-turns.json
+import { existsSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { pointAt, projectOnLine, followLineScript } from "../../src/playtest/trail-script.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { createSkateState, stepSkate, yawFromHeading } from "../../src/sim/skate/controller.js";
@@ -77,7 +79,9 @@ export function turnContacts(reference, env, skater) {
   });
 }
 
-if (import.meta.main) {
+const mainModule = import.meta.main ?? (process.argv[1] && existsSync(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)));
+if (mainModule) {
   const skater = process.argv[2];
   if (!["nia", "marcus"].includes(skater)) throw Error("Choose nia or marcus");
   console.log(JSON.stringify({ skater, plans: turnContacts(plans(skater), planEnv(), skater) }));

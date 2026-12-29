@@ -1,4 +1,6 @@
 // Separate #825 round trips. Leave the #477 targets and replay checks intact.
+import { existsSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { edgeFinishes } from "../../src/level/geo/edge-finish.js";
 import { pointAt, projectOnLine } from "../../src/playtest/trail-script.js";
 import { skateFor, bodyFor } from "../../src/sim/skate/body.js";
@@ -54,7 +56,9 @@ export function edgeFinishPlans(rides, env, skater, params) {
 }
 
 // node scripts/zone7/edge-finish.mjs nia edgefinish=1
-if (import.meta.main) {
+const mainModule = import.meta.main ?? (process.argv[1] && existsSync(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)));
+if (mainModule) {
   const { planEnv } = await import("../zones/ponce-krog-plans.mjs");
   const { sideRides } = await import("../zones/continuity-routes.mjs");
   const [, , skater, query] = process.argv;

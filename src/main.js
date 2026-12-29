@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
+import { tourEligible, setPhoneStreaming, useResidency } from "./render/phone-streaming.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createRenderer, fitToWindow } from "./render/renderer.js";
 import { createLevelLights, createLevelView } from "./render/level-view.js";
@@ -183,11 +183,16 @@ const loader = createLoader(document.getElementById("loader"), { skater: skaterN
 // Start before WebGL is available. Use the phone tier's device rules,
 // including low-core CPUs, unless the player forces full detail.
 const smallSkater = qualityParam === "phone" || (qualityParam !== "high" && qualityFor(null, null, deviceFacts) === "phone");
-const leanRequested = params.get("leanphone") === "1" && resolveLevelName(params.get("level")) === "beltline-eastside";
-const compactTransfer = leanRequested && qualityFor(qualityParam, null, deviceFacts) === "phone";
+const eastsideTransfer = resolveLevelName(params.get("level")) === "beltline-eastside";
+const leanRequested = params.get("leanphone") === "1" && eastsideTransfer;
+const predictedPhone = qualityFor(qualityParam, null, deviceFacts) === "phone";
+// Only the implicit opt-in needs the final GPU tier, scene and shadow rules.
+const waitForTier = predictedPhone && eastsideTransfer && !params.has("leanphone") && params.get("tourbudget") === "1";
+const compactTransfer = leanRequested && predictedPhone;
 const trickPreview = params.get("trickpreview") === "1";
 const playerVariant = { small: smallSkater, compact: compactTransfer, preview: !smallSkater && (trickPreview || params.get("skinpreview") === "1"), trickPreview };
-const skaterBytes = skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
+const startSkaterFetch = () => skaterName !== "capsule" ? fetchSkaterModel(skaterName, (n, total) => loader.progress("skater", n, total), playerVariant) : null;
+let skaterBytes = waitForTier ? null : startSkaterFetch();
 // Decode the desktop player while the mesh workers build the level. The
 // download promise keys the shared parse that skaterLoad consumes below.
 skaterBytes?.catch(() => {});
@@ -288,6 +293,20 @@ const GEO_FOG_NEAR = tier.fogNear;
 // The Eastside defaults to the tuned PBR look. Settings and ?look= can override it.
 const look = geo ? lookFor(paramFor("look", params, savedSettings)) : "toon";
 const eastsidePhoto = level.name === "beltline-eastside" && look === "pbr" && !artTrial;
+// The coarse far ground: past 60 m on low, past 350 m on high (#188).
+// ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
+const farTerrainParam = params.get("farterrain");
+const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
+const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
+// The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
+const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
+const eligible = tourEligible(params, eastsidePhoto, quality, tier.shadows, farTerrain);
+const leanPhone = quality === "phone" && (leanRequested || (eligible && !params.has("leanphone")));
+if (waitForTier) {
+  playerVariant.compact = leanPhone;
+  skaterBytes = startSkaterFetch();
+  skaterBytes?.catch(() => {});
+}
 const previousEastsideArt = import.meta.env.DEV && params.get("eastside-art") === "before";
 const wave2ArtEnabled = eastsidePhoto
   && (!import.meta.env.DEV || params.get("eastside-wave2") !== "before");
@@ -364,13 +383,6 @@ if (geo && !smallSkater && meshWorkers !== null && typeof Worker === "function")
   }
 }
 const meshFallback = (why) => why && console.warn("level worker failed; building on the main thread", why);
-// The coarse far ground: past 60 m on low, past 350 m on high (#188).
-// ?farterrain=0 keeps the exact ground everywhere; ?farterrain=<m> sets the distance.
-const farTerrainParam = params.get("farterrain");
-const terrainDetailDistance = eastsidePhoto && quality === "high" ? 190 : tier.farTerrain;
-const farTerrainDistance = farTerrainParam !== null && Number(farTerrainParam) > 0 ? Number(farTerrainParam) : terrainDetailDistance;
-// The isometric map bake (view=iso) stands 600 m back: it keeps the exact ground.
-const farTerrain = geo && farTerrainParam !== "0" && farTerrainDistance > 0 && params.get("view") !== "iso";
 const levelPropsOn = params.get("props") !== "0";
 const meshShards = numParam("meshshards") ?? meshWorkerCount(navigator.hardwareConcurrency - (farTerrain ? 1 : 0) - (geo && levelPropsOn ? 1 : 0));
 const trialBuildingIds = [...(selectedTrial?.baseBuildingIds ?? []), ...(selectedTrial?.buildingIds ?? [])];
@@ -492,13 +504,15 @@ const facadeKitReady = (nodes, ms = numParam("kitwait") ?? 3000) => nodes && new
   nodes.then((kit) => { clearTimeout(timer); done(kit); });
 });
 // The skate env: the ground sampler, the props, the grindables.
-const leanPhone = leanRequested && quality === "phone";
 const surfaceIndex = leanPhone ? createSurfaceIndex(level) : null;
 const env = createLevelEnv(level, { surfaceIndex, props: levelPropsOn, placed: propsBuild && (await propsBuild.props) });
-const phoneResidency = useResidency(params, eastsidePhoto, quality) && typeof createImageBitmap === "function"
+const phoneResidency = useResidency(params, eastsidePhoto, quality, eligible) && typeof createImageBitmap === "function"
   ? (await import("./render/phone-residency.js")).createResidency()
   : null;
-setPhoneStreaming(phoneResidency);
+const tour = eligible
+  ? (await import("./render/tour-budget.js")).createTourBudget()
+  : null;
+setPhoneStreaming(phoneResidency, tour);
 const skaterEnv = createSkaterEnv(level, env.grindables);
 const spawn = selectedTrial?.spawn?.() ?? level.spawn;
 // The style moves pick from this skater's dances (STYLE dances with `skaters`).
@@ -545,7 +559,7 @@ const defer = {
 const levelView = geo ? createGeoView(level, geoMeshes, { warmProps, buildIn: buildInOn ? { origin: [spawn.position[0], spawn.position[2]] } : null, lod0Distance: numParam("lod0"), drawDistance: numParam("propdist"), groundDetail: tier.detail, markings: tier.detail && params.get("markings") !== "0", aprons: tier.detail && params.get("aprons") !== "0", kit: tier.detail && params.get("kit") !== "0", kitGlb: await facadeKitReady(facadeKitNodes), depth: params.get("depth") !== "0", interiors: tier.detail && params.get("interiors") !== "0", farTerrain, farTerrainDistance, farMeshes: farBuild && (await farBuild.meshes), trees: params.get("trees") !== "kit", wind: params.get("wind") !== "0", season: params.get("season") ?? "summer", look, leafCoverage: tier.post === "full", leafCut: leafCutFor(quality, params.get("leafcut")), leafCards: liteNum("leafcards", lite?.leafCards) ?? true, smallMurals: (liteNum("muralsize", lite?.muralSize) ?? 2048) <= 1024, groundAnisotropy: numParam("groundaniso") ?? null, groundCuts: params.has("groundcuts") ? params.get("groundcuts").split(",").filter(Boolean) : (lite?.groundCuts ?? []), defer, farTrees: (params.get("farTrees") ?? (quality === "low" ? "0" : "1")) !== "0" && params.get("view") !== "iso", farTreeDistance: Math.min(FAR_TREE_DISTANCE, GEO_FAR), farBatch: params.get("farbatch") !== "0" }) : level.rink
   ? (await import("./render/rink.js")).createRinkView(level)
   : createLevelView(level);
-const phoneDraw = params.get("drawpack") === "1" && eastsidePhoto && quality === "phone" && !farTerrain && params.get("view") !== "iso"
+const phoneDraw = (params.get("drawpack") ?? (tour && "1")) === "1" && eastsidePhoto && quality === "phone" && !farTerrain && params.get("view") !== "iso"
   ? (await import("./render/phone-draw.js")).createPhoneDraw(levelView.root, { triangles: params.get("trianglepack") !== "0" && !tier.shadows })
   : null;
 scene.add(levelView.root);
@@ -594,6 +608,10 @@ const edgeFence = geo && env.fence
     })
   : null;
 if (edgeFence) scene.add(edgeFence.group);
+if (level.name === "beltline-eastside" && params.get("edgefinish") === "1") {
+  const { edgeFinishCues } = await import("./render/edge-finish.js");
+  for (const cue of edgeFinishCues(level, env, params)) scene.add(cue);
+}
 
 // Landmark models on the real roofs (img2threejs towers, rooftop signs).
 // ?landmarks=0 leaves them out. Each template loads when the camera comes
@@ -746,6 +764,7 @@ const pedsOn = geo && pedTotal > 0;
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
 const makePeds = pedsOn ? createPedSpawner(level, {
   surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
+  pathYield: params.get("pathyield") === "1",
   lakeYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone6") === "lake-yield",
 }) : null;
 let peds = makePeds?.() ?? null;
@@ -1323,6 +1342,9 @@ const mission = runRules.mode === "tour" && landmarkTracker && level.name === "b
   && params.get("mission") === "made-eastside" && params.get("fullmap") !== "0"
   ? (await import("./ui/eastside.js")).createEastside(landmarkTracker.state.spots, settingsStorage, Boolean(touch), storyParts.artOf)
   : null;
+// #824: only a started Eastside itinerary can dock Found notices. Leave
+// the simulation, claim banners and the ordinary Tour alone.
+const tourHud = mission && params.get("tourfocus") === "1" ? document.getElementById("hud") : null;
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
 const results = goalDef ? createResults(document.body, { level: goalDef.level, storage: settingsStorage, title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, rink: level.name === "beltline-eastside" && params.get("rink") === "1", onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
@@ -2020,7 +2042,7 @@ function frame(now) {
   landmarkGuide = landmarkNow ? guideLine(landmarkNow, skater.position, skater.yaw, { claims: landmarkTimed, timeLeft: phase === "play" ? goals.timeLeft : null }) : null;
   // Leave the claim countdown and active trick feedback in charge.
   if (mission && !mission.dismissed && !run.combo.active && !landmarkNow.spots.some(s => s.active || s.attempt)) {
-    landmarkGuide = { kind: "mission", text: mission.guide(skater.position, skater.yaw) };
+    landmarkGuide = { kind: "mission", text: mission.guide(skater.position, skater.yaw, Boolean(tourHud)) };
   }
   const hint = level.rink ? "Rink · 2× dance points" : landmarkGuide?.text;
   hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (hint ?? null) : null);
@@ -2048,6 +2070,11 @@ function frame(now) {
   if (landmarkNow) {
     // The banner hides while the fact pop-up shows, while the game is paused
     // (its time stops too), and under the results screen.
+    if (tourHud) {
+      tourHud.classList.toggle("tour-focus", mission.active);
+      const parent = mission.active && landmarkNow.banner?.type === "found" ? tourHud : document.body;
+      if (landmarkBanner.element.parentNode !== parent) parent.append(landmarkBanner.element);
+    }
     landmarkBanner.update(landmarkNow.banner, { held: Boolean(factPopup?.state.visible) || paused || Boolean(results?.shown) || Boolean(front?.active), accent: () => districtAccent(skater.position[0], skater.position[2], landmarkAnchors) });
     landmarkRings?.update(landmarkNow.spots, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed, night: weatherView?.state.night ?? 0 });
     claimTargets?.update(landmarkNow.spots, skaterEnv.grindables, skater.position, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed });

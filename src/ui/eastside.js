@@ -33,7 +33,10 @@ export function createEastside(spots, storage, touch, artOf) {
   return {
     step(position) { update(visit(route, state, position)); },
     get dismissed() { return dismissed; },
-    guide(position, yaw) { return missionGuide(route, state, position, yaw, touch); },
+    get active() { return Boolean(state) && !dismissed; },
+    guide(position, yaw, focus = false) {
+      return missionGuide(route, state, position, yaw, touch, focus ? pending() : undefined);
+    },
     get target() { return state ? nextStop()?.at : null; },
     get preview() { return nextStop()?.at; },
     mount(parent, close, locate) {

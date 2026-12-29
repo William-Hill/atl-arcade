@@ -1,4 +1,5 @@
 import { WebGLRenderTarget } from "three";
+import { tourBudget } from "./phone-streaming.js";
 import { activationTrace } from "./activation-trace.js";
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -18,6 +19,7 @@ export function createTrailArtPreparation(renderer, scene, camera, usesPost) {
     // The upload stage starts with the scan for the textures, so the scan
     // is in a stage window too.
     activationTrace.start(id, "upload");
+    if (model.userData.activationId != null) tourBudget?.pack(model);
     const textures = new Set();
     model.traverseVisible((object) => {
       if (!object.isMesh) return;

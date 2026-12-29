@@ -83,15 +83,17 @@ export function answer(state, stop, choice) {
   return { ...state, answers: { ...state.answers, [stop.id]: status } };
 }
 
-export function missionGuide(route, state, [x, , z], yaw, touch) {
+export function missionGuide(route, state, [x, , z], yaw, touch, clueId) {
   const map = touch ? "Open map" : "M · Map";
   if (!state) return "Made on the Eastside\n" + map + " to start";
   const next = route.find(s => !state.visits.includes(s.id));
-  if (!next) return "Eastside Explorer · 3/3\n" + map + " for your stamp";
+  // The focused guide follows the same unanswered stop the map will open.
+  const clue = id => route.find(s => s.id === id).label + (touch ? " · Map clue" : " · M for clue");
+  if (!next) return "Eastside Explorer · 3/3\n" + (clueId ? clue(clueId) : map + " for your stamp");
   const dx = next.at[0] - x, dz = next.at[1] - z;
-  const last = state.visits.at(-1);
+  const last = clueId ?? state.visits.at(-1);
   const pending = last && (!state.answers[last] || state.answers[last] === "hint");
-  const task = pending ? route.find(s => s.id === last).label + (touch ? " · Map clue" : " · M for clue") : "Eastside";
+  const task = pending ? clue(last) : "Eastside";
   return task + " " + state.visits.length + "/3\n" + next.label + " · " +
     distanceText(Math.hypot(dx, dz)) + " " + directionText(yaw, dx, dz);
 }

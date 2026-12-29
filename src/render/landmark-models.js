@@ -8,6 +8,20 @@ import {
 } from "../level/geo/landmarks.js";
 import { CONCRETE, PLASTER_SCAN, glbConcreteTint } from "./pbr-palette.js";
 
+// #791. Both spans share one steel primitive per LOD. Fit the steel inside
+// the concrete slab at the crossing. Local y = -1.65..-0.10 becomes
+// -0.15..0.47, or 13.48..14.10 m between soffit and deck.
+// Work in site coordinates, before the coarse shadow mesh is baked.
+export function fitNorthGirders(key, scene, search = globalThis.location?.search) {
+  if (key !== "bridge-north-ave" || new URLSearchParams(search).get("girderclear") !== "1") return;
+  scene.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.material.name !== "lm_steel_green") return;
+    mesh.scale.y = 0.4;
+    mesh.position.y = 0.51;
+    mesh.updateMatrix();
+  });
+}
+
 // The Blender landmark GLBs (assets/landmarks/<key>/<key>.glb, docs/landmarks.md)
 // for the PBR look: one THREE.LOD per landmark, at its site origin, from the
 // `<name>_lod<n>` children and their `lodDistance`. The files embed the same
@@ -338,6 +352,7 @@ export function createLandmarkModels(
       keys.map(async (k) => {
         const site = sites.buildings[k] ?? sites.bridges[k];
         const gltf = await loader.loadAsync(URLS[k]);
+        fitNorthGirders(k, gltf.scene);
         if (prepareTexture) await prepareSite(gltf.scene);
         const shadowParts = [];
         for (const [name, levels] of lodGroups(gltf.scene.children)) {

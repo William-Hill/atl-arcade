@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PEDS, PED_COUNT, createPeds, entranceRoom, hubDensity, moverGrid, pedCount, pedHubs, pedMinGap, pedRoutes, stepPeds } from "./peds.js";
+import { PEDS, PED_COUNT, createPeds, entranceRoom, turnRoom, canSwitchSide, hubDensity, moverGrid, pedCount, pedHubs, pedMinGap, pedRoutes, stepPeds } from "./peds.js";
 import { gridOf } from "./grid.js";
 import { farStride } from "./far-step.js";
 import { createGeoGroundSampler } from "../level/geo/geo-ground.js";
@@ -212,6 +212,25 @@ describe("stepPeds", () => {
     expect(roles.has("jog")).toBe(true);
     expect(roles.has("member")).toBe(true);
     expect(closest).toBeGreaterThanOrEqual(PEDS.niaRadius + PEDS.radius);
+  });
+
+  it("keeps a walker on the same side during a fast head-on encounter", () => {
+    const p = { speed: 1.5, cruise: 1.5, offset: 0.5 };
+    expect(canSwitchSide(p, 12, 7)).toBe(false);
+    expect(canSwitchSide(p, 12, 28)).toBe(true);
+    expect(canSwitchSide(p, 3, 7.2)).toBe(false);
+  });
+
+  it("limits a late braking step to the remaining branch clearance", () => {
+    const state = {
+      built: { entrances: gridOf([{ x: 0, z: 0, points: [[0, 0], [0, 10]] }], PEDS.near) },
+      player: { x: -5, z: 0, vx: 7, vz: 0 },
+    };
+    const p = { x: 0.91, z: 1, fx: -1, fz: 0, cruise: 1.5, speed: 1.5 };
+    const room = turnRoom(state, p, 7);
+    expect(room).toBeCloseTo(0.01);
+    expect(room).toBeLessThan(p.speed / 60);
+    expect(turnRoom(state, { ...p, fx: 1 }, 7)).toBe(Infinity);
   });
 
   it("allows for catch-up speed after leaving a group at a side path", () => {

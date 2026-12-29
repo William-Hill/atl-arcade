@@ -2,10 +2,12 @@ import { isDeepStrictEqual } from "node:util";
 import { expect, it } from "vitest";
 import { LEVELS } from "../level/levels.js";
 import { createLevelEnv } from "../level/ground.js";
-import { createSurfaceIndex } from "../level/geo/geo-ground.js";
+import { terrainOf } from "../level/geo/terrain.js";
+import { streetHeightSampler } from "./traffic/traffic.js";
+import { createGeoGroundSampler, createSurfaceIndex, GEO_CELL } from "../level/geo/geo-ground.js";
 import { createCrowd, stepCrowd } from "./npc/crowd.js";
 import { createPath, pathOffsetPoint, pathTangent, samplePathPose } from "./npc/path.js";
-import { createPedSpawner, stepPeds } from "./peds.js";
+import { PED_COUNT, PED_RADIUS, createPedSpawner, stepPeds } from "./peds.js";
 
 it("reuses the offset tangent without writing through a path endpoint", () => {
   const points = [[-3, 4], [0, 0], [0, 0], [2, 16]].map(p => Object.freeze(p));
@@ -23,17 +25,34 @@ it.each([[true, false], [false, true], [true, true]])(
   "matches Eastside interactions at every step with path reuse %s and compact ground %s",
   async (reuse, compactGround) => {
     const level = await LEVELS["beltline-eastside"]();
-    const seed = 123;
+    const seed = 123, terrain = terrainOf(level);
     function start(reusePath, compact) {
       const surfaceIndex = createSurfaceIndex(level, undefined, { compact });
       const { sampleGround: ground, props } = createLevelEnv(level, { surfaceIndex });
+      const heightAt = streetHeightSampler(
+        createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }),
+        (x, z) => terrain.flat ? 0 : terrain.height(x, z),
+      );
       const spawn = createPedSpawner(level, {
-        seed, surfaceIndex, count: 45, radius: 150, props, pathYield: true, reusePath,
-        heightAt: (x, z, y) => ground(x, z, y)?.height ?? 0,
+        seed, surfaceIndex, count: PED_COUNT.phone, radius: PED_RADIUS.phone, props, pathYield: true, reusePath,
+        heightAt,
       });
-      return { crowd: createCrowd(level, { seed, ground }), walkers: spawn(), ground, reusePath };
+      return { crowd: createCrowd(level, { seed, ground }), walkers: spawn(), ground, heightAt, reusePath };
     }
     const before = start(false, false), after = start(reuse, compactGround);
+    // Compare both elevations at actual Eastside bridge points. Walkers
+    // entering from the street and walkers on the tagged deck differ.
+    const bridges = level.strips.filter(s => s.bridge);
+    expect(bridges.length).toBeGreaterThan(0);
+    for (const strip of bridges) {
+      const lane = { stripIds: new Set([strip.id]) };
+      for (const [x, z] of strip.points) {
+        const y = terrain.height(x, z);
+        for (const args of [[x, z, undefined, lane], [x, z, y], [x, z, y + 8]]) {
+          expect(after.heightAt(...args)).toBe(before.heightAt(...args));
+        }
+      }
+    }
     const initial = after.crowd.npcs.map(person => ({ ...person }));
     const original = after.crowd.npcs;
     for (let tick = 0; tick < 360; tick++) {

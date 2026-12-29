@@ -14,6 +14,7 @@
 // or Nia does not happen, so walkers never overlap. They never change
 // Nia's motion.
 
+import { SKATER_BODIES, skateFor } from "./skate/body.js";
 import { chainStrips, projectOnLine } from "../playtest/trail-script.js";
 import { createPath, pathOffsetPoint, pathPoint, pathTangent } from "./npc/path.js";
 import { CROWD, seededRandom } from "./npc/crowd.js";
@@ -967,13 +968,15 @@ function ridingCentre(p, path, player) {
   return Math.abs(offset) < PEDS.trailClear - PEDS.radius - PEDS.niaRadius;
 }
 
-// Reserve the combined radii before the rider arrives. Bound closing
-// speed conservatively even when the walker is turning to face a group.
+// A rider can push during the pass. Budget for the fastest playable
+// skater, or the measured speed when entering faster on a descent.
+const topPushSpeed = Math.max(...Object.values(SKATER_BODIES).map(body => skateFor(body).maxSpeed));
+const passSpeed = 1.8;
 export function canSwitchSide(p, speed, ahead) {
   const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
-  const available = (ahead - clearance) / (speed + Math.max(p.speed, p.cruise));
-  // The faster sidestep drops away if the rider slows to 8 m/s.
-  return ahead >= PEDS.giveWay && available * CROWD.lateralSpeed >= Math.abs(p.offset) + PEDS.trailClear;
+  const closing = Math.max(speed, topPushSpeed) + Math.max(p.speed, p.cruise);
+  const available = (ahead - clearance) / closing;
+  return ahead >= PEDS.giveWay && available * passSpeed >= Math.abs(p.offset) + PEDS.trailClear;
 }
 
 // Use the walkable shoulder only while sharing the same path.
@@ -1285,7 +1288,8 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     }
     target = clamp(target, -room, room);
     probe?.mark("decide");
-    const step = (yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
+    // Keep the committed sidewalk pace even if the rider slows below 8 m/s.
+    const step = (pass ? passSpeed : yielding ? lateralSpeed : PEDS.asideSpeed) * dt;
     const offset = p.offset + clamp(target - p.offset, -step, step);
     p.speed = want > p.speed ? Math.min(want, p.speed + PEDS.accel * dt) : Math.max(want, p.speed - PEDS.accel * 2 * dt);
     let s = p.s + p.dir * p.speed * dt;

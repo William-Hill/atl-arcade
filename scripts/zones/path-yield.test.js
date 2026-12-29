@@ -126,7 +126,7 @@ it("leaves room for both Auburn walkers to finish the sidestep", () => {
   }
 });
 
-it("keeps space when a rider slows below 8 m/s during an Auburn approach", () => {
+it.each(["slows", "accelerates"])("keeps space when a rider %s during an Auburn approach", mode => {
   const state = createPeds(level, { seed: 1, count: 1, radius: 150, focus: [-293, 876], pathYield: true });
   const { path } = state.routes[10], p = state.peds[0];
   const s = 388.15, [x, z] = pathOffsetPoint(path, s, 0.5);
@@ -136,10 +136,16 @@ it("keeps space when a rider slows below 8 m/s during an Auburn approach", () =>
   // Block only the outer shoulder. The rider is 30 cm off center.
   state.built.walkable = (a, b) => (b - z) * tx - (a - x) * tz < 0.8;
   let closest = Infinity;
-  for (let i = 0; i < 85; i++) {
-    const [rx, rz] = pathOffsetPoint(path, s + 9.7 + (i === 0 ? 8.01 : -(i - 1) * 7.99) / 60, -0.3);
+  const slows = mode === "slows";
+  let gap = slows ? 9.7 + 8.01 / 60 : 7.2 + 3 / 60;
+  for (let i = 0; i < 98; i++) {
+    if (i > 0) {
+      const speed = slows ? (i === 1 ? 8.01 : 7.99) : Math.min(7.9, 3 + (i - 1) * 6 / 60);
+      gap -= speed / 60;
+    }
+    const [rx, rz] = pathOffsetPoint(path, s + gap, -0.3);
     stepPeds(state, 1 / 60, { nia: [rx, 0, rz] });
-    if (i === 1) expect(Math.hypot(state.player.vx, state.player.vz)).toBeGreaterThan(8);
+    if (slows && i === 1) expect(Math.hypot(state.player.vx, state.player.vz)).toBeGreaterThan(8);
     if (i === 2) expect(Math.hypot(state.player.vx, state.player.vz)).toBeLessThan(8);
     closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
   }

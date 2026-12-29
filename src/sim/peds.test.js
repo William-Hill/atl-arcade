@@ -216,9 +216,9 @@ describe("stepPeds", () => {
 
   it("keeps a walker on the same side during a fast head-on encounter", () => {
     const p = { speed: 1.5, cruise: 1.5, offset: 0.5 };
-    expect(canSwitchSide(p, 12, 7, 1.8)).toBe(false);
-    expect(canSwitchSide(p, 12, 16, 1.8)).toBe(true);
-    expect(canSwitchSide(p, 3, 7, 1.8)).toBe(true);
+    expect(canSwitchSide(p, 12, 7)).toBe(false);
+    expect(canSwitchSide(p, 12, 21)).toBe(true);
+    expect(canSwitchSide(p, 3, 8)).toBe(true);
   });
 
   it("limits a late braking step to the remaining branch clearance", () => {

@@ -1,3 +1,4 @@
+import { tourBudget } from "./phone-streaming.js";
 import * as THREE from "three";
 import { heightNear, isPavement, triangleGrid, worldTriangles } from "./overlay-depth.js";
 
@@ -53,7 +54,13 @@ export function createGroundCull() {
     let height = hit.height;
     for (const panel of pavement) {
       const { min, max } = panel.box;
-      if (x < min.x || x > max.x || z < min.z || z > max.z) continue;
+      if (x < min.x || x > max.x || z < min.z || z > max.z) {
+        // Keep a margin for the other wheel probes. On return the same
+        // immutable pavement recreates its grid before the height query.
+        if (tourBudget && panel.grid &&
+            (x < min.x - 8 || x > max.x + 8 || z < min.z - 8 || z > max.z + 8)) panel.grid = null;
+        continue;
+      }
       let parent = panel.object;
       while (parent?.visible) parent = parent.parent;
       if (parent) continue;

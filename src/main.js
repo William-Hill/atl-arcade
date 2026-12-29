@@ -594,6 +594,10 @@ const edgeFence = geo && env.fence
     })
   : null;
 if (edgeFence) scene.add(edgeFence.group);
+if (level.name === "beltline-eastside" && params.get("edgefinish") === "1") {
+  const { edgeFinishCues } = await import("./render/edge-finish.js");
+  for (const cue of edgeFinishCues(level, env, params)) scene.add(cue);
+}
 
 // Landmark models on the real roofs (img2threejs towers, rooftop signs).
 // ?landmarks=0 leaves them out. Each template loads when the camera comes

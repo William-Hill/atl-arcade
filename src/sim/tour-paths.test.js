@@ -44,15 +44,20 @@ it.each([[true, false], [false, true], [true, true]])(
     // entering from the street and walkers on the tagged deck differ.
     const bridges = level.strips.filter(s => s.bridge);
     expect(bridges.length).toBeGreaterThan(0);
+    let splitLevels = 0;
     for (const strip of bridges) {
       const lane = { stripIds: new Set([strip.id]) };
       for (const [x, z] of strip.points) {
         const y = terrain.height(x, z);
-        for (const args of [[x, z, undefined, lane], [x, z, y], [x, z, y + 8]]) {
-          expect(after.heightAt(...args)).toBe(before.heightAt(...args));
-        }
+        const street = before.heightAt(x, z, y);
+        const deck = before.heightAt(x, z, undefined, lane);
+        if (deck > street + 1) splitLevels++;
+        expect(after.heightAt(x, z, y)).toBe(street);
+        expect(after.heightAt(x, z, undefined, lane)).toBe(deck);
+        expect(after.heightAt(x, z, y + 8)).toBe(before.heightAt(x, z, y + 8));
       }
     }
+    expect(splitLevels).toBeGreaterThan(0);
     const initial = after.crowd.npcs.map(person => ({ ...person }));
     const original = after.crowd.npcs;
     for (let tick = 0; tick < 360; tick++) {

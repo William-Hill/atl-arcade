@@ -755,6 +755,7 @@ const pedsOn = geo && pedTotal > 0;
 const pedHeight = pedsOn ? streetHeightSampler(createGeoGroundSampler({ ...level, buildings: [] }, GEO_CELL, { surfaceIndex }), (x, z) => (levelTerrain && !levelTerrain.flat ? levelTerrain.height(x, z) : 0)) : null;
 const makePeds = pedsOn ? createPedSpawner(level, {
   surfaceIndex, seed: npcSeed, count: pedTotal, radius: PED_RADIUS[quality], heightAt: pedHeight, props: env.props,
+  pathYield: params.get("pathyield") === "1",
   lakeYield: import.meta.env.DEV && params.get("dev") === "1" && params.get("zone6") === "lake-yield",
 }) : null;
 let peds = makePeds?.() ?? null;

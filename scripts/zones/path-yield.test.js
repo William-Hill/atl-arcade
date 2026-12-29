@@ -1,3 +1,4 @@
+import { pathOffsetPoint, pathTangent } from "../../src/sim/npc/path.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { beforeAll, expect, it } from "vitest";
 import { LEVELS } from "../../src/level/levels.js";
@@ -98,4 +99,29 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
   expect(min).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
   expect(largest).toBeLessThan(PEDS.radius);
   expect(trial.peds[15].speed).toBeCloseTo(trial.peds[15].cruise);
+});
+
+// Auburn has only one usable shoulder where two walkers meet.
+it("leaves room for both Auburn walkers to finish the sidestep", () => {
+  const state = createPeds(level, { seed: 1, count: 2, radius: 150, focus: [-293, 876], pathYield: true, heightAt: (x, z) => env.sampleGround(x, z).height });
+  const { path } = state.routes[10];
+  for (const [i, p] of state.peds.entries()) {
+    const dir = i ? -1 : 1;
+    const s = 388.15 + i * 1.55;
+    const offset = dir * 0.45;
+    const [x, z] = pathOffsetPoint(path, s, offset);
+    const [tx, tz] = pathTangent(path, s);
+    Object.assign(p, { route: 10, goal: null, leg: null, s, x, z, y: env.sampleGround(x, z).height, dir, offset, fx: tx * dir, fz: tz * dir, speed: 0, cruise: 1, pause: 0 });
+  }
+  let closest = Infinity;
+  for (let i = 0; i < 300; i++) {
+    const [x, z] = pathOffsetPoint(path, 374 + i / 10, 0);
+    stepPeds(state, 1 / 60, { nia: [x, env.sampleGround(x, z).height, z] });
+    for (const p of state.peds) closest = Math.min(closest, Math.hypot(x - p.x, z - p.z));
+  }
+  expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  for (const p of state.peds) {
+    expect(p.yieldSide).toBe(0);
+    expect(p.speed).toBeGreaterThan(0);
+  }
 });

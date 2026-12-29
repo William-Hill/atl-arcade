@@ -978,14 +978,21 @@ function pathPass(state, p, route, speed) {
   if (projectOnLine(route.path.points, rider.x, rider.z).d >= PEDS.trailClear - PEDS.radius - PEDS.niaRadius) return null;
   const ahead = ((p.x - rider.x) * rider.vx + (p.z - rider.z) * rider.vz) / speed;
   if (ahead < -PEDS.trailClear || (ahead < 0 && !p.yieldSide)) return null;
-  const clear = side => {
-    const [x, z] = pathOffsetPoint(route.path, p.s, side * (PEDS.trailClear + PEDS.radius));
+  const clear = (side, distance = PEDS.trailClear) => {
+    const [x, z] = pathOffsetPoint(route.path, p.s, side * (distance + PEDS.radius));
     return state.built.walkable(x, z, p.y)
-      && !hitsProp(state, ...pathOffsetPoint(route.path, p.s, side * PEDS.trailClear), p.x, p.z);
+      && !hitsProp(state, ...pathOffsetPoint(route.path, p.s, side * distance), p.x, p.z);
   };
   let side = p.yieldSide || Math.sign(p.offset) || p.dir;
   if (!clear(side)) {
-    if (ahead < PEDS.giveWay || !clear(-side)) return null;
+    if (ahead < PEDS.giveWay || !clear(-side)) {
+      // A narrow sidewalk can have a little space left inside the curb.
+      // Stay on this side and leave chats and groups in place.
+      const edge = route.room + PEDS.margin;
+      if (p.talk || p.lead >= 0 || p.members || edge >= PEDS.trailClear
+        || Math.abs(p.offset) > edge || !clear(side, edge)) return null;
+      return { side, target: side * edge, want: p.cruise };
+    }
     side = -side;
   }
   return { side, target: side * PEDS.trailClear, want: p.cruise };
@@ -1004,20 +1011,25 @@ function crossingRider(p, player, speed) {
 
 // A fast walker needs braking distance before a branch. The rider may
 // carve across the trail shoulder on the way into that branch.
-function waitForTurn(state, p, speed) {
+export function turnRoom(state, p, speed) {
+  let room = Infinity;
+  const clearance = PEDS.radius + PEDS.niaRadius + PEDS.margin;
   const rider = state.player;
   const braking = Math.max(p.speed, p.cruise) ** 2 / (4 * PEDS.accel);
-  return gridNear(state.built.entrances, p.x, p.z, PEDS.near, ({ x, z, points }) => {
+  gridNear(state.built.entrances, p.x, p.z, PEDS.near, ({ x, z, points }) => {
     if (Math.hypot(p.x - x, p.z - z) > PEDS.near) return false;
     const d = projectOnLine(points, p.x, p.z).d;
     if (d < PEDS.radius + PEDS.niaRadius || d > PEDS.trailClear + braking + PEDS.radius + PEDS.niaRadius) return false;
     if (projectOnLine(points, p.x + p.fx * PEDS.radius, p.z + p.fz * PEDS.radius).d >= d) return false;
     const dx = x - rider.x, dz = z - rider.z;
     const t = (dx * rider.vx + dz * rider.vz) / (speed * speed);
-    if (t > 0 && t < 2.5 && Math.hypot(dx - rider.vx * t, dz - rider.vz * t) < PEDS.trailClear) return true;
+    const arriving = t > 0 && t < 2.5 && Math.hypot(dx - rider.vx * t, dz - rider.vz * t) < PEDS.trailClear;
     // Keep the opening clear through the carve, until the rider passes.
-    return Math.hypot(dx, dz) < PEDS.near && (p.x - rider.x) * rider.vx + (p.z - rider.z) * rider.vz > 0;
+    const turning = Math.hypot(dx, dz) < PEDS.near && (p.x - rider.x) * rider.vx + (p.z - rider.z) * rider.vz > 0;
+    if (arriving || turning) room = Math.min(room, Math.max(0, d - clearance));
+    return room === 0;
   });
+  return room;
 }
 
 // A rider can turn onto a branch before giveWay sees the new heading.
@@ -1157,7 +1169,9 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
     // and give the player priority over a group slot or a passing lane.
     const room = pass || lake ? PEDS.trailClear : roomAt(route, p.s);
     let yielding = pass || null;
-    if (state.pathYield && trailNear && playerSpeed > 1 && Math.abs(p.y - nia[1]) < 1 && waitForTurn(state, p, playerSpeed)) {
+    const turn = state.pathYield && trailNear && playerSpeed > 1 && Math.abs(p.y - nia[1]) < 1
+      ? turnRoom(state, p, playerSpeed) : Infinity;
+    if (turn < Infinity) {
       yielding = { target: p.offset, want: 0, side: Math.sign(p.offset) || p.dir };
     } else if (trailNear) {
       yielding = giveWay({ ...p, radius: PEDS.radius }, state.player, {
@@ -1217,6 +1231,10 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
       if (free && !meet && o && o !== "nia" && o.id !== p.met && o.dir !== p.dir && o.route === p.route && dx * dx + dz * dz < ACT.chatMeet ** 2) meet = o;
       const fwd = dx * p.fx + dz * p.fz;
       const lat = dx * rx + dz * rz;
+      // Opposing walkers can share a single shoulder in tandem. Leave
+      // enough room along the walk to finish stepping sideways.
+      if (pass && o && o !== "nia" && o.route === p.route && o.dir !== p.dir
+        && o.yieldSide === pass.side && fwd > 0 && fwd < PEDS.trailClear) want = 0;
       const need = PEDS.radius + or + PEDS.margin;
       const look = o === "nia" ? PEDS.giveWay : PEDS.look;
       if (fwd < -need * 0.5 || fwd > look || Math.abs(lat) >= need) return;
@@ -1247,7 +1265,7 @@ export function stepPeds(state, dt, { focus = null, nia = null, others = [], ban
         continue;
       }
     }
-    const opening = trailNear && playerSpeed > 1 && !yielding ? entranceRoom(state, p, true) : Infinity;
+    const opening = trailNear && playerSpeed > 1 && !yielding ? entranceRoom(state, p, true) : turn;
     if (opening < Infinity) want = 0;
     if (yielding) want = Math.min(want, yielding.want);
     target = yielding?.target ?? target;

@@ -802,27 +802,34 @@ function yieldAtStop(state, p, route, dt, nia, playerSpeed) {
 
   const [x, z] = pass ? pathOffsetPoint(route.path, g.s, pass.target) : [g.x, g.z];
   const distance = Math.hypot(x - p.x, z - p.z);
-  if (!distance) return;
+  if (!distance || dt <= 0) return;
   const fraction = Math.min(1, passSpeed * dt / distance);
   const nx = p.x + (x - p.x) * fraction;
   const nz = p.z + (z - p.z) * fraction;
-  if (state.built.walkable(nx, nz, p.y) && !hitsProp(state, nx, nz, p.x, p.z)) moveFree(state, p, nx, nz);
+  if (state.built.walkable(nx, nz, p.y) && !hitsProp(state, nx, nz, p.x, p.z)
+    && moveFree(state, p, nx, nz)) {
+    p.speed = Math.min(passSpeed, distance / dt);
+  }
 }
 
 // A walker with a goal: to the place, a stay, and back to its route spot.
 function stepGoal(state, p, dt, nia, playerSpeed) {
   const g = p.goal;
   const route = state.routes[p.route];
+  const yieldBus = state.pathYield && g.kind === "bus" && route.kind === "sidewalk";
   if (p.leg === "stay") {
     p.speed = 0;
     p.fx = g.fx;
     p.fz = g.fz;
     p.pose = g.kind === "bench" ? POSE.sit : POSE.walk;
     p.stay -= dt;
-    if (p.stay <= 0) p.leg = "back";
-    if (state.pathYield && g.kind === "bus" && route.kind === "sidewalk") {
+    if (yieldBus) {
       yieldAtStop(state, p, route, dt, nia, playerSpeed);
+      // Keep the slot until the rider clears the passenger. The trip
+      // back to the saved lane can cross the rider's path.
+      if (p.yieldSide) return;
     }
+    if (p.stay <= 0) p.leg = "back";
     return;
   }
   p.pose = POSE.walk;
@@ -843,7 +850,8 @@ function stepGoal(state, p, dt, nia, playerSpeed) {
     }
   }
   const speed = p.cruise * ACT.goalSpeed;
-  const [nx, nz, arrived] = stepToward(p.x, p.z, tx, tz, speed, dt);
+  // Finish the return at walking speed instead of snapping the last 12 cm.
+  const [nx, nz, arrived] = stepToward(p.x, p.z, tx, tz, speed, dt, yieldBus && back ? 0 : ACT.arrive);
   if (!moveFree(state, p, nx, nz)) {
     p.speed = 0;
     p.stuck += dt;

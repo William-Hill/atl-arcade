@@ -102,7 +102,7 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
 });
 
 // The slot at the Auburn bus stop faces the curb, across the walking line.
-it("steps away from the bus queue and returns to the same slot after the rider passes", () => {
+it.each([8, 2])("stays clear during the pass when the bus wait is %i seconds", stay => {
   const state = createPeds(level, {
     count: 1, radius: 150, focus: [-272, 855], pathYield: true,
     heightAt: (x, z) => env.sampleGround(x, z).height,
@@ -112,20 +112,36 @@ it("steps away from the bus queue and returns to the same slot after the rider p
   const { x, z, s } = goal;
   goal.user = p.id;
   Object.assign(p, { route: 10, s, x, z, dir: -1, offset: -0.45, speed: 0, pause: 0,
-    y: env.sampleGround(x, z).height, goal, leg: "stay", stay: 8, home: { s: s - 0.01, offset: -0.45 } });
+    y: env.sampleGround(x, z).height, goal, leg: "stay", stay, home: { s: s - 0.01, offset: -0.45 } });
   const spawn = p.spawns;
-  let closest = Infinity, step = 0;
+  let closest = Infinity, step = 0, outward = 0, inward = 0;
   for (let i = 0; i < 300; i++) {
     const [rx, rz] = pathOffsetPoint(path, s - 15 + i / 10, 0);
     const prev = [p.x, p.z];
     stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
-    step = Math.max(step, Math.hypot(p.x - prev[0], p.z - prev[1]));
+    const d = Math.hypot(p.x - prev[0], p.z - prev[1]);
+    if (stay === 8) {
+      expect(p.speed).toBeCloseTo(d * 60, 6);
+      if (i < 150) outward += d;
+      else inward += d;
+    } else if (i === 150) {
+      expect(p.leg).toBe("stay");
+      expect(goal.user).toBe(p.id);
+    }
+    step = Math.max(step, d);
     closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
   }
   expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
   expect(step).toBeLessThanOrEqual(1.8 / 60 + 1e-9);
-  expect([p.x, p.z]).toEqual([x, z]);
-  expect(p.goal).toBe(goal);
+  if (stay === 8) {
+    expect(outward).toBeGreaterThan(0.1);
+    expect(inward).toBeGreaterThan(0.1);
+    expect([p.x, p.z]).toEqual([x, z]);
+    expect(p.goal).toBe(goal);
+  } else {
+    expect(p.goal).toBeNull();
+    expect(goal.user).toBe(-1);
+  }
   for (let i = 0; i < 300; i++) stepPeds(state, 1 / 60);
   expect(p.goal).toBeNull();
   expect(p.speed).toBeGreaterThan(0);

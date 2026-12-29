@@ -48,13 +48,18 @@ it("projects scattered pages and rebuilds the page list after an index-only edit
   const p = new T.BufferAttribute(new Float32Array(10 * 64 * 3), 3);
   g.setAttribute("position", p);
   for (let i = 0; i < 10; i++) {
-    const z = i === 9 ? 6 : -6;
+    const z = i === 7 || i === 9 ? 6 : -6;
     p.setXYZ(64*i, -1, 0, z);
     p.setXYZ(64*i+1, 1, 0, z);
     p.setXYZ(64*i+2, 0, 1, z);
   }
   // One block spans nine distinct pages, then a cached partial block.
   const indices = Array.from({ length: 192 }, (_, i) => (Math.floor(i/3) % 9)*64 + i%3);
+  // Page 7 faces away. The mixed block cannot be rejected as a whole.
+  // Missing the overflow scan would leave zero clip codes on that page.
+  const hidden = indices.filter(i => Math.floor(i / 64) === 7);
+  const front = indices.filter(i => Math.floor(i / 64) !== 7);
+  expect(hidden.length).toBeGreaterThan(0);
   g.setIndex([...indices, 0, 1, 2, 0, 1, 2]);
   const o = new T.Mesh(g, new T.MeshStandardMaterial());
   root.add(o);
@@ -66,11 +71,11 @@ it("projects scattered pages and rebuilds the page list after an index-only edit
     o.onAfterRender();
     return result;
   }
-  expect(draw()).toEqual([...indices, 0, 1, 2, 0, 1, 2]);
+  expect(draw()).toEqual([...front, 0, 1, 2, 0, 1, 2]);
   g.index.array.set([576, 577, 578], 192);
   g.index.needsUpdate = true;
-  expect(draw()).toEqual([...indices, 0, 1, 2]);
+  expect(draw()).toEqual([...front, 0, 1, 2]);
   camera.rotation.y = Math.PI;
   camera.updateMatrixWorld();
-  expect(draw()).toEqual([576, 577, 578]);
+  expect(draw()).toEqual([...hidden, 576, 577, 578]);
 });

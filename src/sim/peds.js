@@ -384,7 +384,7 @@ function candidateGrid(routes, hubAt, points = []) {
 
 // Replace each private bucket with an offset into [count, ...records].
 // Doubles preserve the original weights, coordinates and distance tests.
-// Cold callers (place setup and inspection) can still read a cell with get.
+// Cold callers (inspection) can still read a cell with get.
 class PackedGrid {
   constructor(cells, count, fields) {
     this.cells = cells;
@@ -415,6 +415,14 @@ function compactCandidates(cells, count) {
   const grid = new PackedGrid(cells, count, ["route", "s", "x", "z", "hub", "w"]);
   return {
     grid,
+    visitCell(key, visit) {
+      const start = grid.cells.get(key);
+      if (start === undefined) return;
+      const data = grid.data;
+      for (let i = start + 1, end = i + 6 * data[start]; i < end; i += 6) {
+        visit(data[i], data[i + 2], data[i + 3]);
+      }
+    },
     // Debug enumeration follows candidateGrid's route and distance order.
     get points() {
       const points = [];

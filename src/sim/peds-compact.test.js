@@ -21,6 +21,11 @@ it("keeps exact Eastside candidate order, prop cells, seeded walkers and restart
     expect(b.built.candidates.grid.data).toBeInstanceOf(Float64Array);
     expect(b.props.data).toBeInstanceOf(Float64Array);
     expect(isDeepStrictEqual(a.built.candidates.points, b.built.candidates.points)).toBe(true);
+    for (const [key, candidates] of a.built.candidates.grid) {
+      const items = [];
+      b.built.candidates.visitCell(key, (route, x, z) => items.push([route, x, z]));
+      if (!isDeepStrictEqual(items, candidates.map(p => [p.route, p.x, p.z]))) throw new Error("place mismatch " + key);
+    }
     for (const [key, bucket] of a.props) {
       if (!isDeepStrictEqual(bucket, b.props.get(key))) throw new Error("prop mismatch " + key);
     }

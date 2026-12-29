@@ -152,12 +152,12 @@ export function cheerIds(peds, nia, banked) {
 
 // Pure: one step of `dt` s from (x, z) to (tx, tz) at `speed` m/s. Returns
 // [x, z, arrived].
-export function stepToward(x, z, tx, tz, speed, dt) {
+export function stepToward(x, z, tx, tz, speed, dt, arrive = ACT.arrive) {
   const dx = tx - x;
   const dz = tz - z;
   const d = Math.hypot(dx, dz);
   const step = speed * dt;
-  if (d <= Math.max(step, ACT.arrive)) return [tx, tz, true];
+  if (d <= Math.max(step, arrive)) return [tx, tz, true];
   return [x + (dx / d) * step, z + (dz / d) * step, false];
 }
 

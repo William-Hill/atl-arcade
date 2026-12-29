@@ -3,6 +3,7 @@ import { sideRides } from "../../scripts/zones/continuity-routes.mjs";
 import { level } from "../../scripts/zones/eastside-zone-6/geometry.mjs";
 import { planEnv, planSide } from "../../scripts/zones/ponce-krog-plans.mjs";
 import { edgeFinishPlans } from "../../scripts/zone7/edge-finish.mjs";
+import { edgeFinishes } from "../level/geo/edge-finish.js";
 import { EDGE_FENCE_ID } from "../level/edge-fence.js";
 import { edgeFinishCues } from "../render/edge-finish.js";
 import { bodyFor, skateFor } from "../sim/skate/body.js";
@@ -31,13 +32,25 @@ it("only marks the two Eastside walks with explicit opt-in", () => {
   for (const [i, mesh] of cues.entries()) {
     const path = rides[i].line.slice(-2);
     const p = mesh.geometry.attributes.position;
+    const { goal, dx, dz } = edgeFinishes(level, env, on)[i];
+    const signs = new Set();
     expect(p.count).toBeGreaterThan(0);
     for (let j = 0; j < p.count; j++) {
       const x = p.getX(j), z = p.getZ(j);
       expect(projectOnLine(path, x, z).d).toBeLessThan(1);
       expect(z).toBeLessThan(env.fence.maxZ);
-      expect(p.getY(j)).toBeGreaterThan(env.sampleGround(x, z).height);
+      const height = p.getY(j) - env.sampleGround(x, z).height;
+      expect(height).toBeGreaterThan(0);
+      if (height > 0.1) {
+        const across = (x - goal[0]) * dz - (z - goal[2]) * dx;
+        const along = (x - goal[0]) * dx + (z - goal[2]) * dz;
+        expect(along).toBeGreaterThan(1);
+        expect(along).toBeLessThan(2);
+        expect(Math.abs(across)).toBeGreaterThan(0.14);
+        if (height > 1.5) signs.add(Math.sign(across));
+      }
     }
+    expect(signs).toEqual(new Set([-1, 1]));
   }
 });
 
@@ -65,6 +78,10 @@ it.each(["nia", "marcus"])("keeps the reference and rides to each new goal and b
     expect(p.line.slice(0, -1)).toEqual(r.line.slice(0, -1));
     expect(p.start).toEqual(r.start);
     expect(p.target).toEqual(r.start.position);
+    expect(env.fence.maxZ - p.goal[2]).toBeCloseTo(8, 5);
+    let ticks = 0;
+    const turn = p.script.find(step => (ticks += step.frames) > p.goalTick);
+    expect(turn.input).toMatchObject({ brake: true, steer: 1 });
     expect(p.goal[2]).toBeCloseTo(961.96, 5);
     expect(env.sampleGround(p.goal[0], env.fence.maxZ).id).toBe(EDGE_FENCE_ID);
     const { goal, end } = replay(p);

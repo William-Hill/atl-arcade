@@ -263,9 +263,9 @@ export { pedLook };
 // WALK.jog for a jog). A pose (a seat, a cheer, a talk) does not swing.
 export function pedStride(w) {
   const pose = w.pose ?? POSE.walk;
-  if (pose === POSE.jog) return Math.min(WALK.jog, w.speed / 2);
+  if (pose === POSE.jog) return Math.min(WALK.jog, (w.stepSpeed ?? w.speed) / 2);
   if (pose !== POSE.walk) return 0;
-  return Math.min(1, w.speed / 1.1);
+  return Math.min(1, (w.stepSpeed ?? w.speed) / 1.1);
 }
 
 // Builds the mesh for a pool of walkers. sync(state) packs the live walkers

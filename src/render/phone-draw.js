@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { mergeAttributes } from "three/addons/utils/BufferGeometryUtils.js";
 import { attributeKey } from "./tile-batch.js";
+import { tourBudget } from "./phone-streaming.js";
 import { createCrowdCoverage } from "./phone-crowd.js";
 
 const BLOCK = 48 * 3;
@@ -58,13 +59,31 @@ function band(center, size) {
 const identity = new THREE.Matrix4();
 
 export function createPhoneDraw(root, { triangles = false } = {}) {
-  const sources = root.children.filter((o) => o.isMesh && o.name.startsWith("surface-"));
+  const ground = packTiles(root, "surface", triangles);
+  if (!ground || !tourBudget) return ground;
+
+  // Only the shadowless phone tour can combine the facade casters. Keep
+  // the original objects for the overlay replacement and build-in controls.
+  const walls = packTiles(root, "building", triangles);
+  if (!walls) return ground;
+  ground.info.buildings = walls.info;
+  return {
+    info: ground.info,
+    update(camera, target, crowd, trim = triangles) {
+      ground.update(camera, target, crowd, trim);
+      walls.update(camera, target, null, trim);
+    },
+  };
+}
+
+function packTiles(root, family, triangles) {
+  const sources = root.children.filter((o) => o.isMesh && o.name.startsWith(family + "-"));
   const first = sources[0];
   if (!first || !root.matrix.equals(identity) || first.material.transparent) return null;
   const attributes = attributeKey(first.geometry);
   if (sources.some((o) => {
     const g = o.geometry;
-    return o.castShadow || o.receiveShadow !== first.receiveShadow || !g.index || g.groups.length ||
+    return (family === "surface" && o.castShadow) || o.receiveShadow !== first.receiveShadow || !g.index || g.groups.length ||
       g.attributes.position.isInterleavedBufferAttribute || !(g.attributes.position.array instanceof Float32Array) ||
       g.drawRange.start !== 0 || g.drawRange.count !== Infinity || o.material !== first.material ||
       o.matrixAutoUpdate || !o.matrix.equals(identity) || o.renderOrder !== first.renderOrder ||
@@ -80,7 +99,7 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   }
   let offset = 0;
   const tiles = sources.map((object) => {
-    const tile = { object, z: 0, base: offset, blocks: triangles ? blocksFor(object.geometry) : null };
+    const tile = { object, z: 0, base: offset, blocks: triangles ? (tourBudget ? tourBudget.bounds(object.geometry, BLOCK) : blocksFor(object.geometry)) : null };
     offset += object.geometry.attributes.position.count;
     return tile;
   });
@@ -89,7 +108,7 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   geometry.setIndex(index);
   geometry.setDrawRange(0, 0);
   const batch = new THREE.Mesh(geometry, first.material);
-  batch.name = "surface-drawpack";
+  batch.name = family + "-drawpack";
   batch.receiveShadow = first.receiveShadow;
   batch.renderOrder = first.renderOrder;
   batch.frustumCulled = false;
@@ -98,9 +117,10 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
   root.add(batch);
 
   const info = { tiles: tiles.length, triangles: 0, trimming: triangles };
-  const walkers = triangles ? createCrowdCoverage(band) : null;
+  const walkers = triangles && family === "surface" ? createCrowdCoverage(band) : null;
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
   const center = new THREE.Vector4(), visible = [];
+  const box = new THREE.Box3();
   const opaqueOrder = (a, b) => a.z - b.z || a.object.id - b.object.id;
   function update(camera, target, crowd, trim = triangles) {
     if (walkers) info.crowd = walkers(trim ? crowd : null, camera, target);
@@ -122,13 +142,19 @@ export function createPhoneDraw(root, { triangles = false } = {}) {
     let count = 0;
     for (const { object, base, blocks } of visible) {
       const src = object.geometry.index.array;
-      if (!trim || !blocks) {
+      if (!trim || !blocks || object.userData.moving) {
         for (let i = 0; i < src.length; i++) output[count++] = base + src[i];
         continue;
       }
       const v = object.geometry.attributes.position.array;
-      for (const { start, end, box } of blocks) {
-        const mask = clipPlanes(box, planes);
+      const compact = blocks instanceof Float32Array;
+      for (let start = 0, i = 0; start < src.length; start += BLOCK, i++) {
+        const end = Math.min(start + BLOCK, src.length);
+        if (compact) {
+          box.min.fromArray(blocks, i * 6);
+          box.max.fromArray(blocks, i * 6 + 3);
+        }
+        const mask = clipPlanes(compact ? box : blocks[i].box, planes);
         if (mask < 0) continue;
         if (mask === 0) {
           for (let i = start; i < end; i++) output[count++] = base + src[i];

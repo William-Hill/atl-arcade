@@ -1,7 +1,7 @@
 // #827. Streamed GLB packages contain hundreds of opaque solids that differ
 // only in constant PBR inputs. Keep those inputs per vertex, flat across
 // each face. No atlas, quantization or change to the lighting calculations.
-import { BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Mesh, MeshStandardMaterial } from "three";
+import { Box3, Vector3, BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Mesh, MeshStandardMaterial } from "three";
 import { isPavement } from "./overlay-depth.js";
 
 const identity = new Matrix4();
@@ -24,7 +24,8 @@ function solidMaterial(source) {
 
 function combine(root, parts, material) {
   const vertices = parts.reduce((n, o) => n + o.geometry.attributes.position.count, 0);
-  const indices = new Uint32Array(parts.reduce((n, o) => n + o.geometry.index.count, 0));
+  const Index = vertices < 65536 ? Uint16Array : Uint32Array;
+  const indices = new Index(parts.reduce((n, o) => n + o.geometry.index.count, 0));
   const g = new BufferGeometry();
   for (const name of ["position", "normal", "pigment", "coating"]) {
     const size = name === "position" || name === "normal" ? 3 : 4;
@@ -55,22 +56,54 @@ function combine(root, parts, material) {
   return batch;
 }
 
-// As in #786, the lite target samples at pixel centers. A whole
-// triangle strictly between two sample columns or rows covers no pixel.
-// Keep uncertain edges and nearby vertices where clip error is larger.
-function band(x, size) {
-  const q = size * 0.5 * (1 + x);
-  const i = Math.floor(q + 0.5);
-  return Math.abs(q - i) < 0.4 ? i : -1;
+// Pixel centers have integer coordinates after the half-pixel shift.
+// Keep a square of radius 0.1 px around every sample for rounding.
+function edge(ax, ay, bx, by) {
+  const cross = ax * by - ay * bx;
+  const margin = 0.1 * (Math.abs(bx - ax) + Math.abs(by - ay));
+  return cross > margin ? 1 : cross < -margin ? 2 : 0;
+}
+
+function misses(ax, ay, bx, by, cx, cy) {
+  const x0 = Math.ceil(Math.min(ax, bx, cx) - 0.1), x1 = Math.floor(Math.max(ax, bx, cx) + 0.1);
+  if (x0 > x1) return true;
+  const y0 = Math.ceil(Math.min(ay, by, cy) - 0.1), y1 = Math.floor(Math.max(ay, by, cy) + 0.1);
+  if (y0 > y1) return true;
+  // Bound the CPU work. Opposite edge signs outside both margins
+  // exclude a sample for either winding, even on double-sided foliage.
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 4) return false;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const signs = edge(ax-x, ay-y, bx-x, by-y) | edge(bx-x, by-y, cx-x, cy-y) | edge(cx-x, cy-y, ax-x, ay-y);
+      if (signs !== 3) return false;
+    }
+  }
+  return true;
 }
 
 // Outcodes use homogeneous clip space. Only a common rejecting plane
 // suffices. In particular, keep triangles that straddle the camera.
 export function createTourBudget() {
 
+  // Tile positions are Float32. Store their exact extrema without a
+  // persistent Box3, two Vector3s and a range object per 48 triangles.
+  function bounds(g, block) {
+    const p = g.attributes.position, src = g.index.array;
+    const data = new Float32Array(6 * Math.ceil(src.length / block));
+    const box = new Box3(), v = new Vector3();
+    for (let start = 0, j = 0; start < src.length; start += block, j += 6) {
+      box.makeEmpty();
+      const end = Math.min(start + block, src.length);
+      for (let i = start; i < end; i++) box.expandByPoint(v.fromBufferAttribute(p, src[i]));
+      box.min.toArray(data, j);
+      box.max.toArray(data, j + 3);
+    }
+    return data;
+  }
+
   const matrix = new Matrix4();
   let codes = new Uint8Array(0);
-  let cols = new Int32Array(0), rows = new Int32Array(0);
+  let cols = new Float32Array(0), rows = new Float32Array(0);
   function trim(object) {
     const g = object.geometry, p = g.attributes.position;
     const index = g.index, src = index.array;
@@ -84,8 +117,8 @@ export function createTourBudget() {
       const single = t?.samples === 0 && v && !v.x && !v.y && v.z === t.width && v.w === t.height;
       if (codes.length < p.count) {
         codes = new Uint8Array(p.count);
-        cols = new Int32Array(p.count);
-        rows = new Int32Array(p.count);
+        cols = new Float32Array(p.count);
+        rows = new Float32Array(p.count);
       }
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -94,10 +127,10 @@ export function createTourBudget() {
         const Z = e[2]*x + e[6]*y + e[10]*z + e[14];
         const depth = e[3]*x + e[7]*y + e[11]*z + e[15];
         const w = depth + 0.01;
-        if (single && depth > 4) {
-          cols[i] = band(X / depth, t.width);
-          rows[i] = band(Y / depth, t.height);
-        } else cols[i] = rows[i] = -1;
+        if (single && depth > 4 && Math.abs(X) <= depth && Math.abs(Y) <= depth) {
+          cols[i] = t.width * 0.5 * (1 + X / depth) - 0.5;
+          rows[i] = t.height * 0.5 * (1 + Y / depth) - 0.5;
+        } else cols[i] = -1;
         codes[i] = (X < -w) | (X > w) << 1 | (Y < -w) << 2 | (Y > w) << 3 | (Z < -w) << 4 | (Z > w) << 5;
       }
       output ??= new src.constructor(src.length);
@@ -105,8 +138,8 @@ export function createTourBudget() {
       for (let i = 0; i < src.length; i += 3) {
         const a = src[i], b = src[i+1], c = src[i+2];
         if (codes[a] & codes[b] & codes[c]) continue;
-        if (cols[a] >= 0 && cols[a] === cols[b] && cols[a] === cols[c]) continue;
-        if (rows[a] >= 0 && rows[a] === rows[b] && rows[a] === rows[c]) continue;
+        if (cols[a] !== -1 && cols[b] !== -1 && cols[c] !== -1 &&
+            misses(cols[a], rows[a], cols[b], rows[b], cols[c], rows[c])) continue;
         output[n++] = a;
         output[n++] = b;
         output[n++] = c;
@@ -132,6 +165,12 @@ export function createTourBudget() {
 
   // Prewarmed packages reach both preparation and attachment. Packages
   // without a warmup pass are packed at attachment alone.
+  function otherMaps(material) {
+    for (const key in material) {
+      if (key !== "map" && key !== "normalMap" && material[key]?.isTexture) return true;
+    }
+    return false;
+  }
   const packed = new WeakSet();
   function pack(root) {
     if (packed.has(root)) return;
@@ -151,7 +190,7 @@ export function createTourBudget() {
       if (o.matrixAutoUpdate) o.updateMatrix();
       if (m.type === "MeshStandardMaterial" && m.side === DoubleSide && !m.transparent && !m.vertexColors && !m.polygonOffset &&
           !m.alphaTest && m.opacity === 1 && m.emissiveIntensity === 1 && !g.attributes.tangent &&
-          !Object.entries(m).some(([k, t]) => t?.isTexture && k !== "map" && k !== "normalMap") &&
+          !otherMaps(m) &&
           (!(m.map || m.normalMap) || (g.attributes.uv && !m.map?.channel && !m.normalMap?.channel)) &&
           o.matrix.equals(identity) && g.attributes.normal && o.receiveShadow && !o.renderOrder &&
           !isPavement(o.userData.name ?? o.name)) {
@@ -166,5 +205,5 @@ export function createTourBudget() {
     }
     for (const mesh of other) trim(mesh);
   }
-  return { pack };
+  return { pack, bounds };
 }

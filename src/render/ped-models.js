@@ -364,13 +364,13 @@ export function createPedModels({ compact = false, prepare = null, count = PED_M
         const seen = !view || view.sees(w.x, w.y + 0.9, w.z, slot.companion ? 2 : 1);
         // An unseen dog walker has no leash geometry until its first pose.
         if (slot.leash) slot.leash.mesh.visible = seen;
-        if (seen) pace(slot.person, w.speed, dt, d, w.pose);
+        if (seen) pace(slot.person, w.stepSpeed ?? w.speed, dt, d, w.pose);
         if (slot.companion) {
           const c = PED_COMPANION[slot.kind];
           off.set(c.x, 0, c.z).applyAxisAngle(up, yaw);
           slot.companion.root.position.set(w.x + off.x, w.y, w.z + off.z);
           slot.companion.root.rotation.y = yaw;
-          if (seen) pace(slot.companion, w.speed, dt, d);
+          if (seen) pace(slot.companion, w.stepSpeed ?? w.speed, dt, d);
         }
         if (seen && slot.leash?.hand && slot.leash.collar) {
           const l = slot.leash;

@@ -134,3 +134,97 @@ it("keeps implicit settings together on the confirmed phone tier", () => {
   expect(useResidency(params, true, "phone", false)).toBe(true);
   expect(tourEligible(new URLSearchParams(), true, "phone", false, false)).toBe(false);
 });
+
+it("batches facade tiles only on tour and follows replacement, build-in and camera reversals", async () => {
+  const { createPhoneDraw } = await import("./phone-draw.js");
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  for (const tour of [null, createTourBudget()]) {
+    const root = new T.Group(), ground = mesh(), a = mesh(), b = mesh();
+    a.material = b.material;
+    a.castShadow = b.castShadow = true;
+    ground.name = "surface-a";
+    a.name = "building-a";
+    b.name = "building-b";
+    for (const o of [ground, a, b]) o.matrixAutoUpdate = false;
+    root.add(ground, a, b);
+    setPhoneStreaming(null, tour);
+    try {
+      const draw = createPhoneDraw(root, { triangles: true });
+      if (!tour) {
+        expect(root.children).toContain(a);
+        expect(root.children).toContain(b);
+        continue;
+      }
+      const batch = root.getObjectByName("building-drawpack");
+      expect(batch.material).toBe(a.material);
+      expect(draw.info.buildings.tiles).toBe(2);
+      const indices = () => {
+        draw.update(camera);
+        expect(draw.info.buildings.triangles).toBe(batch.geometry.drawRange.count / 3);
+        return [...batch.geometry.index.array.slice(0, batch.geometry.drawRange.count)];
+      };
+      expect(indices()).toEqual([0,1,2,6,7,8]);
+      b.visible = false;
+      a.userData.moving = true;
+      expect(indices()).toEqual([0,1,2,3,4,5]);
+      delete a.userData.moving;
+      camera.rotation.y = Math.PI;
+      camera.updateMatrixWorld();
+      expect(indices()).toEqual([3,4,5]);
+      a.layers.disable(0);
+      expect(indices()).toEqual([]);
+      b.visible = true;
+      expect(indices()).toEqual([9,10,11]);
+    } finally {
+      setPhoneStreaming(null);
+    }
+  }
+});
+
+it("rebuilds a distant panel's height grid when returning to it", async () => {
+  const { createGroundCull } = await import("./ground-cull.js");
+  const cull = createGroundCull(), panel = mesh();
+  panel.name = "Trail_Concrete";
+  panel.geometry.attributes.position.array.set([-1,0,0, 1,0,0, 0,0,2]);
+  panel.position.y = 0.03;
+  cull.add(panel);
+  const hit = { height: 0 };
+  const index = panel.geometry.index;
+  let reads = 0;
+  const getX = index.getX.bind(index);
+  index.getX = i => { reads++; return getX(i); };
+  setPhoneStreaming(null, createTourBudget());
+  try {
+    for (let trip = 1; trip <= 2; trip++) {
+      expect(cull.skateGround(hit, 0, 1).height).toBeCloseTo(0.03);
+      expect(cull.skateGround(hit, 0, 5)).toBe(hit);
+      expect(cull.skateGround(hit, 0, 1).height).toBeCloseTo(0.03);
+      expect(reads).toBe(trip * index.count);
+      expect(cull.skateGround(hit, 0, 100)).toBe(hit);
+    }
+  } finally {
+    setPhoneStreaming(null);
+  }
+});
+
+it("rejects only subpixel faces that miss every candidate center, in either winding", () => {
+  const root = new T.Group(), o = mesh();
+  root.add(o);
+  createTourBudget().pack(root);
+  const camera = new T.PerspectiveCamera(90, 1, 0.1, 100);
+  const target = { samples: 0, width: 100, height: 100, viewport: new T.Vector4(0, 0, 100, 100) };
+  const renderer = { getRenderTarget: () => target };
+  const g = o.geometry;
+  // The bounds include (50.5,50.5). Move the diagonal across it.
+  for (const [size, count] of [[0.7, 0], [0.95, 3], [1.2, 3]]) {
+    const d = size * 10 / 50;
+    g.attributes.position.array.set([0,0,-10, d,0,-10, 0,d,-10]);
+    for (const order of [[0,1,2], [2,1,0]]) {
+      g.index.array.set(order);
+      o.onBeforeRender(renderer, root, camera);
+      expect(g.drawRange.count).toBe(count);
+      o.onAfterRender();
+      expect([...g.index.array.slice(0, 3)]).toEqual(order);
+    }
+  }
+});

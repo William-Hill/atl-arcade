@@ -1,3 +1,5 @@
+import { gridSet } from "../../src/sim/grid.js";
+import { pedStride } from "../../src/render/peds-view.js";
 import { pathOffsetPoint, pathTangent } from "../../src/sim/npc/path.js";
 import { bodyFor, skateFor } from "../../src/sim/skate/body.js";
 import { beforeAll, expect, it } from "vitest";
@@ -101,6 +103,89 @@ it("keeps the Highland Steel jogger outside Nia's turn at tick 145", () => {
   expect(trial.peds[15].speed).toBeCloseTo(trial.peds[15].cruise);
 });
 
+// The slot at the Auburn bus stop faces the curb, across the walking line.
+it.each([
+  [8, 0, 0], [2, 0, 0], [2, 60, 0],
+  [2, 0, 12], [2, 1, 12], [2, 0, 4], [8, 0, 4],
+  [2, 0, 0, "retreat"], [2, 0, 0, "park"],
+])("keeps the bus queue clear for a %i s wait with %i braking ticks, creeping from %i m, case %#", (stay, stopped, start, action) => {
+  const creeping = start > 0;
+  const state = createPeds(level, {
+    count: 1, radius: 150, focus: [-272, 855], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10], p = state.peds[0];
+  const goal = state.places.byRoute.get(10).find(g => g.kind === "bus" && Math.abs(g.s - 359.2) < 0.01);
+  const { x, z, s } = goal;
+  goal.user = p.id;
+  Object.assign(p, { route: 10, s, x, z, dir: -1, offset: -0.45, speed: 0, pause: 0,
+    y: env.sampleGround(x, z).height, goal, leg: "stay", stay, home: { s: s - 0.01, offset: -0.45 } });
+  const spawn = p.spawns;
+  let closest = Infinity, step = 0, outward = 0, inward = 0;
+  for (let tick = 0; tick < (creeping ? 1600 : 300 + stopped); tick++) {
+    const brake = start === 12 ? 737 : 110; // 2 m before the queue on the long creep
+    const i = tick <= brake ? tick : Math.max(brake, tick - stopped);
+    // Brake mid-step, creep down the centre, then stop 3 m beyond the queue.
+    // Also check abandoning the approach and remaining parked before the stop.
+    const along = action && i >= 110 ? -4 - (action === "retreat" ? Math.min(1, (i - 110) * 0.8 / 60) : 0)
+      : creeping ? Math.min(3, -start + Math.min(i, 2) / 10 + Math.max(0, i - 2) * 0.8 / 60) : -15 + i / 10;
+    const [rx, rz] = pathOffsetPoint(path, s + along, 0);
+    const prev = [p.x, p.z];
+    stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
+    const d = Math.hypot(p.x - prev[0], p.z - prev[1]);
+    if (stay === 8 && !creeping) {
+      expect(p.speed).toBeCloseTo(d * 60, 6);
+      if (i < 150) outward += d;
+      else inward += d;
+    } else if (start === 4 ? i === 110 : Math.abs(along) < 1e-6) {
+      expect(p.leg).toBe("stay");
+      expect(goal.user).toBe(p.id);
+    }
+    step = Math.max(step, d);
+    closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
+  }
+  expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  expect(step).toBeLessThanOrEqual(1.8 / 60 + 1e-9);
+  if (stay === 8 && !creeping) {
+    expect(outward).toBeGreaterThan(0.1);
+    expect(inward).toBeGreaterThan(0.1);
+    expect([p.x, p.z]).toEqual([x, z]);
+    expect(p.goal).toBe(goal);
+  } else {
+    expect(p.goal).toBeNull();
+    expect(goal.user).toBe(-1);
+  }
+  for (let i = 0; i < 300; i++) stepPeds(state, 1 / 60);
+  expect(p.goal).toBeNull();
+  expect(p.speed).toBeGreaterThan(0);
+  expect(p.spawns).toBe(spawn);
+});
+
+// A rider overtaking the walker has time to pass on the curb side.
+// Reserve enough time even if the walker stops or the rider accelerates.
+it("clears a narrow Auburn lane during an overtake and walks on", () => {
+  const state = createPeds(level, {
+    count: 1, radius: 150, focus: [-334, 913], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10], p = state.peds[0];
+  const s = 442.5;
+  const [x, z] = pathOffsetPoint(path, s, 0.45);
+  const [fx, fz] = pathTangent(path, s);
+  Object.assign(p, { route: 10, s, x, z, fx, fz, dir: 1, offset: 0.45, speed: 1, cruise: 1,
+    y: env.sampleGround(x, z).height, goal: null, leg: null, pause: 0 });
+  let closest = Infinity;
+  for (let i = 0; i < 160; i++) {
+    const [rx, rz] = pathOffsetPoint(path, s - 10.9 + i * 0.2, 0);
+    stepPeds(state, 1 / 60, { nia: [rx, env.sampleGround(rx, rz).height, rz] });
+    closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
+  }
+  expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+  expect(p.yieldSide).toBe(0);
+  expect(p.s).toBeGreaterThan(s);
+  expect(p.speed).toBeGreaterThan(0);
+});
+
 // Auburn has only one usable shoulder where two walkers meet.
 it("leaves room for both Auburn walkers to finish the sidestep", () => {
   const state = createPeds(level, { seed: 1, count: 2, radius: 150, focus: [-293, 876], pathYield: true, heightAt: (x, z) => env.sampleGround(x, z).height });
@@ -152,4 +237,39 @@ it.each(["slows", "accelerates", "passes on the same side", "slows after committ
     closest = Math.min(closest, Math.hypot(rx - p.x, rz - p.z));
   }
   expect(closest).toBeGreaterThan(PEDS.radius + PEDS.niaRadius);
+});
+
+it("animates a yielding backstep without treating it as forward acceleration", () => {
+  const state = createPeds(level, {
+    seed: 1, count: 2, radius: 150, focus: [-293, 876], pathYield: true,
+    heightAt: (x, z) => env.sampleGround(x, z).height,
+  });
+  const { path } = state.routes[10];
+  const s = 388.15;
+  const [tx, tz] = pathTangent(path, s);
+  for (const [i, p] of state.peds.entries()) {
+    const at = s + i * 0.37, offset = 0.45 - i * 0.48;
+    const [x, z] = pathOffsetPoint(path, at, offset);
+    Object.assign(p, { route: 10, goal: null, leg: null, s: at, x, z,
+      y: env.sampleGround(x, z).height, dir: 1, offset, fx: tx, fz: tz,
+      speed: 0, cruise: 1, pause: 0, cheer: i, talk: 0, stuck: 0 });
+    gridSet(state.grid, p, x, z);
+  }
+  const p = state.peds[0];
+  function ride(at) {
+    const [x, z] = pathOffsetPoint(path, at, 0);
+    stepPeds(state, 1 / 60, { nia: [x, env.sampleGround(x, z).height, z] });
+  }
+  ride(s - 10);
+  ride(s - 9.9);
+  expect(p.stuck).toBeGreaterThan(0);
+  expect(pedStride(p)).toBe(0);
+  const prev = [p.x, p.z];
+  ride(s - 9.8);
+  expect(p.s).toBeLessThan(s);
+  expect(p.stepSpeed).toBeCloseTo(60 * Math.hypot(p.x - prev[0], p.z - prev[1]), 6);
+  expect(pedStride(p)).toBeGreaterThan(0.5);
+  expect(p.speed).toBeLessThan(PEDS.asideSpeed);
+  stepPeds(state, 1 / 60);
+  expect(p.stepSpeed).toBeNull();
 });

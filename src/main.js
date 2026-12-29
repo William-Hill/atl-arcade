@@ -1333,6 +1333,9 @@ const mission = runRules.mode === "tour" && landmarkTracker && level.name === "b
   && params.get("mission") === "made-eastside" && params.get("fullmap") !== "0"
   ? (await import("./ui/eastside.js")).createEastside(landmarkTracker.state.spots, settingsStorage, Boolean(touch), storyParts.artOf)
   : null;
+// #824: only a started Eastside itinerary can dock Found notices. Leave
+// the simulation, claim banners and the ordinary Tour alone.
+const tourHud = mission && params.get("tourfocus") === "1" ? document.getElementById("hud") : null;
 const storyOf = (spot) => storyCardModel(spot, storyParts.cardOf(spot.id), { first: isFirstClaim(landmarkTracker?.state.run, spot.id), accent: storyParts.accentOf(spot), art: storyParts.artOf(spot.id) });
 const results = goalDef ? createResults(document.body, { level: goalDef.level, storage: settingsStorage, title: level.title ?? "", onReplay: replayRun, tracks: musicChoices, trackId: beat.track ? beat.track.id : "click", onTrack, onTour, rink: level.name === "beltline-eastside" && params.get("rink") === "1", onCard: (model, from) => storyView?.open(model, from), busy: () => Boolean(storyView?.isOpen) }) : null;
 // The sim time since the run ended: the soft round end (#260) holds the
@@ -2030,7 +2033,7 @@ function frame(now) {
   landmarkGuide = landmarkNow ? guideLine(landmarkNow, skater.position, skater.yaw, { claims: landmarkTimed, timeLeft: phase === "play" ? goals.timeLeft : null }) : null;
   // Leave the claim countdown and active trick feedback in charge.
   if (mission && !mission.dismissed && !run.combo.active && !landmarkNow.spots.some(s => s.active || s.attempt)) {
-    landmarkGuide = { kind: "mission", text: mission.guide(skater.position, skater.yaw) };
+    landmarkGuide = { kind: "mission", text: mission.guide(skater.position, skater.yaw, Boolean(tourHud)) };
   }
   const hint = level.rink ? "Rink · 2× dance points" : landmarkGuide?.text;
   hud.update(run, now, beat.running ? beat.phase() : null, goals, phase === "play" || phase === "none" ? (hint ?? null) : null);
@@ -2058,6 +2061,11 @@ function frame(now) {
   if (landmarkNow) {
     // The banner hides while the fact pop-up shows, while the game is paused
     // (its time stops too), and under the results screen.
+    if (tourHud) {
+      tourHud.classList.toggle("tour-focus", mission.active);
+      const parent = mission.active && landmarkNow.banner?.type === "found" ? tourHud : document.body;
+      if (landmarkBanner.element.parentNode !== parent) parent.append(landmarkBanner.element);
+    }
     landmarkBanner.update(landmarkNow.banner, { held: Boolean(factPopup?.state.visible) || paused || Boolean(results?.shown) || Boolean(front?.active), accent: () => districtAccent(skater.position[0], skater.position[2], landmarkAnchors) });
     landmarkRings?.update(landmarkNow.spots, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed, night: weatherView?.state.night ?? 0 });
     claimTargets?.update(landmarkNow.spots, skaterEnv.grindables, skater.position, { dt: paused ? 0 : Math.min(elapsed, 0.1), timed: landmarkTimed });

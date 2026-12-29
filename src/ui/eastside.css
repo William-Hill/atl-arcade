@@ -50,3 +50,45 @@
 }
 @media (max-height:760px) { .es-art { height:80px } .es-content { padding:12px 16px } }
 @media (max-height:540px) { .es-art { display:none } }
+
+/* #824. A secondary discovery stays in the non-interactive HUD. Keep the
+   original live region, fade, translated name and accessible description. */
+#hud.tour-focus > #landmark-banner {
+  width: fit-content;
+  max-width: 276px;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-gold);
+  border-radius: var(--ui-radius-sm);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#hud.tour-focus .lb-title { font-size: var(--ui-text-md); }
+#hud.tour-focus #landmark-banner:not([data-merged]) .lb-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#hud.tour-focus .lb-text { font-size: var(--ui-text-sm); }
+@media (min-height: 501px) {
+  #hud.tour-focus > #landmark-banner {
+    position: static;
+    align-self: flex-start;
+    /* The inline centering and entry slide would cross the clue. */
+    transform: none !important;
+  }
+}
+@media (max-width: 600px) and (min-height: 501px) {
+  #hud.tour-focus {
+    max-width: calc(100vw - 154px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    gap: 2px;
+  }
+  #hud.tour-focus .hud-top { min-height: 50px; }
+  #hud.tour-focus .hud-hint { margin-top: 0; line-height: 16px; overflow-wrap: anywhere; }
+  #hud.tour-focus .hud-goal { max-width: 100%; }
+  /* Clear the two portrait actions below the map, including TRICKS. */
+  #hud.tour-focus > #landmark-banner {
+    max-width: calc(100vw - 224px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+}
